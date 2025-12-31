@@ -8,12 +8,19 @@ import Image from 'next/image';
 import { DeleteItemButton } from './DeleteItemButton';
 import { AnalyzeButton } from './AnalyzeButton';
 
-export default async function ItemDetailPage({ params }: { params: { id: string } }) {
+export default async function ItemDetailPage({
+  params
+}: {
+  params: Promise<{ id: string }>
+}) {
   const session = await auth();
   const userId = session!.user!.id;
 
+  // Await params in Next.js 15+
+  const { id } = await params;
+
   const item = await db.query.items.findFirst({
-    where: and(eq(items.id, params.id), eq(items.userId, userId)),
+    where: and(eq(items.id, id), eq(items.userId, userId)),
   });
 
   if (!item) {

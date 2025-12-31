@@ -7,29 +7,32 @@ import Link from 'next/link';
 export default async function ItemsPage({
   searchParams,
 }: {
-  searchParams: { search?: string; status?: string; category?: string };
+  searchParams: Promise<{ search?: string; status?: string; category?: string }>;
 }) {
   const session = await auth();
   const userId = session!.user!.id;
 
+  // Await searchParams in Next.js 15+
+  const params = await searchParams;
+
   // Build query conditions
   const conditions = [eq(items.userId, userId)];
 
-  if (searchParams.search) {
+  if (params.search) {
     conditions.push(
       or(
-        ilike(items.name, `%${searchParams.search}%`),
-        ilike(items.description, `%${searchParams.search}%`)
+        ilike(items.name, `%${params.search}%`),
+        ilike(items.description, `%${params.search}%`)
       )!
     );
   }
 
-  if (searchParams.status) {
-    conditions.push(eq(items.status, searchParams.status as any));
+  if (params.status) {
+    conditions.push(eq(items.status, params.status as any));
   }
 
-  if (searchParams.category) {
-    conditions.push(eq(items.category, searchParams.category));
+  if (params.category) {
+    conditions.push(eq(items.category, params.category));
   }
 
   // Fetch items
@@ -72,7 +75,7 @@ export default async function ItemsPage({
               type="text"
               name="search"
               id="search"
-              defaultValue={searchParams.search}
+              defaultValue={params.search}
               placeholder="Search items..."
               className="w-full px-3 py-2 border border-gray-300 rounded-md text-gray-900 focus:outline-none focus:ring-blue-500 focus:border-blue-500"
             />
@@ -85,7 +88,7 @@ export default async function ItemsPage({
             <select
               name="category"
               id="category"
-              defaultValue={searchParams.category || ''}
+              defaultValue={params.category || ''}
               className="w-full px-3 py-2 border border-gray-300 rounded-md text-gray-900 focus:outline-none focus:ring-blue-500 focus:border-blue-500"
             >
               <option value="">All Categories</option>
@@ -104,7 +107,7 @@ export default async function ItemsPage({
             <select
               name="status"
               id="status"
-              defaultValue={searchParams.status || ''}
+              defaultValue={params.status || ''}
               className="w-full px-3 py-2 border border-gray-300 rounded-md text-gray-900 focus:outline-none focus:ring-blue-500 focus:border-blue-500"
             >
               <option value="">All Statuses</option>
@@ -199,7 +202,7 @@ export default async function ItemsPage({
           <span className="text-6xl mb-4 block">🔍</span>
           <h3 className="text-lg font-medium text-gray-900 mb-2">No items found</h3>
           <p className="text-gray-500 mb-6">
-            {searchParams.search || searchParams.status || searchParams.category
+            {params.search || params.status || params.category
               ? 'Try adjusting your filters'
               : 'Get started by adding your first item'}
           </p>
