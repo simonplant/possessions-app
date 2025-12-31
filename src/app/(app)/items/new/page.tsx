@@ -1,9 +1,12 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
+
+type Home = { id: string; name: string; rooms: { id: string; name: string }[] };
+type StorageUnit = { id: string; name: string; boxes: { id: string; label: string }[] };
 
 export default function NewItemPage() {
   const router = useRouter();
@@ -11,6 +14,22 @@ export default function NewItemPage() {
   const [error, setError] = useState('');
   const [uploadedImages, setUploadedImages] = useState<string[]>([]);
   const [uploading, setUploading] = useState(false);
+
+  const [homes, setHomes] = useState<Home[]>([]);
+  const [storageUnits, setStorageUnits] = useState<StorageUnit[]>([]);
+  const [selectedHome, setSelectedHome] = useState('');
+  const [selectedStorage, setSelectedStorage] = useState('');
+
+  // Load homes and storage units on mount
+  useEffect(() => {
+    Promise.all([
+      fetch('/api/homes').then(r => r.json()),
+      fetch('/api/storage').then(r => r.json())
+    ]).then(([homesData, storageData]) => {
+      setHomes(homesData);
+      setStorageUnits(storageData);
+    });
+  }, []);
 
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
@@ -65,6 +84,8 @@ export default function NewItemPage() {
       quantity: formData.get('quantity'),
       value: formData.get('value'),
       status: formData.get('status'),
+      roomId: formData.get('roomId') || null,
+      boxId: formData.get('boxId') || null,
       customLocation: formData.get('customLocation'),
       notes: formData.get('notes'),
       images: uploadedImages,
@@ -282,21 +303,99 @@ export default function NewItemPage() {
             </select>
           </div>
 
-          {/* Location */}
-          <div>
-            <label htmlFor="customLocation" className="block text-sm font-medium text-gray-700">
-              Location
-            </label>
-            <input
-              type="text"
-              name="customLocation"
-              id="customLocation"
-              className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md text-gray-900 focus:outline-none focus:ring-blue-500 focus:border-blue-500"
-              placeholder="e.g., Living Room, Box #5"
-            />
-            <p className="mt-1 text-sm text-gray-500">
-              Or assign to a home/room or storage unit/box later
-            </p>
+          {/* Location Assignment */}
+          <div className="space-y-4">
+            <h3 className="text-sm font-medium text-gray-700">Location</h3>
+
+            {/* Home & Room */}
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 p-4 bg-gray-50 rounded-lg">
+              <div>
+                <label htmlFor="homeId" className="block text-sm font-medium text-gray-700 mb-1">
+                  Home
+                </label>
+                <select
+                  name="homeId"
+                  id="homeId"
+                  value={selectedHome}
+                  onChange={(e) => setSelectedHome(e.target.value)}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md text-gray-900 focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                >
+                  <option value="">None</option>
+                  {homes.map(home => (
+                    <option key={home.id} value={home.id}>{home.name}</option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label htmlFor="roomId" className="block text-sm font-medium text-gray-700 mb-1">
+                  Room
+                </label>
+                <select
+                  name="roomId"
+                  id="roomId"
+                  disabled={!selectedHome}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md text-gray-900 focus:outline-none focus:ring-blue-500 focus:border-blue-500 disabled:bg-gray-100"
+                >
+                  <option value="">None</option>
+                  {selectedHome && homes.find(h => h.id === selectedHome)?.rooms.map(room => (
+                    <option key={room.id} value={room.id}>{room.name}</option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            {/* Storage Unit & Box */}
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 p-4 bg-gray-50 rounded-lg">
+              <div>
+                <label htmlFor="storageId" className="block text-sm font-medium text-gray-700 mb-1">
+                  Storage Unit
+                </label>
+                <select
+                  name="storageId"
+                  id="storageId"
+                  value={selectedStorage}
+                  onChange={(e) => setSelectedStorage(e.target.value)}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md text-gray-900 focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                >
+                  <option value="">None</option>
+                  {storageUnits.map(unit => (
+                    <option key={unit.id} value={unit.id}>{unit.name}</option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label htmlFor="boxId" className="block text-sm font-medium text-gray-700 mb-1">
+                  Box
+                </label>
+                <select
+                  name="boxId"
+                  id="boxId"
+                  disabled={!selectedStorage}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md text-gray-900 focus:outline-none focus:ring-blue-500 focus:border-blue-500 disabled:bg-gray-100"
+                >
+                  <option value="">None</option>
+                  {selectedStorage && storageUnits.find(u => u.id === selectedStorage)?.boxes.map(box => (
+                    <option key={box.id} value={box.id}>{box.label}</option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            {/* Custom Location */}
+            <div>
+              <label htmlFor="customLocation" className="block text-sm font-medium text-gray-700 mb-1">
+                Custom Location (Optional)
+              </label>
+              <input
+                type="text"
+                name="customLocation"
+                id="customLocation"
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-gray-900 focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                placeholder="e.g., Top shelf, Back corner"
+              />
+            </div>
           </div>
 
           {/* Notes */}

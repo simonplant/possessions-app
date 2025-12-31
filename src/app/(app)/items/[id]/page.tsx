@@ -21,6 +21,14 @@ export default async function ItemDetailPage({
 
   const item = await db.query.items.findFirst({
     where: and(eq(items.id, id), eq(items.userId, userId)),
+    with: {
+      room: {
+        with: { home: true },
+      },
+      box: {
+        with: { storageUnit: true },
+      },
+    },
   });
 
   if (!item) {
@@ -115,10 +123,32 @@ export default async function ItemDetailPage({
             )}
 
             {/* Location */}
-            {item.customLocation && (
-              <div>
+            {(item.room || item.box || item.customLocation) && (
+              <div className="sm:col-span-2">
                 <dt className="text-sm font-medium text-gray-500">Location</dt>
-                <dd className="mt-1 text-sm text-gray-900">{item.customLocation}</dd>
+                <dd className="mt-1 text-sm text-gray-900">
+                  {item.room && (
+                    <div className="flex items-center space-x-2">
+                      <span>🏠</span>
+                      <span>
+                        {item.room.home.name} → {item.room.name}
+                      </span>
+                    </div>
+                  )}
+                  {item.box && (
+                    <div className="flex items-center space-x-2">
+                      <span>🗄️</span>
+                      <span>
+                        {item.box.storageUnit.name} → {item.box.label}
+                      </span>
+                    </div>
+                  )}
+                  {item.customLocation && (
+                    <div className="mt-1 text-gray-600">
+                      {item.customLocation}
+                    </div>
+                  )}
+                </dd>
               </div>
             )}
 
