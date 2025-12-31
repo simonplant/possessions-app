@@ -3,6 +3,7 @@ import { db } from '@/db/client';
 import { items, homes, storageUnits } from '@/db/schema';
 import { eq, ilike, and, or } from 'drizzle-orm';
 import Link from 'next/link';
+import { ExportButton } from './ExportButton';
 
 export default async function ItemsPage({
   searchParams,
@@ -91,12 +92,15 @@ export default async function ItemsPage({
           <h1 className="text-3xl font-bold text-gray-900">Items</h1>
           <p className="mt-2 text-gray-600">{allItems.length} items found</p>
         </div>
-        <Link
-          href="/items/new"
-          className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700"
-        >
-          + Add Item
-        </Link>
+        <div className="flex items-center space-x-3">
+          <ExportButton />
+          <Link
+            href="/items/new"
+            className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700"
+          >
+            + Add Item
+          </Link>
+        </div>
       </div>
 
       {/* Filters */}
