@@ -45,6 +45,12 @@ export function Navbar({ user }: { user?: { name?: string | null; email?: string
               >
                 Storage
               </Link>
+              <Link
+                href="/chat"
+                className={`px-3 py-2 rounded-md text-sm font-medium ${isActive('/chat')}`}
+              >
+                💬 Chat
+              </Link>
             </div>
           </div>
 
