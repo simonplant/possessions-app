@@ -1,22 +1,22 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { auth } from '@/lib/auth/config';
 import { db } from '@/db/client';
 import { InventoryService } from '@/services/inventory';
 
-// Example API route demonstrating service usage
+// Get all items for authenticated user
 export async function GET(request: NextRequest) {
   try {
-    const searchParams = request.nextUrl.searchParams;
-    const userId = searchParams.get('userId');
+    const session = await auth();
 
-    if (!userId) {
+    if (!session?.user?.id) {
       return NextResponse.json(
-        { error: 'userId is required' },
-        { status: 400 }
+        { error: 'Unauthorized' },
+        { status: 401 }
       );
     }
 
     const inventoryService = new InventoryService(db);
-    const items = await inventoryService.getUserItems(userId);
+    const items = await inventoryService.getUserItems(session.user.id);
 
     return NextResponse.json({ items });
   } catch (error) {
@@ -28,19 +28,32 @@ export async function GET(request: NextRequest) {
   }
 }
 
+// Create new item for authenticated user
 export async function POST(request: NextRequest) {
   try {
+    const session = await auth();
+
+    if (!session?.user?.id) {
+      return NextResponse.json(
+        { error: 'Unauthorized' },
+        { status: 401 }
+      );
+    }
+
     const body = await request.json();
 
-    if (!body.userId || !body.name) {
+    if (!body.name) {
       return NextResponse.json(
-        { error: 'userId and name are required' },
+        { error: 'name is required' },
         { status: 400 }
       );
     }
 
     const inventoryService = new InventoryService(db);
-    const item = await inventoryService.createItem(body);
+    const item = await inventoryService.createItem({
+      ...body,
+      userId: session.user.id, // Use authenticated user's ID
+    });
 
     return NextResponse.json({ item }, { status: 201 });
   } catch (error) {

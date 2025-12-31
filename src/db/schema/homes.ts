@@ -1,9 +1,9 @@
-import { pgTable, uuid, varchar, text, timestamp } from 'drizzle-orm/pg-core';
+import { pgTable, uuid, text as pgText, varchar, text, timestamp } from 'drizzle-orm/pg-core';
 import { users } from './users';
 
 export const homes = pgTable('homes', {
   id: uuid('id').defaultRandom().primaryKey(),
-  userId: uuid('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  userId: pgText('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
   name: varchar('name', { length: 255 }).notNull(),
   address: text('address'),
   createdAt: timestamp('created_at').defaultNow().notNull(),

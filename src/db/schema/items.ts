@@ -1,4 +1,4 @@
-import { pgTable, uuid, varchar, text, numeric, jsonb, timestamp } from 'drizzle-orm/pg-core';
+import { pgTable, uuid, text as pgText, varchar, text, numeric, jsonb, timestamp } from 'drizzle-orm/pg-core';
 import { users } from './users';
 import { rooms } from './homes';
 import { boxes } from './storage';
@@ -8,7 +8,7 @@ export type ItemStatus = 'in_home' | 'in_storage' | 'packed' | 'in_transit' | 'u
 
 export const items = pgTable('items', {
   id: uuid('id').defaultRandom().primaryKey(),
-  userId: uuid('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  userId: pgText('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
 
   // Basic info
   name: varchar('name', { length: 255 }).notNull(),

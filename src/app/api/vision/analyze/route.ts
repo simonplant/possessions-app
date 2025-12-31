@@ -1,19 +1,28 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { auth } from '@/lib/auth/config';
 import { visionQueue } from '@/lib/queue/queues';
 
 /**
- * Example API route demonstrating queue usage
+ * Queue image analysis job
  * POST /api/vision/analyze
- * Adds an image analysis job to the queue
  */
 export async function POST(request: NextRequest) {
   try {
-    const body = await request.json();
-    const { imageUrl, imageData, userId, itemId, prompt } = body;
+    const session = await auth();
 
-    if (!userId || (!imageUrl && !imageData)) {
+    if (!session?.user?.id) {
       return NextResponse.json(
-        { error: 'userId and (imageUrl or imageData) are required' },
+        { error: 'Unauthorized' },
+        { status: 401 }
+      );
+    }
+
+    const body = await request.json();
+    const { imageUrl, imageData, itemId, prompt } = body;
+
+    if (!imageUrl && !imageData) {
+      return NextResponse.json(
+        { error: 'imageUrl or imageData is required' },
         { status: 400 }
       );
     }
@@ -22,7 +31,7 @@ export async function POST(request: NextRequest) {
     const job = await visionQueue.add('analyze-image', {
       imageUrl,
       imageData,
-      userId,
+      userId: session.user.id,
       itemId,
       prompt,
     });
@@ -41,11 +50,20 @@ export async function POST(request: NextRequest) {
 }
 
 /**
+ * Check status of image analysis job
  * GET /api/vision/analyze?jobId=123
- * Check status of an image analysis job
  */
 export async function GET(request: NextRequest) {
   try {
+    const session = await auth();
+
+    if (!session?.user?.id) {
+      return NextResponse.json(
+        { error: 'Unauthorized' },
+        { status: 401 }
+      );
+    }
+
     const searchParams = request.nextUrl.searchParams;
     const jobId = searchParams.get('jobId');
 
