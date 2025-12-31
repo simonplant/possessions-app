@@ -1,0 +1,50 @@
+import { db, Database } from '@/db/client';
+import { InventoryService } from '@/services/inventory';
+import { VisionService } from '@/services/vision';
+import { ChatService } from '@/services/chat';
+import { SearchService } from '@/services/search';
+
+/**
+ * Service Factory
+ * Centralized dependency injection for services
+ * Follows the monolith architecture with clear service boundaries
+ */
+export class ServiceFactory {
+  private static instance: ServiceFactory;
+  private database: Database;
+
+  private constructor() {
+    this.database = db;
+  }
+
+  static getInstance(): ServiceFactory {
+    if (!ServiceFactory.instance) {
+      ServiceFactory.instance = new ServiceFactory();
+    }
+    return ServiceFactory.instance;
+  }
+
+  getInventoryService(): InventoryService {
+    return new InventoryService(this.database);
+  }
+
+  getVisionService(): VisionService {
+    const apiKey = process.env.ANTHROPIC_API_KEY;
+    if (!apiKey) {
+      throw new Error('ANTHROPIC_API_KEY is not set');
+    }
+    return new VisionService(apiKey);
+  }
+
+  getChatService(): ChatService {
+    const apiKey = process.env.ANTHROPIC_API_KEY;
+    if (!apiKey) {
+      throw new Error('ANTHROPIC_API_KEY is not set');
+    }
+    return new ChatService(this.database, apiKey);
+  }
+
+  getSearchService(): SearchService {
+    return new SearchService(this.database);
+  }
+}
