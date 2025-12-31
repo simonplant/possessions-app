@@ -58,6 +58,7 @@ export interface VisionJobData {
   userId: string;
   itemId?: string;
   prompt?: string;
+  mediaType?: 'image/jpeg' | 'image/png' | 'image/webp' | 'image/gif';
 }
 
 export interface ItemJobData {

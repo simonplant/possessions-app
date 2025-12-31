@@ -11,7 +11,11 @@ export class VisionService {
     this.client = new Anthropic({ apiKey });
   }
 
-  async analyzeImage(imageData: string, prompt?: string): Promise<any> {
+  async analyzeImage(
+    imageData: string,
+    prompt?: string,
+    mediaType: 'image/jpeg' | 'image/png' | 'image/webp' | 'image/gif' = 'image/jpeg'
+  ): Promise<any> {
     const defaultPrompt = `Analyze this image and extract information about any items or possessions visible.
     For each item, provide:
     - name
@@ -33,7 +37,7 @@ export class VisionService {
               type: 'image',
               source: {
                 type: 'base64',
-                media_type: 'image/jpeg',
+                media_type: mediaType,
                 data: imageData,
               },
             },

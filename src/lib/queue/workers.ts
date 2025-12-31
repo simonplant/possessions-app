@@ -10,7 +10,7 @@ import { ServiceFactory } from '../service-factory';
 export const visionWorker = new Worker<VisionJobData>(
   'vision',
   async (job: Job<VisionJobData>) => {
-    const { imageUrl, imageData, userId, itemId, prompt } = job.data;
+    const { imageUrl, imageData, userId, itemId, prompt, mediaType } = job.data;
 
     const factory = ServiceFactory.getInstance();
     const visionService = factory.getVisionService();
@@ -18,7 +18,8 @@ export const visionWorker = new Worker<VisionJobData>(
     // Process the image
     const result = await visionService.analyzeImage(
       imageData || imageUrl,
-      prompt
+      prompt,
+      mediaType
     );
 
     // If itemId is provided, update the item with extracted data

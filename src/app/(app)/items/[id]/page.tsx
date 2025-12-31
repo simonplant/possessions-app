@@ -4,7 +4,9 @@ import { items } from '@/db/schema';
 import { eq, and } from 'drizzle-orm';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
+import Image from 'next/image';
 import { DeleteItemButton } from './DeleteItemButton';
+import { AnalyzeButton } from './AnalyzeButton';
 
 export default async function ItemDetailPage({ params }: { params: { id: string } }) {
   const session = await auth();
@@ -17,6 +19,8 @@ export default async function ItemDetailPage({ params }: { params: { id: string 
   if (!item) {
     notFound();
   }
+
+  const hasImages = item.images && (item.images as string[]).length > 0;
 
   return (
     <div className="max-w-4xl mx-auto">
@@ -39,6 +43,7 @@ export default async function ItemDetailPage({ params }: { params: { id: string 
             </p>
           </div>
           <div className="flex space-x-3">
+            <AnalyzeButton itemId={item.id} hasImages={hasImages} />
             <Link
               href={`/items/${item.id}/edit`}
               className="px-4 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50"
@@ -131,14 +136,23 @@ export default async function ItemDetailPage({ params }: { params: { id: string 
               <div className="sm:col-span-2">
                 <dt className="text-sm font-medium text-gray-500 mb-2">Images</dt>
                 <dd className="mt-1">
-                  <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-                    {(item.images as string[]).map((image, idx) => (
-                      <div
+                  <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+                    {(item.images as string[]).map((imageUrl, idx) => (
+                      <a
                         key={idx}
-                        className="h-32 bg-gray-100 rounded flex items-center justify-center"
+                        href={imageUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="group relative aspect-square"
                       >
-                        <span className="text-4xl">📷</span>
-                      </div>
+                        <Image
+                          src={imageUrl}
+                          alt={`${item.name} - Image ${idx + 1}`}
+                          fill
+                          sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+                          className="object-cover rounded-lg border border-gray-300 group-hover:opacity-90 transition-opacity"
+                        />
+                      </a>
                     ))}
                   </div>
                 </dd>
