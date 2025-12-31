@@ -4,6 +4,7 @@ import { items, homes, storageUnits } from '@/db/schema';
 import { eq, ilike, and, or } from 'drizzle-orm';
 import Link from 'next/link';
 import { ExportButton } from './ExportButton';
+import { ItemsList } from './ItemsList';
 
 export default async function ItemsPage({
   searchParams,
@@ -246,89 +247,9 @@ export default async function ItemsPage({
       </div>
 
       {/* Items List */}
-      {allItems.length > 0 ? (
-        <div className="bg-white shadow rounded-lg overflow-hidden">
-          <ul className="divide-y divide-gray-200">
-            {allItems.map((item) => (
-              <li key={item.id}>
-                <Link
-                  href={`/items/${item.id}`}
-                  className="block hover:bg-gray-50 px-6 py-4"
-                >
-                  <div className="flex items-center justify-between">
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center space-x-3">
-                        <div className="flex-shrink-0">
-                          {item.images && (item.images as string[]).length > 0 ? (
-                            <div className="h-12 w-12 bg-gray-200 rounded flex items-center justify-center text-2xl">
-                              📷
-                            </div>
-                          ) : (
-                            <div className="h-12 w-12 bg-gray-100 rounded flex items-center justify-center text-2xl">
-                              📦
-                            </div>
-                          )}
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <p className="text-sm font-medium text-gray-900 truncate">
-                            {item.name}
-                          </p>
-                          <div className="flex items-center space-x-2 mt-1">
-                            <p className="text-sm text-gray-500 truncate">
-                              {item.category || 'Uncategorized'}
-                              {item.quantity && ` • Qty: ${item.quantity}`}
-                            </p>
-                          </div>
-                          {(item.room || item.box) && (
-                            <div className="flex items-center space-x-1 mt-1">
-                              {item.room && (
-                                <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-blue-100 text-blue-800">
-                                  🏠 {item.room.home.name} → {item.room.name}
-                                </span>
-                              )}
-                              {item.box && (
-                                <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-purple-100 text-purple-800">
-                                  🗄️ {item.box.storageUnit.name} → {item.box.label}
-                                </span>
-                              )}
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                    <div className="ml-4 flex-shrink-0 flex items-center space-x-4">
-                      <div className="text-right">
-                        <p className="text-sm font-medium text-gray-900">
-                          {item.status.replace('_', ' ')}
-                        </p>
-                        {item.value && (
-                          <p className="text-sm text-gray-500">${item.value}</p>
-                        )}
-                      </div>
-                      <svg
-                        className="h-5 w-5 text-gray-400"
-                        fill="none"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth="2"
-                        viewBox="0 0 24 24"
-                        stroke="currentColor"
-                      >
-                        <path d="M9 5l7 7-7 7" />
-                      </svg>
-                    </div>
-                  </div>
-                  {item.description && (
-                    <p className="mt-2 text-sm text-gray-600 truncate">
-                      {item.description}
-                    </p>
-                  )}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ) : (
+      <ItemsList items={allItems} homes={userHomes} storageUnits={userStorage} />
+
+      {allItems.length === 0 && (
         <div className="bg-white shadow rounded-lg p-12 text-center">
           <span className="text-6xl mb-4 block">🔍</span>
           <h3 className="text-lg font-medium text-gray-900 mb-2">No items found</h3>
