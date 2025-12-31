@@ -1,7 +1,7 @@
 import { auth } from '@/lib/auth/config';
 import { db } from '@/db/client';
 import { items, homes, storageUnits } from '@/db/schema';
-import { eq, count } from 'drizzle-orm';
+import { eq, count, sql, isNotNull } from 'drizzle-orm';
 import Link from 'next/link';
 
 export default async function Dashboard() {
@@ -24,6 +24,40 @@ export default async function Dashboard() {
     .from(storageUnits)
     .where(eq(storageUnits.userId, userId));
 
+  // Get all items for detailed stats
+  const allItems = await db.query.items.findMany({
+    where: eq(items.userId, userId),
+    with: {
+      room: { with: { home: true } },
+      box: { with: { storageUnit: true } },
+    },
+  });
+
+  // Calculate insights
+  const totalValue = allItems.reduce((sum, item) => sum + (Number(item.value) || 0), 0);
+
+  // Items by location
+  const itemsInHomes = allItems.filter(item => item.roomId).length;
+  const itemsInStorage = allItems.filter(item => item.boxId).length;
+  const itemsUnlocated = allItems.filter(item => !item.roomId && !item.boxId).length;
+
+  // Items by status
+  const statusCounts = allItems.reduce((acc, item) => {
+    acc[item.status] = (acc[item.status] || 0) + 1;
+    return acc;
+  }, {} as Record<string, number>);
+
+  // Top categories
+  const categoryCounts = allItems.reduce((acc, item) => {
+    const cat = item.category || 'Uncategorized';
+    acc[cat] = (acc[cat] || 0) + 1;
+    return acc;
+  }, {} as Record<string, number>);
+
+  const topCategories = Object.entries(categoryCounts)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 5);
+
   // Get recent items
   const recentItems = await db.query.items.findMany({
     where: eq(items.userId, userId),
@@ -41,7 +75,7 @@ export default async function Dashboard() {
       </div>
 
       {/* Stats Grid */}
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
         <Link
           href="/items"
           className="bg-white overflow-hidden shadow rounded-lg hover:shadow-md transition-shadow"
@@ -64,6 +98,26 @@ export default async function Dashboard() {
             </div>
           </div>
         </Link>
+
+        <div className="bg-white overflow-hidden shadow rounded-lg">
+          <div className="p-5">
+            <div className="flex items-center">
+              <div className="flex-shrink-0">
+                <span className="text-4xl">💰</span>
+              </div>
+              <div className="ml-5 w-0 flex-1">
+                <dl>
+                  <dt className="text-sm font-medium text-gray-500 truncate">
+                    Total Value
+                  </dt>
+                  <dd className="text-3xl font-semibold text-gray-900">
+                    ${totalValue.toLocaleString()}
+                  </dd>
+                </dl>
+              </div>
+            </div>
+          </div>
+        </div>
 
         <Link
           href="/homes"
@@ -111,6 +165,150 @@ export default async function Dashboard() {
           </div>
         </Link>
       </div>
+
+      {/* Insights Grid */}
+      {itemsCount.count > 0 && (
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+          {/* Location Breakdown */}
+          <div className="bg-white shadow rounded-lg p-6">
+            <h2 className="text-lg font-medium text-gray-900 mb-4">Items by Location</h2>
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center">
+                  <span className="text-2xl mr-3">🏠</span>
+                  <span className="text-sm font-medium text-gray-700">In Homes</span>
+                </div>
+                <div className="flex items-center">
+                  <span className="text-sm font-semibold text-gray-900 mr-2">{itemsInHomes}</span>
+                  <span className="text-xs text-gray-500">
+                    ({itemsCount.count > 0 ? Math.round((itemsInHomes / itemsCount.count) * 100) : 0}%)
+                  </span>
+                </div>
+              </div>
+              <div className="w-full bg-gray-200 rounded-full h-2">
+                <div
+                  className="bg-blue-600 h-2 rounded-full"
+                  style={{ width: `${itemsCount.count > 0 ? (itemsInHomes / itemsCount.count) * 100 : 0}%` }}
+                ></div>
+              </div>
+
+              <div className="flex items-center justify-between pt-2">
+                <div className="flex items-center">
+                  <span className="text-2xl mr-3">🗄️</span>
+                  <span className="text-sm font-medium text-gray-700">In Storage</span>
+                </div>
+                <div className="flex items-center">
+                  <span className="text-sm font-semibold text-gray-900 mr-2">{itemsInStorage}</span>
+                  <span className="text-xs text-gray-500">
+                    ({itemsCount.count > 0 ? Math.round((itemsInStorage / itemsCount.count) * 100) : 0}%)
+                  </span>
+                </div>
+              </div>
+              <div className="w-full bg-gray-200 rounded-full h-2">
+                <div
+                  className="bg-purple-600 h-2 rounded-full"
+                  style={{ width: `${itemsCount.count > 0 ? (itemsInStorage / itemsCount.count) * 100 : 0}%` }}
+                ></div>
+              </div>
+
+              {itemsUnlocated > 0 && (
+                <>
+                  <div className="flex items-center justify-between pt-2">
+                    <div className="flex items-center">
+                      <span className="text-2xl mr-3">📍</span>
+                      <span className="text-sm font-medium text-gray-700">Unlocated</span>
+                    </div>
+                    <div className="flex items-center">
+                      <span className="text-sm font-semibold text-gray-900 mr-2">{itemsUnlocated}</span>
+                      <span className="text-xs text-gray-500">
+                        ({itemsCount.count > 0 ? Math.round((itemsUnlocated / itemsCount.count) * 100) : 0}%)
+                      </span>
+                    </div>
+                  </div>
+                  <div className="w-full bg-gray-200 rounded-full h-2">
+                    <div
+                      className="bg-gray-400 h-2 rounded-full"
+                      style={{ width: `${itemsCount.count > 0 ? (itemsUnlocated / itemsCount.count) * 100 : 0}%` }}
+                    ></div>
+                  </div>
+                </>
+              )}
+            </div>
+          </div>
+
+          {/* Status Breakdown */}
+          <div className="bg-white shadow rounded-lg p-6">
+            <h2 className="text-lg font-medium text-gray-900 mb-4">Items by Status</h2>
+            <div className="space-y-3">
+              {Object.entries(statusCounts)
+                .sort((a, b) => b[1] - a[1])
+                .map(([status, count]) => {
+                  const statusEmoji =
+                    status === 'in_home' ? '🏠' :
+                    status === 'in_storage' ? '🗄️' :
+                    status === 'packed' ? '📦' :
+                    status === 'in_transit' ? '🚚' :
+                    status === 'donated' ? '💝' :
+                    status === 'sold' ? '💰' :
+                    status === 'disposed' ? '🗑️' : '📌';
+
+                  return (
+                    <div key={status}>
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center">
+                          <span className="text-2xl mr-3">{statusEmoji}</span>
+                          <span className="text-sm font-medium text-gray-700 capitalize">
+                            {status.replace('_', ' ')}
+                          </span>
+                        </div>
+                        <div className="flex items-center">
+                          <span className="text-sm font-semibold text-gray-900 mr-2">{count}</span>
+                          <span className="text-xs text-gray-500">
+                            ({itemsCount.count > 0 ? Math.round((count / itemsCount.count) * 100) : 0}%)
+                          </span>
+                        </div>
+                      </div>
+                      <div className="w-full bg-gray-200 rounded-full h-2 mt-1">
+                        <div
+                          className="bg-green-600 h-2 rounded-full"
+                          style={{ width: `${itemsCount.count > 0 ? (count / itemsCount.count) * 100 : 0}%` }}
+                        ></div>
+                      </div>
+                    </div>
+                  );
+                })}
+            </div>
+          </div>
+
+          {/* Top Categories */}
+          {topCategories.length > 0 && (
+            <div className="bg-white shadow rounded-lg p-6">
+              <h2 className="text-lg font-medium text-gray-900 mb-4">Top Categories</h2>
+              <div className="space-y-3">
+                {topCategories.map(([category, count]) => (
+                  <div key={category}>
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm font-medium text-gray-700">{category}</span>
+                      <div className="flex items-center">
+                        <span className="text-sm font-semibold text-gray-900 mr-2">{count}</span>
+                        <span className="text-xs text-gray-500">
+                          ({itemsCount.count > 0 ? Math.round((count / itemsCount.count) * 100) : 0}%)
+                        </span>
+                      </div>
+                    </div>
+                    <div className="w-full bg-gray-200 rounded-full h-2 mt-1">
+                      <div
+                        className="bg-indigo-600 h-2 rounded-full"
+                        style={{ width: `${itemsCount.count > 0 ? (count / itemsCount.count) * 100 : 0}%` }}
+                      ></div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Quick Actions */}
       <div className="bg-white shadow rounded-lg p-6">
