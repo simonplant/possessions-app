@@ -1,277 +1,324 @@
-# CLAUDE.md
+# Claude Code Guide - Possessions App
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+**Project**: Personal inventory management with AI-powered features
+**Stack**: Next.js 16, PostgreSQL, Redis, Drizzle ORM, Claude API
+**Architecture**: Monolith with clear service boundaries
 
-## Project Overview
+---
 
-Possessions is a mobile-first web application for personal inventory management with AI-powered features. The app helps users track items across homes and storage units, manage moving logistics, and maintain documentation for insurance and estate planning.
+## 📊 Current State
 
-## Architecture
+### Completed Features
+✅ **Core Schema**: properties → locations → containers → items with history tracking
+✅ **Moving Workflow**: Project and task management for moves
+✅ **API Layer**: 20+ RESTful endpoints with authentication
+✅ **UI Pages**: Properties, containers, and moving project management
+✅ **Components**: CameraCapture, BatchItemReview
 
-### Monolith with Service Boundaries
+### Tech Stack
+- **Framework**: Next.js 16 (App Router) with TypeScript
+- **Database**: PostgreSQL 16 with Drizzle ORM
+- **Queue**: BullMQ with Redis 7
+- **AI**: Anthropic Claude API (Vision and Messages)
+- **Styling**: Tailwind CSS 4
 
-The codebase follows a **monolith architecture** with clearly separated services that communicate through well-defined interfaces. This approach allows for:
-- Single codebase deployment
-- Clear service boundaries for future extraction if needed
-- Dependency injection for testability
-- Cloud-agnostic patterns
+---
+
+## 🗄️ Database Schema
+
+### Core Hierarchy
+```
+User → Property → Location → Item
+                         ↓
+                   Container → Item
+                         ↓
+                  ItemHistory (audit log)
+
+MovingProject → MovingTask
+```
+
+### Tables
+- **properties** - Homes, storage units, offices (unified)
+- **locations** - Fixed areas within properties (rooms, zones, shelves)
+- **containers** - Movable storage units (boxes, bins, suitcases)
+- **items** - Possessions with state tracking
+- **item_history** - Immutable event log (append-only)
+- **moving_projects** - Moving workflow tracking
+- **moving_tasks** - Checklist items for moves
+
+### Item States
+`ACTIVE` | `PACKED` | `IN_TRANSIT` | `STORED` | `LOANED` | `UNKNOWN`
+
+---
+
+## 🏗️ Architecture
 
 ### Service Layer (`src/services/`)
+Services handle all business logic:
 
-Each service encapsulates specific business logic:
+- **InventoryService** - Properties, locations, containers, items CRUD
+- **HistoryService** - Immutable event logging ("Truth Over Time")
+- **MovingService** - Moving projects and tasks
+- **VisionService** - Image analysis with Claude Vision API
+- **SearchService** - Full-text search across items
+- **ChatService** - Natural language queries with Claude
 
-- **InventoryService** (`inventory/`) - CRUD operations for properties, locations, containers, and items with history tracking
-- **HistoryService** (`history/`) - Immutable event logging for "Truth Over Time" item tracking
-- **MovingService** (`moving/`) - Moving project management with task checklists (Phase 2)
-- **VisionService** (`vision/`) - Image analysis using Claude Vision API to extract item information from photos
-- **SearchService** (`search/`) - Full-text and filtered search across items with location-based queries
-- **ChatService** (`chat/`) - Natural language interface for querying items using Claude API
-- **IntegrationService** (`integration/`) - External API integrations (moving services, etc.)
-- **OrchestratorService** (`orchestrator/`) - Coordinate multi-step workflows across services
-
-Services are instantiated via **ServiceFactory** (`src/lib/service-factory.ts`) for centralized dependency injection.
-
-### Database Schema (`src/db/schema/`)
-
-Unified hierarchical model:
-
-**Property → Location → Item**
-**Property → Location → Container → Item**
-
-Key schema files:
-- `users.ts` - User accounts
-- `properties.ts` - Unified properties (homes, storage units, offices)
-- `locations.ts` - Fixed areas within properties (rooms, zones, shelves)
-- `containers.ts` - Movable storage units (boxes, bins, suitcases)
-- `items.ts` - Items with flexible attributes
-- `item-history.ts` - Immutable event log (append-only audit trail)
-- `moving-projects.ts` - Moving workflow with tasks
-- `relations.ts` - Drizzle ORM relations between tables
-
-Items track state (ACTIVE, PACKED, IN_TRANSIT, STORED, LOANED, UNKNOWN) with complete history.
+**Access via ServiceFactory**:
+```typescript
+const factory = ServiceFactory.getInstance();
+const service = factory.getInventoryService();
+```
 
 ### API Routes (`src/app/api/`)
-
-Next.js API routes serve as the **API Gateway**, handling:
+Next.js API routes act as API Gateway:
+- Authentication via NextAuth
 - Request validation
-- Authentication (when implemented)
-- Rate limiting (when implemented)
 - Service coordination
-- Response formatting
+- `/api/properties` - Property management
+- `/api/containers` - Container operations
+- `/api/moves` - Moving workflow
+- `/api/items/[id]/history` - Item history timeline
 
 ### Queue System (`src/lib/queue/`)
+BullMQ handles async operations:
+- **visionQueue** - Image analysis jobs
+- **itemQueue** - Bulk operations
+- **exportQueue** - Report generation
 
-**BullMQ** with Redis handles asynchronous job processing:
+Workers run separately: `npm run workers`
 
-- **visionQueue** - Image analysis jobs with Claude Vision API (high latency operations)
-- **itemQueue** - Bulk operations on items (updates, deletes, moves)
-- **exportQueue** - Report and export generation
+---
 
-Queue infrastructure:
-- `connection.ts` - Redis connection for BullMQ
-- `queues.ts` - Queue definitions and job type interfaces
-- `workers.ts` - Worker implementations that process jobs
-- `src/workers.ts` - Worker process entry point
+## 🎯 What to Build Next
 
-Workers run in a separate process (`npm run workers`) and can scale independently from the web server.
+### Phase 3: Cost Tracking & Analytics
+**Goal**: Help users understand storage costs and make informed decisions
 
-## Development Commands
+**Tasks**:
+1. Create `CostAnalyticsService`:
+   - Calculate monthly costs across all properties
+   - Track cost history over time
+   - Generate cost reports by property/category
+   - Alert on long-term storage (cost threshold)
 
-### Local Development
+2. Build API endpoints:
+   - `GET /api/analytics/costs` - Cost breakdown and trends
+   - `GET /api/analytics/storage-duration` - How long items stored
+   - `GET /api/analytics/total-value` - Net worth calculation
 
+3. Create UI pages:
+   - `/analytics/costs` - Cost dashboard with charts
+   - Property detail page enhancements (show monthly cost)
+
+**Schema**: `monthlyCost` and `costStartDate` already in `properties` table
+
+---
+
+### Phase 4: Video & Offline
+
+**Video Capture**:
+- Walk through room recording video
+- AI batch detection from video frames
+- Extract multiple items from single video
+- Create items + containers in batch
+
+**Offline Mode**:
+- PWA with service worker
+- Sync queue for offline operations
+- Local IndexedDB storage
+- Background sync when online
+
+---
+
+### Phase 5: Advanced Features
+- Enhanced search and filters
+- AI-powered insights and recommendations
+- PDF/CSV export capabilities
+- Integration with moving companies
+
+---
+
+## 💻 Development Commands
+
+### Setup
 ```bash
-# Start PostgreSQL and Redis
-npm run docker:up
-
-# Push database schema (first time or after schema changes)
-npm run db:push
-
-# Start development server (http://localhost:3000)
-npm run dev
-
-# Start background workers (separate terminal)
-npm run workers
-
-# View database in Drizzle Studio (http://localhost:4983)
-npm run db:studio
+npm install                  # Install dependencies
+cp .env.example .env.local  # Configure environment
+npm run docker:up           # Start PostgreSQL + Redis
+npm run db:push             # Push schema to database
 ```
 
-### Database Operations
-
+### Daily Development
 ```bash
-# Generate migrations from schema changes
-npm run db:generate
-
-# Apply migrations to database
-npm run db:migrate
-
-# Push schema directly to database (development only)
-npm run db:push
-
-# Open Drizzle Studio database viewer
-npm run db:studio
+npm run dev        # Start dev server (http://localhost:3000)
+npm run workers    # Start background workers (separate terminal)
+npm run db:studio  # Database viewer (http://localhost:4983)
 ```
 
-### Docker Commands
-
+### Database
 ```bash
-# Start PostgreSQL and Redis containers
-npm run docker:up
-
-# Stop all containers
-npm run docker:down
-
-# View all logs
-npm run docker:logs
-
-# View PostgreSQL logs only
-npm run docker:logs:postgres
-
-# View Redis logs only
-npm run docker:logs:redis
+npm run db:push      # Push schema changes
+npm run db:generate  # Generate migrations
+npm run db:migrate   # Apply migrations
 ```
 
-### Code Quality
-
+### Quality
 ```bash
-# Run ESLint
-npm run lint
-
-# Format code with Prettier
-npm run format
-
-# Check formatting without changes
-npm run format:check
-
-# TypeScript type checking
-npm run type-check
-
-# Production build
-npm run build
+npm run lint         # ESLint
+npm run type-check   # TypeScript
+npm run format       # Prettier
+npm run build        # Production build
 ```
 
-## Database Schema Changes
+---
 
-When modifying the database schema:
+## 🔑 Key Patterns
 
-1. Edit schema files in `src/db/schema/`
-2. Run `npm run db:push` for quick iteration (development)
-   - OR run `npm run db:generate` then `npm run db:migrate` for migration-based approach
-3. Update TypeScript types are automatically inferred by Drizzle ORM
-
-## Environment Variables
-
-Copy `.env.example` to `.env.local` and configure:
-
-- `DATABASE_URL` - PostgreSQL connection string (default: `postgresql://possessions:possessions_dev@localhost:5432/possessions`)
-- `REDIS_URL` - Redis connection string (default: `redis://localhost:6379`)
-- `ANTHROPIC_API_KEY` - Claude API key for vision and chat features
-- `NEXT_PUBLIC_APP_URL` - Application URL (default: `http://localhost:3000`)
-
-## Key Implementation Patterns
-
-### Service Usage in API Routes
-
+### Creating Items with History
 ```typescript
-import { ServiceFactory } from '@/lib/service-factory';
-
-const factory = ServiceFactory.getInstance();
-const inventoryService = factory.getInventoryService();
-const items = await inventoryService.getUserItems(userId);
+await inventoryService.createItemWithHistory({
+  itemData: { name, currentPropertyId, state: 'ACTIVE', ... },
+  actorId: session.user.id,
+  evidencePhotoUrl: 'https://...',
+});
 ```
 
-### Database Access
+### Moving Items
+```typescript
+await inventoryService.moveItem({
+  itemId,
+  toPropertyId,
+  toLocationId,
+  actorId: session.user.id,
+  evidencePhotoUrl: 'https://...',
+  notes: 'Moved for renovation',
+});
+```
 
-Always use services for database operations rather than direct database access. Services handle business logic and maintain consistency.
-
-### Queue Usage in API Routes
-
-For long-running operations, use queues instead of processing synchronously:
-
+### Using Queues
 ```typescript
 import { visionQueue } from '@/lib/queue/queues';
 
-// Add job to queue
 const job = await visionQueue.add('analyze-image', {
   imageUrl: 'https://...',
   userId: '123',
   itemId: '456',
 });
 
-// Return job ID to client
-return { jobId: job.id };
-
-// Client can poll for status
-const job = await visionQueue.getJob(jobId);
-const state = await job.getState(); // 'waiting', 'active', 'completed', 'failed'
-const result = job.returnvalue; // Available when completed
+// Client polls for results
+const status = await job.getState();
+const result = job.returnvalue;
 ```
 
-### AI Features
+---
 
-- **Vision Service**: Analyzes images to extract item information (uses Claude Vision API)
-- **Chat Service**: Provides natural language interface for querying inventory (uses Claude Messages API)
+## 📝 Feature Flags
 
-Both services require `ANTHROPIC_API_KEY` environment variable.
-
-### Background Workers
-
-Workers process queued jobs asynchronously. They run in a separate process and can be scaled independently:
+Control feature rollout in `.env.local`:
 
 ```bash
-# Start workers (in separate terminal)
-npm run workers
+NEXT_PUBLIC_ENABLE_HISTORY=true      # Item history tracking
+NEXT_PUBLIC_ENABLE_MOVES=true        # Moving workflow
+NEXT_PUBLIC_ENABLE_VIDEO=false       # Video capture (Phase 4)
+NEXT_PUBLIC_OFFLINE_MODE=false       # PWA offline (Phase 4)
 ```
 
-Workers automatically retry failed jobs with exponential backoff. Monitor worker logs to see job processing in real-time.
+---
 
-## Technology Stack
+## 🚫 Important Rules
 
-- **Framework**: Next.js 16 (App Router) with TypeScript
-- **Database**: PostgreSQL 16 with Drizzle ORM
-- **Queue**: BullMQ with Redis 7
-- **AI**: Anthropic Claude API (Vision and Messages)
-- **Styling**: Tailwind CSS 4
-- **Development**: Docker Compose for local PostgreSQL and Redis
+### Clean Code Policy
+⚠️ **This is a NEW prototype** - See `CLEAN_CODE_POLICY.md`
 
-## Project Structure
+1. **NO backwards compatibility** unless explicitly requested
+2. **NO legacy code** - clean, modern solutions only
+3. **NO migration scripts** - this is not replacing an old system
+4. **ASK FIRST** before adding compatibility layers
+
+**Default**: Build clean, simple, production-ready code.
+
+---
+
+## 📂 Project Structure
 
 ```
 src/
-├── app/                 # Next.js app router pages and API routes
-│   ├── api/            # API endpoints (API Gateway layer)
-│   └── ...             # Pages and layouts
-├── db/                 # Database layer
-│   ├── schema/         # Drizzle schema definitions
-│   ├── migrations/     # Database migrations
-│   └── client.ts       # Database client
-├── services/           # Business logic services
-│   ├── inventory/      # Item/home/storage CRUD
-│   ├── vision/         # Image analysis
-│   ├── search/         # Search functionality
-│   ├── chat/           # Natural language queries
-│   ├── integration/    # External APIs
-│   └── orchestrator/   # Multi-service workflows
-├── lib/                # Shared utilities
-│   ├── queue/          # BullMQ queue infrastructure
-│   │   ├── connection.ts   # Redis connection
-│   │   ├── queues.ts       # Queue definitions
-│   │   └── workers.ts      # Worker implementations
-│   ├── service-factory.ts  # Dependency injection
-│   ├── auth/           # Authentication utilities
-│   ├── claude/         # Claude API helpers
-│   └── utils/          # General utilities
-├── middleware/         # Next.js middleware (auth, rate limiting)
-├── types/              # Shared TypeScript types
-└── workers.ts          # Worker process entry point
+├── app/
+│   ├── (app)/              # Authenticated pages
+│   │   ├── properties/     # Properties UI
+│   │   ├── containers/     # Containers UI
+│   │   └── moves/          # Moving projects UI
+│   └── api/                # API routes
+│       ├── properties/     # Properties endpoints
+│       ├── containers/     # Containers endpoints
+│       ├── locations/      # Locations endpoints
+│       ├── moves/          # Moving endpoints
+│       └── tasks/          # Task endpoints
+├── components/             # Reusable UI components
+├── db/
+│   ├── schema/             # Drizzle schema definitions
+│   └── client.ts           # Database client
+├── services/               # Business logic layer
+│   ├── inventory/          # Core CRUD operations
+│   ├── history/            # Event logging
+│   ├── moving/             # Moving workflow
+│   ├── vision/             # AI image analysis
+│   ├── search/             # Search functionality
+│   └── chat/               # Natural language queries
+└── lib/
+    ├── queue/              # BullMQ infrastructure
+    ├── service-factory.ts  # Dependency injection
+    └── feature-flags.ts    # Feature toggles
 ```
 
-## First-Time Setup
+---
 
-1. Install dependencies: `npm install`
-2. Copy environment file: `cp .env.example .env.local`
-3. Add your Claude API key to `.env.local`
-4. Start PostgreSQL and Redis: `npm run docker:up`
-5. Initialize database: `npm run db:push`
-6. Start development server: `npm run dev`
-7. Start background workers (separate terminal): `npm run workers`
+## 🔍 Quick Reference
+
+### Find Things
+```bash
+# Find schema tables
+ls src/db/schema/
+
+# Find services
+ls src/services/
+
+# Find API routes
+find src/app/api -name "route.ts"
+
+# Find UI pages
+find src/app/\(app\) -name "page.tsx"
+```
+
+### Common Files
+- Schema: `src/db/schema/*.ts`
+- Services: `src/services/*/index.ts`
+- API: `src/app/api/*/route.ts`
+- UI: `src/app/(app)/*/page.tsx`
+
+---
+
+## 🎨 UI Patterns
+
+### Mobile-First Design
+- All pages responsive (mobile → tablet → desktop)
+- Touch-optimized controls
+- CameraCapture component for photos
+- Progressive enhancement
+
+### Component Library
+- Tailwind CSS utility classes
+- Lucide React icons
+- Next.js Image optimization
+- Client components for interactivity
+
+---
+
+## 📞 Need Help?
+
+1. Check this CLAUDE.md file
+2. Review CLEAN_CODE_POLICY.md
+3. Check schema in `src/db/schema/`
+4. Review existing services for patterns
+
+**Remember**: Build clean, simple, production-ready features. Ask before adding complexity!
