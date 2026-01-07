@@ -1,22 +1,25 @@
 import { auth } from '@/lib/auth/config';
-import { NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 
-export default auth((req) => {
-  const { pathname } = req.nextUrl;
+export async function proxy(request: NextRequest) {
+  const { pathname } = request.nextUrl;
 
   // Public routes that don't require authentication
   const publicRoutes = ['/auth/signin', '/auth/signup', '/api/auth'];
   const isPublicRoute = publicRoutes.some((route) => pathname.startsWith(route));
 
+  // Get session
+  const session = await auth();
+
   // If not authenticated and trying to access protected route
-  if (!req.auth && !isPublicRoute) {
-    const signInUrl = new URL('/auth/signin', req.url);
+  if (!session && !isPublicRoute) {
+    const signInUrl = new URL('/auth/signin', request.url);
     signInUrl.searchParams.set('callbackUrl', pathname);
     return NextResponse.redirect(signInUrl);
   }
 
   return NextResponse.next();
-});
+}
 
 export const config = {
   matcher: [
