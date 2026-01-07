@@ -3,6 +3,7 @@
 **Project**: Personal inventory management with AI-powered features
 **Stack**: Next.js 16, PostgreSQL, Redis, Drizzle ORM, Claude API
 **Architecture**: Monolith with clear service boundaries
+**Development**: Solo developer optimized with automated quality gates
 
 ---
 

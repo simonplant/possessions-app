@@ -1,0 +1,10 @@
+#!/usr/bin/env sh
+. "$(dirname -- "$0")/_/husky.sh"
+
+echo "🧪 Running tests before push..."
+
+# Run tests (without coverage for speed)
+npm run test:unit -- --silent
+npm run test:integration -- --silent
+
+echo "✅ All tests passed! Pushing..."

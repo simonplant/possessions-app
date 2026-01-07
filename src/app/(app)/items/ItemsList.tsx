@@ -70,7 +70,7 @@ export function ItemsList({
     setLoading(true);
     try {
       const itemIds = Array.from(selectedItems);
-      let data: any = {};
+      const data: any = {};
 
       if (bulkAction === 'updateStatus' && bulkStatus) {
         data.status = bulkStatus;

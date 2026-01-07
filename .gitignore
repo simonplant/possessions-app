@@ -41,5 +41,8 @@ yarn-error.log*
 next-env.d.ts
 public/uploads/
 
+# testing
+coverage/
+
 # claude code
 .claude/
