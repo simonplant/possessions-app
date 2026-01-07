@@ -147,13 +147,6 @@ export default function MoveDetailPage() {
               >
                 <Trash2 className="w-5 h-5" />
               </button>
-              <Link
-                href={`/moves/${project.id}/edit`}
-                className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
-              >
-                <Edit className="w-4 h-4" />
-                Edit
-              </Link>
             </div>
           </div>
 

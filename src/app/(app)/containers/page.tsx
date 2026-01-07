@@ -1,8 +1,6 @@
 import Link from 'next/link';
 import { Package, Plus, Camera } from 'lucide-react';
-import { getServerSession } from 'next-auth';
-import { authOptions } from '@/app/api/auth/[...nextauth]/route';
-import { redirect } from 'next/navigation';
+import { auth } from '@/lib/auth/config';
 import { ServiceFactory } from '@/lib/service-factory';
 
 /**
@@ -10,16 +8,13 @@ import { ServiceFactory } from '@/lib/service-factory';
  * PHASE 1: View all containers with quick-create access
  */
 export default async function ContainersPage() {
-  const session = await getServerSession(authOptions);
-
-  if (!session?.user?.id) {
-    redirect('/auth/signin');
-  }
+  const session = await auth();
+  const userId = session!.user!.id;
 
   const factory = ServiceFactory.getInstance();
   const inventoryService = factory.getInventoryService();
 
-  const containers = await inventoryService.getUserContainers(session.user.id);
+  const containers = await inventoryService.getUserContainers(userId);
 
   return (
     <div className="min-h-screen bg-gray-50">

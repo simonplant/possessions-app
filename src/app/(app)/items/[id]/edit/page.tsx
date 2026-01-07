@@ -5,8 +5,20 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
 
-type Home = { id: string; name: string; rooms: { id: string; name: string }[] };
-type StorageUnit = { id: string; name: string; boxes: { id: string; label: string }[] };
+type Property = {
+  id: string;
+  name: string;
+  type: string;
+  locations?: { id: string; name: string }[];
+};
+
+type Container = {
+  id: string;
+  name: string;
+  currentPropertyId?: string;
+  currentLocationId?: string;
+};
+
 type Item = {
   id: string;
   name: string;
@@ -15,9 +27,10 @@ type Item = {
   subCategory: string | null;
   quantity: number | null;
   value: string | null;
-  status: string;
-  roomId: string | null;
-  boxId: string | null;
+  state: string;
+  currentPropertyId: string | null;
+  currentLocationId: string | null;
+  currentContainerId: string | null;
   customLocation: string | null;
   notes: string | null;
   images: string[] | null;
@@ -31,37 +44,34 @@ export default function EditItemPage({ params }: { params: { id: string } }) {
   const [uploading, setUploading] = useState(false);
   const [item, setItem] = useState<Item | null>(null);
 
-  const [homes, setHomes] = useState<Home[]>([]);
-  const [storageUnits, setStorageUnits] = useState<StorageUnit[]>([]);
-  const [selectedHome, setSelectedHome] = useState('');
-  const [selectedStorage, setSelectedStorage] = useState('');
+  const [properties, setProperties] = useState<Property[]>([]);
+  const [containers, setContainers] = useState<Container[]>([]);
+  const [selectedProperty, setSelectedProperty] = useState('');
+  const [selectedContainer, setSelectedContainer] = useState('');
 
-  // Load item data, homes, and storage units on mount
+  // Load item data, properties, and containers on mount
   useEffect(() => {
     Promise.all([
       fetch(`/api/items/${params.id}`).then(r => r.json()),
-      fetch('/api/homes').then(r => r.json()),
-      fetch('/api/storage').then(r => r.json())
-    ]).then(([itemData, homesData, storageData]) => {
-      const loadedItem = itemData.item;
+      fetch('/api/properties').then(r => r.json()),
+      fetch('/api/containers').then(r => r.json())
+    ]).then(([itemData, propsData, containersData]) => {
+      const loadedItem = itemData.item || itemData;
       setItem(loadedItem);
       setUploadedImages(loadedItem.images || []);
-      setHomes(homesData);
-      setStorageUnits(storageData);
+      setProperties(propsData.data || propsData || []);
+      setContainers(containersData.data || containersData || []);
 
-      // Set selected home/storage based on item's roomId/boxId
-      if (loadedItem.roomId) {
-        const home = homesData.find((h: Home) =>
-          h.rooms.some(r => r.id === loadedItem.roomId)
-        );
-        if (home) setSelectedHome(home.id);
+      // Set selected property/container based on item's current location
+      if (loadedItem.currentPropertyId) {
+        setSelectedProperty(loadedItem.currentPropertyId);
       }
-      if (loadedItem.boxId) {
-        const storage = storageData.find((s: StorageUnit) =>
-          s.boxes.some(b => b.id === loadedItem.boxId)
-        );
-        if (storage) setSelectedStorage(storage.id);
+      if (loadedItem.currentContainerId) {
+        setSelectedContainer(loadedItem.currentContainerId);
       }
+    }).catch(err => {
+      console.error('Failed to load item data:', err);
+      setError('Failed to load item data');
     });
   }, [params.id]);
 
@@ -117,9 +127,10 @@ export default function EditItemPage({ params }: { params: { id: string } }) {
       subCategory: formData.get('subCategory'),
       quantity: formData.get('quantity'),
       value: formData.get('value'),
-      status: formData.get('status'),
-      roomId: formData.get('roomId') || null,
-      boxId: formData.get('boxId') || null,
+      state: formData.get('state'),
+      currentPropertyId: formData.get('propertyId') || null,
+      currentLocationId: formData.get('locationId') || null,
+      currentContainerId: formData.get('containerId') || null,
       customLocation: formData.get('customLocation'),
       notes: formData.get('notes'),
       images: uploadedImages,
@@ -127,7 +138,7 @@ export default function EditItemPage({ params }: { params: { id: string } }) {
 
     try {
       const response = await fetch(`/api/items/${params.id}`, {
-        method: 'PATCH',
+        method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(data),
       });
@@ -145,10 +156,14 @@ export default function EditItemPage({ params }: { params: { id: string } }) {
     }
   };
 
+  const selectedPropertyData = properties.find(p => p.id === selectedProperty);
+
   if (!item) {
     return (
-      <div className="max-w-2xl mx-auto p-6">
-        <div className="text-center">Loading...</div>
+      <div className="max-w-2xl mx-auto">
+        <div className="bg-white shadow rounded-lg p-6">
+          <p className="text-gray-600">Loading...</p>
+        </div>
       </div>
     );
   }
@@ -186,6 +201,7 @@ export default function EditItemPage({ params }: { params: { id: string } }) {
               required
               defaultValue={item.name}
               className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md text-gray-900 focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+              placeholder="e.g., Living Room Couch"
             />
           </div>
 
@@ -200,6 +216,7 @@ export default function EditItemPage({ params }: { params: { id: string } }) {
               rows={3}
               defaultValue={item.description || ''}
               className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md text-gray-900 focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+              placeholder="Add details about this item..."
             />
           </div>
 
@@ -209,6 +226,7 @@ export default function EditItemPage({ params }: { params: { id: string } }) {
               Images
             </label>
 
+            {/* Upload Button */}
             <div className="mb-4">
               <label className="cursor-pointer inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50">
                 <input
@@ -226,6 +244,7 @@ export default function EditItemPage({ params }: { params: { id: string } }) {
               </p>
             </div>
 
+            {/* Image Previews */}
             {uploadedImages.length > 0 && (
               <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
                 {uploadedImages.map((url, index) => (
@@ -272,6 +291,7 @@ export default function EditItemPage({ params }: { params: { id: string } }) {
                 id="category"
                 defaultValue={item.category || ''}
                 className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md text-gray-900 focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                placeholder="e.g., Furniture"
               />
             </div>
 
@@ -285,6 +305,7 @@ export default function EditItemPage({ params }: { params: { id: string } }) {
                 id="subCategory"
                 defaultValue={item.subCategory || ''}
                 className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md text-gray-900 focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                placeholder="e.g., Seating"
               />
             </div>
           </div>
@@ -317,29 +338,28 @@ export default function EditItemPage({ params }: { params: { id: string } }) {
                 step="0.01"
                 defaultValue={item.value || ''}
                 className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md text-gray-900 focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                placeholder="0.00"
               />
             </div>
           </div>
 
-          {/* Status */}
+          {/* State */}
           <div>
-            <label htmlFor="status" className="block text-sm font-medium text-gray-700">
-              Status
+            <label htmlFor="state" className="block text-sm font-medium text-gray-700">
+              State
             </label>
             <select
-              name="status"
-              id="status"
-              defaultValue={item.status}
+              name="state"
+              id="state"
+              defaultValue={item.state || 'ACTIVE'}
               className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md text-gray-900 focus:outline-none focus:ring-blue-500 focus:border-blue-500"
             >
-              <option value="in_home">In Home</option>
-              <option value="in_storage">In Storage</option>
-              <option value="packed">Packed</option>
-              <option value="in_transit">In Transit</option>
-              <option value="unpacked">Unpacked</option>
-              <option value="to_sell">To Sell</option>
-              <option value="sold">Sold</option>
-              <option value="donated">Donated</option>
+              <option value="ACTIVE">Active</option>
+              <option value="STORED">Stored</option>
+              <option value="PACKED">Packed</option>
+              <option value="IN_TRANSIT">In Transit</option>
+              <option value="LOANED">Loaned</option>
+              <option value="UNKNOWN">Unknown</option>
             </select>
           </div>
 
@@ -347,82 +367,73 @@ export default function EditItemPage({ params }: { params: { id: string } }) {
           <div className="space-y-4">
             <h3 className="text-sm font-medium text-gray-700">Location</h3>
 
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 p-4 bg-gray-50 rounded-lg">
+            {/* Property & Location */}
+            <div className="p-4 bg-blue-50 rounded-lg border-l-4 border-blue-500">
+              <p className="text-xs font-medium text-gray-600 mb-3">🏠 Property Location</p>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                  <label htmlFor="propertyId" className="block text-sm font-medium text-gray-700 mb-1">
+                    Property
+                  </label>
+                  <select
+                    name="propertyId"
+                    id="propertyId"
+                    value={selectedProperty}
+                    onChange={(e) => setSelectedProperty(e.target.value)}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md text-gray-900 focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                  >
+                    <option value="">None</option>
+                    {properties.map(property => (
+                      <option key={property.id} value={property.id}>
+                        {property.name} ({property.type})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label htmlFor="locationId" className="block text-sm font-medium text-gray-700 mb-1">
+                    Location
+                  </label>
+                  <select
+                    name="locationId"
+                    id="locationId"
+                    disabled={!selectedProperty}
+                    defaultValue={item.currentLocationId || ''}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md text-gray-900 focus:outline-none focus:ring-blue-500 focus:border-blue-500 disabled:bg-gray-100"
+                  >
+                    <option value="">None</option>
+                    {selectedPropertyData?.locations?.map(location => (
+                      <option key={location.id} value={location.id}>{location.name}</option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            {/* Container */}
+            <div className="p-4 bg-purple-50 rounded-lg border-l-4 border-purple-500">
+              <p className="text-xs font-medium text-gray-600 mb-3">📦 Container</p>
               <div>
-                <label htmlFor="homeId" className="block text-sm font-medium text-gray-700 mb-1">
-                  Home
+                <label htmlFor="containerId" className="block text-sm font-medium text-gray-700 mb-1">
+                  Container
                 </label>
                 <select
-                  name="homeId"
-                  id="homeId"
-                  value={selectedHome}
-                  onChange={(e) => setSelectedHome(e.target.value)}
+                  name="containerId"
+                  id="containerId"
+                  value={selectedContainer}
+                  onChange={(e) => setSelectedContainer(e.target.value)}
                   className="w-full px-3 py-2 border border-gray-300 rounded-md text-gray-900 focus:outline-none focus:ring-blue-500 focus:border-blue-500"
                 >
                   <option value="">None</option>
-                  {homes.map(home => (
-                    <option key={home.id} value={home.id}>{home.name}</option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label htmlFor="roomId" className="block text-sm font-medium text-gray-700 mb-1">
-                  Room
-                </label>
-                <select
-                  name="roomId"
-                  id="roomId"
-                  defaultValue={item.roomId || ''}
-                  disabled={!selectedHome}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md text-gray-900 focus:outline-none focus:ring-blue-500 focus:border-blue-500 disabled:bg-gray-100"
-                >
-                  <option value="">None</option>
-                  {selectedHome && homes.find(h => h.id === selectedHome)?.rooms.map(room => (
-                    <option key={room.id} value={room.id}>{room.name}</option>
+                  {containers.map(container => (
+                    <option key={container.id} value={container.id}>{container.name}</option>
                   ))}
                 </select>
               </div>
             </div>
 
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 p-4 bg-gray-50 rounded-lg">
-              <div>
-                <label htmlFor="storageId" className="block text-sm font-medium text-gray-700 mb-1">
-                  Storage Unit
-                </label>
-                <select
-                  name="storageId"
-                  id="storageId"
-                  value={selectedStorage}
-                  onChange={(e) => setSelectedStorage(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md text-gray-900 focus:outline-none focus:ring-blue-500 focus:border-blue-500"
-                >
-                  <option value="">None</option>
-                  {storageUnits.map(unit => (
-                    <option key={unit.id} value={unit.id}>{unit.name}</option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label htmlFor="boxId" className="block text-sm font-medium text-gray-700 mb-1">
-                  Box
-                </label>
-                <select
-                  name="boxId"
-                  id="boxId"
-                  defaultValue={item.boxId || ''}
-                  disabled={!selectedStorage}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md text-gray-900 focus:outline-none focus:ring-blue-500 focus:border-blue-500 disabled:bg-gray-100"
-                >
-                  <option value="">None</option>
-                  {selectedStorage && storageUnits.find(u => u.id === selectedStorage)?.boxes.map(box => (
-                    <option key={box.id} value={box.id}>{box.label}</option>
-                  ))}
-                </select>
-              </div>
-            </div>
-
+            {/* Custom Location */}
             <div>
               <label htmlFor="customLocation" className="block text-sm font-medium text-gray-700 mb-1">
                 Custom Location (Optional)
@@ -433,6 +444,7 @@ export default function EditItemPage({ params }: { params: { id: string } }) {
                 id="customLocation"
                 defaultValue={item.customLocation || ''}
                 className="w-full px-3 py-2 border border-gray-300 rounded-md text-gray-900 focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                placeholder="e.g., Top shelf, Back corner"
               />
             </div>
           </div>
@@ -448,6 +460,7 @@ export default function EditItemPage({ params }: { params: { id: string } }) {
               rows={3}
               defaultValue={item.notes || ''}
               className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md text-gray-900 focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+              placeholder="Additional notes..."
             />
           </div>
 

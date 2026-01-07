@@ -1,6 +1,6 @@
 import { auth } from '@/lib/auth/config';
 import { db } from '@/db/client';
-import { items, homes, storageUnits } from '@/db/schema';
+import { items, properties, containers } from '@/db/schema';
 import { eq, ilike, and, or } from 'drizzle-orm';
 import Link from 'next/link';
 import { ExportButton } from './ExportButton';
@@ -11,12 +11,11 @@ export default async function ItemsPage({
 }: {
   searchParams: Promise<{
     search?: string;
-    status?: string;
+    state?: string;
     category?: string;
-    homeId?: string;
-    roomId?: string;
-    storageId?: string;
-    boxId?: string;
+    propertyId?: string;
+    locationId?: string;
+    containerId?: string;
   }>;
 }) {
   const session = await auth();
@@ -37,20 +36,24 @@ export default async function ItemsPage({
     );
   }
 
-  if (params.status) {
-    conditions.push(eq(items.status, params.status as any));
+  if (params.state) {
+    conditions.push(eq(items.state, params.state as any));
   }
 
   if (params.category) {
     conditions.push(eq(items.category, params.category));
   }
 
-  if (params.roomId) {
-    conditions.push(eq(items.roomId, params.roomId));
+  if (params.propertyId) {
+    conditions.push(eq(items.currentPropertyId, params.propertyId));
   }
 
-  if (params.boxId) {
-    conditions.push(eq(items.boxId, params.boxId));
+  if (params.locationId) {
+    conditions.push(eq(items.currentLocationId, params.locationId));
+  }
+
+  if (params.containerId) {
+    conditions.push(eq(items.currentContainerId, params.containerId));
   }
 
   // Fetch items with location relationships
@@ -58,32 +61,28 @@ export default async function ItemsPage({
     where: and(...conditions),
     orderBy: (items, { desc }) => [desc(items.createdAt)],
     with: {
-      room: {
-        with: { home: true },
-      },
-      box: {
-        with: { storageUnit: true },
-      },
+      currentProperty: true,
+      currentLocation: true,
+      currentContainer: true,
     },
   });
 
-  // Get unique categories and statuses for filters
+  // Get unique categories and states for filters
   const allUserItems = await db.query.items.findMany({
     where: eq(items.userId, userId),
   });
 
   const categories = [...new Set(allUserItems.map((i) => i.category).filter(Boolean))];
-  const statuses = [...new Set(allUserItems.map((i) => i.status))];
+  const states = [...new Set(allUserItems.map((i) => i.state).filter(Boolean))];
 
-  // Get homes and storage units for location filters
-  const userHomes = await db.query.homes.findMany({
-    where: eq(homes.userId, userId),
-    with: { rooms: true },
+  // Get properties and containers for location filters
+  const userProperties = await db.query.properties.findMany({
+    where: eq(properties.userId, userId),
+    with: { locations: true },
   });
 
-  const userStorage = await db.query.storageUnits.findMany({
-    where: eq(storageUnits.userId, userId),
-    with: { boxes: true },
+  const userContainers = await db.query.containers.findMany({
+    where: eq(containers.userId, userId),
   });
 
   return (
@@ -142,19 +141,19 @@ export default async function ItemsPage({
             </div>
 
             <div>
-              <label htmlFor="status" className="block text-sm font-medium text-gray-700 mb-1">
-                Status
+              <label htmlFor="state" className="block text-sm font-medium text-gray-700 mb-1">
+                State
               </label>
               <select
-                name="status"
-                id="status"
-                defaultValue={params.status || ''}
+                name="state"
+                id="state"
+                defaultValue={params.state || ''}
                 className="w-full px-3 py-2 border border-gray-300 rounded-md text-gray-900 focus:outline-none focus:ring-blue-500 focus:border-blue-500"
               >
-                <option value="">All Statuses</option>
-                {statuses.map((status) => (
-                  <option key={status} value={status}>
-                    {status.replace('_', ' ')}
+                <option value="">All States</option>
+                {states.map((state) => (
+                  <option key={state} value={state}>
+                    {state!.replace('_', ' ')}
                   </option>
                 ))}
               </select>
@@ -163,32 +162,32 @@ export default async function ItemsPage({
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="border-l-2 border-blue-500 pl-3">
-              <p className="text-xs font-medium text-gray-500 mb-2">🏠 Home Location</p>
+              <p className="text-xs font-medium text-gray-500 mb-2">🏠 Property Location</p>
               <div className="grid grid-cols-2 gap-2">
                 <select
-                  name="homeId"
-                  id="homeId"
-                  defaultValue={params.homeId || ''}
+                  name="propertyId"
+                  id="propertyId"
+                  defaultValue={params.propertyId || ''}
                   className="w-full px-3 py-2 border border-gray-300 rounded-md text-gray-900 text-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
                 >
-                  <option value="">Any Home</option>
-                  {userHomes.map((home) => (
-                    <option key={home.id} value={home.id}>
-                      {home.name}
+                  <option value="">Any Property</option>
+                  {userProperties.map((property) => (
+                    <option key={property.id} value={property.id}>
+                      {property.name}
                     </option>
                   ))}
                 </select>
 
                 <select
-                  name="roomId"
-                  id="roomId"
-                  defaultValue={params.roomId || ''}
+                  name="locationId"
+                  id="locationId"
+                  defaultValue={params.locationId || ''}
                   className="w-full px-3 py-2 border border-gray-300 rounded-md text-gray-900 text-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
                 >
-                  <option value="">Any Room</option>
-                  {userHomes.flatMap(home => home.rooms).map((room) => (
-                    <option key={room.id} value={room.id}>
-                      {room.name}
+                  <option value="">Any Location</option>
+                  {userProperties.flatMap(prop => prop.locations || []).map((location) => (
+                    <option key={location.id} value={location.id}>
+                      {location.name}
                     </option>
                   ))}
                 </select>
@@ -196,32 +195,18 @@ export default async function ItemsPage({
             </div>
 
             <div className="border-l-2 border-purple-500 pl-3">
-              <p className="text-xs font-medium text-gray-500 mb-2">🗄️ Storage Location</p>
-              <div className="grid grid-cols-2 gap-2">
+              <p className="text-xs font-medium text-gray-500 mb-2">📦 Container</p>
+              <div>
                 <select
-                  name="storageId"
-                  id="storageId"
-                  defaultValue={params.storageId || ''}
+                  name="containerId"
+                  id="containerId"
+                  defaultValue={params.containerId || ''}
                   className="w-full px-3 py-2 border border-gray-300 rounded-md text-gray-900 text-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
                 >
-                  <option value="">Any Storage</option>
-                  {userStorage.map((unit) => (
-                    <option key={unit.id} value={unit.id}>
-                      {unit.name}
-                    </option>
-                  ))}
-                </select>
-
-                <select
-                  name="boxId"
-                  id="boxId"
-                  defaultValue={params.boxId || ''}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md text-gray-900 text-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
-                >
-                  <option value="">Any Box</option>
-                  {userStorage.flatMap(unit => unit.boxes).map((box) => (
-                    <option key={box.id} value={box.id}>
-                      {box.label}
+                  <option value="">Any Container</option>
+                  {userContainers.map((container) => (
+                    <option key={container.id} value={container.id}>
+                      {container.name}
                     </option>
                   ))}
                 </select>
@@ -247,7 +232,7 @@ export default async function ItemsPage({
       </div>
 
       {/* Items List */}
-      <ItemsList items={allItems} homes={userHomes} storageUnits={userStorage} />
+      <ItemsList items={allItems} properties={userProperties} containers={userContainers} />
 
       {allItems.length === 0 && (
         <div className="bg-white shadow rounded-lg p-12 text-center">

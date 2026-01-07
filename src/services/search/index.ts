@@ -11,7 +11,7 @@ export class SearchService {
 
   async searchItems(userId: string, query: string, filters?: {
     category?: string;
-    status?: string;
+    state?: string;
     minValue?: number;
     maxValue?: number;
   }) {
@@ -32,8 +32,8 @@ export class SearchService {
     if (filters?.category) {
       conditions.push(eq(items.category, filters.category));
     }
-    if (filters?.status) {
-      conditions.push(eq(items.status, filters.status as any));
+    if (filters?.state) {
+      conditions.push(eq(items.state, filters.state as any));
     }
 
     return await this.db.query.items.findMany({
@@ -41,14 +41,14 @@ export class SearchService {
     });
   }
 
-  async getItemsByLocation(userId: string, roomId?: string, boxId?: string) {
+  async getItemsByLocation(userId: string, locationId?: string, containerId?: string) {
     const conditions = [eq(items.userId, userId)];
 
-    if (roomId) {
-      conditions.push(eq(items.roomId, roomId));
+    if (locationId) {
+      conditions.push(eq(items.currentLocationId, locationId));
     }
-    if (boxId) {
-      conditions.push(eq(items.boxId, boxId));
+    if (containerId) {
+      conditions.push(eq(items.currentContainerId, containerId));
     }
 
     return await this.db.query.items.findMany({

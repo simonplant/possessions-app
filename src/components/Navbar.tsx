@@ -8,6 +8,9 @@ export function Navbar({ user }: { user?: { name?: string | null; email?: string
   const pathname = usePathname();
 
   const isActive = (path: string) => {
+    if (path.startsWith('/analytics')) {
+      return pathname?.startsWith('/analytics') ? 'bg-blue-700' : 'hover:bg-blue-600';
+    }
     return pathname === path ? 'bg-blue-700' : 'hover:bg-blue-600';
   };
 
@@ -34,22 +37,34 @@ export function Navbar({ user }: { user?: { name?: string | null; email?: string
                 Items
               </Link>
               <Link
-                href="/homes"
-                className={`px-3 py-2 rounded-md text-sm font-medium ${isActive('/homes')}`}
+                href="/properties"
+                className={`px-3 py-2 rounded-md text-sm font-medium ${isActive('/properties')}`}
               >
-                Homes
+                Properties
               </Link>
               <Link
-                href="/storage"
-                className={`px-3 py-2 rounded-md text-sm font-medium ${isActive('/storage')}`}
+                href="/containers"
+                className={`px-3 py-2 rounded-md text-sm font-medium ${isActive('/containers')}`}
               >
-                Storage
+                Containers
+              </Link>
+              <Link
+                href="/moves"
+                className={`px-3 py-2 rounded-md text-sm font-medium ${isActive('/moves')}`}
+              >
+                Moves
               </Link>
               <Link
                 href="/chat"
                 className={`px-3 py-2 rounded-md text-sm font-medium ${isActive('/chat')}`}
               >
                 💬 Chat
+              </Link>
+              <Link
+                href="/analytics/costs"
+                className={`px-3 py-2 rounded-md text-sm font-medium ${isActive('/analytics')}`}
+              >
+                📊 Analytics
               </Link>
             </div>
           </div>

@@ -8,12 +8,11 @@
 import * as dotenv from 'dotenv';
 dotenv.config({ path: '.env.local' });
 
-import { visionWorker, itemWorker, exportWorker } from './lib/queue/workers';
+import { visionWorker, itemWorker } from './lib/queue/workers';
 
 console.log('🚀 Starting BullMQ workers...');
 console.log('✓ Vision worker started');
 console.log('✓ Item worker started');
-console.log('✓ Export worker started');
 console.log('\nWorkers are running. Press Ctrl+C to stop.');
 
 // Graceful shutdown
@@ -23,7 +22,6 @@ const gracefulShutdown = async () => {
   await Promise.all([
     visionWorker.close(),
     itemWorker.close(),
-    exportWorker.close(),
   ]);
 
   console.log('✓ Workers shut down successfully');

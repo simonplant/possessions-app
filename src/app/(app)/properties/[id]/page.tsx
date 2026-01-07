@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Home, MapPin, Plus, Edit, Trash2, ArrowLeft, DollarSign } from 'lucide-react';
+import { differenceInMonths } from 'date-fns';
 
 type Property = {
   id: string;
@@ -129,13 +130,6 @@ export default function PropertyDetailPage() {
               >
                 <Trash2 className="w-5 h-5" />
               </button>
-              <Link
-                href={`/properties/${property.id}/edit`}
-                className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
-              >
-                <Edit className="w-4 h-4" />
-                Edit
-              </Link>
             </div>
           </div>
 
@@ -163,6 +157,45 @@ export default function PropertyDetailPage() {
               </div>
             )}
           </div>
+
+          {/* Enhanced Cost Display */}
+          {property.monthlyCost && parseFloat(property.monthlyCost) > 0 && (
+            <div className="bg-blue-50 border border-blue-200 rounded-lg p-6 mt-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h3 className="font-semibold text-blue-900 flex items-center gap-2">
+                    <DollarSign className="w-5 h-5" />
+                    Storage Cost
+                  </h3>
+                  {property.costStartDate && (
+                    <p className="text-sm text-blue-700 mt-1">
+                      Active since{' '}
+                      {new Date(property.costStartDate).toLocaleDateString('en-US', {
+                        year: 'numeric',
+                        month: 'long',
+                        day: 'numeric',
+                      })}
+                    </p>
+                  )}
+                </div>
+                <div className="text-right">
+                  <p className="text-2xl font-bold text-blue-900">
+                    ${parseFloat(property.monthlyCost).toFixed(2)}
+                    <span className="text-sm font-normal text-blue-700">/month</span>
+                  </p>
+                  {property.costStartDate && (
+                    <p className="text-sm text-blue-700 mt-1">
+                      Total: $
+                      {(
+                        differenceInMonths(new Date(), new Date(property.costStartDate)) *
+                        parseFloat(property.monthlyCost)
+                      ).toFixed(2)}
+                    </p>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       </div>
 
@@ -177,13 +210,7 @@ export default function PropertyDetailPage() {
                 Rooms, zones, and areas within this property
               </p>
             </div>
-            <Link
-              href={`/properties/${property.id}/locations/new`}
-              className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm"
-            >
-              <Plus className="w-4 h-4" />
-              Add Location
-            </Link>
+            {/* TODO: Add location creation page */}
           </div>
 
           {!property.locations || property.locations.length === 0 ? (

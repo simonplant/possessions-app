@@ -9,34 +9,35 @@ type Item = {
   name: string;
   description: string | null;
   category: string | null;
-  quantity: number;
-  value: number | null;
-  status: string;
+  quantity: number | string;
+  value: string | null;
+  state: string | null;
   images: unknown;
-  room?: { id: string; name: string; home: { id: string; name: string } } | null;
-  box?: { id: string; label: string; storageUnit: { id: string; name: string } } | null;
+  currentProperty?: { id: string; name: string; type: string } | null;
+  currentLocation?: { id: string; name: string } | null;
+  currentContainer?: { id: string; name: string } | null;
 };
 
-type Home = {
+type Property = {
   id: string;
   name: string;
-  rooms: { id: string; name: string }[];
+  type: string;
+  locations?: { id: string; name: string }[];
 };
 
-type StorageUnit = {
+type Container = {
   id: string;
   name: string;
-  boxes: { id: string; label: string }[];
 };
 
 export function ItemsList({
   items,
-  homes,
-  storageUnits,
+  properties,
+  containers,
 }: {
   items: Item[];
-  homes: Home[];
-  storageUnits: StorageUnit[];
+  properties: Property[];
+  containers: Container[];
 }) {
   const router = useRouter();
   const [selectedItems, setSelectedItems] = useState<Set<string>>(new Set());
@@ -72,14 +73,14 @@ export function ItemsList({
       const itemIds = Array.from(selectedItems);
       const data: any = {};
 
-      if (bulkAction === 'updateStatus' && bulkStatus) {
-        data.status = bulkStatus;
+      if (bulkAction === 'updateState' && bulkStatus) {
+        data.state = bulkStatus;
       } else if (bulkAction === 'moveToLocation' && bulkLocationType) {
         data.locationType = bulkLocationType;
-        if (bulkLocationType === 'room') {
-          data.roomId = bulkLocationId;
-        } else if (bulkLocationType === 'box') {
-          data.boxId = bulkLocationId;
+        if (bulkLocationType === 'location') {
+          data.locationId = bulkLocationId;
+        } else if (bulkLocationType === 'container') {
+          data.containerId = bulkLocationId;
         }
       }
 
@@ -136,25 +137,24 @@ export function ItemsList({
               className="px-3 py-2 border border-gray-300 rounded-md text-sm text-gray-900 focus:outline-none focus:ring-blue-500 focus:border-blue-500"
             >
               <option value="">Select action...</option>
-              <option value="updateStatus">Change Status</option>
+              <option value="updateState">Change State</option>
               <option value="moveToLocation">Move to Location</option>
               <option value="delete">Delete Items</option>
             </select>
 
-            {bulkAction === 'updateStatus' && (
+            {bulkAction === 'updateState' && (
               <select
                 value={bulkStatus}
                 onChange={(e) => setBulkStatus(e.target.value)}
                 className="px-3 py-2 border border-gray-300 rounded-md text-sm text-gray-900 focus:outline-none focus:ring-blue-500 focus:border-blue-500"
               >
-                <option value="">Select status...</option>
-                <option value="in_home">In Home</option>
-                <option value="in_storage">In Storage</option>
-                <option value="packed">Packed</option>
-                <option value="in_transit">In Transit</option>
-                <option value="donated">Donated</option>
-                <option value="sold">Sold</option>
-                <option value="disposed">Disposed</option>
+                <option value="">Select state...</option>
+                <option value="ACTIVE">Active</option>
+                <option value="STORED">Stored</option>
+                <option value="PACKED">Packed</option>
+                <option value="IN_TRANSIT">In Transit</option>
+                <option value="LOANED">Loaned</option>
+                <option value="UNKNOWN">Unknown</option>
               </select>
             )}
 
@@ -169,41 +169,39 @@ export function ItemsList({
                   className="px-3 py-2 border border-gray-300 rounded-md text-sm text-gray-900 focus:outline-none focus:ring-blue-500 focus:border-blue-500"
                 >
                   <option value="">Select location type...</option>
-                  <option value="room">Room</option>
-                  <option value="box">Storage Box</option>
+                  <option value="location">Location</option>
+                  <option value="container">Container</option>
                 </select>
 
-                {bulkLocationType === 'room' && (
+                {bulkLocationType === 'location' && (
                   <select
                     value={bulkLocationId}
                     onChange={(e) => setBulkLocationId(e.target.value)}
                     className="px-3 py-2 border border-gray-300 rounded-md text-sm text-gray-900 focus:outline-none focus:ring-blue-500 focus:border-blue-500"
                   >
-                    <option value="">Select room...</option>
-                    {homes.flatMap((home) =>
-                      home.rooms.map((room) => (
-                        <option key={room.id} value={room.id}>
-                          {home.name} - {room.name}
+                    <option value="">Select location...</option>
+                    {properties.flatMap((prop) =>
+                      (prop.locations || []).map((location) => (
+                        <option key={location.id} value={location.id}>
+                          {prop.name} - {location.name}
                         </option>
                       ))
                     )}
                   </select>
                 )}
 
-                {bulkLocationType === 'box' && (
+                {bulkLocationType === 'container' && (
                   <select
                     value={bulkLocationId}
                     onChange={(e) => setBulkLocationId(e.target.value)}
                     className="px-3 py-2 border border-gray-300 rounded-md text-sm text-gray-900 focus:outline-none focus:ring-blue-500 focus:border-blue-500"
                   >
-                    <option value="">Select box...</option>
-                    {storageUnits.flatMap((unit) =>
-                      unit.boxes.map((box) => (
-                        <option key={box.id} value={box.id}>
-                          {unit.name} - {box.label}
-                        </option>
-                      ))
-                    )}
+                    <option value="">Select container...</option>
+                    {containers.map((container) => (
+                      <option key={container.id} value={container.id}>
+                        {container.name}
+                      </option>
+                    ))}
                   </select>
                 )}
               </>
@@ -274,16 +272,21 @@ export function ItemsList({
                               {item.quantity && ` • Qty: ${item.quantity}`}
                             </p>
                           </div>
-                          {(item.room || item.box) && (
+                          {(item.currentProperty || item.currentLocation || item.currentContainer) && (
                             <div className="flex items-center space-x-1 mt-1">
-                              {item.room && (
+                              {item.currentProperty && (
                                 <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-blue-100 text-blue-800">
-                                  🏠 {item.room.home.name} → {item.room.name}
+                                  🏠 {item.currentProperty.name}
                                 </span>
                               )}
-                              {item.box && (
+                              {item.currentLocation && (
+                                <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-green-100 text-green-800">
+                                  📍 {item.currentLocation.name}
+                                </span>
+                              )}
+                              {item.currentContainer && (
                                 <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-purple-100 text-purple-800">
-                                  🗄️ {item.box.storageUnit.name} → {item.box.label}
+                                  📦 {item.currentContainer.name}
                                 </span>
                               )}
                             </div>
@@ -294,7 +297,7 @@ export function ItemsList({
                     <div className="ml-4 flex-shrink-0 flex items-center space-x-4">
                       <div className="text-right">
                         <p className="text-sm font-medium text-gray-900">
-                          {item.status.replace('_', ' ')}
+                          {item.state?.replace('_', ' ') || 'Unknown'}
                         </p>
                         {item.value && <p className="text-sm text-gray-500">${item.value}</p>}
                       </div>

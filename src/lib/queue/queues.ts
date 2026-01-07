@@ -34,20 +34,6 @@ export const itemQueue = new Queue('item', {
   },
 });
 
-// Export queue - for generating exports/reports
-export const exportQueue = new Queue('export', {
-  connection: redisConnection,
-  defaultJobOptions: {
-    attempts: 2,
-    backoff: {
-      type: 'exponential',
-      delay: 5000,
-    },
-    removeOnComplete: 50,
-    removeOnFail: 200,
-  },
-});
-
 /**
  * Job Type Definitions
  */
@@ -66,11 +52,4 @@ export interface ItemJobData {
   userId: string;
   itemIds: string[];
   data?: Record<string, any>;
-}
-
-export interface ExportJobData {
-  userId: string;
-  format: 'csv' | 'pdf' | 'json';
-  filters?: Record<string, any>;
-  email?: string;
 }

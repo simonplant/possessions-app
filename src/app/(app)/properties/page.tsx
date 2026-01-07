@@ -1,8 +1,6 @@
 import Link from 'next/link';
 import { Home, Building2, Plus, MapPin } from 'lucide-react';
-import { getServerSession } from 'next-auth';
-import { authOptions } from '@/app/api/auth/[...nextauth]/route';
-import { redirect } from 'next/navigation';
+import { auth } from '@/lib/auth/config';
 import { ServiceFactory } from '@/lib/service-factory';
 
 /**
@@ -12,16 +10,13 @@ import { ServiceFactory } from '@/lib/service-factory';
  * Shows all properties (homes, storage units, offices) with their locations
  */
 export default async function PropertiesPage() {
-  const session = await getServerSession(authOptions);
-
-  if (!session?.user?.id) {
-    redirect('/auth/signin');
-  }
+  const session = await auth();
+  const userId = session!.user!.id;
 
   const factory = ServiceFactory.getInstance();
   const inventoryService = factory.getInventoryService();
 
-  const properties = await inventoryService.getUserProperties(session.user.id);
+  const properties = await inventoryService.getUserProperties(userId);
 
   const propertyTypeIcons = {
     home: Home,

@@ -22,11 +22,11 @@ export default async function ItemDetailPage({
   const item = await db.query.items.findFirst({
     where: and(eq(items.id, id), eq(items.userId, userId)),
     with: {
-      room: {
-        with: { home: true },
+      currentLocation: {
+        with: { property: true },
       },
-      box: {
-        with: { storageUnit: true },
+      currentContainer: {
+        with: { property: true },
       },
     },
   });
@@ -96,12 +96,12 @@ export default async function ItemDetailPage({
               </div>
             )}
 
-            {/* Status */}
+            {/* State */}
             <div>
-              <dt className="text-sm font-medium text-gray-500">Status</dt>
+              <dt className="text-sm font-medium text-gray-500">State</dt>
               <dd className="mt-1">
                 <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
-                  {item.status.replace('_', ' ')}
+                  {item.state.replace('_', ' ')}
                 </span>
               </dd>
             </div>
@@ -123,23 +123,24 @@ export default async function ItemDetailPage({
             )}
 
             {/* Location */}
-            {(item.room || item.box || item.customLocation) && (
+            {(item.currentLocation || item.currentContainer || item.customLocation) && (
               <div className="sm:col-span-2">
                 <dt className="text-sm font-medium text-gray-500">Location</dt>
                 <dd className="mt-1 text-sm text-gray-900">
-                  {item.room && (
+                  {item.currentLocation && (
                     <div className="flex items-center space-x-2">
-                      <span>🏠</span>
+                      <span>📍</span>
                       <span>
-                        {item.room.home.name} → {item.room.name}
+                        {item.currentLocation.property.name} → {item.currentLocation.name}
                       </span>
                     </div>
                   )}
-                  {item.box && (
+                  {item.currentContainer && (
                     <div className="flex items-center space-x-2">
-                      <span>🗄️</span>
+                      <span>📦</span>
                       <span>
-                        {item.box.storageUnit.name} → {item.box.label}
+                        {item.currentContainer.property ? `${item.currentContainer.property.name} → ` : ''}
+                        {item.currentContainer.name}
                       </span>
                     </div>
                   )}

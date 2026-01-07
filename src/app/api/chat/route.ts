@@ -23,11 +23,11 @@ export async function POST(request: NextRequest) {
     const userItems = await db.query.items.findMany({
       where: eq(items.userId, userId),
       with: {
-        room: {
-          with: { home: true },
+        currentLocation: {
+          with: { property: true },
         },
-        box: {
-          with: { storageUnit: true },
+        currentContainer: {
+          with: { property: true },
         },
       },
     });
@@ -35,10 +35,12 @@ export async function POST(request: NextRequest) {
     // Build context about the user's inventory
     const inventoryContext = userItems.map((item) => {
       let location = 'No specific location';
-      if (item.room) {
-        location = `${item.room.home.name} - ${item.room.name}`;
-      } else if (item.box) {
-        location = `${item.box.storageUnit.name} - ${item.box.label}`;
+      if (item.currentLocation) {
+        location = `${item.currentLocation.property.name} - ${item.currentLocation.name}`;
+      } else if (item.currentContainer) {
+        location = item.currentContainer.property
+          ? `${item.currentContainer.property.name} - ${item.currentContainer.name}`
+          : item.currentContainer.name;
       } else if (item.customLocation) {
         location = item.customLocation;
       }
@@ -49,7 +51,7 @@ export async function POST(request: NextRequest) {
         category: item.category,
         quantity: item.quantity,
         value: item.value,
-        status: item.status,
+        state: item.state,
         location,
       };
     });

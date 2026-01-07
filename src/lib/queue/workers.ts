@@ -1,6 +1,6 @@
 import { Worker, Job } from 'bullmq';
 import { redisConnection } from './connection';
-import { VisionJobData, ItemJobData, ExportJobData } from './queues';
+import { VisionJobData, ItemJobData } from './queues';
 import { ServiceFactory } from '../service-factory';
 
 /**
@@ -69,9 +69,9 @@ export const itemWorker = new Worker<ItemJobData>(
         // Custom logic for moving items
         for (const itemId of itemIds) {
           await inventoryService.updateItem(itemId, {
-            roomId: data?.roomId,
-            boxId: data?.boxId,
-            status: data?.status,
+            currentLocationId: data?.currentLocationId,
+            currentContainerId: data?.currentContainerId,
+            state: data?.state,
           });
           await job.updateProgress((itemIds.indexOf(itemId) + 1) / itemIds.length * 100);
         }
@@ -86,49 +86,8 @@ export const itemWorker = new Worker<ItemJobData>(
   }
 );
 
-/**
- * Export Worker
- * Processes export/report generation jobs
- */
-export const exportWorker = new Worker<ExportJobData>(
-  'export',
-  async (job: Job<ExportJobData>) => {
-    const { userId, format, filters, email } = job.data;
-
-    const factory = ServiceFactory.getInstance();
-    const searchService = factory.getSearchService();
-
-    // Get items based on filters
-    const items = await searchService.searchItems(userId, '', filters);
-
-    // Generate export based on format
-    let result;
-    switch (format) {
-      case 'csv':
-        // TODO: Implement CSV generation
-        result = { format: 'csv', itemCount: items.length };
-        break;
-      case 'pdf':
-        // TODO: Implement PDF generation
-        result = { format: 'pdf', itemCount: items.length };
-        break;
-      case 'json':
-        result = { format: 'json', data: items };
-        break;
-    }
-
-    // TODO: If email provided, send the export via email
-
-    return result;
-  },
-  {
-    connection: redisConnection,
-    concurrency: 2,
-  }
-);
-
 // Error handling for workers
-[visionWorker, itemWorker, exportWorker].forEach((worker) => {
+[visionWorker, itemWorker].forEach((worker) => {
   worker.on('completed', (job) => {
     console.log(`Job ${job.id} in queue ${job.queueName} completed`);
   });

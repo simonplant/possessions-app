@@ -19,11 +19,11 @@ export async function GET(request: NextRequest) {
     const userItems = await db.query.items.findMany({
       where: eq(items.userId, userId),
       with: {
-        room: {
-          with: { home: true },
+        currentLocation: {
+          with: { property: true },
         },
-        box: {
-          with: { storageUnit: true },
+        currentContainer: {
+          with: { property: true },
         },
       },
       orderBy: (items, { desc }) => [desc(items.createdAt)],
@@ -50,12 +50,14 @@ export async function GET(request: NextRequest) {
         let locationType = '';
         let location = '';
 
-        if (item.room) {
-          locationType = 'Home';
-          location = `${item.room.home.name} - ${item.room.name}`;
-        } else if (item.box) {
-          locationType = 'Storage';
-          location = `${item.box.storageUnit.name} - ${item.box.label}`;
+        if (item.currentLocation) {
+          locationType = 'Location';
+          location = `${item.currentLocation.property.name} - ${item.currentLocation.name}`;
+        } else if (item.currentContainer) {
+          locationType = 'Container';
+          location = item.currentContainer.property
+            ? `${item.currentContainer.property.name} - ${item.currentContainer.name}`
+            : item.currentContainer.name;
         }
 
         return [
@@ -65,7 +67,7 @@ export async function GET(request: NextRequest) {
           item.subCategory || '',
           item.quantity || '',
           item.value || '',
-          item.status,
+          item.state,
           locationType,
           location,
           item.customLocation || '',
@@ -94,11 +96,11 @@ export async function GET(request: NextRequest) {
           subCategory: item.subCategory,
           quantity: item.quantity,
           value: item.value,
-          status: item.status,
-          location: item.room
-            ? { type: 'home', home: item.room.home.name, room: item.room.name }
-            : item.box
-            ? { type: 'storage', unit: item.box.storageUnit.name, box: item.box.label }
+          state: item.state,
+          location: item.currentLocation
+            ? { type: 'location', property: item.currentLocation.property.name, location: item.currentLocation.name }
+            : item.currentContainer
+            ? { type: 'container', property: item.currentContainer.property?.name || null, container: item.currentContainer.name }
             : null,
           customLocation: item.customLocation,
           notes: item.notes,

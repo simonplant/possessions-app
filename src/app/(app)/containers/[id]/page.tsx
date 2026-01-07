@@ -162,13 +162,6 @@ export default function ContainerDetailPage() {
               >
                 <Trash2 className="w-5 h-5" />
               </button>
-              <Link
-                href={`/containers/${container.id}/edit`}
-                className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
-              >
-                <Edit className="w-4 h-4" />
-                Edit
-              </Link>
             </div>
           </div>
 
@@ -206,14 +199,6 @@ export default function ContainerDetailPage() {
                   Seal for Moving
                 </button>
               )}
-
-              <Link
-                href={`/containers/${container.id}/move`}
-                className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium"
-              >
-                <MoveRight className="w-4 h-4" />
-                Move Container
-              </Link>
             </div>
           </div>
         </div>

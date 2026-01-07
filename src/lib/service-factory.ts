@@ -5,6 +5,7 @@ import { ChatService } from '@/services/chat';
 import { SearchService } from '@/services/search';
 import { HistoryService } from '@/services/history';
 import { MovingService } from '@/services/moving';
+import { AnalyticsService } from '@/services/analytics';
 
 /**
  * Service Factory
@@ -56,5 +57,9 @@ export class ServiceFactory {
 
   getMovingService(): MovingService {
     return new MovingService(this.database);
+  }
+
+  getAnalyticsService(): AnalyticsService {
+    return new AnalyticsService(this.database);
   }
 }

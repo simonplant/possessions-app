@@ -5,8 +5,19 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
 
-type Home = { id: string; name: string; rooms: { id: string; name: string }[] };
-type StorageUnit = { id: string; name: string; boxes: { id: string; label: string }[] };
+type Property = {
+  id: string;
+  name: string;
+  type: string;
+  locations?: { id: string; name: string }[];
+};
+
+type Container = {
+  id: string;
+  name: string;
+  currentPropertyId?: string;
+  currentLocationId?: string;
+};
 
 export default function NewItemPage() {
   const router = useRouter();
@@ -15,19 +26,21 @@ export default function NewItemPage() {
   const [uploadedImages, setUploadedImages] = useState<string[]>([]);
   const [uploading, setUploading] = useState(false);
 
-  const [homes, setHomes] = useState<Home[]>([]);
-  const [storageUnits, setStorageUnits] = useState<StorageUnit[]>([]);
-  const [selectedHome, setSelectedHome] = useState('');
-  const [selectedStorage, setSelectedStorage] = useState('');
+  const [properties, setProperties] = useState<Property[]>([]);
+  const [containers, setContainers] = useState<Container[]>([]);
+  const [selectedProperty, setSelectedProperty] = useState('');
+  const [selectedContainer, setSelectedContainer] = useState('');
 
-  // Load homes and storage units on mount
+  // Load properties and containers on mount
   useEffect(() => {
     Promise.all([
-      fetch('/api/homes').then(r => r.json()),
-      fetch('/api/storage').then(r => r.json())
-    ]).then(([homesData, storageData]) => {
-      setHomes(homesData);
-      setStorageUnits(storageData);
+      fetch('/api/properties').then(r => r.json()),
+      fetch('/api/containers').then(r => r.json())
+    ]).then(([propsData, containersData]) => {
+      setProperties(propsData.data || propsData || []);
+      setContainers(containersData.data || containersData || []);
+    }).catch(err => {
+      console.error('Failed to load properties/containers:', err);
     });
   }, []);
 
@@ -83,9 +96,10 @@ export default function NewItemPage() {
       subCategory: formData.get('subCategory'),
       quantity: formData.get('quantity'),
       value: formData.get('value'),
-      status: formData.get('status'),
-      roomId: formData.get('roomId') || null,
-      boxId: formData.get('boxId') || null,
+      state: formData.get('state'),
+      currentPropertyId: formData.get('propertyId') || null,
+      currentLocationId: formData.get('locationId') || null,
+      currentContainerId: formData.get('containerId') || null,
       customLocation: formData.get('customLocation'),
       notes: formData.get('notes'),
       images: uploadedImages,
@@ -110,6 +124,8 @@ export default function NewItemPage() {
       setLoading(false);
     }
   };
+
+  const selectedPropertyData = properties.find(p => p.id === selectedProperty);
 
   return (
     <div className="max-w-2xl mx-auto">
@@ -281,25 +297,23 @@ export default function NewItemPage() {
             </div>
           </div>
 
-          {/* Status */}
+          {/* State */}
           <div>
-            <label htmlFor="status" className="block text-sm font-medium text-gray-700">
-              Status
+            <label htmlFor="state" className="block text-sm font-medium text-gray-700">
+              State
             </label>
             <select
-              name="status"
-              id="status"
-              defaultValue="in_home"
+              name="state"
+              id="state"
+              defaultValue="ACTIVE"
               className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md text-gray-900 focus:outline-none focus:ring-blue-500 focus:border-blue-500"
             >
-              <option value="in_home">In Home</option>
-              <option value="in_storage">In Storage</option>
-              <option value="packed">Packed</option>
-              <option value="in_transit">In Transit</option>
-              <option value="unpacked">Unpacked</option>
-              <option value="to_sell">To Sell</option>
-              <option value="sold">Sold</option>
-              <option value="donated">Donated</option>
+              <option value="ACTIVE">Active</option>
+              <option value="STORED">Stored</option>
+              <option value="PACKED">Packed</option>
+              <option value="IN_TRANSIT">In Transit</option>
+              <option value="LOANED">Loaned</option>
+              <option value="UNKNOWN">Unknown</option>
             </select>
           </div>
 
@@ -307,77 +321,66 @@ export default function NewItemPage() {
           <div className="space-y-4">
             <h3 className="text-sm font-medium text-gray-700">Location</h3>
 
-            {/* Home & Room */}
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 p-4 bg-gray-50 rounded-lg">
-              <div>
-                <label htmlFor="homeId" className="block text-sm font-medium text-gray-700 mb-1">
-                  Home
-                </label>
-                <select
-                  name="homeId"
-                  id="homeId"
-                  value={selectedHome}
-                  onChange={(e) => setSelectedHome(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md text-gray-900 focus:outline-none focus:ring-blue-500 focus:border-blue-500"
-                >
-                  <option value="">None</option>
-                  {homes.map(home => (
-                    <option key={home.id} value={home.id}>{home.name}</option>
-                  ))}
-                </select>
-              </div>
+            {/* Property & Location */}
+            <div className="p-4 bg-blue-50 rounded-lg border-l-4 border-blue-500">
+              <p className="text-xs font-medium text-gray-600 mb-3">🏠 Property Location</p>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                  <label htmlFor="propertyId" className="block text-sm font-medium text-gray-700 mb-1">
+                    Property
+                  </label>
+                  <select
+                    name="propertyId"
+                    id="propertyId"
+                    value={selectedProperty}
+                    onChange={(e) => setSelectedProperty(e.target.value)}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md text-gray-900 focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                  >
+                    <option value="">None</option>
+                    {properties.map(property => (
+                      <option key={property.id} value={property.id}>
+                        {property.name} ({property.type})
+                      </option>
+                    ))}
+                  </select>
+                </div>
 
-              <div>
-                <label htmlFor="roomId" className="block text-sm font-medium text-gray-700 mb-1">
-                  Room
-                </label>
-                <select
-                  name="roomId"
-                  id="roomId"
-                  disabled={!selectedHome}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md text-gray-900 focus:outline-none focus:ring-blue-500 focus:border-blue-500 disabled:bg-gray-100"
-                >
-                  <option value="">None</option>
-                  {selectedHome && homes.find(h => h.id === selectedHome)?.rooms.map(room => (
-                    <option key={room.id} value={room.id}>{room.name}</option>
-                  ))}
-                </select>
+                <div>
+                  <label htmlFor="locationId" className="block text-sm font-medium text-gray-700 mb-1">
+                    Location
+                  </label>
+                  <select
+                    name="locationId"
+                    id="locationId"
+                    disabled={!selectedProperty}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md text-gray-900 focus:outline-none focus:ring-blue-500 focus:border-blue-500 disabled:bg-gray-100"
+                  >
+                    <option value="">None</option>
+                    {selectedPropertyData?.locations?.map(location => (
+                      <option key={location.id} value={location.id}>{location.name}</option>
+                    ))}
+                  </select>
+                </div>
               </div>
             </div>
 
-            {/* Storage Unit & Box */}
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 p-4 bg-gray-50 rounded-lg">
+            {/* Container */}
+            <div className="p-4 bg-purple-50 rounded-lg border-l-4 border-purple-500">
+              <p className="text-xs font-medium text-gray-600 mb-3">📦 Container</p>
               <div>
-                <label htmlFor="storageId" className="block text-sm font-medium text-gray-700 mb-1">
-                  Storage Unit
+                <label htmlFor="containerId" className="block text-sm font-medium text-gray-700 mb-1">
+                  Container
                 </label>
                 <select
-                  name="storageId"
-                  id="storageId"
-                  value={selectedStorage}
-                  onChange={(e) => setSelectedStorage(e.target.value)}
+                  name="containerId"
+                  id="containerId"
+                  value={selectedContainer}
+                  onChange={(e) => setSelectedContainer(e.target.value)}
                   className="w-full px-3 py-2 border border-gray-300 rounded-md text-gray-900 focus:outline-none focus:ring-blue-500 focus:border-blue-500"
                 >
                   <option value="">None</option>
-                  {storageUnits.map(unit => (
-                    <option key={unit.id} value={unit.id}>{unit.name}</option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label htmlFor="boxId" className="block text-sm font-medium text-gray-700 mb-1">
-                  Box
-                </label>
-                <select
-                  name="boxId"
-                  id="boxId"
-                  disabled={!selectedStorage}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md text-gray-900 focus:outline-none focus:ring-blue-500 focus:border-blue-500 disabled:bg-gray-100"
-                >
-                  <option value="">None</option>
-                  {selectedStorage && storageUnits.find(u => u.id === selectedStorage)?.boxes.map(box => (
-                    <option key={box.id} value={box.id}>{box.label}</option>
+                  {containers.map(container => (
+                    <option key={container.id} value={container.id}>{container.name}</option>
                   ))}
                 </select>
               </div>

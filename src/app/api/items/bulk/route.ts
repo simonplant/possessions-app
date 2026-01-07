@@ -49,15 +49,15 @@ export async function POST(request: NextRequest) {
         result = { deleted: itemIds.length };
         break;
 
-      case 'updateStatus':
+      case 'updateState':
         if (!data?.status) {
           return NextResponse.json(
-            { error: 'Status is required for updateStatus action' },
+            { error: 'State is required for updateState action' },
             { status: 400 }
           );
         }
         await db.update(items)
-          .set({ status: data.status, updatedAt: new Date() })
+          .set({ state: data.state, updatedAt: new Date() })
           .where(
             and(
               eq(items.userId, userId),
@@ -77,25 +77,25 @@ export async function POST(request: NextRequest) {
 
         const updateData: any = { updatedAt: new Date() };
 
-        if (data.locationType === 'room') {
-          if (!data.roomId) {
+        if (data.locationType === 'location') {
+          if (!data.locationId) {
             return NextResponse.json(
-              { error: 'roomId is required for room location' },
+              { error: 'locationId is required for location' },
               { status: 400 }
             );
           }
-          updateData.roomId = data.roomId;
-          updateData.boxId = null;
+          updateData.currentLocationId = data.locationId;
+          updateData.currentContainerId = null;
           updateData.customLocation = null;
-        } else if (data.locationType === 'box') {
-          if (!data.boxId) {
+        } else if (data.locationType === 'container') {
+          if (!data.containerId) {
             return NextResponse.json(
-              { error: 'boxId is required for box location' },
+              { error: 'containerId is required for container' },
               { status: 400 }
             );
           }
-          updateData.boxId = data.boxId;
-          updateData.roomId = null;
+          updateData.currentContainerId = data.containerId;
+          updateData.currentLocationId = null;
           updateData.customLocation = null;
         } else if (data.locationType === 'custom') {
           if (!data.customLocation) {
@@ -105,8 +105,8 @@ export async function POST(request: NextRequest) {
             );
           }
           updateData.customLocation = data.customLocation;
-          updateData.roomId = null;
-          updateData.boxId = null;
+          updateData.currentLocationId = null;
+          updateData.currentContainerId = null;
         }
 
         await db.update(items)

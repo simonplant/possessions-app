@@ -1,6 +1,6 @@
 import { auth } from '@/lib/auth/config';
 import { db } from '@/db/client';
-import { items, homes, storageUnits } from '@/db/schema';
+import { items, properties } from '@/db/schema';
 import { eq, count, sql, isNotNull } from 'drizzle-orm';
 import Link from 'next/link';
 
@@ -14,22 +14,28 @@ export default async function Dashboard() {
     .from(items)
     .where(eq(items.userId, userId));
 
+  const [propertiesCount] = await db
+    .select({ count: count() })
+    .from(properties)
+    .where(eq(properties.userId, userId));
+
   const [homesCount] = await db
     .select({ count: count() })
-    .from(homes)
-    .where(eq(homes.userId, userId));
+    .from(properties)
+    .where(sql`${properties.userId} = ${userId} AND ${properties.type} = 'home'`);
 
   const [storageCount] = await db
     .select({ count: count() })
-    .from(storageUnits)
-    .where(eq(storageUnits.userId, userId));
+    .from(properties)
+    .where(sql`${properties.userId} = ${userId} AND ${properties.type} = 'storage_unit'`);
 
   // Get all items for detailed stats
   const allItems = await db.query.items.findMany({
     where: eq(items.userId, userId),
     with: {
-      room: { with: { home: true } },
-      box: { with: { storageUnit: true } },
+      currentProperty: true,
+      currentLocation: true,
+      currentContainer: true,
     },
   });
 
@@ -37,13 +43,13 @@ export default async function Dashboard() {
   const totalValue = allItems.reduce((sum, item) => sum + (Number(item.value) || 0), 0);
 
   // Items by location
-  const itemsInHomes = allItems.filter(item => item.roomId).length;
-  const itemsInStorage = allItems.filter(item => item.boxId).length;
-  const itemsUnlocated = allItems.filter(item => !item.roomId && !item.boxId).length;
+  const itemsInHomes = allItems.filter(item => item.currentProperty?.type === 'home').length;
+  const itemsInStorage = allItems.filter(item => item.currentProperty?.type === 'storage_unit').length;
+  const itemsUnlocated = allItems.filter(item => !item.currentPropertyId).length;
 
-  // Items by status
-  const statusCounts = allItems.reduce((acc, item) => {
-    acc[item.status] = (acc[item.status] || 0) + 1;
+  // Items by state
+  const stateCounts = allItems.reduce((acc, item) => {
+    acc[item.state || 'UNKNOWN'] = (acc[item.state || 'UNKNOWN'] || 0) + 1;
     return acc;
   }, {} as Record<string, number>);
 
@@ -120,7 +126,7 @@ export default async function Dashboard() {
         </div>
 
         <Link
-          href="/homes"
+          href="/properties"
           className="bg-white overflow-hidden shadow rounded-lg hover:shadow-md transition-shadow"
         >
           <div className="p-5">
@@ -131,10 +137,10 @@ export default async function Dashboard() {
               <div className="ml-5 w-0 flex-1">
                 <dl>
                   <dt className="text-sm font-medium text-gray-500 truncate">
-                    Homes
+                    Properties
                   </dt>
                   <dd className="text-3xl font-semibold text-gray-900">
-                    {homesCount.count}
+                    {propertiesCount.count}
                   </dd>
                 </dl>
               </div>
@@ -143,18 +149,18 @@ export default async function Dashboard() {
         </Link>
 
         <Link
-          href="/storage"
+          href="/containers"
           className="bg-white overflow-hidden shadow rounded-lg hover:shadow-md transition-shadow"
         >
           <div className="p-5">
             <div className="flex items-center">
               <div className="flex-shrink-0">
-                <span className="text-4xl">🗄️</span>
+                <span className="text-4xl">📦</span>
               </div>
               <div className="ml-5 w-0 flex-1">
                 <dl>
                   <dt className="text-sm font-medium text-gray-500 truncate">
-                    Storage Units
+                    Containers
                   </dt>
                   <dd className="text-3xl font-semibold text-gray-900">
                     {storageCount.count}
@@ -236,29 +242,28 @@ export default async function Dashboard() {
             </div>
           </div>
 
-          {/* Status Breakdown */}
+          {/* State Breakdown */}
           <div className="bg-white shadow rounded-lg p-6">
-            <h2 className="text-lg font-medium text-gray-900 mb-4">Items by Status</h2>
+            <h2 className="text-lg font-medium text-gray-900 mb-4">Items by State</h2>
             <div className="space-y-3">
-              {Object.entries(statusCounts)
+              {Object.entries(stateCounts)
                 .sort((a, b) => b[1] - a[1])
-                .map(([status, count]) => {
-                  const statusEmoji =
-                    status === 'in_home' ? '🏠' :
-                    status === 'in_storage' ? '🗄️' :
-                    status === 'packed' ? '📦' :
-                    status === 'in_transit' ? '🚚' :
-                    status === 'donated' ? '💝' :
-                    status === 'sold' ? '💰' :
-                    status === 'disposed' ? '🗑️' : '📌';
+                .map(([state, count]) => {
+                  const stateEmoji =
+                    state === 'ACTIVE' ? '✅' :
+                    state === 'STORED' ? '🗄️' :
+                    state === 'PACKED' ? '📦' :
+                    state === 'IN_TRANSIT' ? '🚚' :
+                    state === 'LOANED' ? '🤝' :
+                    state === 'UNKNOWN' ? '❓' : '📌';
 
                   return (
-                    <div key={status}>
+                    <div key={state}>
                       <div className="flex items-center justify-between">
                         <div className="flex items-center">
-                          <span className="text-2xl mr-3">{statusEmoji}</span>
+                          <span className="text-2xl mr-3">{stateEmoji}</span>
                           <span className="text-sm font-medium text-gray-700 capitalize">
-                            {status.replace('_', ' ')}
+                            {state.replace('_', ' ').toLowerCase()}
                           </span>
                         </div>
                         <div className="flex items-center">
@@ -321,16 +326,16 @@ export default async function Dashboard() {
             + Add Item
           </Link>
           <Link
-            href="/homes/new"
+            href="/properties/new?type=home"
             className="flex items-center justify-center px-4 py-3 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50"
           >
-            + Add Home
+            + Add Property
           </Link>
           <Link
-            href="/storage/new"
+            href="/containers/new"
             className="flex items-center justify-center px-4 py-3 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50"
           >
-            + Add Storage
+            + Add Container
           </Link>
           <Link
             href="/items?view=upload"

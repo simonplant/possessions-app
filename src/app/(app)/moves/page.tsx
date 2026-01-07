@@ -1,8 +1,6 @@
 import Link from 'next/link';
 import { Truck, Plus, Calendar, MapPin, CheckCircle2 } from 'lucide-react';
-import { getServerSession } from 'next-auth';
-import { authOptions } from '@/app/api/auth/[...nextauth]/route';
-import { redirect } from 'next/navigation';
+import { auth } from '@/lib/auth/config';
 import { ServiceFactory } from '@/lib/service-factory';
 
 /**
@@ -10,16 +8,13 @@ import { ServiceFactory } from '@/lib/service-factory';
  * PHASE 2: View all moving projects with status and progress
  */
 export default async function MovesPage() {
-  const session = await getServerSession(authOptions);
-
-  if (!session?.user?.id) {
-    redirect('/auth/signin');
-  }
+  const session = await auth();
+  const userId = session!.user!.id;
 
   const factory = ServiceFactory.getInstance();
   const movingService = factory.getMovingService();
 
-  const projects = await movingService.getUserProjects(session.user.id, false);
+  const projects = await movingService.getUserProjects(userId, false);
 
   const statusLabels = {
     planning: 'Planning',
