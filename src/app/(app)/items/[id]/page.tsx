@@ -98,7 +98,7 @@ export default async function ItemDetailPage({ params }: { params: Promise<{ id:
               <dt className="text-sm font-medium text-gray-500">State</dt>
               <dd className="mt-1">
                 <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
-                  {item.state.replace('_', ' ')}
+                  {(item.state || 'UNKNOWN').replace('_', ' ')}
                 </span>
               </dd>
             </div>

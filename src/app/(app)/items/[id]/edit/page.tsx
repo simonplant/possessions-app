@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, use } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -31,12 +31,12 @@ type Item = {
   currentPropertyId: string | null;
   currentLocationId: string | null;
   currentContainerId: string | null;
-  customLocation: string | null;
   notes: string | null;
   images: string[] | null;
 };
 
-export default function EditItemPage({ params }: { params: { id: string } }) {
+export default function EditItemPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = use(params);
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -52,7 +52,7 @@ export default function EditItemPage({ params }: { params: { id: string } }) {
   // Load item data, properties, and containers on mount
   useEffect(() => {
     Promise.all([
-      fetch(`/api/items/${params.id}`).then(r => r.json()),
+      fetch(`/api/items/${id}`).then(r => r.json()),
       fetch('/api/properties').then(r => r.json()),
       fetch('/api/containers').then(r => r.json())
     ]).then(([itemData, propsData, containersData]) => {
@@ -73,7 +73,7 @@ export default function EditItemPage({ params }: { params: { id: string } }) {
       console.error('Failed to load item data:', err);
       setError('Failed to load item data');
     });
-  }, [params.id]);
+  }, [id]);
 
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
@@ -131,13 +131,12 @@ export default function EditItemPage({ params }: { params: { id: string } }) {
       currentPropertyId: formData.get('propertyId') || null,
       currentLocationId: formData.get('locationId') || null,
       currentContainerId: formData.get('containerId') || null,
-      customLocation: formData.get('customLocation'),
       notes: formData.get('notes'),
       images: uploadedImages,
     };
 
     try {
-      const response = await fetch(`/api/items/${params.id}`, {
+      const response = await fetch(`/api/items/${id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(data),
@@ -148,7 +147,7 @@ export default function EditItemPage({ params }: { params: { id: string } }) {
         throw new Error(error.error || 'Failed to update item');
       }
 
-      router.push(`/items/${params.id}`);
+      router.push(`/items/${id}`);
       router.refresh();
     } catch (err: any) {
       setError(err.message);
@@ -172,7 +171,7 @@ export default function EditItemPage({ params }: { params: { id: string } }) {
     <div className="max-w-2xl mx-auto">
       <div className="mb-6">
         <Link
-          href={`/items/${params.id}`}
+          href={`/items/${id}`}
           className="text-sm text-blue-600 hover:text-blue-500 flex items-center"
         >
           ← Back to item
@@ -433,20 +432,6 @@ export default function EditItemPage({ params }: { params: { id: string } }) {
               </div>
             </div>
 
-            {/* Custom Location */}
-            <div>
-              <label htmlFor="customLocation" className="block text-sm font-medium text-gray-700 mb-1">
-                Custom Location (Optional)
-              </label>
-              <input
-                type="text"
-                name="customLocation"
-                id="customLocation"
-                defaultValue={item.customLocation || ''}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md text-gray-900 focus:outline-none focus:ring-blue-500 focus:border-blue-500"
-                placeholder="e.g., Top shelf, Back corner"
-              />
-            </div>
           </div>
 
           {/* Notes */}
@@ -467,7 +452,7 @@ export default function EditItemPage({ params }: { params: { id: string } }) {
           {/* Actions */}
           <div className="flex justify-end space-x-3 pt-4">
             <Link
-              href={`/items/${params.id}`}
+              href={`/items/${id}`}
               className="px-4 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50"
             >
               Cancel
