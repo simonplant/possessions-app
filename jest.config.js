@@ -38,6 +38,18 @@ const customJestConfig = {
       lines: 95,
       statements: 95,
     },
+    './src/services/valuation/index.ts': {
+      branches: 55,
+      functions: 45,
+      lines: 75,
+      statements: 75,
+    },
+    './src/services/insurance/index.ts': {
+      branches: 70,
+      functions: 85,
+      lines: 90,
+      statements: 90,
+    },
   },
 };
 

@@ -116,6 +116,10 @@ async function setupTestDatabase() {
         "expected_return_date" date,
         "destination" text,
         "notes" text,
+        "last_verified_at" timestamp,
+        "verification_due_at" timestamp,
+        "staleness_score" integer DEFAULT 0,
+        "needs_review" boolean DEFAULT false,
         "created_at" timestamp DEFAULT now() NOT NULL,
         "updated_at" timestamp DEFAULT now() NOT NULL
       );
@@ -167,6 +171,45 @@ async function setupTestDatabase() {
         "priority" varchar(20) DEFAULT 'medium',
         "created_at" timestamp DEFAULT now() NOT NULL,
         "updated_at" timestamp DEFAULT now() NOT NULL
+      );
+
+      CREATE TABLE IF NOT EXISTS "valuations" (
+        "id" uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+        "item_id" uuid NOT NULL REFERENCES "items"("id") ON DELETE CASCADE,
+        "value" numeric(10, 2) NOT NULL,
+        "valuation_type" varchar(50) NOT NULL,
+        "source" varchar(100),
+        "confidence" numeric(3, 2),
+        "notes" text,
+        "evidence_url" text,
+        "valued_at" timestamp DEFAULT now() NOT NULL,
+        "created_at" timestamp DEFAULT now() NOT NULL
+      );
+
+      CREATE TABLE IF NOT EXISTS "insurance_policies" (
+        "id" uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+        "user_id" text NOT NULL REFERENCES "users"("id") ON DELETE CASCADE,
+        "name" varchar(255) NOT NULL,
+        "provider" varchar(255),
+        "policy_number" varchar(100),
+        "coverage_amount" numeric(12, 2),
+        "deductible" numeric(10, 2),
+        "premium_monthly" numeric(10, 2),
+        "start_date" date,
+        "renewal_date" date,
+        "notes" text,
+        "created_at" timestamp DEFAULT now() NOT NULL,
+        "updated_at" timestamp DEFAULT now() NOT NULL
+      );
+
+      CREATE TABLE IF NOT EXISTS "item_insurance" (
+        "id" uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+        "item_id" uuid NOT NULL REFERENCES "items"("id") ON DELETE CASCADE,
+        "policy_id" uuid NOT NULL REFERENCES "insurance_policies"("id") ON DELETE CASCADE,
+        "covered_value" numeric(10, 2),
+        "rider_required" boolean DEFAULT false,
+        "notes" text,
+        "created_at" timestamp DEFAULT now() NOT NULL
       );
     `);
 

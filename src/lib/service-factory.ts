@@ -6,6 +6,9 @@ import { SearchService } from '@/services/search';
 import { HistoryService } from '@/services/history';
 import { MovingService } from '@/services/moving';
 import { AnalyticsService } from '@/services/analytics';
+import { DataCurrencyService } from '@/services/data-currency';
+import { ValuationService } from '@/services/valuation';
+import { InsuranceService } from '@/services/insurance';
 
 /**
  * Service Factory
@@ -61,5 +64,17 @@ export class ServiceFactory {
 
   getAnalyticsService(): AnalyticsService {
     return new AnalyticsService(this.database);
+  }
+
+  getDataCurrencyService(): DataCurrencyService {
+    return new DataCurrencyService(this.database);
+  }
+
+  getValuationService(): ValuationService {
+    return new ValuationService(this.database);
+  }
+
+  getInsuranceService(): InsuranceService {
+    return new InsuranceService(this.database);
   }
 }

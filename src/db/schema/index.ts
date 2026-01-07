@@ -12,4 +12,8 @@ export * from './item-history';
 // Moving workflow (Phase 2)
 export * from './moving-projects';
 
+// Valuations & Insurance (Phase 2 - Build Plan)
+export * from './valuations';
+export * from './insurance';
+
 export * from './relations';

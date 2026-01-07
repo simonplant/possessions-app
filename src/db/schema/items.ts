@@ -1,4 +1,4 @@
-import { pgTable, uuid, text as pgText, varchar, text, numeric, jsonb, timestamp, date } from 'drizzle-orm/pg-core';
+import { pgTable, uuid, text as pgText, varchar, text, numeric, jsonb, timestamp, date, integer, boolean } from 'drizzle-orm/pg-core';
 import { users } from './users';
 import { properties } from './properties';
 import { locations } from './locations';
@@ -65,6 +65,12 @@ export const items = pgTable('items', {
   // Moving and destination
   destination: text('destination'),
   notes: text('notes'),
+
+  // Data currency / verification tracking (Phase 1)
+  lastVerifiedAt: timestamp('last_verified_at'),
+  verificationDueAt: timestamp('verification_due_at'),
+  stalenessScore: integer('staleness_score').default(0), // 0-100, higher = more stale
+  needsReview: boolean('needs_review').default(false),
 
   createdAt: timestamp('created_at').defaultNow().notNull(),
   updatedAt: timestamp('updated_at').defaultNow().notNull(),

@@ -268,6 +268,7 @@ export class HistoryService {
   async recordVerified(params: {
     itemId: string;
     actorId?: string;
+    status?: 'confirmed' | 'moved' | 'not_found' | 'details_wrong';
     propertyId?: string;
     locationId?: string;
     containerId?: string;
@@ -282,6 +283,7 @@ export class HistoryService {
       toLocationId: params.locationId,
       toContainerId: params.containerId,
       evidencePhotoUrl: params.evidencePhotoUrl,
+      metadata: params.status ? { verificationStatus: params.status } : undefined,
       notes: params.notes,
     });
   }

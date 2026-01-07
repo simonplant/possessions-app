@@ -7,6 +7,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { DeleteItemButton } from './DeleteItemButton';
 import { AnalyzeButton } from './AnalyzeButton';
+import { ValuationHistory } from './ValuationHistory';
 
 export default async function ItemDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const session = await auth();
@@ -227,6 +228,9 @@ export default async function ItemDetailPage({ params }: { params: Promise<{ id:
           </dl>
         </div>
       </div>
+
+      {/* Valuation History */}
+      <ValuationHistory itemId={item.id} currentValue={item.currentValue} />
     </div>
   );
 }

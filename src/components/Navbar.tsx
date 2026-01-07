@@ -11,6 +11,9 @@ export function Navbar({ user }: { user?: { name?: string | null; email?: string
     if (path.startsWith('/analytics')) {
       return pathname?.startsWith('/analytics') ? 'bg-blue-700' : 'hover:bg-blue-600';
     }
+    if (path.startsWith('/insurance')) {
+      return pathname?.startsWith('/insurance') ? 'bg-blue-700' : 'hover:bg-blue-600';
+    }
     return pathname === path ? 'bg-blue-700' : 'hover:bg-blue-600';
   };
 
@@ -53,6 +56,12 @@ export function Navbar({ user }: { user?: { name?: string | null; email?: string
                 className={`px-3 py-2 rounded-md text-sm font-medium ${isActive('/moves')}`}
               >
                 Moves
+              </Link>
+              <Link
+                href="/insurance"
+                className={`px-3 py-2 rounded-md text-sm font-medium ${isActive('/insurance')}`}
+              >
+                Insurance
               </Link>
               <Link
                 href="/chat"

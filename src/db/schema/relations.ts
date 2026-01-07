@@ -6,6 +6,8 @@ import { locations } from './locations';
 import { containers } from './containers';
 import { itemHistory } from './item-history';
 import { movingProjects, movingTasks } from './moving-projects';
+import { valuations } from './valuations';
+import { insurancePolicies, itemInsurance } from './insurance';
 
 // User relations
 export const usersRelations = relations(users, ({ many }) => ({
@@ -13,6 +15,7 @@ export const usersRelations = relations(users, ({ many }) => ({
   properties: many(properties),
   containers: many(containers),
   movingProjects: many(movingProjects),
+  insurancePolicies: many(insurancePolicies),
 }));
 
 // Item relations
@@ -34,6 +37,8 @@ export const itemsRelations = relations(items, ({ one, many }) => ({
     references: [containers.id],
   }),
   history: many(itemHistory),
+  valuations: many(valuations),
+  insurance: many(itemInsurance),
 }));
 
 // Property relations

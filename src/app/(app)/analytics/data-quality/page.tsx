@@ -1,0 +1,207 @@
+import { auth } from '@/lib/auth/config';
+import { db } from '@/db/client';
+import { DataCurrencyService } from '@/services/data-currency';
+import Link from 'next/link';
+import { DuplicatesList } from './DuplicatesList';
+
+export default async function DataQualityPage() {
+  const session = await auth();
+  if (!session?.user?.id) {
+    return null;
+  }
+
+  const dataCurrencyService = new DataCurrencyService(db);
+
+  const qualityScore = await dataCurrencyService.getDataQualityScore(session.user.id);
+  const duplicates = await dataCurrencyService.detectDuplicates(session.user.id);
+
+  // Determine score color
+  const getScoreColor = (score: number) => {
+    if (score >= 80) return 'text-green-600';
+    if (score >= 60) return 'text-yellow-600';
+    return 'text-red-600';
+  };
+
+  const getScoreLabel = (score: number) => {
+    if (score >= 80) return 'Excellent';
+    if (score >= 60) return 'Good';
+    if (score >= 40) return 'Needs Attention';
+    return 'Poor';
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-3xl font-bold text-gray-900">Data Quality</h1>
+          <p className="mt-2 text-gray-600">
+            Monitor and improve the accuracy of your inventory
+          </p>
+        </div>
+        <Link
+          href="/verify"
+          className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700"
+        >
+          Start Verification
+        </Link>
+      </div>
+
+      {/* Overall Score Card */}
+      <div className="bg-white shadow rounded-lg p-6">
+        <div className="flex items-center justify-between">
+          <div>
+            <h2 className="text-lg font-medium text-gray-900">Overall Data Quality Score</h2>
+            <p className="text-sm text-gray-500 mt-1">
+              Based on verification status, completeness, and accuracy
+            </p>
+          </div>
+          <div className="text-right">
+            <div className={`text-5xl font-bold ${getScoreColor(qualityScore.score)}`}>
+              {qualityScore.score}
+            </div>
+            <div className={`text-sm font-medium ${getScoreColor(qualityScore.score)}`}>
+              {getScoreLabel(qualityScore.score)}
+            </div>
+          </div>
+        </div>
+
+        {/* Score Breakdown */}
+        <div className="mt-6 grid grid-cols-3 gap-4">
+          <div className="bg-gray-50 rounded-lg p-4">
+            <div className="flex items-center justify-between">
+              <span className="text-sm text-gray-600">Verification</span>
+              <span className={`font-bold ${getScoreColor(qualityScore.breakdown.verificationScore)}`}>
+                {qualityScore.breakdown.verificationScore}%
+              </span>
+            </div>
+            <div className="mt-2 w-full bg-gray-200 rounded-full h-2">
+              <div
+                className={`h-2 rounded-full ${qualityScore.breakdown.verificationScore >= 80 ? 'bg-green-600' : qualityScore.breakdown.verificationScore >= 60 ? 'bg-yellow-600' : 'bg-red-600'}`}
+                style={{ width: `${qualityScore.breakdown.verificationScore}%` }}
+              />
+            </div>
+            <p className="mt-1 text-xs text-gray-500">Items verified recently</p>
+          </div>
+
+          <div className="bg-gray-50 rounded-lg p-4">
+            <div className="flex items-center justify-between">
+              <span className="text-sm text-gray-600">Completeness</span>
+              <span className={`font-bold ${getScoreColor(qualityScore.breakdown.completenessScore)}`}>
+                {qualityScore.breakdown.completenessScore}%
+              </span>
+            </div>
+            <div className="mt-2 w-full bg-gray-200 rounded-full h-2">
+              <div
+                className={`h-2 rounded-full ${qualityScore.breakdown.completenessScore >= 80 ? 'bg-green-600' : qualityScore.breakdown.completenessScore >= 60 ? 'bg-yellow-600' : 'bg-red-600'}`}
+                style={{ width: `${qualityScore.breakdown.completenessScore}%` }}
+              />
+            </div>
+            <p className="mt-1 text-xs text-gray-500">Photos, values, categories</p>
+          </div>
+
+          <div className="bg-gray-50 rounded-lg p-4">
+            <div className="flex items-center justify-between">
+              <span className="text-sm text-gray-600">Accuracy</span>
+              <span className={`font-bold ${getScoreColor(qualityScore.breakdown.accuracyScore)}`}>
+                {qualityScore.breakdown.accuracyScore}%
+              </span>
+            </div>
+            <div className="mt-2 w-full bg-gray-200 rounded-full h-2">
+              <div
+                className={`h-2 rounded-full ${qualityScore.breakdown.accuracyScore >= 80 ? 'bg-green-600' : qualityScore.breakdown.accuracyScore >= 60 ? 'bg-yellow-600' : 'bg-red-600'}`}
+                style={{ width: `${qualityScore.breakdown.accuracyScore}%` }}
+              />
+            </div>
+            <p className="mt-1 text-xs text-gray-500">No unknowns or duplicates</p>
+          </div>
+        </div>
+      </div>
+
+      {/* Stats Grid */}
+      <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
+        <div className="bg-white shadow rounded-lg p-4">
+          <div className="text-2xl font-bold text-gray-900">{qualityScore.totalItems}</div>
+          <div className="text-sm text-gray-500">Total Items</div>
+        </div>
+        <div className="bg-white shadow rounded-lg p-4">
+          <div className="text-2xl font-bold text-green-600">{qualityScore.verifiedRecently}</div>
+          <div className="text-sm text-gray-500">Verified (30 days)</div>
+        </div>
+        <div className="bg-white shadow rounded-lg p-4">
+          <div className="text-2xl font-bold text-yellow-600">{qualityScore.staleItems}</div>
+          <div className="text-sm text-gray-500">Stale (90+ days)</div>
+        </div>
+        <div className="bg-white shadow rounded-lg p-4">
+          <div className="text-2xl font-bold text-red-600">{qualityScore.unknownItems}</div>
+          <div className="text-sm text-gray-500">Unknown Location</div>
+        </div>
+        <div className="bg-white shadow rounded-lg p-4">
+          <div className="text-2xl font-bold text-orange-600">{qualityScore.duplicateSuspects}</div>
+          <div className="text-sm text-gray-500">Possible Duplicates</div>
+        </div>
+      </div>
+
+      {/* Quick Actions */}
+      <div className="bg-white shadow rounded-lg p-6">
+        <h2 className="text-lg font-medium text-gray-900 mb-4">Improve Your Score</h2>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {qualityScore.staleItems > 0 && (
+            <Link
+              href="/verify"
+              className="flex items-center p-4 border-2 border-yellow-200 rounded-lg hover:border-yellow-400 transition-colors"
+            >
+              <div className="flex-shrink-0 w-10 h-10 bg-yellow-100 rounded-full flex items-center justify-center">
+                <span className="text-xl">🔍</span>
+              </div>
+              <div className="ml-4">
+                <div className="font-medium text-gray-900">Verify Stale Items</div>
+                <div className="text-sm text-gray-500">{qualityScore.staleItems} items need checking</div>
+              </div>
+            </Link>
+          )}
+
+          {qualityScore.unknownItems > 0 && (
+            <Link
+              href="/items?state=UNKNOWN"
+              className="flex items-center p-4 border-2 border-red-200 rounded-lg hover:border-red-400 transition-colors"
+            >
+              <div className="flex-shrink-0 w-10 h-10 bg-red-100 rounded-full flex items-center justify-center">
+                <span className="text-xl">❓</span>
+              </div>
+              <div className="ml-4">
+                <div className="font-medium text-gray-900">Find Lost Items</div>
+                <div className="text-sm text-gray-500">{qualityScore.unknownItems} items missing</div>
+              </div>
+            </Link>
+          )}
+
+          {duplicates.length > 0 && (
+            <button
+              onClick={() => document.getElementById('duplicates-section')?.scrollIntoView({ behavior: 'smooth' })}
+              className="flex items-center p-4 border-2 border-orange-200 rounded-lg hover:border-orange-400 transition-colors text-left"
+            >
+              <div className="flex-shrink-0 w-10 h-10 bg-orange-100 rounded-full flex items-center justify-center">
+                <span className="text-xl">👯</span>
+              </div>
+              <div className="ml-4">
+                <div className="font-medium text-gray-900">Review Duplicates</div>
+                <div className="text-sm text-gray-500">{duplicates.length} potential groups</div>
+              </div>
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* Duplicates Section */}
+      {duplicates.length > 0 && (
+        <div id="duplicates-section" className="bg-white shadow rounded-lg p-6">
+          <h2 className="text-lg font-medium text-gray-900 mb-4">Potential Duplicates</h2>
+          <p className="text-sm text-gray-500 mb-4">
+            These items have similar names and might be duplicates.
+          </p>
+          <DuplicatesList duplicates={duplicates} />
+        </div>
+      )}
+    </div>
+  );
+}
