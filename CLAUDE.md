@@ -90,55 +90,6 @@ Workers run separately: `npm run workers`
 
 ---
 
-## 🎯 What to Build Next
-
-### Phase 3: Cost Tracking & Analytics
-**Goal**: Help users understand storage costs and make informed decisions
-
-**Tasks**:
-1. Create `CostAnalyticsService`:
-   - Calculate monthly costs across all properties
-   - Track cost history over time
-   - Generate cost reports by property/category
-   - Alert on long-term storage (cost threshold)
-
-2. Build API endpoints:
-   - `GET /api/analytics/costs` - Cost breakdown and trends
-   - `GET /api/analytics/storage-duration` - How long items stored
-   - `GET /api/analytics/total-value` - Net worth calculation
-
-3. Create UI pages:
-   - `/analytics/costs` - Cost dashboard with charts
-   - Property detail page enhancements (show monthly cost)
-
-**Schema**: `monthlyCost` and `costStartDate` already in `properties` table
-
----
-
-### Phase 4: Video & Offline
-
-**Video Capture**:
-- Walk through room recording video
-- AI batch detection from video frames
-- Extract multiple items from single video
-- Create items + containers in batch
-
-**Offline Mode**:
-- PWA with service worker
-- Sync queue for offline operations
-- Local IndexedDB storage
-- Background sync when online
-
----
-
-### Phase 5: Advanced Features
-- Enhanced search and filters
-- AI-powered insights and recommendations
-- PDF/CSV export capabilities
-- Integration with moving companies
-
----
-
 ## 💻 Development Commands
 
 ### Setup
