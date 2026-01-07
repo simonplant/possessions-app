@@ -6,20 +6,18 @@ import { ServiceFactory } from '@/lib/service-factory';
  * GET /api/properties/[id]
  * Get a specific property by ID
  */
-export async function GET(
-  request: NextRequest,
-  { params }: { params: { id: string } }
-) {
+export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const session = await auth();
     if (!session?.user?.id) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
+    const { id } = await params;
     const factory = ServiceFactory.getInstance();
     const inventoryService = factory.getInventoryService();
 
-    const property = await inventoryService.getProperty(params.id);
+    const property = await inventoryService.getProperty(id);
 
     if (!property) {
       return NextResponse.json({ error: 'Property not found' }, { status: 404 });
@@ -33,10 +31,7 @@ export async function GET(
     return NextResponse.json({ data: property });
   } catch (error) {
     console.error('Error fetching property:', error);
-    return NextResponse.json(
-      { error: 'Failed to fetch property' },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'Failed to fetch property' }, { status: 500 });
   }
 }
 
@@ -44,21 +39,19 @@ export async function GET(
  * PUT /api/properties/[id]
  * Update a property
  */
-export async function PUT(
-  request: NextRequest,
-  { params }: { params: { id: string } }
-) {
+export async function PUT(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const session = await auth();
     if (!session?.user?.id) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
+    const { id } = await params;
     const factory = ServiceFactory.getInstance();
     const inventoryService = factory.getInventoryService();
 
     // Verify ownership
-    const existing = await inventoryService.getProperty(params.id);
+    const existing = await inventoryService.getProperty(id);
     if (!existing) {
       return NextResponse.json({ error: 'Property not found' }, { status: 404 });
     }
@@ -68,7 +61,7 @@ export async function PUT(
 
     const body = await request.json();
 
-    const property = await inventoryService.updateProperty(params.id, {
+    const property = await inventoryService.updateProperty(id, {
       name: body.name,
       type: body.type,
       address: body.address,
@@ -80,10 +73,7 @@ export async function PUT(
     return NextResponse.json({ data: property });
   } catch (error) {
     console.error('Error updating property:', error);
-    return NextResponse.json(
-      { error: 'Failed to update property' },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'Failed to update property' }, { status: 500 });
   }
 }
 
@@ -93,7 +83,7 @@ export async function PUT(
  */
 export async function DELETE(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const session = await auth();
@@ -101,11 +91,12 @@ export async function DELETE(
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
+    const { id } = await params;
     const factory = ServiceFactory.getInstance();
     const inventoryService = factory.getInventoryService();
 
     // Verify ownership
-    const existing = await inventoryService.getProperty(params.id);
+    const existing = await inventoryService.getProperty(id);
     if (!existing) {
       return NextResponse.json({ error: 'Property not found' }, { status: 404 });
     }
@@ -113,14 +104,11 @@ export async function DELETE(
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
     }
 
-    await inventoryService.deleteProperty(params.id);
+    await inventoryService.deleteProperty(id);
 
     return NextResponse.json({ message: 'Property deleted successfully' });
   } catch (error) {
     console.error('Error deleting property:', error);
-    return NextResponse.json(
-      { error: 'Failed to delete property' },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'Failed to delete property' }, { status: 500 });
   }
 }

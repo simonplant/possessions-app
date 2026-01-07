@@ -6,20 +6,18 @@ import { ServiceFactory } from '@/lib/service-factory';
  * GET /api/moves/[id]/tasks
  * Get all tasks for a moving project
  */
-export async function GET(
-  request: NextRequest,
-  { params }: { params: { id: string } }
-) {
+export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const session = await auth();
     if (!session?.user?.id) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
+    const { id } = await params;
     const factory = ServiceFactory.getInstance();
     const movingService = factory.getMovingService();
 
-    const project = await movingService.getProject(params.id);
+    const project = await movingService.getProject(id);
     if (!project) {
       return NextResponse.json({ error: 'Project not found' }, { status: 404 });
     }
@@ -27,15 +25,12 @@ export async function GET(
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
     }
 
-    const tasks = await movingService.getProjectTasks(params.id);
+    const tasks = await movingService.getProjectTasks(id);
 
     return NextResponse.json({ data: tasks });
   } catch (error) {
     console.error('Error fetching tasks:', error);
-    return NextResponse.json(
-      { error: 'Failed to fetch tasks' },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'Failed to fetch tasks' }, { status: 500 });
   }
 }
 
@@ -43,20 +38,18 @@ export async function GET(
  * POST /api/moves/[id]/tasks
  * Create a new task for a moving project
  */
-export async function POST(
-  request: NextRequest,
-  { params }: { params: { id: string } }
-) {
+export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const session = await auth();
     if (!session?.user?.id) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
+    const { id } = await params;
     const factory = ServiceFactory.getInstance();
     const movingService = factory.getMovingService();
 
-    const project = await movingService.getProject(params.id);
+    const project = await movingService.getProject(id);
     if (!project) {
       return NextResponse.json({ error: 'Project not found' }, { status: 404 });
     }
@@ -67,7 +60,7 @@ export async function POST(
     const body = await request.json();
 
     const task = await movingService.createTask({
-      projectId: params.id,
+      projectId: id,
       title: body.title,
       description: body.description,
       category: body.category,
@@ -78,9 +71,6 @@ export async function POST(
     return NextResponse.json({ data: task }, { status: 201 });
   } catch (error) {
     console.error('Error creating task:', error);
-    return NextResponse.json(
-      { error: 'Failed to create task' },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'Failed to create task' }, { status: 500 });
   }
 }

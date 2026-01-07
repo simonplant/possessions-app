@@ -9,10 +9,10 @@ type Item = {
   name: string;
   description: string | null;
   category: string | null;
-  quantity: number | string;
+  quantity: string | null;
   value: string | null;
   state: string | null;
-  images: unknown;
+  images: string[] | null;
   currentProperty?: { id: string; name: string; type: string } | null;
   currentLocation?: { id: string; name: string } | null;
   currentContainer?: { id: string; name: string } | null;
@@ -71,7 +71,12 @@ export function ItemsList({
     setLoading(true);
     try {
       const itemIds = Array.from(selectedItems);
-      const data: any = {};
+      const data: {
+        state?: string;
+        locationType?: string;
+        locationId?: string;
+        containerId?: string;
+      } = {};
 
       if (bulkAction === 'updateState' && bulkStatus) {
         data.state = bulkStatus;
@@ -235,9 +240,7 @@ export function ItemsList({
                   onChange={toggleAll}
                   className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded cursor-pointer"
                 />
-                <span className="ml-3 text-sm font-medium text-gray-700">
-                  Select all
-                </span>
+                <span className="ml-3 text-sm font-medium text-gray-700">Select all</span>
               </div>
             </li>
             {items.map((item) => (
@@ -250,7 +253,10 @@ export function ItemsList({
                     className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded cursor-pointer"
                     onClick={(e) => e.stopPropagation()}
                   />
-                  <Link href={`/items/${item.id}`} className="flex-1 ml-4 flex items-center justify-between">
+                  <Link
+                    href={`/items/${item.id}`}
+                    className="flex-1 ml-4 flex items-center justify-between"
+                  >
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center space-x-3">
                         <div className="flex-shrink-0">
@@ -272,7 +278,9 @@ export function ItemsList({
                               {item.quantity && ` • Qty: ${item.quantity}`}
                             </p>
                           </div>
-                          {(item.currentProperty || item.currentLocation || item.currentContainer) && (
+                          {(item.currentProperty ||
+                            item.currentLocation ||
+                            item.currentContainer) && (
                             <div className="flex items-center space-x-1 mt-1">
                               {item.currentProperty && (
                                 <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-blue-100 text-blue-800">
@@ -316,7 +324,9 @@ export function ItemsList({
                   </Link>
                 </div>
                 {item.description && (
-                  <p className="ml-14 px-6 pb-4 text-sm text-gray-600 truncate">{item.description}</p>
+                  <p className="ml-14 px-6 pb-4 text-sm text-gray-600 truncate">
+                    {item.description}
+                  </p>
                 )}
               </li>
             ))}

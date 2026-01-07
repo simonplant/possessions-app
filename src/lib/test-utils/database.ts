@@ -7,18 +7,19 @@
 import { drizzle } from 'drizzle-orm/postgres-js';
 import postgres from 'postgres';
 import * as schema from '@/db/schema';
+import type { Database } from '@/db/client';
 
-let testDb: ReturnType<typeof drizzle> | null = null;
+let testDb: Database | null = null;
 let testClient: ReturnType<typeof postgres> | null = null;
 
 /**
  * Get or create test database connection
  */
-export function getTestDb() {
+export function getTestDb(): Database {
   if (!testDb) {
     const connectionString = process.env.DATABASE_URL!;
     testClient = postgres(connectionString, { max: 1 });
-    testDb = drizzle(testClient, { schema });
+    testDb = drizzle(testClient, { schema }) as Database;
   }
   return testDb;
 }
@@ -57,13 +58,16 @@ export async function closeTestDb() {
 export async function createTestUser(overrides?: Partial<typeof schema.users.$inferInsert>) {
   const db = getTestDb();
   const uniqueId = `test-user-${Date.now()}-${Math.random().toString(36).substring(7)}`;
-  const [user] = await db.insert(schema.users).values({
-    id: uniqueId,
-    email: `test-${Date.now()}-${Math.random().toString(36).substring(7)}@example.com`,
-    name: 'Test User',
-    password: 'hashed-password',
-    ...overrides,
-  }).returning();
+  const [user] = await db
+    .insert(schema.users)
+    .values({
+      id: uniqueId,
+      email: `test-${Date.now()}-${Math.random().toString(36).substring(7)}@example.com`,
+      name: 'Test User',
+      password: 'hashed-password',
+      ...overrides,
+    })
+    .returning();
   return user;
 }
 
@@ -75,12 +79,15 @@ export async function createTestProperty(
   overrides?: Partial<typeof schema.properties.$inferInsert>
 ) {
   const db = getTestDb();
-  const [property] = await db.insert(schema.properties).values({
-    userId,
-    name: 'Test Property',
-    type: 'home',
-    ...overrides,
-  }).returning();
+  const [property] = await db
+    .insert(schema.properties)
+    .values({
+      userId,
+      name: 'Test Property',
+      type: 'home',
+      ...overrides,
+    })
+    .returning();
   return property;
 }
 
@@ -92,12 +99,15 @@ export async function createTestLocation(
   overrides?: Partial<typeof schema.locations.$inferInsert>
 ) {
   const db = getTestDb();
-  const [location] = await db.insert(schema.locations).values({
-    propertyId,
-    name: 'Test Location',
-    type: 'room',
-    ...overrides,
-  }).returning();
+  const [location] = await db
+    .insert(schema.locations)
+    .values({
+      propertyId,
+      name: 'Test Location',
+      type: 'room',
+      ...overrides,
+    })
+    .returning();
   return location;
 }
 
@@ -110,13 +120,16 @@ export async function createTestContainer(
   overrides?: Partial<typeof schema.containers.$inferInsert>
 ) {
   const db = getTestDb();
-  const [container] = await db.insert(schema.containers).values({
-    userId,
-    currentPropertyId: propertyId,
-    name: 'Test Container',
-    type: 'box',
-    ...overrides,
-  }).returning();
+  const [container] = await db
+    .insert(schema.containers)
+    .values({
+      userId,
+      currentPropertyId: propertyId,
+      name: 'Test Container',
+      type: 'box',
+      ...overrides,
+    })
+    .returning();
   return container;
 }
 
@@ -128,11 +141,14 @@ export async function createTestItem(
   overrides?: Partial<typeof schema.items.$inferInsert>
 ) {
   const db = getTestDb();
-  const [item] = await db.insert(schema.items).values({
-    userId,
-    name: 'Test Item',
-    state: 'ACTIVE',
-    ...overrides,
-  }).returning();
+  const [item] = await db
+    .insert(schema.items)
+    .values({
+      userId,
+      name: 'Test Item',
+      state: 'ACTIVE',
+      ...overrides,
+    })
+    .returning();
   return item;
 }

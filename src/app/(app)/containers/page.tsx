@@ -9,7 +9,10 @@ import { ServiceFactory } from '@/lib/service-factory';
  */
 export default async function ContainersPage() {
   const session = await auth();
-  const userId = session!.user!.id;
+  if (!session?.user?.id) {
+    return null;
+  }
+  const userId = session.user.id;
 
   const factory = ServiceFactory.getInstance();
   const inventoryService = factory.getInventoryService();
@@ -55,9 +58,7 @@ export default async function ContainersPage() {
         {containers.length === 0 ? (
           <div className="text-center py-16 bg-white rounded-lg border-2 border-dashed border-gray-300">
             <Package className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-            <h2 className="text-xl font-semibold text-gray-900 mb-2">
-              No containers yet
-            </h2>
+            <h2 className="text-xl font-semibold text-gray-900 mb-2">No containers yet</h2>
             <p className="text-gray-600 mb-6">
               Start by creating a container with quick photo capture
             </p>
@@ -83,9 +84,7 @@ export default async function ContainersPage() {
                       <Package className="w-6 h-6 text-blue-600" />
                     </div>
                     <div>
-                      <h3 className="font-semibold text-gray-900">
-                        {container.name}
-                      </h3>
+                      <h3 className="font-semibold text-gray-900">{container.name}</h3>
                       <p className="text-sm text-gray-600 capitalize">
                         {container.type || 'Container'}
                       </p>
@@ -100,9 +99,7 @@ export default async function ContainersPage() {
                 </div>
 
                 {container.description && (
-                  <p className="text-sm text-gray-600 mb-4 line-clamp-2">
-                    {container.description}
-                  </p>
+                  <p className="text-sm text-gray-600 mb-4 line-clamp-2">{container.description}</p>
                 )}
 
                 <div className="flex items-center gap-4 text-sm text-gray-600">

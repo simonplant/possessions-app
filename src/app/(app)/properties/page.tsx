@@ -11,7 +11,10 @@ import { ServiceFactory } from '@/lib/service-factory';
  */
 export default async function PropertiesPage() {
   const session = await auth();
-  const userId = session!.user!.id;
+  if (!session?.user?.id) {
+    return null;
+  }
+  const userId = session.user.id;
 
   const factory = ServiceFactory.getInstance();
   const inventoryService = factory.getInventoryService();
@@ -40,9 +43,7 @@ export default async function PropertiesPage() {
           <div className="flex items-center justify-between">
             <div>
               <h1 className="text-3xl font-bold text-gray-900">Properties</h1>
-              <p className="mt-1 text-gray-600">
-                Manage your homes, storage units, and locations
-              </p>
+              <p className="mt-1 text-gray-600">Manage your homes, storage units, and locations</p>
               <p className="text-sm text-gray-500 mt-1">
                 {properties.length} propert{properties.length !== 1 ? 'ies' : 'y'}
               </p>
@@ -64,9 +65,7 @@ export default async function PropertiesPage() {
         {properties.length === 0 ? (
           <div className="text-center py-16 bg-white rounded-lg border-2 border-dashed border-gray-300">
             <Home className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-            <h2 className="text-xl font-semibold text-gray-900 mb-2">
-              No properties yet
-            </h2>
+            <h2 className="text-xl font-semibold text-gray-900 mb-2">No properties yet</h2>
             <p className="text-gray-600 mb-6">
               Add your first property to start organizing your possessions
             </p>
@@ -81,8 +80,11 @@ export default async function PropertiesPage() {
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {properties.map((property) => {
-              const Icon = propertyTypeIcons[property.type as keyof typeof propertyTypeIcons] || MapPin;
-              const typeLabel = propertyTypeLabels[property.type as keyof typeof propertyTypeLabels] || property.type;
+              const Icon =
+                propertyTypeIcons[property.type as keyof typeof propertyTypeIcons] || MapPin;
+              const typeLabel =
+                propertyTypeLabels[property.type as keyof typeof propertyTypeLabels] ||
+                property.type;
 
               return (
                 <Link
@@ -100,16 +102,12 @@ export default async function PropertiesPage() {
                         <h3 className="font-semibold text-gray-900 text-lg truncate">
                           {property.name}
                         </h3>
-                        <p className="text-sm text-gray-600 mt-1">
-                          {typeLabel}
-                        </p>
+                        <p className="text-sm text-gray-600 mt-1">{typeLabel}</p>
                       </div>
                     </div>
 
                     {property.address && (
-                      <p className="text-sm text-gray-600 mt-3 line-clamp-2">
-                        {property.address}
-                      </p>
+                      <p className="text-sm text-gray-600 mt-3 line-clamp-2">{property.address}</p>
                     )}
                   </div>
 
@@ -119,14 +117,13 @@ export default async function PropertiesPage() {
                       <div className="flex items-center gap-2 text-gray-600">
                         <MapPin className="w-4 h-4" />
                         <span>
-                          {property.locations?.length || 0} location{property.locations?.length !== 1 ? 's' : ''}
+                          {property.locations?.length || 0} location
+                          {property.locations?.length !== 1 ? 's' : ''}
                         </span>
                       </div>
 
                       {property.monthlyCost && (
-                        <div className="text-gray-900 font-medium">
-                          ${property.monthlyCost}/mo
-                        </div>
+                        <div className="text-gray-900 font-medium">${property.monthlyCost}/mo</div>
                       )}
                     </div>
 
@@ -149,9 +146,7 @@ export default async function PropertiesPage() {
                     )}
 
                     {property.notes && (
-                      <p className="mt-3 text-sm text-gray-600 line-clamp-2">
-                        {property.notes}
-                      </p>
+                      <p className="mt-3 text-sm text-gray-600 line-clamp-2">{property.notes}</p>
                     )}
                   </div>
                 </Link>

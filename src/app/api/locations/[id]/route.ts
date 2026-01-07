@@ -6,20 +6,18 @@ import { ServiceFactory } from '@/lib/service-factory';
  * GET /api/locations/[id]
  * Get a specific location by ID
  */
-export async function GET(
-  request: NextRequest,
-  { params }: { params: { id: string } }
-) {
+export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const session = await auth();
     if (!session?.user?.id) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
+    const { id } = await params;
     const factory = ServiceFactory.getInstance();
     const inventoryService = factory.getInventoryService();
 
-    const location = await inventoryService.getLocation(params.id);
+    const location = await inventoryService.getLocation(id);
 
     if (!location) {
       return NextResponse.json({ error: 'Location not found' }, { status: 404 });
@@ -33,10 +31,7 @@ export async function GET(
     return NextResponse.json({ data: location });
   } catch (error) {
     console.error('Error fetching location:', error);
-    return NextResponse.json(
-      { error: 'Failed to fetch location' },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'Failed to fetch location' }, { status: 500 });
   }
 }
 
@@ -44,21 +39,19 @@ export async function GET(
  * PUT /api/locations/[id]
  * Update a location
  */
-export async function PUT(
-  request: NextRequest,
-  { params }: { params: { id: string } }
-) {
+export async function PUT(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const session = await auth();
     if (!session?.user?.id) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
+    const { id } = await params;
     const factory = ServiceFactory.getInstance();
     const inventoryService = factory.getInventoryService();
 
     // Verify ownership
-    const existing = await inventoryService.getLocation(params.id);
+    const existing = await inventoryService.getLocation(id);
     if (!existing) {
       return NextResponse.json({ error: 'Location not found' }, { status: 404 });
     }
@@ -68,7 +61,7 @@ export async function PUT(
 
     const body = await request.json();
 
-    const location = await inventoryService.updateLocation(params.id, {
+    const location = await inventoryService.updateLocation(id, {
       name: body.name,
       type: body.type,
       description: body.description,
@@ -78,10 +71,7 @@ export async function PUT(
     return NextResponse.json({ data: location });
   } catch (error) {
     console.error('Error updating location:', error);
-    return NextResponse.json(
-      { error: 'Failed to update location' },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'Failed to update location' }, { status: 500 });
   }
 }
 
@@ -91,7 +81,7 @@ export async function PUT(
  */
 export async function DELETE(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const session = await auth();
@@ -99,11 +89,12 @@ export async function DELETE(
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
+    const { id } = await params;
     const factory = ServiceFactory.getInstance();
     const inventoryService = factory.getInventoryService();
 
     // Verify ownership
-    const existing = await inventoryService.getLocation(params.id);
+    const existing = await inventoryService.getLocation(id);
     if (!existing) {
       return NextResponse.json({ error: 'Location not found' }, { status: 404 });
     }
@@ -111,14 +102,11 @@ export async function DELETE(
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
     }
 
-    await inventoryService.deleteLocation(params.id);
+    await inventoryService.deleteLocation(id);
 
     return NextResponse.json({ message: 'Location deleted successfully' });
   } catch (error) {
     console.error('Error deleting location:', error);
-    return NextResponse.json(
-      { error: 'Failed to delete location' },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'Failed to delete location' }, { status: 500 });
   }
 }

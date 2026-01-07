@@ -23,26 +23,26 @@ export async function POST(request: NextRequest) {
     const userItems = await db.query.items.findMany({
       where: eq(items.userId, userId),
       with: {
+        currentProperty: true,
         currentLocation: {
           with: { property: true },
         },
         currentContainer: {
-          with: { property: true },
+          with: { currentProperty: true },
         },
       },
     });
 
     // Build context about the user's inventory
-    const inventoryContext = userItems.map((item) => {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const inventoryContext = userItems.map((item: any) => {
       let location = 'No specific location';
       if (item.currentLocation) {
-        location = `${item.currentLocation.property.name} - ${item.currentLocation.name}`;
+        location = `${item.currentLocation.property?.name ?? item.currentProperty?.name ?? 'Unknown'} - ${item.currentLocation.name}`;
       } else if (item.currentContainer) {
-        location = item.currentContainer.property
-          ? `${item.currentContainer.property.name} - ${item.currentContainer.name}`
+        location = item.currentContainer.currentProperty
+          ? `${item.currentContainer.currentProperty.name} - ${item.currentContainer.name}`
           : item.currentContainer.name;
-      } else if (item.customLocation) {
-        location = item.customLocation;
       }
 
       return {
@@ -59,10 +59,7 @@ export async function POST(request: NextRequest) {
     // Create Claude client
     const apiKey = process.env.ANTHROPIC_API_KEY;
     if (!apiKey) {
-      return NextResponse.json(
-        { error: 'AI service not configured' },
-        { status: 500 }
-      );
+      return NextResponse.json({ error: 'AI service not configured' }, { status: 500 });
     }
 
     const client = new Anthropic({ apiKey });
@@ -98,9 +95,10 @@ When answering questions:
     });
 
     // Extract the text response
-    const assistantMessage = response.content[0].type === 'text'
-      ? response.content[0].text
-      : 'Sorry, I could not process that request.';
+    const assistantMessage =
+      response.content[0].type === 'text'
+        ? response.content[0].text
+        : 'Sorry, I could not process that request.';
 
     return NextResponse.json({
       message: assistantMessage,
@@ -108,9 +106,6 @@ When answering questions:
     });
   } catch (error) {
     console.error('Chat error:', error);
-    return NextResponse.json(
-      { error: 'Failed to process chat message' },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'Failed to process chat message' }, { status: 500 });
   }
 }

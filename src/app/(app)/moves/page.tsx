@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Truck, Plus, Calendar, MapPin, CheckCircle2 } from 'lucide-react';
+import { Truck, Plus, Calendar, MapPin } from 'lucide-react';
 import { auth } from '@/lib/auth/config';
 import { ServiceFactory } from '@/lib/service-factory';
 
@@ -9,7 +9,10 @@ import { ServiceFactory } from '@/lib/service-factory';
  */
 export default async function MovesPage() {
   const session = await auth();
-  const userId = session!.user!.id;
+  if (!session?.user?.id) {
+    return null;
+  }
+  const userId = session.user.id;
 
   const factory = ServiceFactory.getInstance();
   const movingService = factory.getMovingService();
@@ -42,9 +45,7 @@ export default async function MovesPage() {
           <div className="flex items-center justify-between">
             <div>
               <h1 className="text-3xl font-bold text-gray-900">Moving Projects</h1>
-              <p className="mt-1 text-gray-600">
-                Track and manage your moves
-              </p>
+              <p className="mt-1 text-gray-600">Track and manage your moves</p>
               <p className="text-sm text-gray-500 mt-1">
                 {projects.length} active project{projects.length !== 1 ? 's' : ''}
               </p>
@@ -66,12 +67,8 @@ export default async function MovesPage() {
         {projects.length === 0 ? (
           <div className="text-center py-16 bg-white rounded-lg border-2 border-dashed border-gray-300">
             <Truck className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-            <h2 className="text-xl font-semibold text-gray-900 mb-2">
-              No moving projects yet
-            </h2>
-            <p className="text-gray-600 mb-6">
-              Create a project to start planning your move
-            </p>
+            <h2 className="text-xl font-semibold text-gray-900 mb-2">No moving projects yet</h2>
+            <p className="text-gray-600 mb-6">Create a project to start planning your move</p>
             <Link
               href="/moves/new"
               className="inline-flex items-center gap-2 px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-medium"
@@ -97,9 +94,7 @@ export default async function MovesPage() {
                   <div className="p-6 border-b border-gray-100">
                     <div className="flex items-start justify-between mb-3">
                       <div className="flex-1">
-                        <h3 className="font-semibold text-gray-900 text-lg">
-                          {project.name}
-                        </h3>
+                        <h3 className="font-semibold text-gray-900 text-lg">{project.name}</h3>
                         <span
                           className={`inline-block px-2 py-1 text-xs rounded-full mt-2 ${
                             statusColors[project.status as keyof typeof statusColors]
@@ -112,9 +107,7 @@ export default async function MovesPage() {
                     </div>
 
                     {project.description && (
-                      <p className="text-sm text-gray-600 line-clamp-2">
-                        {project.description}
-                      </p>
+                      <p className="text-sm text-gray-600 line-clamp-2">{project.description}</p>
                     )}
                   </div>
 
@@ -140,9 +133,7 @@ export default async function MovesPage() {
                     {project.moveDate && (
                       <div className="flex items-center gap-2 text-sm text-gray-600">
                         <Calendar className="w-4 h-4" />
-                        <span>
-                          Move Date: {new Date(project.moveDate).toLocaleDateString()}
-                        </span>
+                        <span>Move Date: {new Date(project.moveDate).toLocaleDateString()}</span>
                       </div>
                     )}
 

@@ -11,7 +11,6 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
   session: { strategy: 'jwt' },
   pages: {
     signIn: '/auth/signin',
-    signUp: '/auth/signup',
   },
   providers: [
     Credentials({
@@ -33,10 +32,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
           throw new Error('Invalid credentials');
         }
 
-        const isValid = await bcrypt.compare(
-          credentials.password as string,
-          user.password
-        );
+        const isValid = await bcrypt.compare(credentials.password as string, user.password);
 
         if (!isValid) {
           throw new Error('Invalid credentials');

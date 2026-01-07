@@ -1,6 +1,6 @@
 import { auth } from '@/lib/auth/config';
 import { db } from '@/db/client';
-import { items, properties, containers } from '@/db/schema';
+import { items, properties, containers, ItemState } from '@/db/schema';
 import { eq, ilike, and, or } from 'drizzle-orm';
 import Link from 'next/link';
 import { ExportButton } from './ExportButton';
@@ -19,7 +19,10 @@ export default async function ItemsPage({
   }>;
 }) {
   const session = await auth();
-  const userId = session!.user!.id;
+  if (!session?.user?.id) {
+    return null;
+  }
+  const userId = session.user.id;
 
   // Await searchParams in Next.js 15+
   const params = await searchParams;
@@ -29,15 +32,12 @@ export default async function ItemsPage({
 
   if (params.search) {
     conditions.push(
-      or(
-        ilike(items.name, `%${params.search}%`),
-        ilike(items.description, `%${params.search}%`)
-      )!
+      or(ilike(items.name, `%${params.search}%`), ilike(items.description, `%${params.search}%`))!
     );
   }
 
   if (params.state) {
-    conditions.push(eq(items.state, params.state as any));
+    conditions.push(eq(items.state, params.state as ItemState));
   }
 
   if (params.category) {
@@ -185,11 +185,13 @@ export default async function ItemsPage({
                   className="w-full px-3 py-2 border border-gray-300 rounded-md text-gray-900 text-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
                 >
                   <option value="">Any Location</option>
-                  {userProperties.flatMap(prop => prop.locations || []).map((location) => (
-                    <option key={location.id} value={location.id}>
-                      {location.name}
-                    </option>
-                  ))}
+                  {userProperties
+                    .flatMap((prop) => prop.locations || [])
+                    .map((location) => (
+                      <option key={location.id} value={location.id}>
+                        {location.name}
+                      </option>
+                    ))}
                 </select>
               </div>
             </div>
@@ -239,7 +241,7 @@ export default async function ItemsPage({
           <span className="text-6xl mb-4 block">🔍</span>
           <h3 className="text-lg font-medium text-gray-900 mb-2">No items found</h3>
           <p className="text-gray-500 mb-6">
-            {params.search || params.status || params.category
+            {params.search || params.state || params.category
               ? 'Try adjusting your filters'
               : 'Get started by adding your first item'}
           </p>

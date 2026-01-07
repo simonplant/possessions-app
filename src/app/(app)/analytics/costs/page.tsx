@@ -6,17 +6,21 @@ import Link from 'next/link';
 export default async function CostAnalyticsPage({
   searchParams,
 }: {
-  searchParams: { range?: string };
+  searchParams: Promise<{ range?: string }>;
 }) {
   const session = await auth();
-  const userId = session!.user!.id;
+  if (!session?.user?.id) {
+    return null;
+  }
+  const userId = session.user.id;
+  const params = await searchParams;
 
-  const range = (searchParams.range || '3M') as '1M' | '3M' | '6M' | '12M' | 'ALL';
+  const range = (params.range || '3M') as '1M' | '3M' | '6M' | '12M' | 'ALL';
 
   const factory = ServiceFactory.getInstance();
   const analyticsService = factory.getAnalyticsService();
 
-  const [monthlyCosts, costsByType, trends, efficiency, longTermItems] = await Promise.all([
+  const [monthlyCosts, , trends, efficiency, longTermItems] = await Promise.all([
     analyticsService.getMonthlyStorageCosts(userId),
     analyticsService.getCostsByPropertyType(userId),
     analyticsService.getCostTrends(userId, range),
@@ -76,9 +80,7 @@ export default async function CostAnalyticsPage({
               </div>
               <div>
                 <p className="text-sm text-gray-600">Monthly Cost</p>
-                <p className="text-2xl font-bold text-gray-900">
-                  ${monthlyCosts.total.toFixed(2)}
-                </p>
+                <p className="text-2xl font-bold text-gray-900">${monthlyCosts.total.toFixed(2)}</p>
               </div>
             </div>
           </div>
@@ -118,9 +120,7 @@ export default async function CostAnalyticsPage({
               </div>
               <div>
                 <p className="text-sm text-gray-600">Long-term Storage</p>
-                <p className="text-2xl font-bold text-gray-900">
-                  {longTermItems.alertCount}
-                </p>
+                <p className="text-2xl font-bold text-gray-900">{longTermItems.alertCount}</p>
                 <p className="text-xs text-gray-500">items &gt; 6 months</p>
               </div>
             </div>
@@ -133,9 +133,7 @@ export default async function CostAnalyticsPage({
             <div className="flex items-start gap-3">
               <AlertTriangle className="w-6 h-6 text-orange-600 mt-0.5" />
               <div>
-                <h3 className="font-semibold text-orange-900">
-                  Cost Efficiency Alert
-                </h3>
+                <h3 className="font-semibold text-orange-900">Cost Efficiency Alert</h3>
                 <p className="text-sm text-orange-800 mt-1">
                   You&apos;ve spent {efficiency.efficiencyRatio.toFixed(1)}% of your total item
                   value on storage. {efficiency.recommendation}
@@ -148,9 +146,7 @@ export default async function CostAnalyticsPage({
         {/* Cost by Property */}
         {monthlyCosts.byProperty.length > 0 ? (
           <div className="bg-white rounded-lg border border-gray-200 p-6">
-            <h2 className="text-lg font-semibold text-gray-900 mb-4">
-              Monthly Cost by Property
-            </h2>
+            <h2 className="text-lg font-semibold text-gray-900 mb-4">Monthly Cost by Property</h2>
             <div className="space-y-4">
               {monthlyCosts.byProperty.map((property) => (
                 <div key={property.propertyId}>
@@ -189,9 +185,7 @@ export default async function CostAnalyticsPage({
           </div>
         ) : (
           <div className="bg-white rounded-lg border border-gray-200 p-6">
-            <h2 className="text-lg font-semibold text-gray-900 mb-4">
-              Monthly Cost by Property
-            </h2>
+            <h2 className="text-lg font-semibold text-gray-900 mb-4">Monthly Cost by Property</h2>
             <p className="text-gray-600 text-center py-8">
               No properties with cost tracking configured yet.
             </p>
@@ -201,9 +195,7 @@ export default async function CostAnalyticsPage({
         {/* Cost Trends */}
         {trends.months.length > 0 && (
           <div className="bg-white rounded-lg border border-gray-200 p-6">
-            <h2 className="text-lg font-semibold text-gray-900 mb-4">
-              Cost Trends ({range})
-            </h2>
+            <h2 className="text-lg font-semibold text-gray-900 mb-4">Cost Trends ({range})</h2>
             <div className="space-y-3">
               {trends.months.slice(-6).map((month) => (
                 <div key={month.month}>
@@ -223,9 +215,7 @@ export default async function CostAnalyticsPage({
                       className="bg-purple-600 h-2 rounded-full"
                       style={{
                         width: `${
-                          monthlyCosts.total > 0
-                            ? (month.totalCost / monthlyCosts.total) * 100
-                            : 0
+                          monthlyCosts.total > 0 ? (month.totalCost / monthlyCosts.total) * 100 : 0
                         }%`,
                       }}
                     />
@@ -239,9 +229,7 @@ export default async function CostAnalyticsPage({
         {/* Long-term Storage Items */}
         {longTermItems.items.length > 0 && (
           <div className="bg-white rounded-lg border border-gray-200 p-6">
-            <h2 className="text-lg font-semibold text-gray-900 mb-4">
-              Long-term Storage Items
-            </h2>
+            <h2 className="text-lg font-semibold text-gray-900 mb-4">Long-term Storage Items</h2>
             <div className="space-y-3">
               {longTermItems.items.slice(0, 10).map((item) => (
                 <div
@@ -249,20 +237,14 @@ export default async function CostAnalyticsPage({
                   className="flex items-center justify-between p-3 bg-gray-50 rounded-lg"
                 >
                   <div>
-                    <p className="font-medium text-gray-900">
-                      {item.itemName}
-                    </p>
+                    <p className="font-medium text-gray-900">{item.itemName}</p>
                     <p className="text-sm text-gray-600">
                       {item.propertyName || 'No property'} • {item.state}
                     </p>
                   </div>
                   <div className="text-right">
-                    <p className="text-sm font-semibold text-gray-900">
-                      {item.daysInStorage} days
-                    </p>
-                    <p className="text-xs text-gray-500">
-                      ~${item.estimatedCost.toFixed(2)} cost
-                    </p>
+                    <p className="text-sm font-semibold text-gray-900">{item.daysInStorage} days</p>
+                    <p className="text-xs text-gray-500">~${item.estimatedCost.toFixed(2)} cost</p>
                   </div>
                 </div>
               ))}

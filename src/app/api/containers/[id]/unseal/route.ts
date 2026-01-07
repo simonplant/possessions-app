@@ -6,21 +6,19 @@ import { ServiceFactory } from '@/lib/service-factory';
  * POST /api/containers/[id]/unseal
  * Unseal a container (allows modifications after arrival)
  */
-export async function POST(
-  request: NextRequest,
-  { params }: { params: { id: string } }
-) {
+export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const session = await auth();
     if (!session?.user?.id) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
+    const { id } = await params;
     const factory = ServiceFactory.getInstance();
     const inventoryService = factory.getInventoryService();
 
     // Verify ownership
-    const existing = await inventoryService.getContainer(params.id);
+    const existing = await inventoryService.getContainer(id);
     if (!existing) {
       return NextResponse.json({ error: 'Container not found' }, { status: 404 });
     }
@@ -28,14 +26,11 @@ export async function POST(
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
     }
 
-    const container = await inventoryService.unsealContainer(params.id);
+    const container = await inventoryService.unsealContainer(id);
 
     return NextResponse.json({ data: container });
   } catch (error) {
     console.error('Error unsealing container:', error);
-    return NextResponse.json(
-      { error: 'Failed to unseal container' },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'Failed to unseal container' }, { status: 500 });
   }
 }

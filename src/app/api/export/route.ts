@@ -16,18 +16,20 @@ export async function GET(request: NextRequest) {
     const format = url.searchParams.get('format') || 'csv';
 
     // Fetch all items with location relationships
-    const userItems = await db.query.items.findMany({
+    const userItems = (await db.query.items.findMany({
       where: eq(items.userId, userId),
       with: {
+        currentProperty: true,
         currentLocation: {
           with: { property: true },
         },
         currentContainer: {
-          with: { property: true },
+          with: { currentProperty: true },
         },
       },
       orderBy: (items, { desc }) => [desc(items.createdAt)],
-    });
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    })) as any[];
 
     if (format === 'csv') {
       // Generate CSV
@@ -52,11 +54,11 @@ export async function GET(request: NextRequest) {
 
         if (item.currentLocation) {
           locationType = 'Location';
-          location = `${item.currentLocation.property.name} - ${item.currentLocation.name}`;
+          location = `${item.currentLocation.property?.name ?? item.currentProperty?.name ?? 'Unknown'} - ${item.currentLocation.name}`;
         } else if (item.currentContainer) {
           locationType = 'Container';
-          location = item.currentContainer.property
-            ? `${item.currentContainer.property.name} - ${item.currentContainer.name}`
+          location = item.currentContainer.currentProperty
+            ? `${item.currentContainer.currentProperty.name} - ${item.currentContainer.name}`
             : item.currentContainer.name;
         }
 
@@ -70,10 +72,12 @@ export async function GET(request: NextRequest) {
           item.state,
           locationType,
           location,
-          item.customLocation || '',
+          '', // customLocation removed
           item.notes || '',
           new Date(item.createdAt).toLocaleDateString(),
-        ].map(field => `"${String(field).replace(/"/g, '""')}"`).join(',');
+        ]
+          .map((field) => `"${String(field).replace(/"/g, '""')}"`)
+          .join(',');
       });
 
       const csv = [headers.join(','), ...rows].join('\n');
@@ -89,7 +93,7 @@ export async function GET(request: NextRequest) {
       const exportData = {
         exportDate: new Date().toISOString(),
         totalItems: userItems.length,
-        items: userItems.map(item => ({
+        items: userItems.map((item) => ({
           name: item.name,
           description: item.description,
           category: item.category,
@@ -98,11 +102,18 @@ export async function GET(request: NextRequest) {
           value: item.value,
           state: item.state,
           location: item.currentLocation
-            ? { type: 'location', property: item.currentLocation.property.name, location: item.currentLocation.name }
+            ? {
+                type: 'location',
+                property: item.currentLocation.property?.name ?? item.currentProperty?.name,
+                location: item.currentLocation.name,
+              }
             : item.currentContainer
-            ? { type: 'container', property: item.currentContainer.property?.name || null, container: item.currentContainer.name }
-            : null,
-          customLocation: item.customLocation,
+              ? {
+                  type: 'container',
+                  property: item.currentContainer.currentProperty?.name || null,
+                  container: item.currentContainer.name,
+                }
+              : null,
           notes: item.notes,
           images: item.images,
           createdAt: item.createdAt,
@@ -120,9 +131,6 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: 'Invalid format' }, { status: 400 });
   } catch (error) {
     console.error('Export error:', error);
-    return NextResponse.json(
-      { error: 'Failed to generate export' },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'Failed to generate export' }, { status: 500 });
   }
 }

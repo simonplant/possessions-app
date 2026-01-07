@@ -7,10 +7,7 @@ import { visionQueue } from '@/lib/queue/queues';
 import { readFile } from 'fs/promises';
 import { join } from 'path';
 
-export async function POST(
-  request: NextRequest,
-  { params }: { params: { id: string } }
-) {
+export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const session = await auth();
     if (!session?.user?.id) {
@@ -18,7 +15,7 @@ export async function POST(
     }
 
     const userId = session.user.id;
-    const itemId = params.id;
+    const { id: itemId } = await params;
 
     // Get the item
     const item = await db.query.items.findFirst({
@@ -32,10 +29,7 @@ export async function POST(
     // Check if item has images
     const imageUrls = (item.images as string[]) || [];
     if (imageUrls.length === 0) {
-      return NextResponse.json(
-        { error: 'Item has no images to analyze' },
-        { status: 400 }
-      );
+      return NextResponse.json({ error: 'Item has no images to analyze' }, { status: 400 });
     }
 
     // Queue vision analysis jobs for each image
@@ -47,12 +41,13 @@ export async function POST(
 
       // Determine media type from extension
       const ext = imageUrl.split('.').pop()?.toLowerCase();
-      const mediaTypeMap: Record<string, 'image/jpeg' | 'image/png' | 'image/webp' | 'image/gif'> = {
-        jpg: 'image/jpeg',
-        jpeg: 'image/jpeg',
-        png: 'image/png',
-        webp: 'image/webp',
-      };
+      const mediaTypeMap: Record<string, 'image/jpeg' | 'image/png' | 'image/webp' | 'image/gif'> =
+        {
+          jpg: 'image/jpeg',
+          jpeg: 'image/jpeg',
+          png: 'image/png',
+          webp: 'image/webp',
+        };
       const mediaType = mediaTypeMap[ext || ''] || 'image/jpeg';
 
       // Add job to vision queue
@@ -93,9 +88,6 @@ Return the data as structured JSON.`,
     });
   } catch (error) {
     console.error('Vision analysis error:', error);
-    return NextResponse.json(
-      { error: 'Failed to queue vision analysis' },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'Failed to queue vision analysis' }, { status: 500 });
   }
 }

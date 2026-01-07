@@ -8,13 +8,12 @@ import Image from 'next/image';
 import { DeleteItemButton } from './DeleteItemButton';
 import { AnalyzeButton } from './AnalyzeButton';
 
-export default async function ItemDetailPage({
-  params
-}: {
-  params: Promise<{ id: string }>
-}) {
+export default async function ItemDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const session = await auth();
-  const userId = session!.user!.id;
+  if (!session?.user?.id) {
+    return null;
+  }
+  const userId = session.user.id;
 
   // Await params in Next.js 15+
   const { id } = await params;
@@ -22,11 +21,12 @@ export default async function ItemDetailPage({
   const item = await db.query.items.findFirst({
     where: and(eq(items.id, id), eq(items.userId, userId)),
     with: {
+      currentProperty: true,
       currentLocation: {
         with: { property: true },
       },
       currentContainer: {
-        with: { property: true },
+        with: { currentProperty: true },
       },
     },
   });
@@ -35,15 +35,12 @@ export default async function ItemDetailPage({
     notFound();
   }
 
-  const hasImages = item.images && (item.images as string[]).length > 0;
+  const hasImages = Boolean(item.images && (item.images as string[]).length > 0);
 
   return (
     <div className="max-w-4xl mx-auto">
       <div className="mb-6">
-        <Link
-          href="/items"
-          className="text-sm text-blue-600 hover:text-blue-500 flex items-center"
-        >
+        <Link href="/items" className="text-sm text-blue-600 hover:text-blue-500 flex items-center">
           ← Back to items
         </Link>
       </div>
@@ -123,7 +120,7 @@ export default async function ItemDetailPage({
             )}
 
             {/* Location */}
-            {(item.currentLocation || item.currentContainer || item.customLocation) && (
+            {(item.currentProperty || item.currentLocation || item.currentContainer) && (
               <div className="sm:col-span-2">
                 <dt className="text-sm font-medium text-gray-500">Location</dt>
                 <dd className="mt-1 text-sm text-gray-900">
@@ -131,7 +128,12 @@ export default async function ItemDetailPage({
                     <div className="flex items-center space-x-2">
                       <span>📍</span>
                       <span>
-                        {item.currentLocation.property.name} → {item.currentLocation.name}
+                        {}
+                        {(item.currentLocation as unknown as { property?: { name: string } })
+                          .property?.name ??
+                          item.currentProperty?.name ??
+                          'Unknown'}{' '}
+                        → {item.currentLocation.name}
                       </span>
                     </div>
                   )}
@@ -139,14 +141,14 @@ export default async function ItemDetailPage({
                     <div className="flex items-center space-x-2">
                       <span>📦</span>
                       <span>
-                        {item.currentContainer.property ? `${item.currentContainer.property.name} → ` : ''}
+                        {}
+                        {(
+                          item.currentContainer as unknown as { currentProperty?: { name: string } }
+                        ).currentProperty
+                          ? `${(item.currentContainer as unknown as { currentProperty: { name: string } }).currentProperty.name} → `
+                          : ''}
                         {item.currentContainer.name}
                       </span>
-                    </div>
-                  )}
-                  {item.customLocation && (
-                    <div className="mt-1 text-gray-600">
-                      {item.customLocation}
                     </div>
                   )}
                 </dd>

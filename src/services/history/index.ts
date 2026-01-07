@@ -1,7 +1,11 @@
-import { NodePgDatabase } from 'drizzle-orm/node-postgres';
-import { eq, desc } from 'drizzle-orm';
-import * as schema from '@/db/schema';
-import { itemHistory, CreateHistoryEvent, ItemEventType } from '@/db/schema/item-history';
+import { eq, desc, and } from 'drizzle-orm';
+import {
+  itemHistory,
+  CreateHistoryEvent,
+  ItemEventType,
+  ItemHistory,
+} from '@/db/schema/item-history';
+import type { Database } from '@/db/client';
 
 /**
  * HistoryService
@@ -16,14 +20,14 @@ import { itemHistory, CreateHistoryEvent, ItemEventType } from '@/db/schema/item
  * - COMPLETE CONTEXT: Log both "from" and "to" states for all transitions
  */
 export class HistoryService {
-  constructor(private db: NodePgDatabase<typeof schema>) {}
+  constructor(private db: Database) {}
 
   /**
    * Record a new item event (IMMUTABLE - creates new record only)
    *
    * PRD mandated: All state changes must create history events
    */
-  async recordEvent(event: CreateHistoryEvent): Promise<typeof schema.ItemHistory> {
+  async recordEvent(event: CreateHistoryEvent): Promise<ItemHistory> {
     const [historyEvent] = await this.db
       .insert(itemHistory)
       .values({
@@ -54,7 +58,7 @@ export class HistoryService {
    * Returns events in reverse chronological order (most recent first)
    * PRD: "Where was this last known to be?" - this provides the answer
    */
-  async getItemHistory(itemId: string): Promise<typeof schema.ItemHistory[]> {
+  async getItemHistory(itemId: string): Promise<ItemHistory[]> {
     return this.db
       .select()
       .from(itemHistory)
@@ -67,7 +71,7 @@ export class HistoryService {
    *
    * Useful for quick "last known state" queries
    */
-  async getLastEvent(itemId: string): Promise<typeof schema.ItemHistory | null> {
+  async getLastEvent(itemId: string): Promise<ItemHistory | null> {
     const events = await this.db
       .select()
       .from(itemHistory)
@@ -83,15 +87,11 @@ export class HistoryService {
    *
    * Example: Get all "moved" events to see movement history
    */
-  async getEventsByType(
-    itemId: string,
-    eventType: ItemEventType
-  ): Promise<typeof schema.ItemHistory[]> {
+  async getEventsByType(itemId: string, eventType: ItemEventType): Promise<ItemHistory[]> {
     return this.db
       .select()
       .from(itemHistory)
-      .where(eq(itemHistory.itemId, itemId))
-      .where(eq(itemHistory.eventType, eventType))
+      .where(and(eq(itemHistory.itemId, itemId), eq(itemHistory.eventType, eventType)))
       .orderBy(desc(itemHistory.createdAt));
   }
 
@@ -106,7 +106,7 @@ export class HistoryService {
     containerId?: string;
     state?: string;
     evidencePhotoUrl?: string;
-  }): Promise<typeof schema.ItemHistory> {
+  }): Promise<ItemHistory> {
     return this.recordEvent({
       itemId: params.itemId,
       eventType: 'created',
@@ -133,7 +133,7 @@ export class HistoryService {
     toContainerId?: string;
     evidencePhotoUrl?: string;
     notes?: string;
-  }): Promise<typeof schema.ItemHistory> {
+  }): Promise<ItemHistory> {
     return this.recordEvent({
       itemId: params.itemId,
       eventType: 'moved',
@@ -159,7 +159,7 @@ export class HistoryService {
     newState: string;
     evidencePhotoUrl?: string;
     notes?: string;
-  }): Promise<typeof schema.ItemHistory> {
+  }): Promise<ItemHistory> {
     return this.recordEvent({
       itemId: params.itemId,
       eventType: 'state_changed',
@@ -180,7 +180,7 @@ export class HistoryService {
     containerId: string;
     previousState?: string;
     evidencePhotoUrl?: string;
-  }): Promise<typeof schema.ItemHistory> {
+  }): Promise<ItemHistory> {
     return this.recordEvent({
       itemId: params.itemId,
       eventType: 'packed',
@@ -202,7 +202,7 @@ export class HistoryService {
     toPropertyId?: string;
     toLocationId?: string;
     evidencePhotoUrl?: string;
-  }): Promise<typeof schema.ItemHistory> {
+  }): Promise<ItemHistory> {
     return this.recordEvent({
       itemId: params.itemId,
       eventType: 'unpacked',
@@ -225,7 +225,7 @@ export class HistoryService {
     loanedTo: string;
     expectedReturnDate?: string;
     notes?: string;
-  }): Promise<typeof schema.ItemHistory> {
+  }): Promise<ItemHistory> {
     return this.recordEvent({
       itemId: params.itemId,
       eventType: 'loaned',
@@ -249,7 +249,7 @@ export class HistoryService {
     propertyId?: string;
     locationId?: string;
     notes?: string;
-  }): Promise<typeof schema.ItemHistory> {
+  }): Promise<ItemHistory> {
     return this.recordEvent({
       itemId: params.itemId,
       eventType: 'returned',
@@ -273,7 +273,7 @@ export class HistoryService {
     containerId?: string;
     evidencePhotoUrl?: string;
     notes?: string;
-  }): Promise<typeof schema.ItemHistory> {
+  }): Promise<ItemHistory> {
     return this.recordEvent({
       itemId: params.itemId,
       eventType: 'verified',

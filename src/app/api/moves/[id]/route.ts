@@ -6,20 +6,18 @@ import { ServiceFactory } from '@/lib/service-factory';
  * GET /api/moves/[id]
  * Get a specific moving project by ID
  */
-export async function GET(
-  request: NextRequest,
-  { params }: { params: { id: string } }
-) {
+export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const session = await auth();
     if (!session?.user?.id) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
+    const { id } = await params;
     const factory = ServiceFactory.getInstance();
     const movingService = factory.getMovingService();
 
-    const project = await movingService.getProject(params.id);
+    const project = await movingService.getProject(id);
 
     if (!project) {
       return NextResponse.json({ error: 'Project not found' }, { status: 404 });
@@ -30,15 +28,12 @@ export async function GET(
     }
 
     // Calculate progress
-    const progress = await movingService.getProjectProgress(params.id);
+    const progress = await movingService.getProjectProgress(id);
 
     return NextResponse.json({ data: { ...project, progress } });
   } catch (error) {
     console.error('Error fetching moving project:', error);
-    return NextResponse.json(
-      { error: 'Failed to fetch moving project' },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'Failed to fetch moving project' }, { status: 500 });
   }
 }
 
@@ -46,20 +41,18 @@ export async function GET(
  * PUT /api/moves/[id]
  * Update a moving project
  */
-export async function PUT(
-  request: NextRequest,
-  { params }: { params: { id: string } }
-) {
+export async function PUT(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const session = await auth();
     if (!session?.user?.id) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
+    const { id } = await params;
     const factory = ServiceFactory.getInstance();
     const movingService = factory.getMovingService();
 
-    const existing = await movingService.getProject(params.id);
+    const existing = await movingService.getProject(id);
     if (!existing) {
       return NextResponse.json({ error: 'Project not found' }, { status: 404 });
     }
@@ -69,7 +62,7 @@ export async function PUT(
 
     const body = await request.json();
 
-    const project = await movingService.updateProject(params.id, {
+    const project = await movingService.updateProject(id, {
       name: body.name,
       description: body.description,
       fromPropertyId: body.fromPropertyId,
@@ -84,10 +77,7 @@ export async function PUT(
     return NextResponse.json({ data: project });
   } catch (error) {
     console.error('Error updating moving project:', error);
-    return NextResponse.json(
-      { error: 'Failed to update moving project' },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'Failed to update moving project' }, { status: 500 });
   }
 }
 
@@ -97,7 +87,7 @@ export async function PUT(
  */
 export async function DELETE(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const session = await auth();
@@ -105,10 +95,11 @@ export async function DELETE(
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
+    const { id } = await params;
     const factory = ServiceFactory.getInstance();
     const movingService = factory.getMovingService();
 
-    const existing = await movingService.getProject(params.id);
+    const existing = await movingService.getProject(id);
     if (!existing) {
       return NextResponse.json({ error: 'Project not found' }, { status: 404 });
     }
@@ -116,14 +107,11 @@ export async function DELETE(
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
     }
 
-    await movingService.deleteProject(params.id);
+    await movingService.deleteProject(id);
 
     return NextResponse.json({ message: 'Project deleted successfully' });
   } catch (error) {
     console.error('Error deleting moving project:', error);
-    return NextResponse.json(
-      { error: 'Failed to delete moving project' },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'Failed to delete moving project' }, { status: 500 });
   }
 }
