@@ -1,8 +1,23 @@
 import Anthropic from '@anthropic-ai/sdk';
 
 /**
+ * Detected item from vision analysis
+ */
+export interface DetectedItem {
+  name: string;
+  category?: string;
+  subCategory?: string;
+  quantity?: number;
+  estimatedValue?: number;
+  condition?: string;
+  features?: string[];
+  confidence?: number;
+}
+
+/**
  * Vision Service
  * Extracts items and metadata from images using Claude Vision API
+ * Phase 1 Enhancement: Batch container capture with multi-item detection
  */
 export class VisionService {
   private client: Anthropic;
@@ -55,5 +70,165 @@ export class VisionService {
 
   async bulkAnalyzeImages(images: string[]): Promise<any[]> {
     return Promise.all(images.map(img => this.analyzeImage(img)));
+  }
+
+  /**
+   * PHASE 1: Analyze container contents from a single photo
+   * Detects multiple items in one image (open box, shelf, room, etc.)
+   *
+   * Returns structured array of detected items ready for batch creation
+   */
+  async analyzeContainerContents(
+    imageData: string,
+    mediaType: 'image/jpeg' | 'image/png' | 'image/webp' | 'image/gif' = 'image/jpeg',
+    context?: {
+      containerType?: string;
+      location?: string;
+      hint?: string;
+    }
+  ): Promise<DetectedItem[]> {
+    const prompt = `Analyze this photo of ${context?.containerType || 'container contents'} ${context?.location ? `in ${context?.location}` : ''}.
+
+Your task: Identify EVERY distinct item visible in the image.
+
+For each item, extract:
+- name (be specific, e.g., "Blue ceramic coffee mug" not just "mug")
+- category (e.g., kitchenware, electronics, clothing, tools, books, toys)
+- subCategory (more specific, e.g., "drinkware", "laptop", "t-shirt")
+- quantity (count identical/similar items)
+- estimatedValue (in USD, be realistic)
+- condition (new, excellent, good, fair, poor)
+- features (array of notable characteristics, colors, brands, materials)
+- confidence (0.0-1.0, how certain you are this item is correctly identified)
+
+${context?.hint ? `Hint: ${context.hint}` : ''}
+
+IMPORTANT:
+- List EVERY item you can identify, even partially visible ones
+- If you see multiples of the same item, increase quantity rather than listing separately
+- Be generous with identification - it's better to over-identify than miss items
+- Mark low confidence (< 0.5) if uncertain
+
+Return ONLY a valid JSON array of items, no markdown, no explanation:
+[
+  {
+    "name": "Item name",
+    "category": "category",
+    "subCategory": "subcategory",
+    "quantity": 1,
+    "estimatedValue": 25,
+    "condition": "good",
+    "features": ["blue", "ceramic", "handle"],
+    "confidence": 0.9
+  }
+]`;
+
+    const response = await this.client.messages.create({
+      model: 'claude-3-5-sonnet-20241022',
+      max_tokens: 4096,
+      messages: [
+        {
+          role: 'user',
+          content: [
+            {
+              type: 'image',
+              source: {
+                type: 'base64',
+                media_type: mediaType,
+                data: imageData,
+              },
+            },
+            {
+              type: 'text',
+              text: prompt,
+            },
+          ],
+        },
+      ],
+    });
+
+    // Extract structured data from response
+    return this.extractStructuredData(response);
+  }
+
+  /**
+   * Parse Claude's response into structured DetectedItem array
+   * Handles both JSON and text responses, extracting the data
+   */
+  extractStructuredData(response: any): DetectedItem[] {
+    try {
+      const content = response.content[0].text;
+
+      // Try to extract JSON from response (may be wrapped in markdown)
+      const jsonMatch = content.match(/\[[\s\S]*\]/);
+      if (!jsonMatch) {
+        console.warn('No JSON array found in response:', content);
+        return [];
+      }
+
+      const parsed = JSON.parse(jsonMatch[0]);
+
+      // Validate and normalize the data
+      return parsed.map((item: any) => ({
+        name: item.name || 'Unknown Item',
+        category: item.category,
+        subCategory: item.subCategory || item.sub_category,
+        quantity: item.quantity || 1,
+        estimatedValue: item.estimatedValue || item.estimated_value || item.value,
+        condition: item.condition,
+        features: Array.isArray(item.features) ? item.features : [],
+        confidence: item.confidence || 0.7,
+      }));
+    } catch (error) {
+      console.error('Failed to parse vision response:', error);
+      console.error('Response content:', response.content[0]?.text);
+      return [];
+    }
+  }
+
+  /**
+   * Quick photo-first item creation
+   * Single item extraction with minimal prompting for fast capture
+   */
+  async quickItemCapture(
+    imageData: string,
+    mediaType: 'image/jpeg' | 'image/png' | 'image/webp' | 'image/gif' = 'image/jpeg'
+  ): Promise<DetectedItem | null> {
+    const prompt = `Identify the main item in this photo.
+
+Return ONLY a JSON object (no markdown):
+{
+  "name": "specific item name",
+  "category": "category",
+  "estimatedValue": value_in_usd,
+  "confidence": 0.0_to_1.0
+}`;
+
+    const response = await this.client.messages.create({
+      model: 'claude-3-5-sonnet-20241022',
+      max_tokens: 512,
+      messages: [
+        {
+          role: 'user',
+          content: [
+            {
+              type: 'image',
+              source: {
+                type: 'base64',
+                media_type: mediaType,
+                data: imageData,
+              },
+            },
+            {
+              type: 'text',
+              text: prompt,
+            },
+          ],
+        },
+      ],
+    });
+
+    const items = this.extractStructuredData(response);
+    return items[0] || null;
   }
 }

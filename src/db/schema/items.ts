@@ -1,10 +1,20 @@
-import { pgTable, uuid, text as pgText, varchar, text, numeric, jsonb, timestamp } from 'drizzle-orm/pg-core';
+import { pgTable, uuid, text as pgText, varchar, text, numeric, jsonb, timestamp, date } from 'drizzle-orm/pg-core';
 import { users } from './users';
-import { rooms } from './homes';
-import { boxes } from './storage';
+import { properties } from './properties';
+import { locations } from './locations';
+import { containers } from './containers';
 
-// Item status enum
-export type ItemStatus = 'in_home' | 'in_storage' | 'packed' | 'in_transit' | 'unpacked' | 'to_sell' | 'sold' | 'donated';
+// Item state enum
+export const ItemState = {
+  ACTIVE: 'ACTIVE', // Item is accessible in known location
+  PACKED: 'PACKED', // Item is inside a closed container
+  IN_TRANSIT: 'IN_TRANSIT', // Item is moving between properties
+  STORED: 'STORED', // Item is in long-term storage
+  LOANED: 'LOANED', // Item is temporarily assigned to a person
+  UNKNOWN: 'UNKNOWN', // User flagged "I can't find this"
+} as const;
+
+export type ItemState = (typeof ItemState)[keyof typeof ItemState];
 
 export const items = pgTable('items', {
   id: uuid('id').defaultRandom().primaryKey(),
@@ -16,13 +26,21 @@ export const items = pgTable('items', {
   category: varchar('category', { length: 100 }),
   subCategory: varchar('sub_category', { length: 100 }),
 
-  // Location tracking
-  roomId: uuid('room_id').references(() => rooms.id, { onDelete: 'set null' }),
-  boxId: uuid('box_id').references(() => boxes.id, { onDelete: 'set null' }),
-  customLocation: text('custom_location'),
+  // Current location tracking (Property → Location → Container hierarchy)
+  currentPropertyId: uuid('current_property_id').references(() => properties.id, {
+    onDelete: 'set null',
+  }),
+  currentLocationId: uuid('current_location_id').references(() => locations.id, {
+    onDelete: 'set null',
+  }),
+  currentContainerId: uuid('current_container_id').references(() => containers.id, {
+    onDelete: 'set null',
+  }),
+
+  // Item state
+  state: varchar('state', { length: 50 }).$type<ItemState>().notNull().default('ACTIVE'),
 
   // Item details
-  status: varchar('status', { length: 50 }).$type<ItemStatus>().notNull().default('in_home'),
   quantity: numeric('quantity').default('1'),
   value: numeric('value', { precision: 10, scale: 2 }),
 
@@ -33,6 +51,16 @@ export const items = pgTable('items', {
   // Media and AI data
   images: jsonb('images').$type<string[]>().default([]),
   aiExtractedData: jsonb('ai_extracted_data').$type<Record<string, any>>(),
+
+  // Insurance and financial tracking (Phase 3)
+  purchaseDate: date('purchase_date'),
+  purchasePrice: numeric('purchase_price', { precision: 10, scale: 2 }),
+  currentValue: numeric('current_value', { precision: 10, scale: 2 }),
+
+  // Loaning tracking
+  loanedTo: text('loaned_to'), // Person or entity name
+  loanedDate: date('loaned_date'),
+  expectedReturnDate: date('expected_return_date'),
 
   // Moving and destination
   destination: text('destination'),

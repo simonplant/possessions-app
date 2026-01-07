@@ -1,0 +1,320 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import { useParams, useRouter } from 'next/navigation';
+import Link from 'next/link';
+import {
+  ArrowLeft,
+  Edit,
+  Trash2,
+  Calendar,
+  MapPin,
+  CheckCircle2,
+  Circle,
+  Plus,
+  Clock,
+} from 'lucide-react';
+
+type MovingProject = {
+  id: string;
+  name: string;
+  description?: string;
+  status: string;
+  moveDate?: string;
+  startDate?: string;
+  completionDate?: string;
+  fromProperty?: { id: string; name: string };
+  toProperty?: { id: string; name: string };
+  tasks?: MovingTask[];
+  progress?: number;
+};
+
+type MovingTask = {
+  id: string;
+  title: string;
+  description?: string;
+  category?: string;
+  isCompleted: boolean;
+  dueDate?: string;
+  priority?: string;
+};
+
+export default function MoveDetailPage() {
+  const params = useParams();
+  const router = useRouter();
+  const [project, setProject] = useState<MovingProject | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    loadProject();
+  }, [params.id]);
+
+  async function loadProject() {
+    try {
+      const response = await fetch(`/api/moves/${params.id}`);
+      if (!response.ok) throw new Error('Failed to load project');
+      const data = await response.json();
+      setProject(data.data);
+    } catch (err) {
+      setError('Failed to load project');
+      console.error(err);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handleDelete() {
+    if (!confirm('Are you sure you want to delete this moving project?')) return;
+
+    try {
+      const response = await fetch(`/api/moves/${params.id}`, { method: 'DELETE' });
+      if (!response.ok) throw new Error('Failed to delete project');
+      router.push('/moves');
+    } catch (err) {
+      alert('Failed to delete project');
+      console.error(err);
+    }
+  }
+
+  async function toggleTask(taskId: string, isCompleted: boolean) {
+    try {
+      const url = `/api/tasks/${taskId}/complete`;
+      const response = await fetch(url, {
+        method: isCompleted ? 'DELETE' : 'POST',
+      });
+      if (!response.ok) throw new Error('Failed to toggle task');
+      await loadProject();
+    } catch (err) {
+      alert('Failed to update task');
+      console.error(err);
+    }
+  }
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="text-gray-600">Loading...</div>
+      </div>
+    );
+  }
+
+  if (error || !project) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="text-red-600">{error || 'Project not found'}</div>
+      </div>
+    );
+  }
+
+  const statusLabels = {
+    planning: 'Planning',
+    packing: 'Packing',
+    in_transit: 'In Transit',
+    unpacking: 'Unpacking',
+    completed: 'Completed',
+    cancelled: 'Cancelled',
+  };
+
+  const tasksByCategory = project.tasks?.reduce((acc, task) => {
+    const cat = task.category || 'other';
+    if (!acc[cat]) acc[cat] = [];
+    acc[cat].push(task);
+    return acc;
+  }, {} as Record<string, MovingTask[]>);
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+      {/* Header */}
+      <div className="bg-white border-b border-gray-200">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+          <div className="flex items-center gap-4 mb-4">
+            <Link href="/moves" className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
+              <ArrowLeft className="w-5 h-5" />
+            </Link>
+            <div className="flex-1">
+              <h1 className="text-3xl font-bold text-gray-900">{project.name}</h1>
+              <p className="text-sm text-gray-600 mt-1">
+                Status: {statusLabels[project.status as keyof typeof statusLabels]}
+              </p>
+            </div>
+
+            <div className="flex gap-2">
+              <button
+                onClick={handleDelete}
+                className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                title="Delete project"
+              >
+                <Trash2 className="w-5 h-5" />
+              </button>
+              <Link
+                href={`/moves/${project.id}/edit`}
+                className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+              >
+                <Edit className="w-4 h-4" />
+                Edit
+              </Link>
+            </div>
+          </div>
+
+          {/* Progress Bar */}
+          {project.progress !== undefined && (
+            <div className="mt-4">
+              <div className="flex items-center justify-between text-sm mb-2">
+                <span className="text-gray-600 font-medium">Overall Progress</span>
+                <span className="text-gray-900 font-bold">{project.progress}%</span>
+              </div>
+              <div className="w-full bg-gray-200 rounded-full h-3">
+                <div
+                  className="bg-blue-600 h-3 rounded-full transition-all"
+                  style={{ width: `${project.progress}%` }}
+                />
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Content */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          {/* Left Column - Details */}
+          <div className="lg:col-span-1 space-y-6">
+            {/* Move Details Card */}
+            <div className="bg-white rounded-lg border border-gray-200 p-6">
+              <h2 className="text-lg font-bold text-gray-900 mb-4">Move Details</h2>
+
+              <div className="space-y-4">
+                {project.fromProperty && (
+                  <div>
+                    <div className="text-sm text-gray-600 mb-1">From</div>
+                    <div className="flex items-center gap-2 text-gray-900">
+                      <MapPin className="w-4 h-4" />
+                      <span>{project.fromProperty.name}</span>
+                    </div>
+                  </div>
+                )}
+
+                {project.toProperty && (
+                  <div>
+                    <div className="text-sm text-gray-600 mb-1">To</div>
+                    <div className="flex items-center gap-2 text-gray-900">
+                      <MapPin className="w-4 h-4" />
+                      <span>{project.toProperty.name}</span>
+                    </div>
+                  </div>
+                )}
+
+                {project.moveDate && (
+                  <div>
+                    <div className="text-sm text-gray-600 mb-1">Move Date</div>
+                    <div className="flex items-center gap-2 text-gray-900">
+                      <Calendar className="w-4 h-4" />
+                      <span>{new Date(project.moveDate).toLocaleDateString()}</span>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Description */}
+            {project.description && (
+              <div className="bg-white rounded-lg border border-gray-200 p-6">
+                <h2 className="text-lg font-bold text-gray-900 mb-3">Description</h2>
+                <p className="text-gray-700 whitespace-pre-wrap">{project.description}</p>
+              </div>
+            )}
+          </div>
+
+          {/* Right Column - Tasks */}
+          <div className="lg:col-span-2">
+            <div className="bg-white rounded-lg border border-gray-200 p-6">
+              <div className="flex items-center justify-between mb-6">
+                <h2 className="text-xl font-bold text-gray-900">Tasks</h2>
+                <button className="flex items-center gap-2 px-4 py-2 text-blue-600 border border-blue-600 rounded-lg hover:bg-blue-50 transition-colors text-sm">
+                  <Plus className="w-4 h-4" />
+                  Add Task
+                </button>
+              </div>
+
+              {!project.tasks || project.tasks.length === 0 ? (
+                <div className="text-center py-12 text-gray-500">
+                  No tasks yet. Add your first task to get started.
+                </div>
+              ) : (
+                <div className="space-y-6">
+                  {Object.entries(tasksByCategory || {}).map(([category, tasks]) => (
+                    <div key={category}>
+                      <h3 className="text-sm font-semibold text-gray-700 uppercase mb-3 capitalize">
+                        {category}
+                      </h3>
+                      <div className="space-y-2">
+                        {tasks.map((task) => (
+                          <div
+                            key={task.id}
+                            className={`flex items-start gap-3 p-3 rounded-lg border transition-colors ${
+                              task.isCompleted
+                                ? 'bg-green-50 border-green-200'
+                                : 'bg-white border-gray-200 hover:border-gray-300'
+                            }`}
+                          >
+                            <button
+                              onClick={() => toggleTask(task.id, task.isCompleted)}
+                              className="mt-0.5 flex-shrink-0"
+                            >
+                              {task.isCompleted ? (
+                                <CheckCircle2 className="w-5 h-5 text-green-600" />
+                              ) : (
+                                <Circle className="w-5 h-5 text-gray-400 hover:text-gray-600" />
+                              )}
+                            </button>
+
+                            <div className="flex-1 min-w-0">
+                              <div
+                                className={`font-medium ${
+                                  task.isCompleted
+                                    ? 'text-gray-500 line-through'
+                                    : 'text-gray-900'
+                                }`}
+                              >
+                                {task.title}
+                              </div>
+                              {task.description && (
+                                <div className="text-sm text-gray-600 mt-1">
+                                  {task.description}
+                                </div>
+                              )}
+                              <div className="flex items-center gap-3 mt-2 text-xs text-gray-500">
+                                {task.dueDate && (
+                                  <span className="flex items-center gap-1">
+                                    <Clock className="w-3 h-3" />
+                                    {new Date(task.dueDate).toLocaleDateString()}
+                                  </span>
+                                )}
+                                {task.priority && task.priority !== 'medium' && (
+                                  <span
+                                    className={`px-2 py-0.5 rounded-full text-xs font-medium ${
+                                      task.priority === 'high'
+                                        ? 'bg-red-100 text-red-800'
+                                        : 'bg-gray-100 text-gray-700'
+                                    }`}
+                                  >
+                                    {task.priority}
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

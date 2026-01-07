@@ -1,62 +1,121 @@
 import { relations } from 'drizzle-orm';
 import { users } from './users';
-import { homes, rooms } from './homes';
-import { storageUnits, boxes } from './storage';
 import { items } from './items';
+import { properties } from './properties';
+import { locations } from './locations';
+import { containers } from './containers';
+import { itemHistory } from './item-history';
+import { movingProjects, movingTasks } from './moving-projects';
 
 // User relations
 export const usersRelations = relations(users, ({ many }) => ({
-  homes: many(homes),
-  storageUnits: many(storageUnits),
   items: many(items),
-}));
-
-// Home relations
-export const homesRelations = relations(homes, ({ one, many }) => ({
-  user: one(users, {
-    fields: [homes.userId],
-    references: [users.id],
-  }),
-  rooms: many(rooms),
-}));
-
-export const roomsRelations = relations(rooms, ({ one, many }) => ({
-  home: one(homes, {
-    fields: [rooms.homeId],
-    references: [homes.id],
-  }),
-  items: many(items),
-}));
-
-// Storage relations
-export const storageUnitsRelations = relations(storageUnits, ({ one, many }) => ({
-  user: one(users, {
-    fields: [storageUnits.userId],
-    references: [users.id],
-  }),
-  boxes: many(boxes),
-}));
-
-export const boxesRelations = relations(boxes, ({ one, many }) => ({
-  storageUnit: one(storageUnits, {
-    fields: [boxes.storageUnitId],
-    references: [storageUnits.id],
-  }),
-  items: many(items),
+  properties: many(properties),
+  containers: many(containers),
+  movingProjects: many(movingProjects),
 }));
 
 // Item relations
-export const itemsRelations = relations(items, ({ one }) => ({
+export const itemsRelations = relations(items, ({ one, many }) => ({
   user: one(users, {
     fields: [items.userId],
     references: [users.id],
   }),
-  room: one(rooms, {
-    fields: [items.roomId],
-    references: [rooms.id],
+  currentProperty: one(properties, {
+    fields: [items.currentPropertyId],
+    references: [properties.id],
   }),
-  box: one(boxes, {
-    fields: [items.boxId],
-    references: [boxes.id],
+  currentLocation: one(locations, {
+    fields: [items.currentLocationId],
+    references: [locations.id],
+  }),
+  currentContainer: one(containers, {
+    fields: [items.currentContainerId],
+    references: [containers.id],
+  }),
+  history: many(itemHistory),
+}));
+
+// Property relations
+export const propertiesRelations = relations(properties, ({ many }) => ({
+  locations: many(locations),
+  containers: many(containers),
+  items: many(items),
+  movingProjectsFrom: many(movingProjects),
+  movingProjectsTo: many(movingProjects),
+}));
+
+// Location relations
+export const locationsRelations = relations(locations, ({ one, many }) => ({
+  property: one(properties, {
+    fields: [locations.propertyId],
+    references: [properties.id],
+  }),
+  containers: many(containers),
+  items: many(items),
+}));
+
+// Container relations
+export const containersRelations = relations(containers, ({ one, many }) => ({
+  currentProperty: one(properties, {
+    fields: [containers.currentPropertyId],
+    references: [properties.id],
+  }),
+  currentLocation: one(locations, {
+    fields: [containers.currentLocationId],
+    references: [locations.id],
+  }),
+  items: many(items),
+}));
+
+// ItemHistory relations
+export const itemHistoryRelations = relations(itemHistory, ({ one }) => ({
+  item: one(items, {
+    fields: [itemHistory.itemId],
+    references: [items.id],
+  }),
+  fromProperty: one(properties, {
+    fields: [itemHistory.fromPropertyId],
+    references: [properties.id],
+  }),
+  fromLocation: one(locations, {
+    fields: [itemHistory.fromLocationId],
+    references: [locations.id],
+  }),
+  fromContainer: one(containers, {
+    fields: [itemHistory.fromContainerId],
+    references: [containers.id],
+  }),
+  toProperty: one(properties, {
+    fields: [itemHistory.toPropertyId],
+    references: [properties.id],
+  }),
+  toLocation: one(locations, {
+    fields: [itemHistory.toLocationId],
+    references: [locations.id],
+  }),
+  toContainer: one(containers, {
+    fields: [itemHistory.toContainerId],
+    references: [containers.id],
+  }),
+}));
+
+// Moving Projects relations
+export const movingProjectsRelations = relations(movingProjects, ({ one, many }) => ({
+  fromProperty: one(properties, {
+    fields: [movingProjects.fromPropertyId],
+    references: [properties.id],
+  }),
+  toProperty: one(properties, {
+    fields: [movingProjects.toPropertyId],
+    references: [properties.id],
+  }),
+  tasks: many(movingTasks),
+}));
+
+export const movingTasksRelations = relations(movingTasks, ({ one }) => ({
+  project: one(movingProjects, {
+    fields: [movingTasks.projectId],
+    references: [movingProjects.id],
   }),
 }));

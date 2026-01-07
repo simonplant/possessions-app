@@ -3,6 +3,8 @@ import { InventoryService } from '@/services/inventory';
 import { VisionService } from '@/services/vision';
 import { ChatService } from '@/services/chat';
 import { SearchService } from '@/services/search';
+import { HistoryService } from '@/services/history';
+import { MovingService } from '@/services/moving';
 
 /**
  * Service Factory
@@ -46,5 +48,13 @@ export class ServiceFactory {
 
   getSearchService(): SearchService {
     return new SearchService(this.database);
+  }
+
+  getHistoryService(): HistoryService {
+    return new HistoryService(this.database);
+  }
+
+  getMovingService(): MovingService {
+    return new MovingService(this.database);
   }
 }

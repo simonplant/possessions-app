@@ -20,7 +20,9 @@ The codebase follows a **monolith architecture** with clearly separated services
 
 Each service encapsulates specific business logic:
 
-- **InventoryService** (`inventory/`) - CRUD operations for items, homes, rooms, storage units, and boxes
+- **InventoryService** (`inventory/`) - CRUD operations for properties, locations, containers, and items with history tracking
+- **HistoryService** (`history/`) - Immutable event logging for "Truth Over Time" item tracking
+- **MovingService** (`moving/`) - Moving project management with task checklists (Phase 2)
 - **VisionService** (`vision/`) - Image analysis using Claude Vision API to extract item information from photos
 - **SearchService** (`search/`) - Full-text and filtered search across items with location-based queries
 - **ChatService** (`chat/`) - Natural language interface for querying items using Claude API
@@ -31,19 +33,22 @@ Services are instantiated via **ServiceFactory** (`src/lib/service-factory.ts`) 
 
 ### Database Schema (`src/db/schema/`)
 
-Hierarchical data model with two main paths:
+Unified hierarchical model:
 
-1. **Home path**: User → Home → Room → Item
-2. **Storage path**: User → Storage Unit → Box → Item
+**Property → Location → Item**
+**Property → Location → Container → Item**
 
 Key schema files:
 - `users.ts` - User accounts
-- `homes.ts` - Homes and rooms
-- `storage.ts` - Storage units and boxes
-- `items.ts` - Items with flexible attributes (JSONB for dimensions, weight, AI-extracted data)
+- `properties.ts` - Unified properties (homes, storage units, offices)
+- `locations.ts` - Fixed areas within properties (rooms, zones, shelves)
+- `containers.ts` - Movable storage units (boxes, bins, suitcases)
+- `items.ts` - Items with flexible attributes
+- `item-history.ts` - Immutable event log (append-only audit trail)
+- `moving-projects.ts` - Moving workflow with tasks
 - `relations.ts` - Drizzle ORM relations between tables
 
-Items track status (in_home, in_storage, packed, in_transit, etc.) and can be associated with rooms or boxes.
+Items track state (ACTIVE, PACKED, IN_TRANSIT, STORED, LOANED, UNKNOWN) with complete history.
 
 ### API Routes (`src/app/api/`)
 
