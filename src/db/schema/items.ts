@@ -6,12 +6,18 @@ import { containers } from './containers';
 
 // Item state enum
 export const ItemState = {
+  // Active states
   ACTIVE: 'ACTIVE', // Item is accessible in known location
   PACKED: 'PACKED', // Item is inside a closed container
   IN_TRANSIT: 'IN_TRANSIT', // Item is moving between properties
   STORED: 'STORED', // Item is in long-term storage
   LOANED: 'LOANED', // Item is temporarily assigned to a person
+  LISTED: 'LISTED', // Item is listed for sale
   UNKNOWN: 'UNKNOWN', // User flagged "I can't find this"
+  // Terminal states (item no longer owned)
+  SOLD: 'SOLD', // Item was sold
+  DONATED: 'DONATED', // Item was donated
+  DISPOSED: 'DISPOSED', // Item was discarded/thrown away
 } as const;
 
 export type ItemState = (typeof ItemState)[keyof typeof ItemState];
@@ -61,6 +67,19 @@ export const items = pgTable('items', {
   loanedTo: text('loaned_to'), // Person or entity name
   loanedDate: date('loaned_date'),
   expectedReturnDate: date('expected_return_date'),
+
+  // Selling/listing tracking
+  listingPlatform: varchar('listing_platform', { length: 100 }), // eBay, FB Marketplace, Craigslist, etc.
+  listingPrice: numeric('listing_price', { precision: 10, scale: 2 }),
+  listingUrl: text('listing_url'),
+  listedAt: timestamp('listed_at'),
+  soldPrice: numeric('sold_price', { precision: 10, scale: 2 }),
+  soldAt: timestamp('sold_at'),
+
+  // Disposal tracking
+  disposedAt: timestamp('disposed_at'),
+  disposalMethod: varchar('disposal_method', { length: 50 }), // donated, disposed, sold
+  disposalNotes: text('disposal_notes'),
 
   // Moving and destination
   destination: text('destination'),

@@ -263,6 +263,114 @@ export class HistoryService {
   }
 
   /**
+   * Helper: Record item listed for sale
+   */
+  async recordListed(params: {
+    itemId: string;
+    actorId?: string;
+    platform: string;
+    price: number;
+    listingUrl?: string;
+    notes?: string;
+  }): Promise<ItemHistory> {
+    return this.recordEvent({
+      itemId: params.itemId,
+      eventType: 'listed',
+      actorId: params.actorId,
+      previousState: 'ACTIVE',
+      newState: 'LISTED',
+      metadata: {
+        platform: params.platform,
+        askingPrice: params.price,
+        listingUrl: params.listingUrl,
+      },
+      notes: params.notes,
+    });
+  }
+
+  /**
+   * Helper: Record item sold
+   */
+  async recordSold(params: {
+    itemId: string;
+    actorId?: string;
+    soldPrice: number;
+    platform?: string;
+    notes?: string;
+  }): Promise<ItemHistory> {
+    return this.recordEvent({
+      itemId: params.itemId,
+      eventType: 'sold',
+      actorId: params.actorId,
+      previousState: 'LISTED',
+      newState: 'SOLD',
+      metadata: {
+        soldPrice: params.soldPrice,
+        platform: params.platform,
+      },
+      notes: params.notes,
+    });
+  }
+
+  /**
+   * Helper: Record item unlisted (removed from sale)
+   */
+  async recordUnlisted(params: {
+    itemId: string;
+    actorId?: string;
+    notes?: string;
+  }): Promise<ItemHistory> {
+    return this.recordEvent({
+      itemId: params.itemId,
+      eventType: 'unlisted',
+      actorId: params.actorId,
+      previousState: 'LISTED',
+      newState: 'ACTIVE',
+      notes: params.notes,
+    });
+  }
+
+  /**
+   * Helper: Record item donated
+   */
+  async recordDonated(params: {
+    itemId: string;
+    actorId?: string;
+    recipient?: string;
+    notes?: string;
+  }): Promise<ItemHistory> {
+    return this.recordEvent({
+      itemId: params.itemId,
+      eventType: 'donated',
+      actorId: params.actorId,
+      previousState: 'ACTIVE',
+      newState: 'DONATED',
+      metadata: params.recipient ? { recipient: params.recipient } : undefined,
+      notes: params.notes,
+    });
+  }
+
+  /**
+   * Helper: Record item disposed/discarded
+   */
+  async recordDisposed(params: {
+    itemId: string;
+    actorId?: string;
+    reason?: string;
+    notes?: string;
+  }): Promise<ItemHistory> {
+    return this.recordEvent({
+      itemId: params.itemId,
+      eventType: 'disposed',
+      actorId: params.actorId,
+      previousState: 'ACTIVE',
+      newState: 'DISPOSED',
+      metadata: params.reason ? { reason: params.reason } : undefined,
+      notes: params.notes,
+    });
+  }
+
+  /**
    * Helper: Record item verified during audit
    */
   async recordVerified(params: {

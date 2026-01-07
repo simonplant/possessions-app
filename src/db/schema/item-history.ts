@@ -89,6 +89,12 @@ export const ItemEventType = {
   VERIFIED: 'verified', // Location verification during audit
   FOUND: 'found', // Item was lost/unknown, now found
   LOST: 'lost', // Item marked as lost
+  // Lifecycle events
+  LISTED: 'listed', // Item listed for sale
+  SOLD: 'sold', // Item sold (terminal)
+  UNLISTED: 'unlisted', // Item removed from sale
+  DONATED: 'donated', // Item donated (terminal)
+  DISPOSED: 'disposed', // Item disposed/discarded (terminal)
 } as const;
 
 export type ItemEventType = (typeof ItemEventType)[keyof typeof ItemEventType];

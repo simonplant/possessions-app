@@ -1,10 +1,13 @@
 import { auth } from '@/lib/auth/config';
 import { db } from '@/db/client';
 import { items, properties, containers, ItemState } from '@/db/schema';
-import { eq, ilike, and, or } from 'drizzle-orm';
+import { eq, ilike, and, or, notInArray } from 'drizzle-orm';
 import Link from 'next/link';
 import { ExportButton } from './ExportButton';
 import { ItemsList } from './ItemsList';
+
+// Terminal states that should be hidden by default
+const TERMINAL_STATES: ItemState[] = ['SOLD', 'DONATED', 'DISPOSED'];
 
 export default async function ItemsPage({
   searchParams,
@@ -16,6 +19,7 @@ export default async function ItemsPage({
     propertyId?: string;
     locationId?: string;
     containerId?: string;
+    showArchived?: string;
   }>;
 }) {
   const session = await auth();
@@ -26,6 +30,7 @@ export default async function ItemsPage({
 
   // Await searchParams in Next.js 15+
   const params = await searchParams;
+  const showArchived = params.showArchived === 'true';
 
   // Build query conditions
   const conditions = [eq(items.userId, userId)];
@@ -38,6 +43,9 @@ export default async function ItemsPage({
 
   if (params.state) {
     conditions.push(eq(items.state, params.state as ItemState));
+  } else if (!showArchived) {
+    // Hide terminal states by default unless specifically filtered or showArchived is true
+    conditions.push(notInArray(items.state, TERMINAL_STATES));
   }
 
   if (params.category) {
@@ -85,12 +93,22 @@ export default async function ItemsPage({
     where: eq(containers.userId, userId),
   });
 
+  // Count archived items for display
+  const archivedCount = allUserItems.filter((i) => TERMINAL_STATES.includes(i.state || '')).length;
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold text-gray-900">Items</h1>
-          <p className="mt-2 text-gray-600">{allItems.length} items found</p>
+          <p className="mt-2 text-gray-600">
+            {allItems.length} items found
+            {!showArchived && archivedCount > 0 && (
+              <span className="text-gray-400 ml-2">
+                ({archivedCount} archived hidden)
+              </span>
+            )}
+          </p>
         </div>
         <div className="flex items-center space-x-3">
           <ExportButton />
@@ -216,19 +234,31 @@ export default async function ItemsPage({
             </div>
           </div>
 
-          <div className="flex justify-end space-x-2">
-            <Link
-              href="/items"
-              className="px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 hover:bg-gray-50"
-            >
-              Clear Filters
-            </Link>
-            <button
-              type="submit"
-              className="px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700"
-            >
-              Apply Filters
-            </button>
+          <div className="flex justify-between items-center">
+            <div>
+              {archivedCount > 0 && (
+                <Link
+                  href={showArchived ? '/items' : '/items?showArchived=true'}
+                  className="text-sm text-blue-600 hover:text-blue-800"
+                >
+                  {showArchived ? 'Hide archived items' : `Show ${archivedCount} archived items`}
+                </Link>
+              )}
+            </div>
+            <div className="flex space-x-2">
+              <Link
+                href="/items"
+                className="px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 hover:bg-gray-50"
+              >
+                Clear Filters
+              </Link>
+              <button
+                type="submit"
+                className="px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700"
+              >
+                Apply Filters
+              </button>
+            </div>
           </div>
         </form>
       </div>

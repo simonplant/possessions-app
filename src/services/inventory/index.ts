@@ -327,4 +327,281 @@ export class InventoryService {
   async getItemHistory(itemId: string) {
     return await this.historyService.getItemHistory(itemId);
   }
+
+  // ========================================
+  // Lifecycle Workflows
+  // ========================================
+
+  /**
+   * Loan an item to someone
+   */
+  async loanItem(params: {
+    itemId: string;
+    loanedTo: string;
+    expectedReturnDate?: string;
+    actorId?: string;
+    notes?: string;
+  }) {
+    const item = await this.getItem(params.itemId);
+    if (!item) {
+      throw new Error('Item not found');
+    }
+
+    if (item.state !== 'ACTIVE') {
+      throw new Error(`Cannot loan item in state: ${item.state}`);
+    }
+
+    // Record history event
+    if (FEATURES.ENABLE_HISTORY_TRACKING) {
+      await this.historyService.recordLoaned({
+        itemId: params.itemId,
+        actorId: params.actorId,
+        loanedTo: params.loanedTo,
+        expectedReturnDate: params.expectedReturnDate,
+        notes: params.notes,
+      });
+    }
+
+    // Update item
+    return await this.updateItem(params.itemId, {
+      state: 'LOANED',
+      loanedTo: params.loanedTo,
+      loanedDate: new Date().toISOString().split('T')[0],
+      expectedReturnDate: params.expectedReturnDate,
+    });
+  }
+
+  /**
+   * Return a loaned item
+   */
+  async returnItem(params: {
+    itemId: string;
+    actorId?: string;
+    toPropertyId?: string;
+    toLocationId?: string;
+    notes?: string;
+  }) {
+    const item = await this.getItem(params.itemId);
+    if (!item) {
+      throw new Error('Item not found');
+    }
+
+    if (item.state !== 'LOANED') {
+      throw new Error(`Item is not loaned (current state: ${item.state})`);
+    }
+
+    // Record history event
+    if (FEATURES.ENABLE_HISTORY_TRACKING) {
+      await this.historyService.recordReturned({
+        itemId: params.itemId,
+        actorId: params.actorId,
+        propertyId: params.toPropertyId,
+        locationId: params.toLocationId,
+        notes: params.notes,
+      });
+    }
+
+    // Update item
+    return await this.updateItem(params.itemId, {
+      state: 'ACTIVE',
+      loanedTo: null,
+      loanedDate: null,
+      expectedReturnDate: null,
+      currentPropertyId: params.toPropertyId || item.currentPropertyId,
+      currentLocationId: params.toLocationId || item.currentLocationId,
+    });
+  }
+
+  /**
+   * List an item for sale
+   */
+  async listItem(params: {
+    itemId: string;
+    platform: string;
+    price: number;
+    listingUrl?: string;
+    actorId?: string;
+    notes?: string;
+  }) {
+    const item = await this.getItem(params.itemId);
+    if (!item) {
+      throw new Error('Item not found');
+    }
+
+    if (item.state !== 'ACTIVE' && item.state !== 'STORED') {
+      throw new Error(`Cannot list item in state: ${item.state}`);
+    }
+
+    // Record history event
+    if (FEATURES.ENABLE_HISTORY_TRACKING) {
+      await this.historyService.recordListed({
+        itemId: params.itemId,
+        actorId: params.actorId,
+        platform: params.platform,
+        price: params.price,
+        listingUrl: params.listingUrl,
+        notes: params.notes,
+      });
+    }
+
+    // Update item
+    return await this.updateItem(params.itemId, {
+      state: 'LISTED',
+      listingPlatform: params.platform,
+      listingPrice: params.price.toString(),
+      listingUrl: params.listingUrl,
+      listedAt: new Date(),
+    });
+  }
+
+  /**
+   * Mark a listed item as sold
+   */
+  async markItemSold(params: {
+    itemId: string;
+    soldPrice: number;
+    actorId?: string;
+    notes?: string;
+  }) {
+    const item = await this.getItem(params.itemId);
+    if (!item) {
+      throw new Error('Item not found');
+    }
+
+    if (item.state !== 'LISTED') {
+      throw new Error(`Item is not listed for sale (current state: ${item.state})`);
+    }
+
+    // Record history event
+    if (FEATURES.ENABLE_HISTORY_TRACKING) {
+      await this.historyService.recordSold({
+        itemId: params.itemId,
+        actorId: params.actorId,
+        soldPrice: params.soldPrice,
+        platform: item.listingPlatform || undefined,
+        notes: params.notes,
+      });
+    }
+
+    // Update item
+    return await this.updateItem(params.itemId, {
+      state: 'SOLD',
+      soldPrice: params.soldPrice.toString(),
+      soldAt: new Date(),
+      disposedAt: new Date(),
+      disposalMethod: 'sold',
+    });
+  }
+
+  /**
+   * Remove an item from sale (unlist)
+   */
+  async unlistItem(params: {
+    itemId: string;
+    actorId?: string;
+    notes?: string;
+  }) {
+    const item = await this.getItem(params.itemId);
+    if (!item) {
+      throw new Error('Item not found');
+    }
+
+    if (item.state !== 'LISTED') {
+      throw new Error(`Item is not listed (current state: ${item.state})`);
+    }
+
+    // Record history event
+    if (FEATURES.ENABLE_HISTORY_TRACKING) {
+      await this.historyService.recordUnlisted({
+        itemId: params.itemId,
+        actorId: params.actorId,
+        notes: params.notes,
+      });
+    }
+
+    // Update item
+    return await this.updateItem(params.itemId, {
+      state: 'ACTIVE',
+      listingPlatform: null,
+      listingPrice: null,
+      listingUrl: null,
+      listedAt: null,
+    });
+  }
+
+  /**
+   * Donate an item
+   */
+  async donateItem(params: {
+    itemId: string;
+    recipient?: string;
+    actorId?: string;
+    notes?: string;
+  }) {
+    const item = await this.getItem(params.itemId);
+    if (!item) {
+      throw new Error('Item not found');
+    }
+
+    const allowedStates = ['ACTIVE', 'STORED'];
+    if (!allowedStates.includes(item.state || '')) {
+      throw new Error(`Cannot donate item in state: ${item.state}`);
+    }
+
+    // Record history event
+    if (FEATURES.ENABLE_HISTORY_TRACKING) {
+      await this.historyService.recordDonated({
+        itemId: params.itemId,
+        actorId: params.actorId,
+        recipient: params.recipient,
+        notes: params.notes,
+      });
+    }
+
+    // Update item
+    return await this.updateItem(params.itemId, {
+      state: 'DONATED',
+      disposedAt: new Date(),
+      disposalMethod: 'donated',
+      disposalNotes: params.recipient ? `Donated to: ${params.recipient}` : params.notes,
+    });
+  }
+
+  /**
+   * Dispose of an item (throw away)
+   */
+  async disposeItem(params: {
+    itemId: string;
+    reason?: string;
+    actorId?: string;
+    notes?: string;
+  }) {
+    const item = await this.getItem(params.itemId);
+    if (!item) {
+      throw new Error('Item not found');
+    }
+
+    const allowedStates = ['ACTIVE', 'STORED', 'UNKNOWN'];
+    if (!allowedStates.includes(item.state || '')) {
+      throw new Error(`Cannot dispose item in state: ${item.state}`);
+    }
+
+    // Record history event
+    if (FEATURES.ENABLE_HISTORY_TRACKING) {
+      await this.historyService.recordDisposed({
+        itemId: params.itemId,
+        actorId: params.actorId,
+        reason: params.reason,
+        notes: params.notes,
+      });
+    }
+
+    // Update item
+    return await this.updateItem(params.itemId, {
+      state: 'DISPOSED',
+      disposedAt: new Date(),
+      disposalMethod: 'disposed',
+      disposalNotes: params.reason || params.notes,
+    });
+  }
 }
