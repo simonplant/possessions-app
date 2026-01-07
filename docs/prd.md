@@ -1,4 +1,4 @@
-# Possessions.app — Gold Master Product Requirements Document
+# Possessions.app — Product Requirements Document (PRD)
 
 **Version:** 8.0 (Canonical / Build-Ready)  
 **Target:** Solo Founder + AI Coding Agents  
