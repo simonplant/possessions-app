@@ -3,28 +3,29 @@
     "version": "1.4",
     "generatedFrom": "PRODUCT.md v1.4",
     "generatedAt": "2026-01-07",
-    "totalItems": 196,
+    "totalItems": 221,
     "byPhase": {
       "1": 29,
-      "2": 34,
-      "3": 29,
-      "4": 20,
-      "5": 19,
-      "6": 20,
-      "7": 28,
+      "2": 40,
+      "3": 39,
+      "4": 24,
+      "5": 22,
+      "6": 21,
+      "7": 29,
       "8": 17
     },
     "byCategory": {
-      "foundation": 16,
-      "capture": 10,
-      "data": 32,
-      "workflow": 27,
-      "ai": 7,
-      "hardware": 12,
+      "foundation": 17,
+      "capture": 11,
+      "data": 35,
+      "workflow": 30,
+      "ai": 9,
+      "hardware": 13,
       "integration": 45,
       "export": 7,
-      "ui": 34,
-      "admin": 6
+      "ui": 41,
+      "admin": 7,
+      "accessibility": 6
     },
     "categories": [
       "foundation",
@@ -36,7 +37,8 @@
       "integration",
       "export",
       "ui",
-      "admin"
+      "admin",
+      "accessibility"
     ],
     "priorities": [
       "must",
@@ -50,7 +52,9 @@
     "evaluatedAt": "2026-01-07",
     "passingItems": 20,
     "testCriteriaEnhanced": true,
-    "testCriteriaEnhancedAt": "2026-01-08"
+    "testCriteriaEnhancedAt": "2026-01-08",
+    "mergedAt": "2026-01-08",
+    "additionsCount": 25
   },
   "backlog": [
     {
@@ -4439,7 +4443,7 @@
       "steps": [
         "Create seasonal rotation project type",
         "Identify items tagged as seasonal",
-        "Guide swap: storage \u2192 home, home \u2192 storage",
+        "Guide swap: storage → home, home → storage",
         "Update locations in batch",
         "Track rotation history",
         "Prompt at season changes (spring/fall)"
@@ -4452,7 +4456,7 @@
       "acceptanceCriteria": [
         "Seasonal rotation project type available",
         "Items with 'seasonal' tag identified for rotation",
-        "Workflow guides swap: storage \u2192 home, home \u2192 storage",
+        "Workflow guides swap: storage → home, home → storage",
         "Batch location updates execute for all items in rotation",
         "Rotation history tracks swap dates",
         "Reminder suggests rotation at season changes",
@@ -6281,9 +6285,9 @@
       "priority": "could",
       "steps": [
         "Match items to appropriate platform by category",
-        "Clothing \u2192 Poshmark, ThredUp",
-        "Furniture \u2192 Chairish, Apartment Therapy",
-        "Luxury \u2192 1stDibs, The RealReal",
+        "Clothing → Poshmark, ThredUp",
+        "Furniture → Chairish, Apartment Therapy",
+        "Luxury → 1stDibs, The RealReal",
         "Generate platform-specific listings",
         "Deep link to consignment/listing"
       ],
@@ -6917,6 +6921,798 @@
         "External API calls mocked in unit tests",
         "All code passes TypeScript strict mode without errors",
         "Error handling for API failures with user-friendly messages"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "A11-001",
+      "category": "accessibility",
+      "description": "Screen reader compatibility - Full ARIA compliance audit and fixes",
+      "phase": 2,
+      "useCase": null,
+      "priority": "must",
+      "steps": [
+        "Audit all interactive components for ARIA roles and labels",
+        "Add aria-live regions for dynamic content updates",
+        "Ensure focus management during navigation and modals",
+        "Add skip links for main content navigation",
+        "Test with VoiceOver (iOS/macOS) and NVDA (Windows)",
+        "Document screen reader testing procedures"
+      ],
+      "passes": false,
+      "dependencies": [
+        "UI-001"
+      ],
+      "acceptanceCriteria": [
+        "All interactive elements have appropriate ARIA roles (button, link, menu, dialog)",
+        "All form inputs have associated labels via aria-labelledby or htmlFor",
+        "Dynamic content updates announced via aria-live regions",
+        "Focus is trapped within modal dialogs and restored on close",
+        "Skip link allows bypassing navigation to main content",
+        "All images have meaningful alt text or aria-hidden if decorative",
+        "Page landmarks (main, nav, header, footer) are properly defined",
+        "VoiceOver can navigate and complete core workflows (add item, search, move)",
+        "NVDA can navigate and complete core workflows (add item, search, move)",
+        "Axe accessibility audit reports zero critical or serious violations",
+        "All code passes TypeScript strict mode without errors",
+        "Unit tests verify ARIA attributes are present on components"
+      ]
+    },
+    {
+      "id": "A11-002",
+      "category": "accessibility",
+      "description": "Color contrast and visual accessibility - WCAG AA compliance",
+      "phase": 2,
+      "useCase": null,
+      "priority": "must",
+      "steps": [
+        "Audit all text/background color combinations for 4.5:1 ratio",
+        "Audit large text and UI components for 3:1 ratio",
+        "Ensure focus indicators are visible (not just color change)",
+        "Add high contrast mode support via CSS media query",
+        "Verify color is not the only means of conveying information",
+        "Test with color blindness simulation tools"
+      ],
+      "passes": false,
+      "dependencies": [
+        "F1-001"
+      ],
+      "acceptanceCriteria": [
+        "All normal text has minimum 4.5:1 contrast ratio against background",
+        "All large text (18px+ or 14px+ bold) has minimum 3:1 contrast ratio",
+        "All UI components and graphical objects have minimum 3:1 contrast ratio",
+        "Focus indicators visible with minimum 3:1 contrast and 2px outline",
+        "Status indicators use icon/text in addition to color (not color alone)",
+        "Error states include icon and text, not just red color",
+        "App respects prefers-contrast: more media query",
+        "All color combinations pass WebAIM contrast checker",
+        "Deuteranopia/protanopia simulation shows no information loss",
+        "All code passes TypeScript strict mode without errors",
+        "Visual regression tests capture contrast compliance"
+      ]
+    },
+    {
+      "id": "A11-003",
+      "category": "accessibility",
+      "description": "Keyboard navigation - Full keyboard operability without mouse",
+      "phase": 2,
+      "useCase": null,
+      "priority": "must",
+      "steps": [
+        "Ensure all interactive elements are focusable via Tab key",
+        "Implement logical tab order matching visual layout",
+        "Add keyboard shortcuts for common actions",
+        "Ensure dropdown menus are keyboard navigable (arrow keys)",
+        "Add Escape key to close modals and menus",
+        "Prevent keyboard traps (always allow Tab to move focus)"
+      ],
+      "passes": false,
+      "dependencies": [
+        "UI-001"
+      ],
+      "acceptanceCriteria": [
+        "All interactive elements reachable via Tab key in logical order",
+        "Tab order follows visual left-to-right, top-to-bottom flow",
+        "Enter/Space activates buttons and links",
+        "Arrow keys navigate within menus, selects, and radio groups",
+        "Escape closes all modals, dialogs, and dropdown menus",
+        "No keyboard traps - Tab always moves focus to next element",
+        "Visible focus indicator on currently focused element",
+        "Keyboard shortcuts documented and shown in UI (tooltips)",
+        "User can complete full item capture flow using only keyboard",
+        "User can complete search and navigation using only keyboard",
+        "All code passes TypeScript strict mode without errors",
+        "Integration tests verify keyboard-only workflow completion"
+      ]
+    },
+    {
+      "id": "A11-004",
+      "category": "accessibility",
+      "description": "Voice input support - Speech-to-text for text fields",
+      "phase": 4,
+      "useCase": null,
+      "priority": "should",
+      "steps": [
+        "Integrate Web Speech API for speech recognition",
+        "Add microphone button to text input fields",
+        "Handle speech recognition results and interim results",
+        "Provide visual feedback during listening state",
+        "Support voice commands for navigation (future)",
+        "Handle permission denial gracefully"
+      ],
+      "passes": false,
+      "dependencies": [
+        "A11-003"
+      ],
+      "acceptanceCriteria": [
+        "Microphone button visible on item name, description, and search fields",
+        "Tapping microphone initiates speech recognition with visual indicator",
+        "Recognized speech populates text field in real-time (interim results)",
+        "Final recognition result replaces interim text",
+        "User can cancel speech input by tapping microphone again",
+        "Permission denial shows helpful message (not just error)",
+        "Works on Chrome 90+, Safari 15+, Edge 90+",
+        "Speech recognition timeout after 10 seconds of silence",
+        "All code passes TypeScript strict mode without errors",
+        "Unit tests verify speech recognition integration points"
+      ]
+    },
+    {
+      "id": "A11-005",
+      "category": "accessibility",
+      "description": "Text sizing options - User-controlled font scaling",
+      "phase": 4,
+      "useCase": null,
+      "priority": "should",
+      "steps": [
+        "Use relative units (rem) for all font sizes",
+        "Add font size preference in settings (small, medium, large, x-large)",
+        "Store preference in user settings",
+        "Apply preference via CSS custom property",
+        "Ensure layouts don't break at larger sizes",
+        "Respect browser/OS font size preferences"
+      ],
+      "passes": false,
+      "dependencies": [
+        "A4-001"
+      ],
+      "acceptanceCriteria": [
+        "All font sizes defined in rem units, not px",
+        "Settings includes font size selector with 4 options",
+        "Font size preference persists across sessions",
+        "Large and x-large sizes increase base font by 125% and 150%",
+        "All layouts remain usable at x-large font size (no overflow/clipping)",
+        "App respects browser font size settings when no preference set",
+        "Touch targets remain minimum 44px at all font sizes",
+        "All code passes TypeScript strict mode without errors",
+        "Visual regression tests capture layouts at all font sizes"
+      ]
+    },
+    {
+      "id": "A11-006",
+      "category": "accessibility",
+      "description": "Reduced motion mode - Respect prefers-reduced-motion",
+      "phase": 3,
+      "useCase": null,
+      "priority": "should",
+      "steps": [
+        "Audit all CSS animations and transitions",
+        "Add prefers-reduced-motion media query support",
+        "Replace motion with opacity/color changes where needed",
+        "Add manual toggle in accessibility settings",
+        "Ensure loading indicators work without animation"
+      ],
+      "passes": false,
+      "dependencies": [
+        "F1-001"
+      ],
+      "acceptanceCriteria": [
+        "All animations respect prefers-reduced-motion: reduce media query",
+        "Transitions reduced to instant or <100ms when motion reduced",
+        "Loading spinners replaced with static or pulsing indicators",
+        "Page transitions use opacity fade instead of slide",
+        "Settings includes 'Reduce motion' toggle that overrides OS setting",
+        "Skeleton loaders use opacity pulse, not shimmer animation",
+        "All code passes TypeScript strict mode without errors",
+        "Unit tests verify reduced motion classes are applied"
+      ]
+    },
+    {
+      "id": "PROMPT-001",
+      "category": "workflow",
+      "description": "Move date reminder prompts - Notify user as move approaches",
+      "phase": 3,
+      "useCase": "F1",
+      "priority": "should",
+      "steps": [
+        "Add move date field to moving project",
+        "Calculate days until move date",
+        "Trigger prompts at 2 weeks, 1 week, 3 days, 1 day before",
+        "Show preparation checklist with prompt",
+        "Allow snooze or dismiss options",
+        "Track prompt engagement analytics"
+      ],
+      "passes": false,
+      "dependencies": [
+        "WF-001",
+        "DATA-001"
+      ],
+      "acceptanceCriteria": [
+        "Moving project includes move date field (required)",
+        "Prompt appears 14 days before move with packing checklist",
+        "Prompt appears 7 days before move with progress summary",
+        "Prompt appears 3 days before move with essentials reminder",
+        "Prompt appears 1 day before move with final checklist",
+        "User can snooze prompt for 1 day or dismiss permanently",
+        "Dismissed prompts don't reappear for that move",
+        "Prompts show on home screen and via push notification (if enabled)",
+        "All code passes TypeScript strict mode without errors",
+        "Unit tests verify prompt timing calculations"
+      ]
+    },
+    {
+      "id": "PROMPT-002",
+      "category": "workflow",
+      "description": "High-value item verification prompts - Periodic check on valuable items",
+      "phase": 4,
+      "useCase": null,
+      "priority": "should",
+      "steps": [
+        "Define high-value threshold (configurable, default $500)",
+        "Track last verification date for items above threshold",
+        "Trigger quarterly verification prompts for high-value items",
+        "Show item photo and last known location",
+        "Allow quick confirm, update location, or mark as missing"
+      ],
+      "passes": false,
+      "dependencies": [
+        "DATA-001",
+        "DATA-002"
+      ],
+      "acceptanceCriteria": [
+        "Settings includes high-value threshold configuration (default $500)",
+        "Items above threshold flagged as 'high-value' in database",
+        "Verification prompt appears 90 days after last verification",
+        "Prompt shows item photo, name, value, and last location",
+        "User can confirm with one tap ('Still there')",
+        "User can update location via location picker",
+        "User can mark item as missing (triggers E5 workflow)",
+        "Maximum 3 high-value prompts per week to prevent fatigue",
+        "All code passes TypeScript strict mode without errors",
+        "Unit tests verify threshold filtering and timing logic"
+      ]
+    },
+    {
+      "id": "PROMPT-003",
+      "category": "workflow",
+      "description": "Seasonal rotation reminders - Spring/fall item rotation prompts",
+      "phase": 5,
+      "useCase": "G5",
+      "priority": "could",
+      "steps": [
+        "Add seasonal tag to items (winter, summer, holiday, all-season)",
+        "Detect hemisphere from user timezone or explicit setting",
+        "Trigger rotation prompt in March/April and September/October",
+        "Show items tagged for upcoming season currently in storage",
+        "Provide quick action to mark items as 'retrieved'"
+      ],
+      "passes": false,
+      "dependencies": [
+        "C1-001",
+        "DATA-001"
+      ],
+      "acceptanceCriteria": [
+        "Items can be tagged with seasonal attribute (winter/summer/holiday/all-season)",
+        "Settings includes hemisphere preference (auto-detect from timezone)",
+        "Spring rotation prompt appears March 15 - April 15 (northern hemisphere)",
+        "Fall rotation prompt appears September 15 - October 15 (northern hemisphere)",
+        "Prompt lists stored items tagged for upcoming season",
+        "User can mark items as retrieved (updates location to home)",
+        "User can snooze prompt for 2 weeks",
+        "Dates adjust for southern hemisphere users",
+        "All code passes TypeScript strict mode without errors",
+        "Unit tests verify date calculations for both hemispheres"
+      ]
+    },
+    {
+      "id": "PROMPT-004",
+      "category": "hardware",
+      "description": "Tracker battery alerts - Notify when linked trackers need attention",
+      "phase": 6,
+      "useCase": null,
+      "priority": "should",
+      "steps": [
+        "Poll tracker battery status via SDK (AirTag/Tile)",
+        "Store last known battery level per tracker",
+        "Trigger alert when battery below 20%",
+        "Show which container/item has low battery tracker",
+        "Link to instructions for battery replacement"
+      ],
+      "passes": false,
+      "dependencies": [
+        "HW-009",
+        "HW-010"
+      ],
+      "acceptanceCriteria": [
+        "Battery level retrieved from tracker SDK on app open",
+        "Battery status stored in tracker record (percentage or level)",
+        "Alert triggered when battery drops below 20%",
+        "Alert shows tracker name and linked container/item",
+        "Alert includes link to battery replacement guide",
+        "User can dismiss alert (reappears if battery still low after 7 days)",
+        "Alert appears on home screen and in notifications",
+        "Works for both AirTag and Tile trackers",
+        "All code passes TypeScript strict mode without errors",
+        "Unit tests verify battery threshold logic"
+      ]
+    },
+    {
+      "id": "PROMPT-005",
+      "category": "admin",
+      "description": "Prompt frequency settings - User control over notification cadence",
+      "phase": 3,
+      "useCase": null,
+      "priority": "should",
+      "steps": [
+        "Add prompt preferences section to settings",
+        "Allow per-prompt-type enable/disable toggles",
+        "Add frequency options (aggressive, balanced, minimal)",
+        "Implement daily prompt limit based on frequency",
+        "Add 'quiet hours' for prompt timing"
+      ],
+      "passes": false,
+      "dependencies": [
+        "A4-001",
+        "DATA-001"
+      ],
+      "acceptanceCriteria": [
+        "Settings includes 'Notifications & Prompts' section",
+        "Each prompt type can be individually enabled/disabled",
+        "Frequency selector: Aggressive (unlimited), Balanced (3/day), Minimal (1/day)",
+        "Quiet hours setting (default 10pm-8am) suppresses prompts",
+        "Prompts respect frequency limit and queue for later if exceeded",
+        "Changes take effect immediately without app restart",
+        "Default frequency is 'Balanced'",
+        "All code passes TypeScript strict mode without errors",
+        "Unit tests verify frequency limiting logic"
+      ]
+    },
+    {
+      "id": "DRAFT-001",
+      "category": "data",
+      "description": "Draft item state - Support incomplete items saved with minimal data",
+      "phase": 2,
+      "useCase": "B1",
+      "priority": "should",
+      "steps": [
+        "Add DRAFT state to item state enum",
+        "Allow item creation with only photo (no name required)",
+        "Auto-generate placeholder name ('Unlabeled item #N')",
+        "Track draft creation date for cleanup prompts",
+        "Exclude drafts from main item counts (show separately)"
+      ],
+      "passes": false,
+      "dependencies": [
+        "B1-004"
+      ],
+      "acceptanceCriteria": [
+        "Item state enum includes DRAFT as valid state",
+        "Item can be created with photo only (name defaults to 'Unlabeled item')",
+        "Draft items display with visual indicator (dashed border or badge)",
+        "Draft count shown separately ('5 items + 3 drafts')",
+        "Drafts appear in dedicated 'Drafts' section, not main list",
+        "Draft items searchable by AI-detected content from photo",
+        "Draft items editable to add name and complete details",
+        "Completing a draft changes state to ACTIVE",
+        "All code passes TypeScript strict mode without errors",
+        "Unit tests verify draft state transitions"
+      ]
+    },
+    {
+      "id": "DRAFT-002",
+      "category": "ui",
+      "description": "Draft refinement flow - Prompt to complete incomplete items",
+      "phase": 3,
+      "useCase": "B1",
+      "priority": "should",
+      "steps": [
+        "Show draft count on home dashboard",
+        "Create draft review screen listing all drafts",
+        "Provide quick-edit inline for name and category",
+        "Add 'Complete later' and 'Delete' options",
+        "Trigger refinement prompt after 7 days"
+      ],
+      "passes": false,
+      "dependencies": [
+        "DRAFT-001",
+        "UI-003"
+      ],
+      "acceptanceCriteria": [
+        "Home dashboard shows 'X drafts need attention' if drafts exist",
+        "Tapping draft count navigates to draft review screen",
+        "Draft review shows photo thumbnail, AI suggestions, and edit fields",
+        "Inline edit allows setting name, category, location without leaving screen",
+        "User can bulk-delete old drafts",
+        "Prompt appears 7 days after draft creation ('Complete or delete?')",
+        "Completing draft removes from drafts list, adds to main inventory",
+        "All code passes TypeScript strict mode without errors",
+        "Integration tests verify draft-to-active workflow"
+      ]
+    },
+    {
+      "id": "CURRENCY-001",
+      "category": "data",
+      "description": "Data currency scoring - Calculate and display inventory freshness",
+      "phase": 3,
+      "useCase": null,
+      "priority": "should",
+      "steps": [
+        "Calculate verification age for each item",
+        "Weight by item value and importance",
+        "Compute overall inventory freshness score (0-100)",
+        "Break down by location for targeted verification",
+        "Update score in real-time as verifications occur"
+      ],
+      "passes": false,
+      "dependencies": [
+        "DATA-001"
+      ],
+      "acceptanceCriteria": [
+        "Each item has lastVerified timestamp in database",
+        "Freshness score calculated: 100 = verified today, -10 per month stale",
+        "High-value items weighted 2x in score calculation",
+        "Overall inventory score displayed on home dashboard",
+        "Per-location scores shown on location detail pages",
+        "Score updates immediately when item is verified",
+        "Score color-coded: green (>80), yellow (50-80), red (<50)",
+        "API endpoint returns current score for agent queries",
+        "All code passes TypeScript strict mode without errors",
+        "Unit tests verify score calculation algorithm"
+      ]
+    },
+    {
+      "id": "CURRENCY-002",
+      "category": "ui",
+      "description": "Data currency dashboard - Visual display of inventory freshness",
+      "phase": 3,
+      "useCase": null,
+      "priority": "should",
+      "steps": [
+        "Create dashboard widget showing overall score",
+        "Add chart showing score trend over time",
+        "Show breakdown by location/category",
+        "Highlight items most in need of verification",
+        "Add 'Start verification' quick action"
+      ],
+      "passes": false,
+      "dependencies": [
+        "CURRENCY-001",
+        "UI-002"
+      ],
+      "acceptanceCriteria": [
+        "Dashboard shows circular progress indicator with score (0-100)",
+        "Trend line shows score history over past 90 days",
+        "Location breakdown shows each property/location score",
+        "Category breakdown shows each category score",
+        "'Needs attention' section lists 5 stalest high-value items",
+        "'Start verification' button launches verification workflow",
+        "Dashboard loads within 500ms",
+        "All code passes TypeScript strict mode without errors",
+        "Component tests verify dashboard renders with mock data"
+      ]
+    },
+    {
+      "id": "AGENT-UI-001",
+      "category": "ui",
+      "description": "Agent pending actions UI - Review and approve agent modification requests",
+      "phase": 7,
+      "useCase": null,
+      "priority": "must",
+      "steps": [
+        "Create pending actions list screen",
+        "Show action type, details, and requesting agent",
+        "Add approve/reject buttons with confirmation",
+        "Display expiration countdown for time-limited actions",
+        "Push notification when new action pending"
+      ],
+      "passes": false,
+      "dependencies": [
+        "INT-004"
+      ],
+      "acceptanceCriteria": [
+        "Pending actions screen accessible from settings and home badge",
+        "Each action shows: type (add/move/verify), item details, agent name",
+        "Action shows timestamp and expiration time (default 24 hours)",
+        "Approve button confirms action and updates inventory",
+        "Reject button discards action with optional reason",
+        "Expired actions auto-rejected and archived",
+        "Badge on home screen shows pending action count",
+        "Push notification when new action arrives (if enabled)",
+        "All code passes TypeScript strict mode without errors",
+        "Integration tests verify approve/reject workflows"
+      ]
+    },
+    {
+      "id": "SEARCH-001",
+      "category": "ui",
+      "description": "Search confidence display - Show match quality in results",
+      "phase": 3,
+      "useCase": "D2",
+      "priority": "should",
+      "steps": [
+        "Calculate confidence score for each search result",
+        "Display confidence indicator (high/medium/low)",
+        "Show why item matched (highlighted terms)",
+        "Sort results by confidence by default",
+        "Allow filtering to high-confidence only"
+      ],
+      "passes": false,
+      "dependencies": [
+        "D1-003",
+        "D2-001"
+      ],
+      "acceptanceCriteria": [
+        "Search results include confidence score (0-100%)",
+        "High confidence (>80%) shows green indicator",
+        "Medium confidence (50-80%) shows yellow indicator",
+        "Low confidence (<50%) shows gray indicator with 'Best guess' label",
+        "Matched search terms highlighted in result snippet",
+        "Results sorted by confidence descending by default",
+        "Filter toggle to show only high-confidence results",
+        "Zero results shows helpful suggestions ('Did you mean...')",
+        "All code passes TypeScript strict mode without errors",
+        "Unit tests verify confidence calculation"
+      ]
+    },
+    {
+      "id": "SEARCH-002",
+      "category": "ui",
+      "description": "One-tap location correction - Quick fix for wrong search results",
+      "phase": 3,
+      "useCase": "D2",
+      "priority": "should",
+      "steps": [
+        "Add 'Wrong location?' link to search results",
+        "Open quick location picker on tap",
+        "Update item location and record MOVED history",
+        "Show confirmation toast",
+        "Return to search results with updated info"
+      ],
+      "passes": false,
+      "dependencies": [
+        "E1-001",
+        "D1-001"
+      ],
+      "acceptanceCriteria": [
+        "'Not here? Update' link appears below each search result",
+        "Tapping link opens compact location picker (property/location/container)",
+        "Current location pre-selected and marked",
+        "Selecting new location updates item immediately",
+        "MOVED history event recorded with 'search correction' note",
+        "Success toast confirms 'Location updated'",
+        "Search result updates in-place without full refresh",
+        "All code passes TypeScript strict mode without errors",
+        "Integration tests verify update flow"
+      ]
+    },
+    {
+      "id": "ONBOARD-001",
+      "category": "foundation",
+      "description": "Onboarding timing validation - Track and optimize first-run experience",
+      "phase": 2,
+      "useCase": "A1",
+      "priority": "should",
+      "steps": [
+        "Instrument timing for each onboarding step",
+        "Track cumulative time to first item saved",
+        "Log drop-off points in onboarding funnel",
+        "Store metrics for analysis",
+        "Add development mode timing overlay"
+      ],
+      "passes": false,
+      "dependencies": [
+        "A1-002",
+        "A1-003"
+      ],
+      "acceptanceCriteria": [
+        "Each onboarding step logs start/end timestamps",
+        "Total onboarding time tracked from app open to first item saved",
+        "Target: <180 seconds (3 minutes) for first item saved",
+        "Drop-off events logged when user abandons onboarding",
+        "Metrics stored locally and synced to analytics (when available)",
+        "Development mode shows timing overlay with step durations",
+        "Steps exceeding target time flagged in analytics",
+        "All code passes TypeScript strict mode without errors",
+        "Unit tests verify timing capture functions"
+      ]
+    },
+    {
+      "id": "ONBOARD-002",
+      "category": "ui",
+      "description": "Demo mode - Try app without creating account",
+      "phase": 3,
+      "useCase": "A1",
+      "priority": "should",
+      "steps": [
+        "Add 'Try without account' option on welcome screen",
+        "Create temporary local-only session",
+        "Pre-populate with sample items for exploration",
+        "Show persistent 'Sign up to save' banner",
+        "Preserve demo data if user creates account"
+      ],
+      "passes": false,
+      "dependencies": [
+        "A1-001",
+        "F1-002"
+      ],
+      "acceptanceCriteria": [
+        "'Try without account' button visible on welcome screen",
+        "Tapping creates anonymous session with local storage only",
+        "Demo pre-loads 5-10 sample items across 2 locations",
+        "Sample items include photos, categories, and locations",
+        "Persistent banner shows 'Sign up to keep your inventory'",
+        "User can add their own items in demo mode",
+        "Creating account preserves both demo and user-added items",
+        "Demo session persists for 7 days without sign-up",
+        "All code passes TypeScript strict mode without errors",
+        "Integration tests verify demo-to-account migration"
+      ]
+    },
+    {
+      "id": "ONBOARD-003",
+      "category": "ui",
+      "description": "Privacy messaging - 'You can always leave' transparency",
+      "phase": 2,
+      "useCase": "A1",
+      "priority": "must",
+      "steps": [
+        "Add privacy summary to onboarding flow",
+        "Show data ownership statement",
+        "Link to export functionality",
+        "Display 'Delete account' option in settings",
+        "Add privacy policy link"
+      ],
+      "passes": false,
+      "dependencies": [
+        "A1-003"
+      ],
+      "acceptanceCriteria": [
+        "Onboarding includes privacy screen before account creation",
+        "Privacy screen states: 'Your data belongs to you'",
+        "Screen highlights: export anytime, delete anytime, no lock-in",
+        "Export link navigates to export settings",
+        "Delete account option visible in account settings",
+        "Privacy policy link opens in external browser",
+        "User must acknowledge privacy info to proceed (checkbox)",
+        "All code passes TypeScript strict mode without errors",
+        "Unit tests verify privacy screen content"
+      ]
+    },
+    {
+      "id": "AI-REC-001",
+      "category": "ai",
+      "description": "AI declutter recommendations - Suggest items to review for disposal",
+      "phase": 5,
+      "useCase": "J1",
+      "priority": "could",
+      "steps": [
+        "Identify items in storage >2 years without access",
+        "Calculate 'usefulness score' based on access patterns",
+        "Generate declutter suggestions with reasoning",
+        "Group suggestions by category or location",
+        "Track suggestion acceptance rate for ML improvement"
+      ],
+      "passes": false,
+      "dependencies": [
+        "DATA-009",
+        "J1-001"
+      ],
+      "acceptanceCriteria": [
+        "AI identifies items stored >2 years with no search/view activity",
+        "Usefulness score factors: storage duration, access frequency, value",
+        "Declutter suggestions include reason ('In storage 3 years, never accessed')",
+        "Suggestions grouped by location ('Garage: 5 items to review')",
+        "User can accept (start declutter), dismiss, or keep item",
+        "Dismissed items excluded from future suggestions for 1 year",
+        "Acceptance rate tracked for algorithm improvement",
+        "Maximum 10 suggestions per session to prevent overwhelm",
+        "All code passes TypeScript strict mode without errors",
+        "Unit tests verify suggestion algorithm"
+      ]
+    },
+    {
+      "id": "AI-REC-002",
+      "category": "ai",
+      "description": "AI insurance gap detection - Flag high-value items lacking documentation",
+      "phase": 5,
+      "useCase": "H3",
+      "priority": "should",
+      "steps": [
+        "Define documentation requirements (photo, receipt, serial number)",
+        "Scan high-value items for missing documentation",
+        "Generate gap report with specific missing items",
+        "Provide quick action to add missing info",
+        "Integrate with insurance export workflow"
+      ],
+      "passes": false,
+      "dependencies": [
+        "AI-003",
+        "H1-001"
+      ],
+      "acceptanceCriteria": [
+        "High-value threshold configurable (default $500)",
+        "Documentation requirements: at least 1 photo, value estimate",
+        "Premium documentation: receipt, serial number, purchase date",
+        "Gap scan runs automatically after insurance report generation",
+        "Gap report lists items with missing required fields",
+        "Each gap item shows what's missing and 'Add now' action",
+        "Completing gaps improves 'insurance readiness' score",
+        "Report exportable as checklist PDF",
+        "All code passes TypeScript strict mode without errors",
+        "Unit tests verify gap detection logic"
+      ]
+    },
+    {
+      "id": "CONTAINER-001",
+      "category": "data",
+      "description": "Container capacity tracking - Estimate container fullness",
+      "phase": 4,
+      "useCase": "B3",
+      "priority": "could",
+      "steps": [
+        "Add estimated volume/capacity to container model",
+        "Track cumulative volume of contained items",
+        "Calculate and display fullness percentage",
+        "Warn when container near capacity",
+        "Suggest alternative containers with space"
+      ],
+      "passes": false,
+      "dependencies": [
+        "B3-001",
+        "B4-001"
+      ],
+      "acceptanceCriteria": [
+        "Container model includes capacity field (small/medium/large/custom)",
+        "Standard sizes: small=1 cubic ft, medium=3 cubic ft, large=6 cubic ft",
+        "Items can have optional volume estimate (AI-suggested or manual)",
+        "Container card shows fullness bar (items volume / capacity)",
+        "Warning badge when container >90% full",
+        "'Add to container' flow shows available space",
+        "Suggestions for alternate containers when current is full",
+        "All code passes TypeScript strict mode without errors",
+        "Unit tests verify capacity calculations"
+      ]
+    },
+    {
+      "id": "CONTAINER-002",
+      "category": "capture",
+      "description": "Container external photo - Capture sealed container appearance",
+      "phase": 3,
+      "useCase": "B3",
+      "priority": "should",
+      "steps": [
+        "Add 'Container photo' field separate from content photos",
+        "Prompt for external photo when sealing container",
+        "Store as container metadata (not item)",
+        "Display container photo on container card",
+        "Use for visual identification during moves"
+      ],
+      "passes": false,
+      "dependencies": [
+        "B3-001",
+        "B1-001"
+      ],
+      "acceptanceCriteria": [
+        "Container model includes externalPhotoUrl field",
+        "Seal container flow prompts 'Take photo of sealed container'",
+        "Photo shows exterior/label, not contents",
+        "Container card displays external photo as thumbnail",
+        "Container detail page shows full external photo",
+        "Photo helps identify containers during move/retrieval",
+        "QR code visible in external photo is ideal",
+        "All code passes TypeScript strict mode without errors",
+        "Integration tests verify photo capture in seal flow"
       ]
     }
   ]
