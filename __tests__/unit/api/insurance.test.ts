@@ -68,7 +68,8 @@ describe('Insurance API', () => {
     it('should return 401 when not authenticated', async () => {
       (auth as jest.Mock).mockResolvedValue(null);
 
-      const response = await getPolicies();
+      const request = new NextRequest('http://localhost/api/insurance/policies');
+      const response = await getPolicies(request);
 
       expect(response.status).toBe(401);
     });
@@ -79,7 +80,8 @@ describe('Insurance API', () => {
         { id: 'policy-2', name: 'Renters Insurance' },
       ]);
 
-      const response = await getPolicies();
+      const request = new NextRequest('http://localhost/api/insurance/policies');
+      const response = await getPolicies(request);
 
       expect(response.status).toBe(200);
       const data = await response.json();

@@ -1,36 +1,19 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { auth } from '@/lib/auth/config';
+import { NextResponse } from 'next/server';
 import { ServiceFactory } from '@/lib/service-factory';
+import { withAuth, verifyOwnershipExplicit } from '@/lib/api';
 
-/**
- * POST /api/containers/[id]/seal
- * Seal a container (marks it as packed and prevents modifications during move)
- */
-export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  try {
-    const session = await auth();
-    if (!session?.user?.id) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
+const factory = ServiceFactory.getInstance();
+const inventoryService = factory.getInventoryService();
 
-    const { id } = await params;
-    const factory = ServiceFactory.getInstance();
-    const inventoryService = factory.getInventoryService();
+type RouteParams = { id: string };
 
-    // Verify ownership
-    const existing = await inventoryService.getContainer(id);
-    if (!existing) {
-      return NextResponse.json({ error: 'Container not found' }, { status: 404 });
-    }
-    if (existing.userId !== session.user.id) {
-      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
-    }
+// POST /api/containers/[id]/seal - Seal a container
+export const POST = withAuth<RouteParams>(async (_request, { userId }, params) => {
+  const existing = await inventoryService.getContainer(params!.id);
 
-    const container = await inventoryService.sealContainer(id);
+  const ownership = verifyOwnershipExplicit(existing, existing?.userId, userId, 'Container');
+  if (!ownership.success) return ownership.response;
 
-    return NextResponse.json({ data: container });
-  } catch (error) {
-    console.error('Error sealing container:', error);
-    return NextResponse.json({ error: 'Failed to seal container' }, { status: 500 });
-  }
-}
+  const container = await inventoryService.sealContainer(params!.id);
+  return NextResponse.json({ data: container });
+});

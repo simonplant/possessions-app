@@ -1,65 +1,31 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { auth } from '@/lib/auth/config';
+import { NextResponse } from 'next/server';
 import { ServiceFactory } from '@/lib/service-factory';
+import { withAuth, parseJsonBody } from '@/lib/api';
 
-/**
- * GET /api/properties
- * Get all properties for the current user
- */
-export async function GET() {
-  try {
-    const session = await auth();
-    if (!session?.user?.id) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
+const factory = ServiceFactory.getInstance();
+const inventoryService = factory.getInventoryService();
 
-    const factory = ServiceFactory.getInstance();
-    const inventoryService = factory.getInventoryService();
+// GET /api/properties - Get all properties for the current user
+export const GET = withAuth(async (_request, { userId }) => {
+  const properties = await inventoryService.getUserProperties(userId);
+  return NextResponse.json({ data: properties });
+});
 
-    const properties = await inventoryService.getUserProperties(session.user.id);
+// POST /api/properties - Create a new property
+export const POST = withAuth(async (request, { userId }) => {
+  const parsed = await parseJsonBody<Record<string, unknown>>(request);
+  if (!parsed.success) return parsed.response;
 
-    return NextResponse.json({ data: properties });
-  } catch (error) {
-    console.error('Error fetching properties:', error);
-    return NextResponse.json(
-      { error: 'Failed to fetch properties' },
-      { status: 500 }
-    );
-  }
-}
+  const body = parsed.data;
+  const property = await inventoryService.createProperty({
+    userId,
+    name: body.name as string,
+    type: body.type as string,
+    address: body.address as string | undefined,
+    notes: body.notes as string | undefined,
+    monthlyCost: body.monthlyCost as string | undefined,
+    costStartDate: body.costStartDate as string | undefined,
+  });
 
-/**
- * POST /api/properties
- * Create a new property
- */
-export async function POST(request: NextRequest) {
-  try {
-    const session = await auth();
-    if (!session?.user?.id) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
-
-    const body = await request.json();
-
-    const factory = ServiceFactory.getInstance();
-    const inventoryService = factory.getInventoryService();
-
-    const property = await inventoryService.createProperty({
-      userId: session.user.id,
-      name: body.name,
-      type: body.type,
-      address: body.address,
-      notes: body.notes,
-      monthlyCost: body.monthlyCost,
-      costStartDate: body.costStartDate,
-    });
-
-    return NextResponse.json({ data: property }, { status: 201 });
-  } catch (error) {
-    console.error('Error creating property:', error);
-    return NextResponse.json(
-      { error: 'Failed to create property' },
-      { status: 500 }
-    );
-  }
-}
+  return NextResponse.json({ data: property }, { status: 201 });
+});

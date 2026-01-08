@@ -1,39 +1,28 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { auth } from '@/lib/auth/config';
+import { NextResponse } from 'next/server';
 import { ServiceFactory } from '@/lib/service-factory';
+import { withAuth } from '@/lib/api';
 
-// Get value trends for user's portfolio
-export async function GET(request: NextRequest) {
-  try {
-    const session = await auth();
+const factory = ServiceFactory.getInstance();
+const valuationService = factory.getValuationService();
 
-    if (!session?.user?.id) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
+// GET /api/valuations/trends - Get value trends for user's portfolio
+export const GET = withAuth(async (request, { userId }) => {
+  const { searchParams } = new URL(request.url);
+  const months = searchParams.get('months');
 
-    const { searchParams } = new URL(request.url);
-    const months = searchParams.get('months');
+  const [trends, portfolio, topAppreciating, topDepreciating] = await Promise.all([
+    valuationService.getValueTrends(userId, {
+      months: months ? parseInt(months) : 12,
+    }),
+    valuationService.getTotalPortfolioValue(userId),
+    valuationService.getTopAppreciating(userId, 5),
+    valuationService.getTopDepreciating(userId, 5),
+  ]);
 
-    const factory = ServiceFactory.getInstance();
-    const valuationService = factory.getValuationService();
-
-    const [trends, portfolio, topAppreciating, topDepreciating] = await Promise.all([
-      valuationService.getValueTrends(session.user.id, {
-        months: months ? parseInt(months) : 12,
-      }),
-      valuationService.getTotalPortfolioValue(session.user.id),
-      valuationService.getTopAppreciating(session.user.id, 5),
-      valuationService.getTopDepreciating(session.user.id, 5),
-    ]);
-
-    return NextResponse.json({
-      trends,
-      portfolio,
-      topAppreciating,
-      topDepreciating,
-    });
-  } catch (error) {
-    console.error('Error fetching value trends:', error);
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
-  }
-}
+  return NextResponse.json({
+    trends,
+    portfolio,
+    topAppreciating,
+    topDepreciating,
+  });
+});

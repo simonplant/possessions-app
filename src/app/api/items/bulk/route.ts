@@ -1,138 +1,106 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { auth } from '@/lib/auth/config';
+import { NextResponse } from 'next/server';
 import { db } from '@/db/client';
-import { items } from '@/db/schema';
+import { items, ItemState } from '@/db/schema';
 import { eq, and, inArray } from 'drizzle-orm';
+import { withAuth, parseJsonBody, ApiError } from '@/lib/api';
 
-export async function POST(request: NextRequest) {
-  try {
-    const session = await auth();
-    if (!session?.user?.id) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
+// POST /api/items/bulk - Bulk operations on items
+export const POST = withAuth(async (request, { userId }) => {
+  const parsed = await parseJsonBody<Record<string, unknown>>(request);
+  if (!parsed.success) return parsed.response;
 
-    const userId = session.user.id;
-    const { action, itemIds, data } = await request.json();
+  const { action, itemIds, data } = parsed.data;
 
-    if (!action || !itemIds || !Array.isArray(itemIds) || itemIds.length === 0) {
-      return NextResponse.json(
-        { error: 'Action and itemIds are required' },
-        { status: 400 }
+  if (!action || !itemIds || !Array.isArray(itemIds) || itemIds.length === 0) {
+    return ApiError.badRequest('Action and itemIds are required');
+  }
+
+  // Verify all items belong to the user
+  const userItems = await db.query.items.findMany({
+    where: and(
+      eq(items.userId, userId),
+      inArray(items.id, itemIds as string[])
+    ),
+  });
+
+  if (userItems.length !== itemIds.length) {
+    return ApiError.forbidden();
+  }
+
+  let result;
+
+  switch (action) {
+    case 'delete':
+      await db.delete(items).where(
+        and(
+          eq(items.userId, userId),
+          inArray(items.id, itemIds as string[])
+        )
       );
-    }
+      result = { deleted: itemIds.length };
+      break;
 
-    // Verify all items belong to the user
-    const userItems = await db.query.items.findMany({
-      where: and(
-        eq(items.userId, userId),
-        inArray(items.id, itemIds)
-      ),
-    });
-
-    if (userItems.length !== itemIds.length) {
-      return NextResponse.json(
-        { error: 'Some items not found or unauthorized' },
-        { status: 403 }
-      );
-    }
-
-    let result;
-
-    switch (action) {
-      case 'delete':
-        await db.delete(items).where(
+    case 'updateState':
+      if (!(data as Record<string, unknown>)?.state) {
+        return ApiError.badRequest('State is required for updateState action');
+      }
+      await db.update(items)
+        .set({ state: (data as Record<string, unknown>).state as ItemState, updatedAt: new Date() })
+        .where(
           and(
             eq(items.userId, userId),
-            inArray(items.id, itemIds)
+            inArray(items.id, itemIds as string[])
           )
         );
-        result = { deleted: itemIds.length };
-        break;
+      result = { updated: itemIds.length };
+      break;
 
-      case 'updateState':
-        if (!data?.status) {
-          return NextResponse.json(
-            { error: 'State is required for updateState action' },
-            { status: 400 }
-          );
+    case 'moveToLocation': {
+      const locationData = data as Record<string, unknown>;
+      if (!locationData?.locationType) {
+        return ApiError.badRequest('Location type is required for moveToLocation action');
+      }
+
+      const updateData: Record<string, unknown> = { updatedAt: new Date() };
+
+      if (locationData.locationType === 'location') {
+        if (!locationData.locationId) {
+          return ApiError.badRequest('locationId is required for location');
         }
-        await db.update(items)
-          .set({ state: data.state, updatedAt: new Date() })
-          .where(
-            and(
-              eq(items.userId, userId),
-              inArray(items.id, itemIds)
-            )
-          );
-        result = { updated: itemIds.length };
-        break;
-
-      case 'moveToLocation':
-        if (!data?.locationType) {
-          return NextResponse.json(
-            { error: 'Location type is required for moveToLocation action' },
-            { status: 400 }
-          );
+        updateData.currentLocationId = locationData.locationId;
+        updateData.currentContainerId = null;
+        updateData.customLocation = null;
+      } else if (locationData.locationType === 'container') {
+        if (!locationData.containerId) {
+          return ApiError.badRequest('containerId is required for container');
         }
-
-        const updateData: Record<string, unknown> = { updatedAt: new Date() };
-
-        if (data.locationType === 'location') {
-          if (!data.locationId) {
-            return NextResponse.json(
-              { error: 'locationId is required for location' },
-              { status: 400 }
-            );
-          }
-          updateData.currentLocationId = data.locationId;
-          updateData.currentContainerId = null;
-          updateData.customLocation = null;
-        } else if (data.locationType === 'container') {
-          if (!data.containerId) {
-            return NextResponse.json(
-              { error: 'containerId is required for container' },
-              { status: 400 }
-            );
-          }
-          updateData.currentContainerId = data.containerId;
-          updateData.currentLocationId = null;
-          updateData.customLocation = null;
-        } else if (data.locationType === 'custom') {
-          if (!data.customLocation) {
-            return NextResponse.json(
-              { error: 'customLocation is required for custom location' },
-              { status: 400 }
-            );
-          }
-          updateData.customLocation = data.customLocation;
-          updateData.currentLocationId = null;
-          updateData.currentContainerId = null;
+        updateData.currentContainerId = locationData.containerId;
+        updateData.currentLocationId = null;
+        updateData.customLocation = null;
+      } else if (locationData.locationType === 'custom') {
+        if (!locationData.customLocation) {
+          return ApiError.badRequest('customLocation is required for custom location');
         }
+        updateData.customLocation = locationData.customLocation;
+        updateData.currentLocationId = null;
+        updateData.currentContainerId = null;
+      }
 
-        await db.update(items)
-          .set(updateData)
-          .where(
-            and(
-              eq(items.userId, userId),
-              inArray(items.id, itemIds)
-            )
-          );
-        result = { updated: itemIds.length };
-        break;
-
-      default:
-        return NextResponse.json(
-          { error: `Unknown action: ${action}` },
-          { status: 400 }
+      await db.update(items)
+        .set(updateData)
+        .where(
+          and(
+            eq(items.userId, userId),
+            inArray(items.id, itemIds as string[])
+          )
         );
+      result = { updated: itemIds.length };
+      break;
     }
 
-    return NextResponse.json(result);
-  } catch (error) {
-    console.error('Bulk operation error:', error);
-    return NextResponse.json(
-      { error: 'Failed to perform bulk operation' },
-      { status: 500 }
-    );
+    default:
+      return ApiError.badRequest(`Unknown action: ${action}`);
   }
-}
+
+  return NextResponse.json(result);
+});

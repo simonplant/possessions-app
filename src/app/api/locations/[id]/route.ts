@@ -1,112 +1,64 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { auth } from '@/lib/auth/config';
+import { NextResponse } from 'next/server';
 import { ServiceFactory } from '@/lib/service-factory';
+import { withAuth, verifyOwnershipExplicit, parseJsonBody, ApiError } from '@/lib/api';
 
-/**
- * GET /api/locations/[id]
- * Get a specific location by ID
- */
-export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  try {
-    const session = await auth();
-    if (!session?.user?.id) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
+const factory = ServiceFactory.getInstance();
+const inventoryService = factory.getInventoryService();
 
-    const { id } = await params;
-    const factory = ServiceFactory.getInstance();
-    const inventoryService = factory.getInventoryService();
+type RouteParams = { id: string };
 
-    const location = await inventoryService.getLocation(id);
-
-    if (!location) {
-      return NextResponse.json({ error: 'Location not found' }, { status: 404 });
-    }
-
-    // Verify ownership via property
-    if (location.property && location.property.userId !== session.user.id) {
-      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
-    }
-
-    return NextResponse.json({ data: location });
-  } catch (error) {
-    console.error('Error fetching location:', error);
-    return NextResponse.json({ error: 'Failed to fetch location' }, { status: 500 });
-  }
-}
-
-/**
- * PUT /api/locations/[id]
- * Update a location
- */
-export async function PUT(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  try {
-    const session = await auth();
-    if (!session?.user?.id) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
-
-    const { id } = await params;
-    const factory = ServiceFactory.getInstance();
-    const inventoryService = factory.getInventoryService();
-
-    // Verify ownership
-    const existing = await inventoryService.getLocation(id);
-    if (!existing) {
-      return NextResponse.json({ error: 'Location not found' }, { status: 404 });
-    }
-    if (existing.property && existing.property.userId !== session.user.id) {
-      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
-    }
-
-    const body = await request.json();
-
-    const location = await inventoryService.updateLocation(id, {
-      name: body.name,
-      type: body.type,
-      description: body.description,
-      floor: body.floor,
-    });
-
-    return NextResponse.json({ data: location });
-  } catch (error) {
-    console.error('Error updating location:', error);
-    return NextResponse.json({ error: 'Failed to update location' }, { status: 500 });
-  }
-}
-
-/**
- * DELETE /api/locations/[id]
- * Delete a location
- */
-export async function DELETE(
-  request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
+// Helper to verify location ownership via property
+function verifyLocationOwnership<T extends { property?: { userId: string } | null }>(
+  location: T | null | undefined,
+  userId: string
 ) {
-  try {
-    const session = await auth();
-    if (!session?.user?.id) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
-
-    const { id } = await params;
-    const factory = ServiceFactory.getInstance();
-    const inventoryService = factory.getInventoryService();
-
-    // Verify ownership
-    const existing = await inventoryService.getLocation(id);
-    if (!existing) {
-      return NextResponse.json({ error: 'Location not found' }, { status: 404 });
-    }
-    if (existing.property && existing.property.userId !== session.user.id) {
-      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
-    }
-
-    await inventoryService.deleteLocation(id);
-
-    return NextResponse.json({ message: 'Location deleted successfully' });
-  } catch (error) {
-    console.error('Error deleting location:', error);
-    return NextResponse.json({ error: 'Failed to delete location' }, { status: 500 });
+  if (!location) {
+    return { success: false as const, response: ApiError.notFound('Location') };
   }
+  if (location.property && location.property.userId !== userId) {
+    return { success: false as const, response: ApiError.forbidden() };
+  }
+  return { success: true as const, resource: location };
 }
+
+// GET /api/locations/[id] - Get a specific location
+export const GET = withAuth<RouteParams>(async (_request, { userId }, params) => {
+  const location = await inventoryService.getLocation(params!.id);
+
+  const ownership = verifyLocationOwnership(location, userId);
+  if (!ownership.success) return ownership.response;
+
+  return NextResponse.json({ data: ownership.resource });
+});
+
+// PUT /api/locations/[id] - Update a location
+export const PUT = withAuth<RouteParams>(async (request, { userId }, params) => {
+  const location = await inventoryService.getLocation(params!.id);
+
+  const ownership = verifyLocationOwnership(location, userId);
+  if (!ownership.success) return ownership.response;
+
+  const parsed = await parseJsonBody<Record<string, unknown>>(request);
+  if (!parsed.success) return parsed.response;
+
+  const body = parsed.data;
+  const updated = await inventoryService.updateLocation(params!.id, {
+    name: body.name as string | undefined,
+    type: body.type as string | undefined,
+    description: body.description as string | undefined,
+    floor: body.floor as string | undefined,
+  });
+
+  return NextResponse.json({ data: updated });
+});
+
+// DELETE /api/locations/[id] - Delete a location
+export const DELETE = withAuth<RouteParams>(async (_request, { userId }, params) => {
+  const location = await inventoryService.getLocation(params!.id);
+
+  const ownership = verifyLocationOwnership(location, userId);
+  if (!ownership.success) return ownership.response;
+
+  await inventoryService.deleteLocation(params!.id);
+  return NextResponse.json({ message: 'Location deleted successfully' });
+});

@@ -1,117 +1,55 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { auth } from '@/lib/auth/config';
+import { NextResponse } from 'next/server';
 import { ServiceFactory } from '@/lib/service-factory';
+import { withAuth, verifyOwnershipExplicit, parseJsonBody } from '@/lib/api';
 
-/**
- * GET /api/containers/[id]
- * Get a specific container by ID
- */
-export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  try {
-    const session = await auth();
-    if (!session?.user?.id) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
+const factory = ServiceFactory.getInstance();
+const inventoryService = factory.getInventoryService();
 
-    const { id } = await params;
-    const factory = ServiceFactory.getInstance();
-    const inventoryService = factory.getInventoryService();
+type RouteParams = { id: string };
 
-    const container = await inventoryService.getContainer(id);
+// GET /api/containers/[id] - Get a specific container
+export const GET = withAuth<RouteParams>(async (_request, { userId }, params) => {
+  const container = await inventoryService.getContainer(params!.id);
 
-    if (!container) {
-      return NextResponse.json({ error: 'Container not found' }, { status: 404 });
-    }
+  const ownership = verifyOwnershipExplicit(container, container?.userId, userId, 'Container');
+  if (!ownership.success) return ownership.response;
 
-    // Verify ownership
-    if (container.userId !== session.user.id) {
-      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
-    }
+  return NextResponse.json({ data: ownership.resource });
+});
 
-    return NextResponse.json({ data: container });
-  } catch (error) {
-    console.error('Error fetching container:', error);
-    return NextResponse.json({ error: 'Failed to fetch container' }, { status: 500 });
-  }
-}
+// PUT /api/containers/[id] - Update a container
+export const PUT = withAuth<RouteParams>(async (request, { userId }, params) => {
+  const container = await inventoryService.getContainer(params!.id);
 
-/**
- * PUT /api/containers/[id]
- * Update a container
- */
-export async function PUT(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  try {
-    const session = await auth();
-    if (!session?.user?.id) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
+  const ownership = verifyOwnershipExplicit(container, container?.userId, userId, 'Container');
+  if (!ownership.success) return ownership.response;
 
-    const { id } = await params;
-    const factory = ServiceFactory.getInstance();
-    const inventoryService = factory.getInventoryService();
+  const parsed = await parseJsonBody<Record<string, unknown>>(request);
+  if (!parsed.success) return parsed.response;
 
-    // Verify ownership
-    const existing = await inventoryService.getContainer(id);
-    if (!existing) {
-      return NextResponse.json({ error: 'Container not found' }, { status: 404 });
-    }
-    if (existing.userId !== session.user.id) {
-      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
-    }
+  const body = parsed.data;
+  const updated = await inventoryService.updateContainer(params!.id, {
+    name: body.name as string | undefined,
+    type: body.type as string | undefined,
+    description: body.description as string | undefined,
+    currentPropertyId: body.currentPropertyId as string | undefined,
+    currentLocationId: body.currentLocationId as string | undefined,
+    label: body.label as string | undefined,
+    externalId: body.externalId as string | undefined,
+    isSealed: body.isSealed as boolean | undefined,
+    isPacked: body.isPacked as boolean | undefined,
+  });
 
-    const body = await request.json();
+  return NextResponse.json({ data: updated });
+});
 
-    const container = await inventoryService.updateContainer(id, {
-      name: body.name,
-      type: body.type,
-      description: body.description,
-      currentPropertyId: body.currentPropertyId,
-      currentLocationId: body.currentLocationId,
-      label: body.label,
-      externalId: body.externalId,
-      isSealed: body.isSealed,
-      isPacked: body.isPacked,
-    });
+// DELETE /api/containers/[id] - Delete a container
+export const DELETE = withAuth<RouteParams>(async (_request, { userId }, params) => {
+  const container = await inventoryService.getContainer(params!.id);
 
-    return NextResponse.json({ data: container });
-  } catch (error) {
-    console.error('Error updating container:', error);
-    return NextResponse.json({ error: 'Failed to update container' }, { status: 500 });
-  }
-}
+  const ownership = verifyOwnershipExplicit(container, container?.userId, userId, 'Container');
+  if (!ownership.success) return ownership.response;
 
-/**
- * DELETE /api/containers/[id]
- * Delete a container
- */
-export async function DELETE(
-  request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
-  try {
-    const session = await auth();
-    if (!session?.user?.id) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
-
-    const { id } = await params;
-    const factory = ServiceFactory.getInstance();
-    const inventoryService = factory.getInventoryService();
-
-    // Verify ownership
-    const existing = await inventoryService.getContainer(id);
-    if (!existing) {
-      return NextResponse.json({ error: 'Container not found' }, { status: 404 });
-    }
-    if (existing.userId !== session.user.id) {
-      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
-    }
-
-    await inventoryService.deleteContainer(id);
-
-    return NextResponse.json({ message: 'Container deleted successfully' });
-  } catch (error) {
-    console.error('Error deleting container:', error);
-    return NextResponse.json({ error: 'Failed to delete container' }, { status: 500 });
-  }
-}
+  await inventoryService.deleteContainer(params!.id);
+  return NextResponse.json({ message: 'Container deleted successfully' });
+});

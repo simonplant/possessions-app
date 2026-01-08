@@ -1,117 +1,56 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { auth } from '@/lib/auth/config';
+import { NextResponse } from 'next/server';
 import { ServiceFactory } from '@/lib/service-factory';
+import { withAuth, verifyOwnershipExplicit, parseJsonBody } from '@/lib/api';
 
-/**
- * GET /api/moves/[id]
- * Get a specific moving project by ID
- */
-export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  try {
-    const session = await auth();
-    if (!session?.user?.id) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
+const factory = ServiceFactory.getInstance();
+const movingService = factory.getMovingService();
 
-    const { id } = await params;
-    const factory = ServiceFactory.getInstance();
-    const movingService = factory.getMovingService();
+type RouteParams = { id: string };
 
-    const project = await movingService.getProject(id);
+// GET /api/moves/[id] - Get a specific moving project
+export const GET = withAuth<RouteParams>(async (_request, { userId }, params) => {
+  const project = await movingService.getProject(params!.id);
 
-    if (!project) {
-      return NextResponse.json({ error: 'Project not found' }, { status: 404 });
-    }
+  const ownership = verifyOwnershipExplicit(project, project?.userId, userId, 'Project');
+  if (!ownership.success) return ownership.response;
 
-    if (project.userId !== session.user.id) {
-      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
-    }
+  const progress = await movingService.getProjectProgress(params!.id);
+  return NextResponse.json({ data: { ...ownership.resource, progress } });
+});
 
-    // Calculate progress
-    const progress = await movingService.getProjectProgress(id);
+// PUT /api/moves/[id] - Update a moving project
+export const PUT = withAuth<RouteParams>(async (request, { userId }, params) => {
+  const project = await movingService.getProject(params!.id);
 
-    return NextResponse.json({ data: { ...project, progress } });
-  } catch (error) {
-    console.error('Error fetching moving project:', error);
-    return NextResponse.json({ error: 'Failed to fetch moving project' }, { status: 500 });
-  }
-}
+  const ownership = verifyOwnershipExplicit(project, project?.userId, userId, 'Project');
+  if (!ownership.success) return ownership.response;
 
-/**
- * PUT /api/moves/[id]
- * Update a moving project
- */
-export async function PUT(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  try {
-    const session = await auth();
-    if (!session?.user?.id) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
+  const parsed = await parseJsonBody<Record<string, unknown>>(request);
+  if (!parsed.success) return parsed.response;
 
-    const { id } = await params;
-    const factory = ServiceFactory.getInstance();
-    const movingService = factory.getMovingService();
+  const body = parsed.data;
+  const updated = await movingService.updateProject(params!.id, {
+    name: body.name as string | undefined,
+    description: body.description as string | undefined,
+    fromPropertyId: body.fromPropertyId as string | undefined,
+    toPropertyId: body.toPropertyId as string | undefined,
+    startDate: body.startDate as string | undefined,
+    moveDate: body.moveDate as string | undefined,
+    completionDate: body.completionDate as string | undefined,
+    status: body.status as string | undefined,
+    notes: body.notes as string | undefined,
+  });
 
-    const existing = await movingService.getProject(id);
-    if (!existing) {
-      return NextResponse.json({ error: 'Project not found' }, { status: 404 });
-    }
-    if (existing.userId !== session.user.id) {
-      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
-    }
+  return NextResponse.json({ data: updated });
+});
 
-    const body = await request.json();
+// DELETE /api/moves/[id] - Delete a moving project
+export const DELETE = withAuth<RouteParams>(async (_request, { userId }, params) => {
+  const project = await movingService.getProject(params!.id);
 
-    const project = await movingService.updateProject(id, {
-      name: body.name,
-      description: body.description,
-      fromPropertyId: body.fromPropertyId,
-      toPropertyId: body.toPropertyId,
-      startDate: body.startDate,
-      moveDate: body.moveDate,
-      completionDate: body.completionDate,
-      status: body.status,
-      notes: body.notes,
-    });
+  const ownership = verifyOwnershipExplicit(project, project?.userId, userId, 'Project');
+  if (!ownership.success) return ownership.response;
 
-    return NextResponse.json({ data: project });
-  } catch (error) {
-    console.error('Error updating moving project:', error);
-    return NextResponse.json({ error: 'Failed to update moving project' }, { status: 500 });
-  }
-}
-
-/**
- * DELETE /api/moves/[id]
- * Delete a moving project
- */
-export async function DELETE(
-  request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
-  try {
-    const session = await auth();
-    if (!session?.user?.id) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
-
-    const { id } = await params;
-    const factory = ServiceFactory.getInstance();
-    const movingService = factory.getMovingService();
-
-    const existing = await movingService.getProject(id);
-    if (!existing) {
-      return NextResponse.json({ error: 'Project not found' }, { status: 404 });
-    }
-    if (existing.userId !== session.user.id) {
-      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
-    }
-
-    await movingService.deleteProject(id);
-
-    return NextResponse.json({ message: 'Project deleted successfully' });
-  } catch (error) {
-    console.error('Error deleting moving project:', error);
-    return NextResponse.json({ error: 'Failed to delete moving project' }, { status: 500 });
-  }
-}
+  await movingService.deleteProject(params!.id);
+  return NextResponse.json({ message: 'Project deleted successfully' });
+});

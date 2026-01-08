@@ -1,29 +1,12 @@
 import { NextResponse } from 'next/server';
-import { auth } from '@/lib/auth/config';
 import { ServiceFactory } from '@/lib/service-factory';
+import { withAuth } from '@/lib/api';
 
-/**
- * GET /api/analytics/total-value
- * Calculate net worth and value distribution
- */
-export async function GET() {
-  try {
-    const session = await auth();
-    if (!session?.user?.id) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
+const factory = ServiceFactory.getInstance();
+const analyticsService = factory.getAnalyticsService();
 
-    const factory = ServiceFactory.getInstance();
-    const analyticsService = factory.getAnalyticsService();
-
-    const totalValue = await analyticsService.getTotalValue(session.user.id);
-
-    return NextResponse.json({ data: totalValue });
-  } catch (error) {
-    console.error('Error fetching total value:', error);
-    return NextResponse.json(
-      { error: 'Failed to fetch total value' },
-      { status: 500 }
-    );
-  }
-}
+// GET /api/analytics/total-value - Calculate net worth and value distribution
+export const GET = withAuth(async (_request, { userId }) => {
+  const totalValue = await analyticsService.getTotalValue(userId);
+  return NextResponse.json({ data: totalValue });
+});

@@ -1,26 +1,12 @@
 import { NextResponse } from 'next/server';
-import { auth } from '@/lib/auth/config';
 import { db } from '@/db/client';
 import { DataCurrencyService } from '@/services/data-currency';
+import { withAuth } from '@/lib/api';
 
-/**
- * GET /api/data-quality/score
- * Get overall data quality score for the user
- */
-export async function GET() {
-  try {
-    const session = await auth();
+const dataCurrencyService = new DataCurrencyService(db);
 
-    if (!session?.user?.id) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
-
-    const dataCurrencyService = new DataCurrencyService(db);
-    const qualityScore = await dataCurrencyService.getDataQualityScore(session.user.id);
-
-    return NextResponse.json(qualityScore);
-  } catch (error) {
-    console.error('Error fetching data quality score:', error);
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
-  }
-}
+// GET /api/data-quality/score - Get data quality score
+export const GET = withAuth(async (_request, { userId }) => {
+  const qualityScore = await dataCurrencyService.getDataQualityScore(userId);
+  return NextResponse.json(qualityScore);
+});

@@ -1,52 +1,30 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { auth } from '@/lib/auth/config';
+import { NextResponse } from 'next/server';
 import { ServiceFactory } from '@/lib/service-factory';
+import { withAuth, verifyOwnershipExplicit, parseJsonBody } from '@/lib/api';
 
-/**
- * POST /api/containers/[id]/move
- * Move a container to a new location
- *
- * Body:
- * {
- *   toPropertyId?: string;
- *   toLocationId?: string;
- *   evidencePhotoUrl?: string;
- *   notes?: string;
- * }
- */
-export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  try {
-    const session = await auth();
-    if (!session?.user?.id) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
+const factory = ServiceFactory.getInstance();
+const inventoryService = factory.getInventoryService();
 
-    const { id } = await params;
-    const factory = ServiceFactory.getInstance();
-    const inventoryService = factory.getInventoryService();
+type RouteParams = { id: string };
 
-    // Verify ownership
-    const existing = await inventoryService.getContainer(id);
-    if (!existing) {
-      return NextResponse.json({ error: 'Container not found' }, { status: 404 });
-    }
-    if (existing.userId !== session.user.id) {
-      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
-    }
+// POST /api/containers/[id]/move - Move a container to a new location
+export const POST = withAuth<RouteParams>(async (request, { userId }, params) => {
+  const existing = await inventoryService.getContainer(params!.id);
 
-    const body = await request.json();
+  const ownership = verifyOwnershipExplicit(existing, existing?.userId, userId, 'Container');
+  if (!ownership.success) return ownership.response;
 
-    const container = await inventoryService.moveContainer({
-      containerId: id,
-      toPropertyId: body.toPropertyId,
-      toLocationId: body.toLocationId,
-      actorId: session.user.id,
-      evidencePhotoUrl: body.evidencePhotoUrl,
-    });
+  const parsed = await parseJsonBody<Record<string, unknown>>(request);
+  if (!parsed.success) return parsed.response;
 
-    return NextResponse.json({ data: container });
-  } catch (error) {
-    console.error('Error moving container:', error);
-    return NextResponse.json({ error: 'Failed to move container' }, { status: 500 });
-  }
-}
+  const body = parsed.data;
+  const container = await inventoryService.moveContainer({
+    containerId: params!.id,
+    toPropertyId: body.toPropertyId as string | undefined,
+    toLocationId: body.toLocationId as string | undefined,
+    actorId: userId,
+    evidencePhotoUrl: body.evidencePhotoUrl as string | undefined,
+  });
+
+  return NextResponse.json({ data: container });
+});

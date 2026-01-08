@@ -1,83 +1,53 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { auth } from '@/lib/auth/config';
+import { NextResponse } from 'next/server';
 import { ServiceFactory } from '@/lib/service-factory';
+import { withAuth, parseJsonBody, ApiError } from '@/lib/api';
 
-/**
- * PUT /api/tasks/[id]
- * Update a task
- */
-export async function PUT(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  try {
-    const session = await auth();
-    if (!session?.user?.id) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
+const factory = ServiceFactory.getInstance();
+const movingService = factory.getMovingService();
 
-    const { id } = await params;
-    const factory = ServiceFactory.getInstance();
-    const movingService = factory.getMovingService();
+type RouteParams = { id: string };
 
-    const existing = await movingService.getTask(id);
-    if (!existing) {
-      return NextResponse.json({ error: 'Task not found' }, { status: 404 });
-    }
-
-    const project = await movingService.getProject(existing.projectId);
-    if (!project || project.userId !== session.user.id) {
-      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
-    }
-
-    const body = await request.json();
-
-    const task = await movingService.updateTask(id, {
-      title: body.title,
-      description: body.description,
-      category: body.category,
-      dueDate: body.dueDate,
-      priority: body.priority,
-      isCompleted: body.isCompleted,
-    });
-
-    return NextResponse.json({ data: task });
-  } catch (error) {
-    console.error('Error updating task:', error);
-    return NextResponse.json({ error: 'Failed to update task' }, { status: 500 });
+// Helper to verify task ownership via project
+async function verifyTaskOwnership(taskId: string, userId: string) {
+  const task = await movingService.getTask(taskId);
+  if (!task) {
+    return { success: false as const, response: ApiError.notFound('Task') };
   }
+
+  const project = await movingService.getProject(task.projectId);
+  if (!project || project.userId !== userId) {
+    return { success: false as const, response: ApiError.forbidden() };
+  }
+
+  return { success: true as const, task };
 }
 
-/**
- * DELETE /api/tasks/[id]
- * Delete a task
- */
-export async function DELETE(
-  request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
-  try {
-    const session = await auth();
-    if (!session?.user?.id) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
+// PUT /api/tasks/[id] - Update a task
+export const PUT = withAuth<RouteParams>(async (request, { userId }, params) => {
+  const ownership = await verifyTaskOwnership(params!.id, userId);
+  if (!ownership.success) return ownership.response;
 
-    const { id } = await params;
-    const factory = ServiceFactory.getInstance();
-    const movingService = factory.getMovingService();
+  const parsed = await parseJsonBody<Record<string, unknown>>(request);
+  if (!parsed.success) return parsed.response;
 
-    const existing = await movingService.getTask(id);
-    if (!existing) {
-      return NextResponse.json({ error: 'Task not found' }, { status: 404 });
-    }
+  const body = parsed.data;
+  const task = await movingService.updateTask(params!.id, {
+    title: body.title as string | undefined,
+    description: body.description as string | undefined,
+    category: body.category as string | undefined,
+    dueDate: body.dueDate as string | undefined,
+    priority: body.priority as string | undefined,
+    isCompleted: body.isCompleted as boolean | undefined,
+  });
 
-    const project = await movingService.getProject(existing.projectId);
-    if (!project || project.userId !== session.user.id) {
-      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
-    }
+  return NextResponse.json({ data: task });
+});
 
-    await movingService.deleteTask(id);
+// DELETE /api/tasks/[id] - Delete a task
+export const DELETE = withAuth<RouteParams>(async (_request, { userId }, params) => {
+  const ownership = await verifyTaskOwnership(params!.id, userId);
+  if (!ownership.success) return ownership.response;
 
-    return NextResponse.json({ message: 'Task deleted successfully' });
-  } catch (error) {
-    console.error('Error deleting task:', error);
-    return NextResponse.json({ error: 'Failed to delete task' }, { status: 500 });
-  }
-}
+  await movingService.deleteTask(params!.id);
+  return NextResponse.json({ message: 'Task deleted successfully' });
+});

@@ -1,114 +1,52 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { auth } from '@/lib/auth/config';
+import { NextResponse } from 'next/server';
 import { ServiceFactory } from '@/lib/service-factory';
+import { withAuth, verifyOwnershipExplicit, parseJsonBody } from '@/lib/api';
 
-/**
- * GET /api/properties/[id]
- * Get a specific property by ID
- */
-export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  try {
-    const session = await auth();
-    if (!session?.user?.id) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
+const factory = ServiceFactory.getInstance();
+const inventoryService = factory.getInventoryService();
 
-    const { id } = await params;
-    const factory = ServiceFactory.getInstance();
-    const inventoryService = factory.getInventoryService();
+type RouteParams = { id: string };
 
-    const property = await inventoryService.getProperty(id);
+// GET /api/properties/[id] - Get a specific property
+export const GET = withAuth<RouteParams>(async (_request, { userId }, params) => {
+  const property = await inventoryService.getProperty(params!.id);
 
-    if (!property) {
-      return NextResponse.json({ error: 'Property not found' }, { status: 404 });
-    }
+  const ownership = verifyOwnershipExplicit(property, property?.userId, userId, 'Property');
+  if (!ownership.success) return ownership.response;
 
-    // Verify ownership
-    if (property.userId !== session.user.id) {
-      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
-    }
+  return NextResponse.json({ data: ownership.resource });
+});
 
-    return NextResponse.json({ data: property });
-  } catch (error) {
-    console.error('Error fetching property:', error);
-    return NextResponse.json({ error: 'Failed to fetch property' }, { status: 500 });
-  }
-}
+// PUT /api/properties/[id] - Update a property
+export const PUT = withAuth<RouteParams>(async (request, { userId }, params) => {
+  const property = await inventoryService.getProperty(params!.id);
 
-/**
- * PUT /api/properties/[id]
- * Update a property
- */
-export async function PUT(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  try {
-    const session = await auth();
-    if (!session?.user?.id) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
+  const ownership = verifyOwnershipExplicit(property, property?.userId, userId, 'Property');
+  if (!ownership.success) return ownership.response;
 
-    const { id } = await params;
-    const factory = ServiceFactory.getInstance();
-    const inventoryService = factory.getInventoryService();
+  const parsed = await parseJsonBody<Record<string, unknown>>(request);
+  if (!parsed.success) return parsed.response;
 
-    // Verify ownership
-    const existing = await inventoryService.getProperty(id);
-    if (!existing) {
-      return NextResponse.json({ error: 'Property not found' }, { status: 404 });
-    }
-    if (existing.userId !== session.user.id) {
-      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
-    }
+  const body = parsed.data;
+  const updated = await inventoryService.updateProperty(params!.id, {
+    name: body.name as string | undefined,
+    type: body.type as string | undefined,
+    address: body.address as string | undefined,
+    notes: body.notes as string | undefined,
+    monthlyCost: body.monthlyCost as string | undefined,
+    costStartDate: body.costStartDate as string | undefined,
+  });
 
-    const body = await request.json();
+  return NextResponse.json({ data: updated });
+});
 
-    const property = await inventoryService.updateProperty(id, {
-      name: body.name,
-      type: body.type,
-      address: body.address,
-      notes: body.notes,
-      monthlyCost: body.monthlyCost,
-      costStartDate: body.costStartDate,
-    });
+// DELETE /api/properties/[id] - Delete a property
+export const DELETE = withAuth<RouteParams>(async (_request, { userId }, params) => {
+  const property = await inventoryService.getProperty(params!.id);
 
-    return NextResponse.json({ data: property });
-  } catch (error) {
-    console.error('Error updating property:', error);
-    return NextResponse.json({ error: 'Failed to update property' }, { status: 500 });
-  }
-}
+  const ownership = verifyOwnershipExplicit(property, property?.userId, userId, 'Property');
+  if (!ownership.success) return ownership.response;
 
-/**
- * DELETE /api/properties/[id]
- * Delete a property
- */
-export async function DELETE(
-  request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
-  try {
-    const session = await auth();
-    if (!session?.user?.id) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
-
-    const { id } = await params;
-    const factory = ServiceFactory.getInstance();
-    const inventoryService = factory.getInventoryService();
-
-    // Verify ownership
-    const existing = await inventoryService.getProperty(id);
-    if (!existing) {
-      return NextResponse.json({ error: 'Property not found' }, { status: 404 });
-    }
-    if (existing.userId !== session.user.id) {
-      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
-    }
-
-    await inventoryService.deleteProperty(id);
-
-    return NextResponse.json({ message: 'Property deleted successfully' });
-  } catch (error) {
-    console.error('Error deleting property:', error);
-    return NextResponse.json({ error: 'Failed to delete property' }, { status: 500 });
-  }
-}
+  await inventoryService.deleteProperty(params!.id);
+  return NextResponse.json({ message: 'Property deleted successfully' });
+});

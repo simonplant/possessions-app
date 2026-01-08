@@ -1,57 +1,39 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { auth } from '@/lib/auth/config';
+import { NextResponse } from 'next/server';
 import { db } from '@/db/client';
 import { InventoryService } from '@/services/inventory';
+import { withAuth, verifyOwnership, parseJsonBody, ApiError } from '@/lib/api';
 
-/**
- * POST /api/items/[id]/loan
- * Loan an item to someone
- */
-export async function POST(
-  request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
-  try {
-    const session = await auth();
+const inventoryService = new InventoryService(db);
 
-    if (!session?.user?.id) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
+type RouteParams = { id: string };
 
-    const { id } = await params;
-    const body = await request.json();
+// POST /api/items/[id]/loan - Loan an item to someone
+export const POST = withAuth<RouteParams>(async (request, { userId }, params) => {
+  const parsed = await parseJsonBody<Record<string, unknown>>(request);
+  if (!parsed.success) return parsed.response;
 
-    const { loanedTo, expectedReturnDate, notes } = body;
+  const body = parsed.data;
+  const { loanedTo, expectedReturnDate, notes } = body;
 
-    if (!loanedTo || typeof loanedTo !== 'string') {
-      return NextResponse.json(
-        { error: 'loanedTo is required' },
-        { status: 400 }
-      );
-    }
-
-    const inventoryService = new InventoryService(db);
-    const item = await inventoryService.getItem(id);
-
-    if (!item || item.userId !== session.user.id) {
-      return NextResponse.json({ error: 'Item not found' }, { status: 404 });
-    }
-
-    const updatedItem = await inventoryService.loanItem({
-      itemId: id,
-      loanedTo,
-      expectedReturnDate,
-      actorId: session.user.id,
-      notes,
-    });
-
-    return NextResponse.json({
-      item: updatedItem,
-      message: `Item loaned to ${loanedTo}`,
-    });
-  } catch (error) {
-    console.error('Error loaning item:', error);
-    const message = error instanceof Error ? error.message : 'Internal server error';
-    return NextResponse.json({ error: message }, { status: 500 });
+  if (!loanedTo || typeof loanedTo !== 'string') {
+    return ApiError.badRequest('loanedTo is required');
   }
-}
+
+  const item = await inventoryService.getItem(params!.id);
+
+  const ownership = verifyOwnership(item, item?.userId, userId, 'Item');
+  if (!ownership.success) return ownership.response;
+
+  const updatedItem = await inventoryService.loanItem({
+    itemId: params!.id,
+    loanedTo,
+    expectedReturnDate: expectedReturnDate as string | undefined,
+    actorId: userId,
+    notes: notes as string | undefined,
+  });
+
+  return NextResponse.json({
+    item: updatedItem,
+    message: `Item loaned to ${loanedTo}`,
+  });
+});

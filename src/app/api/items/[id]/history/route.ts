@@ -1,39 +1,19 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { auth } from '@/lib/auth/config';
+import { NextResponse } from 'next/server';
 import { ServiceFactory } from '@/lib/service-factory';
+import { withAuth, verifyOwnershipExplicit } from '@/lib/api';
 
-/**
- * GET /api/items/[id]/history
- * Get the complete history timeline for an item
- *
- * PRD Requirement: "Where was this last known to be?" - provides the answer with evidence
- */
-export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  try {
-    const session = await auth();
-    if (!session?.user?.id) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
+const factory = ServiceFactory.getInstance();
+const inventoryService = factory.getInventoryService();
 
-    const { id } = await params;
-    const factory = ServiceFactory.getInstance();
-    const inventoryService = factory.getInventoryService();
+type RouteParams = { id: string };
 
-    // Verify item ownership
-    const item = await inventoryService.getItem(id);
-    if (!item) {
-      return NextResponse.json({ error: 'Item not found' }, { status: 404 });
-    }
-    if (item.userId !== session.user.id) {
-      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
-    }
+// GET /api/items/[id]/history - Get item history timeline
+export const GET = withAuth<RouteParams>(async (_request, { userId }, params) => {
+  const item = await inventoryService.getItem(params!.id);
 
-    // Get history timeline
-    const history = await inventoryService.getItemHistory(id);
+  const ownership = verifyOwnershipExplicit(item, item?.userId, userId, 'Item');
+  if (!ownership.success) return ownership.response;
 
-    return NextResponse.json({ data: history });
-  } catch (error) {
-    console.error('Error fetching item history:', error);
-    return NextResponse.json({ error: 'Failed to fetch item history' }, { status: 500 });
-  }
-}
+  const history = await inventoryService.getItemHistory(params!.id);
+  return NextResponse.json({ data: history });
+});

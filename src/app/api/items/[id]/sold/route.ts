@@ -1,56 +1,38 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { auth } from '@/lib/auth/config';
+import { NextResponse } from 'next/server';
 import { db } from '@/db/client';
 import { InventoryService } from '@/services/inventory';
+import { withAuth, verifyOwnership, parseJsonBody, ApiError } from '@/lib/api';
 
-/**
- * POST /api/items/[id]/sold
- * Mark a listed item as sold
- */
-export async function POST(
-  request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
-  try {
-    const session = await auth();
+const inventoryService = new InventoryService(db);
 
-    if (!session?.user?.id) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
+type RouteParams = { id: string };
 
-    const { id } = await params;
-    const body = await request.json();
+// POST /api/items/[id]/sold - Mark a listed item as sold
+export const POST = withAuth<RouteParams>(async (request, { userId }, params) => {
+  const parsed = await parseJsonBody<Record<string, unknown>>(request);
+  if (!parsed.success) return parsed.response;
 
-    const { soldPrice, notes } = body;
+  const body = parsed.data;
+  const { soldPrice, notes } = body;
 
-    if (soldPrice === undefined || typeof soldPrice !== 'number' || soldPrice < 0) {
-      return NextResponse.json(
-        { error: 'soldPrice must be a non-negative number' },
-        { status: 400 }
-      );
-    }
-
-    const inventoryService = new InventoryService(db);
-    const item = await inventoryService.getItem(id);
-
-    if (!item || item.userId !== session.user.id) {
-      return NextResponse.json({ error: 'Item not found' }, { status: 404 });
-    }
-
-    const updatedItem = await inventoryService.markItemSold({
-      itemId: id,
-      soldPrice,
-      actorId: session.user.id,
-      notes,
-    });
-
-    return NextResponse.json({
-      item: updatedItem,
-      message: `Item sold for $${soldPrice}`,
-    });
-  } catch (error) {
-    console.error('Error marking item sold:', error);
-    const message = error instanceof Error ? error.message : 'Internal server error';
-    return NextResponse.json({ error: message }, { status: 500 });
+  if (soldPrice === undefined || typeof soldPrice !== 'number' || soldPrice < 0) {
+    return ApiError.badRequest('soldPrice must be a non-negative number');
   }
-}
+
+  const item = await inventoryService.getItem(params!.id);
+
+  const ownership = verifyOwnership(item, item?.userId, userId, 'Item');
+  if (!ownership.success) return ownership.response;
+
+  const updatedItem = await inventoryService.markItemSold({
+    itemId: params!.id,
+    soldPrice,
+    actorId: userId,
+    notes: notes as string | undefined,
+  });
+
+  return NextResponse.json({
+    item: updatedItem,
+    message: `Item sold for $${soldPrice}`,
+  });
+});

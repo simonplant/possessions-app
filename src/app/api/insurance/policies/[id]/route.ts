@@ -1,100 +1,50 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { auth } from '@/lib/auth/config';
+import { NextResponse } from 'next/server';
 import { ServiceFactory } from '@/lib/service-factory';
+import { withAuth, parseJsonBody, ApiError } from '@/lib/api';
 
-// Get a specific policy with covered items
-export async function GET(
-  request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
-  try {
-    const session = await auth();
+const factory = ServiceFactory.getInstance();
+const insuranceService = factory.getInsuranceService();
 
-    if (!session?.user?.id) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
+type RouteParams = { id: string };
 
-    const { id } = await params;
+// GET /api/insurance/policies/[id] - Get a specific policy
+export const GET = withAuth<RouteParams>(async (_request, { userId }, params) => {
+  const policy = await insuranceService.getPolicy(params!.id, userId);
 
-    const factory = ServiceFactory.getInstance();
-    const insuranceService = factory.getInsuranceService();
-
-    const policy = await insuranceService.getPolicy(id, session.user.id);
-
-    if (!policy) {
-      return NextResponse.json({ error: 'Policy not found' }, { status: 404 });
-    }
-
-    return NextResponse.json({ policy });
-  } catch (error) {
-    console.error('Error fetching policy:', error);
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+  if (!policy) {
+    return ApiError.notFound('Policy');
   }
-}
 
-// Update a policy
-export async function PATCH(
-  request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
-  try {
-    const session = await auth();
+  return NextResponse.json({ policy });
+});
 
-    if (!session?.user?.id) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
+// PATCH /api/insurance/policies/[id] - Update a policy
+export const PATCH = withAuth<RouteParams>(async (request, { userId }, params) => {
+  const parsed = await parseJsonBody<Record<string, unknown>>(request);
+  if (!parsed.success) return parsed.response;
 
-    const { id } = await params;
-    const body = await request.json();
+  const body = parsed.data;
+  const policy = await insuranceService.updatePolicy(params!.id, userId, {
+    name: body.name as string | undefined,
+    provider: body.provider as string | undefined,
+    policyNumber: body.policyNumber as string | undefined,
+    coverageAmount: body.coverageAmount ? parseFloat(body.coverageAmount as string) : undefined,
+    deductible: body.deductible ? parseFloat(body.deductible as string) : undefined,
+    premiumMonthly: body.premiumMonthly ? parseFloat(body.premiumMonthly as string) : undefined,
+    startDate: body.startDate as string | undefined,
+    renewalDate: body.renewalDate as string | undefined,
+    notes: body.notes as string | undefined,
+  });
 
-    const factory = ServiceFactory.getInstance();
-    const insuranceService = factory.getInsuranceService();
-
-    const policy = await insuranceService.updatePolicy(id, session.user.id, {
-      name: body.name,
-      provider: body.provider,
-      policyNumber: body.policyNumber,
-      coverageAmount: body.coverageAmount ? parseFloat(body.coverageAmount) : undefined,
-      deductible: body.deductible ? parseFloat(body.deductible) : undefined,
-      premiumMonthly: body.premiumMonthly ? parseFloat(body.premiumMonthly) : undefined,
-      startDate: body.startDate,
-      renewalDate: body.renewalDate,
-      notes: body.notes,
-    });
-
-    if (!policy) {
-      return NextResponse.json({ error: 'Policy not found' }, { status: 404 });
-    }
-
-    return NextResponse.json({ policy });
-  } catch (error) {
-    console.error('Error updating policy:', error);
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+  if (!policy) {
+    return ApiError.notFound('Policy');
   }
-}
 
-// Delete a policy
-export async function DELETE(
-  request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
-  try {
-    const session = await auth();
+  return NextResponse.json({ policy });
+});
 
-    if (!session?.user?.id) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
-
-    const { id } = await params;
-
-    const factory = ServiceFactory.getInstance();
-    const insuranceService = factory.getInsuranceService();
-
-    await insuranceService.deletePolicy(id, session.user.id);
-
-    return NextResponse.json({ success: true });
-  } catch (error) {
-    console.error('Error deleting policy:', error);
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
-  }
-}
+// DELETE /api/insurance/policies/[id] - Delete a policy
+export const DELETE = withAuth<RouteParams>(async (_request, { userId }, params) => {
+  await insuranceService.deletePolicy(params!.id, userId);
+  return NextResponse.json({ success: true });
+});

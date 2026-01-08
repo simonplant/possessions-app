@@ -1,68 +1,34 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { auth } from '@/lib/auth/config';
+import { NextResponse } from 'next/server';
 import { ServiceFactory } from '@/lib/service-factory';
+import { withAuth, parseJsonBody } from '@/lib/api';
 
-/**
- * GET /api/containers
- * Get all containers for the current user
- */
-export async function GET() {
-  try {
-    const session = await auth();
-    if (!session?.user?.id) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
+const factory = ServiceFactory.getInstance();
+const inventoryService = factory.getInventoryService();
 
-    const factory = ServiceFactory.getInstance();
-    const inventoryService = factory.getInventoryService();
+// GET /api/containers - Get all containers for the current user
+export const GET = withAuth(async (_request, { userId }) => {
+  const containers = await inventoryService.getUserContainers(userId);
+  return NextResponse.json({ data: containers });
+});
 
-    const containers = await inventoryService.getUserContainers(session.user.id);
+// POST /api/containers - Create a new container
+export const POST = withAuth(async (request, { userId }) => {
+  const parsed = await parseJsonBody<Record<string, unknown>>(request);
+  if (!parsed.success) return parsed.response;
 
-    return NextResponse.json({ data: containers });
-  } catch (error) {
-    console.error('Error fetching containers:', error);
-    return NextResponse.json(
-      { error: 'Failed to fetch containers' },
-      { status: 500 }
-    );
-  }
-}
+  const body = parsed.data;
+  const container = await inventoryService.createContainer({
+    userId,
+    name: body.name as string,
+    type: body.type as string | undefined,
+    description: body.description as string | undefined,
+    currentPropertyId: body.currentPropertyId as string | undefined,
+    currentLocationId: body.currentLocationId as string | undefined,
+    label: body.label as string | undefined,
+    externalId: body.externalId as string | undefined,
+    isSealed: (body.isSealed as boolean) || false,
+    isPacked: (body.isPacked as boolean) || false,
+  });
 
-/**
- * POST /api/containers
- * Create a new container
- */
-export async function POST(request: NextRequest) {
-  try {
-    const session = await auth();
-    if (!session?.user?.id) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
-
-    const body = await request.json();
-
-    const factory = ServiceFactory.getInstance();
-    const inventoryService = factory.getInventoryService();
-
-    const container = await inventoryService.createContainer({
-      userId: session.user.id,
-      name: body.name,
-      type: body.type,
-      description: body.description,
-      currentPropertyId: body.currentPropertyId,
-      currentLocationId: body.currentLocationId,
-      label: body.label,
-      externalId: body.externalId,
-      isSealed: body.isSealed || false,
-      isPacked: body.isPacked || false,
-    });
-
-    return NextResponse.json({ data: container }, { status: 201 });
-  } catch (error) {
-    console.error('Error creating container:', error);
-    return NextResponse.json(
-      { error: 'Failed to create container' },
-      { status: 500 }
-    );
-  }
-}
+  return NextResponse.json({ data: container }, { status: 201 });
+});

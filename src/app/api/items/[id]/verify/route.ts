@@ -1,60 +1,43 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { auth } from '@/lib/auth/config';
+import { NextResponse } from 'next/server';
 import { db } from '@/db/client';
 import { InventoryService } from '@/services/inventory';
 import { DataCurrencyService } from '@/services/data-currency';
+import { withAuth, verifyOwnership, parseJsonBody, ApiError } from '@/lib/api';
 
-/**
- * POST /api/items/[id]/verify
- * Record a verification event for an item
- */
-export async function POST(
-  request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
-  try {
-    const session = await auth();
+const inventoryService = new InventoryService(db);
+const dataCurrencyService = new DataCurrencyService(db);
 
-    if (!session?.user?.id) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
+type RouteParams = { id: string };
 
-    const { id } = await params;
-    const body = await request.json();
+// POST /api/items/[id]/verify - Record a verification event
+export const POST = withAuth<RouteParams>(async (request, { userId }, params) => {
+  const parsed = await parseJsonBody<Record<string, unknown>>(request);
+  if (!parsed.success) return parsed.response;
 
-    const { status, newLocationId, newPropertyId, evidencePhotoUrl, notes } = body;
+  const body = parsed.data;
+  const { status, newLocationId, newPropertyId, evidencePhotoUrl, notes } = body;
 
-    if (!status || !['confirmed', 'moved', 'not_found', 'details_wrong'].includes(status)) {
-      return NextResponse.json(
-        { error: 'Invalid status. Must be: confirmed, moved, not_found, or details_wrong' },
-        { status: 400 }
-      );
-    }
-
-    const inventoryService = new InventoryService(db);
-    const item = await inventoryService.getItem(id);
-
-    if (!item || item.userId !== session.user.id) {
-      return NextResponse.json({ error: 'Item not found' }, { status: 404 });
-    }
-
-    const dataCurrencyService = new DataCurrencyService(db);
-    const updatedItem = await dataCurrencyService.recordVerification({
-      itemId: id,
-      actorId: session.user.id,
-      status,
-      newLocationId,
-      newPropertyId,
-      evidencePhotoUrl,
-      notes,
-    });
-
-    return NextResponse.json({
-      item: updatedItem,
-      message: `Item verification recorded: ${status}`,
-    });
-  } catch (error) {
-    console.error('Error verifying item:', error);
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+  if (!status || !['confirmed', 'moved', 'not_found', 'details_wrong'].includes(status as string)) {
+    return ApiError.badRequest('Invalid status. Must be: confirmed, moved, not_found, or details_wrong');
   }
-}
+
+  const item = await inventoryService.getItem(params!.id);
+
+  const ownership = verifyOwnership(item, item?.userId, userId, 'Item');
+  if (!ownership.success) return ownership.response;
+
+  const updatedItem = await dataCurrencyService.recordVerification({
+    itemId: params!.id,
+    actorId: userId,
+    status: status as 'confirmed' | 'moved' | 'not_found' | 'details_wrong',
+    newLocationId: newLocationId as string | undefined,
+    newPropertyId: newPropertyId as string | undefined,
+    evidencePhotoUrl: evidencePhotoUrl as string | undefined,
+    notes: notes as string | undefined,
+  });
+
+  return NextResponse.json({
+    item: updatedItem,
+    message: `Item verification recorded: ${status}`,
+  });
+});

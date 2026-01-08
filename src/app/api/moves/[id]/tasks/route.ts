@@ -1,76 +1,42 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { auth } from '@/lib/auth/config';
+import { NextResponse } from 'next/server';
 import { ServiceFactory } from '@/lib/service-factory';
+import { withAuth, verifyOwnershipExplicit, parseJsonBody } from '@/lib/api';
 
-/**
- * GET /api/moves/[id]/tasks
- * Get all tasks for a moving project
- */
-export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  try {
-    const session = await auth();
-    if (!session?.user?.id) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
+const factory = ServiceFactory.getInstance();
+const movingService = factory.getMovingService();
 
-    const { id } = await params;
-    const factory = ServiceFactory.getInstance();
-    const movingService = factory.getMovingService();
+type RouteParams = { id: string };
 
-    const project = await movingService.getProject(id);
-    if (!project) {
-      return NextResponse.json({ error: 'Project not found' }, { status: 404 });
-    }
-    if (project.userId !== session.user.id) {
-      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
-    }
+// GET /api/moves/[id]/tasks - Get all tasks for a moving project
+export const GET = withAuth<RouteParams>(async (_request, { userId }, params) => {
+  const project = await movingService.getProject(params!.id);
 
-    const tasks = await movingService.getProjectTasks(id);
+  const ownership = verifyOwnershipExplicit(project, project?.userId, userId, 'Project');
+  if (!ownership.success) return ownership.response;
 
-    return NextResponse.json({ data: tasks });
-  } catch (error) {
-    console.error('Error fetching tasks:', error);
-    return NextResponse.json({ error: 'Failed to fetch tasks' }, { status: 500 });
-  }
-}
+  const tasks = await movingService.getProjectTasks(params!.id);
+  return NextResponse.json({ data: tasks });
+});
 
-/**
- * POST /api/moves/[id]/tasks
- * Create a new task for a moving project
- */
-export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  try {
-    const session = await auth();
-    if (!session?.user?.id) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
+// POST /api/moves/[id]/tasks - Create a new task
+export const POST = withAuth<RouteParams>(async (request, { userId }, params) => {
+  const project = await movingService.getProject(params!.id);
 
-    const { id } = await params;
-    const factory = ServiceFactory.getInstance();
-    const movingService = factory.getMovingService();
+  const ownership = verifyOwnershipExplicit(project, project?.userId, userId, 'Project');
+  if (!ownership.success) return ownership.response;
 
-    const project = await movingService.getProject(id);
-    if (!project) {
-      return NextResponse.json({ error: 'Project not found' }, { status: 404 });
-    }
-    if (project.userId !== session.user.id) {
-      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
-    }
+  const parsed = await parseJsonBody<Record<string, unknown>>(request);
+  if (!parsed.success) return parsed.response;
 
-    const body = await request.json();
+  const body = parsed.data;
+  const task = await movingService.createTask({
+    projectId: params!.id,
+    title: body.title as string,
+    description: body.description as string | undefined,
+    category: body.category as string | undefined,
+    dueDate: body.dueDate as string | undefined,
+    priority: (body.priority as string) || 'medium',
+  });
 
-    const task = await movingService.createTask({
-      projectId: id,
-      title: body.title,
-      description: body.description,
-      category: body.category,
-      dueDate: body.dueDate,
-      priority: body.priority || 'medium',
-    });
-
-    return NextResponse.json({ data: task }, { status: 201 });
-  } catch (error) {
-    console.error('Error creating task:', error);
-    return NextResponse.json({ error: 'Failed to create task' }, { status: 500 });
-  }
-}
+  return NextResponse.json({ data: task }, { status: 201 });
+});

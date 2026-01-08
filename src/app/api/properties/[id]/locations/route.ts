@@ -1,77 +1,41 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { auth } from '@/lib/auth/config';
+import { NextResponse } from 'next/server';
 import { ServiceFactory } from '@/lib/service-factory';
+import { withAuth, verifyOwnershipExplicit, parseJsonBody } from '@/lib/api';
 
-/**
- * GET /api/properties/[id]/locations
- * Get all locations for a specific property
- */
-export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  try {
-    const session = await auth();
-    if (!session?.user?.id) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
+const factory = ServiceFactory.getInstance();
+const inventoryService = factory.getInventoryService();
 
-    const { id } = await params;
-    const factory = ServiceFactory.getInstance();
-    const inventoryService = factory.getInventoryService();
+type RouteParams = { id: string };
 
-    // Verify property ownership
-    const property = await inventoryService.getProperty(id);
-    if (!property) {
-      return NextResponse.json({ error: 'Property not found' }, { status: 404 });
-    }
-    if (property.userId !== session.user.id) {
-      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
-    }
+// GET /api/properties/[id]/locations - Get all locations for a property
+export const GET = withAuth<RouteParams>(async (_request, { userId }, params) => {
+  const property = await inventoryService.getProperty(params!.id);
 
-    const locations = await inventoryService.getPropertyLocations(id);
+  const ownership = verifyOwnershipExplicit(property, property?.userId, userId, 'Property');
+  if (!ownership.success) return ownership.response;
 
-    return NextResponse.json({ data: locations });
-  } catch (error) {
-    console.error('Error fetching locations:', error);
-    return NextResponse.json({ error: 'Failed to fetch locations' }, { status: 500 });
-  }
-}
+  const locations = await inventoryService.getPropertyLocations(params!.id);
+  return NextResponse.json({ data: locations });
+});
 
-/**
- * POST /api/properties/[id]/locations
- * Create a new location within a property
- */
-export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  try {
-    const session = await auth();
-    if (!session?.user?.id) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
+// POST /api/properties/[id]/locations - Create a new location
+export const POST = withAuth<RouteParams>(async (request, { userId }, params) => {
+  const property = await inventoryService.getProperty(params!.id);
 
-    const { id } = await params;
-    const factory = ServiceFactory.getInstance();
-    const inventoryService = factory.getInventoryService();
+  const ownership = verifyOwnershipExplicit(property, property?.userId, userId, 'Property');
+  if (!ownership.success) return ownership.response;
 
-    // Verify property ownership
-    const property = await inventoryService.getProperty(id);
-    if (!property) {
-      return NextResponse.json({ error: 'Property not found' }, { status: 404 });
-    }
-    if (property.userId !== session.user.id) {
-      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
-    }
+  const parsed = await parseJsonBody<Record<string, unknown>>(request);
+  if (!parsed.success) return parsed.response;
 
-    const body = await request.json();
+  const body = parsed.data;
+  const location = await inventoryService.createLocation({
+    propertyId: params!.id,
+    name: body.name as string,
+    type: body.type as string | undefined,
+    description: body.description as string | undefined,
+    floor: body.floor as string | undefined,
+  });
 
-    const location = await inventoryService.createLocation({
-      propertyId: id,
-      name: body.name,
-      type: body.type,
-      description: body.description,
-      floor: body.floor,
-    });
-
-    return NextResponse.json({ data: location }, { status: 201 });
-  } catch (error) {
-    console.error('Error creating location:', error);
-    return NextResponse.json({ error: 'Failed to create location' }, { status: 500 });
-  }
-}
+  return NextResponse.json({ data: location }, { status: 201 });
+});

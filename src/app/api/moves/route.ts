@@ -1,78 +1,45 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { auth } from '@/lib/auth/config';
+import { NextResponse } from 'next/server';
 import { ServiceFactory } from '@/lib/service-factory';
+import { withAuth, parseJsonBody } from '@/lib/api';
 
-/**
- * GET /api/moves
- * Get all moving projects for the current user
- */
-export async function GET(request: NextRequest) {
-  try {
-    const session = await auth();
-    if (!session?.user?.id) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
+const factory = ServiceFactory.getInstance();
+const movingService = factory.getMovingService();
 
-    const { searchParams } = new URL(request.url);
-    const includeArchived = searchParams.get('archived') === 'true';
+// GET /api/moves - Get all moving projects for the current user
+export const GET = withAuth(async (request, { userId }) => {
+  const { searchParams } = new URL(request.url);
+  const includeArchived = searchParams.get('archived') === 'true';
 
-    const factory = ServiceFactory.getInstance();
-    const movingService = factory.getMovingService();
+  const projects = await movingService.getUserProjects(userId, includeArchived);
+  return NextResponse.json({ data: projects });
+});
 
-    const projects = await movingService.getUserProjects(session.user.id, includeArchived);
+// POST /api/moves - Create a new moving project
+export const POST = withAuth(async (request, { userId }) => {
+  const parsed = await parseJsonBody<Record<string, unknown>>(request);
+  if (!parsed.success) return parsed.response;
 
-    return NextResponse.json({ data: projects });
-  } catch (error) {
-    console.error('Error fetching moving projects:', error);
-    return NextResponse.json(
-      { error: 'Failed to fetch moving projects' },
-      { status: 500 }
-    );
-  }
-}
+  const body = parsed.data;
 
-/**
- * POST /api/moves
- * Create a new moving project
- */
-export async function POST(request: NextRequest) {
-  try {
-    const session = await auth();
-    if (!session?.user?.id) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
+  const project = body.withDefaultTasks
+    ? await movingService.createProjectWithDefaultTasks({
+        userId,
+        name: body.name as string,
+        description: body.description as string | undefined,
+        fromPropertyId: body.fromPropertyId as string | undefined,
+        toPropertyId: body.toPropertyId as string | undefined,
+        moveDate: body.moveDate as string | undefined,
+      })
+    : await movingService.createProject({
+        userId,
+        name: body.name as string,
+        description: body.description as string | undefined,
+        fromPropertyId: body.fromPropertyId as string | undefined,
+        toPropertyId: body.toPropertyId as string | undefined,
+        startDate: body.startDate as string | undefined,
+        moveDate: body.moveDate as string | undefined,
+        status: (body.status as string) || 'planning',
+      });
 
-    const body = await request.json();
-    const factory = ServiceFactory.getInstance();
-    const movingService = factory.getMovingService();
-
-    // Create project with default tasks if requested
-    const project = body.withDefaultTasks
-      ? await movingService.createProjectWithDefaultTasks({
-          userId: session.user.id,
-          name: body.name,
-          description: body.description,
-          fromPropertyId: body.fromPropertyId,
-          toPropertyId: body.toPropertyId,
-          moveDate: body.moveDate,
-        })
-      : await movingService.createProject({
-          userId: session.user.id,
-          name: body.name,
-          description: body.description,
-          fromPropertyId: body.fromPropertyId,
-          toPropertyId: body.toPropertyId,
-          startDate: body.startDate,
-          moveDate: body.moveDate,
-          status: body.status || 'planning',
-        });
-
-    return NextResponse.json({ data: project }, { status: 201 });
-  } catch (error) {
-    console.error('Error creating moving project:', error);
-    return NextResponse.json(
-      { error: 'Failed to create moving project' },
-      { status: 500 }
-    );
-  }
-}
+  return NextResponse.json({ data: project }, { status: 201 });
+});

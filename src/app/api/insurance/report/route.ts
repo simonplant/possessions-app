@@ -1,35 +1,24 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { auth } from '@/lib/auth/config';
+import { NextResponse } from 'next/server';
 import { ServiceFactory } from '@/lib/service-factory';
+import { withAuth } from '@/lib/api';
 
-// Generate insurance inventory report
-export async function GET(request: NextRequest) {
-  try {
-    const session = await auth();
+const factory = ServiceFactory.getInstance();
+const insuranceService = factory.getInsuranceService();
 
-    if (!session?.user?.id) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
+// GET /api/insurance/report - Generate insurance inventory report
+export const GET = withAuth(async (request, { userId }) => {
+  const { searchParams } = new URL(request.url);
+  const propertyId = searchParams.get('propertyId');
+  const categoryFilter = searchParams.get('category');
+  const minValue = searchParams.get('minValue');
+  const policyId = searchParams.get('policyId');
 
-    const { searchParams } = new URL(request.url);
-    const propertyId = searchParams.get('propertyId');
-    const categoryFilter = searchParams.get('category');
-    const minValue = searchParams.get('minValue');
-    const policyId = searchParams.get('policyId');
+  const report = await insuranceService.generateInventoryReport(userId, {
+    propertyId: propertyId || undefined,
+    categoryFilter: categoryFilter || undefined,
+    minValue: minValue ? parseFloat(minValue) : undefined,
+    policyId: policyId || undefined,
+  });
 
-    const factory = ServiceFactory.getInstance();
-    const insuranceService = factory.getInsuranceService();
-
-    const report = await insuranceService.generateInventoryReport(session.user.id, {
-      propertyId: propertyId || undefined,
-      categoryFilter: categoryFilter || undefined,
-      minValue: minValue ? parseFloat(minValue) : undefined,
-      policyId: policyId || undefined,
-    });
-
-    return NextResponse.json({ report });
-  } catch (error) {
-    console.error('Error generating insurance report:', error);
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
-  }
-}
+  return NextResponse.json({ report });
+});
