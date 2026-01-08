@@ -10,7 +10,10 @@ import postgres from 'postgres';
 import { ValuationService } from '@/services/valuation';
 import * as schema from '@/db/schema';
 import { users, items, properties, valuations } from '@/db/schema';
-import { eq } from 'drizzle-orm';
+import { eq, like, inArray } from 'drizzle-orm';
+
+// Unique prefix for this test run to avoid conflicts with parallel tests
+const TEST_PREFIX = `valuation-test-${process.pid}`;
 
 describe('ValuationService', () => {
   let db: ReturnType<typeof drizzle<typeof schema>>;
@@ -29,21 +32,36 @@ describe('ValuationService', () => {
   });
 
   afterAll(async () => {
+    // Clean up only test data created by this test run
+    try {
+      // Get item IDs created by test users
+      const testItems = await db
+        .select({ id: items.id })
+        .from(items)
+        .where(like(items.userId, `${TEST_PREFIX}%`));
+      const testItemIds = testItems.map((i) => i.id);
+
+      // Delete valuations for test items
+      if (testItemIds.length > 0) {
+        await db.delete(valuations).where(inArray(valuations.itemId, testItemIds));
+      }
+
+      // Delete in order respecting foreign keys
+      await db.delete(items).where(like(items.userId, `${TEST_PREFIX}%`));
+      await db.delete(properties).where(like(properties.userId, `${TEST_PREFIX}%`));
+      await db.delete(users).where(like(users.id, `${TEST_PREFIX}%`));
+    } catch {
+      // Ignore cleanup errors - test DB will be reset anyway
+    }
     await connection.end();
   });
 
   beforeEach(async () => {
-    // Clean up test data
-    await db.delete(valuations);
-    await db.delete(items);
-    await db.delete(properties);
-    await db.delete(users);
-
-    // Create test user
-    testUserId = `test-user-${Date.now()}`;
+    // Create unique test user for each test
+    testUserId = `${TEST_PREFIX}-${Date.now()}-${Math.random().toString(36).slice(2)}`;
     await db.insert(users).values({
       id: testUserId,
-      email: `test-${Date.now()}@example.com`,
+      email: `${testUserId}@example.com`,
       name: 'Test User',
     });
 
@@ -261,11 +279,11 @@ describe('ValuationService', () => {
 
   describe('getTotalPortfolioValue', () => {
     it('should return zero for user with no items', async () => {
-      // Create a new user with no items
-      const emptyUserId = `empty-user-${Date.now()}`;
+      // Create a new user with no items (using test prefix for cleanup)
+      const emptyUserId = `${TEST_PREFIX}-empty-${Date.now()}`;
       await db.insert(users).values({
         id: emptyUserId,
-        email: `empty-${Date.now()}@example.com`,
+        email: `${emptyUserId}@example.com`,
         name: 'Empty User',
       });
 
