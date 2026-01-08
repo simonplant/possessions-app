@@ -12,9 +12,15 @@
 ### Completed Features
 ✅ **Core Schema**: properties → locations → containers → items with history tracking
 ✅ **Moving Workflow**: Project and task management for moves
-✅ **API Layer**: 20+ RESTful endpoints with authentication
-✅ **UI Pages**: Properties, containers, and moving project management
-✅ **Components**: CameraCapture, BatchItemReview
+✅ **API Layer**: 50+ RESTful endpoints with authentication
+✅ **UI Pages**: 28 pages covering inventory, analytics, insurance, and workflows
+✅ **Components**: CameraCapture, BatchItemReview, QRScanner, QRScanButton
+✅ **QR Scanning**: Container identification via QR codes
+✅ **PWA Support**: Service worker, manifest, install prompts
+✅ **Error Handling**: Centralized logging with error boundaries
+✅ **Analytics**: Cost tracking, value analysis, data quality scoring
+✅ **Insurance**: Policy management and coverage analysis
+✅ **Item Workflows**: Verification, loans, selling, disposal, donations
 
 ### Tech Stack
 - **Framework**: Next.js 16 (App Router) with TypeScript
@@ -23,6 +29,7 @@
 - **AI**: Anthropic Claude API (Vision and Messages)
 - **Styling**: Tailwind CSS 4 + shadcn/ui components
 - **Icons**: Lucide React
+- **QR Scanning**: html5-qrcode library
 
 ---
 
@@ -37,9 +44,12 @@ User → Property → Location → Item
                   ItemHistory (audit log)
 
 MovingProject → MovingTask
+InsurancePolicy → PolicyItem
+Item → Valuation (history)
 ```
 
-### Tables
+### Tables (12 schema files)
+- **users** - User accounts and authentication
 - **properties** - Homes, storage units, offices (unified)
 - **locations** - Fixed areas within properties (rooms, zones, shelves)
 - **containers** - Movable storage units (boxes, bins, suitcases)
@@ -47,9 +57,13 @@ MovingProject → MovingTask
 - **item_history** - Immutable event log (append-only)
 - **moving_projects** - Moving workflow tracking
 - **moving_tasks** - Checklist items for moves
+- **valuations** - Item value history and depreciation tracking
+- **insurance** - Insurance policies and coverage
+- **relations** - Drizzle ORM relation definitions
+- **auth** - Authentication tables (NextAuth)
 
 ### Item States
-`ACTIVE` | `PACKED` | `IN_TRANSIT` | `STORED` | `LOANED` | `UNKNOWN`
+`ACTIVE` | `PACKED` | `IN_TRANSIT` | `STORED` | `LOANED` | `LISTED` | `SOLD` | `DONATED` | `DISPOSED` | `UNKNOWN`
 
 ---
 
@@ -75,14 +89,44 @@ const service = factory.getInventoryService();
 ```
 
 ### API Routes (`src/app/api/`)
-Next.js API routes act as API Gateway:
+Next.js API routes act as API Gateway with 50+ endpoints:
 - Authentication via NextAuth
-- Request validation
+- Request validation via middleware
 - Service coordination
-- `/api/properties` - Property management
-- `/api/containers` - Container operations
-- `/api/moves` - Moving workflow
+
+**Core Resources:**
+- `/api/properties` - Property CRUD, `/api/properties/[id]/locations` - Nested locations
+- `/api/locations/[id]` - Location management
+- `/api/containers` - Container CRUD, batch-create, seal/unseal, move
+- `/api/items` - Item CRUD, bulk operations
+
+**Item Workflows:**
+- `/api/items/[id]/move` - Move item to new location
 - `/api/items/[id]/history` - Item history timeline
+- `/api/items/[id]/verify` - Verification workflow
+- `/api/items/[id]/loan`, `/return` - Loan management
+- `/api/items/[id]/list`, `/unlist`, `/sold` - Selling workflow
+- `/api/items/[id]/dispose`, `/donate` - Disposal tracking
+- `/api/items/needs-verification` - Items needing verification
+
+**Moving:**
+- `/api/moves` - Moving projects CRUD
+- `/api/moves/[id]/tasks` - Task management
+- `/api/tasks/[id]/complete` - Task completion
+
+**AI & Vision:**
+- `/api/vision/analyze`, `/analyze-sync` - Image analysis
+- `/api/chat` - Natural language queries
+
+**Analytics & Insurance:**
+- `/api/analytics/costs`, `/storage-duration`, `/total-value`
+- `/api/insurance/policies`, `/coverage-gaps`, `/report`
+- `/api/data-quality/score`, `/duplicates`
+- `/api/valuations/trends`
+
+**Utilities:**
+- `/api/upload` - File uploads
+- `/api/export` - Report generation
 
 ### Queue System (`src/lib/queue/`)
 BullMQ handles async operations:
@@ -173,10 +217,20 @@ const result = job.returnvalue;
 Control feature rollout in `.env.local`:
 
 ```bash
-NEXT_PUBLIC_ENABLE_HISTORY=true      # Item history tracking
-NEXT_PUBLIC_ENABLE_MOVES=true        # Moving workflow
-NEXT_PUBLIC_ENABLE_VIDEO=false       # Video capture (Phase 4)
-NEXT_PUBLIC_OFFLINE_MODE=false       # PWA offline (Phase 4)
+NEXT_PUBLIC_ENABLE_HISTORY=true      # Item history tracking (ENABLE_HISTORY_TRACKING)
+NEXT_PUBLIC_ENABLE_MOVES=true        # Moving workflow (ENABLE_MOVING_WORKFLOW)
+NEXT_PUBLIC_ENABLE_VIDEO=false       # Video capture - Phase 4 (ENABLE_VIDEO_CAPTURE)
+NEXT_PUBLIC_OFFLINE_MODE=false       # PWA offline - Phase 4 (OFFLINE_MODE)
+```
+
+Usage in code:
+```typescript
+import { isFeatureEnabled, FEATURES } from '@/lib/feature-flags';
+
+// Check if feature is enabled
+if (isFeatureEnabled('ENABLE_HISTORY_TRACKING')) {
+  await historyService.logEvent(...);
+}
 ```
 
 ---
@@ -200,41 +254,72 @@ NEXT_PUBLIC_OFFLINE_MODE=false       # PWA offline (Phase 4)
 ```
 src/
 ├── app/
-│   ├── (app)/              # Authenticated pages
+│   ├── (app)/              # Authenticated pages (28 pages)
 │   │   ├── properties/     # Properties UI
-│   │   ├── containers/     # Containers UI
+│   │   ├── containers/     # Containers UI (including quick-create)
 │   │   ├── items/          # Items UI
 │   │   ├── search/         # Search page
 │   │   ├── settings/       # Settings page
-│   │   └── moves/          # Moving projects UI
-│   └── api/                # API routes
-│       ├── properties/     # Properties endpoints
-│       ├── containers/     # Containers endpoints
-│       ├── locations/      # Locations endpoints
-│       ├── items/          # Items endpoints
-│       ├── moves/          # Moving endpoints
-│       └── tasks/          # Task endpoints
+│   │   ├── moves/          # Moving projects UI
+│   │   ├── analytics/      # Cost, value, data quality dashboards
+│   │   ├── insurance/      # Policy management and reports
+│   │   ├── chat/           # Natural language chat interface
+│   │   ├── loans/          # Loaned items tracking
+│   │   ├── selling/        # Items for sale
+│   │   ├── verify/         # Verification workflow
+│   │   ├── error.tsx       # Page-level error boundary
+│   │   └── __tests__/      # Page tests
+│   ├── api/                # API routes (50+ endpoints)
+│   │   ├── properties/     # Properties endpoints
+│   │   ├── containers/     # Containers (CRUD, batch, seal/unseal)
+│   │   ├── locations/      # Locations endpoints
+│   │   ├── items/          # Items (CRUD, workflows, bulk)
+│   │   ├── moves/          # Moving endpoints
+│   │   ├── tasks/          # Task endpoints
+│   │   ├── analytics/      # Analytics endpoints
+│   │   ├── insurance/      # Insurance endpoints
+│   │   ├── vision/         # AI vision endpoints
+│   │   ├── chat/           # Chat endpoint
+│   │   ├── data-quality/   # Data quality endpoints
+│   │   └── valuations/     # Valuation endpoints
+│   ├── global-error.tsx    # Global error boundary
+│   └── __tests__/          # App-level tests
 ├── components/
-│   ├── ui/                 # shadcn/ui components (Button, Card, etc.)
+│   ├── ui/                 # shadcn/ui (14 components)
 │   ├── Navbar.tsx          # Top navigation bar
 │   ├── BottomNav.tsx       # Mobile bottom navigation
 │   ├── CameraCapture.tsx   # Photo capture component
-│   └── ...                 # Other reusable components
+│   ├── BatchItemReview.tsx # Batch item review
+│   ├── QRScanner.tsx       # QR code scanning
+│   ├── QRScanButton.tsx    # QR scan trigger button
+│   ├── ServiceWorkerRegistration.tsx  # PWA registration
+│   └── __tests__/          # Component tests
+├── hooks/
+│   └── usePWAInstall.ts    # PWA install prompt hook
 ├── db/
-│   ├── schema/             # Drizzle schema definitions
+│   ├── schema/             # Drizzle schema (12 files)
 │   └── client.ts           # Database client
-├── services/               # Business logic layer
+├── services/               # Business logic (9 services, ~3800 LOC)
 │   ├── inventory/          # Core CRUD operations
 │   ├── history/            # Event logging
 │   ├── moving/             # Moving workflow
 │   ├── vision/             # AI image analysis
 │   ├── search/             # Search functionality
-│   └── chat/               # Natural language queries
+│   ├── chat/               # Natural language queries
+│   ├── analytics/          # Cost and storage analytics
+│   ├── valuation/          # Value tracking
+│   ├── insurance/          # Insurance management
+│   └── data-currency/      # Data quality scoring
 └── lib/
     ├── queue/              # BullMQ infrastructure
+    ├── api/                # API middleware (withAuth, verifyOwnership)
+    ├── auth/               # NextAuth configuration
     ├── service-factory.ts  # Dependency injection
     ├── utils.ts            # Utility functions (cn helper)
-    └── feature-flags.ts    # Feature toggles
+    ├── feature-flags.ts    # Feature toggles
+    ├── error-logger.ts     # Centralized error logging
+    ├── capture-performance.ts  # Performance monitoring
+    └── test-utils/         # Testing utilities
 ```
 
 ---
@@ -274,15 +359,21 @@ find src/app/\(app\) -name "page.tsx"
 - Bottom navigation for mobile (BottomNav component)
 
 ### Component Library (shadcn/ui)
-Located in `src/components/ui/`:
+Located in `src/components/ui/` (14 components):
+- **Avatar** - User avatars
+- **Badge** - Status indicators and tags
 - **Button** - Primary actions with variants (default, outline, ghost, destructive)
 - **Card** - Content containers (CardHeader, CardContent, CardTitle)
-- **Badge** - Status indicators and tags
-- **Input** - Form text inputs
-- **Label** - Form field labels
 - **Dialog** - Modal dialogs
 - **DropdownMenu** - Navigation and action menus
+- **Input** - Form text inputs
+- **Label** - Form field labels
 - **Select** - Dropdown selects
+- **Sheet** - Slide-out panels
+- **Skeleton** - Loading placeholders
+- **Sonner** - Toast notifications
+- **Tabs** - Tabbed interfaces
+- **Textarea** - Multi-line text inputs
 
 ### Styling Conventions
 - Theme variables: `bg-background`, `text-foreground`, `text-muted-foreground`
@@ -297,6 +388,104 @@ Located in `src/components/ui/`:
 - Lucide React icons throughout
 - Consistent sizing: `h-4 w-4` (small), `h-5 w-5` (medium), `h-8 w-8` (large)
 - Next.js Image optimization for photos
+
+---
+
+## 📱 QR Code Scanning
+
+### QR Format
+Containers use QR codes with format: `possessions://container/{containerId}`
+
+### Components
+- **QRScanner** (`src/components/QRScanner.tsx`) - Camera-based QR scanner using html5-qrcode
+- **QRScanButton** (`src/components/QRScanButton.tsx`) - Button to trigger scanner modal
+
+### Usage
+```typescript
+import { QRScanButton } from '@/components/QRScanButton';
+
+// In your component
+<QRScanButton onScan={(containerId) => router.push(`/containers/${containerId}`)} />
+```
+
+---
+
+## 🌐 PWA Support
+
+### Files
+- `public/manifest.json` - PWA manifest configuration
+- `public/sw.js` - Service worker with caching strategies
+- `src/components/ServiceWorkerRegistration.tsx` - SW registration component
+- `src/hooks/usePWAInstall.ts` - Install prompt management hook
+
+### Caching Strategies
+- **Cache-first**: Static assets (icons, images)
+- **Network-first**: API calls, dynamic content
+
+### Install Prompt
+```typescript
+import { usePWAInstall } from '@/hooks/usePWAInstall';
+
+function InstallButton() {
+  const { canInstall, promptInstall } = usePWAInstall();
+  if (!canInstall) return null;
+  return <Button onClick={promptInstall}>Install App</Button>;
+}
+```
+
+---
+
+## 🚨 Error Handling
+
+### Error Logger (`src/lib/error-logger.ts`)
+Centralized error logging with severity levels:
+```typescript
+import { logError, logWarning, logCritical } from '@/lib/error-logger';
+
+// Log with context
+logError(error, {
+  userId: session.user.id,
+  route: '/api/items',
+  action: 'createItem',
+});
+```
+
+### Severity Levels
+- `warning` - Non-critical issues
+- `error` - Standard errors
+- `critical` - System-level failures
+
+### Error Boundaries
+- `src/app/(app)/error.tsx` - Page-level boundary
+- `src/app/global-error.tsx` - Global boundary
+
+Both integrate with error-logger for structured logging.
+
+---
+
+## ⚡ API Middleware
+
+Located in `src/lib/api/middleware.ts`:
+
+```typescript
+import { withAuth, verifyOwnership, withErrorHandling } from '@/lib/api/middleware';
+
+// Protect route with authentication
+export const GET = withAuth(async (req, session) => {
+  // session is guaranteed to exist
+});
+
+// Verify resource ownership (returns 404 if not owned - prevents enumeration)
+const item = await verifyOwnership(session.user.id, 'item', itemId);
+
+// Verify with explicit 403 (for admin scenarios)
+const item = await verifyOwnershipExplicit(session.user.id, 'item', itemId);
+
+// Wrap handler with error handling
+export const POST = withErrorHandling(async (req) => {
+  // Errors automatically logged and formatted
+});
+```
 
 ---
 
