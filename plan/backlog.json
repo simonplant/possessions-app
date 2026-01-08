@@ -1,29 +1,29 @@
 {
   "meta": {
-    "version": "1.0",
+    "version": "1.1",
     "generatedFrom": "PRODUCT.md v1.4",
     "generatedAt": "2026-01-07",
-    "totalItems": 156,
+    "totalItems": 196,
     "byPhase": {
-      "1": 28,
-      "2": 32,
-      "3": 30,
-      "4": 22,
-      "5": 16,
-      "6": 12,
-      "7": 10,
-      "8": 6
+      "1": 29,
+      "2": 34,
+      "3": 29,
+      "4": 20,
+      "5": 19,
+      "6": 20,
+      "7": 28,
+      "8": 17
     },
     "byCategory": {
-      "foundation": 18,
-      "capture": 22,
-      "data": 24,
-      "workflow": 28,
-      "ai": 14,
+      "foundation": 16,
+      "capture": 10,
+      "data": 32,
+      "workflow": 27,
+      "ai": 7,
       "hardware": 12,
-      "integration": 10,
-      "export": 10,
-      "ui": 12,
+      "integration": 45,
+      "export": 7,
+      "ui": 34,
       "admin": 6
     },
     "categories": [
@@ -2778,6 +2778,726 @@
       ],
       "passes": false,
       "dependencies": ["B1-006", "D1-001"]
+    },
+    {
+      "id": "INTEG-001",
+      "category": "integration",
+      "description": "Integration framework - Base architecture for partner connections",
+      "phase": 5,
+      "useCase": null,
+      "priority": "must",
+      "steps": [
+        "Design integration abstraction layer",
+        "Create partner configuration system",
+        "Implement affiliate link tracking with attribution",
+        "Build integration settings UI for users",
+        "Create analytics for integration usage",
+        "Support A/B testing of integration placements"
+      ],
+      "passes": false,
+      "dependencies": ["PAY-001"]
+    },
+    {
+      "id": "INTEG-002",
+      "category": "integration",
+      "description": "Deep linking service - Generate tracked links to partners",
+      "phase": 5,
+      "useCase": null,
+      "priority": "must",
+      "steps": [
+        "Create deep link generation service",
+        "Support partner-specific URL formats",
+        "Include user context in links (inventory data)",
+        "Track click-through rates",
+        "Handle link expiration and refresh",
+        "Support mobile app deep links"
+      ],
+      "passes": false,
+      "dependencies": ["INTEG-001"]
+    },
+    {
+      "id": "MOV-INT-001",
+      "category": "integration",
+      "description": "Truck rental integration - U-Haul, Penske, Budget quotes",
+      "phase": 6,
+      "useCase": "F1",
+      "priority": "should",
+      "steps": [
+        "Integrate U-Haul affiliate API",
+        "Integrate Penske affiliate program",
+        "Integrate Budget truck affiliate",
+        "Calculate truck size from box count",
+        "Show comparative quotes in move dashboard",
+        "Deep link to booking with pre-filled dates/locations"
+      ],
+      "passes": false,
+      "dependencies": ["INTEG-002", "WF-001"]
+    },
+    {
+      "id": "MOV-INT-002",
+      "category": "integration",
+      "description": "Moving labor integration - HireAHelper, Dolly, TaskRabbit",
+      "phase": 6,
+      "useCase": "F1",
+      "priority": "should",
+      "steps": [
+        "Integrate HireAHelper API/affiliate",
+        "Integrate Dolly booking",
+        "Integrate TaskRabbit for moving help",
+        "Estimate labor hours from inventory size",
+        "Show helper options in move dashboard",
+        "Deep link to booking with job details"
+      ],
+      "passes": false,
+      "dependencies": ["INTEG-002", "WF-001"]
+    },
+    {
+      "id": "MOV-INT-003",
+      "category": "integration",
+      "description": "Full-service mover quotes - Compare moving companies",
+      "phase": 7,
+      "useCase": "F1",
+      "priority": "should",
+      "steps": [
+        "Integrate moving quote aggregator API",
+        "Generate inventory manifest for quotes",
+        "Support local and long-distance moves",
+        "Display and compare quotes",
+        "Track quote requests and conversions",
+        "Handle follow-up from movers"
+      ],
+      "passes": false,
+      "dependencies": ["INTEG-002", "WF-001", "K1-001"]
+    },
+    {
+      "id": "MOV-INT-004",
+      "category": "integration",
+      "description": "Moving supplies - Amazon, Home Depot, U-Haul boxes",
+      "phase": 6,
+      "useCase": "F2",
+      "priority": "could",
+      "steps": [
+        "Calculate supplies needed from room count",
+        "Generate shopping list (boxes, tape, bubble wrap)",
+        "Link to Amazon with affiliate tags",
+        "Link to Home Depot store pickup",
+        "Link to U-Haul supplies",
+        "Track supply list usage"
+      ],
+      "passes": false,
+      "dependencies": ["INTEG-002", "WF-002"]
+    },
+    {
+      "id": "MOV-INT-005",
+      "category": "integration",
+      "description": "Change of address hub - USPS, DMV, voter registration",
+      "phase": 6,
+      "useCase": "F1",
+      "priority": "should",
+      "steps": [
+        "Create change of address checklist",
+        "Deep link to USPS change of address",
+        "Link to state DMV address update",
+        "Link to voter registration update",
+        "Track completion status",
+        "Reminder notifications for pending changes"
+      ],
+      "passes": false,
+      "dependencies": ["WF-001"]
+    },
+    {
+      "id": "MOV-INT-006",
+      "category": "integration",
+      "description": "Utility setup - Electric, gas, water, internet",
+      "phase": 7,
+      "useCase": "F1",
+      "priority": "could",
+      "steps": [
+        "Create utility checklist by category",
+        "Lookup providers by destination zip code",
+        "Deep link to provider signup/transfer pages",
+        "Compare internet providers and plans",
+        "Track setup completion",
+        "Lead fee integration where available"
+      ],
+      "passes": false,
+      "dependencies": ["WF-001"]
+    },
+    {
+      "id": "MOV-INT-007",
+      "category": "integration",
+      "description": "Cleaning services - Move-out and move-in cleaning",
+      "phase": 7,
+      "useCase": "F1",
+      "priority": "could",
+      "steps": [
+        "Integrate cleaning service marketplace",
+        "Support move-out cleaning at origin",
+        "Support move-in cleaning at destination",
+        "Estimate pricing from home size",
+        "Deep link to booking",
+        "Track booking conversions"
+      ],
+      "passes": false,
+      "dependencies": ["INTEG-002", "WF-001"]
+    },
+    {
+      "id": "MOV-INT-008",
+      "category": "integration",
+      "description": "Moving insurance - Transit coverage for valuables",
+      "phase": 7,
+      "useCase": "F1",
+      "priority": "should",
+      "steps": [
+        "Calculate coverage needs from inventory value",
+        "Integrate moving insurance providers",
+        "Show coverage options and pricing",
+        "Generate insured items list",
+        "Deep link to purchase coverage",
+        "Provide certificate for movers"
+      ],
+      "passes": false,
+      "dependencies": ["INTEG-002", "AI-003", "WF-001"]
+    },
+    {
+      "id": "STOR-INT-001",
+      "category": "integration",
+      "description": "Self-storage finder - Find and reserve units",
+      "phase": 6,
+      "useCase": "G1",
+      "priority": "should",
+      "steps": [
+        "Integrate storage aggregator API (SpareFoot or similar)",
+        "Calculate unit size from inventory",
+        "Search by location and features",
+        "Display pricing and availability",
+        "Deep link to reservation",
+        "Track reservation conversions"
+      ],
+      "passes": false,
+      "dependencies": ["INTEG-002", "WF-009"]
+    },
+    {
+      "id": "STOR-INT-002",
+      "category": "integration",
+      "description": "On-demand storage - Clutter, MakeSpace integration",
+      "phase": 7,
+      "useCase": "G2",
+      "priority": "could",
+      "steps": [
+        "Integrate Clutter API/affiliate",
+        "Integrate MakeSpace booking",
+        "Sync inventory with their catalog system",
+        "Schedule pickup from app",
+        "Track items in their custody",
+        "Request item return through app"
+      ],
+      "passes": false,
+      "dependencies": ["INTEG-002", "WF-009"]
+    },
+    {
+      "id": "STOR-INT-003",
+      "category": "integration",
+      "description": "Storage supplies - Bins, shelving, organization",
+      "phase": 6,
+      "useCase": "G1",
+      "priority": "could",
+      "steps": [
+        "Recommend storage organization products",
+        "Link to Container Store, Amazon, Home Depot",
+        "Size recommendations based on unit and inventory",
+        "Include shelving and rack options",
+        "Affiliate links with tracking",
+        "Storage optimization tips"
+      ],
+      "passes": false,
+      "dependencies": ["INTEG-002"]
+    },
+    {
+      "id": "INS-INT-001",
+      "category": "integration",
+      "description": "Home insurance quotes - Use inventory for coverage",
+      "phase": 7,
+      "useCase": "H1",
+      "priority": "should",
+      "steps": [
+        "Integrate insurance quote aggregator",
+        "Generate coverage summary from inventory",
+        "Calculate replacement value total",
+        "Submit for quotes with inventory data",
+        "Display and compare quotes",
+        "Track quote-to-policy conversions"
+      ],
+      "passes": false,
+      "dependencies": ["INTEG-002", "H1-001", "DATA-003"]
+    },
+    {
+      "id": "INS-INT-002",
+      "category": "integration",
+      "description": "Valuable items riders - Jewelry, art, collectibles coverage",
+      "phase": 7,
+      "useCase": "H1",
+      "priority": "could",
+      "steps": [
+        "Identify high-value items needing riders",
+        "Integrate specialty insurance providers",
+        "Generate item documentation for underwriting",
+        "Support scheduled items coverage",
+        "Track rider additions",
+        "Reminder for coverage updates"
+      ],
+      "passes": false,
+      "dependencies": ["INS-INT-001", "H3-001"]
+    },
+    {
+      "id": "INS-INT-003",
+      "category": "integration",
+      "description": "Appraisal services - Connect with professional appraisers",
+      "phase": 7,
+      "useCase": "H4",
+      "priority": "could",
+      "steps": [
+        "Integrate appraisal service marketplace",
+        "Match items to appropriate appraisers",
+        "Request appraisal from app",
+        "Receive and store appraisal documents",
+        "Link appraisals to items automatically",
+        "Track appraisal expiration for renewals"
+      ],
+      "passes": false,
+      "dependencies": ["INTEG-002", "H4-001"]
+    },
+    {
+      "id": "INS-INT-004",
+      "category": "integration",
+      "description": "Claim pre-fill - Export data to insurance portals",
+      "phase": 8,
+      "useCase": "H2",
+      "priority": "future",
+      "steps": [
+        "Research carrier claim portal formats",
+        "Generate claim-ready data exports",
+        "Support common carrier formats",
+        "Pre-fill web forms where possible",
+        "Provide claim filing guidance",
+        "Track claim submission success"
+      ],
+      "passes": false,
+      "dependencies": ["H2-001"]
+    },
+    {
+      "id": "EST-INT-001",
+      "category": "integration",
+      "description": "Estate attorney finder - Connect with estate planning help",
+      "phase": 8,
+      "useCase": "I1",
+      "priority": "future",
+      "steps": [
+        "Integrate legal services marketplace",
+        "Filter for estate planning specialty",
+        "Show attorneys by location",
+        "Deep link to consultation booking",
+        "Track referral conversions",
+        "Provide estate planning resources"
+      ],
+      "passes": false,
+      "dependencies": ["INTEG-002", "I1-001"]
+    },
+    {
+      "id": "EST-INT-002",
+      "category": "integration",
+      "description": "Estate sale companies - Liquidation services",
+      "phase": 8,
+      "useCase": "I1",
+      "priority": "future",
+      "steps": [
+        "Integrate estate sale company directory",
+        "Generate inventory summary for quotes",
+        "Request quotes from multiple companies",
+        "Compare commission rates and services",
+        "Deep link to booking",
+        "Track engagement and conversions"
+      ],
+      "passes": false,
+      "dependencies": ["INTEG-002", "I1-001", "K2-001"]
+    },
+    {
+      "id": "EST-INT-003",
+      "category": "integration",
+      "description": "Auction house connections - High-value item sales",
+      "phase": 8,
+      "useCase": "I1",
+      "priority": "future",
+      "steps": [
+        "Identify auction-worthy items by category/value",
+        "Connect with appropriate auction houses",
+        "Generate item documentation for consignment",
+        "Support Heritage, Christie's, Sotheby's inquiry",
+        "Track auction outcomes",
+        "Handle proceeds tracking"
+      ],
+      "passes": false,
+      "dependencies": ["INTEG-002", "H4-001"]
+    },
+    {
+      "id": "SELL-INT-001",
+      "category": "integration",
+      "description": "eBay listing export - One-click eBay listings",
+      "phase": 6,
+      "useCase": "J2",
+      "priority": "should",
+      "steps": [
+        "Integrate eBay listing API",
+        "Map item data to eBay fields",
+        "Export photos in eBay-optimized sizes",
+        "Generate description from item data",
+        "Support draft or immediate listing",
+        "Track listing and sale outcomes"
+      ],
+      "passes": false,
+      "dependencies": ["INTEG-002", "J2-001"]
+    },
+    {
+      "id": "SELL-INT-002",
+      "category": "integration",
+      "description": "Facebook Marketplace export - Post to Marketplace",
+      "phase": 6,
+      "useCase": "J2",
+      "priority": "should",
+      "steps": [
+        "Generate Marketplace-ready listing content",
+        "Copy listing text to clipboard",
+        "Deep link to Marketplace posting",
+        "Support photo export for upload",
+        "Track listings created",
+        "Reminder to mark as sold"
+      ],
+      "passes": false,
+      "dependencies": ["INTEG-002", "J2-001"]
+    },
+    {
+      "id": "SELL-INT-003",
+      "category": "integration",
+      "description": "Specialty resale - Poshmark, ThredUp, Chairish, 1stDibs",
+      "phase": 7,
+      "useCase": "J2",
+      "priority": "could",
+      "steps": [
+        "Match items to appropriate platform by category",
+        "Clothing → Poshmark, ThredUp",
+        "Furniture → Chairish, Apartment Therapy",
+        "Luxury → 1stDibs, The RealReal",
+        "Generate platform-specific listings",
+        "Deep link to consignment/listing"
+      ],
+      "passes": false,
+      "dependencies": ["INTEG-002", "J2-001", "C1-001"]
+    },
+    {
+      "id": "SELL-INT-004",
+      "category": "integration",
+      "description": "Consignment services - The RealReal, luxury consigners",
+      "phase": 7,
+      "useCase": "J2",
+      "priority": "could",
+      "steps": [
+        "Identify consignment-worthy items",
+        "Integrate The RealReal submission",
+        "Generate item documentation",
+        "Track consignment status",
+        "Handle sale notifications",
+        "Record proceeds and fees"
+      ],
+      "passes": false,
+      "dependencies": ["INTEG-002", "J2-001"]
+    },
+    {
+      "id": "SELL-INT-005",
+      "category": "integration",
+      "description": "Donation pickup scheduling - Goodwill, Salvation Army, Habitat",
+      "phase": 6,
+      "useCase": "J1",
+      "priority": "should",
+      "steps": [
+        "Integrate donation pickup services",
+        "Check pickup eligibility by location",
+        "Generate donation item list",
+        "Schedule pickup through app",
+        "Generate donation receipt estimate",
+        "Track donation for tax purposes"
+      ],
+      "passes": false,
+      "dependencies": ["INTEG-002", "J1-001"]
+    },
+    {
+      "id": "SELL-INT-006",
+      "category": "integration",
+      "description": "Junk removal - 1-800-GOT-JUNK, local haulers",
+      "phase": 7,
+      "useCase": "J1",
+      "priority": "could",
+      "steps": [
+        "Integrate junk removal services",
+        "Estimate load size from discard list",
+        "Get quotes from multiple providers",
+        "Schedule pickup",
+        "Track disposal completion",
+        "Handle eco-friendly disposal options"
+      ],
+      "passes": false,
+      "dependencies": ["INTEG-002", "J1-001"]
+    },
+    {
+      "id": "SELL-INT-007",
+      "category": "integration",
+      "description": "Electronics trade-in - Apple, Best Buy, Gazelle",
+      "phase": 6,
+      "useCase": "J2",
+      "priority": "should",
+      "steps": [
+        "Identify trade-in eligible electronics",
+        "Get trade-in value estimates",
+        "Compare across Apple, Best Buy, Gazelle",
+        "Deep link to trade-in process",
+        "Track trade-in completion",
+        "Update item as disposed with value received"
+      ],
+      "passes": false,
+      "dependencies": ["INTEG-002", "CAP-002"]
+    },
+    {
+      "id": "PROD-INT-001",
+      "category": "integration",
+      "description": "Product database enrichment - UPC lookup services",
+      "phase": 3,
+      "useCase": "B1",
+      "priority": "must",
+      "steps": [
+        "Integrate UPCitemdb API",
+        "Integrate Open Food Facts for groceries",
+        "Integrate Barcode Lookup as fallback",
+        "Cache product data locally",
+        "Enrich items with product specs",
+        "Handle lookup failures gracefully"
+      ],
+      "passes": false,
+      "dependencies": ["CAP-002"]
+    },
+    {
+      "id": "PROD-INT-002",
+      "category": "integration",
+      "description": "Amazon product linking - Specs, pricing, replacement",
+      "phase": 5,
+      "useCase": "J4",
+      "priority": "should",
+      "steps": [
+        "Integrate Amazon Product API",
+        "Match items to Amazon listings",
+        "Show current market price",
+        "Link to product page for replacement",
+        "Include affiliate tracking",
+        "Support 'Buy again' workflow"
+      ],
+      "passes": false,
+      "dependencies": ["INTEG-002", "PROD-INT-001"]
+    },
+    {
+      "id": "PROD-INT-003",
+      "category": "integration",
+      "description": "Price tracking - Historical value trends",
+      "phase": 7,
+      "useCase": null,
+      "priority": "could",
+      "steps": [
+        "Integrate CamelCamelCamel or Keepa",
+        "Show price history for matched products",
+        "Alert on significant price drops",
+        "Use for resale pricing suggestions",
+        "Track value trends over time",
+        "Include in reports"
+      ],
+      "passes": false,
+      "dependencies": ["PROD-INT-002"]
+    },
+    {
+      "id": "PROD-INT-004",
+      "category": "integration",
+      "description": "Manual finder - ManualsLib, manufacturer sites",
+      "phase": 5,
+      "useCase": "B5",
+      "priority": "could",
+      "steps": [
+        "Integrate ManualsLib search",
+        "Match items to manuals by model number",
+        "Deep link to manual PDF",
+        "Option to save manual link to item",
+        "Search manufacturer support sites",
+        "Handle manual not found gracefully"
+      ],
+      "passes": false,
+      "dependencies": ["PROD-INT-001"]
+    },
+    {
+      "id": "PROD-INT-005",
+      "category": "integration",
+      "description": "Warranty services - Extended protection plans",
+      "phase": 7,
+      "useCase": null,
+      "priority": "could",
+      "steps": [
+        "Identify warranty-eligible items",
+        "Integrate extended warranty providers (Extend, Mulberry)",
+        "Show available protection plans",
+        "Deep link to purchase",
+        "Track warranty status on items",
+        "Warranty expiration reminders"
+      ],
+      "passes": false,
+      "dependencies": ["INTEG-002", "PROD-INT-001"]
+    },
+    {
+      "id": "HW-INT-001",
+      "category": "hardware",
+      "description": "Label printer marketplace - Brother, DYMO, Rollo affiliate",
+      "phase": 5,
+      "useCase": "F4",
+      "priority": "should",
+      "steps": [
+        "Recommend compatible label printers",
+        "Show printer options with affiliate links",
+        "Include label supply links",
+        "Provide setup guides per printer model",
+        "Track printer purchase conversions",
+        "Support troubleshooting resources"
+      ],
+      "passes": false,
+      "dependencies": ["INTEG-002", "WF-004"]
+    },
+    {
+      "id": "HW-INT-002",
+      "category": "hardware",
+      "description": "Bluetooth tracker marketplace - AirTag, Tile affiliate",
+      "phase": 6,
+      "useCase": null,
+      "priority": "should",
+      "steps": [
+        "Recommend trackers for containers",
+        "Show AirTag and Tile options with affiliate links",
+        "Explain use cases in moving/storage",
+        "Provide pairing guides",
+        "Track purchase conversions",
+        "Upsell to premium for tracker features"
+      ],
+      "passes": false,
+      "dependencies": ["INTEG-002", "HW-003"]
+    },
+    {
+      "id": "AGENT-001",
+      "category": "integration",
+      "description": "OpenAI GPT Actions - ChatGPT inventory queries",
+      "phase": 8,
+      "useCase": null,
+      "priority": "future",
+      "steps": [
+        "Create GPT Action schema for Possessions",
+        "Implement OAuth flow for ChatGPT",
+        "Support search, list, report actions",
+        "Handle modification requests through app",
+        "Test in ChatGPT interface",
+        "Publish to GPT store"
+      ],
+      "passes": false,
+      "dependencies": ["INT-005", "INT-003"]
+    },
+    {
+      "id": "AGENT-002",
+      "category": "integration",
+      "description": "Google Assistant integration - Voice inventory queries",
+      "phase": 8,
+      "useCase": null,
+      "priority": "future",
+      "steps": [
+        "Create Google Assistant Action",
+        "Implement account linking",
+        "Support voice queries ('Where is my passport?')",
+        "Return spoken and visual responses",
+        "Handle follow-up questions",
+        "Publish to Assistant directory"
+      ],
+      "passes": false,
+      "dependencies": ["INT-005", "INT-001"]
+    },
+    {
+      "id": "AGENT-003",
+      "category": "integration",
+      "description": "Alexa Skill - Voice inventory for Echo devices",
+      "phase": 8,
+      "useCase": null,
+      "priority": "future",
+      "steps": [
+        "Create Alexa Skill for Possessions",
+        "Implement account linking",
+        "Support natural voice queries",
+        "Design voice-optimized responses",
+        "Handle multi-turn conversations",
+        "Publish to Alexa Skills store"
+      ],
+      "passes": false,
+      "dependencies": ["INT-005", "INT-001"]
+    },
+    {
+      "id": "AGENT-004",
+      "category": "integration",
+      "description": "Siri Shortcuts - iOS automation integration",
+      "phase": 7,
+      "useCase": null,
+      "priority": "should",
+      "steps": [
+        "Implement Siri Shortcuts intents",
+        "Support 'Where is X?' shortcut",
+        "Support 'What's in my storage?' shortcut",
+        "Enable custom shortcut creation",
+        "Integrate with iOS Shortcuts app",
+        "Document shortcut capabilities"
+      ],
+      "passes": false,
+      "dependencies": ["HW-002", "INT-001"]
+    },
+    {
+      "id": "AGENT-005",
+      "category": "integration",
+      "description": "Zapier / Make integration - Workflow automation",
+      "phase": 8,
+      "useCase": null,
+      "priority": "future",
+      "steps": [
+        "Create Zapier app for Possessions",
+        "Support triggers (item added, moved, verified)",
+        "Support actions (search, get report)",
+        "Create Make.com integration",
+        "Document automation recipes",
+        "Track automation usage"
+      ],
+      "passes": false,
+      "dependencies": ["INT-001", "INT-006"]
+    },
+    {
+      "id": "INTEG-003",
+      "category": "integration",
+      "description": "Partner dashboard - Track affiliate performance",
+      "phase": 7,
+      "useCase": null,
+      "priority": "should",
+      "steps": [
+        "Build admin dashboard for integration metrics",
+        "Track clicks, conversions, revenue by partner",
+        "Show top-performing integrations",
+        "Calculate ROI per integration",
+        "Identify optimization opportunities",
+        "Export reports for business review"
+      ],
+      "passes": false,
+      "dependencies": ["INTEG-001"]
     }
   ]
 }
