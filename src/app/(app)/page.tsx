@@ -3,6 +3,10 @@ import { db } from '@/db/client';
 import { items, properties } from '@/db/schema';
 import { eq, count, sql } from 'drizzle-orm';
 import Link from 'next/link';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Package, DollarSign, Home, Archive, Plus, Camera, ArrowRight } from 'lucide-react';
 
 export default async function Dashboard() {
   const session = await auth();
@@ -77,345 +81,311 @@ export default async function Dashboard() {
     orderBy: (items, { desc }) => [desc(items.createdAt)],
   });
 
+  const getStateBadge = (state: string) => {
+    const variants: Record<string, 'default' | 'secondary' | 'destructive' | 'outline'> = {
+      ACTIVE: 'default',
+      STORED: 'secondary',
+      PACKED: 'outline',
+      IN_TRANSIT: 'destructive',
+      LOANED: 'secondary',
+      UNKNOWN: 'outline',
+    };
+    return variants[state] || 'outline';
+  };
+
   return (
     <div className="space-y-8">
+      {/* Header */}
       <div>
-        <h1 className="text-3xl font-bold text-gray-900">Dashboard</h1>
-        <p className="mt-2 text-gray-600">
-          Welcome back, {session?.user?.name || session?.user?.email}!
+        <h1 className="text-3xl font-bold tracking-tight">Dashboard</h1>
+        <p className="text-muted-foreground mt-1">
+          Welcome back, {session?.user?.name || session?.user?.email}
         </p>
       </div>
 
       {/* Stats Grid */}
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-        <Link
-          href="/items"
-          className="bg-white overflow-hidden shadow rounded-lg hover:shadow-md transition-shadow"
-        >
-          <div className="p-5">
-            <div className="flex items-center">
-              <div className="flex-shrink-0">
-                <span className="text-4xl">📦</span>
-              </div>
-              <div className="ml-5 w-0 flex-1">
-                <dl>
-                  <dt className="text-sm font-medium text-gray-500 truncate">Total Items</dt>
-                  <dd className="text-3xl font-semibold text-gray-900">{itemsCount.count}</dd>
-                </dl>
-              </div>
-            </div>
-          </div>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <Link href="/items">
+          <Card className="hover:bg-accent/50 transition-colors cursor-pointer">
+            <CardHeader className="flex flex-row items-center justify-between pb-2">
+              <CardTitle className="text-sm font-medium text-muted-foreground">
+                Total Items
+              </CardTitle>
+              <Package className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-3xl font-bold">{itemsCount.count}</div>
+              <p className="text-xs text-muted-foreground mt-1">
+                items tracked
+              </p>
+            </CardContent>
+          </Card>
         </Link>
 
-        <div className="bg-white overflow-hidden shadow rounded-lg">
-          <div className="p-5">
-            <div className="flex items-center">
-              <div className="flex-shrink-0">
-                <span className="text-4xl">💰</span>
-              </div>
-              <div className="ml-5 w-0 flex-1">
-                <dl>
-                  <dt className="text-sm font-medium text-gray-500 truncate">Total Value</dt>
-                  <dd className="text-3xl font-semibold text-gray-900">
-                    ${totalValue.toLocaleString()}
-                  </dd>
-                </dl>
-              </div>
-            </div>
-          </div>
-        </div>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-sm font-medium text-muted-foreground">
+              Total Value
+            </CardTitle>
+            <DollarSign className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-3xl font-bold">${totalValue.toLocaleString()}</div>
+            <p className="text-xs text-muted-foreground mt-1">
+              estimated worth
+            </p>
+          </CardContent>
+        </Card>
 
-        <Link
-          href="/properties"
-          className="bg-white overflow-hidden shadow rounded-lg hover:shadow-md transition-shadow"
-        >
-          <div className="p-5">
-            <div className="flex items-center">
-              <div className="flex-shrink-0">
-                <span className="text-4xl">🏠</span>
-              </div>
-              <div className="ml-5 w-0 flex-1">
-                <dl>
-                  <dt className="text-sm font-medium text-gray-500 truncate">Properties</dt>
-                  <dd className="text-3xl font-semibold text-gray-900">{propertiesCount.count}</dd>
-                </dl>
-              </div>
-            </div>
-          </div>
+        <Link href="/properties">
+          <Card className="hover:bg-accent/50 transition-colors cursor-pointer">
+            <CardHeader className="flex flex-row items-center justify-between pb-2">
+              <CardTitle className="text-sm font-medium text-muted-foreground">
+                Properties
+              </CardTitle>
+              <Home className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-3xl font-bold">{propertiesCount.count}</div>
+              <p className="text-xs text-muted-foreground mt-1">
+                locations managed
+              </p>
+            </CardContent>
+          </Card>
         </Link>
 
-        <Link
-          href="/containers"
-          className="bg-white overflow-hidden shadow rounded-lg hover:shadow-md transition-shadow"
-        >
-          <div className="p-5">
-            <div className="flex items-center">
-              <div className="flex-shrink-0">
-                <span className="text-4xl">📦</span>
-              </div>
-              <div className="ml-5 w-0 flex-1">
-                <dl>
-                  <dt className="text-sm font-medium text-gray-500 truncate">Containers</dt>
-                  <dd className="text-3xl font-semibold text-gray-900">{storageCount.count}</dd>
-                </dl>
-              </div>
-            </div>
-          </div>
+        <Link href="/containers">
+          <Card className="hover:bg-accent/50 transition-colors cursor-pointer">
+            <CardHeader className="flex flex-row items-center justify-between pb-2">
+              <CardTitle className="text-sm font-medium text-muted-foreground">
+                Containers
+              </CardTitle>
+              <Archive className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-3xl font-bold">{storageCount.count}</div>
+              <p className="text-xs text-muted-foreground mt-1">
+                storage boxes
+              </p>
+            </CardContent>
+          </Card>
         </Link>
       </div>
+
+      {/* Quick Actions */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Quick Actions</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="flex flex-wrap gap-3">
+            <Button asChild>
+              <Link href="/items/new">
+                <Plus className="mr-2 h-4 w-4" />
+                Add Item
+              </Link>
+            </Button>
+            <Button variant="outline" asChild>
+              <Link href="/properties/new?type=home">
+                <Home className="mr-2 h-4 w-4" />
+                Add Property
+              </Link>
+            </Button>
+            <Button variant="outline" asChild>
+              <Link href="/containers/new">
+                <Archive className="mr-2 h-4 w-4" />
+                Add Container
+              </Link>
+            </Button>
+            <Button variant="outline" asChild>
+              <Link href="/items?view=upload">
+                <Camera className="mr-2 h-4 w-4" />
+                Upload Photos
+              </Link>
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
 
       {/* Insights Grid */}
       {itemsCount.count > 0 && (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           {/* Location Breakdown */}
-          <div className="bg-white shadow rounded-lg p-6">
-            <h2 className="text-lg font-medium text-gray-900 mb-4">Items by Location</h2>
-            <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center">
-                  <span className="text-2xl mr-3">🏠</span>
-                  <span className="text-sm font-medium text-gray-700">In Homes</span>
+          <Card>
+            <CardHeader>
+              <CardTitle>Items by Location</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="space-y-2">
+                <div className="flex items-center justify-between text-sm">
+                  <div className="flex items-center gap-2">
+                    <Home className="h-4 w-4 text-blue-500" />
+                    <span>In Homes</span>
+                  </div>
+                  <span className="font-medium">{itemsInHomes}</span>
                 </div>
-                <div className="flex items-center">
-                  <span className="text-sm font-semibold text-gray-900 mr-2">{itemsInHomes}</span>
-                  <span className="text-xs text-gray-500">
-                    (
-                    {itemsCount.count > 0 ? Math.round((itemsInHomes / itemsCount.count) * 100) : 0}
-                    %)
-                  </span>
+                <div className="h-2 bg-secondary rounded-full overflow-hidden">
+                  <div
+                    className="h-full bg-blue-500 rounded-full transition-all"
+                    style={{
+                      width: `${itemsCount.count > 0 ? (itemsInHomes / itemsCount.count) * 100 : 0}%`,
+                    }}
+                  />
                 </div>
-              </div>
-              <div className="w-full bg-gray-200 rounded-full h-2">
-                <div
-                  className="bg-blue-600 h-2 rounded-full"
-                  style={{
-                    width: `${itemsCount.count > 0 ? (itemsInHomes / itemsCount.count) * 100 : 0}%`,
-                  }}
-                ></div>
               </div>
 
-              <div className="flex items-center justify-between pt-2">
-                <div className="flex items-center">
-                  <span className="text-2xl mr-3">🗄️</span>
-                  <span className="text-sm font-medium text-gray-700">In Storage</span>
+              <div className="space-y-2">
+                <div className="flex items-center justify-between text-sm">
+                  <div className="flex items-center gap-2">
+                    <Archive className="h-4 w-4 text-purple-500" />
+                    <span>In Storage</span>
+                  </div>
+                  <span className="font-medium">{itemsInStorage}</span>
                 </div>
-                <div className="flex items-center">
-                  <span className="text-sm font-semibold text-gray-900 mr-2">{itemsInStorage}</span>
-                  <span className="text-xs text-gray-500">
-                    (
-                    {itemsCount.count > 0
-                      ? Math.round((itemsInStorage / itemsCount.count) * 100)
-                      : 0}
-                    %)
-                  </span>
+                <div className="h-2 bg-secondary rounded-full overflow-hidden">
+                  <div
+                    className="h-full bg-purple-500 rounded-full transition-all"
+                    style={{
+                      width: `${itemsCount.count > 0 ? (itemsInStorage / itemsCount.count) * 100 : 0}%`,
+                    }}
+                  />
                 </div>
-              </div>
-              <div className="w-full bg-gray-200 rounded-full h-2">
-                <div
-                  className="bg-purple-600 h-2 rounded-full"
-                  style={{
-                    width: `${itemsCount.count > 0 ? (itemsInStorage / itemsCount.count) * 100 : 0}%`,
-                  }}
-                ></div>
               </div>
 
               {itemsUnlocated > 0 && (
-                <>
-                  <div className="flex items-center justify-between pt-2">
-                    <div className="flex items-center">
-                      <span className="text-2xl mr-3">📍</span>
-                      <span className="text-sm font-medium text-gray-700">Unlocated</span>
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between text-sm">
+                    <div className="flex items-center gap-2">
+                      <Package className="h-4 w-4 text-muted-foreground" />
+                      <span>Unlocated</span>
                     </div>
-                    <div className="flex items-center">
-                      <span className="text-sm font-semibold text-gray-900 mr-2">
-                        {itemsUnlocated}
-                      </span>
-                      <span className="text-xs text-gray-500">
-                        (
-                        {itemsCount.count > 0
-                          ? Math.round((itemsUnlocated / itemsCount.count) * 100)
-                          : 0}
-                        %)
-                      </span>
-                    </div>
+                    <span className="font-medium">{itemsUnlocated}</span>
                   </div>
-                  <div className="w-full bg-gray-200 rounded-full h-2">
+                  <div className="h-2 bg-secondary rounded-full overflow-hidden">
                     <div
-                      className="bg-gray-400 h-2 rounded-full"
+                      className="h-full bg-muted-foreground rounded-full transition-all"
                       style={{
                         width: `${itemsCount.count > 0 ? (itemsUnlocated / itemsCount.count) * 100 : 0}%`,
                       }}
-                    ></div>
+                    />
                   </div>
-                </>
+                </div>
               )}
-            </div>
-          </div>
+            </CardContent>
+          </Card>
 
           {/* State Breakdown */}
-          <div className="bg-white shadow rounded-lg p-6">
-            <h2 className="text-lg font-medium text-gray-900 mb-4">Items by State</h2>
-            <div className="space-y-3">
-              {Object.entries(stateCounts)
-                .sort((a, b) => b[1] - a[1])
-                .map(([state, count]) => {
-                  const stateEmoji =
-                    state === 'ACTIVE'
-                      ? '✅'
-                      : state === 'STORED'
-                        ? '🗄️'
-                        : state === 'PACKED'
-                          ? '📦'
-                          : state === 'IN_TRANSIT'
-                            ? '🚚'
-                            : state === 'LOANED'
-                              ? '🤝'
-                              : state === 'UNKNOWN'
-                                ? '❓'
-                                : '📌';
-
-                  return (
-                    <div key={state}>
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center">
-                          <span className="text-2xl mr-3">{stateEmoji}</span>
-                          <span className="text-sm font-medium text-gray-700 capitalize">
-                            {state.replace('_', ' ').toLowerCase()}
-                          </span>
-                        </div>
-                        <div className="flex items-center">
-                          <span className="text-sm font-semibold text-gray-900 mr-2">{count}</span>
-                          <span className="text-xs text-gray-500">
-                            (
-                            {itemsCount.count > 0
-                              ? Math.round((count / itemsCount.count) * 100)
-                              : 0}
-                            %)
-                          </span>
-                        </div>
-                      </div>
-                      <div className="w-full bg-gray-200 rounded-full h-2 mt-1">
-                        <div
-                          className="bg-green-600 h-2 rounded-full"
-                          style={{
-                            width: `${itemsCount.count > 0 ? (count / itemsCount.count) * 100 : 0}%`,
-                          }}
-                        ></div>
-                      </div>
-                    </div>
-                  );
-                })}
-            </div>
-          </div>
+          <Card>
+            <CardHeader>
+              <CardTitle>Items by State</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="flex flex-wrap gap-2">
+                {Object.entries(stateCounts)
+                  .sort((a, b) => b[1] - a[1])
+                  .map(([state, stateCount]) => (
+                    <Badge key={state} variant={getStateBadge(state)} className="text-sm py-1 px-3">
+                      {state.replace('_', ' ').toLowerCase()}: {stateCount}
+                    </Badge>
+                  ))}
+              </div>
+            </CardContent>
+          </Card>
 
           {/* Top Categories */}
           {topCategories.length > 0 && (
-            <div className="bg-white shadow rounded-lg p-6">
-              <h2 className="text-lg font-medium text-gray-900 mb-4">Top Categories</h2>
-              <div className="space-y-3">
-                {topCategories.map(([category, count]) => (
-                  <div key={category}>
-                    <div className="flex items-center justify-between">
-                      <span className="text-sm font-medium text-gray-700">{category}</span>
-                      <div className="flex items-center">
-                        <span className="text-sm font-semibold text-gray-900 mr-2">{count}</span>
-                        <span className="text-xs text-gray-500">
-                          ({itemsCount.count > 0 ? Math.round((count / itemsCount.count) * 100) : 0}
-                          %)
-                        </span>
-                      </div>
+            <Card>
+              <CardHeader>
+                <CardTitle>Top Categories</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                {topCategories.map(([category, catCount], index) => (
+                  <div key={category} className="flex items-center gap-3">
+                    <div className="flex items-center justify-center w-6 h-6 rounded-full bg-primary/10 text-primary text-xs font-medium">
+                      {index + 1}
                     </div>
-                    <div className="w-full bg-gray-200 rounded-full h-2 mt-1">
-                      <div
-                        className="bg-indigo-600 h-2 rounded-full"
-                        style={{
-                          width: `${itemsCount.count > 0 ? (count / itemsCount.count) * 100 : 0}%`,
-                        }}
-                      ></div>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center justify-between text-sm">
+                        <span className="truncate">{category}</span>
+                        <span className="font-medium ml-2">{catCount}</span>
+                      </div>
+                      <div className="h-1.5 bg-secondary rounded-full overflow-hidden mt-1">
+                        <div
+                          className="h-full bg-primary rounded-full transition-all"
+                          style={{
+                            width: `${itemsCount.count > 0 ? (catCount / itemsCount.count) * 100 : 0}%`,
+                          }}
+                        />
+                      </div>
                     </div>
                   </div>
                 ))}
-              </div>
-            </div>
+              </CardContent>
+            </Card>
           )}
         </div>
       )}
 
-      {/* Quick Actions */}
-      <div className="bg-white shadow rounded-lg p-6">
-        <h2 className="text-lg font-medium text-gray-900 mb-4">Quick Actions</h2>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <Link
-            href="/items/new"
-            className="flex items-center justify-center px-4 py-3 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700"
-          >
-            + Add Item
-          </Link>
-          <Link
-            href="/properties/new?type=home"
-            className="flex items-center justify-center px-4 py-3 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50"
-          >
-            + Add Property
-          </Link>
-          <Link
-            href="/containers/new"
-            className="flex items-center justify-center px-4 py-3 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50"
-          >
-            + Add Container
-          </Link>
-          <Link
-            href="/items?view=upload"
-            className="flex items-center justify-center px-4 py-3 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50"
-          >
-            📷 Upload Photos
-          </Link>
-        </div>
-      </div>
-
       {/* Recent Items */}
       {recentItems.length > 0 && (
-        <div className="bg-white shadow rounded-lg">
-          <div className="px-6 py-4 border-b border-gray-200">
-            <h2 className="text-lg font-medium text-gray-900">Recent Items</h2>
-          </div>
-          <ul className="divide-y divide-gray-200">
-            {recentItems.map((item) => (
-              <li key={item.id}>
-                <Link href={`/items/${item.id}`} className="block hover:bg-gray-50 px-6 py-4">
-                  <div className="flex items-center justify-between">
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium text-gray-900 truncate">{item.name}</p>
-                      <p className="text-sm text-gray-500 truncate">
-                        {item.category || 'Uncategorized'} • {item.state}
-                      </p>
-                    </div>
-                    {item.value && <div className="ml-4 text-sm text-gray-500">${item.value}</div>}
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between">
+            <CardTitle>Recent Items</CardTitle>
+            <Button variant="ghost" size="sm" asChild>
+              <Link href="/items">
+                View all
+                <ArrowRight className="ml-2 h-4 w-4" />
+              </Link>
+            </Button>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-4">
+              {recentItems.map((item) => (
+                <Link
+                  key={item.id}
+                  href={`/items/${item.id}`}
+                  className="flex items-center justify-between p-3 rounded-lg hover:bg-accent/50 transition-colors"
+                >
+                  <div className="flex-1 min-w-0">
+                    <p className="font-medium truncate">{item.name}</p>
+                    <p className="text-sm text-muted-foreground truncate">
+                      {item.category || 'Uncategorized'}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-3 ml-4">
+                    {item.value && (
+                      <span className="text-sm text-muted-foreground">
+                        ${Number(item.value).toLocaleString()}
+                      </span>
+                    )}
+                    <Badge variant={getStateBadge(item.state)}>
+                      {item.state.toLowerCase()}
+                    </Badge>
                   </div>
                 </Link>
-              </li>
-            ))}
-          </ul>
-          <div className="px-6 py-4 border-t border-gray-200">
-            <Link href="/items" className="text-sm font-medium text-blue-600 hover:text-blue-500">
-              View all items →
-            </Link>
-          </div>
-        </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
       )}
 
       {/* Empty state */}
       {itemsCount.count === 0 && (
-        <div className="bg-white shadow rounded-lg p-12 text-center">
-          <span className="text-6xl mb-4 block">📦</span>
-          <h3 className="text-lg font-medium text-gray-900 mb-2">No items yet</h3>
-          <p className="text-gray-500 mb-6">Get started by adding your first item to track</p>
-          <Link
-            href="/items/new"
-            className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700"
-          >
-            Add Your First Item
-          </Link>
-        </div>
+        <Card className="p-12">
+          <div className="text-center">
+            <Package className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
+            <h3 className="text-lg font-semibold mb-2">No items yet</h3>
+            <p className="text-muted-foreground mb-6">
+              Get started by adding your first item to track
+            </p>
+            <Button asChild>
+              <Link href="/items/new">
+                <Plus className="mr-2 h-4 w-4" />
+                Add Your First Item
+              </Link>
+            </Button>
+          </div>
+        </Card>
       )}
     </div>
   );
