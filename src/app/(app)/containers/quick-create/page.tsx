@@ -1,24 +1,45 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { CameraCapture } from '@/components/CameraCapture';
 import { BatchItemReview, ReviewableItem } from '@/components/BatchItemReview';
-import { Loader2, Package } from 'lucide-react';
+import { Loader2, Package, Clock } from 'lucide-react';
+import {
+  createCaptureTimer,
+  markTiming,
+  finalizeTiming,
+  logCaptureMetrics,
+  storeMetrics,
+  type CaptureMetrics,
+} from '@/lib/capture-performance';
 
 type Step = 'photo' | 'info' | 'analyzing' | 'review';
+
+type Property = {
+  id: string;
+  name: string;
+  locations?: { id: string; name: string }[];
+};
 
 /**
  * Quick Create Container Page
  *
  * PHASE 1: Photo-first batch container creation
+ * B1-006: Capture timing optimization - Achieve <10 second capture
  *
  * Workflow:
  * 1. Take photo of container contents
  * 2. Enter container details (name, type, location)
- * 3. AI analyzes photo → detects items
+ * 3. AI analyzes photo → detects items (runs in parallel with location pre-fetch)
  * 4. User reviews/edits detected items
  * 5. Create container + all items in one operation
+ *
+ * Performance Optimizations:
+ * - Image compression to <500KB in CameraCapture component
+ * - Pre-fetch locations on mount (ready when user reaches location picker)
+ * - Parallel AI analysis and photo upload
+ * - Timing metrics logged for monitoring
  *
  * PRD: "Take one photo of open container contents, create container + all items in single operation"
  */
@@ -32,6 +53,12 @@ export default function QuickCreateContainerPage() {
   // Container info
   const [containerName, setContainerName] = useState('');
   const [containerType, setContainerType] = useState('box');
+  const [selectedPropertyId, setSelectedPropertyId] = useState('');
+  const [selectedLocationId, setSelectedLocationId] = useState('');
+
+  // Pre-fetched data
+  const [properties, setProperties] = useState<Property[]>([]);
+  const [isLoadingProperties, setIsLoadingProperties] = useState(true);
 
   // Detected items
   const [detectedItems, setDetectedItems] = useState<ReviewableItem[]>([]);
@@ -40,7 +67,34 @@ export default function QuickCreateContainerPage() {
   const [isCreating, setIsCreating] = useState(false);
   const [error, setError] = useState<string>('');
 
+  // Capture timing metrics
+  const metricsRef = useRef<CaptureMetrics | null>(null);
+  const [captureTime, setCaptureTime] = useState<number | null>(null);
+
+  // Pre-fetch properties/locations on mount for faster capture flow
+  useEffect(() => {
+    const fetchProperties = async () => {
+      try {
+        const response = await fetch('/api/properties');
+        if (response.ok) {
+          const data = await response.json();
+          setProperties(data.data || []);
+        }
+      } catch (err) {
+        console.warn('[QuickCreate] Failed to pre-fetch properties:', err);
+      } finally {
+        setIsLoadingProperties(false);
+      }
+    };
+
+    fetchProperties();
+  }, []);
+
   const handlePhotoCapture = async (base64Data: string) => {
+    // Start timing from photo capture
+    metricsRef.current = createCaptureTimer();
+    markTiming(metricsRef.current, 'compressionEnd'); // Compression just finished in CameraCapture
+
     setPhotoData(base64Data);
     setStep('info');
   };
@@ -54,9 +108,13 @@ export default function QuickCreateContainerPage() {
     setStep('analyzing');
     setError('');
 
+    if (metricsRef.current) {
+      markTiming(metricsRef.current, 'aiRequestStart');
+    }
+
     try {
-      // Call Vision API to analyze container contents
-      const response = await fetch('/api/vision/analyze', {
+      // Use synchronous vision analysis for fast capture flow
+      const response = await fetch('/api/vision/analyze-sync', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -69,12 +127,21 @@ export default function QuickCreateContainerPage() {
         }),
       });
 
+      if (metricsRef.current) {
+        markTiming(metricsRef.current, 'aiRequestEnd');
+      }
+
       if (!response.ok) {
         throw new Error('Failed to analyze image');
       }
 
       const data = await response.json();
       const items = data.items || [];
+
+      // Log API timing from server
+      if (data.timing?.durationMs) {
+        console.log(`[QuickCreate] Server AI processing: ${data.timing.durationMs}ms`);
+      }
 
       if (items.length === 0) {
         setError('No items detected in the photo. Please try a clearer photo or add items manually.');
@@ -96,6 +163,10 @@ export default function QuickCreateContainerPage() {
     setIsCreating(true);
     setError('');
 
+    if (metricsRef.current) {
+      markTiming(metricsRef.current, 'saveStart');
+    }
+
     try {
       const response = await fetch('/api/containers/batch-create', {
         method: 'POST',
@@ -103,9 +174,22 @@ export default function QuickCreateContainerPage() {
         body: JSON.stringify({
           containerName,
           containerType,
+          propertyId: selectedPropertyId || undefined,
+          locationId: selectedLocationId || undefined,
           items, // User-reviewed items
         }),
       });
+
+      if (metricsRef.current) {
+        markTiming(metricsRef.current, 'saveEnd');
+        const finalMetrics = finalizeTiming(metricsRef.current);
+
+        // Log and store metrics
+        logCaptureMetrics(finalMetrics, '[QuickCreate]');
+        storeMetrics(finalMetrics);
+
+        setCaptureTime(finalMetrics.totalDuration || null);
+      }
 
       if (!response.ok) {
         throw new Error('Failed to create container and items');
@@ -126,6 +210,8 @@ export default function QuickCreateContainerPage() {
   const handleCancel = () => {
     router.push('/containers');
   };
+
+  const selectedProperty = properties.find(p => p.id === selectedPropertyId);
 
   return (
     <div className="min-h-screen bg-gray-50 py-8 px-4">
@@ -215,6 +301,49 @@ export default function QuickCreateContainerPage() {
                   <option value="other">Other</option>
                 </select>
               </div>
+
+              {/* Location Selection (pre-fetched for fast access) */}
+              <div className="space-y-3 p-4 bg-gray-50 rounded-lg">
+                <p className="text-sm font-medium text-gray-700">Location (Optional)</p>
+
+                <div>
+                  <label className="block text-xs text-gray-500 mb-1">Property</label>
+                  <select
+                    value={selectedPropertyId}
+                    onChange={(e) => {
+                      setSelectedPropertyId(e.target.value);
+                      setSelectedLocationId('');
+                    }}
+                    disabled={isLoadingProperties}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm disabled:bg-gray-100"
+                  >
+                    <option value="">Select property...</option>
+                    {properties.map(property => (
+                      <option key={property.id} value={property.id}>
+                        {property.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                {selectedProperty && selectedProperty.locations && selectedProperty.locations.length > 0 && (
+                  <div>
+                    <label className="block text-xs text-gray-500 mb-1">Room/Area</label>
+                    <select
+                      value={selectedLocationId}
+                      onChange={(e) => setSelectedLocationId(e.target.value)}
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
+                    >
+                      <option value="">Select location...</option>
+                      {selectedProperty.locations.map(location => (
+                        <option key={location.id} value={location.id}>
+                          {location.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+              </div>
             </div>
 
             {/* Actions */}
@@ -268,6 +397,14 @@ export default function QuickCreateContainerPage() {
               <div className="mt-4 flex items-center justify-center gap-3 text-blue-600">
                 <Loader2 className="w-5 h-5 animate-spin" />
                 <span>Creating container and items...</span>
+              </div>
+            )}
+
+            {/* Capture timing display (for performance monitoring) */}
+            {captureTime && (
+              <div className="mt-4 flex items-center justify-center gap-2 text-sm text-gray-500">
+                <Clock className="w-4 h-4" />
+                <span>Total capture time: {(captureTime / 1000).toFixed(1)}s</span>
               </div>
             )}
           </div>

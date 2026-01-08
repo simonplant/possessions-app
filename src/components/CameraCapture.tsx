@@ -1,13 +1,18 @@
 'use client';
 
 import { useState, useRef, useCallback } from 'react';
-import { Camera, X, CheckCircle } from 'lucide-react';
+import { Camera, X, CheckCircle, Loader2 } from 'lucide-react';
+import { compressImage } from '@/lib/capture-performance';
 
 interface CameraCaptureProps {
   onCapture: (imageData: string, file: File) => void;
   onCancel?: () => void;
   label?: string;
   acceptedFormats?: string;
+  /** Enable image compression to target <500KB (default: true) */
+  enableCompression?: boolean;
+  /** Target size in KB for compression (default: 500) */
+  targetSizeKB?: number;
 }
 
 /**
@@ -27,9 +32,12 @@ export function CameraCapture({
   onCancel,
   label = 'Take Photo',
   acceptedFormats = 'image/jpeg,image/png,image/webp,image/heic',
+  enableCompression = true,
+  targetSizeKB = 500,
 }: CameraCaptureProps) {
   const [capturedImage, setCapturedImage] = useState<string | null>(null);
   const [capturedFile, setCapturedFile] = useState<File | null>(null);
+  const [isCompressing, setIsCompressing] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleFileSelect = useCallback(async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -46,17 +54,41 @@ export function CameraCapture({
     reader.readAsDataURL(file);
   }, []);
 
-  const handleConfirm = useCallback(() => {
+  const handleConfirm = useCallback(async () => {
     if (capturedImage && capturedFile) {
       // Extract base64 data (remove data:image/jpeg;base64, prefix)
       const base64Data = capturedImage.split(',')[1];
-      onCapture(base64Data, capturedFile);
+
+      let finalData = base64Data;
+
+      // Apply compression if enabled
+      if (enableCompression) {
+        setIsCompressing(true);
+        try {
+          const result = await compressImage(base64Data, targetSizeKB);
+          finalData = result.data;
+
+          // Log compression results for monitoring
+          if (result.compressedSize < result.originalSize) {
+            console.log(
+              `[CameraCapture] Compressed: ${Math.round(result.originalSize / 1024)}KB → ${Math.round(result.compressedSize / 1024)}KB (${Math.round((result.compressedSize / result.originalSize) * 100)}%)`
+            );
+          }
+        } catch (error) {
+          console.warn('[CameraCapture] Compression failed, using original:', error);
+          // Fall back to original data if compression fails
+        } finally {
+          setIsCompressing(false);
+        }
+      }
+
+      onCapture(finalData, capturedFile);
 
       // Reset
       setCapturedImage(null);
       setCapturedFile(null);
     }
-  }, [capturedImage, capturedFile, onCapture]);
+  }, [capturedImage, capturedFile, onCapture, enableCompression, targetSizeKB]);
 
   const handleRetake = useCallback(() => {
     setCapturedImage(null);
@@ -139,10 +171,20 @@ export function CameraCapture({
             <button
               type="button"
               onClick={handleConfirm}
-              className="flex-1 flex items-center justify-center gap-2 px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors font-medium shadow-lg"
+              disabled={isCompressing}
+              className="flex-1 flex items-center justify-center gap-2 px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors font-medium shadow-lg disabled:opacity-70 disabled:cursor-wait"
             >
-              <CheckCircle className="w-5 h-5" />
-              Confirm
+              {isCompressing ? (
+                <>
+                  <Loader2 className="w-5 h-5 animate-spin" />
+                  Optimizing...
+                </>
+              ) : (
+                <>
+                  <CheckCircle className="w-5 h-5" />
+                  Confirm
+                </>
+              )}
             </button>
           </div>
         </div>
