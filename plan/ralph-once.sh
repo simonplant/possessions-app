@@ -1,6 +1,6 @@
 set -e
 
-claude --permission-mode acceptEdits -p "@plans/prd.json @plans/progress.txt \
+claude --permission-mode acceptEdits -p "@plans/backlog.json @plans/progress.txt \
 1. Find the highest priority feature to work on and work only on that feature. \
 This feature should be the one that has the highest priority and impact - not the first in the list. \
 2. Check that the type checks pass via npm run validate, that the unit tests pass via the npm test command. Write unit tests if they do not exist. \
