@@ -48,7 +48,7 @@
     "acceptanceCriteriaEnhanced": true,
     "enhancedAt": "2026-01-07",
     "evaluatedAt": "2026-01-07",
-    "passingItems": 17
+    "passingItems": 18
   },
   "backlog": [
     {
@@ -610,7 +610,7 @@
         "Handle moving item out of container",
         "Return updated item"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "B1-004",
         "A2-002"
