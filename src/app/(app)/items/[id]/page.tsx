@@ -237,6 +237,9 @@ export default async function ItemDetailPage({ params }: { params: Promise<{ id:
         loanedTo={item.loanedTo}
         listingPlatform={item.listingPlatform}
         listingPrice={item.listingPrice}
+        currentPropertyId={item.currentPropertyId}
+        currentLocationId={item.currentLocationId}
+        currentContainerId={item.currentContainerId}
       />
 
       {/* Valuation History */}

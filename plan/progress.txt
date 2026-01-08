@@ -1,5 +1,54 @@
 # PROGRESS.TXT log file
 
+## 2026-01-08 - E1-002 Complete
+
+**Feature:** E1-002 - Move item flow - UI for relocating items
+
+**Status:** COMPLETE
+
+**Implementation Summary:**
+Added Move functionality to the item detail screen, allowing users to relocate items
+between properties, locations, and containers with a clean modal interface.
+
+**Files created/modified:**
+- `src/app/api/items/[id]/move/route.ts` - New API endpoint for moving items
+- `src/app/(app)/items/[id]/ItemActions.tsx` - Added Move dialog with location picker
+- `src/app/(app)/items/[id]/page.tsx` - Pass current location props to ItemActions
+
+**Features implemented:**
+1. Move button prominently displayed in item actions (blue, accessible)
+2. Modal dialog with cascading property → location → container pickers
+3. Current location highlighted with "(Current)" labels
+4. Container picker only appears when containers exist at destination
+5. Visual preview of destination path (Property → Location → Container)
+6. Success toast notification after successful move
+7. Automatic UI refresh via router.refresh()
+8. Full responsive design with 44px minimum touch targets
+9. Screen reader support with proper ARIA attributes
+
+**Acceptance Criteria Met:**
+1. ✅ 'Move' action accessible from item detail screen action menu
+2. ✅ Location picker highlights current location with 'Current' label
+3. ✅ Container selection appears when destination has containers
+4. ✅ Move confirmation shows visual feedback (success toast)
+5. ✅ Item detail updates immediately to show new location
+6. ✅ Move is logged in item's history timeline (via moveItem service)
+7. ✅ Screen renders correctly on viewports from 320px to 1920px
+8. ✅ All interactive elements have minimum 44px touch targets
+9. ✅ Screen reader support with ARIA labels and roles
+
+**Validation:** Type-check ✅ | Lint ✅ | Tests ✅ (200 passed)
+
+**Notes for next agent:**
+- E1-002 is now passing (20 total passing items in Phase 1)
+- Next priorities for Phase 1 "must" items:
+  - UI-004 (Location browser) - depends on A2-002 ✅, B3-001 ✅
+  - B1-006 (Capture timing optimization) - depends on B1-005 ✅
+  - CAP-001 (QR code scanning) - "should" priority
+- UI-004 is the next "must" priority with satisfied dependencies
+
+---
+
 ## 2026-01-08 - A2-003 Complete
 
 **Feature:** A2-003 - Location setup screen - Create home and rooms

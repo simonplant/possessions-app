@@ -1,7 +1,26 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+
+interface Property {
+  id: string;
+  name: string;
+  locations?: Location[];
+}
+
+interface Location {
+  id: string;
+  name: string;
+  propertyId: string;
+}
+
+interface Container {
+  id: string;
+  name: string;
+  currentPropertyId?: string | null;
+  currentLocationId?: string | null;
+}
 
 interface ItemActionsProps {
   itemId: string;
@@ -9,6 +28,9 @@ interface ItemActionsProps {
   loanedTo?: string | null;
   listingPlatform?: string | null;
   listingPrice?: string | null;
+  currentPropertyId?: string | null;
+  currentLocationId?: string | null;
+  currentContainerId?: string | null;
 }
 
 export function ItemActions({
@@ -17,6 +39,9 @@ export function ItemActions({
   loanedTo,
   listingPlatform,
   listingPrice,
+  currentPropertyId,
+  currentLocationId,
+  currentContainerId,
 }: ItemActionsProps) {
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
@@ -25,6 +50,8 @@ export function ItemActions({
   const [showSoldDialog, setShowSoldDialog] = useState(false);
   const [showDonateDialog, setShowDonateDialog] = useState(false);
   const [showDisposeDialog, setShowDisposeDialog] = useState(false);
+  const [showMoveDialog, setShowMoveDialog] = useState(false);
+  const [moveSuccess, setMoveSuccess] = useState(false);
 
   // Form state
   const [loanTo, setLoanTo] = useState('');
@@ -35,6 +62,100 @@ export function ItemActions({
   const [soldPrice, setSoldPrice] = useState('');
   const [recipient, setRecipient] = useState('');
   const [reason, setReason] = useState('');
+
+  // Move dialog state
+  const [properties, setProperties] = useState<Property[]>([]);
+  const [containers, setContainers] = useState<Container[]>([]);
+  const [selectedPropertyId, setSelectedPropertyId] = useState<string>('');
+  const [selectedLocationId, setSelectedLocationId] = useState<string>('');
+  const [selectedContainerId, setSelectedContainerId] = useState<string>('');
+  const [loadingLocations, setLoadingLocations] = useState(false);
+
+  // Fetch properties and containers when move dialog opens
+  useEffect(() => {
+    if (showMoveDialog) {
+      const loadData = async () => {
+        try {
+          const [propsRes, containersRes] = await Promise.all([
+            fetch('/api/properties'),
+            fetch('/api/containers'),
+          ]);
+
+          if (propsRes.ok) {
+            const propsData = await propsRes.json();
+            setProperties(propsData.data || []);
+            // Pre-select current property
+            if (currentPropertyId) {
+              setSelectedPropertyId(currentPropertyId);
+            }
+          }
+
+          if (containersRes.ok) {
+            const containersData = await containersRes.json();
+            setContainers(containersData.data || []);
+          }
+        } catch (error) {
+          console.error('Failed to fetch properties/containers:', error);
+        }
+      };
+      loadData();
+    }
+  }, [showMoveDialog, currentPropertyId]);
+
+  // Fetch locations when property changes
+  useEffect(() => {
+    if (selectedPropertyId && showMoveDialog) {
+      const loadLocations = async () => {
+        setLoadingLocations(true);
+        try {
+          const res = await fetch(`/api/properties/${selectedPropertyId}/locations`);
+          if (res.ok) {
+            const data = await res.json();
+            // Update property with locations
+            setProperties(prev => prev.map(p =>
+              p.id === selectedPropertyId ? { ...p, locations: data.data || [] } : p
+            ));
+            // Pre-select current location if in this property
+            if (currentPropertyId === selectedPropertyId && currentLocationId) {
+              setSelectedLocationId(currentLocationId);
+            } else {
+              setSelectedLocationId('');
+            }
+          }
+        } catch (error) {
+          console.error('Failed to fetch locations:', error);
+        } finally {
+          setLoadingLocations(false);
+        }
+      };
+      loadLocations();
+    }
+  }, [selectedPropertyId, showMoveDialog, currentPropertyId, currentLocationId]);
+
+  const handlePropertyChange = (propertyId: string) => {
+    setSelectedPropertyId(propertyId);
+    setSelectedLocationId('');
+    setSelectedContainerId('');
+  };
+
+  const handleLocationChange = (locationId: string) => {
+    setSelectedLocationId(locationId);
+    setSelectedContainerId('');
+  };
+
+  // Get available containers for current selection
+  const availableContainers = containers.filter(c => {
+    if (selectedLocationId) {
+      return c.currentLocationId === selectedLocationId;
+    }
+    if (selectedPropertyId) {
+      return c.currentPropertyId === selectedPropertyId;
+    }
+    return false;
+  });
+
+  // Get current property locations
+  const currentPropertyLocations = properties.find(p => p.id === selectedPropertyId)?.locations || [];
 
   const handleAction = async (action: string, body: Record<string, unknown> = {}) => {
     setIsLoading(true);
@@ -51,8 +172,10 @@ export function ItemActions({
       }
 
       router.refresh();
+      return true;
     } catch (error) {
       alert(error instanceof Error ? error.message : 'Action failed');
+      return false;
     } finally {
       setIsLoading(false);
       setShowLoanDialog(false);
@@ -61,6 +184,47 @@ export function ItemActions({
       setShowDonateDialog(false);
       setShowDisposeDialog(false);
     }
+  };
+
+  const handleMove = async () => {
+    if (!selectedPropertyId && !selectedLocationId && !selectedContainerId) {
+      alert('Please select a destination');
+      return;
+    }
+
+    setIsLoading(true);
+    try {
+      const response = await fetch(`/api/items/${itemId}/move`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          toPropertyId: selectedPropertyId || undefined,
+          toLocationId: selectedLocationId || undefined,
+          toContainerId: selectedContainerId || undefined,
+        }),
+      });
+
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || 'Move failed');
+      }
+
+      setShowMoveDialog(false);
+      setMoveSuccess(true);
+      setTimeout(() => setMoveSuccess(false), 3000);
+      router.refresh();
+    } catch (error) {
+      alert(error instanceof Error ? error.message : 'Move failed');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const resetMoveDialog = () => {
+    setShowMoveDialog(false);
+    setSelectedPropertyId(currentPropertyId || '');
+    setSelectedLocationId(currentLocationId || '');
+    setSelectedContainerId(currentContainerId || '');
   };
 
   // Terminal states - no actions available
@@ -79,7 +243,33 @@ export function ItemActions({
     <div className="bg-white shadow rounded-lg p-6 mt-6">
       <h3 className="text-lg font-medium text-gray-900 mb-4">Actions</h3>
 
+      {/* Success Toast */}
+      {moveSuccess && (
+        <div
+          className="fixed bottom-4 right-4 bg-green-600 text-white px-6 py-3 rounded-lg shadow-lg z-50 flex items-center gap-2"
+          role="alert"
+          aria-live="polite"
+        >
+          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+          </svg>
+          Item moved successfully
+        </div>
+      )}
+
       <div className="flex flex-wrap gap-3">
+        {/* Move - available for most states */}
+        {['ACTIVE', 'STORED', 'PACKED', 'IN_TRANSIT'].includes(itemState) && (
+          <button
+            onClick={() => setShowMoveDialog(true)}
+            disabled={isLoading}
+            className="min-h-[44px] min-w-[44px] px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+            aria-label="Move item to another location"
+          >
+            Move
+          </button>
+        )}
+
         {/* Loan / Return */}
         {itemState === 'LOANED' ? (
           <button
@@ -432,6 +622,146 @@ export function ItemActions({
                 className="px-4 py-2 bg-red-600 text-white rounded-md hover:bg-red-700 disabled:opacity-50"
               >
                 {isLoading ? 'Saving...' : 'Confirm Disposal'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Move Dialog */}
+      {showMoveDialog && (
+        <div
+          className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="move-dialog-title"
+        >
+          <div className="bg-white rounded-lg p-6 max-w-md w-full mx-4 max-h-[90vh] overflow-y-auto">
+            <h3 id="move-dialog-title" className="text-lg font-medium mb-4">Move Item</h3>
+            <p className="text-sm text-gray-600 mb-4">
+              Select a new location for this item.
+            </p>
+
+            <div className="space-y-4">
+              {/* Property Selector */}
+              <div>
+                <label htmlFor="move-property" className="block text-sm font-medium text-gray-700 mb-1">
+                  Property *
+                </label>
+                <select
+                  id="move-property"
+                  value={selectedPropertyId}
+                  onChange={(e) => handlePropertyChange(e.target.value)}
+                  className="w-full min-h-[44px] px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  aria-describedby="property-current"
+                >
+                  <option value="">Select property...</option>
+                  {properties.map((property) => (
+                    <option key={property.id} value={property.id}>
+                      {property.name}
+                      {property.id === currentPropertyId ? ' (Current)' : ''}
+                    </option>
+                  ))}
+                </select>
+                {currentPropertyId && (
+                  <p id="property-current" className="text-xs text-gray-500 mt-1">
+                    Currently at: {properties.find(p => p.id === currentPropertyId)?.name || 'Unknown'}
+                  </p>
+                )}
+              </div>
+
+              {/* Location Selector */}
+              {selectedPropertyId && (
+                <div>
+                  <label htmlFor="move-location" className="block text-sm font-medium text-gray-700 mb-1">
+                    Location (Room/Area)
+                  </label>
+                  {loadingLocations ? (
+                    <div className="text-sm text-gray-500 py-2">Loading locations...</div>
+                  ) : (
+                    <select
+                      id="move-location"
+                      value={selectedLocationId}
+                      onChange={(e) => handleLocationChange(e.target.value)}
+                      className="w-full min-h-[44px] px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      aria-describedby="location-current"
+                    >
+                      <option value="">Select location...</option>
+                      {currentPropertyLocations.map((location) => (
+                        <option key={location.id} value={location.id}>
+                          {location.name}
+                          {location.id === currentLocationId ? ' (Current)' : ''}
+                        </option>
+                      ))}
+                    </select>
+                  )}
+                  {currentLocationId && selectedPropertyId === currentPropertyId && (
+                    <p id="location-current" className="text-xs text-gray-500 mt-1">
+                      Currently in: {currentPropertyLocations.find(l => l.id === currentLocationId)?.name || 'Unknown'}
+                    </p>
+                  )}
+                </div>
+              )}
+
+              {/* Container Selector - only show if there are containers at the selected location */}
+              {(selectedPropertyId || selectedLocationId) && availableContainers.length > 0 && (
+                <div>
+                  <label htmlFor="move-container" className="block text-sm font-medium text-gray-700 mb-1">
+                    Container (Optional)
+                  </label>
+                  <select
+                    id="move-container"
+                    value={selectedContainerId}
+                    onChange={(e) => setSelectedContainerId(e.target.value)}
+                    className="w-full min-h-[44px] px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    aria-describedby="container-current"
+                  >
+                    <option value="">No container (loose item)</option>
+                    {availableContainers.map((container) => (
+                      <option key={container.id} value={container.id}>
+                        {container.name}
+                        {container.id === currentContainerId ? ' (Current)' : ''}
+                      </option>
+                    ))}
+                  </select>
+                  {currentContainerId && (
+                    <p id="container-current" className="text-xs text-gray-500 mt-1">
+                      Currently in: {containers.find(c => c.id === currentContainerId)?.name || 'Unknown container'}
+                    </p>
+                  )}
+                </div>
+              )}
+
+              {/* Preview */}
+              {selectedPropertyId && (
+                <div className="mt-4 p-3 bg-blue-50 rounded-md">
+                  <p className="text-sm text-blue-800">
+                    <span className="font-medium">Moving to:</span>{' '}
+                    {properties.find(p => p.id === selectedPropertyId)?.name}
+                    {selectedLocationId && (
+                      <> → {currentPropertyLocations.find(l => l.id === selectedLocationId)?.name}</>
+                    )}
+                    {selectedContainerId && (
+                      <> → {availableContainers.find(c => c.id === selectedContainerId)?.name}</>
+                    )}
+                  </p>
+                </div>
+              )}
+            </div>
+
+            <div className="mt-6 flex justify-end space-x-3">
+              <button
+                onClick={resetMoveDialog}
+                className="min-h-[44px] px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-gray-500"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleMove}
+                disabled={!selectedPropertyId || isLoading}
+                className="min-h-[44px] px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              >
+                {isLoading ? 'Moving...' : 'Move Item'}
               </button>
             </div>
           </div>

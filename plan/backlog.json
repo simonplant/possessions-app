@@ -48,7 +48,9 @@
     "acceptanceCriteriaEnhanced": true,
     "enhancedAt": "2026-01-07",
     "evaluatedAt": "2026-01-07",
-    "passingItems": 19
+    "passingItems": 20,
+    "testCriteriaEnhanced": true,
+    "testCriteriaEnhancedAt": "2026-01-08"
   },
   "backlog": [
     {
@@ -201,7 +203,11 @@
         "Duplicate creation returns 409 Conflict with existing resource reference",
         "Creation with missing required fields returns 400 with field list",
         "Update of non-existent resource returns 404",
-        "Partial update only modifies specified fields"
+        "Partial update only modifies specified fields",
+        "Unit test coverage meets minimum 80% for new code",
+        "Service methods have corresponding unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Invalid input returns appropriate error response"
       ]
     },
     {
@@ -237,7 +243,11 @@
         "Duplicate creation returns 409 Conflict with existing resource reference",
         "Creation with missing required fields returns 400 with field list",
         "Update of non-existent resource returns 404",
-        "Partial update only modifies specified fields"
+        "Partial update only modifies specified fields",
+        "Unit test coverage meets minimum 80% for new code",
+        "Service methods have corresponding unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Invalid input returns appropriate error response"
       ]
     },
     {
@@ -271,7 +281,10 @@
         "All interactive elements have minimum 44px touch targets",
         "Screen reader announces dynamic content changes",
         "Duplicate creation returns 409 Conflict with existing resource reference",
-        "Creation with missing required fields returns 400 with field list"
+        "Creation with missing required fields returns 400 with field list",
+        "Component renders without errors in unit tests",
+        "Accessibility: ARIA labels present on interactive elements",
+        "All code passes TypeScript strict mode without errors"
       ]
     },
     {
@@ -302,7 +315,11 @@
         "Camera works on both front and back cameras where available",
         "Captured data is preserved if process is interrupted",
         "Permission denial shows explanation and alternative path",
-        "Works on iOS Safari 15+ and Chrome 90+"
+        "Works on iOS Safari 15+ and Chrome 90+",
+        "Unit test coverage meets minimum 80% for new code",
+        "Capture flow tested end-to-end with mock data",
+        "All code passes TypeScript strict mode without errors",
+        "Error states (camera denied, upload failed) handled with user feedback"
       ]
     },
     {
@@ -332,7 +349,11 @@
         "EXIF orientation is correctly handled for rotated images",
         "Captured data is preserved if process is interrupted",
         "Permission denial shows explanation and alternative path",
-        "Works on iOS Safari 15+ and Chrome 90+"
+        "Works on iOS Safari 15+ and Chrome 90+",
+        "Unit test coverage meets minimum 80% for new code",
+        "Capture flow tested end-to-end with mock data",
+        "All code passes TypeScript strict mode without errors",
+        "Error states (camera denied, upload failed) handled with user feedback"
       ]
     },
     {
@@ -363,7 +384,11 @@
         "API usage is tracked for billing and analytics",
         "API timeout set to 30 seconds with graceful fallback",
         "API errors do not block user from completing task manually",
-        "Token usage is tracked for cost monitoring"
+        "Token usage is tracked for cost monitoring",
+        "Unit test coverage meets minimum 80% for new code",
+        "AI service calls mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Graceful degradation when AI service unavailable"
       ]
     },
     {
@@ -396,7 +421,11 @@
         "All mutations create audit trail in history table",
         "Invalid input returns 400 with field-level error messages",
         "Duplicate creation returns 409 Conflict with existing resource reference",
-        "Creation with missing required fields returns 400 with field list"
+        "Creation with missing required fields returns 400 with field list",
+        "Unit test coverage meets minimum 80% for new code",
+        "Service methods have corresponding unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Invalid input returns appropriate error response"
       ]
     },
     {
@@ -430,7 +459,10 @@
         "After save, user can choose 'Add another' or 'View item'",
         "Screen renders correctly on viewports from 320px to 1920px",
         "All interactive elements have minimum 44px touch targets",
-        "Screen reader announces dynamic content changes"
+        "Screen reader announces dynamic content changes",
+        "Component renders without errors in unit tests",
+        "Accessibility: ARIA labels present on interactive elements",
+        "All code passes TypeScript strict mode without errors"
       ]
     },
     {
@@ -461,7 +493,11 @@
         "Performance metrics are available for monitoring and optimization",
         "Captured data is preserved if process is interrupted",
         "Permission denial shows explanation and alternative path",
-        "Works on iOS Safari 15+ and Chrome 90+"
+        "Works on iOS Safari 15+ and Chrome 90+",
+        "Unit test coverage meets minimum 80% for new code",
+        "Capture flow tested end-to-end with mock data",
+        "All code passes TypeScript strict mode without errors",
+        "Error states (camera denied, upload failed) handled with user feedback"
       ]
     },
     {
@@ -498,7 +534,11 @@
         "Duplicate creation returns 409 Conflict with existing resource reference",
         "Creation with missing required fields returns 400 with field list",
         "Update of non-existent resource returns 404",
-        "Partial update only modifies specified fields"
+        "Partial update only modifies specified fields",
+        "Unit test coverage meets minimum 80% for new code",
+        "Service methods have corresponding unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Invalid input returns appropriate error response"
       ]
     },
     {
@@ -528,7 +568,10 @@
         "Created container appears immediately in location view",
         "Screen renders correctly on viewports from 320px to 1920px",
         "All interactive elements have minimum 44px touch targets",
-        "Screen reader announces dynamic content changes"
+        "Screen reader announces dynamic content changes",
+        "Component renders without errors in unit tests",
+        "Accessibility: ARIA labels present on interactive elements",
+        "All code passes TypeScript strict mode without errors"
       ]
     },
     {
@@ -560,7 +603,11 @@
         "All mutations create audit trail in history table",
         "Invalid input returns 400 with field-level error messages",
         "Empty search query returns recent/popular items, not error",
-        "Special characters in search are escaped properly"
+        "Special characters in search are escaped properly",
+        "Unit test coverage meets minimum 80% for new code",
+        "Service methods have corresponding unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Invalid input returns appropriate error response"
       ]
     },
     {
@@ -593,7 +640,10 @@
         "All interactive elements have minimum 44px touch targets",
         "Screen reader announces dynamic content changes",
         "Empty search query returns recent/popular items, not error",
-        "Special characters in search are escaped properly"
+        "Special characters in search are escaped properly",
+        "Component renders without errors in unit tests",
+        "Accessibility: ARIA labels present on interactive elements",
+        "All code passes TypeScript strict mode without errors"
       ]
     },
     {
@@ -626,7 +676,11 @@
         "All mutations create audit trail in history table",
         "Invalid input returns 400 with field-level error messages",
         "Update of non-existent resource returns 404",
-        "Partial update only modifies specified fields"
+        "Partial update only modifies specified fields",
+        "Unit test coverage meets minimum 80% for new code",
+        "Service methods have corresponding unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Invalid input returns appropriate error response"
       ]
     },
     {
@@ -643,7 +697,7 @@
         "Confirm move with visual feedback",
         "Update item detail to show new location"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "E1-001"
       ],
@@ -656,7 +710,10 @@
         "Move is logged in item's history timeline",
         "Screen renders correctly on viewports from 320px to 1920px",
         "All interactive elements have minimum 44px touch targets",
-        "Screen reader announces dynamic content changes"
+        "Screen reader announces dynamic content changes",
+        "Component renders without errors in unit tests",
+        "Accessibility: ARIA labels present on interactive elements",
+        "All code passes TypeScript strict mode without errors"
       ]
     },
     {
@@ -686,7 +743,10 @@
         "Navigation bar does not overlap content on any screen size",
         "Screen renders correctly on viewports from 320px to 1920px",
         "All interactive elements have minimum 44px touch targets",
-        "Screen reader announces dynamic content changes"
+        "Screen reader announces dynamic content changes",
+        "Component renders without errors in unit tests",
+        "Accessibility: ARIA labels present on interactive elements",
+        "All code passes TypeScript strict mode without errors"
       ]
     },
     {
@@ -717,7 +777,10 @@
         "Dashboard loads within 1 second on subsequent visits (cached)",
         "Screen renders correctly on viewports from 320px to 1920px",
         "All interactive elements have minimum 44px touch targets",
-        "Screen reader announces dynamic content changes"
+        "Screen reader announces dynamic content changes",
+        "Component renders without errors in unit tests",
+        "Accessibility: ARIA labels present on interactive elements",
+        "All code passes TypeScript strict mode without errors"
       ]
     },
     {
@@ -748,7 +811,10 @@
         "Created and last modified dates show in metadata section",
         "Screen renders correctly on viewports from 320px to 1920px",
         "All interactive elements have minimum 44px touch targets",
-        "Screen reader announces dynamic content changes"
+        "Screen reader announces dynamic content changes",
+        "Component renders without errors in unit tests",
+        "Accessibility: ARIA labels present on interactive elements",
+        "All code passes TypeScript strict mode without errors"
       ]
     },
     {
@@ -779,7 +845,10 @@
         "Location browser supports infinite scroll for large inventories",
         "Screen renders correctly on viewports from 320px to 1920px",
         "All interactive elements have minimum 44px touch targets",
-        "Screen reader announces dynamic content changes"
+        "Screen reader announces dynamic content changes",
+        "Component renders without errors in unit tests",
+        "Accessibility: ARIA labels present on interactive elements",
+        "All code passes TypeScript strict mode without errors"
       ]
     },
     {
@@ -811,7 +880,11 @@
         "Scanner works in low-light conditions with reasonable accuracy",
         "Captured data is preserved if process is interrupted",
         "Permission denial shows explanation and alternative path",
-        "Works on iOS Safari 15+ and Chrome 90+"
+        "Works on iOS Safari 15+ and Chrome 90+",
+        "Unit test coverage meets minimum 80% for new code",
+        "Capture flow tested end-to-end with mock data",
+        "All code passes TypeScript strict mode without errors",
+        "Error states (camera denied, upload failed) handled with user feedback"
       ]
     },
     {
@@ -870,7 +943,11 @@
         "Full feature set is available in local-only mode",
         "Admin actions require confirmation for destructive operations",
         "Changes are logged with actor and timestamp",
-        "Settings persist across sessions"
+        "Settings persist across sessions",
+        "Unit test coverage meets minimum 80% for new code",
+        "Permission checks verified in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Unauthorized access returns 403 with appropriate message"
       ]
     },
     {
@@ -936,7 +1013,10 @@
         "All interactive elements have minimum 44px touch targets",
         "Screen reader announces dynamic content changes",
         "Passwords are never logged or exposed in error messages",
-        "Session tokens expire after 24 hours of inactivity"
+        "Session tokens expire after 24 hours of inactivity",
+        "Component renders without errors in unit tests",
+        "Accessibility: ARIA labels present on interactive elements",
+        "All code passes TypeScript strict mode without errors"
       ]
     },
     {
@@ -969,7 +1049,11 @@
         "Changes are logged with actor and timestamp",
         "Settings persist across sessions",
         "Passwords are never logged or exposed in error messages",
-        "Session tokens expire after 24 hours of inactivity"
+        "Session tokens expire after 24 hours of inactivity",
+        "Unit test coverage meets minimum 80% for new code",
+        "Permission checks verified in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Unauthorized access returns 403 with appropriate message"
       ]
     },
     {
@@ -1129,7 +1213,11 @@
         "Batch can be cancelled with option to save already-captured items",
         "Captured data is preserved if process is interrupted",
         "Permission denial shows explanation and alternative path",
-        "Works on iOS Safari 15+ and Chrome 90+"
+        "Works on iOS Safari 15+ and Chrome 90+",
+        "Unit test coverage meets minimum 80% for new code",
+        "Capture flow tested end-to-end with mock data",
+        "All code passes TypeScript strict mode without errors",
+        "Error states (camera denied, upload failed) handled with user feedback"
       ]
     },
     {
@@ -1161,7 +1249,10 @@
         "25 items can be captured and reviewed in under 15 minutes",
         "Screen renders correctly on viewports from 320px to 1920px",
         "All interactive elements have minimum 44px touch targets",
-        "Screen reader announces dynamic content changes"
+        "Screen reader announces dynamic content changes",
+        "Component renders without errors in unit tests",
+        "Accessibility: ARIA labels present on interactive elements",
+        "All code passes TypeScript strict mode without errors"
       ]
     },
     {
@@ -1193,7 +1284,11 @@
         "All additions are logged to respective item histories",
         "Captured data is preserved if process is interrupted",
         "Permission denial shows explanation and alternative path",
-        "Works on iOS Safari 15+ and Chrome 90+"
+        "Works on iOS Safari 15+ and Chrome 90+",
+        "Unit test coverage meets minimum 80% for new code",
+        "Capture flow tested end-to-end with mock data",
+        "All code passes TypeScript strict mode without errors",
+        "Error states (camera denied, upload failed) handled with user feedback"
       ]
     },
     {
@@ -1223,7 +1318,11 @@
         "Edit conflicts are detected and reported to user",
         "Operation completes successfully and returns expected result in offline mode or queues for sync",
         "All mutations create audit trail in history table",
-        "Invalid input returns 400 with field-level error messages"
+        "Invalid input returns 400 with field-level error messages",
+        "Unit test coverage meets minimum 80% for new code",
+        "Service methods have corresponding unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Invalid input returns appropriate error response"
       ]
     },
     {
@@ -1254,7 +1353,10 @@
         "Edit mode is clearly distinguishable from view mode",
         "Screen renders correctly on viewports from 320px to 1920px",
         "All interactive elements have minimum 44px touch targets",
-        "Screen reader announces dynamic content changes"
+        "Screen reader announces dynamic content changes",
+        "Component renders without errors in unit tests",
+        "Accessibility: ARIA labels present on interactive elements",
+        "All code passes TypeScript strict mode without errors"
       ]
     },
     {
@@ -1286,7 +1388,11 @@
         "All mutations create audit trail in history table",
         "Invalid input returns 400 with field-level error messages",
         "Passwords are never logged or exposed in error messages",
-        "Session tokens expire after 24 hours of inactivity"
+        "Session tokens expire after 24 hours of inactivity",
+        "Unit test coverage meets minimum 80% for new code",
+        "Service methods have corresponding unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Invalid input returns appropriate error response"
       ]
     },
     {
@@ -1316,7 +1422,10 @@
         "Selected category applies immediately on tap",
         "Screen renders correctly on viewports from 320px to 1920px",
         "All interactive elements have minimum 44px touch targets",
-        "Screen reader announces dynamic content changes"
+        "Screen reader announces dynamic content changes",
+        "Component renders without errors in unit tests",
+        "Accessibility: ARIA labels present on interactive elements",
+        "All code passes TypeScript strict mode without errors"
       ]
     },
     {
@@ -1348,7 +1457,11 @@
         "All mutations create audit trail in history table",
         "Invalid input returns 400 with field-level error messages",
         "Empty search query returns recent/popular items, not error",
-        "Special characters in search are escaped properly"
+        "Special characters in search are escaped properly",
+        "Unit test coverage meets minimum 80% for new code",
+        "Service methods have corresponding unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Invalid input returns appropriate error response"
       ]
     },
     {
@@ -1380,7 +1493,10 @@
         "All interactive elements have minimum 44px touch targets",
         "Screen reader announces dynamic content changes",
         "Empty search query returns recent/popular items, not error",
-        "Special characters in search are escaped properly"
+        "Special characters in search are escaped properly",
+        "Component renders without errors in unit tests",
+        "Accessibility: ARIA labels present on interactive elements",
+        "All code passes TypeScript strict mode without errors"
       ]
     },
     {
@@ -1412,7 +1528,11 @@
         "API errors do not block user from completing task manually",
         "Token usage is tracked for cost monitoring",
         "Empty search query returns recent/popular items, not error",
-        "Special characters in search are escaped properly"
+        "Special characters in search are escaped properly",
+        "Unit test coverage meets minimum 80% for new code",
+        "AI service calls mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Graceful degradation when AI service unavailable"
       ]
     },
     {
@@ -1445,7 +1565,10 @@
         "All interactive elements have minimum 44px touch targets",
         "Screen reader announces dynamic content changes",
         "Empty search query returns recent/popular items, not error",
-        "Special characters in search are escaped properly"
+        "Special characters in search are escaped properly",
+        "Component renders without errors in unit tests",
+        "Accessibility: ARIA labels present on interactive elements",
+        "All code passes TypeScript strict mode without errors"
       ]
     },
     {
@@ -1476,7 +1599,10 @@
         "Empty container shows 'No items yet' with Add button",
         "Screen renders correctly on viewports from 320px to 1920px",
         "All interactive elements have minimum 44px touch targets",
-        "Screen reader announces dynamic content changes"
+        "Screen reader announces dynamic content changes",
+        "Component renders without errors in unit tests",
+        "Accessibility: ARIA labels present on interactive elements",
+        "All code passes TypeScript strict mode without errors"
       ]
     },
     {
@@ -1507,7 +1633,11 @@
         "Container move can be undone within 24 hours",
         "Operation completes successfully and returns expected result in offline mode or queues for sync",
         "All mutations create audit trail in history table",
-        "Invalid input returns 400 with field-level error messages"
+        "Invalid input returns 400 with field-level error messages",
+        "Unit test coverage meets minimum 80% for new code",
+        "Service methods have corresponding unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Invalid input returns appropriate error response"
       ]
     },
     {
@@ -1538,7 +1668,10 @@
         "Container appears in new location's container list",
         "Screen renders correctly on viewports from 320px to 1920px",
         "All interactive elements have minimum 44px touch targets",
-        "Screen reader announces dynamic content changes"
+        "Screen reader announces dynamic content changes",
+        "Component renders without errors in unit tests",
+        "Accessibility: ARIA labels present on interactive elements",
+        "All code passes TypeScript strict mode without errors"
       ]
     },
     {
@@ -1569,7 +1702,11 @@
         "Footer shows 'You can always leave' data portability message",
         "Admin actions require confirmation for destructive operations",
         "Changes are logged with actor and timestamp",
-        "Settings persist across sessions"
+        "Settings persist across sessions",
+        "Unit test coverage meets minimum 80% for new code",
+        "Permission checks verified in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Unauthorized access returns 403 with appropriate message"
       ]
     },
     {
@@ -1600,7 +1737,11 @@
         "Product lookup adds no more than 2 seconds to capture flow",
         "Captured data is preserved if process is interrupted",
         "Permission denial shows explanation and alternative path",
-        "Works on iOS Safari 15+ and Chrome 90+"
+        "Works on iOS Safari 15+ and Chrome 90+",
+        "Unit test coverage meets minimum 80% for new code",
+        "Capture flow tested end-to-end with mock data",
+        "All code passes TypeScript strict mode without errors",
+        "Error states (camera denied, upload failed) handled with user feedback"
       ]
     },
     {
@@ -1663,7 +1804,11 @@
         "All mutations create audit trail in history table",
         "Invalid input returns 400 with field-level error messages",
         "Duplicate creation returns 409 Conflict with existing resource reference",
-        "Creation with missing required fields returns 400 with field list"
+        "Creation with missing required fields returns 400 with field list",
+        "Unit test coverage meets minimum 80% for new code",
+        "Service methods have corresponding unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Invalid input returns appropriate error response"
       ]
     },
     {
@@ -1693,7 +1838,11 @@
         "Users can override any confidence level suggestion",
         "API timeout set to 30 seconds with graceful fallback",
         "API errors do not block user from completing task manually",
-        "Token usage is tracked for cost monitoring"
+        "Token usage is tracked for cost monitoring",
+        "Unit test coverage meets minimum 80% for new code",
+        "AI service calls mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Graceful degradation when AI service unavailable"
       ]
     },
     {
@@ -1724,7 +1873,11 @@
         "User can clear correction history in settings",
         "API timeout set to 30 seconds with graceful fallback",
         "API errors do not block user from completing task manually",
-        "Token usage is tracked for cost monitoring"
+        "Token usage is tracked for cost monitoring",
+        "Unit test coverage meets minimum 80% for new code",
+        "AI service calls mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Graceful degradation when AI service unavailable"
       ]
     },
     {
@@ -1755,7 +1908,11 @@
         "Move project can be archived after completion",
         "Workflow state persists across app restarts",
         "Incomplete workflow can be resumed later",
-        "User can cancel workflow with confirmation"
+        "User can cancel workflow with confirmation",
+        "Unit test coverage meets minimum 80% for new code",
+        "Workflow state transitions tested with unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Edge cases (empty data, invalid state) handled gracefully"
       ]
     },
     {
@@ -1785,7 +1942,11 @@
         "Projects are scoped to user account (not shared by default)",
         "Operation completes successfully and returns expected result in offline mode or queues for sync",
         "All mutations create audit trail in history table",
-        "Invalid input returns 400 with field-level error messages"
+        "Invalid input returns 400 with field-level error messages",
+        "Unit test coverage meets minimum 80% for new code",
+        "Service methods have corresponding unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Invalid input returns appropriate error response"
       ]
     },
     {
@@ -1817,7 +1978,11 @@
         "Incomplete workflow can be resumed later",
         "User can cancel workflow with confirmation",
         "Empty list returns 200 with empty array, not 404",
-        "List supports pagination for large result sets (>50 items)"
+        "List supports pagination for large result sets (>50 items)",
+        "Unit test coverage meets minimum 80% for new code",
+        "Workflow state transitions tested with unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Edge cases (empty data, invalid state) handled gracefully"
       ]
     },
     {
@@ -1849,7 +2014,11 @@
         "Room completes when all items are packed or marked 'leave behind'",
         "Workflow state persists across app restarts",
         "Incomplete workflow can be resumed later",
-        "User can cancel workflow with confirmation"
+        "User can cancel workflow with confirmation",
+        "Unit test coverage meets minimum 80% for new code",
+        "Workflow state transitions tested with unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Edge cases (empty data, invalid state) handled gracefully"
       ]
     },
     {
@@ -1879,7 +2048,11 @@
         "Label size options: 4x6 shipping, 2x4 standard, custom",
         "Workflow state persists across app restarts",
         "Incomplete workflow can be resumed later",
-        "User can cancel workflow with confirmation"
+        "User can cancel workflow with confirmation",
+        "Unit test coverage meets minimum 80% for new code",
+        "Workflow state transitions tested with unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Edge cases (empty data, invalid state) handled gracefully"
       ]
     },
     {
@@ -1909,7 +2082,11 @@
         "Fallback instructions for unsupported printers",
         "Feature degrades gracefully when hardware unavailable",
         "Hardware permissions requested with clear purpose explanation",
-        "Battery impact is minimized for background operations"
+        "Battery impact is minimized for background operations",
+        "Unit test coverage meets minimum 80% for new code",
+        "Hardware APIs mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Fallback behavior when hardware unavailable"
       ]
     },
     {
@@ -1940,7 +2117,11 @@
         "Unpacking progress tracks containers processed vs total",
         "Workflow state persists across app restarts",
         "Incomplete workflow can be resumed later",
-        "User can cancel workflow with confirmation"
+        "User can cancel workflow with confirmation",
+        "Unit test coverage meets minimum 80% for new code",
+        "Workflow state transitions tested with unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Edge cases (empty data, invalid state) handled gracefully"
       ]
     },
     {
@@ -1973,7 +2154,11 @@
         "All mutations create audit trail in history table",
         "Invalid input returns 400 with field-level error messages",
         "Update of non-existent resource returns 404",
-        "Partial update only modifies specified fields"
+        "Partial update only modifies specified fields",
+        "Unit test coverage meets minimum 80% for new code",
+        "Service methods have corresponding unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Invalid input returns appropriate error response"
       ]
     },
     {
@@ -2004,7 +2189,10 @@
         "Completion confirmation summarizes unpack results",
         "Screen renders correctly on viewports from 320px to 1920px",
         "All interactive elements have minimum 44px touch targets",
-        "Screen reader announces dynamic content changes"
+        "Screen reader announces dynamic content changes",
+        "Component renders without errors in unit tests",
+        "Accessibility: ARIA labels present on interactive elements",
+        "All code passes TypeScript strict mode without errors"
       ]
     },
     {
@@ -2035,7 +2223,11 @@
         "Item history logs UNPACKED event with new location",
         "Workflow state persists across app restarts",
         "Incomplete workflow can be resumed later",
-        "User can cancel workflow with confirmation"
+        "User can cancel workflow with confirmation",
+        "Unit test coverage meets minimum 80% for new code",
+        "Workflow state transitions tested with unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Edge cases (empty data, invalid state) handled gracefully"
       ]
     },
     {
@@ -2065,7 +2257,11 @@
         "Essentials container highlighted in arrival verification",
         "Workflow state persists across app restarts",
         "Incomplete workflow can be resumed later",
-        "User can cancel workflow with confirmation"
+        "User can cancel workflow with confirmation",
+        "Unit test coverage meets minimum 80% for new code",
+        "Workflow state transitions tested with unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Edge cases (empty data, invalid state) handled gracefully"
       ]
     },
     {
@@ -2095,7 +2291,11 @@
         "Data currency score calculates from verification coverage",
         "Operation completes successfully and returns expected result in offline mode or queues for sync",
         "All mutations create audit trail in history table",
-        "Invalid input returns 400 with field-level error messages"
+        "Invalid input returns 400 with field-level error messages",
+        "Unit test coverage meets minimum 80% for new code",
+        "Service methods have corresponding unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Invalid input returns appropriate error response"
       ]
     },
     {
@@ -2125,7 +2325,10 @@
         "Verification session can process 20+ items in 5 minutes",
         "Screen renders correctly on viewports from 320px to 1920px",
         "All interactive elements have minimum 44px touch targets",
-        "Screen reader announces dynamic content changes"
+        "Screen reader announces dynamic content changes",
+        "Component renders without errors in unit tests",
+        "Accessibility: ARIA labels present on interactive elements",
+        "All code passes TypeScript strict mode without errors"
       ]
     },
     {
@@ -2155,7 +2358,11 @@
         "Overdue calculated when current date > expected return",
         "Operation completes successfully and returns expected result in offline mode or queues for sync",
         "All mutations create audit trail in history table",
-        "Invalid input returns 400 with field-level error messages"
+        "Invalid input returns 400 with field-level error messages",
+        "Unit test coverage meets minimum 80% for new code",
+        "Service methods have corresponding unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Invalid input returns appropriate error response"
       ]
     },
     {
@@ -2186,7 +2393,10 @@
         "Return clears loan data and updates item state",
         "Screen renders correctly on viewports from 320px to 1920px",
         "All interactive elements have minimum 44px touch targets",
-        "Screen reader announces dynamic content changes"
+        "Screen reader announces dynamic content changes",
+        "Component renders without errors in unit tests",
+        "Accessibility: ARIA labels present on interactive elements",
+        "All code passes TypeScript strict mode without errors"
       ]
     },
     {
@@ -2216,7 +2426,11 @@
         "Reminder can be snoozed for 1 week",
         "Workflow state persists across app restarts",
         "Incomplete workflow can be resumed later",
-        "User can cancel workflow with confirmation"
+        "User can cancel workflow with confirmation",
+        "Unit test coverage meets minimum 80% for new code",
+        "Workflow state transitions tested with unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Edge cases (empty data, invalid state) handled gracefully"
       ]
     },
     {
@@ -2246,7 +2460,11 @@
         "Value estimates improve total inventory valuation accuracy",
         "API timeout set to 30 seconds with graceful fallback",
         "API errors do not block user from completing task manually",
-        "Token usage is tracked for cost monitoring"
+        "Token usage is tracked for cost monitoring",
+        "Unit test coverage meets minimum 80% for new code",
+        "AI service calls mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Graceful degradation when AI service unavailable"
       ]
     },
     {
@@ -2276,7 +2494,11 @@
         "Missing items report generates for insurance if needed",
         "Workflow state persists across app restarts",
         "Incomplete workflow can be resumed later",
-        "User can cancel workflow with confirmation"
+        "User can cancel workflow with confirmation",
+        "Unit test coverage meets minimum 80% for new code",
+        "Workflow state transitions tested with unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Edge cases (empty data, invalid state) handled gracefully"
       ]
     },
     {
@@ -2309,7 +2531,10 @@
         "Time to first item is under 3 minutes from app install",
         "Screen renders correctly on viewports from 320px to 1920px",
         "All interactive elements have minimum 44px touch targets",
-        "Screen reader announces dynamic content changes"
+        "Screen reader announces dynamic content changes",
+        "Component renders without errors in unit tests",
+        "Accessibility: ARIA labels present on interactive elements",
+        "All code passes TypeScript strict mode without errors"
       ]
     },
     {
@@ -2341,7 +2566,11 @@
         "Incomplete workflow can be resumed later",
         "User can cancel workflow with confirmation",
         "Duplicate creation returns 409 Conflict with existing resource reference",
-        "Creation with missing required fields returns 400 with field list"
+        "Creation with missing required fields returns 400 with field list",
+        "Unit test coverage meets minimum 80% for new code",
+        "Workflow state transitions tested with unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Edge cases (empty data, invalid state) handled gracefully"
       ]
     },
     {
@@ -2373,7 +2602,11 @@
         "Deposited items update state to STORED",
         "Workflow state persists across app restarts",
         "Incomplete workflow can be resumed later",
-        "User can cancel workflow with confirmation"
+        "User can cancel workflow with confirmation",
+        "Unit test coverage meets minimum 80% for new code",
+        "Workflow state transitions tested with unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Edge cases (empty data, invalid state) handled gracefully"
       ]
     },
     {
@@ -2405,7 +2638,11 @@
         "Retrieval completes in one quick workflow (< 5 taps)",
         "Workflow state persists across app restarts",
         "Incomplete workflow can be resumed later",
-        "User can cancel workflow with confirmation"
+        "User can cancel workflow with confirmation",
+        "Unit test coverage meets minimum 80% for new code",
+        "Workflow state transitions tested with unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Edge cases (empty data, invalid state) handled gracefully"
       ]
     },
     {
@@ -2437,7 +2674,11 @@
         "Typical storage unit audits in under 10 minutes",
         "Workflow state persists across app restarts",
         "Incomplete workflow can be resumed later",
-        "User can cancel workflow with confirmation"
+        "User can cancel workflow with confirmation",
+        "Unit test coverage meets minimum 80% for new code",
+        "Workflow state transitions tested with unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Edge cases (empty data, invalid state) handled gracefully"
       ]
     },
     {
@@ -2467,7 +2708,11 @@
         "Reconciliation session can process 50 items quickly",
         "Operation completes successfully and returns expected result in offline mode or queues for sync",
         "All mutations create audit trail in history table",
-        "Invalid input returns 400 with field-level error messages"
+        "Invalid input returns 400 with field-level error messages",
+        "Unit test coverage meets minimum 80% for new code",
+        "Service methods have corresponding unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Invalid input returns appropriate error response"
       ]
     },
     {
@@ -2499,7 +2744,10 @@
         "All interactive elements have minimum 44px touch targets",
         "Screen reader announces dynamic content changes",
         "Passwords are never logged or exposed in error messages",
-        "Session tokens expire after 24 hours of inactivity"
+        "Session tokens expire after 24 hours of inactivity",
+        "Component renders without errors in unit tests",
+        "Accessibility: ARIA labels present on interactive elements",
+        "All code passes TypeScript strict mode without errors"
       ]
     },
     {
@@ -2529,7 +2777,11 @@
         "Large inventories (5000+) complete detection in under 30 seconds",
         "Operation completes successfully and returns expected result in offline mode or queues for sync",
         "All mutations create audit trail in history table",
-        "Invalid input returns 400 with field-level error messages"
+        "Invalid input returns 400 with field-level error messages",
+        "Unit test coverage meets minimum 80% for new code",
+        "Service methods have corresponding unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Invalid input returns appropriate error response"
       ]
     },
     {
@@ -2560,7 +2812,10 @@
         "'Not duplicates' dismisses pair permanently",
         "Screen renders correctly on viewports from 320px to 1920px",
         "All interactive elements have minimum 44px touch targets",
-        "Screen reader announces dynamic content changes"
+        "Screen reader announces dynamic content changes",
+        "Component renders without errors in unit tests",
+        "Accessibility: ARIA labels present on interactive elements",
+        "All code passes TypeScript strict mode without errors"
       ]
     },
     {
@@ -2590,7 +2845,11 @@
         "Operation log pruned daily to manage storage",
         "Admin actions require confirmation for destructive operations",
         "Changes are logged with actor and timestamp",
-        "Settings persist across sessions"
+        "Settings persist across sessions",
+        "Unit test coverage meets minimum 80% for new code",
+        "Permission checks verified in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Unauthorized access returns 403 with appropriate message"
       ]
     },
     {
@@ -2620,7 +2879,10 @@
         "Undo unavailable toast shows after expiration",
         "Screen renders correctly on viewports from 320px to 1920px",
         "All interactive elements have minimum 44px touch targets",
-        "Screen reader announces dynamic content changes"
+        "Screen reader announces dynamic content changes",
+        "Component renders without errors in unit tests",
+        "Accessibility: ARIA labels present on interactive elements",
+        "All code passes TypeScript strict mode without errors"
       ]
     },
     {
@@ -2650,7 +2912,11 @@
         "'Found' action restores to ACTIVE with new location",
         "Operation completes successfully and returns expected result in offline mode or queues for sync",
         "All mutations create audit trail in history table",
-        "Invalid input returns 400 with field-level error messages"
+        "Invalid input returns 400 with field-level error messages",
+        "Unit test coverage meets minimum 80% for new code",
+        "Service methods have corresponding unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Invalid input returns appropriate error response"
       ]
     },
     {
@@ -2680,7 +2946,11 @@
         "Disposed items excluded from main inventory counts",
         "Operation completes successfully and returns expected result in offline mode or queues for sync",
         "All mutations create audit trail in history table",
-        "Invalid input returns 400 with field-level error messages"
+        "Invalid input returns 400 with field-level error messages",
+        "Unit test coverage meets minimum 80% for new code",
+        "Service methods have corresponding unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Invalid input returns appropriate error response"
       ]
     },
     {
@@ -2711,7 +2981,10 @@
         "Disposed items move to Archive section",
         "Screen renders correctly on viewports from 320px to 1920px",
         "All interactive elements have minimum 44px touch targets",
-        "Screen reader announces dynamic content changes"
+        "Screen reader announces dynamic content changes",
+        "Component renders without errors in unit tests",
+        "Accessibility: ARIA labels present on interactive elements",
+        "All code passes TypeScript strict mode without errors"
       ]
     },
     {
@@ -2744,7 +3017,11 @@
         "All mutations create audit trail in history table",
         "Invalid input returns 400 with field-level error messages",
         "Update of non-existent resource returns 404",
-        "Partial update only modifies specified fields"
+        "Partial update only modifies specified fields",
+        "Unit test coverage meets minimum 80% for new code",
+        "Service methods have corresponding unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Invalid input returns appropriate error response"
       ]
     },
     {
@@ -2775,7 +3052,10 @@
         "Cancel selection exits mode and clears selections",
         "Screen renders correctly on viewports from 320px to 1920px",
         "All interactive elements have minimum 44px touch targets",
-        "Screen reader announces dynamic content changes"
+        "Screen reader announces dynamic content changes",
+        "Component renders without errors in unit tests",
+        "Accessibility: ARIA labels present on interactive elements",
+        "All code passes TypeScript strict mode without errors"
       ]
     },
     {
@@ -2805,7 +3085,10 @@
         "Illustrations make empty states friendly, not stark",
         "Screen renders correctly on viewports from 320px to 1920px",
         "All interactive elements have minimum 44px touch targets",
-        "Screen reader announces dynamic content changes"
+        "Screen reader announces dynamic content changes",
+        "Component renders without errors in unit tests",
+        "Accessibility: ARIA labels present on interactive elements",
+        "All code passes TypeScript strict mode without errors"
       ]
     },
     {
@@ -2836,7 +3119,10 @@
         "Error messages use friendly, non-technical language",
         "Screen renders correctly on viewports from 320px to 1920px",
         "All interactive elements have minimum 44px touch targets",
-        "Screen reader announces dynamic content changes"
+        "Screen reader announces dynamic content changes",
+        "Component renders without errors in unit tests",
+        "Accessibility: ARIA labels present on interactive elements",
+        "All code passes TypeScript strict mode without errors"
       ]
     },
     {
@@ -2869,7 +3155,11 @@
         "Rate limits are respected with backoff strategy",
         "No payment card data stored locally or in database",
         "Payment webhooks verify Stripe signature",
-        "Subscription status checked server-side, not client-side"
+        "Subscription status checked server-side, not client-side",
+        "Unit test coverage meets minimum 80% for new code",
+        "External API calls mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Error handling for API failures with user-friendly messages"
       ]
     },
     {
@@ -2902,7 +3192,10 @@
         "Screen reader announces dynamic content changes",
         "No payment card data stored locally or in database",
         "Payment webhooks verify Stripe signature",
-        "Subscription status checked server-side, not client-side"
+        "Subscription status checked server-side, not client-side",
+        "Component renders without errors in unit tests",
+        "Accessibility: ARIA labels present on interactive elements",
+        "All code passes TypeScript strict mode without errors"
       ]
     },
     {
@@ -2966,7 +3259,11 @@
         "CSV opens correctly in Excel, Google Sheets, Numbers",
         "Export includes all user data for the selected scope",
         "Large exports (>1000 items) show progress indicator",
-        "Export file is downloadable on mobile and desktop"
+        "Export file is downloadable on mobile and desktop",
+        "Unit test coverage meets minimum 80% for new code",
+        "Export format validated against schema in tests",
+        "All code passes TypeScript strict mode without errors",
+        "Large dataset export tested (1000+ items)"
       ]
     },
     {
@@ -2997,7 +3294,11 @@
         "PDF renders correctly on all major PDF viewers",
         "Export includes all user data for the selected scope",
         "Large exports (>1000 items) show progress indicator",
-        "Export file is downloadable on mobile and desktop"
+        "Export file is downloadable on mobile and desktop",
+        "Unit test coverage meets minimum 80% for new code",
+        "Export format validated against schema in tests",
+        "All code passes TypeScript strict mode without errors",
+        "Large dataset export tested (1000+ items)"
       ]
     },
     {
@@ -3028,7 +3329,10 @@
         "Download initiates immediately on confirmation",
         "Screen renders correctly on viewports from 320px to 1920px",
         "All interactive elements have minimum 44px touch targets",
-        "Screen reader announces dynamic content changes"
+        "Screen reader announces dynamic content changes",
+        "Component renders without errors in unit tests",
+        "Accessibility: ARIA labels present on interactive elements",
+        "All code passes TypeScript strict mode without errors"
       ]
     },
     {
@@ -3059,7 +3363,11 @@
         "Report includes generation date and inventory summary",
         "Export includes all user data for the selected scope",
         "Large exports (>1000 items) show progress indicator",
-        "Export file is downloadable on mobile and desktop"
+        "Export file is downloadable on mobile and desktop",
+        "Unit test coverage meets minimum 80% for new code",
+        "Export format validated against schema in tests",
+        "All code passes TypeScript strict mode without errors",
+        "Large dataset export tested (1000+ items)"
       ]
     },
     {
@@ -3089,7 +3397,11 @@
         "Extended data exports in CSV and PDF reports",
         "Export includes all user data for the selected scope",
         "Large exports (>1000 items) show progress indicator",
-        "Export file is downloadable on mobile and desktop"
+        "Export file is downloadable on mobile and desktop",
+        "Unit test coverage meets minimum 80% for new code",
+        "Export format validated against schema in tests",
+        "All code passes TypeScript strict mode without errors",
+        "Large dataset export tested (1000+ items)"
       ]
     },
     {
@@ -3121,7 +3433,11 @@
         "Document storage counts against tier limits",
         "Captured data is preserved if process is interrupted",
         "Permission denial shows explanation and alternative path",
-        "Works on iOS Safari 15+ and Chrome 90+"
+        "Works on iOS Safari 15+ and Chrome 90+",
+        "Unit test coverage meets minimum 80% for new code",
+        "Capture flow tested end-to-end with mock data",
+        "All code passes TypeScript strict mode without errors",
+        "Error states (camera denied, upload failed) handled with user feedback"
       ]
     },
     {
@@ -3153,7 +3469,11 @@
         "Statistics included in PDF report cover page",
         "Operation completes successfully and returns expected result in offline mode or queues for sync",
         "All mutations create audit trail in history table",
-        "Invalid input returns 400 with field-level error messages"
+        "Invalid input returns 400 with field-level error messages",
+        "Unit test coverage meets minimum 80% for new code",
+        "Service methods have corresponding unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Invalid input returns appropriate error response"
       ]
     },
     {
@@ -3184,7 +3504,11 @@
         "Summary shows successful imports and errors with details",
         "Captured data is preserved if process is interrupted",
         "Permission denial shows explanation and alternative path",
-        "Works on iOS Safari 15+ and Chrome 90+"
+        "Works on iOS Safari 15+ and Chrome 90+",
+        "Unit test coverage meets minimum 80% for new code",
+        "Capture flow tested end-to-end with mock data",
+        "All code passes TypeScript strict mode without errors",
+        "Error states (camera denied, upload failed) handled with user feedback"
       ]
     },
     {
@@ -3218,7 +3542,11 @@
         "Changes are logged with actor and timestamp",
         "Settings persist across sessions",
         "Deletion of non-existent resource returns 404",
-        "Deletion is prevented if resource has dependent children (or cascades with warning)"
+        "Deletion is prevented if resource has dependent children (or cascades with warning)",
+        "Unit test coverage meets minimum 80% for new code",
+        "Permission checks verified in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Unauthorized access returns 403 with appropriate message"
       ]
     },
     {
@@ -3249,7 +3577,11 @@
         "Code signing configured for both platforms",
         "Feature degrades gracefully when hardware unavailable",
         "Hardware permissions requested with clear purpose explanation",
-        "Battery impact is minimized for background operations"
+        "Battery impact is minimized for background operations",
+        "Unit test coverage meets minimum 80% for new code",
+        "Hardware APIs mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Fallback behavior when hardware unavailable"
       ]
     },
     {
@@ -3280,7 +3612,11 @@
         "Supported tracker types documented",
         "Feature degrades gracefully when hardware unavailable",
         "Hardware permissions requested with clear purpose explanation",
-        "Battery impact is minimized for background operations"
+        "Battery impact is minimized for background operations",
+        "Unit test coverage meets minimum 80% for new code",
+        "Hardware APIs mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Fallback behavior when hardware unavailable"
       ]
     },
     {
@@ -3311,7 +3647,11 @@
         "NFC read completes within 1 second of tap",
         "Feature degrades gracefully when hardware unavailable",
         "Hardware permissions requested with clear purpose explanation",
-        "Battery impact is minimized for background operations"
+        "Battery impact is minimized for background operations",
+        "Unit test coverage meets minimum 80% for new code",
+        "Hardware APIs mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Fallback behavior when hardware unavailable"
       ]
     },
     {
@@ -3342,7 +3682,11 @@
         "Written tags work with read functionality",
         "Feature degrades gracefully when hardware unavailable",
         "Hardware permissions requested with clear purpose explanation",
-        "Battery impact is minimized for background operations"
+        "Battery impact is minimized for background operations",
+        "Unit test coverage meets minimum 80% for new code",
+        "Hardware APIs mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Fallback behavior when hardware unavailable"
       ]
     },
     {
@@ -3373,7 +3717,11 @@
         "Common printers supported: Brother QL series, DYMO",
         "Feature degrades gracefully when hardware unavailable",
         "Hardware permissions requested with clear purpose explanation",
-        "Battery impact is minimized for background operations"
+        "Battery impact is minimized for background operations",
+        "Unit test coverage meets minimum 80% for new code",
+        "Hardware APIs mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Fallback behavior when hardware unavailable"
       ]
     },
     {
@@ -3405,7 +3753,11 @@
         "Backup size and date displayed before download",
         "Export includes all user data for the selected scope",
         "Large exports (>1000 items) show progress indicator",
-        "Export file is downloadable on mobile and desktop"
+        "Export file is downloadable on mobile and desktop",
+        "Unit test coverage meets minimum 80% for new code",
+        "Export format validated against schema in tests",
+        "All code passes TypeScript strict mode without errors",
+        "Large dataset export tested (1000+ items)"
       ]
     },
     {
@@ -3438,7 +3790,11 @@
         "All mutations create audit trail in history table",
         "Invalid input returns 400 with field-level error messages",
         "Sync conflict shows both versions for user resolution",
-        "Sync failure preserves local changes for retry"
+        "Sync failure preserves local changes for retry",
+        "Unit test coverage meets minimum 80% for new code",
+        "Service methods have corresponding unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Invalid input returns appropriate error response"
       ]
     },
     {
@@ -3470,7 +3826,11 @@
         "Feature disabled by default, user must enable",
         "Feature degrades gracefully when hardware unavailable",
         "Hardware permissions requested with clear purpose explanation",
-        "Battery impact is minimized for background operations"
+        "Battery impact is minimized for background operations",
+        "Unit test coverage meets minimum 80% for new code",
+        "Hardware APIs mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Fallback behavior when hardware unavailable"
       ]
     },
     {
@@ -3501,7 +3861,11 @@
         "Review feedback addressed promptly for approval",
         "Feature degrades gracefully when hardware unavailable",
         "Hardware permissions requested with clear purpose explanation",
-        "Battery impact is minimized for background operations"
+        "Battery impact is minimized for background operations",
+        "Unit test coverage meets minimum 80% for new code",
+        "Hardware APIs mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Fallback behavior when hardware unavailable"
       ]
     },
     {
@@ -3532,7 +3896,11 @@
         "Example client demonstrates API usage",
         "External API failures are handled with retry and fallback",
         "API keys are stored securely (not in client code)",
-        "Rate limits are respected with backoff strategy"
+        "Rate limits are respected with backoff strategy",
+        "Unit test coverage meets minimum 80% for new code",
+        "External API calls mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Error handling for API failures with user-friendly messages"
       ]
     },
     {
@@ -3564,7 +3932,11 @@
         "Premium tier required for API access",
         "External API failures are handled with retry and fallback",
         "API keys are stored securely (not in client code)",
-        "Rate limits are respected with backoff strategy"
+        "Rate limits are respected with backoff strategy",
+        "Unit test coverage meets minimum 80% for new code",
+        "External API calls mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Error handling for API failures with user-friendly messages"
       ]
     },
     {
@@ -3595,7 +3967,11 @@
         "MCP tools discoverable via protocol",
         "External API failures are handled with retry and fallback",
         "API keys are stored securely (not in client code)",
-        "Rate limits are respected with backoff strategy"
+        "Rate limits are respected with backoff strategy",
+        "Unit test coverage meets minimum 80% for new code",
+        "External API calls mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Error handling for API failures with user-friendly messages"
       ]
     },
     {
@@ -3626,7 +4002,11 @@
         "Action outcomes communicated to requesting agent",
         "External API failures are handled with retry and fallback",
         "API keys are stored securely (not in client code)",
-        "Rate limits are respected with backoff strategy"
+        "Rate limits are respected with backoff strategy",
+        "Unit test coverage meets minimum 80% for new code",
+        "External API calls mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Error handling for API failures with user-friendly messages"
       ]
     },
     {
@@ -3657,7 +4037,11 @@
         "Member activity shows who changed what",
         "Operation completes successfully and returns expected result in offline mode or queues for sync",
         "All mutations create audit trail in history table",
-        "Invalid input returns 400 with field-level error messages"
+        "Invalid input returns 400 with field-level error messages",
+        "Unit test coverage meets minimum 80% for new code",
+        "Service methods have corresponding unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Invalid input returns appropriate error response"
       ]
     },
     {
@@ -3687,7 +4071,11 @@
         "Permission changes logged in history",
         "Admin actions require confirmation for destructive operations",
         "Changes are logged with actor and timestamp",
-        "Settings persist across sessions"
+        "Settings persist across sessions",
+        "Unit test coverage meets minimum 80% for new code",
+        "Permission checks verified in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Unauthorized access returns 403 with appropriate message"
       ]
     },
     {
@@ -3718,7 +4106,11 @@
         "Link works without recipient needing account",
         "Workflow state persists across app restarts",
         "Incomplete workflow can be resumed later",
-        "User can cancel workflow with confirmation"
+        "User can cancel workflow with confirmation",
+        "Unit test coverage meets minimum 80% for new code",
+        "Workflow state transitions tested with unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Edge cases (empty data, invalid state) handled gracefully"
       ]
     },
     {
@@ -3748,7 +4140,11 @@
         "Network membership can be revoked",
         "Operation completes successfully and returns expected result in offline mode or queues for sync",
         "All mutations create audit trail in history table",
-        "Invalid input returns 400 with field-level error messages"
+        "Invalid input returns 400 with field-level error messages",
+        "Unit test coverage meets minimum 80% for new code",
+        "Service methods have corresponding unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Invalid input returns appropriate error response"
       ]
     },
     {
@@ -3780,7 +4176,11 @@
         "Package downloads as ZIP file",
         "Export includes all user data for the selected scope",
         "Large exports (>1000 items) show progress indicator",
-        "Export file is downloadable on mobile and desktop"
+        "Export file is downloadable on mobile and desktop",
+        "Unit test coverage meets minimum 80% for new code",
+        "Export format validated against schema in tests",
+        "All code passes TypeScript strict mode without errors",
+        "Large dataset export tested (1000+ items)"
       ]
     },
     {
@@ -3811,7 +4211,11 @@
         "Export includes contact information and instructions",
         "Workflow state persists across app restarts",
         "Incomplete workflow can be resumed later",
-        "User can cancel workflow with confirmation"
+        "User can cancel workflow with confirmation",
+        "Unit test coverage meets minimum 80% for new code",
+        "Workflow state transitions tested with unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Edge cases (empty data, invalid state) handled gracefully"
       ]
     },
     {
@@ -3841,7 +4245,11 @@
         "Provenance searchable for finding gifts/inheritances",
         "Operation completes successfully and returns expected result in offline mode or queues for sync",
         "All mutations create audit trail in history table",
-        "Invalid input returns 400 with field-level error messages"
+        "Invalid input returns 400 with field-level error messages",
+        "Unit test coverage meets minimum 80% for new code",
+        "Service methods have corresponding unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Invalid input returns appropriate error response"
       ]
     },
     {
@@ -3872,7 +4280,11 @@
         "Project completes when all items decided",
         "Workflow state persists across app restarts",
         "Incomplete workflow can be resumed later",
-        "User can cancel workflow with confirmation"
+        "User can cancel workflow with confirmation",
+        "Unit test coverage meets minimum 80% for new code",
+        "Workflow state transitions tested with unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Edge cases (empty data, invalid state) handled gracefully"
       ]
     },
     {
@@ -3904,7 +4316,11 @@
         "Large exports (>1000 items) show progress indicator",
         "Export file is downloadable on mobile and desktop",
         "Empty list returns 200 with empty array, not 404",
-        "List supports pagination for large result sets (>50 items)"
+        "List supports pagination for large result sets (>50 items)",
+        "Unit test coverage meets minimum 80% for new code",
+        "Export format validated against schema in tests",
+        "All code passes TypeScript strict mode without errors",
+        "Large dataset export tested (1000+ items)"
       ]
     },
     {
@@ -3935,7 +4351,11 @@
         "'Add toaster to kitchen' creates item in Kitchen location",
         "Captured data is preserved if process is interrupted",
         "Permission denial shows explanation and alternative path",
-        "Works on iOS Safari 15+ and Chrome 90+"
+        "Works on iOS Safari 15+ and Chrome 90+",
+        "Unit test coverage meets minimum 80% for new code",
+        "Capture flow tested end-to-end with mock data",
+        "All code passes TypeScript strict mode without errors",
+        "Error states (camera denied, upload failed) handled with user feedback"
       ]
     },
     {
@@ -3965,7 +4385,11 @@
         "Condition impacts insurance and resale value estimates",
         "Operation completes successfully and returns expected result in offline mode or queues for sync",
         "All mutations create audit trail in history table",
-        "Invalid input returns 400 with field-level error messages"
+        "Invalid input returns 400 with field-level error messages",
+        "Unit test coverage meets minimum 80% for new code",
+        "Service methods have corresponding unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Invalid input returns appropriate error response"
       ]
     },
     {
@@ -3999,7 +4423,10 @@
         "All interactive elements have minimum 44px touch targets",
         "Screen reader announces dynamic content changes",
         "Update of non-existent resource returns 404",
-        "Partial update only modifies specified fields"
+        "Partial update only modifies specified fields",
+        "Component renders without errors in unit tests",
+        "Accessibility: ARIA labels present on interactive elements",
+        "All code passes TypeScript strict mode without errors"
       ]
     },
     {
@@ -4031,7 +4458,11 @@
         "Reminder suggests rotation at season changes",
         "Workflow state persists across app restarts",
         "Incomplete workflow can be resumed later",
-        "User can cancel workflow with confirmation"
+        "User can cancel workflow with confirmation",
+        "Unit test coverage meets minimum 80% for new code",
+        "Workflow state transitions tested with unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Edge cases (empty data, invalid state) handled gracefully"
       ]
     },
     {
@@ -4063,7 +4494,11 @@
         "Notification when new high-value item added without docs",
         "Workflow state persists across app restarts",
         "Incomplete workflow can be resumed later",
-        "User can cancel workflow with confirmation"
+        "User can cancel workflow with confirmation",
+        "Unit test coverage meets minimum 80% for new code",
+        "Workflow state transitions tested with unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Edge cases (empty data, invalid state) handled gracefully"
       ]
     },
     {
@@ -4094,7 +4529,11 @@
         "Appraisals included in insurance export reports",
         "Operation completes successfully and returns expected result in offline mode or queues for sync",
         "All mutations create audit trail in history table",
-        "Invalid input returns 400 with field-level error messages"
+        "Invalid input returns 400 with field-level error messages",
+        "Unit test coverage meets minimum 80% for new code",
+        "Service methods have corresponding unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Invalid input returns appropriate error response"
       ]
     },
     {
@@ -4126,7 +4565,11 @@
         "Notes version history maintained for audit",
         "Workflow state persists across app restarts",
         "Incomplete workflow can be resumed later",
-        "User can cancel workflow with confirmation"
+        "User can cancel workflow with confirmation",
+        "Unit test coverage meets minimum 80% for new code",
+        "Workflow state transitions tested with unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Edge cases (empty data, invalid state) handled gracefully"
       ]
     },
     {
@@ -4157,7 +4600,11 @@
         "Sales summary available for tax reporting",
         "Operation completes successfully and returns expected result in offline mode or queues for sync",
         "All mutations create audit trail in history table",
-        "Invalid input returns 400 with field-level error messages"
+        "Invalid input returns 400 with field-level error messages",
+        "Unit test coverage meets minimum 80% for new code",
+        "Service methods have corresponding unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Invalid input returns appropriate error response"
       ]
     },
     {
@@ -4189,7 +4636,11 @@
         "Expiration alerts for perishables",
         "Workflow state persists across app restarts",
         "Incomplete workflow can be resumed later",
-        "User can cancel workflow with confirmation"
+        "User can cancel workflow with confirmation",
+        "Unit test coverage meets minimum 80% for new code",
+        "Workflow state transitions tested with unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Edge cases (empty data, invalid state) handled gracefully"
       ]
     },
     {
@@ -4221,7 +4672,11 @@
         "Ambiguous queries ask for clarification",
         "API timeout set to 30 seconds with graceful fallback",
         "API errors do not block user from completing task manually",
-        "Token usage is tracked for cost monitoring"
+        "Token usage is tracked for cost monitoring",
+        "Unit test coverage meets minimum 80% for new code",
+        "AI service calls mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Graceful degradation when AI service unavailable"
       ]
     },
     {
@@ -4253,7 +4708,11 @@
         "System learns from user decisions to improve suggestions",
         "API timeout set to 30 seconds with graceful fallback",
         "API errors do not block user from completing task manually",
-        "Token usage is tracked for cost monitoring"
+        "Token usage is tracked for cost monitoring",
+        "Unit test coverage meets minimum 80% for new code",
+        "AI service calls mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Graceful degradation when AI service unavailable"
       ]
     },
     {
@@ -4287,7 +4746,11 @@
         "Incomplete workflow can be resumed later",
         "User can cancel workflow with confirmation",
         "Empty list returns 200 with empty array, not 404",
-        "List supports pagination for large result sets (>50 items)"
+        "List supports pagination for large result sets (>50 items)",
+        "Unit test coverage meets minimum 80% for new code",
+        "Workflow state transitions tested with unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Edge cases (empty data, invalid state) handled gracefully"
       ]
     },
     {
@@ -4319,7 +4782,11 @@
         "Manual 'mark loaded' option if QR scan fails",
         "Workflow state persists across app restarts",
         "Incomplete workflow can be resumed later",
-        "User can cancel workflow with confirmation"
+        "User can cancel workflow with confirmation",
+        "Unit test coverage meets minimum 80% for new code",
+        "Workflow state transitions tested with unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Edge cases (empty data, invalid state) handled gracefully"
       ]
     },
     {
@@ -4351,7 +4818,11 @@
         "Arrival report generates with any discrepancies noted",
         "Workflow state persists across app restarts",
         "Incomplete workflow can be resumed later",
-        "User can cancel workflow with confirmation"
+        "User can cancel workflow with confirmation",
+        "Unit test coverage meets minimum 80% for new code",
+        "Workflow state transitions tested with unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Edge cases (empty data, invalid state) handled gracefully"
       ]
     },
     {
@@ -4382,7 +4853,11 @@
         "Apple privacy requirements strictly followed",
         "Feature degrades gracefully when hardware unavailable",
         "Hardware permissions requested with clear purpose explanation",
-        "Battery impact is minimized for background operations"
+        "Battery impact is minimized for background operations",
+        "Unit test coverage meets minimum 80% for new code",
+        "Hardware APIs mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Fallback behavior when hardware unavailable"
       ]
     },
     {
@@ -4413,7 +4888,11 @@
         "Tile network features supported for lost items",
         "Feature degrades gracefully when hardware unavailable",
         "Hardware permissions requested with clear purpose explanation",
-        "Battery impact is minimized for background operations"
+        "Battery impact is minimized for background operations",
+        "Unit test coverage meets minimum 80% for new code",
+        "Hardware APIs mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Fallback behavior when hardware unavailable"
       ]
     },
     {
@@ -4447,7 +4926,11 @@
         "API keys are stored securely (not in client code)",
         "Rate limits are respected with backoff strategy",
         "Passwords are never logged or exposed in error messages",
-        "Session tokens expire after 24 hours of inactivity"
+        "Session tokens expire after 24 hours of inactivity",
+        "Unit test coverage meets minimum 80% for new code",
+        "External API calls mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Error handling for API failures with user-friendly messages"
       ]
     },
     {
@@ -4478,7 +4961,11 @@
         "Delivery status logged per webhook",
         "External API failures are handled with retry and fallback",
         "API keys are stored securely (not in client code)",
-        "Rate limits are respected with backoff strategy"
+        "Rate limits are respected with backoff strategy",
+        "Unit test coverage meets minimum 80% for new code",
+        "External API calls mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Error handling for API failures with user-friendly messages"
       ]
     },
     {
@@ -4509,7 +4996,11 @@
         "Pagination loads older events on scroll",
         "Operation completes successfully and returns expected result in offline mode or queues for sync",
         "All mutations create audit trail in history table",
-        "Invalid input returns 400 with field-level error messages"
+        "Invalid input returns 400 with field-level error messages",
+        "Unit test coverage meets minimum 80% for new code",
+        "Service methods have corresponding unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Invalid input returns appropriate error response"
       ]
     },
     {
@@ -4540,7 +5031,11 @@
         "Verification events shown along location timeline",
         "Operation completes successfully and returns expected result in offline mode or queues for sync",
         "All mutations create audit trail in history table",
-        "Invalid input returns 400 with field-level error messages"
+        "Invalid input returns 400 with field-level error messages",
+        "Unit test coverage meets minimum 80% for new code",
+        "Service methods have corresponding unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Invalid input returns appropriate error response"
       ]
     },
     {
@@ -4571,7 +5066,10 @@
         "Card renders efficiently in virtualized lists (no jank at 100+ items)",
         "Screen renders correctly on viewports from 320px to 1920px",
         "All interactive elements have minimum 44px touch targets",
-        "Screen reader announces dynamic content changes"
+        "Screen reader announces dynamic content changes",
+        "Component renders without errors in unit tests",
+        "Accessibility: ARIA labels present on interactive elements",
+        "All code passes TypeScript strict mode without errors"
       ]
     },
     {
@@ -4603,7 +5101,10 @@
         "Card renders consistently across list and grid views",
         "Screen renders correctly on viewports from 320px to 1920px",
         "All interactive elements have minimum 44px touch targets",
-        "Screen reader announces dynamic content changes"
+        "Screen reader announces dynamic content changes",
+        "Component renders without errors in unit tests",
+        "Accessibility: ARIA labels present on interactive elements",
+        "All code passes TypeScript strict mode without errors"
       ]
     },
     {
@@ -4634,7 +5135,10 @@
         "Selection returns complete location path object",
         "Screen renders correctly on viewports from 320px to 1920px",
         "All interactive elements have minimum 44px touch targets",
-        "Screen reader announces dynamic content changes"
+        "Screen reader announces dynamic content changes",
+        "Component renders without errors in unit tests",
+        "Accessibility: ARIA labels present on interactive elements",
+        "All code passes TypeScript strict mode without errors"
       ]
     },
     {
@@ -4757,7 +5261,11 @@
         "All mutations create audit trail in history table",
         "Invalid input returns 400 with field-level error messages",
         "Empty search query returns recent/popular items, not error",
-        "Special characters in search are escaped properly"
+        "Special characters in search are escaped properly",
+        "Unit test coverage meets minimum 80% for new code",
+        "Service methods have corresponding unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Invalid input returns appropriate error response"
       ]
     },
     {
@@ -4790,7 +5298,11 @@
         "Incomplete workflow can be resumed later",
         "User can cancel workflow with confirmation",
         "Empty search query returns recent/popular items, not error",
-        "Special characters in search are escaped properly"
+        "Special characters in search are escaped properly",
+        "Unit test coverage meets minimum 80% for new code",
+        "Workflow state transitions tested with unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Edge cases (empty data, invalid state) handled gracefully"
       ]
     },
     {
@@ -4821,7 +5333,11 @@
         "'Clear recent' option removes access history",
         "Operation completes successfully and returns expected result in offline mode or queues for sync",
         "All mutations create audit trail in history table",
-        "Invalid input returns 400 with field-level error messages"
+        "Invalid input returns 400 with field-level error messages",
+        "Unit test coverage meets minimum 80% for new code",
+        "Service methods have corresponding unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Invalid input returns appropriate error response"
       ]
     },
     {
@@ -4852,7 +5368,11 @@
         "Streak tracking can be disabled in settings",
         "Workflow state persists across app restarts",
         "Incomplete workflow can be resumed later",
-        "User can cancel workflow with confirmation"
+        "User can cancel workflow with confirmation",
+        "Unit test coverage meets minimum 80% for new code",
+        "Workflow state transitions tested with unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Edge cases (empty data, invalid state) handled gracefully"
       ]
     },
     {
@@ -4886,7 +5406,11 @@
         "Incomplete workflow can be resumed later",
         "User can cancel workflow with confirmation",
         "Passwords are never logged or exposed in error messages",
-        "Session tokens expire after 24 hours of inactivity"
+        "Session tokens expire after 24 hours of inactivity",
+        "Unit test coverage meets minimum 80% for new code",
+        "Workflow state transitions tested with unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Edge cases (empty data, invalid state) handled gracefully"
       ]
     },
     {
@@ -4918,7 +5442,11 @@
         "TRANSFERRED events logged with heir details",
         "Workflow state persists across app restarts",
         "Incomplete workflow can be resumed later",
-        "User can cancel workflow with confirmation"
+        "User can cancel workflow with confirmation",
+        "Unit test coverage meets minimum 80% for new code",
+        "Workflow state transitions tested with unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Edge cases (empty data, invalid state) handled gracefully"
       ]
     },
     {
@@ -4980,7 +5508,11 @@
         "A/B testing framework supports integration placement tests",
         "External API failures are handled with retry and fallback",
         "API keys are stored securely (not in client code)",
-        "Rate limits are respected with backoff strategy"
+        "Rate limits are respected with backoff strategy",
+        "Unit test coverage meets minimum 80% for new code",
+        "External API calls mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Error handling for API failures with user-friendly messages"
       ]
     },
     {
@@ -5011,7 +5543,11 @@
         "Attribution passes through to partner conversion tracking",
         "External API failures are handled with retry and fallback",
         "API keys are stored securely (not in client code)",
-        "Rate limits are respected with backoff strategy"
+        "Rate limits are respected with backoff strategy",
+        "Unit test coverage meets minimum 80% for new code",
+        "External API calls mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Error handling for API failures with user-friendly messages"
       ]
     },
     {
@@ -5043,7 +5579,11 @@
         "Booking conversion tracked",
         "External API failures are handled with retry and fallback",
         "API keys are stored securely (not in client code)",
-        "Rate limits are respected with backoff strategy"
+        "Rate limits are respected with backoff strategy",
+        "Unit test coverage meets minimum 80% for new code",
+        "External API calls mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Error handling for API failures with user-friendly messages"
       ]
     },
     {
@@ -5075,7 +5615,11 @@
         "Labor needed estimates based on item count and weight",
         "External API failures are handled with retry and fallback",
         "API keys are stored securely (not in client code)",
-        "Rate limits are respected with backoff strategy"
+        "Rate limits are respected with backoff strategy",
+        "Unit test coverage meets minimum 80% for new code",
+        "External API calls mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Error handling for API failures with user-friendly messages"
       ]
     },
     {
@@ -5108,7 +5652,11 @@
         "Conversion tracked through quote-to-booking funnel",
         "External API failures are handled with retry and fallback",
         "API keys are stored securely (not in client code)",
-        "Rate limits are respected with backoff strategy"
+        "Rate limits are respected with backoff strategy",
+        "Unit test coverage meets minimum 80% for new code",
+        "External API calls mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Error handling for API failures with user-friendly messages"
       ]
     },
     {
@@ -5140,7 +5688,11 @@
         "Supply reminders at packing phase of move project",
         "External API failures are handled with retry and fallback",
         "API keys are stored securely (not in client code)",
-        "Rate limits are respected with backoff strategy"
+        "Rate limits are respected with backoff strategy",
+        "Unit test coverage meets minimum 80% for new code",
+        "External API calls mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Error handling for API failures with user-friendly messages"
       ]
     },
     {
@@ -5171,7 +5723,11 @@
         "Progress tracking for completed vs pending changes",
         "External API failures are handled with retry and fallback",
         "API keys are stored securely (not in client code)",
-        "Rate limits are respected with backoff strategy"
+        "Rate limits are respected with backoff strategy",
+        "Unit test coverage meets minimum 80% for new code",
+        "External API calls mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Error handling for API failures with user-friendly messages"
       ]
     },
     {
@@ -5202,7 +5758,11 @@
         "Confirmation tracking for each utility setup",
         "External API failures are handled with retry and fallback",
         "API keys are stored securely (not in client code)",
-        "Rate limits are respected with backoff strategy"
+        "Rate limits are respected with backoff strategy",
+        "Unit test coverage meets minimum 80% for new code",
+        "External API calls mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Error handling for API failures with user-friendly messages"
       ]
     },
     {
@@ -5234,7 +5794,11 @@
         "Cleaning confirmation tracked in move project",
         "External API failures are handled with retry and fallback",
         "API keys are stored securely (not in client code)",
-        "Rate limits are respected with backoff strategy"
+        "Rate limits are respected with backoff strategy",
+        "Unit test coverage meets minimum 80% for new code",
+        "External API calls mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Error handling for API failures with user-friendly messages"
       ]
     },
     {
@@ -5267,7 +5831,11 @@
         "Claim process guidance provided",
         "External API failures are handled with retry and fallback",
         "API keys are stored securely (not in client code)",
-        "Rate limits are respected with backoff strategy"
+        "Rate limits are respected with backoff strategy",
+        "Unit test coverage meets minimum 80% for new code",
+        "External API calls mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Error handling for API failures with user-friendly messages"
       ]
     },
     {
@@ -5299,7 +5867,11 @@
         "Reservation conversion tracked",
         "External API failures are handled with retry and fallback",
         "API keys are stored securely (not in client code)",
-        "Rate limits are respected with backoff strategy"
+        "Rate limits are respected with backoff strategy",
+        "Unit test coverage meets minimum 80% for new code",
+        "External API calls mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Error handling for API failures with user-friendly messages"
       ]
     },
     {
@@ -5331,7 +5903,11 @@
         "Inventory sync between app and storage provider",
         "External API failures are handled with retry and fallback",
         "API keys are stored securely (not in client code)",
-        "Rate limits are respected with backoff strategy"
+        "Rate limits are respected with backoff strategy",
+        "Unit test coverage meets minimum 80% for new code",
+        "External API calls mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Error handling for API failures with user-friendly messages"
       ]
     },
     {
@@ -5362,7 +5938,11 @@
         "Supply checklist for storage setup",
         "External API failures are handled with retry and fallback",
         "API keys are stored securely (not in client code)",
-        "Rate limits are respected with backoff strategy"
+        "Rate limits are respected with backoff strategy",
+        "Unit test coverage meets minimum 80% for new code",
+        "External API calls mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Error handling for API failures with user-friendly messages"
       ]
     },
     {
@@ -5395,7 +5975,11 @@
         "Quote-to-policy conversion tracked",
         "External API failures are handled with retry and fallback",
         "API keys are stored securely (not in client code)",
-        "Rate limits are respected with backoff strategy"
+        "Rate limits are respected with backoff strategy",
+        "Unit test coverage meets minimum 80% for new code",
+        "External API calls mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Error handling for API failures with user-friendly messages"
       ]
     },
     {
@@ -5427,7 +6011,11 @@
         "Reminder alerts for coverage review at renewal",
         "External API failures are handled with retry and fallback",
         "API keys are stored securely (not in client code)",
-        "Rate limits are respected with backoff strategy"
+        "Rate limits are respected with backoff strategy",
+        "Unit test coverage meets minimum 80% for new code",
+        "External API calls mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Error handling for API failures with user-friendly messages"
       ]
     },
     {
@@ -5459,7 +6047,11 @@
         "Expiration tracking prompts re-appraisal at interval",
         "External API failures are handled with retry and fallback",
         "API keys are stored securely (not in client code)",
-        "Rate limits are respected with backoff strategy"
+        "Rate limits are respected with backoff strategy",
+        "Unit test coverage meets minimum 80% for new code",
+        "External API calls mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Error handling for API failures with user-friendly messages"
       ]
     },
     {
@@ -5490,7 +6082,11 @@
         "Submission success tracked",
         "External API failures are handled with retry and fallback",
         "API keys are stored securely (not in client code)",
-        "Rate limits are respected with backoff strategy"
+        "Rate limits are respected with backoff strategy",
+        "Unit test coverage meets minimum 80% for new code",
+        "External API calls mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Error handling for API failures with user-friendly messages"
       ]
     },
     {
@@ -5522,7 +6118,11 @@
         "Estate planning resources provided",
         "External API failures are handled with retry and fallback",
         "API keys are stored securely (not in client code)",
-        "Rate limits are respected with backoff strategy"
+        "Rate limits are respected with backoff strategy",
+        "Unit test coverage meets minimum 80% for new code",
+        "External API calls mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Error handling for API failures with user-friendly messages"
       ]
     },
     {
@@ -5555,7 +6155,11 @@
         "Engagement and conversion tracked",
         "External API failures are handled with retry and fallback",
         "API keys are stored securely (not in client code)",
-        "Rate limits are respected with backoff strategy"
+        "Rate limits are respected with backoff strategy",
+        "Unit test coverage meets minimum 80% for new code",
+        "External API calls mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Error handling for API failures with user-friendly messages"
       ]
     },
     {
@@ -5587,7 +6191,11 @@
         "Proceeds tracking for sales",
         "External API failures are handled with retry and fallback",
         "API keys are stored securely (not in client code)",
-        "Rate limits are respected with backoff strategy"
+        "Rate limits are respected with backoff strategy",
+        "Unit test coverage meets minimum 80% for new code",
+        "External API calls mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Error handling for API failures with user-friendly messages"
       ]
     },
     {
@@ -5621,7 +6229,11 @@
         "API keys are stored securely (not in client code)",
         "Rate limits are respected with backoff strategy",
         "Empty list returns 200 with empty array, not 404",
-        "List supports pagination for large result sets (>50 items)"
+        "List supports pagination for large result sets (>50 items)",
+        "Unit test coverage meets minimum 80% for new code",
+        "External API calls mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Error handling for API failures with user-friendly messages"
       ]
     },
     {
@@ -5653,7 +6265,11 @@
         "Reminder to mark as sold after sale",
         "External API failures are handled with retry and fallback",
         "API keys are stored securely (not in client code)",
-        "Rate limits are respected with backoff strategy"
+        "Rate limits are respected with backoff strategy",
+        "Unit test coverage meets minimum 80% for new code",
+        "External API calls mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Error handling for API failures with user-friendly messages"
       ]
     },
     {
@@ -5686,7 +6302,11 @@
         "Deep links to consignment/listing workflows",
         "External API failures are handled with retry and fallback",
         "API keys are stored securely (not in client code)",
-        "Rate limits are respected with backoff strategy"
+        "Rate limits are respected with backoff strategy",
+        "Unit test coverage meets minimum 80% for new code",
+        "External API calls mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Error handling for API failures with user-friendly messages"
       ]
     },
     {
@@ -5720,7 +6340,11 @@
         "API keys are stored securely (not in client code)",
         "Rate limits are respected with backoff strategy",
         "Passwords are never logged or exposed in error messages",
-        "Session tokens expire after 24 hours of inactivity"
+        "Session tokens expire after 24 hours of inactivity",
+        "Unit test coverage meets minimum 80% for new code",
+        "External API calls mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Error handling for API failures with user-friendly messages"
       ]
     },
     {
@@ -5752,7 +6376,11 @@
         "Donation tracked for year-end summary",
         "External API failures are handled with retry and fallback",
         "API keys are stored securely (not in client code)",
-        "Rate limits are respected with backoff strategy"
+        "Rate limits are respected with backoff strategy",
+        "Unit test coverage meets minimum 80% for new code",
+        "External API calls mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Error handling for API failures with user-friendly messages"
       ]
     },
     {
@@ -5784,7 +6412,11 @@
         "Eco-friendly disposal options highlighted",
         "External API failures are handled with retry and fallback",
         "API keys are stored securely (not in client code)",
-        "Rate limits are respected with backoff strategy"
+        "Rate limits are respected with backoff strategy",
+        "Unit test coverage meets minimum 80% for new code",
+        "External API calls mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Error handling for API failures with user-friendly messages"
       ]
     },
     {
@@ -5816,7 +6448,11 @@
         "Item updated as disposed with received value",
         "External API failures are handled with retry and fallback",
         "API keys are stored securely (not in client code)",
-        "Rate limits are respected with backoff strategy"
+        "Rate limits are respected with backoff strategy",
+        "Unit test coverage meets minimum 80% for new code",
+        "External API calls mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Error handling for API failures with user-friendly messages"
       ]
     },
     {
@@ -5847,7 +6483,11 @@
         "Lookup failures handled gracefully with manual entry",
         "External API failures are handled with retry and fallback",
         "API keys are stored securely (not in client code)",
-        "Rate limits are respected with backoff strategy"
+        "Rate limits are respected with backoff strategy",
+        "Unit test coverage meets minimum 80% for new code",
+        "External API calls mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Error handling for API failures with user-friendly messages"
       ]
     },
     {
@@ -5879,7 +6519,11 @@
         "'Buy again' workflow supported",
         "External API failures are handled with retry and fallback",
         "API keys are stored securely (not in client code)",
-        "Rate limits are respected with backoff strategy"
+        "Rate limits are respected with backoff strategy",
+        "Unit test coverage meets minimum 80% for new code",
+        "External API calls mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Error handling for API failures with user-friendly messages"
       ]
     },
     {
@@ -5910,7 +6554,11 @@
         "Price data included in reports",
         "External API failures are handled with retry and fallback",
         "API keys are stored securely (not in client code)",
-        "Rate limits are respected with backoff strategy"
+        "Rate limits are respected with backoff strategy",
+        "Unit test coverage meets minimum 80% for new code",
+        "External API calls mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Error handling for API failures with user-friendly messages"
       ]
     },
     {
@@ -5941,7 +6589,11 @@
         "Manual not found handled gracefully",
         "External API failures are handled with retry and fallback",
         "API keys are stored securely (not in client code)",
-        "Rate limits are respected with backoff strategy"
+        "Rate limits are respected with backoff strategy",
+        "Unit test coverage meets minimum 80% for new code",
+        "External API calls mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Error handling for API failures with user-friendly messages"
       ]
     },
     {
@@ -5973,7 +6625,11 @@
         "Expiration reminders sent",
         "External API failures are handled with retry and fallback",
         "API keys are stored securely (not in client code)",
-        "Rate limits are respected with backoff strategy"
+        "Rate limits are respected with backoff strategy",
+        "Unit test coverage meets minimum 80% for new code",
+        "External API calls mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Error handling for API failures with user-friendly messages"
       ]
     },
     {
@@ -6005,7 +6661,11 @@
         "Troubleshooting resources linked from printer settings",
         "Feature degrades gracefully when hardware unavailable",
         "Hardware permissions requested with clear purpose explanation",
-        "Battery impact is minimized for background operations"
+        "Battery impact is minimized for background operations",
+        "Unit test coverage meets minimum 80% for new code",
+        "Hardware APIs mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Fallback behavior when hardware unavailable"
       ]
     },
     {
@@ -6037,7 +6697,11 @@
         "Premium tier upsell mentions advanced tracker features",
         "Feature degrades gracefully when hardware unavailable",
         "Hardware permissions requested with clear purpose explanation",
-        "Battery impact is minimized for background operations"
+        "Battery impact is minimized for background operations",
+        "Unit test coverage meets minimum 80% for new code",
+        "Hardware APIs mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Fallback behavior when hardware unavailable"
       ]
     },
     {
@@ -6069,7 +6733,11 @@
         "GPT published to ChatGPT store",
         "External API failures are handled with retry and fallback",
         "API keys are stored securely (not in client code)",
-        "Rate limits are respected with backoff strategy"
+        "Rate limits are respected with backoff strategy",
+        "Unit test coverage meets minimum 80% for new code",
+        "External API calls mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Error handling for API failures with user-friendly messages"
       ]
     },
     {
@@ -6101,7 +6769,11 @@
         "Action published to Assistant directory",
         "External API failures are handled with retry and fallback",
         "API keys are stored securely (not in client code)",
-        "Rate limits are respected with backoff strategy"
+        "Rate limits are respected with backoff strategy",
+        "Unit test coverage meets minimum 80% for new code",
+        "External API calls mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Error handling for API failures with user-friendly messages"
       ]
     },
     {
@@ -6133,7 +6805,11 @@
         "Skill published to Alexa Skills store",
         "External API failures are handled with retry and fallback",
         "API keys are stored securely (not in client code)",
-        "Rate limits are respected with backoff strategy"
+        "Rate limits are respected with backoff strategy",
+        "Unit test coverage meets minimum 80% for new code",
+        "External API calls mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Error handling for API failures with user-friendly messages"
       ]
     },
     {
@@ -6165,7 +6841,11 @@
         "Shortcut capabilities documented for users",
         "External API failures are handled with retry and fallback",
         "API keys are stored securely (not in client code)",
-        "Rate limits are respected with backoff strategy"
+        "Rate limits are respected with backoff strategy",
+        "Unit test coverage meets minimum 80% for new code",
+        "External API calls mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Error handling for API failures with user-friendly messages"
       ]
     },
     {
@@ -6197,7 +6877,11 @@
         "Automation usage tracked for analytics",
         "External API failures are handled with retry and fallback",
         "API keys are stored securely (not in client code)",
-        "Rate limits are respected with backoff strategy"
+        "Rate limits are respected with backoff strategy",
+        "Unit test coverage meets minimum 80% for new code",
+        "External API calls mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Error handling for API failures with user-friendly messages"
       ]
     },
     {
@@ -6228,7 +6912,11 @@
         "Reports exportable for business review",
         "External API failures are handled with retry and fallback",
         "API keys are stored securely (not in client code)",
-        "Rate limits are respected with backoff strategy"
+        "Rate limits are respected with backoff strategy",
+        "Unit test coverage meets minimum 80% for new code",
+        "External API calls mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Error handling for API failures with user-friendly messages"
       ]
     }
   ]
