@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { MapPin, Trash2, ArrowLeft, DollarSign } from 'lucide-react';
+import { MapPin, Trash2, ArrowLeft, DollarSign, Plus } from 'lucide-react';
 import { differenceInMonths } from 'date-fns';
 
 type Property = {
@@ -209,7 +209,14 @@ export default function PropertyDetailPage() {
                 Rooms, zones, and areas within this property
               </p>
             </div>
-            {/* TODO: Add location creation page */}
+            <Link
+              href={`/properties/${params.id}/locations/setup`}
+              className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors min-h-[44px]"
+            >
+              <Plus className="w-4 h-4" />
+              <span className="hidden sm:inline">Add Locations</span>
+              <span className="sm:hidden">Add</span>
+            </Link>
           </div>
 
           {!property.locations || property.locations.length === 0 ? (

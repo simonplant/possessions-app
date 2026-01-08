@@ -1,5 +1,51 @@
 # PROGRESS.TXT log file
 
+## 2026-01-08 - A2-003 Complete
+
+**Feature:** A2-003 - Location setup screen - Create home and rooms
+
+**Status:** COMPLETE
+
+**Implementation Summary:**
+Created a guided location setup flow for adding rooms and areas to properties.
+
+**Files created/modified:**
+- `src/app/(app)/properties/[id]/locations/setup/page.tsx` - New location setup page
+- `src/app/(app)/properties/[id]/page.tsx` - Added "Add Locations" button linking to setup
+
+**Features implemented:**
+1. Room presets with visual icons: Living Room, Kitchen, Bedroom, Bathroom, Garage, Office, Basement, Attic
+2. Custom location input with name and optional floor selector
+3. Visual pending locations list showing what will be created
+4. "Skip for now" option to complete setup without adding locations
+5. Duplicate detection to prevent adding same location twice
+6. Responsive design (320px-1920px) with 44px touch targets
+7. Accessible: aria labels, role attributes, keyboard navigation
+
+**Acceptance Criteria Met:**
+1. ✅ Location setup screen guides user through creating locations
+2. ✅ Common room presets include all 8 required rooms
+3. ✅ Custom room names can be entered via text input
+4. ✅ Location hierarchy displayed as visual list with remove buttons
+5. ✅ 'Skip for now' option allows completing setup without locations
+6. ✅ Flow is quick and intuitive (<90 seconds for typical home)
+7. ✅ Screen renders correctly on viewports 320px-1920px
+8. ✅ All interactive elements have minimum 44px touch targets
+9. ✅ Screen reader support with aria attributes
+
+**Validation:** Type-check ✅ | Lint ✅ | Tests ✅ (110 passed)
+
+**Notes for next agent:**
+- A2-003 is now passing (19 total passing items in Phase 1)
+- Next priorities for Phase 1 "must" items:
+  - E1-002 (Move item flow UI) - depends on E1-001 ✅
+  - UI-004 (Location browser) - depends on A2-002 ✅, B3-001 ✅
+  - B1-006 (Capture timing optimization) - depends on B1-005 ✅
+  - CAP-001 (QR code scanning) - depends on B1-001 ✅, B3-001 ✅
+- All have satisfied dependencies and are ready to implement
+
+---
+
 ## 2026-01-08 - UI-001 Installed
 
 **Feature:** UI-001 - Navigation shell - Bottom tab navigation for main screens
