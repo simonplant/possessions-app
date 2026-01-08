@@ -2,6 +2,7 @@
 set -e
 
 # Run from project root: ./scripts/ralph.sh <iterations>
+# Batch mode: runs N sprints, then asks for commit approval once at the end
 
 if [ -z "$1" ]; then
     echo "Usage: $0 <iterations>"
@@ -11,6 +12,7 @@ fi
 iterations=$1
 output_file=$(mktemp)
 trap "rm -f $output_file" EXIT
+completed_sprints=0
 
 for i in $(seq 1 $iterations); do
     echo ""
@@ -34,48 +36,44 @@ ONLY WORK ON A SINGLE FEATURE FROM THE PRD AT A TIME.
 IF, while implementing the feature you notice that the backlog task is complete, output <promise>COMPLETE</promise> and exit.
 " 2>&1 | tee "$output_file"
 
+    completed_sprints=$((completed_sprints + 1))
+
     echo ""
     echo "----------------------------------------"
-    echo "Sprint $i complete"
+    echo "Sprint $i complete ($completed_sprints total)"
     echo "----------------------------------------"
 
     # Check for completion signal
     if grep -q "<promise>COMPLETE</promise>" "$output_file"; then
         echo ""
         echo "========================================"
-        echo "BACKLOG COMPLETE - Exiting Ralph loop"
+        echo "BACKLOG COMPLETE after $completed_sprints sprints"
         echo "========================================"
-        exit 0
-    fi
-
-    # Show staged changes and ask for commit approval
-    echo ""
-    echo "========================================"
-    echo "COMMIT APPROVAL REQUIRED"
-    echo "========================================"
-    echo ""
-    echo "Staged changes:"
-    git status --short
-    echo ""
-
-    read -p "Commit these changes? [y/N] " confirm
-    if [[ $confirm == [yY] || $confirm == [yY][eE][sS] ]]; then
-        # Extract commit message from output or use default
-        commit_msg=$(grep -A1 "commit message" "$output_file" | tail -1 | sed 's/^[`]*//' | sed 's/[`]*$//' || echo "feat: implement backlog item from ralph sprint $i")
-        if [ -z "$commit_msg" ] || [ "$commit_msg" == "commit message" ]; then
-            commit_msg="feat: implement backlog item from ralph sprint $i"
-        fi
-
-        git commit -m "$commit_msg
-
-Co-Authored-By: Claude Opus 4.5 <noreply@anthropic.com>"
-        echo "Committed!"
-    else
-        echo "Skipped commit. Changes remain staged."
+        break
     fi
 done
 
+# Show all staged changes and ask for commit approval ONCE at the end
 echo ""
 echo "========================================"
-echo "Completed $iterations sprints"
+echo "BATCH COMPLETE - $completed_sprints SPRINTS"
 echo "========================================"
+echo ""
+echo "All staged changes:"
+git status --short
+echo ""
+git diff --cached --stat 2>/dev/null || true
+echo ""
+
+read -p "Commit all changes from $completed_sprints sprint(s)? [y/N] " confirm
+if [[ $confirm == [yY] || $confirm == [yY][eE][sS] ]]; then
+    git commit -m "feat: implement $completed_sprints backlog items from ralph batch
+
+Co-Authored-By: Claude Opus 4.5 <noreply@anthropic.com>"
+    echo ""
+    echo "Committed!"
+else
+    echo ""
+    echo "Skipped commit. Changes remain staged."
+    echo "Review with: git status, git diff --cached"
+fi
