@@ -31,7 +31,9 @@
     "docker:down": "docker compose down",
     "docker:logs": "docker compose logs -f",
     "docker:logs:postgres": "docker compose logs -f postgres",
-    "docker:logs:redis": "docker compose logs -f redis"
+    "docker:logs:redis": "docker compose logs -f redis",
+    "ralph": "./scripts/ralph.sh",
+    "ralph:once": "./scripts/ralph-once.sh"
   },
   "lint-staged": {
     "*.{js,jsx,ts,tsx}": [
