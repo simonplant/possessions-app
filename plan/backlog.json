@@ -730,7 +730,7 @@
         "Handle navigation state",
         "Make Add button prominent (FAB style)"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "F1-001"
       ],
@@ -831,7 +831,7 @@
         "Display containers and items in current location",
         "Breadcrumb navigation for deep hierarchies"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "A2-002",
         "B3-001"

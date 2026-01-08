@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { MapPin, Trash2, ArrowLeft, DollarSign, Plus } from 'lucide-react';
+import { MapPin, Trash2, ArrowLeft, DollarSign, Plus, Package, Box, ChevronRight } from 'lucide-react';
 import { differenceInMonths } from 'date-fns';
 
 type Property = {
@@ -15,8 +15,8 @@ type Property = {
   monthlyCost?: string;
   costStartDate?: string;
   locations?: Location[];
-  items?: { id: string; name: string; category?: string; state?: string }[];
-  containers?: { id: string; name: string; type?: string }[];
+  items?: { id: string; name: string; category?: string; state?: string; currentLocationId?: string }[];
+  containers?: { id: string; name: string; type?: string; currentLocationId?: string }[];
 };
 
 type Location = {
@@ -26,6 +26,17 @@ type Location = {
   description?: string;
   floor?: string;
 };
+
+// Helper to count items and containers per location
+function getLocationCounts(
+  locationId: string,
+  items?: Property['items'],
+  containers?: Property['containers']
+) {
+  const itemCount = items?.filter((i) => i.currentLocationId === locationId).length || 0;
+  const containerCount = containers?.filter((c) => c.currentLocationId === locationId).length || 0;
+  return { itemCount, containerCount };
+}
 
 export default function PropertyDetailPage() {
   const params = useParams();
@@ -229,33 +240,53 @@ export default function PropertyDetailPage() {
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {property.locations.map((location) => (
-                <div
-                  key={location.id}
-                  className="border border-gray-200 rounded-lg p-4 hover:border-blue-300 transition-colors"
-                >
-                  <div className="flex items-start gap-3">
-                    <div className="p-2 bg-blue-50 rounded">
-                      <MapPin className="w-4 h-4 text-blue-600" />
+              {property.locations.map((location) => {
+                const { itemCount, containerCount } = getLocationCounts(
+                  location.id,
+                  property.items,
+                  property.containers
+                );
+                return (
+                  <Link
+                    key={location.id}
+                    href={`/properties/${params.id}/locations/${location.id}`}
+                    className="block border border-gray-200 rounded-lg p-4 hover:border-blue-300 hover:shadow-md transition-all min-h-[44px]"
+                  >
+                    <div className="flex items-start gap-3">
+                      <div className="p-2 bg-blue-50 rounded">
+                        <MapPin className="w-4 h-4 text-blue-600" aria-hidden="true" />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <h3 className="font-medium text-gray-900 truncate">
+                          {location.name}
+                        </h3>
+                        {location.type && (
+                          <p className="text-sm text-gray-600 capitalize mt-1">
+                            {location.type}
+                          </p>
+                        )}
+                        {location.floor && (
+                          <p className="text-xs text-gray-500 mt-1">
+                            {location.floor}
+                          </p>
+                        )}
+                        {/* Item and container counts */}
+                        <div className="flex items-center gap-3 mt-2 text-sm text-gray-500">
+                          <span className="flex items-center gap-1">
+                            <Package className="w-3.5 h-3.5" aria-hidden="true" />
+                            {itemCount} item{itemCount !== 1 ? 's' : ''}
+                          </span>
+                          <span className="flex items-center gap-1">
+                            <Box className="w-3.5 h-3.5" aria-hidden="true" />
+                            {containerCount} container{containerCount !== 1 ? 's' : ''}
+                          </span>
+                        </div>
+                      </div>
+                      <ChevronRight className="w-5 h-5 text-gray-400 flex-shrink-0" aria-hidden="true" />
                     </div>
-                    <div className="flex-1 min-w-0">
-                      <h3 className="font-medium text-gray-900 truncate">
-                        {location.name}
-                      </h3>
-                      {location.type && (
-                        <p className="text-sm text-gray-600 capitalize mt-1">
-                          {location.type}
-                        </p>
-                      )}
-                      {location.floor && (
-                        <p className="text-xs text-gray-500 mt-1">
-                          {location.floor}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              ))}
+                  </Link>
+                );
+              })}
             </div>
           )}
         </div>

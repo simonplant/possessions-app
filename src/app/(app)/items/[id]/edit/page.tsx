@@ -137,7 +137,7 @@ export default function EditItemPage({ params }: { params: Promise<{ id: string 
 
     try {
       const response = await fetch(`/api/items/${id}`, {
-        method: 'PUT',
+        method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(data),
       });
