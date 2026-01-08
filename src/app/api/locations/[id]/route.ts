@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { ServiceFactory } from '@/lib/service-factory';
-import { withAuth, verifyOwnershipExplicit, parseJsonBody, ApiError } from '@/lib/api';
+import { withAuth, parseJsonBody, ApiError } from '@/lib/api';
 
 const factory = ServiceFactory.getInstance();
 const inventoryService = factory.getInventoryService();

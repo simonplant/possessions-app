@@ -6,24 +6,6 @@
 
 import { NextRequest } from 'next/server';
 
-// Create mock services
-const mockInsuranceService = {
-  getUserPolicies: jest.fn(),
-  createPolicy: jest.fn(),
-  getPolicy: jest.fn(),
-  updatePolicy: jest.fn(),
-  deletePolicy: jest.fn(),
-  assignItemToPolicy: jest.fn(),
-  removeItemFromPolicy: jest.fn(),
-  generateInventoryReport: jest.fn(),
-  getCoverageGaps: jest.fn(),
-  calculateReplacementCost: jest.fn(),
-};
-
-const mockInventoryService = {
-  getItem: jest.fn(),
-};
-
 // Mock auth
 jest.mock('@/lib/auth/config', () => ({
   auth: jest.fn(),
