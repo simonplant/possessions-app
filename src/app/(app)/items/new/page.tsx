@@ -4,6 +4,11 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { ArrowLeft, Upload, X } from 'lucide-react';
 
 type Property = {
   id: string;
@@ -128,311 +133,265 @@ export default function NewItemPage() {
   const selectedPropertyData = properties.find(p => p.id === selectedProperty);
 
   return (
-    <div className="max-w-2xl mx-auto">
-      <div className="mb-6">
-        <Link
-          href="/items"
-          className="text-sm text-blue-600 hover:text-blue-500 flex items-center"
-        >
-          ← Back to items
+    <div className="max-w-2xl mx-auto space-y-6">
+      <Button variant="ghost" size="sm" asChild>
+        <Link href="/items" className="gap-2">
+          <ArrowLeft className="h-4 w-4" />
+          Back to items
         </Link>
-      </div>
+      </Button>
 
-      <div className="bg-white shadow rounded-lg p-6">
-        <h1 className="text-2xl font-bold text-gray-900 mb-6">Add New Item</h1>
-
-        {error && (
-          <div className="mb-6 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded">
-            {error}
-          </div>
-        )}
-
-        <form onSubmit={handleSubmit} className="space-y-6">
-          {/* Name */}
-          <div>
-            <label htmlFor="name" className="block text-sm font-medium text-gray-700">
-              Name *
-            </label>
-            <input
-              type="text"
-              name="name"
-              id="name"
-              required
-              className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md text-gray-900 focus:outline-none focus:ring-blue-500 focus:border-blue-500"
-              placeholder="e.g., Living Room Couch"
-            />
-          </div>
-
-          {/* Description */}
-          <div>
-            <label htmlFor="description" className="block text-sm font-medium text-gray-700">
-              Description
-            </label>
-            <textarea
-              name="description"
-              id="description"
-              rows={3}
-              className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md text-gray-900 focus:outline-none focus:ring-blue-500 focus:border-blue-500"
-              placeholder="Add details about this item..."
-            />
-          </div>
-
-          {/* Images */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Images
-            </label>
-
-            {/* Upload Button */}
-            <div className="mb-4">
-              <label className="cursor-pointer inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50">
-                <input
-                  type="file"
-                  accept="image/jpeg,image/jpg,image/png,image/webp,image/heic"
-                  multiple
-                  onChange={handleImageUpload}
-                  disabled={uploading}
-                  className="hidden"
-                />
-                {uploading ? 'Uploading...' : '📷 Upload Images'}
-              </label>
-              <p className="mt-1 text-sm text-gray-500">
-                JPEG, PNG, WebP, or HEIC. Max 10MB per image.
-              </p>
+      <Card>
+        <CardHeader>
+          <CardTitle>Add New Item</CardTitle>
+        </CardHeader>
+        <CardContent>
+          {error && (
+            <div className="mb-6 bg-destructive/10 border border-destructive/20 text-destructive px-4 py-3 rounded-lg">
+              {error}
             </div>
+          )}
 
-            {/* Image Previews */}
-            {uploadedImages.length > 0 && (
-              <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-                {uploadedImages.map((url, index) => (
-                  <div key={url} className="relative group">
-                    <Image
-                      src={url}
-                      alt={`Upload ${index + 1}`}
-                      width={200}
-                      height={200}
-                      className="w-full h-40 object-cover rounded-lg border border-gray-300"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => removeImage(url)}
-                      className="absolute top-2 right-2 bg-red-600 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity"
-                    >
-                      <svg
-                        className="w-4 h-4"
-                        fill="none"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth="2"
-                        viewBox="0 0 24 24"
-                        stroke="currentColor"
-                      >
-                        <path d="M6 18L18 6M6 6l12 12" />
-                      </svg>
-                    </button>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {/* Category & Sub-category */}
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-            <div>
-              <label htmlFor="category" className="block text-sm font-medium text-gray-700">
-                Category
-              </label>
-              <input
+          <form onSubmit={handleSubmit} className="space-y-6">
+            {/* Name */}
+            <div className="space-y-2">
+              <Label htmlFor="name">Name *</Label>
+              <Input
                 type="text"
-                name="category"
-                id="category"
-                className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md text-gray-900 focus:outline-none focus:ring-blue-500 focus:border-blue-500"
-                placeholder="e.g., Furniture"
+                name="name"
+                id="name"
+                required
+                placeholder="e.g., Living Room Couch"
               />
             </div>
 
-            <div>
-              <label htmlFor="subCategory" className="block text-sm font-medium text-gray-700">
-                Sub-category
-              </label>
-              <input
-                type="text"
-                name="subCategory"
-                id="subCategory"
-                className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md text-gray-900 focus:outline-none focus:ring-blue-500 focus:border-blue-500"
-                placeholder="e.g., Seating"
-              />
-            </div>
-          </div>
-
-          {/* Quantity & Value */}
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-            <div>
-              <label htmlFor="quantity" className="block text-sm font-medium text-gray-700">
-                Quantity
-              </label>
-              <input
-                type="number"
-                name="quantity"
-                id="quantity"
-                min="1"
-                defaultValue="1"
-                className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md text-gray-900 focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+            {/* Description */}
+            <div className="space-y-2">
+              <Label htmlFor="description">Description</Label>
+              <textarea
+                name="description"
+                id="description"
+                rows={3}
+                className="flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                placeholder="Add details about this item..."
               />
             </div>
 
-            <div>
-              <label htmlFor="value" className="block text-sm font-medium text-gray-700">
-                Value ($)
-              </label>
-              <input
-                type="number"
-                name="value"
-                id="value"
-                min="0"
-                step="0.01"
-                className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md text-gray-900 focus:outline-none focus:ring-blue-500 focus:border-blue-500"
-                placeholder="0.00"
-              />
-            </div>
-          </div>
-
-          {/* State */}
-          <div>
-            <label htmlFor="state" className="block text-sm font-medium text-gray-700">
-              State
-            </label>
-            <select
-              name="state"
-              id="state"
-              defaultValue="ACTIVE"
-              className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md text-gray-900 focus:outline-none focus:ring-blue-500 focus:border-blue-500"
-            >
-              <option value="ACTIVE">Active</option>
-              <option value="STORED">Stored</option>
-              <option value="PACKED">Packed</option>
-              <option value="IN_TRANSIT">In Transit</option>
-              <option value="LOANED">Loaned</option>
-              <option value="UNKNOWN">Unknown</option>
-            </select>
-          </div>
-
-          {/* Location Assignment */}
-          <div className="space-y-4">
-            <h3 className="text-sm font-medium text-gray-700">Location</h3>
-
-            {/* Property & Location */}
-            <div className="p-4 bg-blue-50 rounded-lg border-l-4 border-blue-500">
-              <p className="text-xs font-medium text-gray-600 mb-3">🏠 Property Location</p>
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div>
-                  <label htmlFor="propertyId" className="block text-sm font-medium text-gray-700 mb-1">
-                    Property
-                  </label>
-                  <select
-                    name="propertyId"
-                    id="propertyId"
-                    value={selectedProperty}
-                    onChange={(e) => setSelectedProperty(e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md text-gray-900 focus:outline-none focus:ring-blue-500 focus:border-blue-500"
-                  >
-                    <option value="">None</option>
-                    {properties.map(property => (
-                      <option key={property.id} value={property.id}>
-                        {property.name} ({property.type})
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <label htmlFor="locationId" className="block text-sm font-medium text-gray-700 mb-1">
-                    Location
-                  </label>
-                  <select
-                    name="locationId"
-                    id="locationId"
-                    disabled={!selectedProperty}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md text-gray-900 focus:outline-none focus:ring-blue-500 focus:border-blue-500 disabled:bg-gray-100"
-                  >
-                    <option value="">None</option>
-                    {selectedPropertyData?.locations?.map(location => (
-                      <option key={location.id} value={location.id}>{location.name}</option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-            </div>
-
-            {/* Container */}
-            <div className="p-4 bg-purple-50 rounded-lg border-l-4 border-purple-500">
-              <p className="text-xs font-medium text-gray-600 mb-3">📦 Container</p>
-              <div>
-                <label htmlFor="containerId" className="block text-sm font-medium text-gray-700 mb-1">
-                  Container
+            {/* Images */}
+            <div className="space-y-2">
+              <Label>Images</Label>
+              <div className="mb-4">
+                <label className="cursor-pointer">
+                  <Button type="button" variant="outline" asChild disabled={uploading}>
+                    <span>
+                      <Upload className="h-4 w-4 mr-2" />
+                      {uploading ? 'Uploading...' : 'Upload Images'}
+                    </span>
+                  </Button>
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/jpg,image/png,image/webp,image/heic"
+                    multiple
+                    onChange={handleImageUpload}
+                    disabled={uploading}
+                    className="hidden"
+                  />
                 </label>
-                <select
-                  name="containerId"
-                  id="containerId"
-                  value={selectedContainer}
-                  onChange={(e) => setSelectedContainer(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md text-gray-900 focus:outline-none focus:ring-blue-500 focus:border-blue-500"
-                >
-                  <option value="">None</option>
-                  {containers.map(container => (
-                    <option key={container.id} value={container.id}>{container.name}</option>
+                <p className="mt-2 text-sm text-muted-foreground">
+                  JPEG, PNG, WebP, or HEIC. Max 10MB per image.
+                </p>
+              </div>
+
+              {uploadedImages.length > 0 && (
+                <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+                  {uploadedImages.map((url, index) => (
+                    <div key={url} className="relative group">
+                      <Image
+                        src={url}
+                        alt={`Upload ${index + 1}`}
+                        width={200}
+                        height={200}
+                        className="w-full h-40 object-cover rounded-lg border"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => removeImage(url)}
+                        className="absolute top-2 right-2 bg-destructive text-destructive-foreground rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity"
+                      >
+                        <X className="h-4 w-4" />
+                      </button>
+                    </div>
                   ))}
-                </select>
+                </div>
+              )}
+            </div>
+
+            {/* Category & Sub-category */}
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="space-y-2">
+                <Label htmlFor="category">Category</Label>
+                <Input
+                  type="text"
+                  name="category"
+                  id="category"
+                  placeholder="e.g., Furniture"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="subCategory">Sub-category</Label>
+                <Input
+                  type="text"
+                  name="subCategory"
+                  id="subCategory"
+                  placeholder="e.g., Seating"
+                />
               </div>
             </div>
 
-            {/* Custom Location */}
-            <div>
-              <label htmlFor="customLocation" className="block text-sm font-medium text-gray-700 mb-1">
-                Custom Location (Optional)
-              </label>
-              <input
-                type="text"
-                name="customLocation"
-                id="customLocation"
-                className="w-full px-3 py-2 border border-gray-300 rounded-md text-gray-900 focus:outline-none focus:ring-blue-500 focus:border-blue-500"
-                placeholder="e.g., Top shelf, Back corner"
+            {/* Quantity & Value */}
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="space-y-2">
+                <Label htmlFor="quantity">Quantity</Label>
+                <Input
+                  type="number"
+                  name="quantity"
+                  id="quantity"
+                  min="1"
+                  defaultValue="1"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="value">Value ($)</Label>
+                <Input
+                  type="number"
+                  name="value"
+                  id="value"
+                  min="0"
+                  step="0.01"
+                  placeholder="0.00"
+                />
+              </div>
+            </div>
+
+            {/* State */}
+            <div className="space-y-2">
+              <Label htmlFor="state">State</Label>
+              <select
+                name="state"
+                id="state"
+                defaultValue="ACTIVE"
+                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+              >
+                <option value="ACTIVE">Active</option>
+                <option value="STORED">Stored</option>
+                <option value="PACKED">Packed</option>
+                <option value="IN_TRANSIT">In Transit</option>
+                <option value="LOANED">Loaned</option>
+                <option value="UNKNOWN">Unknown</option>
+              </select>
+            </div>
+
+            {/* Location Assignment */}
+            <div className="space-y-4">
+              <Label>Location</Label>
+
+              {/* Property & Location */}
+              <div className="p-4 bg-primary/5 rounded-lg border-l-4 border-primary">
+                <p className="text-xs font-medium text-muted-foreground mb-3">Property Location</p>
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div className="space-y-2">
+                    <Label htmlFor="propertyId">Property</Label>
+                    <select
+                      name="propertyId"
+                      id="propertyId"
+                      value={selectedProperty}
+                      onChange={(e) => setSelectedProperty(e.target.value)}
+                      className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                    >
+                      <option value="">None</option>
+                      {properties.map(property => (
+                        <option key={property.id} value={property.id}>
+                          {property.name} ({property.type})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="locationId">Location</Label>
+                    <select
+                      name="locationId"
+                      id="locationId"
+                      disabled={!selectedProperty}
+                      className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-50"
+                    >
+                      <option value="">None</option>
+                      {selectedPropertyData?.locations?.map(location => (
+                        <option key={location.id} value={location.id}>{location.name}</option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              {/* Container */}
+              <div className="p-4 bg-purple-500/5 rounded-lg border-l-4 border-purple-500">
+                <p className="text-xs font-medium text-muted-foreground mb-3">Container</p>
+                <div className="space-y-2">
+                  <Label htmlFor="containerId">Container</Label>
+                  <select
+                    name="containerId"
+                    id="containerId"
+                    value={selectedContainer}
+                    onChange={(e) => setSelectedContainer(e.target.value)}
+                    className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                  >
+                    <option value="">None</option>
+                    {containers.map(container => (
+                      <option key={container.id} value={container.id}>{container.name}</option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              {/* Custom Location */}
+              <div className="space-y-2">
+                <Label htmlFor="customLocation">Custom Location (Optional)</Label>
+                <Input
+                  type="text"
+                  name="customLocation"
+                  id="customLocation"
+                  placeholder="e.g., Top shelf, Back corner"
+                />
+              </div>
+            </div>
+
+            {/* Notes */}
+            <div className="space-y-2">
+              <Label htmlFor="notes">Notes</Label>
+              <textarea
+                name="notes"
+                id="notes"
+                rows={3}
+                className="flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                placeholder="Additional notes..."
               />
             </div>
-          </div>
 
-          {/* Notes */}
-          <div>
-            <label htmlFor="notes" className="block text-sm font-medium text-gray-700">
-              Notes
-            </label>
-            <textarea
-              name="notes"
-              id="notes"
-              rows={3}
-              className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md text-gray-900 focus:outline-none focus:ring-blue-500 focus:border-blue-500"
-              placeholder="Additional notes..."
-            />
-          </div>
-
-          {/* Actions */}
-          <div className="flex justify-end space-x-3 pt-4">
-            <Link
-              href="/items"
-              className="px-4 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50"
-            >
-              Cancel
-            </Link>
-            <button
-              type="submit"
-              disabled={loading}
-              className="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-50"
-            >
-              {loading ? 'Creating...' : 'Create Item'}
-            </button>
-          </div>
-        </form>
-      </div>
+            {/* Actions */}
+            <div className="flex justify-end gap-3 pt-4">
+              <Button variant="outline" asChild>
+                <Link href="/items">Cancel</Link>
+              </Button>
+              <Button type="submit" disabled={loading}>
+                {loading ? 'Creating...' : 'Create Item'}
+              </Button>
+            </div>
+          </form>
+        </CardContent>
+      </Card>
     </div>
   );
 }

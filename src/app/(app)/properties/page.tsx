@@ -2,13 +2,10 @@ import Link from 'next/link';
 import { Home, Building2, Plus, MapPin } from 'lucide-react';
 import { auth } from '@/lib/auth/config';
 import { ServiceFactory } from '@/lib/service-factory';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
 
-/**
- * Properties List Page
- * Phase 0: New unified Property schema (replaces homes + storage)
- *
- * Shows all properties (homes, storage units, offices) with their locations
- */
 export default async function PropertiesPage() {
   const session = await auth();
   if (!session?.user?.id) {
@@ -36,125 +33,104 @@ export default async function PropertiesPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="space-y-6">
       {/* Header */}
-      <div className="bg-white border-b border-gray-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-          <div className="flex items-center justify-between">
-            <div>
-              <h1 className="text-3xl font-bold text-gray-900">Properties</h1>
-              <p className="mt-1 text-gray-600">Manage your homes, storage units, and locations</p>
-              <p className="text-sm text-gray-500 mt-1">
-                {properties.length} propert{properties.length !== 1 ? 'ies' : 'y'}
-              </p>
-            </div>
-
-            <Link
-              href="/properties/new"
-              className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-medium shadow"
-            >
-              <Plus className="w-5 h-5" />
-              New Property
-            </Link>
-          </div>
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight">Properties</h1>
+          <p className="text-muted-foreground mt-1">
+            {properties.length} propert{properties.length !== 1 ? 'ies' : 'y'} managed
+          </p>
         </div>
+        <Button asChild>
+          <Link href="/properties/new">
+            <Plus className="h-4 w-4 mr-2" />
+            New Property
+          </Link>
+        </Button>
       </div>
 
       {/* Properties Grid */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {properties.length === 0 ? (
-          <div className="text-center py-16 bg-white rounded-lg border-2 border-dashed border-gray-300">
-            <Home className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-            <h2 className="text-xl font-semibold text-gray-900 mb-2">No properties yet</h2>
-            <p className="text-gray-600 mb-6">
+      {properties.length === 0 ? (
+        <Card className="p-12">
+          <div className="text-center">
+            <Home className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
+            <h3 className="text-lg font-semibold mb-2">No properties yet</h3>
+            <p className="text-muted-foreground mb-6">
               Add your first property to start organizing your possessions
             </p>
-            <Link
-              href="/properties/new"
-              className="inline-flex items-center gap-2 px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-medium"
-            >
-              <Plus className="w-5 h-5" />
-              Add Property
-            </Link>
+            <Button asChild>
+              <Link href="/properties/new">
+                <Plus className="h-4 w-4 mr-2" />
+                Add Property
+              </Link>
+            </Button>
           </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {properties.map((property) => {
-              const Icon =
-                propertyTypeIcons[property.type as keyof typeof propertyTypeIcons] || MapPin;
-              const typeLabel =
-                propertyTypeLabels[property.type as keyof typeof propertyTypeLabels] ||
-                property.type;
+        </Card>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {properties.map((property) => {
+            const Icon =
+              propertyTypeIcons[property.type as keyof typeof propertyTypeIcons] || MapPin;
+            const typeLabel =
+              propertyTypeLabels[property.type as keyof typeof propertyTypeLabels] ||
+              property.type;
 
-              return (
-                <Link
-                  key={property.id}
-                  href={`/properties/${property.id}`}
-                  className="block bg-white rounded-lg border border-gray-200 hover:border-blue-300 hover:shadow-md transition-all"
-                >
-                  {/* Card Header */}
-                  <div className="p-6 border-b border-gray-100">
-                    <div className="flex items-start gap-4">
-                      <div className="p-3 bg-blue-100 rounded-lg">
-                        <Icon className="w-6 h-6 text-blue-600" />
+            return (
+              <Link key={property.id} href={`/properties/${property.id}`}>
+                <Card className="h-full hover:bg-accent/50 transition-colors cursor-pointer">
+                  <CardHeader className="pb-3">
+                    <div className="flex items-start gap-3">
+                      <div className="p-2 bg-primary/10 rounded-lg">
+                        <Icon className="h-5 w-5 text-primary" />
                       </div>
                       <div className="flex-1 min-w-0">
-                        <h3 className="font-semibold text-gray-900 text-lg truncate">
-                          {property.name}
-                        </h3>
-                        <p className="text-sm text-gray-600 mt-1">{typeLabel}</p>
+                        <h3 className="font-semibold truncate">{property.name}</h3>
+                        <p className="text-sm text-muted-foreground">{typeLabel}</p>
                       </div>
                     </div>
-
+                  </CardHeader>
+                  <CardContent>
                     {property.address && (
-                      <p className="text-sm text-gray-600 mt-3 line-clamp-2">{property.address}</p>
+                      <p className="text-sm text-muted-foreground mb-3 line-clamp-2">
+                        {property.address}
+                      </p>
                     )}
-                  </div>
 
-                  {/* Card Body */}
-                  <div className="p-6">
                     <div className="flex items-center justify-between text-sm">
-                      <div className="flex items-center gap-2 text-gray-600">
-                        <MapPin className="w-4 h-4" />
+                      <div className="flex items-center gap-1 text-muted-foreground">
+                        <MapPin className="h-3.5 w-3.5" />
                         <span>
                           {property.locations?.length || 0} location
                           {property.locations?.length !== 1 ? 's' : ''}
                         </span>
                       </div>
-
                       {property.monthlyCost && (
-                        <div className="text-gray-900 font-medium">${property.monthlyCost}/mo</div>
+                        <span className="font-medium">${property.monthlyCost}/mo</span>
                       )}
                     </div>
 
                     {property.locations && property.locations.length > 0 && (
-                      <div className="mt-3 flex flex-wrap gap-2">
+                      <div className="mt-3 flex flex-wrap gap-1">
                         {property.locations.slice(0, 3).map((loc) => (
-                          <span
-                            key={loc.id}
-                            className="inline-block px-2 py-1 bg-gray-100 text-gray-700 text-xs rounded"
-                          >
+                          <Badge key={loc.id} variant="secondary" className="text-xs">
                             {loc.name}
-                          </span>
+                          </Badge>
                         ))}
                         {property.locations.length > 3 && (
-                          <span className="inline-block px-2 py-1 bg-gray-100 text-gray-500 text-xs rounded">
-                            +{property.locations.length - 3} more
-                          </span>
+                          <Badge variant="outline" className="text-xs">
+                            +{property.locations.length - 3}
+                          </Badge>
                         )}
                       </div>
                     )}
-
-                    {property.notes && (
-                      <p className="mt-3 text-sm text-gray-600 line-clamp-2">{property.notes}</p>
-                    )}
-                  </div>
-                </Link>
-              );
-            })}
-          </div>
-        )}
-      </div>
+                  </CardContent>
+                </Card>
+              </Link>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }

@@ -5,6 +5,9 @@ import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { MapPin, Trash2, ArrowLeft, DollarSign, Plus, Package, Box, ChevronRight } from 'lucide-react';
 import { differenceInMonths } from 'date-fns';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
 
 type Property = {
   id: string;
@@ -87,16 +90,16 @@ export default function PropertyDetailPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-gray-600">Loading...</div>
+      <div className="flex items-center justify-center py-12">
+        <div className="text-muted-foreground">Loading...</div>
       </div>
     );
   }
 
   if (error || !property) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-red-600">{error || 'Property not found'}</div>
+      <div className="flex items-center justify-center py-12">
+        <div className="text-destructive">{error || 'Property not found'}</div>
       </div>
     );
   }
@@ -109,132 +112,131 @@ export default function PropertyDetailPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="space-y-6">
       {/* Header */}
-      <div className="bg-white border-b border-gray-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-          <div className="flex items-center gap-4 mb-4">
-            <Link
-              href="/properties"
-              className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
-            >
-              <ArrowLeft className="w-5 h-5" />
-            </Link>
-            <div className="flex-1">
-              <div className="flex items-center gap-3">
-                <h1 className="text-3xl font-bold text-gray-900">{property.name}</h1>
-                <span className="px-3 py-1 bg-blue-100 text-blue-800 text-sm rounded-full">
-                  {propertyTypeLabels[property.type as keyof typeof propertyTypeLabels] || property.type}
-                </span>
-              </div>
-              {property.address && (
-                <p className="mt-2 text-gray-600">{property.address}</p>
-              )}
-            </div>
-
-            <div className="flex gap-2">
-              <button
-                onClick={handleDelete}
-                className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
-                title="Delete property"
-              >
-                <Trash2 className="w-5 h-5" />
-              </button>
-            </div>
+      <div className="flex items-center gap-4">
+        <Button variant="ghost" size="icon" asChild>
+          <Link href="/properties">
+            <ArrowLeft className="h-5 w-5" />
+          </Link>
+        </Button>
+        <div className="flex-1">
+          <div className="flex items-center gap-3">
+            <h1 className="text-3xl font-bold tracking-tight">{property.name}</h1>
+            <Badge variant="secondary">
+              {propertyTypeLabels[property.type as keyof typeof propertyTypeLabels] || property.type}
+            </Badge>
           </div>
-
-          {/* Stats */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6">
-            <div className="bg-gray-50 rounded-lg p-4">
-              <div className="text-sm text-gray-600">Locations</div>
-              <div className="text-2xl font-bold text-gray-900 mt-1">
-                {property.locations?.length || 0}
-              </div>
-            </div>
-            <div className="bg-gray-50 rounded-lg p-4">
-              <div className="text-sm text-gray-600">Items</div>
-              <div className="text-2xl font-bold text-gray-900 mt-1">
-                {property.items?.length || 0}
-              </div>
-            </div>
-            {property.monthlyCost && (
-              <div className="bg-gray-50 rounded-lg p-4">
-                <div className="text-sm text-gray-600">Monthly Cost</div>
-                <div className="text-2xl font-bold text-gray-900 mt-1 flex items-center gap-1">
-                  <DollarSign className="w-5 h-5" />
-                  {property.monthlyCost}
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* Enhanced Cost Display */}
-          {property.monthlyCost && parseFloat(property.monthlyCost) > 0 && (
-            <div className="bg-blue-50 border border-blue-200 rounded-lg p-6 mt-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <h3 className="font-semibold text-blue-900 flex items-center gap-2">
-                    <DollarSign className="w-5 h-5" />
-                    Storage Cost
-                  </h3>
-                  {property.costStartDate && (
-                    <p className="text-sm text-blue-700 mt-1">
-                      Active since{' '}
-                      {new Date(property.costStartDate).toLocaleDateString('en-US', {
-                        year: 'numeric',
-                        month: 'long',
-                        day: 'numeric',
-                      })}
-                    </p>
-                  )}
-                </div>
-                <div className="text-right">
-                  <p className="text-2xl font-bold text-blue-900">
-                    ${parseFloat(property.monthlyCost).toFixed(2)}
-                    <span className="text-sm font-normal text-blue-700">/month</span>
-                  </p>
-                  {property.costStartDate && (
-                    <p className="text-sm text-blue-700 mt-1">
-                      Total: $
-                      {(
-                        differenceInMonths(new Date(), new Date(property.costStartDate)) *
-                        parseFloat(property.monthlyCost)
-                      ).toFixed(2)}
-                    </p>
-                  )}
-                </div>
-              </div>
-            </div>
+          {property.address && (
+            <p className="mt-1 text-muted-foreground">{property.address}</p>
           )}
         </div>
+
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={handleDelete}
+          className="text-destructive hover:text-destructive hover:bg-destructive/10"
+        >
+          <Trash2 className="h-5 w-5" />
+        </Button>
       </div>
 
-      {/* Content */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Locations Section */}
-        <div className="bg-white rounded-lg border border-gray-200 p-6">
-          <div className="flex items-center justify-between mb-6">
-            <div>
-              <h2 className="text-xl font-bold text-gray-900">Locations</h2>
-              <p className="text-gray-600 text-sm mt-1">
-                Rooms, zones, and areas within this property
-              </p>
+      {/* Stats */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <Card>
+          <CardContent className="pt-6">
+            <div className="text-sm text-muted-foreground">Locations</div>
+            <div className="text-2xl font-bold mt-1">
+              {property.locations?.length || 0}
             </div>
-            <Link
-              href={`/properties/${params.id}/locations/setup`}
-              className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors min-h-[44px]"
-            >
-              <Plus className="w-4 h-4" />
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="pt-6">
+            <div className="text-sm text-muted-foreground">Items</div>
+            <div className="text-2xl font-bold mt-1">
+              {property.items?.length || 0}
+            </div>
+          </CardContent>
+        </Card>
+        {property.monthlyCost && (
+          <Card>
+            <CardContent className="pt-6">
+              <div className="text-sm text-muted-foreground">Monthly Cost</div>
+              <div className="text-2xl font-bold mt-1 flex items-center gap-1">
+                <DollarSign className="h-5 w-5" />
+                {property.monthlyCost}
+              </div>
+            </CardContent>
+          </Card>
+        )}
+      </div>
+
+      {/* Enhanced Cost Display */}
+      {property.monthlyCost && parseFloat(property.monthlyCost) > 0 && (
+        <Card className="border-primary/20 bg-primary/5">
+          <CardContent className="pt-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="font-semibold flex items-center gap-2">
+                  <DollarSign className="h-5 w-5" />
+                  Storage Cost
+                </h3>
+                {property.costStartDate && (
+                  <p className="text-sm text-muted-foreground mt-1">
+                    Active since{' '}
+                    {new Date(property.costStartDate).toLocaleDateString('en-US', {
+                      year: 'numeric',
+                      month: 'long',
+                      day: 'numeric',
+                    })}
+                  </p>
+                )}
+              </div>
+              <div className="text-right">
+                <p className="text-2xl font-bold">
+                  ${parseFloat(property.monthlyCost).toFixed(2)}
+                  <span className="text-sm font-normal text-muted-foreground">/month</span>
+                </p>
+                {property.costStartDate && (
+                  <p className="text-sm text-muted-foreground mt-1">
+                    Total: $
+                    {(
+                      differenceInMonths(new Date(), new Date(property.costStartDate)) *
+                      parseFloat(property.monthlyCost)
+                    ).toFixed(2)}
+                  </p>
+                )}
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Locations Section */}
+      <Card>
+        <CardHeader className="flex flex-row items-center justify-between space-y-0">
+          <div>
+            <CardTitle>Locations</CardTitle>
+            <p className="text-muted-foreground text-sm mt-1">
+              Rooms, zones, and areas within this property
+            </p>
+          </div>
+          <Button asChild>
+            <Link href={`/properties/${params.id}/locations/setup`}>
+              <Plus className="h-4 w-4 mr-2" />
               <span className="hidden sm:inline">Add Locations</span>
               <span className="sm:hidden">Add</span>
             </Link>
-          </div>
-
+          </Button>
+        </CardHeader>
+        <CardContent>
           {!property.locations || property.locations.length === 0 ? (
-            <div className="text-center py-12 bg-gray-50 rounded-lg border-2 border-dashed border-gray-300">
-              <MapPin className="w-12 h-12 text-gray-400 mx-auto mb-3" />
-              <p className="text-gray-600">No locations yet</p>
-              <p className="text-sm text-gray-500 mt-1">
+            <div className="text-center py-12 bg-muted/50 rounded-lg border-2 border-dashed">
+              <MapPin className="h-12 w-12 text-muted-foreground mx-auto mb-3" />
+              <p className="text-muted-foreground">No locations yet</p>
+              <p className="text-sm text-muted-foreground mt-1">
                 Add locations to organize items within this property
               </p>
             </div>
@@ -250,55 +252,58 @@ export default function PropertyDetailPage() {
                   <Link
                     key={location.id}
                     href={`/properties/${params.id}/locations/${location.id}`}
-                    className="block border border-gray-200 rounded-lg p-4 hover:border-blue-300 hover:shadow-md transition-all min-h-[44px]"
+                    className="block border rounded-lg p-4 hover:bg-accent/50 transition-colors min-h-[44px]"
                   >
                     <div className="flex items-start gap-3">
-                      <div className="p-2 bg-blue-50 rounded">
-                        <MapPin className="w-4 h-4 text-blue-600" aria-hidden="true" />
+                      <div className="p-2 bg-primary/10 rounded">
+                        <MapPin className="h-4 w-4 text-primary" aria-hidden="true" />
                       </div>
                       <div className="flex-1 min-w-0">
-                        <h3 className="font-medium text-gray-900 truncate">
+                        <h3 className="font-medium truncate">
                           {location.name}
                         </h3>
                         {location.type && (
-                          <p className="text-sm text-gray-600 capitalize mt-1">
+                          <p className="text-sm text-muted-foreground capitalize mt-1">
                             {location.type}
                           </p>
                         )}
                         {location.floor && (
-                          <p className="text-xs text-gray-500 mt-1">
+                          <p className="text-xs text-muted-foreground mt-1">
                             {location.floor}
                           </p>
                         )}
-                        {/* Item and container counts */}
-                        <div className="flex items-center gap-3 mt-2 text-sm text-gray-500">
+                        <div className="flex items-center gap-3 mt-2 text-sm text-muted-foreground">
                           <span className="flex items-center gap-1">
-                            <Package className="w-3.5 h-3.5" aria-hidden="true" />
+                            <Package className="h-3.5 w-3.5" aria-hidden="true" />
                             {itemCount} item{itemCount !== 1 ? 's' : ''}
                           </span>
                           <span className="flex items-center gap-1">
-                            <Box className="w-3.5 h-3.5" aria-hidden="true" />
+                            <Box className="h-3.5 w-3.5" aria-hidden="true" />
                             {containerCount} container{containerCount !== 1 ? 's' : ''}
                           </span>
                         </div>
                       </div>
-                      <ChevronRight className="w-5 h-5 text-gray-400 flex-shrink-0" aria-hidden="true" />
+                      <ChevronRight className="h-5 w-5 text-muted-foreground flex-shrink-0" aria-hidden="true" />
                     </div>
                   </Link>
                 );
               })}
             </div>
           )}
-        </div>
+        </CardContent>
+      </Card>
 
-        {/* Notes */}
-        {property.notes && (
-          <div className="bg-white rounded-lg border border-gray-200 p-6 mt-6">
-            <h2 className="text-lg font-bold text-gray-900 mb-3">Notes</h2>
-            <p className="text-gray-700 whitespace-pre-wrap">{property.notes}</p>
-          </div>
-        )}
-      </div>
+      {/* Notes */}
+      {property.notes && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Notes</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="whitespace-pre-wrap">{property.notes}</p>
+          </CardContent>
+        </Card>
+      )}
     </div>
   );
 }

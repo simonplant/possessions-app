@@ -9,6 +9,10 @@ import { DeleteItemButton } from './DeleteItemButton';
 import { AnalyzeButton } from './AnalyzeButton';
 import { ValuationHistory } from './ValuationHistory';
 import { ItemActions } from './ItemActions';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { ArrowLeft, MapPin, Package, Edit } from 'lucide-react';
 
 export default async function ItemDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const session = await auth();
@@ -40,110 +44,100 @@ export default async function ItemDetailPage({ params }: { params: Promise<{ id:
   const hasImages = Boolean(item.images && (item.images as string[]).length > 0);
 
   return (
-    <div className="max-w-4xl mx-auto">
-      <div className="mb-6">
-        <Link href="/items" className="text-sm text-blue-600 hover:text-blue-500 flex items-center">
-          ← Back to items
+    <div className="max-w-4xl mx-auto space-y-6">
+      <Button variant="ghost" size="sm" asChild>
+        <Link href="/items" className="gap-2">
+          <ArrowLeft className="h-4 w-4" />
+          Back to items
         </Link>
-      </div>
+      </Button>
 
-      <div className="bg-white shadow rounded-lg">
-        {/* Header */}
-        <div className="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
+      <Card>
+        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-4">
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">{item.name}</h1>
-            <p className="mt-1 text-sm text-gray-500">
+            <CardTitle className="text-2xl">{item.name}</CardTitle>
+            <p className="mt-1 text-sm text-muted-foreground">
               Added {new Date(item.createdAt).toLocaleDateString()}
             </p>
           </div>
-          <div className="flex space-x-3">
+          <div className="flex items-center gap-2">
             <AnalyzeButton itemId={item.id} hasImages={hasImages} />
-            <Link
-              href={`/items/${item.id}/edit`}
-              className="px-4 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50"
-            >
-              Edit
-            </Link>
+            <Button variant="outline" size="sm" asChild>
+              <Link href={`/items/${item.id}/edit`}>
+                <Edit className="h-4 w-4 mr-2" />
+                Edit
+              </Link>
+            </Button>
             <DeleteItemButton itemId={item.id} itemName={item.name} />
           </div>
-        </div>
+        </CardHeader>
 
-        {/* Details */}
-        <div className="px-6 py-4">
+        <CardContent>
           <dl className="grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-2">
-            {/* Description */}
             {item.description && (
               <div className="sm:col-span-2">
-                <dt className="text-sm font-medium text-gray-500">Description</dt>
-                <dd className="mt-1 text-sm text-gray-900">{item.description}</dd>
+                <dt className="text-sm font-medium text-muted-foreground">Description</dt>
+                <dd className="mt-1 text-sm">{item.description}</dd>
               </div>
             )}
 
-            {/* Category */}
             {item.category && (
               <div>
-                <dt className="text-sm font-medium text-gray-500">Category</dt>
-                <dd className="mt-1 text-sm text-gray-900">{item.category}</dd>
+                <dt className="text-sm font-medium text-muted-foreground">Category</dt>
+                <dd className="mt-1 text-sm">{item.category}</dd>
               </div>
             )}
 
-            {/* Sub-category */}
             {item.subCategory && (
               <div>
-                <dt className="text-sm font-medium text-gray-500">Sub-category</dt>
-                <dd className="mt-1 text-sm text-gray-900">{item.subCategory}</dd>
+                <dt className="text-sm font-medium text-muted-foreground">Sub-category</dt>
+                <dd className="mt-1 text-sm">{item.subCategory}</dd>
               </div>
             )}
 
-            {/* State */}
             <div>
-              <dt className="text-sm font-medium text-gray-500">State</dt>
+              <dt className="text-sm font-medium text-muted-foreground">State</dt>
               <dd className="mt-1">
-                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                <Badge variant="secondary">
                   {(item.state || 'UNKNOWN').replace('_', ' ')}
-                </span>
+                </Badge>
               </dd>
             </div>
 
-            {/* Quantity */}
             {item.quantity && (
               <div>
-                <dt className="text-sm font-medium text-gray-500">Quantity</dt>
-                <dd className="mt-1 text-sm text-gray-900">{item.quantity}</dd>
+                <dt className="text-sm font-medium text-muted-foreground">Quantity</dt>
+                <dd className="mt-1 text-sm">{item.quantity}</dd>
               </div>
             )}
 
-            {/* Value */}
             {item.value && (
               <div>
-                <dt className="text-sm font-medium text-gray-500">Value</dt>
-                <dd className="mt-1 text-sm text-gray-900">${item.value}</dd>
+                <dt className="text-sm font-medium text-muted-foreground">Value</dt>
+                <dd className="mt-1 text-sm">${item.value}</dd>
               </div>
             )}
 
-            {/* Location */}
             {(item.currentProperty || item.currentLocation || item.currentContainer) && (
               <div className="sm:col-span-2">
-                <dt className="text-sm font-medium text-gray-500">Location</dt>
-                <dd className="mt-1 text-sm text-gray-900">
+                <dt className="text-sm font-medium text-muted-foreground">Location</dt>
+                <dd className="mt-1 text-sm space-y-2">
                   {item.currentLocation && (
-                    <div className="flex items-center space-x-2">
-                      <span>📍</span>
+                    <div className="flex items-center gap-2">
+                      <MapPin className="h-4 w-4 text-muted-foreground" />
                       <span>
-                        {}
                         {(item.currentLocation as unknown as { property?: { name: string } })
                           .property?.name ??
                           item.currentProperty?.name ??
                           'Unknown'}{' '}
-                        → {item.currentLocation.name}
+                        &rarr; {item.currentLocation.name}
                       </span>
                     </div>
                   )}
                   {item.currentContainer && (
-                    <div className="flex items-center space-x-2">
-                      <span>📦</span>
+                    <div className="flex items-center gap-2">
+                      <Package className="h-4 w-4 text-muted-foreground" />
                       <span>
-                        {}
                         {(
                           item.currentContainer as unknown as { currentProperty?: { name: string } }
                         ).currentProperty
@@ -157,26 +151,23 @@ export default async function ItemDetailPage({ params }: { params: Promise<{ id:
               </div>
             )}
 
-            {/* Destination */}
             {item.destination && (
               <div>
-                <dt className="text-sm font-medium text-gray-500">Destination</dt>
-                <dd className="mt-1 text-sm text-gray-900">{item.destination}</dd>
+                <dt className="text-sm font-medium text-muted-foreground">Destination</dt>
+                <dd className="mt-1 text-sm">{item.destination}</dd>
               </div>
             )}
 
-            {/* Notes */}
             {item.notes && (
               <div className="sm:col-span-2">
-                <dt className="text-sm font-medium text-gray-500">Notes</dt>
-                <dd className="mt-1 text-sm text-gray-900 whitespace-pre-wrap">{item.notes}</dd>
+                <dt className="text-sm font-medium text-muted-foreground">Notes</dt>
+                <dd className="mt-1 text-sm whitespace-pre-wrap">{item.notes}</dd>
               </div>
             )}
 
-            {/* Images */}
             {item.images && (item.images as string[]).length > 0 && (
               <div className="sm:col-span-2">
-                <dt className="text-sm font-medium text-gray-500 mb-2">Images</dt>
+                <dt className="text-sm font-medium text-muted-foreground mb-2">Images</dt>
                 <dd className="mt-1">
                   <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
                     {(item.images as string[]).map((imageUrl, idx) => (
@@ -192,7 +183,7 @@ export default async function ItemDetailPage({ params }: { params: Promise<{ id:
                           alt={`${item.name} - Image ${idx + 1}`}
                           fill
                           sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-                          className="object-cover rounded-lg border border-gray-300 group-hover:opacity-90 transition-opacity"
+                          className="object-cover rounded-lg border group-hover:opacity-90 transition-opacity"
                         />
                       </a>
                     ))}
@@ -201,23 +192,21 @@ export default async function ItemDetailPage({ params }: { params: Promise<{ id:
               </div>
             )}
 
-            {/* AI Extracted Data */}
             {item.aiExtractedData && (
               <div className="sm:col-span-2">
-                <dt className="text-sm font-medium text-gray-500">AI Extracted Data</dt>
-                <dd className="mt-1 text-sm text-gray-900">
-                  <pre className="bg-gray-50 p-3 rounded text-xs overflow-auto">
+                <dt className="text-sm font-medium text-muted-foreground">AI Extracted Data</dt>
+                <dd className="mt-1 text-sm">
+                  <pre className="bg-muted p-3 rounded text-xs overflow-auto">
                     {JSON.stringify(item.aiExtractedData, null, 2)}
                   </pre>
                 </dd>
               </div>
             )}
           </dl>
-        </div>
+        </CardContent>
 
-        {/* Metadata */}
-        <div className="px-6 py-4 bg-gray-50 border-t border-gray-200">
-          <dl className="grid grid-cols-1 gap-x-4 gap-y-2 sm:grid-cols-2 text-xs text-gray-500">
+        <div className="px-6 py-4 bg-muted/50 border-t">
+          <dl className="grid grid-cols-1 gap-x-4 gap-y-2 sm:grid-cols-2 text-xs text-muted-foreground">
             <div>
               <dt className="inline">Created: </dt>
               <dd className="inline">{new Date(item.createdAt).toLocaleString()}</dd>
@@ -228,7 +217,7 @@ export default async function ItemDetailPage({ params }: { params: Promise<{ id:
             </div>
           </dl>
         </div>
-      </div>
+      </Card>
 
       {/* Item Actions */}
       <ItemActions

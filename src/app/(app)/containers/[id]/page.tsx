@@ -3,7 +3,10 @@
 import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Package, MapPin, ArrowLeft, Trash2, Lock, Unlock } from 'lucide-react';
+import { Package, MapPin, ArrowLeft, Trash2, Lock, Unlock, Plus } from 'lucide-react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
 
 type Container = {
   id: string;
@@ -107,161 +110,159 @@ export default function ContainerDetailPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-gray-600">Loading...</div>
+      <div className="flex items-center justify-center py-12">
+        <div className="text-muted-foreground">Loading...</div>
       </div>
     );
   }
 
   if (error || !container) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-red-600">{error || 'Container not found'}</div>
+      <div className="flex items-center justify-center py-12">
+        <div className="text-destructive">{error || 'Container not found'}</div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="space-y-6">
       {/* Header */}
-      <div className="bg-white border-b border-gray-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-          <div className="flex items-center gap-4 mb-4">
-            <Link
-              href="/containers"
-              className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
-            >
-              <ArrowLeft className="w-5 h-5" />
-            </Link>
-            <div className="flex-1">
-              <div className="flex items-center gap-3">
-                <h1 className="text-3xl font-bold text-gray-900">{container.name}</h1>
-                {container.isSealed && (
-                  <span className="px-3 py-1 bg-yellow-100 text-yellow-800 text-sm rounded-full flex items-center gap-1">
-                    <Lock className="w-4 h-4" />
-                    Sealed
-                  </span>
-                )}
-                {container.type && (
-                  <span className="px-3 py-1 bg-gray-100 text-gray-700 text-sm rounded-full capitalize">
-                    {container.type}
-                  </span>
-                )}
-              </div>
-              {container.label && (
-                <p className="mt-2 text-gray-600">Label: {container.label}</p>
-              )}
-            </div>
-
-            <div className="flex gap-2">
-              <button
-                onClick={handleDelete}
-                className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
-                title="Delete container"
-              >
-                <Trash2 className="w-5 h-5" />
-              </button>
-            </div>
+      <div className="flex items-center gap-4">
+        <Button variant="ghost" size="icon" asChild>
+          <Link href="/containers">
+            <ArrowLeft className="h-5 w-5" />
+          </Link>
+        </Button>
+        <div className="flex-1">
+          <div className="flex items-center gap-3 flex-wrap">
+            <h1 className="text-3xl font-bold tracking-tight">{container.name}</h1>
+            {container.isSealed && (
+              <Badge variant="outline" className="bg-yellow-50 text-yellow-700 border-yellow-200">
+                <Lock className="h-3 w-3 mr-1" />
+                Sealed
+              </Badge>
+            )}
+            {container.type && (
+              <Badge variant="secondary" className="capitalize">
+                {container.type}
+              </Badge>
+            )}
           </div>
-
-          {/* Stats and Actions */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6">
-            <div className="bg-gray-50 rounded-lg p-4">
-              <div className="text-sm text-gray-600">Items</div>
-              <div className="text-2xl font-bold text-gray-900 mt-1">
-                {container.items?.length || 0}
-              </div>
-            </div>
-
-            <div className="bg-gray-50 rounded-lg p-4">
-              <div className="text-sm text-gray-600">Status</div>
-              <div className="text-lg font-medium text-gray-900 mt-1">
-                {container.isSealed ? 'Sealed' : 'Open'}
-              </div>
-            </div>
-
-            <div className="bg-gray-50 rounded-lg p-4 flex items-center gap-3">
-              {container.isSealed ? (
-                <button
-                  onClick={handleUnseal}
-                  className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors text-sm font-medium"
-                >
-                  <Unlock className="w-4 h-4" />
-                  Unseal Container
-                </button>
-              ) : (
-                <button
-                  onClick={handleSeal}
-                  className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-yellow-600 text-white rounded-lg hover:bg-yellow-700 transition-colors text-sm font-medium"
-                >
-                  <Lock className="w-4 h-4" />
-                  Seal for Moving
-                </button>
-              )}
-            </div>
-          </div>
+          {container.label && (
+            <p className="mt-1 text-muted-foreground">Label: {container.label}</p>
+          )}
         </div>
+
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={handleDelete}
+          className="text-destructive hover:text-destructive hover:bg-destructive/10"
+        >
+          <Trash2 className="h-5 w-5" />
+        </Button>
       </div>
 
-      {/* Content */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Location Info */}
-        <div className="bg-white rounded-lg border border-gray-200 p-6 mb-6">
-          <h2 className="text-lg font-bold text-gray-900 mb-4">Current Location</h2>
+      {/* Stats and Actions */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <Card>
+          <CardContent className="pt-6">
+            <div className="text-sm text-muted-foreground">Items</div>
+            <div className="text-2xl font-bold mt-1">
+              {container.items?.length || 0}
+            </div>
+          </CardContent>
+        </Card>
 
+        <Card>
+          <CardContent className="pt-6">
+            <div className="text-sm text-muted-foreground">Status</div>
+            <div className="text-lg font-medium mt-1">
+              {container.isSealed ? 'Sealed' : 'Open'}
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardContent className="pt-6 flex items-center">
+            {container.isSealed ? (
+              <Button onClick={handleUnseal} className="w-full" variant="outline">
+                <Unlock className="h-4 w-4 mr-2" />
+                Unseal Container
+              </Button>
+            ) : (
+              <Button onClick={handleSeal} className="w-full bg-yellow-600 hover:bg-yellow-700">
+                <Lock className="h-4 w-4 mr-2" />
+                Seal for Moving
+              </Button>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Location Info */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Current Location</CardTitle>
+        </CardHeader>
+        <CardContent>
           {container.currentProperty ? (
             <div className="flex items-start gap-3">
-              <MapPin className="w-5 h-5 text-blue-600 mt-0.5" />
+              <MapPin className="h-5 w-5 text-primary mt-0.5" />
               <div>
-                <p className="font-medium text-gray-900">
+                <p className="font-medium">
                   {container.currentProperty.name}
                 </p>
                 {container.currentLocation && (
-                  <p className="text-sm text-gray-600 mt-1">
+                  <p className="text-sm text-muted-foreground mt-1">
                     {container.currentLocation.name}
                   </p>
                 )}
               </div>
             </div>
           ) : (
-            <p className="text-gray-500 italic">Location not set</p>
+            <p className="text-muted-foreground italic">Location not set</p>
           )}
-        </div>
+        </CardContent>
+      </Card>
 
-        {/* Description */}
-        {container.description && (
-          <div className="bg-white rounded-lg border border-gray-200 p-6 mb-6">
-            <h2 className="text-lg font-bold text-gray-900 mb-3">Description</h2>
-            <p className="text-gray-700 whitespace-pre-wrap">{container.description}</p>
+      {/* Description */}
+      {container.description && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Description</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="whitespace-pre-wrap">{container.description}</p>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Items Section */}
+      <Card>
+        <CardHeader className="flex flex-row items-center justify-between space-y-0">
+          <div>
+            <CardTitle>Items in Container</CardTitle>
+            <p className="text-muted-foreground text-sm mt-1">
+              {container.items?.length || 0} item{container.items?.length !== 1 ? 's' : ''}
+            </p>
           </div>
-        )}
-
-        {/* Items Section */}
-        <div className="bg-white rounded-lg border border-gray-200 p-6">
-          <div className="flex items-center justify-between mb-6">
-            <div>
-              <h2 className="text-xl font-bold text-gray-900">Items in Container</h2>
-              <p className="text-gray-600 text-sm mt-1">
-                {container.items?.length || 0} item{container.items?.length !== 1 ? 's' : ''}
-              </p>
-            </div>
-            {!container.isSealed && (
-              <Link
-                href={`/items/new?containerId=${container.id}`}
-                className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm"
-              >
-                <Package className="w-4 h-4" />
+          {!container.isSealed && (
+            <Button asChild>
+              <Link href={`/items/new?containerId=${container.id}`}>
+                <Plus className="h-4 w-4 mr-2" />
                 Add Item
               </Link>
-            )}
-          </div>
-
+            </Button>
+          )}
+        </CardHeader>
+        <CardContent>
           {!container.items || container.items.length === 0 ? (
-            <div className="text-center py-12 bg-gray-50 rounded-lg border-2 border-dashed border-gray-300">
-              <Package className="w-12 h-12 text-gray-400 mx-auto mb-3" />
-              <p className="text-gray-600">No items in this container</p>
+            <div className="text-center py-12 bg-muted/50 rounded-lg border-2 border-dashed">
+              <Package className="h-12 w-12 text-muted-foreground mx-auto mb-3" />
+              <p className="text-muted-foreground">No items in this container</p>
               {container.isSealed && (
-                <p className="text-sm text-gray-500 mt-1">
+                <p className="text-sm text-muted-foreground mt-1">
                   Unseal the container to add items
                 </p>
               )}
@@ -272,25 +273,25 @@ export default function ContainerDetailPage() {
                 <Link
                   key={item.id}
                   href={`/items/${item.id}`}
-                  className="block border border-gray-200 rounded-lg p-4 hover:border-blue-300 hover:bg-blue-50 transition-colors"
+                  className="block border rounded-lg p-4 hover:bg-accent/50 transition-colors"
                 >
                   <div className="flex items-center justify-between">
                     <div>
-                      <h3 className="font-medium text-gray-900">{item.name}</h3>
+                      <h3 className="font-medium">{item.name}</h3>
                       {item.category && (
-                        <p className="text-sm text-gray-600 mt-1">{item.category}</p>
+                        <p className="text-sm text-muted-foreground mt-1">{item.category}</p>
                       )}
                     </div>
                     {item.quantity && parseInt(item.quantity) > 1 && (
-                      <span className="text-sm text-gray-600">Qty: {item.quantity}</span>
+                      <span className="text-sm text-muted-foreground">Qty: {item.quantity}</span>
                     )}
                   </div>
                 </Link>
               ))}
             </div>
           )}
-        </div>
-      </div>
+        </CardContent>
+      </Card>
     </div>
   );
 }

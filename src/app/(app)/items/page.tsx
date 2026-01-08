@@ -5,6 +5,18 @@ import { eq, ilike, and, or, notInArray } from 'drizzle-orm';
 import Link from 'next/link';
 import { ExportButton } from './ExportButton';
 import { ItemsList } from './ItemsList';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { Package, Plus, Search, Filter, X } from 'lucide-react';
 
 // Terminal states that should be hidden by default
 const TERMINAL_STATES: ItemState[] = ['SOLD', 'DONATED', 'DISPOSED'];
@@ -28,7 +40,6 @@ export default async function ItemsPage({
   }
   const userId = session.user.id;
 
-  // Await searchParams in Next.js 15+
   const params = await searchParams;
   const showArchived = params.showArchived === 'true';
 
@@ -44,7 +55,6 @@ export default async function ItemsPage({
   if (params.state) {
     conditions.push(eq(items.state, params.state as ItemState));
   } else if (!showArchived) {
-    // Hide terminal states by default unless specifically filtered or showArchived is true
     conditions.push(notInArray(items.state, TERMINAL_STATES));
   }
 
@@ -64,7 +74,6 @@ export default async function ItemsPage({
     conditions.push(eq(items.currentContainerId, params.containerId));
   }
 
-  // Fetch items with location relationships
   const allItems = await db.query.items.findMany({
     where: and(...conditions),
     orderBy: (items, { desc }) => [desc(items.createdAt)],
@@ -75,7 +84,6 @@ export default async function ItemsPage({
     },
   });
 
-  // Get unique categories and states for filters
   const allUserItems = await db.query.items.findMany({
     where: eq(items.userId, userId),
   });
@@ -83,7 +91,6 @@ export default async function ItemsPage({
   const categories = [...new Set(allUserItems.map((i) => i.category).filter(Boolean))];
   const states = [...new Set(allUserItems.map((i) => i.state).filter(Boolean))];
 
-  // Get properties and containers for location filters
   const userProperties = await db.query.properties.findMany({
     where: eq(properties.userId, userId),
     with: { locations: true },
@@ -93,135 +100,138 @@ export default async function ItemsPage({
     where: eq(containers.userId, userId),
   });
 
-  // Count archived items for display
   const archivedCount = allUserItems.filter((i) => TERMINAL_STATES.includes(i.state || '')).length;
 
   return (
     <div className="space-y-6">
+      {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">Items</h1>
-          <p className="mt-2 text-gray-600">
+          <h1 className="text-3xl font-bold tracking-tight">Items</h1>
+          <p className="text-muted-foreground mt-1">
             {allItems.length} items found
             {!showArchived && archivedCount > 0 && (
-              <span className="text-gray-400 ml-2">
+              <span className="text-muted-foreground/60 ml-2">
                 ({archivedCount} archived hidden)
               </span>
             )}
           </p>
         </div>
-        <div className="flex items-center space-x-3">
+        <div className="flex items-center gap-2">
           <ExportButton />
-          <Link
-            href="/items/new"
-            className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700"
-          >
-            + Add Item
-          </Link>
+          <Button asChild>
+            <Link href="/items/new">
+              <Plus className="h-4 w-4 mr-2" />
+              Add Item
+            </Link>
+          </Button>
         </div>
       </div>
 
       {/* Filters */}
-      <div className="bg-white shadow rounded-lg p-4">
-        <form method="GET" className="space-y-4">
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <div>
-              <label htmlFor="search" className="block text-sm font-medium text-gray-700 mb-1">
-                Search
-              </label>
-              <input
-                type="text"
-                name="search"
-                id="search"
-                defaultValue={params.search}
-                placeholder="Search items..."
-                className="w-full px-3 py-2 border border-gray-300 rounded-md text-gray-900 focus:outline-none focus:ring-blue-500 focus:border-blue-500"
-              />
-            </div>
+      <Card>
+        <CardHeader className="pb-3">
+          <CardTitle className="text-base flex items-center gap-2">
+            <Filter className="h-4 w-4" />
+            Filters
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <form method="GET" className="space-y-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+              <div className="space-y-2">
+                <Label htmlFor="search">Search</Label>
+                <div className="relative">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                  <Input
+                    type="text"
+                    name="search"
+                    id="search"
+                    defaultValue={params.search}
+                    placeholder="Search items..."
+                    className="pl-9"
+                  />
+                </div>
+              </div>
 
-            <div>
-              <label htmlFor="category" className="block text-sm font-medium text-gray-700 mb-1">
-                Category
-              </label>
-              <select
-                name="category"
-                id="category"
-                defaultValue={params.category || ''}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md text-gray-900 focus:outline-none focus:ring-blue-500 focus:border-blue-500"
-              >
-                <option value="">All Categories</option>
-                {categories.map((cat) => (
-                  <option key={cat} value={cat!}>
-                    {cat}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label htmlFor="state" className="block text-sm font-medium text-gray-700 mb-1">
-                State
-              </label>
-              <select
-                name="state"
-                id="state"
-                defaultValue={params.state || ''}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md text-gray-900 focus:outline-none focus:ring-blue-500 focus:border-blue-500"
-              >
-                <option value="">All States</option>
-                {states.map((state) => (
-                  <option key={state} value={state}>
-                    {state!.replace('_', ' ')}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div className="border-l-2 border-blue-500 pl-3">
-              <p className="text-xs font-medium text-gray-500 mb-2">🏠 Property Location</p>
-              <div className="grid grid-cols-2 gap-2">
+              <div className="space-y-2">
+                <Label htmlFor="category">Category</Label>
                 <select
-                  name="propertyId"
-                  id="propertyId"
-                  defaultValue={params.propertyId || ''}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md text-gray-900 text-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                  name="category"
+                  id="category"
+                  defaultValue={params.category || ''}
+                  className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                 >
-                  <option value="">Any Property</option>
-                  {userProperties.map((property) => (
-                    <option key={property.id} value={property.id}>
-                      {property.name}
+                  <option value="">All Categories</option>
+                  {categories.map((cat) => (
+                    <option key={cat} value={cat!}>
+                      {cat}
                     </option>
                   ))}
                 </select>
+              </div>
 
+              <div className="space-y-2">
+                <Label htmlFor="state">State</Label>
                 <select
-                  name="locationId"
-                  id="locationId"
-                  defaultValue={params.locationId || ''}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md text-gray-900 text-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                  name="state"
+                  id="state"
+                  defaultValue={params.state || ''}
+                  className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                 >
-                  <option value="">Any Location</option>
-                  {userProperties
-                    .flatMap((prop) => prop.locations || [])
-                    .map((location) => (
-                      <option key={location.id} value={location.id}>
-                        {location.name}
-                      </option>
-                    ))}
+                  <option value="">All States</option>
+                  {states.map((state) => (
+                    <option key={state} value={state}>
+                      {state!.replace('_', ' ')}
+                    </option>
+                  ))}
                 </select>
               </div>
             </div>
 
-            <div className="border-l-2 border-purple-500 pl-3">
-              <p className="text-xs font-medium text-gray-500 mb-2">📦 Container</p>
-              <div>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="border-l-2 border-blue-500 pl-3 space-y-2">
+                <p className="text-xs font-medium text-muted-foreground">Property Location</p>
+                <div className="grid grid-cols-2 gap-2">
+                  <select
+                    name="propertyId"
+                    id="propertyId"
+                    defaultValue={params.propertyId || ''}
+                    className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                  >
+                    <option value="">Any Property</option>
+                    {userProperties.map((property) => (
+                      <option key={property.id} value={property.id}>
+                        {property.name}
+                      </option>
+                    ))}
+                  </select>
+
+                  <select
+                    name="locationId"
+                    id="locationId"
+                    defaultValue={params.locationId || ''}
+                    className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                  >
+                    <option value="">Any Location</option>
+                    {userProperties
+                      .flatMap((prop) => prop.locations || [])
+                      .map((location) => (
+                        <option key={location.id} value={location.id}>
+                          {location.name}
+                        </option>
+                      ))}
+                  </select>
+                </div>
+              </div>
+
+              <div className="border-l-2 border-purple-500 pl-3 space-y-2">
+                <p className="text-xs font-medium text-muted-foreground">Container</p>
                 <select
                   name="containerId"
                   id="containerId"
                   defaultValue={params.containerId || ''}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md text-gray-900 text-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                  className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                 >
                   <option value="">Any Container</option>
                   {userContainers.map((container) => (
@@ -232,56 +242,56 @@ export default async function ItemsPage({
                 </select>
               </div>
             </div>
-          </div>
 
-          <div className="flex justify-between items-center">
-            <div>
-              {archivedCount > 0 && (
-                <Link
-                  href={showArchived ? '/items' : '/items?showArchived=true'}
-                  className="text-sm text-blue-600 hover:text-blue-800"
-                >
-                  {showArchived ? 'Hide archived items' : `Show ${archivedCount} archived items`}
-                </Link>
-              )}
+            <div className="flex justify-between items-center pt-2">
+              <div>
+                {archivedCount > 0 && (
+                  <Link
+                    href={showArchived ? '/items' : '/items?showArchived=true'}
+                    className="text-sm text-primary hover:underline"
+                  >
+                    {showArchived ? 'Hide archived items' : `Show ${archivedCount} archived items`}
+                  </Link>
+                )}
+              </div>
+              <div className="flex gap-2">
+                <Button variant="outline" asChild>
+                  <Link href="/items">
+                    <X className="h-4 w-4 mr-2" />
+                    Clear
+                  </Link>
+                </Button>
+                <Button type="submit">
+                  <Search className="h-4 w-4 mr-2" />
+                  Apply
+                </Button>
+              </div>
             </div>
-            <div className="flex space-x-2">
-              <Link
-                href="/items"
-                className="px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 hover:bg-gray-50"
-              >
-                Clear Filters
-              </Link>
-              <button
-                type="submit"
-                className="px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700"
-              >
-                Apply Filters
-              </button>
-            </div>
-          </div>
-        </form>
-      </div>
+          </form>
+        </CardContent>
+      </Card>
 
       {/* Items List */}
       <ItemsList items={allItems} properties={userProperties} containers={userContainers} />
 
       {allItems.length === 0 && (
-        <div className="bg-white shadow rounded-lg p-12 text-center">
-          <span className="text-6xl mb-4 block">🔍</span>
-          <h3 className="text-lg font-medium text-gray-900 mb-2">No items found</h3>
-          <p className="text-gray-500 mb-6">
-            {params.search || params.state || params.category
-              ? 'Try adjusting your filters'
-              : 'Get started by adding your first item'}
-          </p>
-          <Link
-            href="/items/new"
-            className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700"
-          >
-            + Add Item
-          </Link>
-        </div>
+        <Card className="p-12">
+          <div className="text-center">
+            <Package className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
+            <h3 className="text-lg font-semibold mb-2">No items found</h3>
+            <p className="text-muted-foreground mb-6">
+              {params.search || params.state || params.category
+                ? 'Try adjusting your filters'
+                : 'Get started by adding your first item'}
+            </p>
+            <Button asChild>
+              <Link href="/items/new">
+                <Plus className="h-4 w-4 mr-2" />
+                Add Item
+              </Link>
+            </Button>
+          </div>
+        </Card>
       )}
     </div>
   );
