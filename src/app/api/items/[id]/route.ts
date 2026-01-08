@@ -1,93 +1,43 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { auth } from '@/lib/auth/config';
+import { NextResponse } from 'next/server';
 import { db } from '@/db/client';
 import { InventoryService } from '@/services/inventory';
+import { withAuth, verifyOwnership, parseJsonBody } from '@/lib/api';
+
+const inventoryService = new InventoryService(db);
+
+type RouteParams = { id: string };
 
 // Get single item
-export async function GET(
-  request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
-  try {
-    const session = await auth();
+export const GET = withAuth<RouteParams>(async (_request, { userId }, params) => {
+  const item = await inventoryService.getItem(params!.id);
 
-    if (!session?.user?.id) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
+  const ownership = verifyOwnership(item, item?.userId, userId, 'Item');
+  if (!ownership.success) return ownership.response;
 
-    const { id } = await params;
-
-    const inventoryService = new InventoryService(db);
-    const item = await inventoryService.getItem(id);
-
-    if (!item || item.userId !== session.user.id) {
-      return NextResponse.json({ error: 'Item not found' }, { status: 404 });
-    }
-
-    return NextResponse.json({ item });
-  } catch (error) {
-    console.error('Error fetching item:', error);
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
-  }
-}
+  return NextResponse.json({ item: ownership.resource });
+});
 
 // Update item
-export async function PATCH(
-  request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
-  try {
-    const session = await auth();
+export const PATCH = withAuth<RouteParams>(async (request, { userId }, params) => {
+  const parsed = await parseJsonBody<Record<string, unknown>>(request);
+  if (!parsed.success) return parsed.response;
 
-    if (!session?.user?.id) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
+  const item = await inventoryService.getItem(params!.id);
 
-    const { id } = await params;
-    const body = await request.json();
+  const ownership = verifyOwnership(item, item?.userId, userId, 'Item');
+  if (!ownership.success) return ownership.response;
 
-    const inventoryService = new InventoryService(db);
-    const item = await inventoryService.getItem(id);
-
-    if (!item || item.userId !== session.user.id) {
-      return NextResponse.json({ error: 'Item not found' }, { status: 404 });
-    }
-
-    const updatedItem = await inventoryService.updateItem(id, body);
-
-    return NextResponse.json({ item: updatedItem });
-  } catch (error) {
-    console.error('Error updating item:', error);
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
-  }
-}
+  const updatedItem = await inventoryService.updateItem(params!.id, parsed.data as Parameters<typeof inventoryService.updateItem>[1]);
+  return NextResponse.json({ item: updatedItem });
+});
 
 // Delete item
-export async function DELETE(
-  request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
-  try {
-    const session = await auth();
+export const DELETE = withAuth<RouteParams>(async (_request, { userId }, params) => {
+  const item = await inventoryService.getItem(params!.id);
 
-    if (!session?.user?.id) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
+  const ownership = verifyOwnership(item, item?.userId, userId, 'Item');
+  if (!ownership.success) return ownership.response;
 
-    const { id } = await params;
-
-    const inventoryService = new InventoryService(db);
-    const item = await inventoryService.getItem(id);
-
-    if (!item || item.userId !== session.user.id) {
-      return NextResponse.json({ error: 'Item not found' }, { status: 404 });
-    }
-
-    await inventoryService.deleteItem(id);
-
-    return NextResponse.json({ success: true });
-  } catch (error) {
-    console.error('Error deleting item:', error);
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
-  }
-}
+  await inventoryService.deleteItem(params!.id);
+  return NextResponse.json({ success: true });
+});

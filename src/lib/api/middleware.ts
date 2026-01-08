@@ -1,0 +1,170 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { auth } from '@/lib/auth/config';
+import { Session } from 'next-auth';
+
+/**
+ * API Middleware Helpers
+ *
+ * Consolidates common patterns for authentication, ownership verification,
+ * and error handling across API routes.
+ */
+
+// Types for authenticated handlers
+export type AuthenticatedContext = {
+  session: Session;
+  userId: string;
+};
+
+export type AuthenticatedHandler<T = unknown> = (
+  request: NextRequest,
+  context: AuthenticatedContext,
+  params?: T
+) => Promise<NextResponse>;
+
+// Standard error responses
+export const ApiError = {
+  unauthorized: () =>
+    NextResponse.json({ error: 'Unauthorized' }, { status: 401 }),
+
+  forbidden: () =>
+    NextResponse.json({ error: 'Forbidden' }, { status: 403 }),
+
+  notFound: (resource = 'Resource') =>
+    NextResponse.json({ error: `${resource} not found` }, { status: 404 }),
+
+  badRequest: (message = 'Bad request') =>
+    NextResponse.json({ error: message }, { status: 400 }),
+
+  internal: (message = 'Internal server error') =>
+    NextResponse.json({ error: message }, { status: 500 }),
+};
+
+/**
+ * Wraps an API handler with authentication.
+ * Returns 401 if user is not authenticated.
+ *
+ * @example
+ * export const GET = withAuth(async (request, { userId }) => {
+ *   const items = await inventoryService.getUserItems(userId);
+ *   return NextResponse.json({ items });
+ * });
+ */
+export function withAuth<T = unknown>(
+  handler: AuthenticatedHandler<T>
+): (request: NextRequest, context?: { params?: Promise<T> }) => Promise<NextResponse> {
+  return async (request: NextRequest, context?: { params?: Promise<T> }) => {
+    try {
+      const session = await auth();
+
+      if (!session?.user?.id) {
+        return ApiError.unauthorized();
+      }
+
+      const params = context?.params ? await context.params : undefined;
+
+      return handler(request, { session, userId: session.user.id }, params);
+    } catch (error) {
+      console.error('API error:', error);
+      return ApiError.internal();
+    }
+  };
+}
+
+/**
+ * Ownership verification result
+ */
+export type OwnershipResult<T> =
+  | { success: true; resource: T }
+  | { success: false; response: NextResponse };
+
+/**
+ * Verifies resource ownership with 404 masking (recommended for security).
+ * Returns 404 for both missing resources and unauthorized access.
+ *
+ * @example
+ * const result = verifyOwnership(item, item?.userId, userId, 'Item');
+ * if (!result.success) return result.response;
+ * const { resource } = result;
+ */
+export function verifyOwnership<T>(
+  resource: T | null | undefined,
+  resourceUserId: string | null | undefined,
+  currentUserId: string,
+  resourceName = 'Resource'
+): OwnershipResult<T> {
+  if (!resource || resourceUserId !== currentUserId) {
+    return { success: false, response: ApiError.notFound(resourceName) };
+  }
+  return { success: true, resource };
+}
+
+/**
+ * Verifies resource ownership with explicit 403 for unauthorized access.
+ * Use when you want to distinguish between not-found and forbidden.
+ *
+ * @example
+ * const result = verifyOwnershipExplicit(container, container?.userId, userId, 'Container');
+ * if (!result.success) return result.response;
+ */
+export function verifyOwnershipExplicit<T>(
+  resource: T | null | undefined,
+  resourceUserId: string | null | undefined,
+  currentUserId: string,
+  resourceName = 'Resource'
+): OwnershipResult<T> {
+  if (!resource) {
+    return { success: false, response: ApiError.notFound(resourceName) };
+  }
+  if (resourceUserId !== currentUserId) {
+    return { success: false, response: ApiError.forbidden() };
+  }
+  return { success: true, resource };
+}
+
+/**
+ * Wraps handler execution with standardized error catching.
+ *
+ * @example
+ * return withErrorHandling('fetching items', async () => {
+ *   const items = await service.getItems();
+ *   return NextResponse.json({ items });
+ * });
+ */
+export async function withErrorHandling(
+  operation: string,
+  handler: () => Promise<NextResponse>
+): Promise<NextResponse> {
+  try {
+    return await handler();
+  } catch (error) {
+    console.error(`Error ${operation}:`, error);
+    const message = error instanceof Error ? error.message : 'Internal server error';
+    return ApiError.internal(message);
+  }
+}
+
+/**
+ * Parse and validate request body as JSON.
+ * Returns the parsed body or an error response.
+ */
+export async function parseJsonBody<T>(
+  request: NextRequest
+): Promise<{ success: true; data: T } | { success: false; response: NextResponse }> {
+  try {
+    const data = await request.json();
+    return { success: true, data: data as T };
+  } catch {
+    return { success: false, response: ApiError.badRequest('Invalid JSON body') };
+  }
+}
+
+/**
+ * Extract route params with type safety.
+ * Handles the async params pattern in Next.js 15+.
+ */
+export async function getRouteParams<T extends Record<string, string>>(
+  params: Promise<T> | T | undefined
+): Promise<T | null> {
+  if (!params) return null;
+  return params instanceof Promise ? await params : params;
+}
