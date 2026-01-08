@@ -22,8 +22,7 @@ This feature should be the one that has the highest priority and impact after co
 5. Append your progress to the @plan/progress.txt file.
 Use this chance to leave a note for the next person or agent working on the codebase.
 6. Stage all changes with git add and output a conventional commit message (do NOT run git commit - human will approve).
-ONLY WORK ON A SINGLE FEATURE FROM THE PRD AT A TIME.
-IF, while implementing the feature you notice that the backlog task is complete, output <promise>COMPLETE</promise> and exit.
+ONLY WORK ON A SINGLE FEATURE FROM THE BACKLOG AT A TIME. Complete one feature, then stop.
 " 2>&1 | tee "$output_file"
 
 echo ""
