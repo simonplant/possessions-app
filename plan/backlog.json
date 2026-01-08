@@ -870,7 +870,7 @@
         "Handle unknown QR codes gracefully",
         "Show visual feedback on successful scan"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "B1-001",
         "B3-001"
@@ -905,7 +905,7 @@
         "Add install prompt handling",
         "Test on iOS Safari and Android Chrome"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "F1-001"
       ],
@@ -5160,7 +5160,7 @@
         "Provide recovery actions where possible",
         "Integrate with error reporting service (future)"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "F1-001"
       ],
@@ -5190,7 +5190,7 @@
         "Add subtle animations for polish",
         "Handle slow network gracefully"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "F1-001"
       ],

@@ -677,7 +677,7 @@ export function ItemActions({
                     Location (Room/Area)
                   </label>
                   {loadingLocations ? (
-                    <div className="text-sm text-gray-500 py-2">Loading locations...</div>
+                    <div className="h-11 w-full bg-muted animate-pulse rounded-md" />
                   ) : (
                     <select
                       id="move-location"
