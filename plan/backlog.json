@@ -1,0 +1,2191 @@
+{
+  "meta": {
+    "version": "1.0",
+    "generatedFrom": "PRODUCT.md v1.4",
+    "generatedAt": "2026-01-07",
+    "totalItems": 156,
+    "byPhase": {
+      "1": 28,
+      "2": 32,
+      "3": 30,
+      "4": 22,
+      "5": 16,
+      "6": 12,
+      "7": 10,
+      "8": 6
+    },
+    "byCategory": {
+      "foundation": 18,
+      "capture": 22,
+      "data": 24,
+      "workflow": 28,
+      "ai": 14,
+      "hardware": 12,
+      "integration": 10,
+      "export": 10,
+      "ui": 12,
+      "admin": 6
+    },
+    "categories": [
+      "foundation",
+      "capture",
+      "data",
+      "workflow",
+      "ai",
+      "hardware",
+      "integration",
+      "export",
+      "ui",
+      "admin"
+    ],
+    "priorities": [
+      "must",
+      "should",
+      "could",
+      "future"
+    ]
+  },
+  "backlog": [
+    {
+      "id": "F1-001",
+      "category": "foundation",
+      "description": "Project scaffolding - Next.js 14 with App Router, TypeScript, Tailwind",
+      "phase": 1,
+      "useCase": null,
+      "priority": "must",
+      "steps": [
+        "Initialize Next.js 14 project with TypeScript",
+        "Configure Tailwind CSS with custom theme tokens",
+        "Set up project directory structure (app, components, lib, types)",
+        "Configure ESLint and Prettier",
+        "Create base layout component with mobile-first viewport"
+      ],
+      "passes": false,
+      "dependencies": []
+    },
+    {
+      "id": "F1-002",
+      "category": "foundation",
+      "description": "Local database setup - IndexedDB with Dexie.js for offline-first storage",
+      "phase": 1,
+      "useCase": null,
+      "priority": "must",
+      "steps": [
+        "Install and configure Dexie.js",
+        "Define database schema for items, locations, containers, history",
+        "Create database initialization on app load",
+        "Implement version migration strategy",
+        "Add database connection status indicator"
+      ],
+      "passes": false,
+      "dependencies": ["F1-001"]
+    },
+    {
+      "id": "F1-003",
+      "category": "foundation",
+      "description": "Type definitions - Core TypeScript interfaces for data model",
+      "phase": 1,
+      "useCase": null,
+      "priority": "must",
+      "steps": [
+        "Define Item interface with all fields from data model",
+        "Define Location, Property, Container interfaces",
+        "Define ItemState enum (DRAFT, ACTIVE, PACKED, etc.)",
+        "Define HistoryEvent types",
+        "Export all types from central types/index.ts"
+      ],
+      "passes": false,
+      "dependencies": ["F1-001"]
+    },
+    {
+      "id": "F1-004",
+      "category": "foundation",
+      "description": "Service layer architecture - Base service pattern for data operations",
+      "phase": 1,
+      "useCase": null,
+      "priority": "must",
+      "steps": [
+        "Create BaseService abstract class with CRUD pattern",
+        "Implement InventoryService extending BaseService",
+        "Implement HistoryService for append-only logging",
+        "Create service factory/provider pattern",
+        "Add error handling wrapper for all service methods"
+      ],
+      "passes": false,
+      "dependencies": ["F1-002", "F1-003"]
+    },
+    {
+      "id": "A2-001",
+      "category": "data",
+      "description": "A2: Property CRUD - Create, read, update, delete properties",
+      "phase": 1,
+      "useCase": "A2",
+      "priority": "must",
+      "steps": [
+        "Implement createProperty with name, type, optional address",
+        "Implement getProperty by ID",
+        "Implement updateProperty for name/address changes",
+        "Implement deleteProperty with cascade warning",
+        "Log all property operations to history"
+      ],
+      "passes": false,
+      "dependencies": ["F1-004"]
+    },
+    {
+      "id": "A2-002",
+      "category": "data",
+      "description": "A2: Location CRUD - Create, read, update, delete locations within properties",
+      "phase": 1,
+      "useCase": "A2",
+      "priority": "must",
+      "steps": [
+        "Implement createLocation with name, propertyId, optional parentId",
+        "Implement getLocation by ID with parent chain",
+        "Implement getLocationsByProperty for listing",
+        "Implement updateLocation for name/parent changes",
+        "Implement deleteLocation with item reassignment prompt"
+      ],
+      "passes": false,
+      "dependencies": ["A2-001"]
+    },
+    {
+      "id": "A2-003",
+      "category": "ui",
+      "description": "A2: Location setup screen - Create home and rooms",
+      "phase": 1,
+      "useCase": "A2",
+      "priority": "must",
+      "steps": [
+        "Create location setup screen with property creation",
+        "Add common room presets (Kitchen, Bedroom, Garage, etc.)",
+        "Allow custom room names",
+        "Show location hierarchy visually",
+        "Include 'Add later' skip option",
+        "Complete setup in under 90 seconds"
+      ],
+      "passes": false,
+      "dependencies": ["A2-001", "A2-002"]
+    },
+    {
+      "id": "B1-001",
+      "category": "capture",
+      "description": "B1: Camera capture component - Access device camera for photos",
+      "phase": 1,
+      "useCase": "B1",
+      "priority": "must",
+      "steps": [
+        "Create CameraCapture component using getUserMedia API",
+        "Handle camera permission request gracefully",
+        "Display live camera preview",
+        "Capture photo on tap with visual feedback",
+        "Store captured image as blob in memory",
+        "Handle camera errors with fallback to file picker"
+      ],
+      "passes": false,
+      "dependencies": ["F1-001"]
+    },
+    {
+      "id": "B1-002",
+      "category": "capture",
+      "description": "B1: Photo library picker - Select existing photos",
+      "phase": 1,
+      "useCase": "B1",
+      "priority": "must",
+      "steps": [
+        "Create file input for image selection",
+        "Support multiple image formats (JPEG, PNG, HEIC)",
+        "Display selected image preview",
+        "Handle large images with client-side compression",
+        "Integrate as alternative to camera capture"
+      ],
+      "passes": false,
+      "dependencies": ["F1-001"]
+    },
+    {
+      "id": "B1-003",
+      "category": "ai",
+      "description": "B1: Claude Vision integration - AI item recognition from photos",
+      "phase": 1,
+      "useCase": "B1",
+      "priority": "must",
+      "steps": [
+        "Create VisionService with Claude API integration",
+        "Design prompt for item recognition (name, category, estimated value)",
+        "Send image to Claude Vision API",
+        "Parse structured response into item suggestion",
+        "Handle API errors with graceful fallback to manual entry",
+        "Add confidence indicator to suggestions"
+      ],
+      "passes": false,
+      "dependencies": ["B1-001"]
+    },
+    {
+      "id": "B1-004",
+      "category": "data",
+      "description": "B1: Item creation service - Create items with photos and metadata",
+      "phase": 1,
+      "useCase": "B1",
+      "priority": "must",
+      "steps": [
+        "Implement createItem with photo, name, category, location",
+        "Store photo in IndexedDB as blob",
+        "Generate unique item ID",
+        "Set initial state to DRAFT if incomplete, ACTIVE if complete",
+        "Log CREATED event to history with actor and evidence"
+      ],
+      "passes": false,
+      "dependencies": ["F1-004", "B1-001"]
+    },
+    {
+      "id": "B1-005",
+      "category": "ui",
+      "description": "B1: Capture screen - Main item capture flow UI",
+      "phase": 1,
+      "useCase": "B1",
+      "priority": "must",
+      "steps": [
+        "Create capture screen with camera/picker toggle",
+        "Display AI suggestions with accept/edit/reject actions",
+        "Show location picker (quick select recent, browse all)",
+        "Allow saving with incomplete data (photo only)",
+        "Show confirmation with item preview on save",
+        "Navigate to item detail or return to capture for next item"
+      ],
+      "passes": false,
+      "dependencies": ["B1-001", "B1-002", "B1-003", "B1-004"]
+    },
+    {
+      "id": "B1-006",
+      "category": "capture",
+      "description": "B1: Capture timing optimization - Achieve <10 second capture",
+      "phase": 1,
+      "useCase": "B1",
+      "priority": "must",
+      "steps": [
+        "Profile capture flow end-to-end",
+        "Optimize image compression (target <500KB)",
+        "Parallelize photo save and AI request",
+        "Pre-fetch location list on capture screen mount",
+        "Measure and log capture time per item",
+        "Target: photo to saved item < 10 seconds"
+      ],
+      "passes": false,
+      "dependencies": ["B1-005"]
+    },
+    {
+      "id": "B3-001",
+      "category": "data",
+      "description": "B3: Container CRUD - Create, read, update, delete containers",
+      "phase": 1,
+      "useCase": "B3",
+      "priority": "must",
+      "steps": [
+        "Implement createContainer with name, locationId, optional photo",
+        "Generate sequential container numbers (Box 1, Box 2)",
+        "Implement getContainer with contents count",
+        "Implement updateContainer for name/location changes",
+        "Implement deleteContainer with contents handling"
+      ],
+      "passes": false,
+      "dependencies": ["F1-004", "A2-002"]
+    },
+    {
+      "id": "B3-002",
+      "category": "ui",
+      "description": "B3: Container creation screen - Quick container setup",
+      "phase": 1,
+      "useCase": "B3",
+      "priority": "must",
+      "steps": [
+        "Create container form with name and location",
+        "Auto-suggest name based on location (Kitchen Box 1)",
+        "Optional photo of container",
+        "Show newly created container with 'Add items' prompt",
+        "Target: container created in < 15 seconds"
+      ],
+      "passes": false,
+      "dependencies": ["B3-001"]
+    },
+    {
+      "id": "D1-001",
+      "category": "data",
+      "description": "D1: Basic search service - Text search across items",
+      "phase": 1,
+      "useCase": "D1",
+      "priority": "must",
+      "steps": [
+        "Implement searchItems with text query",
+        "Search across name, category, notes fields",
+        "Return results sorted by relevance",
+        "Handle empty query (return recent items)",
+        "Implement case-insensitive matching"
+      ],
+      "passes": false,
+      "dependencies": ["B1-004"]
+    },
+    {
+      "id": "D1-002",
+      "category": "ui",
+      "description": "D1: Search screen - Main search interface",
+      "phase": 1,
+      "useCase": "D1",
+      "priority": "must",
+      "steps": [
+        "Create search screen with prominent search input",
+        "Show recent items when search is empty",
+        "Display results as scrollable list with thumbnails",
+        "Show item name, location, and photo preview",
+        "Navigate to item detail on tap",
+        "Target: results appear in < 1 second"
+      ],
+      "passes": false,
+      "dependencies": ["D1-001"]
+    },
+    {
+      "id": "E1-001",
+      "category": "data",
+      "description": "E1: Move item service - Update item location with history",
+      "phase": 1,
+      "useCase": "E1",
+      "priority": "must",
+      "steps": [
+        "Implement moveItem with itemId, newLocationId, optional newContainerId",
+        "Update item location fields",
+        "Log MOVED event with from/to locations",
+        "Handle moving item out of container",
+        "Return updated item"
+      ],
+      "passes": false,
+      "dependencies": ["B1-004", "A2-002"]
+    },
+    {
+      "id": "E1-002",
+      "category": "ui",
+      "description": "E1: Move item flow - UI for relocating items",
+      "phase": 1,
+      "useCase": "E1",
+      "priority": "must",
+      "steps": [
+        "Add 'Move' action to item detail screen",
+        "Show location picker with current location highlighted",
+        "Allow selecting container within location",
+        "Confirm move with visual feedback",
+        "Update item detail to show new location"
+      ],
+      "passes": false,
+      "dependencies": ["E1-001"]
+    },
+    {
+      "id": "UI-001",
+      "category": "ui",
+      "description": "Navigation shell - Bottom tab navigation for main screens",
+      "phase": 1,
+      "useCase": null,
+      "priority": "must",
+      "steps": [
+        "Create bottom navigation component",
+        "Add tabs: Home, Search, Add, Locations, Settings",
+        "Highlight active tab",
+        "Handle navigation state",
+        "Make Add button prominent (FAB style)"
+      ],
+      "passes": false,
+      "dependencies": ["F1-001"]
+    },
+    {
+      "id": "UI-002",
+      "category": "ui",
+      "description": "Home dashboard - Main landing screen with inventory overview",
+      "phase": 1,
+      "useCase": null,
+      "priority": "must",
+      "steps": [
+        "Show total item count",
+        "Show recent items (last 5 added/modified)",
+        "Quick action buttons (Add item, Search, Scan)",
+        "Empty state for new users with onboarding prompt",
+        "Pull-to-refresh gesture"
+      ],
+      "passes": false,
+      "dependencies": ["UI-001", "D1-001"]
+    },
+    {
+      "id": "UI-003",
+      "category": "ui",
+      "description": "Item detail screen - View and edit item information",
+      "phase": 1,
+      "useCase": null,
+      "priority": "must",
+      "steps": [
+        "Display item photo(s) prominently",
+        "Show name, category, location breadcrumb",
+        "Show estimated value if present",
+        "Edit button for all fields",
+        "Delete action with confirmation",
+        "Show creation date and last modified"
+      ],
+      "passes": false,
+      "dependencies": ["B1-004"]
+    },
+    {
+      "id": "UI-004",
+      "category": "ui",
+      "description": "Location browser - Navigate location hierarchy",
+      "phase": 1,
+      "useCase": "D3",
+      "priority": "must",
+      "steps": [
+        "List properties at top level",
+        "Drill down into locations/rooms",
+        "Show item and container counts per location",
+        "Display containers and items in current location",
+        "Breadcrumb navigation for deep hierarchies"
+      ],
+      "passes": false,
+      "dependencies": ["A2-002", "B3-001"]
+    },
+    {
+      "id": "CAP-001",
+      "category": "capture",
+      "description": "QR code scanning - Scan QR codes to identify containers",
+      "phase": 1,
+      "useCase": "B3",
+      "priority": "should",
+      "steps": [
+        "Integrate QR scanning library (html5-qrcode)",
+        "Create QR scanner component reusing camera feed",
+        "Parse scanned QR for container ID",
+        "Navigate to container detail on successful scan",
+        "Handle unknown QR codes gracefully",
+        "Show visual feedback on successful scan"
+      ],
+      "passes": false,
+      "dependencies": ["B1-001", "B3-001"]
+    },
+    {
+      "id": "F1-005",
+      "category": "foundation",
+      "description": "PWA manifest and service worker - Enable installability",
+      "phase": 1,
+      "useCase": null,
+      "priority": "should",
+      "steps": [
+        "Create manifest.json with app metadata",
+        "Configure service worker for offline caching",
+        "Cache static assets and app shell",
+        "Add install prompt handling",
+        "Test on iOS Safari and Android Chrome"
+      ],
+      "passes": false,
+      "dependencies": ["F1-001"]
+    },
+    {
+      "id": "A1-001",
+      "category": "admin",
+      "description": "A1: Local-only mode - Use app without account",
+      "phase": 1,
+      "useCase": "A1",
+      "priority": "should",
+      "steps": [
+        "Allow app usage without sign-in",
+        "Store all data locally in IndexedDB",
+        "Show 'Sign in to sync' prompt periodically",
+        "Preserve local data when user later creates account",
+        "Display 'Local only' indicator in settings"
+      ],
+      "passes": false,
+      "dependencies": ["F1-002"]
+    },
+    {
+      "id": "A1-002",
+      "category": "foundation",
+      "description": "A1: Authentication service - Email/password and SSO setup",
+      "phase": 2,
+      "useCase": "A1",
+      "priority": "must",
+      "steps": [
+        "Set up authentication provider (Supabase Auth or similar)",
+        "Implement email/password sign-up with verification",
+        "Implement email/password sign-in",
+        "Implement Google OAuth sign-in",
+        "Implement Apple Sign-In",
+        "Store auth tokens securely",
+        "Handle token refresh"
+      ],
+      "passes": false,
+      "dependencies": ["F1-001"]
+    },
+    {
+      "id": "A1-003",
+      "category": "ui",
+      "description": "A1: Auth screens - Sign up, sign in, password reset",
+      "phase": 2,
+      "useCase": "A1",
+      "priority": "must",
+      "steps": [
+        "Create sign-up screen with email/password form",
+        "Create sign-in screen with email/password and SSO buttons",
+        "Create password reset flow",
+        "Handle auth errors with clear messages",
+        "Redirect to app after successful auth",
+        "Target: account creation < 60 seconds"
+      ],
+      "passes": false,
+      "dependencies": ["A1-002"]
+    },
+    {
+      "id": "A1-004",
+      "category": "admin",
+      "description": "A1: Biometric authentication - Face ID / Touch ID for app access",
+      "phase": 2,
+      "useCase": "A1",
+      "priority": "should",
+      "steps": [
+        "Detect biometric capability on device",
+        "Prompt to enable biometric on first sign-in",
+        "Store auth state securely (Keychain/Keystore)",
+        "Require biometric on app launch if enabled",
+        "Provide fallback to password",
+        "Add toggle in settings"
+      ],
+      "passes": false,
+      "dependencies": ["A1-002"]
+    },
+    {
+      "id": "F2-001",
+      "category": "foundation",
+      "description": "Cloud database setup - PostgreSQL with Drizzle ORM",
+      "phase": 2,
+      "useCase": null,
+      "priority": "must",
+      "steps": [
+        "Set up PostgreSQL database (Supabase or similar)",
+        "Install and configure Drizzle ORM",
+        "Define database schema matching TypeScript types",
+        "Create migration system",
+        "Set up connection pooling",
+        "Test basic CRUD operations"
+      ],
+      "passes": false,
+      "dependencies": ["F1-003"]
+    },
+    {
+      "id": "F2-002",
+      "category": "foundation",
+      "description": "API routes - Next.js API layer for data operations",
+      "phase": 2,
+      "useCase": null,
+      "priority": "must",
+      "steps": [
+        "Create API route structure (app/api/...)",
+        "Implement items API (GET, POST, PUT, DELETE)",
+        "Implement locations API",
+        "Implement containers API",
+        "Add authentication middleware",
+        "Add request validation with Zod"
+      ],
+      "passes": false,
+      "dependencies": ["F2-001", "A1-002"]
+    },
+    {
+      "id": "F2-003",
+      "category": "foundation",
+      "description": "Cloud sync service - Sync local data to cloud",
+      "phase": 2,
+      "useCase": null,
+      "priority": "must",
+      "steps": [
+        "Create SyncService with queue management",
+        "Track local changes with sync status flag",
+        "Push local changes to cloud on connectivity",
+        "Pull cloud changes on app launch",
+        "Handle sync conflicts with last-write-wins",
+        "Show sync status indicator in UI"
+      ],
+      "passes": false,
+      "dependencies": ["F1-002", "F2-002"]
+    },
+    {
+      "id": "F2-004",
+      "category": "foundation",
+      "description": "Photo upload service - Store photos in cloud storage",
+      "phase": 2,
+      "useCase": null,
+      "priority": "must",
+      "steps": [
+        "Set up cloud storage (Supabase Storage or S3)",
+        "Create PhotoService with upload method",
+        "Generate unique URLs for photos",
+        "Upload photos after local save",
+        "Update item records with cloud URLs",
+        "Handle upload failures with retry queue"
+      ],
+      "passes": false,
+      "dependencies": ["F2-002"]
+    },
+    {
+      "id": "B2-001",
+      "category": "capture",
+      "description": "B2: Batch capture mode - Rapid multi-photo capture",
+      "phase": 2,
+      "useCase": "B2",
+      "priority": "must",
+      "steps": [
+        "Create batch capture screen with continuous camera",
+        "Capture photos in rapid succession (tap to capture)",
+        "Show thumbnail strip of captured photos",
+        "Queue photos for AI processing",
+        "Allow setting default location for batch",
+        "Show capture count during session"
+      ],
+      "passes": false,
+      "dependencies": ["B1-001", "B1-003"]
+    },
+    {
+      "id": "B2-002",
+      "category": "ui",
+      "description": "B2: Batch review screen - Review and edit batch captures",
+      "phase": 2,
+      "useCase": "B2",
+      "priority": "must",
+      "steps": [
+        "Display captured items in grid view",
+        "Show AI suggestions for each item",
+        "Allow bulk location assignment",
+        "Allow individual name/category edits",
+        "Provide 'Accept all' action",
+        "Save all items on confirm",
+        "Target: 25 items in < 15 minutes"
+      ],
+      "passes": false,
+      "dependencies": ["B2-001"]
+    },
+    {
+      "id": "B4-001",
+      "category": "capture",
+      "description": "B4: Add items to container - Pack items into boxes",
+      "phase": 2,
+      "useCase": "B4",
+      "priority": "must",
+      "steps": [
+        "Add 'Add items' action to container detail",
+        "Allow selecting existing items to add to container",
+        "Allow quick-capture new items directly into container",
+        "Update item locations to container reference",
+        "Show updated container contents count",
+        "Log all item additions to history"
+      ],
+      "passes": false,
+      "dependencies": ["B3-001", "B1-005"]
+    },
+    {
+      "id": "B8-001",
+      "category": "data",
+      "description": "B8: Item correction service - Edit with minimal friction",
+      "phase": 2,
+      "useCase": "B8",
+      "priority": "must",
+      "steps": [
+        "Implement updateItem with partial updates",
+        "Log field changes to history",
+        "Support inline editing (tap to edit)",
+        "Auto-save on blur",
+        "Provide undo for recent edits"
+      ],
+      "passes": false,
+      "dependencies": ["B1-004"]
+    },
+    {
+      "id": "B8-002",
+      "category": "ui",
+      "description": "B8: Inline editing UI - Quick corrections on item detail",
+      "phase": 2,
+      "useCase": "B8",
+      "priority": "must",
+      "steps": [
+        "Make name field tap-to-edit",
+        "Make category field tap-to-edit with picker",
+        "Make notes field expandable and editable",
+        "Show visual feedback on save",
+        "Target: edit flow < 3 taps for common corrections"
+      ],
+      "passes": false,
+      "dependencies": ["B8-001", "UI-003"]
+    },
+    {
+      "id": "C1-001",
+      "category": "data",
+      "description": "C1: Categorization service - Assign and manage categories",
+      "phase": 2,
+      "useCase": "C1",
+      "priority": "must",
+      "steps": [
+        "Implement category assignment on items",
+        "Support predefined category taxonomy",
+        "Support custom user categories",
+        "Allow bulk category assignment",
+        "Filter items by category"
+      ],
+      "passes": false,
+      "dependencies": ["B1-004"]
+    },
+    {
+      "id": "C1-002",
+      "category": "ui",
+      "description": "C1: Category picker component - Select from taxonomy",
+      "phase": 2,
+      "useCase": "C1",
+      "priority": "must",
+      "steps": [
+        "Create category picker modal",
+        "Show full taxonomy with icons",
+        "Allow search/filter within picker",
+        "Show recently used categories first",
+        "Allow creating custom category"
+      ],
+      "passes": false,
+      "dependencies": ["C1-001"]
+    },
+    {
+      "id": "D1-003",
+      "category": "data",
+      "description": "D1: Fuzzy search - Handle typos and synonyms",
+      "phase": 2,
+      "useCase": "D1",
+      "priority": "must",
+      "steps": [
+        "Implement fuzzy matching algorithm (Levenshtein or similar)",
+        "Add common synonym mapping (couch/sofa, TV/television)",
+        "Rank results by match quality",
+        "Handle partial word matches",
+        "Test with common misspellings"
+      ],
+      "passes": false,
+      "dependencies": ["D1-001"]
+    },
+    {
+      "id": "D1-004",
+      "category": "ui",
+      "description": "D1: Search filters - Filter by location, category, value",
+      "phase": 2,
+      "useCase": "D1",
+      "priority": "should",
+      "steps": [
+        "Add filter button to search screen",
+        "Create filter panel with location, category, value range",
+        "Apply filters to search results",
+        "Show active filter count on button",
+        "Allow clearing individual or all filters"
+      ],
+      "passes": false,
+      "dependencies": ["D1-002"]
+    },
+    {
+      "id": "D2-001",
+      "category": "ai",
+      "description": "D2: Natural language search - 'Where is my X?' queries",
+      "phase": 2,
+      "useCase": "D2",
+      "priority": "must",
+      "steps": [
+        "Create NLP query parser for common patterns",
+        "Extract item reference from natural language",
+        "Handle variations ('my', 'the', 'that blue')",
+        "Return best match with confidence",
+        "Fall back to keyword search if NLP fails"
+      ],
+      "passes": false,
+      "dependencies": ["D1-001"]
+    },
+    {
+      "id": "D2-002",
+      "category": "ui",
+      "description": "D2: Evidence display - Show proof with search results",
+      "phase": 2,
+      "useCase": "D2",
+      "priority": "must",
+      "steps": [
+        "Display item photo prominently in results",
+        "Show full location path (Property > Room > Container)",
+        "Show 'Last verified' date",
+        "Add 'Not here?' correction link",
+        "One-tap update if location is wrong"
+      ],
+      "passes": false,
+      "dependencies": ["D1-002", "E1-002"]
+    },
+    {
+      "id": "D3-001",
+      "category": "ui",
+      "description": "D3: Container detail screen - View container contents",
+      "phase": 2,
+      "useCase": "D3",
+      "priority": "must",
+      "steps": [
+        "Show container name, location, photo",
+        "List all items inside container",
+        "Show item count and total value",
+        "Quick actions: Add item, Move container, Print label",
+        "Navigate to item detail on tap"
+      ],
+      "passes": false,
+      "dependencies": ["B3-001", "B4-001"]
+    },
+    {
+      "id": "E2-001",
+      "category": "data",
+      "description": "E2: Move container service - Relocate container with contents",
+      "phase": 2,
+      "useCase": "E2",
+      "priority": "must",
+      "steps": [
+        "Implement moveContainer with containerId, newLocationId",
+        "Update container location",
+        "Item locations remain 'inside container' (no change)",
+        "Log MOVED event for container",
+        "Return updated container with contents"
+      ],
+      "passes": false,
+      "dependencies": ["B3-001", "E1-001"]
+    },
+    {
+      "id": "E2-002",
+      "category": "ui",
+      "description": "E2: Move container flow - UI for relocating containers",
+      "phase": 2,
+      "useCase": "E2",
+      "priority": "must",
+      "steps": [
+        "Add 'Move' action to container detail",
+        "Show location picker for destination",
+        "Preview: 'Move Box 4 and X items to Y'",
+        "Confirm and execute move",
+        "Update container detail with new location"
+      ],
+      "passes": false,
+      "dependencies": ["E2-001", "D3-001"]
+    },
+    {
+      "id": "A4-001",
+      "category": "admin",
+      "description": "A4: Settings screen - Privacy, backup, export options",
+      "phase": 2,
+      "useCase": "A4",
+      "priority": "must",
+      "steps": [
+        "Create settings screen with sections",
+        "Account section: email, sign out",
+        "Privacy section: data usage explanation",
+        "Backup section: sync status, last backup time",
+        "Export section: links to export options",
+        "Show 'You can always leave' message"
+      ],
+      "passes": false,
+      "dependencies": ["A1-003"]
+    },
+    {
+      "id": "CAP-002",
+      "category": "capture",
+      "description": "Barcode scanning - Product lookup from UPC/EAN",
+      "phase": 2,
+      "useCase": "B1",
+      "priority": "should",
+      "steps": [
+        "Integrate barcode scanning library",
+        "Detect UPC/EAN barcodes in camera feed",
+        "Create BarcodeService for product lookup",
+        "Query product database API (Open Food Facts, UPC Database)",
+        "Pre-fill item name and category from product data",
+        "Fall back to AI recognition if lookup fails"
+      ],
+      "passes": false,
+      "dependencies": ["B1-001"]
+    },
+    {
+      "id": "F2-005",
+      "category": "foundation",
+      "description": "Offline mode indicator - Show connectivity and sync status",
+      "phase": 2,
+      "useCase": null,
+      "priority": "should",
+      "steps": [
+        "Detect online/offline status",
+        "Show offline indicator banner when disconnected",
+        "Show sync progress indicator",
+        "Queue operations when offline",
+        "Sync automatically when connection restored"
+      ],
+      "passes": false,
+      "dependencies": ["F2-003"]
+    },
+    {
+      "id": "A3-001",
+      "category": "data",
+      "description": "A3: Storage unit location - Create and manage storage units",
+      "phase": 2,
+      "useCase": "A3",
+      "priority": "should",
+      "steps": [
+        "Add 'Storage Unit' property type",
+        "Allow optional facility name and address",
+        "Support zones within unit (shelves, rows)",
+        "Show storage-specific icon in UI",
+        "Enable storage workflows when unit exists"
+      ],
+      "passes": false,
+      "dependencies": ["A2-001"]
+    },
+    {
+      "id": "AI-001",
+      "category": "ai",
+      "description": "AI confidence display - Show suggestion reliability",
+      "phase": 2,
+      "useCase": "B1",
+      "priority": "should",
+      "steps": [
+        "Parse confidence from Claude response",
+        "Display confidence indicator (high/medium/low)",
+        "Style suggestions differently by confidence",
+        "Show 'AI guess' label for low confidence",
+        "Track acceptance rate by confidence level"
+      ],
+      "passes": false,
+      "dependencies": ["B1-003"]
+    },
+    {
+      "id": "AI-002",
+      "category": "ai",
+      "description": "AI learning from corrections - Improve suggestions over time",
+      "phase": 2,
+      "useCase": "B1",
+      "priority": "could",
+      "steps": [
+        "Log user corrections to AI suggestions",
+        "Store correction patterns locally",
+        "Include correction context in future prompts",
+        "Track improvement in acceptance rate",
+        "Respect privacy (no remote training)"
+      ],
+      "passes": false,
+      "dependencies": ["B1-003", "B8-001"]
+    },
+    {
+      "id": "WF-001",
+      "category": "workflow",
+      "description": "F1: Moving project creation - Set up a move",
+      "phase": 3,
+      "useCase": "F1",
+      "priority": "must",
+      "steps": [
+        "Create MoveProject entity with dates, origin, destination",
+        "Add 'New Move' action in app",
+        "Capture move date, origin property, destination details",
+        "Generate default packing tasks by room",
+        "Show move dashboard with progress"
+      ],
+      "passes": false,
+      "dependencies": ["A2-001", "C3-001"]
+    },
+    {
+      "id": "C3-001",
+      "category": "data",
+      "description": "C3: Collections/Projects service - Group items for workflows",
+      "phase": 3,
+      "useCase": "C3",
+      "priority": "must",
+      "steps": [
+        "Create Project entity with type, name, status, items",
+        "Implement createProject, addItemToProject, removeItem",
+        "Support project types: move, declutter, audit",
+        "Track project progress (items processed/total)",
+        "Allow project archival on completion"
+      ],
+      "passes": false,
+      "dependencies": ["B1-004"]
+    },
+    {
+      "id": "WF-002",
+      "category": "workflow",
+      "description": "F2: Packing plan generation - Room-by-room task list",
+      "phase": 3,
+      "useCase": "F2",
+      "priority": "must",
+      "steps": [
+        "Generate packing tasks from existing locations",
+        "Order by suggested priority (kitchen last, essentials first)",
+        "Allow reordering and customization",
+        "Show estimated box count per room",
+        "Export packing plan as checklist"
+      ],
+      "passes": false,
+      "dependencies": ["WF-001"]
+    },
+    {
+      "id": "WF-003",
+      "category": "workflow",
+      "description": "F3: Guided packing flow - Pack room into containers",
+      "phase": 3,
+      "useCase": "F3",
+      "priority": "must",
+      "steps": [
+        "Select room to pack from task list",
+        "Create containers for room (auto-numbered)",
+        "Add items to containers with quick capture",
+        "Mark items as packed (state -> PACKED)",
+        "Show progress within room",
+        "Complete room when all items packed or skipped"
+      ],
+      "passes": false,
+      "dependencies": ["WF-002", "B4-001"]
+    },
+    {
+      "id": "WF-004",
+      "category": "workflow",
+      "description": "F4: Box label generation - Printable labels with QR codes",
+      "phase": 3,
+      "useCase": "F4",
+      "priority": "must",
+      "steps": [
+        "Generate QR code for each container",
+        "Store QR code ID on container record",
+        "Create printable label template (box name, destination, QR)",
+        "Support printing single or batch labels",
+        "Export label sheet as PDF"
+      ],
+      "passes": false,
+      "dependencies": ["B3-001"]
+    },
+    {
+      "id": "HW-001",
+      "category": "hardware",
+      "description": "Network printer support - Print labels via browser",
+      "phase": 3,
+      "useCase": "F4",
+      "priority": "should",
+      "steps": [
+        "Detect available printers via browser API",
+        "Create print-optimized label layout",
+        "Support common label sizes (4x6, 2x4)",
+        "Handle print dialog and confirmation",
+        "Fall back to PDF download if printing unavailable"
+      ],
+      "passes": false,
+      "dependencies": ["WF-004"]
+    },
+    {
+      "id": "WF-005",
+      "category": "workflow",
+      "description": "F5: Unpack by priority - Post-move unpacking guide",
+      "phase": 3,
+      "useCase": "F5",
+      "priority": "must",
+      "steps": [
+        "Identify 'open first' boxes (essentials)",
+        "Show priority unpacking order",
+        "Scan box QR to see contents",
+        "Mark container as unpacked",
+        "Bulk update items to destination room"
+      ],
+      "passes": false,
+      "dependencies": ["WF-003", "CAP-001"]
+    },
+    {
+      "id": "E3-001",
+      "category": "data",
+      "description": "E3: Unpack container service - Bulk location update",
+      "phase": 3,
+      "useCase": "E3",
+      "priority": "must",
+      "steps": [
+        "Implement unpackContainer with containerId, targetLocationId",
+        "Update all item locations to target",
+        "Remove items from container reference",
+        "Update item states from PACKED to ACTIVE",
+        "Log MOVED events for all items",
+        "Optionally archive empty container"
+      ],
+      "passes": false,
+      "dependencies": ["E2-001"]
+    },
+    {
+      "id": "E3-002",
+      "category": "ui",
+      "description": "E3: Unpack flow UI - Bulk relocation interface",
+      "phase": 3,
+      "useCase": "E3",
+      "priority": "must",
+      "steps": [
+        "Add 'Unpack' action to container detail",
+        "Show destination room picker",
+        "Preview items to be relocated",
+        "Confirm and execute unpack",
+        "Show success with link to room"
+      ],
+      "passes": false,
+      "dependencies": ["E3-001", "D3-001"]
+    },
+    {
+      "id": "WF-006",
+      "category": "workflow",
+      "description": "Move progress dashboard - Overview of move status",
+      "phase": 3,
+      "useCase": "F1",
+      "priority": "must",
+      "steps": [
+        "Show rooms packed / total",
+        "Show boxes created count",
+        "Show items packed / total",
+        "Visual progress bar",
+        "Quick actions: Pack next room, Print labels, View box list"
+      ],
+      "passes": false,
+      "dependencies": ["WF-001", "WF-003"]
+    },
+    {
+      "id": "WF-007",
+      "category": "workflow",
+      "description": "Essentials box feature - First box to unpack",
+      "phase": 3,
+      "useCase": "F5",
+      "priority": "should",
+      "steps": [
+        "Create special 'Essentials' container type",
+        "Suggest common essentials (meds, chargers, toiletries)",
+        "Allow adding items from any room",
+        "Mark as 'Open First' priority",
+        "Include in packing checklist"
+      ],
+      "passes": false,
+      "dependencies": ["B3-001"]
+    },
+    {
+      "id": "DATA-001",
+      "category": "data",
+      "description": "Verification prompts service - Track and prompt for stale data",
+      "phase": 3,
+      "useCase": null,
+      "priority": "must",
+      "steps": [
+        "Track lastVerified date on items",
+        "Calculate staleness score based on time",
+        "Identify items needing verification (> 6 months)",
+        "Generate verification prompts",
+        "Update lastVerified on confirmation"
+      ],
+      "passes": false,
+      "dependencies": ["B1-004"]
+    },
+    {
+      "id": "DATA-002",
+      "category": "ui",
+      "description": "Verification prompt UI - Confirm item locations",
+      "phase": 3,
+      "useCase": null,
+      "priority": "must",
+      "steps": [
+        "Show verification card with item photo",
+        "'Still here?' yes/no buttons",
+        "If no, show location picker for correction",
+        "Update lastVerified on yes",
+        "Show next stale item or completion message"
+      ],
+      "passes": false,
+      "dependencies": ["DATA-001"]
+    },
+    {
+      "id": "E4-001",
+      "category": "data",
+      "description": "E4: Loan tracking service - Track lent items",
+      "phase": 3,
+      "useCase": "E4",
+      "priority": "should",
+      "steps": [
+        "Create Loan entity with itemId, borrower, dates",
+        "Implement loanItem setting state to LOANED",
+        "Implement returnItem setting state back to ACTIVE",
+        "Track expected return date",
+        "Log LOANED and RETURNED events"
+      ],
+      "passes": false,
+      "dependencies": ["B1-004"]
+    },
+    {
+      "id": "E4-002",
+      "category": "ui",
+      "description": "E4: Loan management UI - Track who has what",
+      "phase": 3,
+      "useCase": "E4",
+      "priority": "should",
+      "steps": [
+        "Add 'Loan' action to item detail",
+        "Enter borrower name and optional return date",
+        "Show loan status on item detail",
+        "Create 'Loans' view listing all active loans",
+        "Mark returned from list or item detail"
+      ],
+      "passes": false,
+      "dependencies": ["E4-001", "UI-003"]
+    },
+    {
+      "id": "E4-003",
+      "category": "workflow",
+      "description": "E4: Overdue loan reminders - Alert for unreturned items",
+      "phase": 3,
+      "useCase": "E4",
+      "priority": "could",
+      "steps": [
+        "Check for overdue loans daily",
+        "Show overdue count on dashboard",
+        "List overdue items in Loans view",
+        "Optional push notification for overdue",
+        "Quick action to mark returned or extend"
+      ],
+      "passes": false,
+      "dependencies": ["E4-002"]
+    },
+    {
+      "id": "AI-003",
+      "category": "ai",
+      "description": "Value estimation service - AI-based valuation",
+      "phase": 3,
+      "useCase": null,
+      "priority": "should",
+      "steps": [
+        "Add value estimation to Vision prompt",
+        "Parse estimated value from AI response",
+        "Store as estimatedValue field",
+        "Allow user override",
+        "Show confidence range (e.g., $50-100)"
+      ],
+      "passes": false,
+      "dependencies": ["B1-003"]
+    },
+    {
+      "id": "WF-008",
+      "category": "workflow",
+      "description": "F6: Missing items detection - Post-move reconciliation",
+      "phase": 3,
+      "useCase": "F6",
+      "priority": "should",
+      "steps": [
+        "Identify items with state PACKED after move completed",
+        "Identify items last seen at origin location",
+        "Show potential missing items list",
+        "Allow marking as found (update location) or lost",
+        "Generate missing items report"
+      ],
+      "passes": false,
+      "dependencies": ["WF-003"]
+    },
+    {
+      "id": "UI-005",
+      "category": "ui",
+      "description": "Onboarding flow - First-run experience",
+      "phase": 3,
+      "useCase": "A1",
+      "priority": "must",
+      "steps": [
+        "Welcome screen with value proposition",
+        "Sign-in options (or skip for local)",
+        "Quick location setup (1-2 rooms)",
+        "Guided first capture with coaching",
+        "Success celebration on first item",
+        "Target: first item in < 3 minutes"
+      ],
+      "passes": false,
+      "dependencies": ["A1-003", "A2-003", "B1-005"]
+    },
+    {
+      "id": "WF-009",
+      "category": "workflow",
+      "description": "G1: Storage structure setup - Create unit with zones",
+      "phase": 4,
+      "useCase": "G1",
+      "priority": "must",
+      "steps": [
+        "Create storage unit as property",
+        "Add optional zones (shelves, rows, sections)",
+        "Support 'good enough' single-zone setup",
+        "Show storage-specific dashboard",
+        "Enable deposit/retrieve workflows"
+      ],
+      "passes": false,
+      "dependencies": ["A3-001"]
+    },
+    {
+      "id": "WF-010",
+      "category": "workflow",
+      "description": "G2: Storage deposit workflow - Track what goes in",
+      "phase": 4,
+      "useCase": "G2",
+      "priority": "must",
+      "steps": [
+        "Start deposit session for storage unit",
+        "Create or select containers",
+        "Add items to containers",
+        "Assign containers to zones",
+        "Generate deposit receipt/summary",
+        "Update item states to STORED"
+      ],
+      "passes": false,
+      "dependencies": ["WF-009", "B4-001"]
+    },
+    {
+      "id": "WF-011",
+      "category": "workflow",
+      "description": "G3: Storage retrieve workflow - Find and get items",
+      "phase": 4,
+      "useCase": "G3",
+      "priority": "must",
+      "steps": [
+        "Search for item in storage",
+        "Show container and zone location",
+        "Mark item as retrieved",
+        "Update location to new destination",
+        "Update container contents",
+        "Target: retrieval update in one quick flow"
+      ],
+      "passes": false,
+      "dependencies": ["WF-009", "D1-002"]
+    },
+    {
+      "id": "WF-012",
+      "category": "workflow",
+      "description": "G4: Storage audit workflow - Verify contents",
+      "phase": 4,
+      "useCase": "G4",
+      "priority": "should",
+      "steps": [
+        "List containers with last verified date",
+        "Show containers needing verification",
+        "Scan container QR to verify",
+        "Mark as verified or flag changes",
+        "Update lastVerified timestamps",
+        "Target: audit < 10 minutes for typical unit"
+      ],
+      "passes": false,
+      "dependencies": ["WF-009", "DATA-001"]
+    },
+    {
+      "id": "D4-001",
+      "category": "data",
+      "description": "D4: Unknown location reconciliation - Clean up unknowns",
+      "phase": 4,
+      "useCase": "D4",
+      "priority": "should",
+      "steps": [
+        "Query items with unknown or null location",
+        "Show list with photos for recognition",
+        "Quick assign location with swipe/tap",
+        "Bulk assign for same-location items",
+        "Track reconciliation progress"
+      ],
+      "passes": false,
+      "dependencies": ["D1-001"]
+    },
+    {
+      "id": "D4-002",
+      "category": "ui",
+      "description": "D4: Reconciliation screen - Fast location assignment",
+      "phase": 4,
+      "useCase": "D4",
+      "priority": "should",
+      "steps": [
+        "Show item card with photo, name",
+        "Location picker below card",
+        "Swipe right to assign, left to skip",
+        "Progress indicator (X of Y resolved)",
+        "Target: re-home 50 items in few minutes"
+      ],
+      "passes": false,
+      "dependencies": ["D4-001"]
+    },
+    {
+      "id": "B7-001",
+      "category": "data",
+      "description": "B7: Duplicate detection service - Find potential duplicates",
+      "phase": 4,
+      "useCase": "B7",
+      "priority": "should",
+      "steps": [
+        "Compare items by name similarity",
+        "Compare items by photo similarity (future)",
+        "Flag potential duplicates",
+        "Calculate confidence score",
+        "Return pairs for user review"
+      ],
+      "passes": false,
+      "dependencies": ["B1-004"]
+    },
+    {
+      "id": "B7-002",
+      "category": "ui",
+      "description": "B7: Merge duplicates UI - Review and merge",
+      "phase": 4,
+      "useCase": "B7",
+      "priority": "should",
+      "steps": [
+        "Show duplicate pairs side-by-side",
+        "Highlight differences",
+        "Select which fields to keep",
+        "Preview merged result",
+        "Execute merge with history preservation",
+        "Support 'Not duplicates' dismissal"
+      ],
+      "passes": false,
+      "dependencies": ["B7-001"]
+    },
+    {
+      "id": "L1-001",
+      "category": "admin",
+      "description": "L1: Undo service - Track and reverse operations",
+      "phase": 4,
+      "useCase": "L1",
+      "priority": "must",
+      "steps": [
+        "Create operation log with undo data",
+        "Store pre-change state for reversible ops",
+        "Implement undo for: move, unpack, merge, delete",
+        "Expire undo data after 24 hours",
+        "Handle cascade undos (unpack all items)"
+      ],
+      "passes": false,
+      "dependencies": ["F1-004"]
+    },
+    {
+      "id": "L1-002",
+      "category": "ui",
+      "description": "L1: Undo UI - Toast with undo action",
+      "phase": 4,
+      "useCase": "L1",
+      "priority": "must",
+      "steps": [
+        "Show toast after bulk operations",
+        "Include 'Undo' button in toast",
+        "Toast auto-dismisses after 10 seconds",
+        "Execute undo on tap",
+        "Confirm undo success"
+      ],
+      "passes": false,
+      "dependencies": ["L1-001"]
+    },
+    {
+      "id": "E5-001",
+      "category": "data",
+      "description": "E5: Lost/stolen marking - Preserve history for claims",
+      "phase": 4,
+      "useCase": "E5",
+      "priority": "should",
+      "steps": [
+        "Add 'Mark as Lost' action",
+        "Set item state to UNKNOWN with lost flag",
+        "Preserve last known location",
+        "Log event with timestamp",
+        "Keep item visible (not deleted)"
+      ],
+      "passes": false,
+      "dependencies": ["B1-004"]
+    },
+    {
+      "id": "E6-001",
+      "category": "data",
+      "description": "E6: Disposition service - Sell, donate, discard items",
+      "phase": 4,
+      "useCase": "E6",
+      "priority": "should",
+      "steps": [
+        "Implement disposeItem with type (sold/donated/discarded)",
+        "Set item state to ARCHIVED",
+        "Store disposition details (price, recipient, date)",
+        "Log DISPOSED event",
+        "Keep item in archive for reference"
+      ],
+      "passes": false,
+      "dependencies": ["B1-004"]
+    },
+    {
+      "id": "E6-002",
+      "category": "ui",
+      "description": "E6: Dispose flow UI - Record item departure",
+      "phase": 4,
+      "useCase": "E6",
+      "priority": "should",
+      "steps": [
+        "Add 'Remove' action to item detail",
+        "Choose type: Sold, Donated, Discarded, Other",
+        "Enter optional details (price, recipient)",
+        "Confirm disposition",
+        "Show in item history"
+      ],
+      "passes": false,
+      "dependencies": ["E6-001", "UI-003"]
+    },
+    {
+      "id": "C2-001",
+      "category": "data",
+      "description": "C2: Bulk edit service - Multi-item updates",
+      "phase": 4,
+      "useCase": "C2",
+      "priority": "should",
+      "steps": [
+        "Implement bulkUpdate with item IDs and changes",
+        "Support location, category, tag updates",
+        "Log individual history events for each item",
+        "Return success/failure count",
+        "Support undo for bulk operations"
+      ],
+      "passes": false,
+      "dependencies": ["B8-001", "L1-001"]
+    },
+    {
+      "id": "C2-002",
+      "category": "ui",
+      "description": "C2: Multi-select mode - Select multiple items",
+      "phase": 4,
+      "useCase": "C2",
+      "priority": "should",
+      "steps": [
+        "Long-press to enter selection mode",
+        "Tap to toggle item selection",
+        "'Select all' option",
+        "Show selection count",
+        "Bulk action bar (Move, Categorize, Delete)"
+      ],
+      "passes": false,
+      "dependencies": ["C2-001", "D1-002"]
+    },
+    {
+      "id": "UI-006",
+      "category": "ui",
+      "description": "Empty states - Guide users when no data",
+      "phase": 4,
+      "useCase": null,
+      "priority": "should",
+      "steps": [
+        "Empty inventory: 'Add your first item'",
+        "Empty location: 'No items here yet'",
+        "Empty search: 'No results found'",
+        "Empty loans: 'Nothing lent out'",
+        "Include helpful action buttons"
+      ],
+      "passes": false,
+      "dependencies": ["UI-002"]
+    },
+    {
+      "id": "UI-007",
+      "category": "ui",
+      "description": "Error states - Handle failures gracefully",
+      "phase": 4,
+      "useCase": null,
+      "priority": "should",
+      "steps": [
+        "AI recognition failure: 'Couldn't identify, add manually'",
+        "Sync failure: 'Will retry when online'",
+        "Photo capture failure: 'Camera unavailable'",
+        "Network error: Offline indicator",
+        "Provide retry and manual fallback options"
+      ],
+      "passes": false,
+      "dependencies": ["B1-005", "F2-005"]
+    },
+    {
+      "id": "PAY-001",
+      "category": "integration",
+      "description": "Payment integration - Stripe setup",
+      "phase": 5,
+      "useCase": null,
+      "priority": "must",
+      "steps": [
+        "Set up Stripe account and API keys",
+        "Create products for tiers (Personal $49.99, Premium $99.99)",
+        "Implement checkout flow",
+        "Handle successful payment webhook",
+        "Store subscription status on user"
+      ],
+      "passes": false,
+      "dependencies": ["A1-002"]
+    },
+    {
+      "id": "PAY-002",
+      "category": "ui",
+      "description": "Upgrade screen - Show tiers and checkout",
+      "phase": 5,
+      "useCase": null,
+      "priority": "must",
+      "steps": [
+        "Display tier comparison table",
+        "Highlight current tier",
+        "Show upgrade benefits clearly",
+        "Initiate Stripe checkout on selection",
+        "Handle payment success/cancel states"
+      ],
+      "passes": false,
+      "dependencies": ["PAY-001"]
+    },
+    {
+      "id": "PAY-003",
+      "category": "foundation",
+      "description": "Tier enforcement - Apply limits based on subscription",
+      "phase": 5,
+      "useCase": null,
+      "priority": "must",
+      "steps": [
+        "Check tier before item creation (50 limit for free)",
+        "Check tier before property creation (1 for free)",
+        "Show upgrade prompt when hitting limit",
+        "Unlock features for paid tiers",
+        "Graceful handling for expired subscriptions"
+      ],
+      "passes": false,
+      "dependencies": ["PAY-001", "B1-004"]
+    },
+    {
+      "id": "K1-001",
+      "category": "export",
+      "description": "K1: CSV export - Full inventory export",
+      "phase": 5,
+      "useCase": "K1",
+      "priority": "must",
+      "steps": [
+        "Implement exportToCSV service",
+        "Include all item fields",
+        "Include location hierarchy",
+        "Include container relationships",
+        "Generate and download file",
+        "Handle large inventories efficiently"
+      ],
+      "passes": false,
+      "dependencies": ["B1-004"]
+    },
+    {
+      "id": "K2-001",
+      "category": "export",
+      "description": "K2: PDF report - Human-readable inventory with photos",
+      "phase": 5,
+      "useCase": "K2",
+      "priority": "must",
+      "steps": [
+        "Create PDF generation service",
+        "Design report template with header, sections",
+        "Include item thumbnails",
+        "Include location grouping",
+        "Add summary statistics",
+        "Generate downloadable PDF"
+      ],
+      "passes": false,
+      "dependencies": ["B1-004"]
+    },
+    {
+      "id": "K2-002",
+      "category": "ui",
+      "description": "Export options screen - Choose format and scope",
+      "phase": 5,
+      "useCase": "K1",
+      "priority": "must",
+      "steps": [
+        "Format selector (CSV, PDF)",
+        "Scope selector (All, Location, Category)",
+        "Preview estimated size",
+        "Generate and download",
+        "Share option (email, cloud)"
+      ],
+      "passes": false,
+      "dependencies": ["K1-001", "K2-001"]
+    },
+    {
+      "id": "H1-001",
+      "category": "export",
+      "description": "H1: Insurance report - Formatted PDF for claims",
+      "phase": 5,
+      "useCase": "H1",
+      "priority": "must",
+      "steps": [
+        "Create insurance-specific PDF template",
+        "Include high-resolution photos",
+        "Include estimated values",
+        "Include serial numbers where available",
+        "Include purchase receipts if attached",
+        "Add timestamp and digital signature"
+      ],
+      "passes": false,
+      "dependencies": ["K2-001"]
+    },
+    {
+      "id": "D5-001",
+      "category": "export",
+      "description": "D5: Single item share - Proof for buyer/insurer",
+      "phase": 5,
+      "useCase": "D5",
+      "priority": "should",
+      "steps": [
+        "Add 'Share' action to item detail",
+        "Generate shareable PDF for single item",
+        "Include photos, details, timestamp",
+        "Create shareable link (optional, time-limited)",
+        "Track share events in history"
+      ],
+      "passes": false,
+      "dependencies": ["K2-001"]
+    },
+    {
+      "id": "B5-001",
+      "category": "capture",
+      "description": "B5: Document attachment - Receipts, warranties, manuals",
+      "phase": 5,
+      "useCase": "B5",
+      "priority": "should",
+      "steps": [
+        "Add document upload to item detail",
+        "Support image and PDF formats",
+        "Store documents linked to item",
+        "OCR extraction for key data (date, store, amount)",
+        "Display documents on item detail",
+        "Include in exports"
+      ],
+      "passes": false,
+      "dependencies": ["B1-004", "F2-004"]
+    },
+    {
+      "id": "DATA-003",
+      "category": "data",
+      "description": "Inventory statistics dashboard - Overview metrics",
+      "phase": 5,
+      "useCase": null,
+      "priority": "should",
+      "steps": [
+        "Calculate total inventory value",
+        "Calculate items by category",
+        "Calculate items by location",
+        "Show data currency score",
+        "Display on home dashboard",
+        "Include in PDF reports"
+      ],
+      "passes": false,
+      "dependencies": ["B1-004", "AI-003"]
+    },
+    {
+      "id": "B6-001",
+      "category": "capture",
+      "description": "B6: CSV import - Bulk import existing inventory",
+      "phase": 5,
+      "useCase": "B6",
+      "priority": "should",
+      "steps": [
+        "Create import screen with file picker",
+        "Parse CSV with column mapping",
+        "Preview import data",
+        "Handle missing fields gracefully",
+        "Create items with 'Unknown' for missing locations",
+        "Show import summary with success/error counts"
+      ],
+      "passes": false,
+      "dependencies": ["B1-004"]
+    },
+    {
+      "id": "K4-001",
+      "category": "admin",
+      "description": "K4: Account deletion - Delete all data",
+      "phase": 5,
+      "useCase": "K4",
+      "priority": "must",
+      "steps": [
+        "Add 'Delete Account' in settings",
+        "Require password confirmation",
+        "Show clear warning about data loss",
+        "Delete all cloud data",
+        "Clear local data",
+        "Sign out and redirect to welcome"
+      ],
+      "passes": false,
+      "dependencies": ["A1-002", "F2-001"]
+    },
+    {
+      "id": "HW-002",
+      "category": "hardware",
+      "description": "Native app wrapper - Capacitor or React Native setup",
+      "phase": 6,
+      "useCase": null,
+      "priority": "must",
+      "steps": [
+        "Choose framework (Capacitor recommended for code sharing)",
+        "Initialize native project",
+        "Configure iOS and Android builds",
+        "Test existing PWA features in native shell",
+        "Set up app store assets (icons, screenshots)",
+        "Configure signing and provisioning"
+      ],
+      "passes": false,
+      "dependencies": ["F1-005"]
+    },
+    {
+      "id": "HW-003",
+      "category": "hardware",
+      "description": "Bluetooth tracker support - Generic BLE integration",
+      "phase": 6,
+      "useCase": null,
+      "priority": "must",
+      "steps": [
+        "Implement Bluetooth scanning plugin",
+        "Discover nearby BLE devices",
+        "Create Tracker entity linked to containers/items",
+        "Store tracker ID and type",
+        "Show proximity indication for nearby trackers",
+        "Handle Bluetooth permission requests"
+      ],
+      "passes": false,
+      "dependencies": ["HW-002"]
+    },
+    {
+      "id": "HW-004",
+      "category": "hardware",
+      "description": "NFC tag reading - Identify containers via tap",
+      "phase": 6,
+      "useCase": "B3",
+      "priority": "must",
+      "steps": [
+        "Implement NFC plugin for native",
+        "Read NFC tag ID on tap",
+        "Look up container by NFC ID",
+        "Navigate to container detail",
+        "Handle NFC permission requests",
+        "Fallback for devices without NFC"
+      ],
+      "passes": false,
+      "dependencies": ["HW-002"]
+    },
+    {
+      "id": "HW-005",
+      "category": "hardware",
+      "description": "NFC tag writing - Encode container ID to tags",
+      "phase": 6,
+      "useCase": "B3",
+      "priority": "should",
+      "steps": [
+        "Implement NFC write capability",
+        "Create 'Write to tag' action on container",
+        "Encode container ID to tag",
+        "Store nfcId on container record",
+        "Confirm successful write",
+        "Handle write errors gracefully"
+      ],
+      "passes": false,
+      "dependencies": ["HW-004"]
+    },
+    {
+      "id": "HW-006",
+      "category": "hardware",
+      "description": "Bluetooth label printer - Print via BLE connection",
+      "phase": 6,
+      "useCase": "F4",
+      "priority": "should",
+      "steps": [
+        "Support common BLE label printers (Brother, DYMO)",
+        "Discover and pair with printer",
+        "Send label data to printer",
+        "Handle print queue for batch printing",
+        "Show print status feedback"
+      ],
+      "passes": false,
+      "dependencies": ["HW-003", "WF-004"]
+    },
+    {
+      "id": "K3-001",
+      "category": "export",
+      "description": "K3: Local backup - Full data backup to device",
+      "phase": 6,
+      "useCase": "K3",
+      "priority": "should",
+      "steps": [
+        "Export all data as JSON with schema",
+        "Include photos as base64 or file references",
+        "Save to device storage (Downloads)",
+        "Implement restore from backup file",
+        "Handle merge with existing data",
+        "Show backup size and date"
+      ],
+      "passes": false,
+      "dependencies": ["K1-001", "HW-002"]
+    },
+    {
+      "id": "L2-001",
+      "category": "data",
+      "description": "L2: Sync conflict resolution - Handle merge conflicts",
+      "phase": 6,
+      "useCase": "L2",
+      "priority": "should",
+      "steps": [
+        "Detect conflicts during sync (same item, different changes)",
+        "Store conflict state with both versions",
+        "Show conflicts list to user",
+        "Present side-by-side comparison",
+        "Allow choosing winning version",
+        "Never silently overwrite verified data"
+      ],
+      "passes": false,
+      "dependencies": ["F2-003"]
+    },
+    {
+      "id": "HW-007",
+      "category": "hardware",
+      "description": "Background location - Storage proximity prompts",
+      "phase": 6,
+      "useCase": "G3",
+      "priority": "could",
+      "steps": [
+        "Implement background location plugin",
+        "Store storage unit coordinates",
+        "Detect when user near storage",
+        "Show local notification prompt",
+        "Deep link to storage audit workflow",
+        "Respect user preference to disable"
+      ],
+      "passes": false,
+      "dependencies": ["HW-002", "WF-009"]
+    },
+    {
+      "id": "HW-008",
+      "category": "hardware",
+      "description": "App store deployment - iOS and Android submission",
+      "phase": 6,
+      "useCase": null,
+      "priority": "must",
+      "steps": [
+        "Prepare App Store listing (iOS)",
+        "Prepare Play Store listing (Android)",
+        "Create screenshots and preview videos",
+        "Submit for review",
+        "Handle review feedback",
+        "Launch on stores"
+      ],
+      "passes": false,
+      "dependencies": ["HW-002"]
+    },
+    {
+      "id": "INT-001",
+      "category": "integration",
+      "description": "REST API - External access to inventory",
+      "phase": 7,
+      "useCase": null,
+      "priority": "must",
+      "steps": [
+        "Design API schema based on existing services",
+        "Create versioned API routes (/api/v1/...)",
+        "Implement authentication (API keys)",
+        "Create API documentation",
+        "Add rate limiting",
+        "Test with example client"
+      ],
+      "passes": false,
+      "dependencies": ["F2-002"]
+    },
+    {
+      "id": "INT-002",
+      "category": "integration",
+      "description": "Personal API tokens - User-managed API access",
+      "phase": 7,
+      "useCase": null,
+      "priority": "must",
+      "steps": [
+        "Add API tokens section to settings",
+        "Generate secure tokens for user",
+        "Store tokens with scopes and expiry",
+        "Allow token revocation",
+        "Log API usage per token",
+        "Premium tier only"
+      ],
+      "passes": false,
+      "dependencies": ["INT-001", "PAY-003"]
+    },
+    {
+      "id": "INT-003",
+      "category": "integration",
+      "description": "MCP server - Claude agent integration",
+      "phase": 7,
+      "useCase": null,
+      "priority": "must",
+      "steps": [
+        "Implement MCP protocol handlers",
+        "Create search, getItem, listByLocation tools",
+        "Create generateReport tool",
+        "Create requestAdd, requestMove tools",
+        "Test with Claude Desktop",
+        "Document agent usage"
+      ],
+      "passes": false,
+      "dependencies": ["INT-001"]
+    },
+    {
+      "id": "INT-004",
+      "category": "integration",
+      "description": "Agent pending actions - Queue modifications for app confirmation",
+      "phase": 7,
+      "useCase": null,
+      "priority": "must",
+      "steps": [
+        "Create PendingAction entity",
+        "Store agent-requested modifications",
+        "Show pending actions in app",
+        "Allow user to confirm or reject",
+        "Execute confirmed actions",
+        "Expire unconfirmed actions after 24 hours"
+      ],
+      "passes": false,
+      "dependencies": ["INT-003"]
+    },
+    {
+      "id": "DATA-004",
+      "category": "data",
+      "description": "Multi-user households - Shared inventory",
+      "phase": 7,
+      "useCase": null,
+      "priority": "must",
+      "steps": [
+        "Create Household entity",
+        "Allow creating household and inviting members",
+        "Share inventory within household",
+        "Track actor for all operations",
+        "Support permission levels (admin, editor, viewer)",
+        "Show member activity"
+      ],
+      "passes": false,
+      "dependencies": ["A1-002"]
+    },
+    {
+      "id": "L3-001",
+      "category": "admin",
+      "description": "L3: Permission management - Control sharing",
+      "phase": 7,
+      "useCase": "L3",
+      "priority": "should",
+      "steps": [
+        "Create permission assignment UI",
+        "Support scoped sharing (location, collection)",
+        "Implement permission checks in services",
+        "Show permission indicator on shared items",
+        "Allow revoking permissions"
+      ],
+      "passes": false,
+      "dependencies": ["DATA-004"]
+    },
+    {
+      "id": "I2-001",
+      "category": "workflow",
+      "description": "I2: Read-only sharing - Share inventory with trusted person",
+      "phase": 7,
+      "useCase": "I2",
+      "priority": "should",
+      "steps": [
+        "Create shareable link with scope",
+        "Time-limit option for links",
+        "View-only access for link recipients",
+        "Track link access",
+        "Allow revoking links"
+      ],
+      "passes": false,
+      "dependencies": ["DATA-004", "L3-001"]
+    },
+    {
+      "id": "DATA-005",
+      "category": "data",
+      "description": "Family networks - Cross-household visibility",
+      "phase": 8,
+      "useCase": null,
+      "priority": "future",
+      "steps": [
+        "Create FamilyNetwork entity",
+        "Connect households to network",
+        "Define cross-household permissions",
+        "Show family inventory view",
+        "Support heir assignments across households"
+      ],
+      "passes": false,
+      "dependencies": ["DATA-004"]
+    },
+    {
+      "id": "H2-001",
+      "category": "export",
+      "description": "H2: Insurance claim packet - Complete loss documentation",
+      "phase": 8,
+      "useCase": "H2",
+      "priority": "future",
+      "steps": [
+        "Create loss event entity",
+        "Select affected location/items",
+        "Generate claim bundle (CSV + photos + PDF)",
+        "Include all documentation (receipts, appraisals)",
+        "Add narrative summary (AI-assisted)",
+        "Export as ZIP package"
+      ],
+      "passes": false,
+      "dependencies": ["H1-001", "B5-001"]
+    },
+    {
+      "id": "I1-001",
+      "category": "workflow",
+      "description": "I1: Estate export - Documentation for executors",
+      "phase": 8,
+      "useCase": "I1",
+      "priority": "future",
+      "steps": [
+        "Create estate-specific export format",
+        "Include heir assignments",
+        "Include provenance and notes",
+        "Format for non-app-user readability",
+        "Generate as PDF or printable package"
+      ],
+      "passes": false,
+      "dependencies": ["K2-001", "C5-001"]
+    },
+    {
+      "id": "C5-001",
+      "category": "data",
+      "description": "C5: Provenance tracking - Origin and history",
+      "phase": 8,
+      "useCase": "C5",
+      "priority": "future",
+      "steps": [
+        "Add provenance fields (source, from, date, notes)",
+        "Support types: purchased, gifted, inherited, found",
+        "Show provenance on item detail",
+        "Include in estate exports",
+        "Log PROVENANCE_SET events"
+      ],
+      "passes": false,
+      "dependencies": ["B1-004"]
+    },
+    {
+      "id": "J1-001",
+      "category": "workflow",
+      "description": "J1: Declutter project - Systematic keep/sell/donate",
+      "phase": 8,
+      "useCase": "J1",
+      "priority": "future",
+      "steps": [
+        "Create declutter project type",
+        "Show items for decision",
+        "Quick actions: Keep, Sell, Donate, Discard",
+        "Generate action lists by decision",
+        "Track completion progress"
+      ],
+      "passes": false,
+      "dependencies": ["C3-001", "E6-001"]
+    },
+    {
+      "id": "J2-001",
+      "category": "export",
+      "description": "J2: Resale listing packet - Marketplace-ready exports",
+      "phase": 8,
+      "useCase": "J2",
+      "priority": "future",
+      "steps": [
+        "Generate listing description from item data",
+        "Export photos in marketplace-ready sizes",
+        "Include specs and condition",
+        "Format for common platforms (eBay, Facebook)",
+        "Copy to clipboard for easy posting"
+      ],
+      "passes": false,
+      "dependencies": ["D5-001"]
+    }
+  ]
+}
