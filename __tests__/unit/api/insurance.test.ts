@@ -6,21 +6,7 @@
 
 import { NextRequest } from 'next/server';
 
-// Mock auth
-jest.mock('@/lib/auth/config', () => ({
-  auth: jest.fn(),
-}));
-
-// Mock service factory
-jest.mock('@/lib/service-factory', () => ({
-  ServiceFactory: {
-    getInstance: jest.fn(() => ({
-      getInsuranceService: jest.fn(() => mockInsuranceService),
-      getInventoryService: jest.fn(() => mockInventoryService),
-    })),
-  },
-}));
-
+// Create mock services
 const mockInsuranceService = {
   getUserPolicies: jest.fn(),
   createPolicy: jest.fn(),
@@ -38,7 +24,36 @@ const mockInventoryService = {
   getItem: jest.fn(),
 };
 
+// Mock auth
+jest.mock('@/lib/auth/config', () => ({
+  auth: jest.fn(),
+}));
+
+// Mock service factory - must return the mock inline to avoid hoisting issues
+jest.mock('@/lib/service-factory', () => ({
+  ServiceFactory: {
+    getInstance: jest.fn().mockReturnValue({
+      getInsuranceService: jest.fn().mockReturnValue({
+        getUserPolicies: jest.fn(),
+        createPolicy: jest.fn(),
+        getPolicy: jest.fn(),
+        updatePolicy: jest.fn(),
+        deletePolicy: jest.fn(),
+        assignItemToPolicy: jest.fn(),
+        removeItemFromPolicy: jest.fn(),
+        generateInventoryReport: jest.fn(),
+        getCoverageGaps: jest.fn(),
+        calculateReplacementCost: jest.fn(),
+      }),
+      getInventoryService: jest.fn().mockReturnValue({
+        getItem: jest.fn(),
+      }),
+    }),
+  },
+}));
+
 import { auth } from '@/lib/auth/config';
+import { ServiceFactory } from '@/lib/service-factory';
 import { GET as getPolicies, POST as createPolicy } from '@/app/api/insurance/policies/route';
 import {
   GET as getPolicy,
@@ -51,6 +66,11 @@ import {
 } from '@/app/api/insurance/policies/[id]/items/route';
 import { GET as getReport } from '@/app/api/insurance/report/route';
 import { GET as getCoverageGaps } from '@/app/api/insurance/coverage-gaps/route';
+
+// Get references to the mocked services after import
+const mockedServiceFactory = jest.mocked(ServiceFactory);
+const getMockedInsuranceService = () => mockedServiceFactory.getInstance().getInsuranceService();
+const getMockedInventoryService = () => mockedServiceFactory.getInstance().getInventoryService();
 
 describe('Insurance API', () => {
   const mockUserId = 'test-user-123';
@@ -75,7 +95,7 @@ describe('Insurance API', () => {
     });
 
     it('should return user policies', async () => {
-      mockInsuranceService.getUserPolicies.mockResolvedValue([
+      (getMockedInsuranceService().getUserPolicies as jest.Mock).mockResolvedValue([
         { id: 'policy-1', name: 'Home Insurance' },
         { id: 'policy-2', name: 'Renters Insurance' },
       ]);
@@ -104,7 +124,7 @@ describe('Insurance API', () => {
     });
 
     it('should create policy successfully', async () => {
-      mockInsuranceService.createPolicy.mockResolvedValue({
+      (getMockedInsuranceService().createPolicy as jest.Mock).mockResolvedValue({
         id: 'new-policy-id',
         name: 'New Policy',
         provider: 'State Farm',
@@ -129,7 +149,7 @@ describe('Insurance API', () => {
 
   describe('GET /api/insurance/policies/[id]', () => {
     it('should return 404 when policy not found', async () => {
-      mockInsuranceService.getPolicy.mockResolvedValue(null);
+      (getMockedInsuranceService().getPolicy as jest.Mock).mockResolvedValue(null);
 
       const request = new NextRequest('http://localhost/api/insurance/policies/test-id');
       const response = await getPolicy(request, { params: Promise.resolve({ id: mockPolicyId }) });
@@ -138,7 +158,7 @@ describe('Insurance API', () => {
     });
 
     it('should return policy with covered items', async () => {
-      mockInsuranceService.getPolicy.mockResolvedValue({
+      (getMockedInsuranceService().getPolicy as jest.Mock).mockResolvedValue({
         id: mockPolicyId,
         name: 'Home Insurance',
         coveredItems: [
@@ -157,7 +177,7 @@ describe('Insurance API', () => {
 
   describe('PATCH /api/insurance/policies/[id]', () => {
     it('should return 404 when updating non-existent policy', async () => {
-      mockInsuranceService.updatePolicy.mockResolvedValue(null);
+      (getMockedInsuranceService().updatePolicy as jest.Mock).mockResolvedValue(null);
 
       const request = new NextRequest('http://localhost/api/insurance/policies/test-id', {
         method: 'PATCH',
@@ -169,7 +189,7 @@ describe('Insurance API', () => {
     });
 
     it('should update policy successfully', async () => {
-      mockInsuranceService.updatePolicy.mockResolvedValue({
+      (getMockedInsuranceService().updatePolicy as jest.Mock).mockResolvedValue({
         id: mockPolicyId,
         name: 'Updated Name',
         coverageAmount: '600000.00',
@@ -189,7 +209,7 @@ describe('Insurance API', () => {
 
   describe('DELETE /api/insurance/policies/[id]', () => {
     it('should delete policy successfully', async () => {
-      mockInsuranceService.deletePolicy.mockResolvedValue(true);
+      (getMockedInsuranceService().deletePolicy as jest.Mock).mockResolvedValue(true);
 
       const request = new NextRequest('http://localhost/api/insurance/policies/test-id', {
         method: 'DELETE',
@@ -204,7 +224,7 @@ describe('Insurance API', () => {
 
   describe('POST /api/insurance/policies/[id]/items', () => {
     it('should return 400 when itemId is missing', async () => {
-      mockInsuranceService.getPolicy.mockResolvedValue({ id: mockPolicyId });
+      (getMockedInsuranceService().getPolicy as jest.Mock).mockResolvedValue({ id: mockPolicyId });
 
       const request = new NextRequest('http://localhost/api/insurance/policies/test-id/items', {
         method: 'POST',
@@ -216,7 +236,7 @@ describe('Insurance API', () => {
     });
 
     it('should return 404 when policy not found', async () => {
-      mockInsuranceService.getPolicy.mockResolvedValue(null);
+      (getMockedInsuranceService().getPolicy as jest.Mock).mockResolvedValue(null);
 
       const request = new NextRequest('http://localhost/api/insurance/policies/test-id/items', {
         method: 'POST',
@@ -228,8 +248,8 @@ describe('Insurance API', () => {
     });
 
     it('should return 404 when item not found', async () => {
-      mockInsuranceService.getPolicy.mockResolvedValue({ id: mockPolicyId });
-      mockInventoryService.getItem.mockResolvedValue(null);
+      (getMockedInsuranceService().getPolicy as jest.Mock).mockResolvedValue({ id: mockPolicyId });
+      (getMockedInventoryService().getItem as jest.Mock).mockResolvedValue(null);
 
       const request = new NextRequest('http://localhost/api/insurance/policies/test-id/items', {
         method: 'POST',
@@ -241,9 +261,9 @@ describe('Insurance API', () => {
     });
 
     it('should assign item to policy', async () => {
-      mockInsuranceService.getPolicy.mockResolvedValue({ id: mockPolicyId });
-      mockInventoryService.getItem.mockResolvedValue({ id: mockItemId, userId: mockUserId });
-      mockInsuranceService.assignItemToPolicy.mockResolvedValue({
+      (getMockedInsuranceService().getPolicy as jest.Mock).mockResolvedValue({ id: mockPolicyId });
+      (getMockedInventoryService().getItem as jest.Mock).mockResolvedValue({ id: mockItemId, userId: mockUserId });
+      (getMockedInsuranceService().assignItemToPolicy as jest.Mock).mockResolvedValue({
         id: 'assignment-id',
         itemId: mockItemId,
         policyId: mockPolicyId,
@@ -268,7 +288,7 @@ describe('Insurance API', () => {
 
   describe('DELETE /api/insurance/policies/[id]/items', () => {
     it('should return 400 when itemId query param is missing', async () => {
-      mockInsuranceService.getPolicy.mockResolvedValue({ id: mockPolicyId });
+      (getMockedInsuranceService().getPolicy as jest.Mock).mockResolvedValue({ id: mockPolicyId });
 
       const request = new NextRequest('http://localhost/api/insurance/policies/test-id/items', {
         method: 'DELETE',
@@ -279,8 +299,8 @@ describe('Insurance API', () => {
     });
 
     it('should remove item from policy', async () => {
-      mockInsuranceService.getPolicy.mockResolvedValue({ id: mockPolicyId });
-      mockInsuranceService.removeItemFromPolicy.mockResolvedValue(true);
+      (getMockedInsuranceService().getPolicy as jest.Mock).mockResolvedValue({ id: mockPolicyId });
+      (getMockedInsuranceService().removeItemFromPolicy as jest.Mock).mockResolvedValue(true);
 
       const request = new NextRequest(
         `http://localhost/api/insurance/policies/test-id/items?itemId=${mockItemId}`,
@@ -296,7 +316,7 @@ describe('Insurance API', () => {
 
   describe('GET /api/insurance/report', () => {
     it('should generate inventory report', async () => {
-      mockInsuranceService.generateInventoryReport.mockResolvedValue({
+      (getMockedInsuranceService().generateInventoryReport as jest.Mock).mockResolvedValue({
         generatedAt: '2024-01-15T00:00:00Z',
         totalItems: 10,
         totalValue: 50000,
@@ -314,7 +334,7 @@ describe('Insurance API', () => {
     });
 
     it('should pass filter parameters', async () => {
-      mockInsuranceService.generateInventoryReport.mockResolvedValue({
+      (getMockedInsuranceService().generateInventoryReport as jest.Mock).mockResolvedValue({
         generatedAt: '2024-01-15T00:00:00Z',
         totalItems: 5,
         totalValue: 25000,
@@ -327,7 +347,7 @@ describe('Insurance API', () => {
       );
       await getReport(request);
 
-      expect(mockInsuranceService.generateInventoryReport).toHaveBeenCalledWith(mockUserId, {
+      expect(getMockedInsuranceService().generateInventoryReport).toHaveBeenCalledWith(mockUserId, {
         propertyId: 'prop-123',
         categoryFilter: 'Electronics',
         minValue: 1000,
@@ -338,10 +358,10 @@ describe('Insurance API', () => {
 
   describe('GET /api/insurance/coverage-gaps', () => {
     it('should return uncovered items and replacement cost', async () => {
-      mockInsuranceService.getCoverageGaps.mockResolvedValue([
+      (getMockedInsuranceService().getCoverageGaps as jest.Mock).mockResolvedValue([
         { id: 'item-1', name: 'Uncovered Watch', currentValue: '5000.00' },
       ]);
-      mockInsuranceService.calculateReplacementCost.mockResolvedValue({
+      (getMockedInsuranceService().calculateReplacementCost as jest.Mock).mockResolvedValue({
         total: 10000,
         covered: 5000,
         uncovered: 5000,
@@ -359,8 +379,8 @@ describe('Insurance API', () => {
     });
 
     it('should use custom minValue', async () => {
-      mockInsuranceService.getCoverageGaps.mockResolvedValue([]);
-      mockInsuranceService.calculateReplacementCost.mockResolvedValue({
+      (getMockedInsuranceService().getCoverageGaps as jest.Mock).mockResolvedValue([]);
+      (getMockedInsuranceService().calculateReplacementCost as jest.Mock).mockResolvedValue({
         total: 0,
         covered: 0,
         uncovered: 0,
@@ -371,7 +391,7 @@ describe('Insurance API', () => {
       const request = new NextRequest('http://localhost/api/insurance/coverage-gaps?minValue=500');
       await getCoverageGaps(request);
 
-      expect(mockInsuranceService.getCoverageGaps).toHaveBeenCalledWith(mockUserId, {
+      expect(getMockedInsuranceService().getCoverageGaps).toHaveBeenCalledWith(mockUserId, {
         minValue: 500,
       });
     });
