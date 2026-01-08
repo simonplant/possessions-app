@@ -310,6 +310,22 @@ For production deployment, you'll need:
 6. **Document complex logic** - Add comments for non-obvious code
 7. **Review your own PRs** - Read through changes before merging
 
+## UI Guidelines
+
+### Component Library
+Use shadcn/ui components from `src/components/ui/`:
+- **Button** - For all clickable actions
+- **Card** - For content sections (CardHeader, CardContent, CardTitle)
+- **Badge** - For status indicators
+- **Input/Label** - For form fields
+
+### Styling Conventions
+- Use theme variables: `bg-background`, `text-muted-foreground`, `border`
+- Page sections: `space-y-6` for consistent spacing
+- Headings: Add `tracking-tight` class
+- Hover states: `hover:bg-accent/50`
+- Icons: Lucide React with consistent sizing (`h-4 w-4`, `h-5 w-5`)
+
 ## Need Help?
 
 - Check CLAUDE.md for project architecture

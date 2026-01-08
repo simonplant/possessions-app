@@ -21,7 +21,8 @@
 - **Database**: PostgreSQL 16 with Drizzle ORM
 - **Queue**: BullMQ with Redis 7
 - **AI**: Anthropic Claude API (Vision and Messages)
-- **Styling**: Tailwind CSS 4
+- **Styling**: Tailwind CSS 4 + shadcn/ui components
+- **Icons**: Lucide React
 
 ---
 
@@ -202,14 +203,23 @@ src/
 │   ├── (app)/              # Authenticated pages
 │   │   ├── properties/     # Properties UI
 │   │   ├── containers/     # Containers UI
+│   │   ├── items/          # Items UI
+│   │   ├── search/         # Search page
+│   │   ├── settings/       # Settings page
 │   │   └── moves/          # Moving projects UI
 │   └── api/                # API routes
 │       ├── properties/     # Properties endpoints
 │       ├── containers/     # Containers endpoints
 │       ├── locations/      # Locations endpoints
+│       ├── items/          # Items endpoints
 │       ├── moves/          # Moving endpoints
 │       └── tasks/          # Task endpoints
-├── components/             # Reusable UI components
+├── components/
+│   ├── ui/                 # shadcn/ui components (Button, Card, etc.)
+│   ├── Navbar.tsx          # Top navigation bar
+│   ├── BottomNav.tsx       # Mobile bottom navigation
+│   ├── CameraCapture.tsx   # Photo capture component
+│   └── ...                 # Other reusable components
 ├── db/
 │   ├── schema/             # Drizzle schema definitions
 │   └── client.ts           # Database client
@@ -223,6 +233,7 @@ src/
 └── lib/
     ├── queue/              # BullMQ infrastructure
     ├── service-factory.ts  # Dependency injection
+    ├── utils.ts            # Utility functions (cn helper)
     └── feature-flags.ts    # Feature toggles
 ```
 
@@ -257,15 +268,35 @@ find src/app/\(app\) -name "page.tsx"
 
 ### Mobile-First Design
 - All pages responsive (mobile → tablet → desktop)
-- Touch-optimized controls
+- Touch-optimized controls (44px minimum tap targets)
 - CameraCapture component for photos
 - Progressive enhancement
+- Bottom navigation for mobile (BottomNav component)
 
-### Component Library
-- Tailwind CSS utility classes
-- Lucide React icons
-- Next.js Image optimization
-- Client components for interactivity
+### Component Library (shadcn/ui)
+Located in `src/components/ui/`:
+- **Button** - Primary actions with variants (default, outline, ghost, destructive)
+- **Card** - Content containers (CardHeader, CardContent, CardTitle)
+- **Badge** - Status indicators and tags
+- **Input** - Form text inputs
+- **Label** - Form field labels
+- **Dialog** - Modal dialogs
+- **DropdownMenu** - Navigation and action menus
+- **Select** - Dropdown selects
+
+### Styling Conventions
+- Theme variables: `bg-background`, `text-foreground`, `text-muted-foreground`
+- Spacing: `space-y-6` for page sections
+- Typography: `tracking-tight` on headings
+- Borders: `border` (uses theme color)
+- Hover states: `hover:bg-accent/50`
+- Accent backgrounds: `bg-primary/10`
+- Error states: `text-destructive`
+
+### Icons
+- Lucide React icons throughout
+- Consistent sizing: `h-4 w-4` (small), `h-5 w-5` (medium), `h-8 w-8` (large)
+- Next.js Image optimization for photos
 
 ---
 

@@ -16,7 +16,8 @@ A mobile-first web application for personal inventory management with AI-powered
 - **Frontend/Backend**: Next.js 16 (App Router) with TypeScript
 - **Database**: PostgreSQL 16 with Drizzle ORM
 - **AI**: Anthropic Claude API (Vision & Chat)
-- **Styling**: Tailwind CSS 4
+- **Styling**: Tailwind CSS 4 + shadcn/ui component library
+- **Icons**: Lucide React
 - **Development**: Docker Compose
 
 ## Getting Started
@@ -93,6 +94,8 @@ npm run type-check      # TypeScript checking
 ## Project Structure
 
 - `/src/app` - Next.js pages and API routes
+- `/src/components` - Reusable UI components
+  - `/src/components/ui` - shadcn/ui base components (Button, Card, etc.)
 - `/src/services` - Business logic services (Inventory, Vision, Search, Chat)
 - `/src/db` - Database schema and migrations
 - `/src/lib` - Shared utilities and service factory

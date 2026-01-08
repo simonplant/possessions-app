@@ -168,7 +168,9 @@ sequenceDiagram
 ### Frontend
 - **Framework**: Next.js 16.1.1 (App Router)
 - **UI Library**: React 19.2.3
-- **Styling**: Tailwind CSS 4
+- **Component Library**: shadcn/ui (Radix UI primitives)
+- **Styling**: Tailwind CSS 4 with CSS variables for theming
+- **Icons**: Lucide React
 - **Language**: TypeScript 5
 
 ### Backend
