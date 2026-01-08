@@ -8,5 +8,12 @@
       "Step 4",
       "Step 5"
     ],
+    "acceptanceCriteria": [
+      "User accepts criteria 1",
+      "User accepts criteria 2",
+      "User accepts criteria 3",
+      "User accepts criteria 4",
+      "User accepts criteria 5"    ]
+  ,
     "passes": false
   }
