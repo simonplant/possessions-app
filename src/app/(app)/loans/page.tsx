@@ -136,7 +136,7 @@ export default async function LoansPage() {
           <span className="text-6xl mb-4 block">🤝</span>
           <h3 className="text-lg font-medium text-gray-900 mb-2">No items on loan</h3>
           <p className="text-gray-500 mb-6">
-            When you loan items to friends or family, they'll appear here for easy tracking.
+            When you loan items to friends or family, they&apos;ll appear here for easy tracking.
           </p>
           <Link
             href="/items"

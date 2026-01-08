@@ -103,8 +103,8 @@ export default function EditItemPage({ params }: { params: Promise<{ id: string 
 
       const urls = await Promise.all(uploadPromises);
       setUploadedImages((prev) => [...prev, ...urls]);
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'An error occurred');
     } finally {
       setUploading(false);
     }
@@ -149,8 +149,8 @@ export default function EditItemPage({ params }: { params: Promise<{ id: string 
 
       router.push(`/items/${id}`);
       router.refresh();
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'An error occurred');
       setLoading(false);
     }
   };

@@ -30,7 +30,7 @@ export class VisionService {
     imageData: string,
     prompt?: string,
     mediaType: 'image/jpeg' | 'image/png' | 'image/webp' | 'image/gif' = 'image/jpeg'
-  ): Promise<any> {
+  ): Promise<Anthropic.Message> {
     const defaultPrompt = `Analyze this image and extract information about any items or possessions visible.
     For each item, provide:
     - name
@@ -68,7 +68,7 @@ export class VisionService {
     return response;
   }
 
-  async bulkAnalyzeImages(images: string[]): Promise<any[]> {
+  async bulkAnalyzeImages(images: string[]): Promise<Anthropic.Message[]> {
     return Promise.all(images.map(img => this.analyzeImage(img)));
   }
 
@@ -155,9 +155,14 @@ Return ONLY a valid JSON array of items, no markdown, no explanation:
    * Parse Claude's response into structured DetectedItem array
    * Handles both JSON and text responses, extracting the data
    */
-  extractStructuredData(response: any): DetectedItem[] {
+  extractStructuredData(response: Anthropic.Message): DetectedItem[] {
     try {
-      const content = response.content[0].text;
+      const firstBlock = response.content[0];
+      if (firstBlock.type !== 'text') {
+        console.warn('First content block is not text:', firstBlock.type);
+        return [];
+      }
+      const content = firstBlock.text;
 
       // Try to extract JSON from response (may be wrapped in markdown)
       const jsonMatch = content.match(/\[[\s\S]*\]/);
@@ -169,6 +174,7 @@ Return ONLY a valid JSON array of items, no markdown, no explanation:
       const parsed = JSON.parse(jsonMatch[0]);
 
       // Validate and normalize the data
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       return parsed.map((item: any) => ({
         name: item.name || 'Unknown Item',
         category: item.category,
@@ -181,7 +187,10 @@ Return ONLY a valid JSON array of items, no markdown, no explanation:
       }));
     } catch (error) {
       console.error('Failed to parse vision response:', error);
-      console.error('Response content:', response.content[0]?.text);
+      const firstBlock = response.content[0];
+      if (firstBlock.type === 'text') {
+        console.error('Response content:', firstBlock.text);
+      }
       return [];
     }
   }

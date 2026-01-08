@@ -21,7 +21,7 @@ type Container = {
     id: string;
     name: string;
   };
-  items?: any[];
+  items?: { id: string; name: string; category?: string; state?: string; quantity?: string }[];
 };
 
 export default function ContainerDetailPage() {
@@ -282,7 +282,7 @@ export default function ContainerDetailPage() {
                         <p className="text-sm text-gray-600 mt-1">{item.category}</p>
                       )}
                     </div>
-                    {item.quantity && item.quantity > 1 && (
+                    {item.quantity && parseInt(item.quantity) > 1 && (
                       <span className="text-sm text-gray-600">Qty: {item.quantity}</span>
                     )}
                   </div>

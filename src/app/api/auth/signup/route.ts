@@ -42,8 +42,8 @@ export async function POST(request: NextRequest) {
       },
       { status: 201 }
     );
-  } catch (error: any) {
-    if (error.message === 'User already exists') {
+  } catch (error) {
+    if (error instanceof Error && error.message === 'User already exists') {
       return NextResponse.json(
         { error: 'User already exists' },
         { status: 409 }

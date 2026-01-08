@@ -163,7 +163,7 @@ export class ChatService {
   private async executeTool(
     userId: string,
     toolName: string,
-    toolInput: Record<string, any>
+    toolInput: Record<string, unknown>
   ): Promise<string> {
     try {
       switch (toolName) {
@@ -200,7 +200,7 @@ export class ChatService {
     const limit = input.limit || 10;
     const searchPattern = `%${input.query}%`;
 
-    let whereConditions = [
+    const whereConditions = [
       eq(items.userId, userId),
       or(
         ilike(items.name, searchPattern),
@@ -214,6 +214,7 @@ export class ChatService {
     }
 
     if (input.state) {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       whereConditions.push(eq(items.state, input.state as any));
     }
 
@@ -354,7 +355,7 @@ export class ChatService {
     userId: string,
     input: { property_id?: string; location_id?: string }
   ): Promise<string> {
-    let whereConditions = [eq(containers.userId, userId)];
+    const whereConditions = [eq(containers.userId, userId)];
 
     if (input.property_id) {
       whereConditions.push(eq(containers.currentPropertyId, input.property_id));
@@ -391,7 +392,7 @@ export class ChatService {
     userId: string,
     input: { property_id?: string; location_id?: string; container_id?: string }
   ): Promise<string> {
-    let whereConditions = [eq(items.userId, userId)];
+    const whereConditions = [eq(items.userId, userId)];
 
     if (input.property_id) {
       whereConditions.push(eq(items.currentPropertyId, input.property_id));
@@ -555,7 +556,7 @@ Guidelines:
         const result = await this.executeTool(
           userId,
           toolUse.name,
-          toolUse.input as Record<string, any>
+          toolUse.input as Record<string, unknown>
         );
         toolResults.push({
           type: 'tool_result',

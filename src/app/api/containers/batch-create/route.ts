@@ -41,7 +41,6 @@ export async function POST(request: NextRequest) {
     let detectedItems = providedItems;
 
     if (!detectedItems && imageData) {
-      console.log('Analyzing container contents with Vision API...');
       detectedItems = await visionService.analyzeContainerContents(
         imageData,
         'image/jpeg',
@@ -50,8 +49,6 @@ export async function POST(request: NextRequest) {
           location: locationId ? 'specified location' : undefined,
         }
       );
-
-      console.log(`Vision API detected ${detectedItems.length} items`);
     }
 
     if (!detectedItems || detectedItems.length === 0) {
@@ -70,8 +67,6 @@ export async function POST(request: NextRequest) {
       currentLocationId: locationId,
       isPacked: true,
     });
-
-    console.log(`Created container: ${container.id}`);
 
     // Step 3: Create all items and link to container
     const createdItems = [];
@@ -95,8 +90,6 @@ export async function POST(request: NextRequest) {
 
       createdItems.push(item);
     }
-
-    console.log(`Created ${createdItems.length} items in container`);
 
     return NextResponse.json({
       data: {

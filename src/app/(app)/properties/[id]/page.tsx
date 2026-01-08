@@ -15,8 +15,8 @@ type Property = {
   monthlyCost?: string;
   costStartDate?: string;
   locations?: Location[];
-  items?: any[];
-  containers?: any[];
+  items?: { id: string; name: string; category?: string; state?: string }[];
+  containers?: { id: string; name: string; type?: string }[];
 };
 
 type Location = {

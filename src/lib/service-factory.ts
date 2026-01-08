@@ -2,7 +2,6 @@ import { db, Database } from '@/db/client';
 import { InventoryService } from '@/services/inventory';
 import { VisionService } from '@/services/vision';
 import { ChatService } from '@/services/chat';
-import { SearchService } from '@/services/search';
 import { HistoryService } from '@/services/history';
 import { MovingService } from '@/services/moving';
 import { AnalyticsService } from '@/services/analytics';
@@ -48,10 +47,6 @@ export class ServiceFactory {
       throw new Error('ANTHROPIC_API_KEY is not set');
     }
     return new ChatService(this.database, apiKey);
-  }
-
-  getSearchService(): SearchService {
-    return new SearchService(this.database);
   }
 
   getHistoryService(): HistoryService {

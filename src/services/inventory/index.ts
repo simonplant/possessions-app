@@ -317,6 +317,7 @@ export class InventoryService {
 
     // Update item state
     return await this.updateItem(params.itemId, {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       state: params.newState as any,
     });
   }

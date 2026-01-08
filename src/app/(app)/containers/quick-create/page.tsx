@@ -111,8 +111,7 @@ export default function QuickCreateContainerPage() {
         throw new Error('Failed to create container and items');
       }
 
-      const data = await response.json();
-      console.log('Created:', data);
+      await response.json();
 
       // Success! Navigate to container detail or list
       router.push('/containers');
@@ -138,7 +137,7 @@ export default function QuickCreateContainerPage() {
             <h1 className="text-3xl font-bold text-gray-900">Quick Create Container</h1>
           </div>
           <p className="text-gray-600">
-            Take a photo of your container contents and we'll detect all items
+            Take a photo of your container contents and we&apos;ll detect all items
           </p>
         </div>
 

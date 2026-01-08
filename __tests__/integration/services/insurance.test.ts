@@ -24,6 +24,7 @@ describe('InsuranceService', () => {
   beforeAll(async () => {
     connection = postgres(process.env.DATABASE_URL!, { max: 1 });
     db = drizzle(connection, { schema });
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     insuranceService = new InsuranceService(db as any);
   });
 

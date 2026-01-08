@@ -356,7 +356,7 @@ export class InsuranceService {
     };
   }> {
     // Build query conditions
-    let whereConditions = [eq(items.userId, userId)];
+    const whereConditions = [eq(items.userId, userId)];
 
     const userItems = await this.db.query.items.findMany({
       where: and(...whereConditions),
@@ -433,10 +433,10 @@ export class InsuranceService {
         value,
         purchaseDate: item.purchaseDate,
         purchasePrice: item.purchasePrice ? parseFloat(item.purchasePrice) : null,
-        condition: item.aiExtractedData?.condition || null,
+        condition: (item.aiExtractedData?.condition as string) || null,
         location,
         images: (item.images as string[]) || [],
-        serialNumber: item.aiExtractedData?.serialNumber || null,
+        serialNumber: (item.aiExtractedData?.serialNumber as string) || null,
         insuranceStatus:
           item.insurance && item.insurance.length > 0
             ? ('covered' as const)

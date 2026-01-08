@@ -31,8 +31,8 @@ export function AnalyzeButton({ itemId, hasImages }: { itemId: string; hasImages
       setTimeout(() => {
         router.refresh();
       }, 3000);
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'An error occurred');
     } finally {
       setAnalyzing(false);
     }

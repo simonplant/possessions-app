@@ -182,7 +182,7 @@ export class DataCurrencyService {
     );
 
     // Handle different verification statuses
-    let updateData: Partial<typeof items.$inferInsert> = {
+    const updateData: Partial<typeof items.$inferInsert> = {
       lastVerifiedAt: now,
       verificationDueAt,
       stalenessScore: 0,

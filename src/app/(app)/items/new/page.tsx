@@ -72,8 +72,8 @@ export default function NewItemPage() {
 
       const urls = await Promise.all(uploadPromises);
       setUploadedImages((prev) => [...prev, ...urls]);
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'An error occurred');
     } finally {
       setUploading(false);
     }
@@ -119,8 +119,8 @@ export default function NewItemPage() {
 
       router.push('/items');
       router.refresh();
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'An error occurred');
       setLoading(false);
     }
   };

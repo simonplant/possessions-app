@@ -22,12 +22,6 @@ export default async function Dashboard() {
     .from(properties)
     .where(eq(properties.userId, userId));
 
-  // Homes count - not currently displayed but available for future use
-  // const [homesCount] = await db
-  //   .select({ count: count() })
-  //   .from(properties)
-  //   .where(sql`${properties.userId} = ${userId} AND ${properties.type} = 'home'`);
-
   const [storageCount] = await db
     .select({ count: count() })
     .from(properties)

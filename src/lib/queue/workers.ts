@@ -25,8 +25,10 @@ export const visionWorker = new Worker<VisionJobData>(
     // If itemId is provided, update the item with extracted data
     if (itemId) {
       const inventoryService = factory.getInventoryService();
+      // Extract structured data from the AI response
+      const extractedData = visionService.extractStructuredData(result);
       await inventoryService.updateItem(itemId, {
-        aiExtractedData: result,
+        aiExtractedData: (extractedData.length > 0 ? extractedData[0] : {}) as Record<string, unknown>,
       });
     }
 

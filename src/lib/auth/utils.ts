@@ -31,18 +31,3 @@ export async function createUser(email: string, password: string, name?: string)
 
   return user;
 }
-
-/**
- * Verify password
- */
-export async function verifyPassword(email: string, password: string) {
-  const user = await db.query.users.findFirst({
-    where: eq(users.email, email),
-  });
-
-  if (!user || !user.password) {
-    return false;
-  }
-
-  return bcrypt.compare(password, user.password);
-}

@@ -56,7 +56,7 @@ export const items = pgTable('items', {
 
   // Media and AI data
   images: jsonb('images').$type<string[]>().default([]),
-  aiExtractedData: jsonb('ai_extracted_data').$type<Record<string, any>>(),
+  aiExtractedData: jsonb('ai_extracted_data').$type<Record<string, unknown>>(),
 
   // Insurance and financial tracking (Phase 3)
   purchaseDate: date('purchase_date'),

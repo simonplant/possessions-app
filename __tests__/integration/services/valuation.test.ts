@@ -24,6 +24,7 @@ describe('ValuationService', () => {
     // Connect to test database with schema for relations support
     connection = postgres(process.env.DATABASE_URL!, { max: 1 });
     db = drizzle(connection, { schema });
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     valuationService = new ValuationService(db as any);
   });
 

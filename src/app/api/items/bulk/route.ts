@@ -75,7 +75,7 @@ export async function POST(request: NextRequest) {
           );
         }
 
-        const updateData: any = { updatedAt: new Date() };
+        const updateData: Record<string, unknown> = { updatedAt: new Date() };
 
         if (data.locationType === 'location') {
           if (!data.locationId) {

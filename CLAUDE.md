@@ -61,8 +61,11 @@ Services handle all business logic:
 - **HistoryService** - Immutable event logging ("Truth Over Time")
 - **MovingService** - Moving projects and tasks
 - **VisionService** - Image analysis with Claude Vision API
-- **SearchService** - Full-text search across items
 - **ChatService** - Natural language queries with Claude
+- **AnalyticsService** - Cost tracking, storage duration, value analytics
+- **ValuationService** - Item value history and depreciation
+- **InsuranceService** - Policy management and coverage analysis
+- **DataCurrencyService** - Data quality and staleness scoring
 
 **Access via ServiceFactory**:
 ```typescript
