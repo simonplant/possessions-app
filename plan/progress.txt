@@ -1,5 +1,24 @@
 # PROGRESS.TXT log file
 
+## 2026-01-08 - UI-001 Installed
+
+**Feature:** UI-001 - Navigation shell - Bottom tab navigation for main screens
+
+**Status:** COMPLETE
+
+**Installation Summary:**
+Installed UI-001 files from plan/ artifacts created by overnight Ralph session.
+
+**Files installed:**
+- `src/components/BottomNav.tsx` - Bottom navigation component
+- `src/app/(app)/search/page.tsx` - Search page stub
+- `src/app/(app)/settings/page.tsx` - Settings page stub
+- `src/app/(app)/layout.tsx` - Updated with BottomNav import and component
+
+**Validation:** Type-check ✅ | Lint ✅ (0 errors, pre-existing warnings only)
+
+---
+
 ## 2026-01-07 - E1-001 Evaluation
 
 **Feature:** E1-001 - Move item service - Update item location with history
@@ -32,10 +51,9 @@ Explored the codebase and found that `moveItem` is already implemented in
 
 **Notes for next agent:**
 - E1-001 is now marked as passing (18 total passing items in Phase 1)
-- Next priority items to work on:
-  - UI-001 (Navigation shell) - foundational UI component
+- UI-001 is now complete and installed
+- Next priorities:
   - A2-003 (Location setup screen)
-  - E1-002 (Move item flow UI) - now unblocked by E1-001
+  - E1-002 (Move item flow UI)
   - UI-004 (Location browser)
 - All are "must" priority Phase 1 items with satisfied dependencies
-- Working directory is restricted to /plan, cannot access src/ directly
