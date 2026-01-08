@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useRef, useCallback } from 'react';
-import { Camera, X, CheckCircle, Upload } from 'lucide-react';
+import { Camera, X, CheckCircle } from 'lucide-react';
 
 interface CameraCaptureProps {
   onCapture: (imageData: string, file: File) => void;

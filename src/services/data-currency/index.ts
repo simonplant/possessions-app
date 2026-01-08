@@ -1,6 +1,6 @@
 import { Database } from '@/db/client';
-import { items, properties, locations, containers, itemHistory } from '@/db/schema';
-import { eq, and, lt, isNull, or, desc, sql, asc } from 'drizzle-orm';
+import { items, itemHistory } from '@/db/schema';
+import { eq, and, desc } from 'drizzle-orm';
 import { HistoryService } from '@/services/history';
 
 /**

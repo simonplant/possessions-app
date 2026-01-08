@@ -1,6 +1,6 @@
 import { Database } from '@/db/client';
-import { insurancePolicies, itemInsurance, items, properties } from '@/db/schema';
-import { eq, and, gt, isNull, or } from 'drizzle-orm';
+import { insurancePolicies, itemInsurance, items } from '@/db/schema';
+import { eq, and } from 'drizzle-orm';
 
 /**
  * Insurance Service
@@ -140,7 +140,7 @@ export class InsuranceService {
    * Delete a policy
    */
   async deletePolicy(policyId: string, userId: string): Promise<boolean> {
-    const result = await this.db
+    await this.db
       .delete(insurancePolicies)
       .where(
         and(eq(insurancePolicies.id, policyId), eq(insurancePolicies.userId, userId))

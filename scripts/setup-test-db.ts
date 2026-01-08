@@ -6,9 +6,7 @@
  * Creates test database and applies schema
  */
 
-import { drizzle } from 'drizzle-orm/postgres-js';
 import postgres from 'postgres';
-import * as schema from '../src/db/schema';
 
 async function setupTestDatabase() {
   console.log('Setting up test database...');

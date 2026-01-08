@@ -10,7 +10,7 @@ import { ServiceFactory } from '../service-factory';
 export const visionWorker = new Worker<VisionJobData>(
   'vision',
   async (job: Job<VisionJobData>) => {
-    const { imageUrl, imageData, userId, itemId, prompt, mediaType } = job.data;
+    const { imageUrl, imageData, itemId, prompt, mediaType } = job.data;
 
     const factory = ServiceFactory.getInstance();
     const visionService = factory.getVisionService();
@@ -47,7 +47,7 @@ export const visionWorker = new Worker<VisionJobData>(
 export const itemWorker = new Worker<ItemJobData>(
   'item',
   async (job: Job<ItemJobData>) => {
-    const { type, userId, itemIds, data } = job.data;
+    const { type, itemIds, data } = job.data;
 
     const factory = ServiceFactory.getInstance();
     const inventoryService = factory.getInventoryService();

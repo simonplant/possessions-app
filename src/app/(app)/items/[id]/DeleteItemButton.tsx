@@ -25,7 +25,7 @@ export function DeleteItemButton({ itemId, itemName }: { itemId: string; itemNam
 
       router.push('/items');
       router.refresh();
-    } catch (error) {
+    } catch {
       alert('Failed to delete item');
       setLoading(false);
     }

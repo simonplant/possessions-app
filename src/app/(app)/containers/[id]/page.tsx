@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Package, MapPin, ArrowLeft, Edit, Trash2, Lock, Unlock, MoveRight } from 'lucide-react';
+import { Package, MapPin, ArrowLeft, Trash2, Lock, Unlock } from 'lucide-react';
 
 type Container = {
   id: string;
@@ -31,10 +31,6 @@ export default function ContainerDetailPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  useEffect(() => {
-    loadContainer();
-  }, [params.id]);
-
   async function loadContainer() {
     try {
       const response = await fetch(`/api/containers/${params.id}`);
@@ -50,6 +46,9 @@ export default function ContainerDetailPage() {
       setLoading(false);
     }
   }
+
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { loadContainer(); }, [params.id]);
 
   async function handleDelete() {
     if (!confirm('Are you sure you want to delete this container?')) {

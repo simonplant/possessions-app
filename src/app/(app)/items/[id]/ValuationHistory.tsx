@@ -37,11 +37,7 @@ export function ValuationHistory({ itemId, currentValue }: ValuationHistoryProps
     notes: '',
   });
 
-  useEffect(() => {
-    fetchValuations();
-  }, [itemId]);
-
-  const fetchValuations = async () => {
+  async function fetchValuations() {
     try {
       const res = await fetch(`/api/items/${itemId}/valuations`);
       if (res.ok) {
@@ -54,7 +50,10 @@ export function ValuationHistory({ itemId, currentValue }: ValuationHistoryProps
     } finally {
       setLoading(false);
     }
-  };
+  }
+
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { fetchValuations(); }, [itemId]);
 
   const handleAddValuation = async (e: React.FormEvent) => {
     e.preventDefault();

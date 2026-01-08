@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextResponse } from 'next/server';
 import { auth } from '@/lib/auth/config';
 import { db } from '@/db/client';
 import { DataCurrencyService } from '@/services/data-currency';
@@ -7,7 +7,7 @@ import { DataCurrencyService } from '@/services/data-currency';
  * GET /api/data-quality/score
  * Get overall data quality score for the user
  */
-export async function GET(request: NextRequest) {
+export async function GET() {
   try {
     const session = await auth();
 

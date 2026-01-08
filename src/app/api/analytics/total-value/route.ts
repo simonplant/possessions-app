@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextResponse } from 'next/server';
 import { auth } from '@/lib/auth/config';
 import { ServiceFactory } from '@/lib/service-factory';
 
@@ -6,7 +6,7 @@ import { ServiceFactory } from '@/lib/service-factory';
  * GET /api/analytics/total-value
  * Calculate net worth and value distribution
  */
-export async function GET(request: NextRequest) {
+export async function GET() {
   try {
     const session = await auth();
     if (!session?.user?.id) {

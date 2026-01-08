@@ -4,7 +4,7 @@ import { db } from '@/db/client';
 import { InventoryService } from '@/services/inventory';
 
 // Get all items for authenticated user
-export async function GET(request: NextRequest) {
+export async function GET() {
   try {
     const session = await auth();
 

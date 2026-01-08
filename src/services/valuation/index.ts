@@ -1,6 +1,6 @@
 import { Database } from '@/db/client';
 import { valuations, items } from '@/db/schema';
-import { eq, desc, and, sql } from 'drizzle-orm';
+import { eq, desc } from 'drizzle-orm';
 
 /**
  * Valuation Service

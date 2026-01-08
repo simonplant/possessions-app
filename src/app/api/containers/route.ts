@@ -6,7 +6,7 @@ import { ServiceFactory } from '@/lib/service-factory';
  * GET /api/containers
  * Get all containers for the current user
  */
-export async function GET(request: NextRequest) {
+export async function GET() {
   try {
     const session = await auth();
     if (!session?.user?.id) {

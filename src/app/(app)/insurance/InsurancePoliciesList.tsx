@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Shield, Plus, MoreVertical, Calendar, DollarSign, Edit, Trash2 } from 'lucide-react';
+import { Shield, Plus, Edit, Trash2 } from 'lucide-react';
 import Link from 'next/link';
 
 interface Policy {

@@ -51,23 +51,22 @@ export default function ValueAnalyticsPage() {
   const [months, setMonths] = useState(12);
 
   useEffect(() => {
+    async function fetchData() {
+      setLoading(true);
+      try {
+        const res = await fetch(`/api/valuations/trends?months=${months}`);
+        if (res.ok) {
+          const responseData = await res.json();
+          setData(responseData);
+        }
+      } catch (error) {
+        console.error('Failed to fetch value data:', error);
+      } finally {
+        setLoading(false);
+      }
+    }
     fetchData();
   }, [months]);
-
-  const fetchData = async () => {
-    setLoading(true);
-    try {
-      const res = await fetch(`/api/valuations/trends?months=${months}`);
-      if (res.ok) {
-        const responseData = await res.json();
-        setData(responseData);
-      }
-    } catch (error) {
-      console.error('Failed to fetch value data:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
 
   const formatCurrency = (value: number) => {
     return new Intl.NumberFormat('en-US', {

@@ -43,6 +43,6 @@ export function isFeatureEnabled(feature: keyof typeof FEATURES): boolean {
  */
 export function getEnabledFeatures(): string[] {
   return Object.entries(FEATURES)
-    .filter(([_, enabled]) => enabled)
+    .filter(([, enabled]) => enabled)
     .map(([name]) => name);
 }

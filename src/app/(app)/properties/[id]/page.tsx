@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Home, MapPin, Plus, Edit, Trash2, ArrowLeft, DollarSign } from 'lucide-react';
+import { MapPin, Trash2, ArrowLeft, DollarSign } from 'lucide-react';
 import { differenceInMonths } from 'date-fns';
 
 type Property = {
@@ -34,10 +34,6 @@ export default function PropertyDetailPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  useEffect(() => {
-    loadProperty();
-  }, [params.id]);
-
   async function loadProperty() {
     try {
       const response = await fetch(`/api/properties/${params.id}`);
@@ -53,6 +49,9 @@ export default function PropertyDetailPage() {
       setLoading(false);
     }
   }
+
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { loadProperty(); }, [params.id]);
 
   async function handleDelete() {
     if (!confirm('Are you sure you want to delete this property? This will also delete all locations within it.')) {

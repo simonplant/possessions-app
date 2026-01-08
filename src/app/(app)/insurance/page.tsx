@@ -1,6 +1,6 @@
 import { auth } from '@/lib/auth/config';
 import { ServiceFactory } from '@/lib/service-factory';
-import { Shield, AlertTriangle, DollarSign, FileText, Plus, TrendingUp } from 'lucide-react';
+import { Shield, AlertTriangle, DollarSign, FileText, TrendingUp } from 'lucide-react';
 import Link from 'next/link';
 import { InsurancePoliciesList } from './InsurancePoliciesList';
 import { CoverageGapsAlert } from './CoverageGapsAlert';

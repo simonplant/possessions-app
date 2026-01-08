@@ -1,6 +1,6 @@
 import { Database } from '@/db/client';
 import { properties, items, itemHistory } from '@/db/schema';
-import { eq, and, sql } from 'drizzle-orm';
+import { eq } from 'drizzle-orm';
 import { differenceInMonths, differenceInDays, subMonths, startOfMonth } from 'date-fns';
 
 /**
@@ -113,7 +113,6 @@ export class AnalyticsService {
     }>;
   }> {
     const rangeMonths = range === 'ALL' ? 120 : parseInt(range.replace('M', ''));
-    const startDate = range === 'ALL' ? new Date('2020-01-01') : subMonths(new Date(), rangeMonths);
 
     const userProperties = await this.db.query.properties.findMany({
       where: eq(properties.userId, userId),

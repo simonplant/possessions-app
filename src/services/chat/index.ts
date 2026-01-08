@@ -8,11 +8,6 @@ interface ChatMessage {
   content: string;
 }
 
-interface ToolResult {
-  type: 'tool_result';
-  tool_use_id: string;
-  content: string;
-}
 
 /**
  * Chat Service

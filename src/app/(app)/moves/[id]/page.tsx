@@ -5,7 +5,6 @@ import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import {
   ArrowLeft,
-  Edit,
   Trash2,
   Calendar,
   MapPin,
@@ -46,10 +45,6 @@ export default function MoveDetailPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  useEffect(() => {
-    loadProject();
-  }, [params.id]);
-
   async function loadProject() {
     try {
       const response = await fetch(`/api/moves/${params.id}`);
@@ -63,6 +58,9 @@ export default function MoveDetailPage() {
       setLoading(false);
     }
   }
+
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { loadProject(); }, [params.id]);
 
   async function handleDelete() {
     if (!confirm('Are you sure you want to delete this moving project?')) return;
