@@ -2186,6 +2186,598 @@
       ],
       "passes": false,
       "dependencies": ["D5-001"]
+    },
+    {
+      "id": "CAP-003",
+      "category": "capture",
+      "description": "Voice entry - Hands-free item addition via speech",
+      "phase": 2,
+      "useCase": "B1",
+      "priority": "should",
+      "steps": [
+        "Implement speech recognition using Web Speech API",
+        "Create voice capture button in capture screen",
+        "Parse spoken description into item fields",
+        "Show parsed result for confirmation",
+        "Fall back to text input if speech unavailable",
+        "Support common phrases: 'Add [item] to [location]'"
+      ],
+      "passes": false,
+      "dependencies": ["B1-005"]
+    },
+    {
+      "id": "C4-001",
+      "category": "data",
+      "description": "C4: Condition tracking service - Before/after photos over time",
+      "phase": 3,
+      "useCase": "C4",
+      "priority": "should",
+      "steps": [
+        "Add condition field to item (new, good, fair, poor)",
+        "Support multiple photos with timestamps",
+        "Create 'Update condition' action",
+        "Store condition history in item events",
+        "Show condition timeline on item detail"
+      ],
+      "passes": false,
+      "dependencies": ["B1-004"]
+    },
+    {
+      "id": "C4-002",
+      "category": "ui",
+      "description": "C4: Condition update UI - Capture condition changes",
+      "phase": 3,
+      "useCase": "C4",
+      "priority": "should",
+      "steps": [
+        "Add 'Update condition' action to item detail",
+        "Show current vs previous photo side-by-side",
+        "Allow capturing new condition photo",
+        "Select condition rating",
+        "Add optional notes about changes",
+        "Log CONDITION_UPDATED event"
+      ],
+      "passes": false,
+      "dependencies": ["C4-001", "UI-003"]
+    },
+    {
+      "id": "G5-001",
+      "category": "workflow",
+      "description": "G5: Seasonal rotation workflow - Swap seasonal items",
+      "phase": 4,
+      "useCase": "G5",
+      "priority": "could",
+      "steps": [
+        "Create seasonal rotation project type",
+        "Identify items tagged as seasonal",
+        "Guide swap: storage → home, home → storage",
+        "Update locations in batch",
+        "Track rotation history",
+        "Prompt at season changes (spring/fall)"
+      ],
+      "passes": false,
+      "dependencies": ["WF-009", "C2-001"]
+    },
+    {
+      "id": "H3-001",
+      "category": "workflow",
+      "description": "H3: Coverage gap check - Flag items missing documentation",
+      "phase": 5,
+      "useCase": "H3",
+      "priority": "should",
+      "steps": [
+        "Identify high-value items (> threshold)",
+        "Check for missing: receipt, photo, serial number",
+        "Generate coverage gap report",
+        "Prioritize by value",
+        "Provide quick actions to add missing docs",
+        "Track gap closure progress"
+      ],
+      "passes": false,
+      "dependencies": ["B5-001", "DATA-003"]
+    },
+    {
+      "id": "H4-001",
+      "category": "data",
+      "description": "H4: Appraisal storage - Link professional valuations",
+      "phase": 5,
+      "useCase": "H4",
+      "priority": "could",
+      "steps": [
+        "Add appraisal document type",
+        "Store appraiser name, date, value",
+        "Link appraisal to item",
+        "Show appraisal on item detail",
+        "Include in insurance exports",
+        "Track appraisal age for refresh prompts"
+      ],
+      "passes": false,
+      "dependencies": ["B5-001"]
+    },
+    {
+      "id": "I3-001",
+      "category": "workflow",
+      "description": "I3: Handoff instructions - Per-collection notes for executors",
+      "phase": 7,
+      "useCase": "I3",
+      "priority": "should",
+      "steps": [
+        "Add 'Handoff notes' field to collections",
+        "Support rich text instructions",
+        "Explain what to do with collection",
+        "Include contact information if relevant",
+        "Include in estate exports",
+        "Make visible to designated heirs"
+      ],
+      "passes": false,
+      "dependencies": ["C3-001", "I1-001"]
+    },
+    {
+      "id": "J3-001",
+      "category": "data",
+      "description": "J3: Sold item tracking - Record sale and retain proof",
+      "phase": 8,
+      "useCase": "J3",
+      "priority": "future",
+      "steps": [
+        "Extend disposition with sale details",
+        "Capture sale price, buyer, platform, date",
+        "Store proof of sale (screenshot, receipt)",
+        "Archive item with sale record",
+        "Support tax reporting export",
+        "Calculate gain/loss vs original value"
+      ],
+      "passes": false,
+      "dependencies": ["E6-001"]
+    },
+    {
+      "id": "J4-001",
+      "category": "workflow",
+      "description": "J4: Replacement workflow - Rebuy exact or compatible item",
+      "phase": 8,
+      "useCase": "J4",
+      "priority": "future",
+      "steps": [
+        "Add 'Replace' action to archived items",
+        "Show original item specs and photos",
+        "Generate search query for marketplaces",
+        "Link to product pages if barcode exists",
+        "Create new item from archived template",
+        "Preserve provenance link to original"
+      ],
+      "passes": false,
+      "dependencies": ["E6-001", "CAP-002"]
+    },
+    {
+      "id": "AI-004",
+      "category": "ai",
+      "description": "Natural language chat interface - Conversational inventory queries",
+      "phase": 3,
+      "useCase": "D2",
+      "priority": "should",
+      "steps": [
+        "Create ChatService with Claude integration",
+        "Design inventory-aware system prompt",
+        "Parse user queries into inventory operations",
+        "Return formatted responses with item links",
+        "Support follow-up questions in context",
+        "Handle ambiguous queries gracefully"
+      ],
+      "passes": false,
+      "dependencies": ["D2-001", "B1-003"]
+    },
+    {
+      "id": "AI-005",
+      "category": "ai",
+      "description": "AI-assisted declutter recommendations - Smart suggestions",
+      "phase": 4,
+      "useCase": "J1",
+      "priority": "could",
+      "steps": [
+        "Analyze item usage patterns (last verified)",
+        "Identify items unused > 2 years",
+        "Estimate resale value vs storage cost",
+        "Generate personalized declutter suggestions",
+        "Respect user preferences and categories",
+        "Learn from user decisions"
+      ],
+      "passes": false,
+      "dependencies": ["AI-003", "DATA-001"]
+    },
+    {
+      "id": "WF-013",
+      "category": "workflow",
+      "description": "Move day checklist - Critical day-of reminders",
+      "phase": 3,
+      "useCase": "F3",
+      "priority": "should",
+      "steps": [
+        "Generate move day checklist from project",
+        "Include essentials box reminder",
+        "Include utility/key handoff reminders",
+        "Track checklist completion",
+        "Send morning-of notification",
+        "Show priority order for loading"
+      ],
+      "passes": false,
+      "dependencies": ["WF-003", "WF-007"]
+    },
+    {
+      "id": "WF-014",
+      "category": "workflow",
+      "description": "Loading verification - Confirm containers loaded",
+      "phase": 3,
+      "useCase": "F3",
+      "priority": "should",
+      "steps": [
+        "Show containers to load checklist",
+        "Scan QR to mark as loaded",
+        "Update container state to IN_TRANSIT",
+        "Track loading progress",
+        "Flag missing containers",
+        "Generate loading manifest"
+      ],
+      "passes": false,
+      "dependencies": ["WF-003", "CAP-001"]
+    },
+    {
+      "id": "WF-015",
+      "category": "workflow",
+      "description": "Arrival verification - Confirm containers arrived",
+      "phase": 3,
+      "useCase": "F5",
+      "priority": "should",
+      "steps": [
+        "Show containers to verify arrival",
+        "Scan QR to mark as arrived",
+        "Compare loaded vs arrived",
+        "Flag missing containers immediately",
+        "Update container locations to destination",
+        "Generate arrival report"
+      ],
+      "passes": false,
+      "dependencies": ["WF-014", "WF-005"]
+    },
+    {
+      "id": "HW-009",
+      "category": "hardware",
+      "description": "AirTag SDK integration - Apple tracker support",
+      "phase": 7,
+      "useCase": null,
+      "priority": "should",
+      "steps": [
+        "Integrate Apple FindMy SDK",
+        "Discover linked AirTags",
+        "Associate AirTag with container/item",
+        "Show AirTag location in app",
+        "Handle 'Find' action through FindMy",
+        "Respect Apple's privacy requirements"
+      ],
+      "passes": false,
+      "dependencies": ["HW-003"]
+    },
+    {
+      "id": "HW-010",
+      "category": "hardware",
+      "description": "Tile SDK integration - Cross-platform tracker support",
+      "phase": 7,
+      "useCase": null,
+      "priority": "should",
+      "steps": [
+        "Integrate Tile SDK",
+        "Discover linked Tile devices",
+        "Associate Tile with container/item",
+        "Show last known location",
+        "Support 'Ring' action",
+        "Handle Tile network features"
+      ],
+      "passes": false,
+      "dependencies": ["HW-003"]
+    },
+    {
+      "id": "INT-005",
+      "category": "integration",
+      "description": "OAuth provider - Third-party agent authorization",
+      "phase": 7,
+      "useCase": null,
+      "priority": "should",
+      "steps": [
+        "Implement OAuth 2.0 authorization server",
+        "Create consent screen for agent permissions",
+        "Support scoped access (read-only, full)",
+        "Issue and manage access tokens",
+        "Implement token refresh flow",
+        "Log all OAuth grants"
+      ],
+      "passes": false,
+      "dependencies": ["INT-001", "INT-002"]
+    },
+    {
+      "id": "INT-006",
+      "category": "integration",
+      "description": "Webhooks - Event notifications to external systems",
+      "phase": 7,
+      "useCase": null,
+      "priority": "could",
+      "steps": [
+        "Create webhook subscription management",
+        "Define event types (item.created, item.moved, etc.)",
+        "Implement signed payload delivery",
+        "Handle delivery failures with retry",
+        "Provide webhook testing interface",
+        "Log delivery status"
+      ],
+      "passes": false,
+      "dependencies": ["INT-001"]
+    },
+    {
+      "id": "DATA-006",
+      "category": "data",
+      "description": "Item history timeline - Visual audit trail",
+      "phase": 3,
+      "useCase": null,
+      "priority": "should",
+      "steps": [
+        "Query history events for item",
+        "Format events for display",
+        "Show timeline on item detail",
+        "Include event details (actor, evidence)",
+        "Support filtering by event type",
+        "Paginate for long histories"
+      ],
+      "passes": false,
+      "dependencies": ["F1-004"]
+    },
+    {
+      "id": "DATA-007",
+      "category": "data",
+      "description": "Location history - Where item has been",
+      "phase": 3,
+      "useCase": null,
+      "priority": "should",
+      "steps": [
+        "Extract location changes from history",
+        "Build location journey for item",
+        "Show location path visualization",
+        "Include timestamps and durations",
+        "Highlight current location",
+        "Link to verification events"
+      ],
+      "passes": false,
+      "dependencies": ["DATA-006"]
+    },
+    {
+      "id": "UI-008",
+      "category": "ui",
+      "description": "Item card component - Reusable item display",
+      "phase": 2,
+      "useCase": null,
+      "priority": "must",
+      "steps": [
+        "Create ItemCard component with photo thumbnail",
+        "Show name, location, category",
+        "Support compact and expanded variants",
+        "Handle missing photo gracefully",
+        "Support selection state for multi-select",
+        "Optimize for list rendering performance"
+      ],
+      "passes": false,
+      "dependencies": ["F1-001"]
+    },
+    {
+      "id": "UI-009",
+      "category": "ui",
+      "description": "Container card component - Reusable container display",
+      "phase": 2,
+      "useCase": null,
+      "priority": "must",
+      "steps": [
+        "Create ContainerCard component",
+        "Show name, location, item count",
+        "Display QR code preview",
+        "Show packed/unpacked state",
+        "Support tap to expand contents preview",
+        "Link to container detail"
+      ],
+      "passes": false,
+      "dependencies": ["F1-001", "B3-001"]
+    },
+    {
+      "id": "UI-010",
+      "category": "ui",
+      "description": "Location picker component - Hierarchical selection",
+      "phase": 2,
+      "useCase": null,
+      "priority": "must",
+      "steps": [
+        "Create LocationPicker modal component",
+        "Show property > location hierarchy",
+        "Support search within picker",
+        "Show recent locations for quick select",
+        "Allow creating new location inline",
+        "Return selected location path"
+      ],
+      "passes": false,
+      "dependencies": ["A2-002"]
+    },
+    {
+      "id": "F1-006",
+      "category": "foundation",
+      "description": "Error boundary and logging - Global error handling",
+      "phase": 1,
+      "useCase": null,
+      "priority": "should",
+      "steps": [
+        "Create React error boundary component",
+        "Implement global error handler",
+        "Log errors with context (user action, state)",
+        "Show user-friendly error messages",
+        "Provide recovery actions where possible",
+        "Integrate with error reporting service (future)"
+      ],
+      "passes": false,
+      "dependencies": ["F1-001"]
+    },
+    {
+      "id": "F1-007",
+      "category": "foundation",
+      "description": "Loading states and skeletons - Perceived performance",
+      "phase": 1,
+      "useCase": null,
+      "priority": "should",
+      "steps": [
+        "Create skeleton loader components",
+        "Implement loading states for all async operations",
+        "Show optimistic UI updates where safe",
+        "Prevent layout shift during loading",
+        "Add subtle animations for polish",
+        "Handle slow network gracefully"
+      ],
+      "passes": false,
+      "dependencies": ["F1-001"]
+    },
+    {
+      "id": "F2-006",
+      "category": "foundation",
+      "description": "Database seeding - Demo data for testing",
+      "phase": 2,
+      "useCase": null,
+      "priority": "should",
+      "steps": [
+        "Create seed data with realistic items",
+        "Include multiple properties and locations",
+        "Include containers with contents",
+        "Include various item states",
+        "Support resetting to seed state",
+        "Use for demos and testing"
+      ],
+      "passes": false,
+      "dependencies": ["F2-001"]
+    },
+    {
+      "id": "DATA-008",
+      "category": "data",
+      "description": "Search indexing - Fast full-text search",
+      "phase": 2,
+      "useCase": "D1",
+      "priority": "must",
+      "steps": [
+        "Create search index structure",
+        "Index item name, category, notes, location",
+        "Update index on item changes",
+        "Implement efficient query matching",
+        "Support prefix matching for autocomplete",
+        "Rebuild index on demand"
+      ],
+      "passes": false,
+      "dependencies": ["B1-004"]
+    },
+    {
+      "id": "WF-016",
+      "category": "workflow",
+      "description": "Quick add from search - Add item when not found",
+      "phase": 2,
+      "useCase": "B1",
+      "priority": "should",
+      "steps": [
+        "Show 'Add [query]' option in empty search results",
+        "Pre-fill item name from search query",
+        "Navigate to capture screen",
+        "Return to search after adding",
+        "Smooth flow for 'search, not found, add' pattern"
+      ],
+      "passes": false,
+      "dependencies": ["D1-002", "B1-005"]
+    },
+    {
+      "id": "DATA-009",
+      "category": "data",
+      "description": "Recent items service - Track recently accessed",
+      "phase": 1,
+      "useCase": null,
+      "priority": "must",
+      "steps": [
+        "Track item access timestamps",
+        "Implement getRecentItems query",
+        "Include recently added and recently viewed",
+        "Limit to configurable count (default 10)",
+        "Use for home dashboard and search",
+        "Clear on user request"
+      ],
+      "passes": false,
+      "dependencies": ["B1-004"]
+    },
+    {
+      "id": "WF-017",
+      "category": "workflow",
+      "description": "Verification streak - Gamify data currency",
+      "phase": 4,
+      "useCase": null,
+      "priority": "could",
+      "steps": [
+        "Track consecutive verification completions",
+        "Show streak count in dashboard",
+        "Provide gentle reminders to maintain streak",
+        "Celebrate milestones (7 days, 30 days)",
+        "No punishment for breaking streak",
+        "Optional - can be disabled"
+      ],
+      "passes": false,
+      "dependencies": ["DATA-002"]
+    },
+    {
+      "id": "HEIR-001",
+      "category": "workflow",
+      "description": "Heir assignment - Designate beneficiaries for items",
+      "phase": 7,
+      "useCase": "I1",
+      "priority": "should",
+      "steps": [
+        "Add heir field to items and collections",
+        "Create heir management (add/remove people)",
+        "Assign items to heirs",
+        "Show heir assignments in estate view",
+        "Include in estate exports",
+        "Log HEIR_ASSIGNED events"
+      ],
+      "passes": false,
+      "dependencies": ["DATA-004", "I1-001"]
+    },
+    {
+      "id": "HEIR-002",
+      "category": "workflow",
+      "description": "Heir claiming - Transfer items to heir inventory",
+      "phase": 8,
+      "useCase": "I1",
+      "priority": "future",
+      "steps": [
+        "Create heir claiming workflow",
+        "Verify heir identity",
+        "Show assigned items for claiming",
+        "Transfer item to heir's inventory",
+        "Preserve full history and provenance",
+        "Log TRANSFERRED events"
+      ],
+      "passes": false,
+      "dependencies": ["HEIR-001", "DATA-005"]
+    },
+    {
+      "id": "PERF-001",
+      "category": "foundation",
+      "description": "Performance monitoring - Track key metrics",
+      "phase": 3,
+      "useCase": null,
+      "priority": "should",
+      "steps": [
+        "Implement timing for capture flow",
+        "Track search response times",
+        "Monitor AI recognition latency",
+        "Log sync performance",
+        "Create performance dashboard (internal)",
+        "Set alerts for degradation"
+      ],
+      "passes": false,
+      "dependencies": ["B1-006", "D1-001"]
     }
   ]
 }
