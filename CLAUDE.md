@@ -202,6 +202,7 @@ npm run team:groom:full     # Full grooming with PO + Architect
 npm run team 1              # Run 1 sprint with full team
 npm run team 1 --groom      # Groom backlog, then run sprint
 npm run team:quick 3        # Run 3 sprints, validation-only (faster)
+npm run team:design 1       # Run with design review before implementation
 npm run team:full           # Full workflow: groom + 1 sprint
 
 # Architecture Reviews (periodic)
@@ -256,6 +257,7 @@ Items must meet these criteria before sprint selection (see `plan/definitions.md
 
 **Sprint Options:**
 - `--groom`: Run backlog grooming before sprint planning
+- `--design`: Enable design checkpoint (developer proposes, tech lead validates before coding)
 - `--quick`: Skip code review and tester (validation-only)
 - `--skip-preflight`: Skip environment pre-flight check
 

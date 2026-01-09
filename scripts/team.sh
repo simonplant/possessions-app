@@ -45,6 +45,7 @@ MODEL_OPUS="claude-opus-4-5-20251101"
 QUICK_MODE=false
 SKIP_PREFLIGHT=false
 RUN_GROOMING=false
+DESIGN_MODE=false
 
 log_header() {
     echo ""
@@ -229,6 +230,74 @@ Run pre-flight checks to ensure the codebase is ready for a new sprint."
     fi
 }
 
+# Run design proposal via Developer
+run_design_proposal() {
+    local item_id="$1"
+
+    log_subheader "Design Proposal: $item_id"
+
+    local design_context="mode: design
+
+Your assigned item ID is: $item_id
+
+Propose your implementation approach. DO NOT write any code yet.
+Read the item's acceptance criteria and steps, explore the codebase, and output a design proposal."
+
+    run_agent "developer" "$MODEL_OPUS" "$design_context"
+
+    if check_signal "DESIGN_PROPOSED"; then
+        log_success "Design proposal submitted"
+        # Keep output file for design review
+        return 0
+    else
+        log_warning "No design proposal signal - proceeding anyway"
+        cleanup_output
+        return 0
+    fi
+}
+
+# Run design review via Tech Lead
+run_design_review() {
+    local item_id="$1"
+    local design_output="$2"
+
+    log_subheader "Design Review: $item_id"
+
+    # Include the developer's design proposal in the context
+    local design_content=""
+    if [[ -f "$design_output" ]]; then
+        design_content=$(cat "$design_output")
+    fi
+
+    local review_context="mode: design-review
+
+Review the developer's proposed approach for item: $item_id
+
+## Developer's Design Proposal
+$design_content"
+
+    run_agent "tech-lead" "$MODEL_OPUS" "$review_context"
+
+    if check_signal "DESIGN_APPROVED"; then
+        log_success "Design review: APPROVED"
+        cleanup_output
+        return 0
+    elif check_signal "DESIGN_NEEDS_REVISION"; then
+        log_warning "Design review: NEEDS REVISION"
+        cleanup_output
+        return 1
+    elif check_signal "DESIGN_REJECTED"; then
+        log_error "Design review: REJECTED (fundamental issues)"
+        cleanup_output
+        return 2
+    else
+        # No explicit signal - assume approved
+        log_warning "No explicit design review signal - assuming approved"
+        cleanup_output
+        return 0
+    fi
+}
+
 # Run code review via Tech Lead
 run_code_review() {
     local item_id="$1"
@@ -341,8 +410,60 @@ run_sprint() {
 
             log_subheader "Item: $item_id (Attempt $attempts of $max_attempts)"
 
-            # Run developer
-            local dev_context="Your assigned item ID is: $item_id"
+            # DESIGN CHECKPOINT (if design mode enabled)
+            if [[ "$DESIGN_MODE" == "true" ]]; then
+                local design_approved=false
+                local design_attempts=0
+                local max_design_attempts=2
+
+                while [[ $design_attempts -lt $max_design_attempts ]] && [[ "$design_approved" != "true" ]]; do
+                    design_attempts=$((design_attempts + 1))
+
+                    # Run design proposal
+                    run_design_proposal "$item_id"
+                    local design_output="$LAST_AGENT_OUTPUT"
+
+                    # Run design review
+                    run_design_review "$item_id" "$design_output"
+                    local review_result=$?
+
+                    # Cleanup design output
+                    rm -f "$design_output" 2>/dev/null || true
+
+                    if [[ $review_result -eq 0 ]]; then
+                        design_approved=true
+                    elif [[ $review_result -eq 2 ]]; then
+                        # Design rejected (fundamental issues) - skip to next attempt
+                        log_error "Design rejected - fundamental misunderstanding"
+                        jq --arg id "$item_id" --arg notes "Design rejected: fundamental issues with proposed approach" \
+                            '.items = [.items[] | if .id == $id then .status = "rejected" | .attempts += 1 | .rejectionNotes = $notes else . end]' \
+                            "$PLAN_DIR/sprint-current.json" > "$PLAN_DIR/sprint-current.json.tmp" && \
+                            mv "$PLAN_DIR/sprint-current.json.tmp" "$PLAN_DIR/sprint-current.json"
+                        continue 2  # Continue outer loop (next attempt)
+                    else
+                        # Design needs revision - retry design phase
+                        if [[ $design_attempts -lt $max_design_attempts ]]; then
+                            log_warning "Design needs revision (attempt $design_attempts of $max_design_attempts)"
+                        fi
+                    fi
+                done
+
+                if [[ "$design_approved" != "true" ]]; then
+                    log_error "Design not approved after $max_design_attempts attempts"
+                    jq --arg id "$item_id" --arg notes "Design phase failed: could not get approved approach" \
+                        '.items = [.items[] | if .id == $id then .status = "rejected" | .attempts += 1 | .rejectionNotes = $notes else . end]' \
+                        "$PLAN_DIR/sprint-current.json" > "$PLAN_DIR/sprint-current.json.tmp" && \
+                        mv "$PLAN_DIR/sprint-current.json.tmp" "$PLAN_DIR/sprint-current.json"
+                    continue
+                fi
+
+                log_success "Design approved - proceeding to implementation"
+            fi
+
+            # Run developer (implementation)
+            local dev_context="mode: implement
+
+Your assigned item ID is: $item_id"
             if [[ $attempts -gt 1 ]]; then
                 dev_context="$dev_context
 
@@ -449,16 +570,22 @@ main() {
                 RUN_GROOMING=true
                 shift
                 ;;
+            --design)
+                DESIGN_MODE=true
+                shift
+                ;;
             -h|--help)
-                echo "Usage: $0 <sprints> [--quick] [--skip-preflight] [--groom]"
+                echo "Usage: $0 <sprints> [--quick] [--design] [--skip-preflight] [--groom]"
                 echo ""
                 echo "Options:"
+                echo "  --design         Enable design checkpoint (developer proposes, tech-lead validates)"
                 echo "  --groom          Run backlog grooming before sprint planning"
                 echo "  --quick          Skip tester and code review (validation-only)"
                 echo "  --skip-preflight Skip pre-flight environment check"
                 echo ""
                 echo "Examples:"
                 echo "  $0 1              # Run 1 sprint with full team"
+                echo "  $0 1 --design     # Run with design review before implementation"
                 echo "  $0 1 --groom      # Groom backlog, then run sprint"
                 echo "  $0 3 --quick      # Run 3 sprints, validation-only mode"
                 echo "  $0 1 --skip-preflight  # Skip pre-flight check"
@@ -484,6 +611,8 @@ main() {
     echo "Project: $PROJECT_ROOT"
     if [[ "$QUICK_MODE" == "true" ]]; then
         echo -e "Mode: ${YELLOW}QUICK (skip tester + code review)${NC}"
+    elif [[ "$DESIGN_MODE" == "true" ]]; then
+        echo -e "Mode: ${CYAN}DESIGN (design review before implementation)${NC}"
     else
         echo "Mode: Full team"
     fi
@@ -495,7 +624,11 @@ main() {
     fi
     echo ""
     echo "Team:"
-    echo "  - Tech Lead (Opus): Pre-flight, code review, integration"
+    if [[ "$DESIGN_MODE" == "true" ]]; then
+        echo "  - Tech Lead (Opus): Pre-flight, design review, code review, integration"
+    else
+        echo "  - Tech Lead (Opus): Pre-flight, code review, integration"
+    fi
     echo "  - Planner (Sonnet): Curates sprint backlog"
     echo "  - Developer (Opus): Implements features"
     [[ "$QUICK_MODE" != "true" ]] && echo "  - Tester (Opus): Reviews and validates"
@@ -504,6 +637,8 @@ main() {
     echo "Flow:"
     if [[ "$QUICK_MODE" == "true" ]]; then
         echo "  Pre-Flight → Planner → Developer → Validation → PM"
+    elif [[ "$DESIGN_MODE" == "true" ]]; then
+        echo "  Pre-Flight → Planner → [Design → Design Review → Implement → Code Review → Validation → Tester]* → Integration → PM"
     else
         echo "  Pre-Flight → Planner → [Developer → Code Review → Validation → Tester]* → Integration → PM"
     fi
