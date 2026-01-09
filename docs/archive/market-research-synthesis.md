@@ -1,5 +1,7 @@
 # Possessions.app
+
 ## Personal Possessions Management Platform
+
 ### Capability & Market Research
 
 ---
@@ -11,6 +13,7 @@ The personal inventory management market sits at $1.2-2.2 billion (2024) with pr
 **The Prosumer Gap**: Consumers currently choose between free-but-limited apps (10-50 items, no multi-location) and enterprise software like Sortly ($74+/month). The $30-80 one-time purchase tier is genuinely underserved.
 
 **Market Size Drivers**:
+
 - 26 million Americans move annually (11% of population)
 - 33% of Americans rent storage units
 - 60% of Americans lack any digital home inventory
@@ -27,12 +30,12 @@ The personal inventory management market sits at $1.2-2.2 billion (2024) with pr
 
 **Photo-to-Inventory**
 
-| Capability | Description |
-|-----------|-------------|
-| Single-item recognition | Snap photo → AI suggests name, category, estimated value |
+| Capability               | Description                                                        |
+| ------------------------ | ------------------------------------------------------------------ |
+| Single-item recognition  | Snap photo → AI suggests name, category, estimated value           |
 | Multi-item scene parsing | Photo of open drawer → AI identifies multiple items simultaneously |
-| Box contents capture | Photo of packed box contents → complete manifest generated |
-| Document/receipt OCR | Photo of receipt → extract brand, model, price, purchase date |
+| Box contents capture     | Photo of packed box contents → complete manifest generated         |
+| Document/receipt OCR     | Photo of receipt → extract brand, model, price, purchase date      |
 | Serial number extraction | Photo of appliance tag → extract S/N, model for warranty/insurance |
 
 **Bulk Capture Mode**
@@ -53,12 +56,12 @@ The personal inventory management market sits at $1.2-2.2 billion (2024) with pr
 
 **Conversational Inventory**
 
-| Query | AI Response |
-|-------|-------------|
-| "Add my Sony TV to the living room" | Confirms, suggests category Electronics, prompts for value |
-| "Put the coffee maker in kitchen box 3" | Creates item, assigns to container, updates count |
-| "This box has winter clothes, ski gear, and blankets" | Parses into 3 items with appropriate categories |
-| "What box did I put the drill in?" | Answers query, returns to add mode |
+| Query                                                 | AI Response                                                |
+| ----------------------------------------------------- | ---------------------------------------------------------- |
+| "Add my Sony TV to the living room"                   | Confirms, suggests category Electronics, prompts for value |
+| "Put the coffee maker in kitchen box 3"               | Creates item, assigns to container, updates count          |
+| "This box has winter clothes, ski gear, and blankets" | Parses into 3 items with appropriate categories            |
+| "What box did I put the drill in?"                    | Answers query, returns to add mode                         |
 
 **Voice Assistant Integration**
 
@@ -71,12 +74,12 @@ The personal inventory management market sits at $1.2-2.2 billion (2024) with pr
 
 **Purchase History Integration**
 
-| Source | Data Available |
-|--------|---------------|
-| Amazon order history | Items, prices, dates, images |
-| Email receipts | Purchase details across retailers |
-| Credit card categorization | Aggregated purchase data |
-| Apple/Google Wallet | Recent transactions with merchant data |
+| Source                     | Data Available                         |
+| -------------------------- | -------------------------------------- |
+| Amazon order history       | Items, prices, dates, images           |
+| Email receipts             | Purchase details across retailers      |
+| Credit card categorization | Aggregated purchase data               |
+| Apple/Google Wallet        | Recent transactions with merchant data |
 
 **Smart Home Device Discovery**
 
@@ -111,13 +114,13 @@ The personal inventory management market sits at $1.2-2.2 billion (2024) with pr
 
 **Minimum Viable Entry**
 
-| Entry Level | Required Data | AI Enhancement |
-|-------------|---------------|----------------|
-| Photo only | One image | AI labels, categorizes, estimates value |
-| Photo + location | Image + room | Full context for retrieval |
-| Voice note | Audio description | Transcribe, parse, create entry |
-| QR scan only | Scan existing label | Create placeholder with ID |
-| Container reference | "Box of kitchen stuff" | Searchable until detailed |
+| Entry Level         | Required Data          | AI Enhancement                          |
+| ------------------- | ---------------------- | --------------------------------------- |
+| Photo only          | One image              | AI labels, categorizes, estimates value |
+| Photo + location    | Image + room           | Full context for retrieval              |
+| Voice note          | Audio description      | Transcribe, parse, create entry         |
+| QR scan only        | Scan existing label    | Create placeholder with ID              |
+| Container reference | "Box of kitchen stuff" | Searchable until detailed               |
 
 **Deferred Detail Collection**
 
@@ -149,12 +152,12 @@ The personal inventory management market sits at $1.2-2.2 billion (2024) with pr
 
 **Intelligent Deduplication**
 
-| Scenario | Detection Method | Resolution |
-|----------|-----------------|------------|
-| Same item, different photos | Visual similarity + metadata matching | Merge entries, keep best photo |
-| Typo variations | Fuzzy text matching | Suggest merge, learn preference |
-| Location conflicts | Same item claimed in two places | Flag for user resolution |
-| Household duplicates | Multiple users add same item | Smart merge with attribution |
+| Scenario                    | Detection Method                      | Resolution                      |
+| --------------------------- | ------------------------------------- | ------------------------------- |
+| Same item, different photos | Visual similarity + metadata matching | Merge entries, keep best photo  |
+| Typo variations             | Fuzzy text matching                   | Suggest merge, learn preference |
+| Location conflicts          | Same item claimed in two places       | Flag for user resolution        |
+| Household duplicates        | Multiple users add same item          | Smart merge with attribution    |
 
 **Merge Intelligence**
 
@@ -168,15 +171,15 @@ The personal inventory management market sits at $1.2-2.2 billion (2024) with pr
 
 **Item Health Dashboard**
 
-| Data Element | Weight | AI Enhancement Option |
-|--------------|--------|----------------------|
-| Photo | 25% | Prompt to add, or enhance existing |
-| Location | 20% | Suggest based on category |
-| Category | 15% | Auto-assign from image/name |
-| Estimated value | 15% | AI estimate from image + category |
-| Purchase date | 10% | Extract from receipt/memory prompt |
-| Serial/model number | 10% | OCR from photos, prompt for appliances |
-| Condition | 5% | Periodic check-in prompts |
+| Data Element        | Weight | AI Enhancement Option                  |
+| ------------------- | ------ | -------------------------------------- |
+| Photo               | 25%    | Prompt to add, or enhance existing     |
+| Location            | 20%    | Suggest based on category              |
+| Category            | 15%    | Auto-assign from image/name            |
+| Estimated value     | 15%    | AI estimate from image + category      |
+| Purchase date       | 10%    | Extract from receipt/memory prompt     |
+| Serial/model number | 10%    | OCR from photos, prompt for appliances |
+| Condition           | 5%     | Periodic check-in prompts              |
 
 **Batch Quality Campaigns**
 
@@ -205,13 +208,13 @@ The personal inventory management market sits at $1.2-2.2 billion (2024) with pr
 
 **Automated Value Estimation**
 
-| Method | Use Case | Accuracy |
-|--------|----------|----------|
-| Visual recognition + price database | Common consumer goods | ±15% |
-| Category-based estimation | Clothing, books, misc. | ±30% |
-| Receipt/purchase data | Items with documentation | ±5% |
-| Depreciation modeling | Appliances, electronics | ±20% |
-| Replacement cost lookup | Insurance preparation | ±15% |
+| Method                              | Use Case                 | Accuracy |
+| ----------------------------------- | ------------------------ | -------- |
+| Visual recognition + price database | Common consumer goods    | ±15%     |
+| Category-based estimation           | Clothing, books, misc.   | ±30%     |
+| Receipt/purchase data               | Items with documentation | ±5%      |
+| Depreciation modeling               | Appliances, electronics  | ±20%     |
+| Replacement cost lookup             | Insurance preparation    | ±15%     |
 
 **Value Maintenance**
 
@@ -244,12 +247,12 @@ The personal inventory management market sits at $1.2-2.2 billion (2024) with pr
 
 **Move Detection & Accommodation**
 
-| Signal | Detection Method | Automated Response |
-|--------|-----------------|-------------------|
-| Address change | User profile update, GPS shift | Prompt to update all locations |
-| Moving service booking | Integration with U-Haul, PODS | Offer move preparation workflow |
-| Box scanning | QR/barcode scan | Update item locations automatically |
-| Unpacking verification | "I found this in Box 7" | Update item → new room |
+| Signal                 | Detection Method               | Automated Response                  |
+| ---------------------- | ------------------------------ | ----------------------------------- |
+| Address change         | User profile update, GPS shift | Prompt to update all locations      |
+| Moving service booking | Integration with U-Haul, PODS  | Offer move preparation workflow     |
+| Box scanning           | QR/barcode scan                | Update item locations automatically |
+| Unpacking verification | "I found this in Box 7"        | Update item → new room              |
 
 **Micro-Move Tracking**
 
@@ -262,25 +265,25 @@ The personal inventory management market sits at $1.2-2.2 billion (2024) with pr
 
 **Acquisition Tracking**
 
-| Acquisition Type | Detection/Trigger | Data Capture |
-|-----------------|-------------------|--------------|
-| Purchase | Email parsing, manual add | Full item detail workflow |
-| Gift received | "Add gift" mode | Item + gift giver + occasion |
-| Inheritance | Estate mode activation | Batch import with provenance |
-| Found item | "Add to inventory" | Quick add with origin note |
-| Borrowed/loaned | Temporary status | Return date tracking |
+| Acquisition Type | Detection/Trigger         | Data Capture                 |
+| ---------------- | ------------------------- | ---------------------------- |
+| Purchase         | Email parsing, manual add | Full item detail workflow    |
+| Gift received    | "Add gift" mode           | Item + gift giver + occasion |
+| Inheritance      | Estate mode activation    | Batch import with provenance |
+| Found item       | "Add to inventory"        | Quick add with origin note   |
+| Borrowed/loaned  | Temporary status          | Return date tracking         |
 
 **Disposition Tracking**
 
-| Disposition Type | Capture Method | Data Impact |
-|-----------------|----------------|-------------|
-| Sold | Manual or marketplace integration | Archive with sale price |
-| Donated | "Donate" action | Archive, generate receipt |
-| Discarded | "Remove" action | Archive with disposal note |
-| Gifted | "Gift" action | Archive with recipient |
-| Lost/Stolen | "Lost" or insurance claim mode | Flag for insurance, archive |
-| Broken/Destroyed | "Damaged" action | Archive with condition note |
-| Returned | Link to original purchase | Remove or note |
+| Disposition Type | Capture Method                    | Data Impact                 |
+| ---------------- | --------------------------------- | --------------------------- |
+| Sold             | Manual or marketplace integration | Archive with sale price     |
+| Donated          | "Donate" action                   | Archive, generate receipt   |
+| Discarded        | "Remove" action                   | Archive with disposal note  |
+| Gifted           | "Gift" action                     | Archive with recipient      |
+| Lost/Stolen      | "Lost" or insurance claim mode    | Flag for insurance, archive |
+| Broken/Destroyed | "Damaged" action                  | Archive with condition note |
+| Returned         | Link to original purchase         | Remove or note              |
 
 **Item Condition Evolution**
 
@@ -293,13 +296,13 @@ The personal inventory management market sits at $1.2-2.2 billion (2024) with pr
 
 **Intelligent Check-In Timing**
 
-| Trigger | Prompt Type | User Burden |
-|---------|-------------|-------------|
-| 6 months since update | "Is [item] still in [location]?" | Single tap confirm |
-| Storage unit items | "Planning a storage visit? Review contents first" | Review list |
-| Seasonal transition | "Time to rotate summer/winter items?" | Batch update workflow |
-| Moving approaching | "Your move is in 2 weeks. Inventory ready?" | Completeness check |
-| Post-move +2 weeks | "Finished unpacking? Let's verify locations" | Room-by-room walkthrough |
+| Trigger               | Prompt Type                                       | User Burden              |
+| --------------------- | ------------------------------------------------- | ------------------------ |
+| 6 months since update | "Is [item] still in [location]?"                  | Single tap confirm       |
+| Storage unit items    | "Planning a storage visit? Review contents first" | Review list              |
+| Seasonal transition   | "Time to rotate summer/winter items?"             | Batch update workflow    |
+| Moving approaching    | "Your move is in 2 weeks. Inventory ready?"       | Completeness check       |
+| Post-move +2 weeks    | "Finished unpacking? Let's verify locations"      | Room-by-room walkthrough |
 
 **Passive Update Opportunities**
 
@@ -346,16 +349,16 @@ The personal inventory management market sits at $1.2-2.2 billion (2024) with pr
 
 **Query Understanding**
 
-| Query Type | Example | AI Interpretation |
-|-----------|---------|-------------------|
-| Direct item | "Where's my passport?" | Exact item lookup |
-| Fuzzy match | "That blue sweater mom gave me" | Color + category + source filter |
-| Category search | "Show me all power tools" | Category filter |
-| Location search | "What's in the storage unit?" | Location filter |
-| Conditional | "Electronics worth over $500" | Category + value filter |
-| Temporal | "Things I added last week" | Date range filter |
-| Negative | "What's NOT in storage?" | Exclusion filter |
-| Contextual | "The thing I was looking for yesterday" | Search history + behavior |
+| Query Type      | Example                                 | AI Interpretation                |
+| --------------- | --------------------------------------- | -------------------------------- |
+| Direct item     | "Where's my passport?"                  | Exact item lookup                |
+| Fuzzy match     | "That blue sweater mom gave me"         | Color + category + source filter |
+| Category search | "Show me all power tools"               | Category filter                  |
+| Location search | "What's in the storage unit?"           | Location filter                  |
+| Conditional     | "Electronics worth over $500"           | Category + value filter          |
+| Temporal        | "Things I added last week"              | Date range filter                |
+| Negative        | "What's NOT in storage?"                | Exclusion filter                 |
+| Contextual      | "The thing I was looking for yesterday" | Search history + behavior        |
 
 **Conversational Refinement**
 
@@ -368,19 +371,20 @@ The personal inventory management market sits at $1.2-2.2 billion (2024) with pr
 
 **Moving Day Companion**
 
-| Phase | AI Assistance |
-|-------|---------------|
+| Phase             | AI Assistance                                       |
+| ----------------- | --------------------------------------------------- |
 | Pre-move planning | Room-by-room packing suggestions, supply calculator |
-| Packing | Real-time inventory as items go into boxes |
-| Loading | Track which boxes go to which vehicle/container |
-| Transit | Verify nothing left behind, track shipment |
-| Unloading | Scan boxes to verify delivery |
-| Unpacking | Priority suggestions, location assignments |
-| Settling | Verification prompts, missing item identification |
+| Packing           | Real-time inventory as items go into boxes          |
+| Loading           | Track which boxes go to which vehicle/container     |
+| Transit           | Verify nothing left behind, track shipment          |
+| Unloading         | Scan boxes to verify delivery                       |
+| Unpacking         | Priority suggestions, location assignments          |
+| Settling          | Verification prompts, missing item identification   |
 
 **"Open First" Box Intelligence**
 
 AI recommends items for the essentials box based on:
+
 - User preferences (medications, chargers)
 - Household composition (kids' comfort items, pet supplies)
 - Move characteristics (time of year, distance)
@@ -396,14 +400,14 @@ AI recommends items for the essentials box based on:
 
 **Intelligent Suggestions**
 
-| Context | AI Recommendation |
-|---------|------------------|
-| New home | "Your new place has smaller closets—consider these items for storage" |
-| Baby arriving | "Add baby registry items as gifts received" |
-| Selling home | "Stage-ready inventory report for listing" |
-| Insurance review | "Your coverage is $X; your inventory totals $Y—gap of $Z" |
-| Tax season | "Home office items for deduction: [list]" |
-| Estate planning | "High-value items for insurance rider: [list]" |
+| Context          | AI Recommendation                                                     |
+| ---------------- | --------------------------------------------------------------------- |
+| New home         | "Your new place has smaller closets—consider these items for storage" |
+| Baby arriving    | "Add baby registry items as gifts received"                           |
+| Selling home     | "Stage-ready inventory report for listing"                            |
+| Insurance review | "Your coverage is $X; your inventory totals $Y—gap of $Z"             |
+| Tax season       | "Home office items for deduction: [list]"                             |
+| Estate planning  | "High-value items for insurance rider: [list]"                        |
 
 **Proactive Alerts**
 
@@ -423,23 +427,23 @@ AI recommends items for the essentials box based on:
 
 **Analytics Dashboard**
 
-| Metric | Insight |
-|--------|---------|
-| Total inventory value | Sum across all items with depreciation |
-| Category breakdown | Visual distribution of item types |
-| Location distribution | Where your stuff actually is |
-| Inventory health | Completeness score, stale data percentage |
-| Activity timeline | Additions, moves, dispositions over time |
+| Metric                | Insight                                   |
+| --------------------- | ----------------------------------------- |
+| Total inventory value | Sum across all items with depreciation    |
+| Category breakdown    | Visual distribution of item types         |
+| Location distribution | Where your stuff actually is              |
+| Inventory health      | Completeness score, stale data percentage |
+| Activity timeline     | Additions, moves, dispositions over time  |
 
 **Report Generation**
 
-| Report Type | Purpose | Format |
-|-------------|---------|--------|
-| Insurance claim | Complete documentation for loss claims | PDF with photos + values |
-| Estate inventory | Comprehensive asset listing | Formal document format |
-| Moving manifest | Box-by-box contents list | Printable checklist |
-| Room inventory | What's in a specific room | Exportable list |
-| Donation record | Items donated for tax purposes | Receipt format |
+| Report Type      | Purpose                                | Format                   |
+| ---------------- | -------------------------------------- | ------------------------ |
+| Insurance claim  | Complete documentation for loss claims | PDF with photos + values |
+| Estate inventory | Comprehensive asset listing            | Formal document format   |
+| Moving manifest  | Box-by-box contents list               | Printable checklist      |
+| Room inventory   | What's in a specific room              | Exportable list          |
+| Donation record  | Items donated for tax purposes         | Receipt format           |
 
 ### 4.5 Multi-Modal Interactions
 
@@ -467,49 +471,49 @@ AI recommends items for the essentials box based on:
 
 ### 5.1 E-Commerce & Retail
 
-| Integration | Capability | User Value |
-|-------------|-----------|------------|
-| Amazon | Order history import, price tracking | Auto-populated purchases |
-| eBay | Sold items sync, marketplace listings | Selling workflow |
-| Apple | Device registration sync | Electronics inventory |
-| IKEA/Wayfair | Furniture database | Product details, assembly docs |
-| REI/sporting retailers | Gear inventory | Outdoor equipment tracking |
+| Integration            | Capability                            | User Value                     |
+| ---------------------- | ------------------------------------- | ------------------------------ |
+| Amazon                 | Order history import, price tracking  | Auto-populated purchases       |
+| eBay                   | Sold items sync, marketplace listings | Selling workflow               |
+| Apple                  | Device registration sync              | Electronics inventory          |
+| IKEA/Wayfair           | Furniture database                    | Product details, assembly docs |
+| REI/sporting retailers | Gear inventory                        | Outdoor equipment tracking     |
 
 ### 5.2 Financial Services
 
-| Integration | Capability | User Value |
-|-------------|-----------|------------|
-| Insurance carriers | Policy sync, claim submission | Streamlined claims process |
-| Credit cards | Purchase categorization | Spend-based inventory |
-| Mint/YNAB | Asset tracking sync | Net worth calculation |
-| Estate planning tools | Asset documentation | Inheritance preparation |
+| Integration           | Capability                    | User Value                 |
+| --------------------- | ----------------------------- | -------------------------- |
+| Insurance carriers    | Policy sync, claim submission | Streamlined claims process |
+| Credit cards          | Purchase categorization       | Spend-based inventory      |
+| Mint/YNAB             | Asset tracking sync           | Net worth calculation      |
+| Estate planning tools | Asset documentation           | Inheritance preparation    |
 
 ### 5.3 Smart Home Ecosystem
 
-| Integration | Capability | User Value |
-|-------------|-----------|------------|
-| Apple HomeKit | Device sync, Siri integration | Voice control, auto-registration |
-| Google Home | Device sync, Assistant integration | Ambient queries |
-| Amazon Alexa | Device sync, skill integration | Voice inventory management |
-| Samsung SmartThings | Appliance sync | Warranty, manual access |
+| Integration         | Capability                         | User Value                       |
+| ------------------- | ---------------------------------- | -------------------------------- |
+| Apple HomeKit       | Device sync, Siri integration      | Voice control, auto-registration |
+| Google Home         | Device sync, Assistant integration | Ambient queries                  |
+| Amazon Alexa        | Device sync, skill integration     | Voice inventory management       |
+| Samsung SmartThings | Appliance sync                     | Warranty, manual access          |
 
 ### 5.4 Moving & Storage Services
 
-| Integration | Capability | User Value |
-|-------------|-----------|------------|
-| U-Haul | Rental booking, inventory sync | Coordinated move |
-| PODS | Container tracking, capacity planning | Storage management |
-| Public Storage | Unit contents sync | Remote inventory |
-| Moving companies | Manifest import/export | Professional coordination |
+| Integration      | Capability                            | User Value                |
+| ---------------- | ------------------------------------- | ------------------------- |
+| U-Haul           | Rental booking, inventory sync        | Coordinated move          |
+| PODS             | Container tracking, capacity planning | Storage management        |
+| Public Storage   | Unit contents sync                    | Remote inventory          |
+| Moving companies | Manifest import/export                | Professional coordination |
 
 ### 5.5 Productivity & Lifestyle
 
-| Integration | Capability | User Value |
-|-------------|-----------|------------|
-| Apple Notes/Google Keep | Quick capture sync | Frictionless entry |
-| Notion/Airtable | Power user export | Custom workflows |
-| Google Photos | Image sync | Photo backup |
-| Calendar | Moving date sync | Timeline coordination |
+| Integration             | Capability         | User Value            |
+| ----------------------- | ------------------ | --------------------- |
+| Apple Notes/Google Keep | Quick capture sync | Frictionless entry    |
+| Notion/Airtable         | Power user export  | Custom workflows      |
+| Google Photos           | Image sync         | Photo backup          |
+| Calendar                | Moving date sync   | Timeline coordination |
 
 ---
 
@@ -551,14 +555,14 @@ AI recommends items for the essentials box based on:
 
 **Specialized Inventory**
 
-| Collection Type | Custom Fields | Specialized Features |
-|-----------------|---------------|---------------------|
-| Books | ISBN, author, edition | Goodreads sync, series tracking |
-| Wine | Vintage, region, rating | Drinking window, cellar map |
-| Art | Artist, medium, provenance | Valuation history, exhibition log |
-| Vinyl/Music | Format, pressing, condition | Discogs sync |
-| Games | Platform, completion status | Backlog management |
-| Tools | Brand, replacement parts | Loan tracking |
+| Collection Type | Custom Fields               | Specialized Features              |
+| --------------- | --------------------------- | --------------------------------- |
+| Books           | ISBN, author, edition       | Goodreads sync, series tracking   |
+| Wine            | Vintage, region, rating     | Drinking window, cellar map       |
+| Art             | Artist, medium, provenance  | Valuation history, exhibition log |
+| Vinyl/Music     | Format, pressing, condition | Discogs sync                      |
+| Games           | Platform, completion status | Backlog management                |
+| Tools           | Brand, replacement parts    | Loan tracking                     |
 
 ### 6.5 Shared Custody Logistics
 
@@ -588,14 +592,14 @@ AI recommends items for the essentials box based on:
 
 **Consumer QR Label Kits**
 
-| Brand | Components | Price Range |
-|-------|-----------|-------------|
-| Smart Labels | 48 color-coded QR stickers | $15-17 |
-| ToteScan | 45-48 labels with Alexa integration | $12-15 |
-| Elephant Trax | 40-160 ultra-durable labels | $10-32 |
-| Argosy QR | 40 durable labels, veteran-owned | $12-18 |
-| PackTag | 48 color-coded with AI auto-lists | Variable |
-| SnapFind | 20-48 stickers with AI auto-labeling | $15-25 |
+| Brand         | Components                           | Price Range |
+| ------------- | ------------------------------------ | ----------- |
+| Smart Labels  | 48 color-coded QR stickers           | $15-17      |
+| ToteScan      | 45-48 labels with Alexa integration  | $12-15      |
+| Elephant Trax | 40-160 ultra-durable labels          | $10-32      |
+| Argosy QR     | 40 durable labels, veteran-owned     | $12-18      |
+| PackTag       | 48 color-coded with AI auto-lists    | Variable    |
+| SnapFind      | 20-48 stickers with AI auto-labeling | $15-25      |
 
 **QR Workflow**
 
@@ -624,11 +628,11 @@ AI recommends items for the essentials box based on:
 
 **Item Locators**
 
-| Device | Use Case | Integration |
-|--------|----------|-------------|
-| Apple AirTag | High-value boxes, luggage | Find My network |
-| Tile | Multi-platform tracking | Tile network |
-| Samsung SmartTag | Samsung ecosystem | SmartThings |
+| Device           | Use Case                  | Integration     |
+| ---------------- | ------------------------- | --------------- |
+| Apple AirTag     | High-value boxes, luggage | Find My network |
+| Tile             | Multi-platform tracking   | Tile network    |
+| Samsung SmartTag | Samsung ecosystem         | SmartThings     |
 
 **Application**
 
@@ -641,13 +645,13 @@ AI recommends items for the essentials box based on:
 
 **Consumer-Grade Options**
 
-| Printer | Label Type | Price | Best For |
-|---------|-----------|-------|----------|
-| DYMO LabelWriter | Paper labels | $80-150 | Basic labeling |
-| Brother P-Touch | Laminated tape | $30-100 | Durable labels |
-| MUNBYN | Shipping labels | $100-200 | High volume |
-| Rollo | 4x6 labels | $150-200 | Professional |
-| Phomemo | Pocket thermal | $30-60 | Portable |
+| Printer          | Label Type      | Price    | Best For       |
+| ---------------- | --------------- | -------- | -------------- |
+| DYMO LabelWriter | Paper labels    | $80-150  | Basic labeling |
+| Brother P-Touch  | Laminated tape  | $30-100  | Durable labels |
+| MUNBYN           | Shipping labels | $100-200 | High volume    |
+| Rollo            | 4x6 labels      | $150-200 | Professional   |
+| Phomemo          | Pocket thermal  | $30-60   | Portable       |
 
 **Integration Points**
 
@@ -662,55 +666,55 @@ AI recommends items for the essentials box based on:
 
 ### 8.1 Direct Competitors
 
-| App | Platform | Pricing | Strengths | Weaknesses |
-|-----|----------|---------|-----------|------------|
-| Sortly | iOS/Android/Web | $0-300/month | Full-featured, QR codes | Enterprise pricing, B2B focus |
-| Boxes | iOS/Android/Web | $0-40 one-time | Intuitive, NFC support | Limited features at free tier |
-| Everspruce | iOS | $0-45/year | Simple UI, batch mode | iOS only, limited locations |
-| Encircle | iOS/Android | Free | Unlimited photos, insurance focus | Not optimized for moving |
-| MoveAdvisor | iOS/Android | Free | Ad-free, task lists | Basic inventory features |
-| ToteScan | Physical + App | $12-15 | Alexa integration, no subscription | Requires physical labels |
-| HomeZada | Web/iOS/Android | $0-149/year | Comprehensive home management | Complex, overwhelming |
-| Memento Database | Android/Desktop | $0-7/month | Highly customizable | Technical, not user-friendly |
-| Under My Roof | iOS/macOS | $0-35/year | LiDAR scanning, Apple ecosystem | Apple only |
+| App              | Platform        | Pricing        | Strengths                          | Weaknesses                    |
+| ---------------- | --------------- | -------------- | ---------------------------------- | ----------------------------- |
+| Sortly           | iOS/Android/Web | $0-300/month   | Full-featured, QR codes            | Enterprise pricing, B2B focus |
+| Boxes            | iOS/Android/Web | $0-40 one-time | Intuitive, NFC support             | Limited features at free tier |
+| Everspruce       | iOS             | $0-45/year     | Simple UI, batch mode              | iOS only, limited locations   |
+| Encircle         | iOS/Android     | Free           | Unlimited photos, insurance focus  | Not optimized for moving      |
+| MoveAdvisor      | iOS/Android     | Free           | Ad-free, task lists                | Basic inventory features      |
+| ToteScan         | Physical + App  | $12-15         | Alexa integration, no subscription | Requires physical labels      |
+| HomeZada         | Web/iOS/Android | $0-149/year    | Comprehensive home management      | Complex, overwhelming         |
+| Memento Database | Android/Desktop | $0-7/month     | Highly customizable                | Technical, not user-friendly  |
+| Under My Roof    | iOS/macOS       | $0-35/year     | LiDAR scanning, Apple ecosystem    | Apple only                    |
 
 ### 8.2 Indirect Competitors
 
-| Category | Examples | Overlap | Gap |
-|----------|----------|---------|-----|
-| Spreadsheets | Google Sheets, Excel, Airtable | Data flexibility | No photo integration, manual entry |
-| Note apps | Apple Notes, Google Keep, Notion | Quick capture | No structure, not searchable |
-| Photo albums | Google Photos, iCloud | Visual record | No organization, no metadata |
-| Insurance apps | State Farm, Allstate | Documentation | Claim-focused, not daily use |
-| Moving checklists | MyMove, Updater | Task management | No inventory, lead-gen focused |
+| Category          | Examples                         | Overlap          | Gap                                |
+| ----------------- | -------------------------------- | ---------------- | ---------------------------------- |
+| Spreadsheets      | Google Sheets, Excel, Airtable   | Data flexibility | No photo integration, manual entry |
+| Note apps         | Apple Notes, Google Keep, Notion | Quick capture    | No structure, not searchable       |
+| Photo albums      | Google Photos, iCloud            | Visual record    | No organization, no metadata       |
+| Insurance apps    | State Farm, Allstate             | Documentation    | Claim-focused, not daily use       |
+| Moving checklists | MyMove, Updater                  | Task management  | No inventory, lead-gen focused     |
 
 ### 8.3 Moving Company Technology
 
-| Company | Digital Offering | Inventory Feature | Gap |
-|---------|-----------------|-------------------|-----|
-| U-Haul | Mobile app with "My Belongings Organizer" | QR codes, photos, local storage | No AI, basic functionality |
-| PODS | MyPODS portal | Container tracking only | No item-level inventory |
-| Mayflower | MyMayflower Portal | Shipment tracking | No customer inventory tool |
-| Two Men and a Truck | movetrac platform | Task checklists | No inventory capability |
-| Public Storage | Mobile app | Unit access, billing | No contents tracking |
+| Company             | Digital Offering                          | Inventory Feature               | Gap                        |
+| ------------------- | ----------------------------------------- | ------------------------------- | -------------------------- |
+| U-Haul              | Mobile app with "My Belongings Organizer" | QR codes, photos, local storage | No AI, basic functionality |
+| PODS                | MyPODS portal                             | Container tracking only         | No item-level inventory    |
+| Mayflower           | MyMayflower Portal                        | Shipment tracking               | No customer inventory tool |
+| Two Men and a Truck | movetrac platform                         | Task checklists                 | No inventory capability    |
+| Public Storage      | Mobile app                                | Unit access, billing            | No contents tracking       |
 
 **Industry Gap**: Major moving and storage companies focus on logistics (scheduling, tracking, billing) but provide zero customer-facing inventory tools. This creates B2B2C partnership opportunities.
 
 ### 8.4 Competitive Differentiation Matrix
 
-| Capability | Free Apps | Sortly | Possessions.app |
-|-----------|-----------|--------|-----------------|
-| Price | $0-5 | $74+/month | $50-80 one-time |
-| AI Item Recognition | None | None | Core feature |
-| Multi-location | None | Limited | Core architecture |
-| Multi-user sync | None | Paid tiers | Standard |
-| Voice entry | None | None | Full support |
-| Natural language search | None | Basic | Conversational |
-| Insurance reports | None | Manual | Auto-generated |
-| Moving workflow | None | Generic | Purpose-built |
-| Storage optimization | None | None | AI-assisted |
-| Purchase import | None | None | Multi-source |
-| QR/NFC hybrid | QR only | QR only | Both supported |
+| Capability              | Free Apps | Sortly     | Possessions.app   |
+| ----------------------- | --------- | ---------- | ----------------- |
+| Price                   | $0-5      | $74+/month | $50-80 one-time   |
+| AI Item Recognition     | None      | None       | Core feature      |
+| Multi-location          | None      | Limited    | Core architecture |
+| Multi-user sync         | None      | Paid tiers | Standard          |
+| Voice entry             | None      | None       | Full support      |
+| Natural language search | None      | Basic      | Conversational    |
+| Insurance reports       | None      | Manual     | Auto-generated    |
+| Moving workflow         | None      | Generic    | Purpose-built     |
+| Storage optimization    | None      | None       | AI-assisted       |
+| Purchase import         | None      | None       | Multi-source      |
+| QR/NFC hybrid           | QR only   | QR only    | Both supported    |
 
 ---
 
@@ -719,6 +723,7 @@ AI recommends items for the essentials box based on:
 ### 9.1 Primary Segment: Frequent Movers with Storage
 
 **Demographics**
+
 - Moved 3+ times in past 5 years
 - Maintains active storage unit
 - Household includes 2+ people needing shared access
@@ -726,12 +731,14 @@ AI recommends items for the essentials box based on:
 - Age 28-45, tech-comfortable
 
 **Psychographics**
+
 - Has experienced meaningful loss or frustration from inability to locate items
 - Values organization but lacks time for manual systems
 - Willing to invest $30-80 to solve recurring frustration
 - Not seeking enterprise software complexity
 
 **Jobs to Be Done**
+
 - Know where specific items are (box/room location)
 - Coordinate with household members during moves
 - Feel in control during chaotic transitions
@@ -740,12 +747,14 @@ AI recommends items for the essentials box based on:
 ### 9.2 Secondary Segment: Documented Homeowners
 
 **Demographics**
+
 - Homeowner with insurance coverage concerns
 - May not move frequently
 - Values financial protection and estate planning
 - Age 40-65
 
 **Jobs to Be Done**
+
 - Maintain verifiable inventory for insurance claims
 - Document high-value items with serial numbers
 - Prepare estate documentation
@@ -753,13 +762,13 @@ AI recommends items for the essentials box based on:
 
 ### 9.3 Segment Prioritization
 
-| Segment | Move Frequency | Complexity | Revenue | Retention | Priority |
-|---------|---------------|------------|---------|-----------|----------|
-| Young Urban Renters | High (1-2 yrs) | Low | Low | Medium | High |
-| Remote Work Relocators | High | High | High | Medium | High |
-| Storage-Heavy Users | Medium | Medium | High | High | High |
-| Suburban Families | Low (7-10 yrs) | High | High | Low | Medium |
-| Downsizers | Low | High | Medium | Low | Medium |
+| Segment                | Move Frequency | Complexity | Revenue | Retention | Priority |
+| ---------------------- | -------------- | ---------- | ------- | --------- | -------- |
+| Young Urban Renters    | High (1-2 yrs) | Low        | Low     | Medium    | High     |
+| Remote Work Relocators | High           | High       | High    | Medium    | High     |
+| Storage-Heavy Users    | Medium         | Medium     | High    | High      | High     |
+| Suburban Families      | Low (7-10 yrs) | High       | High    | Low       | Medium   |
+| Downsizers             | Low            | High       | Medium  | Low       | Medium   |
 
 ### 9.4 Exclusions
 
@@ -804,13 +813,14 @@ AI recommends items for the essentials box based on:
 
 **One-Time Purchase Model**
 
-| Tier | Price | Features |
-|------|-------|----------|
-| Free | $0 | 25 items, 1 location, basic search |
-| Standard | $49.99 | Unlimited items, 3 locations, AI recognition, QR codes |
-| Family | $79.99 | Standard + 5 users, unlimited locations, priority support |
+| Tier     | Price  | Features                                                  |
+| -------- | ------ | --------------------------------------------------------- |
+| Free     | $0     | 25 items, 1 location, basic search                        |
+| Standard | $49.99 | Unlimited items, 3 locations, AI recognition, QR codes    |
+| Family   | $79.99 | Standard + 5 users, unlimited locations, priority support |
 
 **Rationale**
+
 - Fills prosumer gap between free apps and $74+/month enterprise
 - One-time aligns with subscription fatigue trends
 - $50-80 matches comparable home software purchases
@@ -820,11 +830,11 @@ AI recommends items for the essentials box based on:
 
 **Target: $50K/month**
 
-| Scenario | Users Needed | Conversion Rate | Traffic Required |
-|----------|-------------|-----------------|------------------|
-| $50 average | 1,000/month | 2% | 50,000 visits |
-| $65 average | 770/month | 2% | 38,500 visits |
-| $50 average | 1,000/month | 3% | 33,333 visits |
+| Scenario    | Users Needed | Conversion Rate | Traffic Required |
+| ----------- | ------------ | --------------- | ---------------- |
+| $50 average | 1,000/month  | 2%              | 50,000 visits    |
+| $65 average | 770/month    | 2%              | 38,500 visits    |
+| $50 average | 1,000/month  | 3%              | 33,333 visits    |
 
 **10,000 paying users = sustainable $50K+/month income**
 
@@ -835,18 +845,21 @@ AI recommends items for the essentials box based on:
 ### 11.1 Acquisition Channels
 
 **Organic/Content**
+
 - SEO targeting "moving inventory app," "where's my stuff," "storage organization"
 - YouTube tutorials on move preparation
 - Pinterest boards for organization tips
 - Reddit engagement (r/moving, r/organization, r/declutter)
 
 **Lifecycle Triggers**
+
 - Moving service partnerships (appear at moment of need)
 - Storage facility partnerships (ongoing touchpoint)
 - Real estate closing gifts
 - Insurance agent recommendations
 
 **Paid Acquisition**
+
 - Google Ads on moving-related searches
 - Facebook/Instagram targeting recent movers
 - Retargeting website visitors
@@ -854,17 +867,20 @@ AI recommends items for the essentials box based on:
 ### 11.2 Retention Strategy
 
 **Moving Serves as Acquisition**
+
 - High-intent moment captures users
 - Immediate value during stressful event
 - Creates comprehensive initial inventory
 
 **Storage Provides Retention**
+
 - 33% of Americans rent storage
 - 27% visit storage units weekly
 - 46% visit monthly
 - Ongoing utility beyond move completion
 
 **Retention Hooks**
+
 - Multi-location architecture (home + storage)
 - Household sharing (family dependency)
 - Insurance documentation value
@@ -874,15 +890,16 @@ AI recommends items for the essentials box based on:
 
 **B2B2C Model**
 
-| Partner Type | Value to Partner | Value to App |
-|--------------|------------------|--------------|
-| Moving companies | Customer experience differentiator | Distribution at moment of need |
-| Storage facilities | Tenant value-add, reduced support calls | Ongoing user touchpoint |
-| Insurance carriers | Reduced claim friction | Premium positioning |
-| Real estate agents | Closing gift, client relationship | Qualified leads |
-| Professional organizers | Tool for client engagements | Referral channel |
+| Partner Type            | Value to Partner                        | Value to App                   |
+| ----------------------- | --------------------------------------- | ------------------------------ |
+| Moving companies        | Customer experience differentiator      | Distribution at moment of need |
+| Storage facilities      | Tenant value-add, reduced support calls | Ongoing user touchpoint        |
+| Insurance carriers      | Reduced claim friction                  | Premium positioning            |
+| Real estate agents      | Closing gift, client relationship       | Qualified leads                |
+| Professional organizers | Tool for client engagements             | Referral channel               |
 
 **White-Label Potential**
+
 - Moving company branded version
 - Storage facility tenant portal integration
 - Insurance carrier documentation tool
@@ -893,23 +910,23 @@ AI recommends items for the essentials box based on:
 
 ### 12.1 Computer Vision Stack
 
-| Layer | Technology Options | Purpose |
-|-------|-------------------|---------|
-| Object detection | YOLO v8, Detectron2 | Identify items in photos |
-| Image classification | Claude Vision, GPT-4V, Google Vision | Categorize and label |
-| OCR | Tesseract, AWS Textract | Extract text from images |
-| Similarity matching | CLIP, ResNet embeddings | Find duplicate/similar items |
-| Quality assessment | Custom CNN | Photo usability scoring |
+| Layer                | Technology Options                   | Purpose                      |
+| -------------------- | ------------------------------------ | ---------------------------- |
+| Object detection     | YOLO v8, Detectron2                  | Identify items in photos     |
+| Image classification | Claude Vision, GPT-4V, Google Vision | Categorize and label         |
+| OCR                  | Tesseract, AWS Textract              | Extract text from images     |
+| Similarity matching  | CLIP, ResNet embeddings              | Find duplicate/similar items |
+| Quality assessment   | Custom CNN                           | Photo usability scoring      |
 
 ### 12.2 Natural Language Processing
 
-| Capability | Technology | Application |
-|-----------|-----------|-------------|
-| Query understanding | Claude, GPT-4 | Natural language search |
-| Entity extraction | spaCy, custom NER | Parse item descriptions |
-| Intent classification | Fine-tuned transformer | Understand user requests |
-| Semantic search | Vector embeddings + Pinecone | Fuzzy item matching |
-| Voice transcription | Whisper, Deepgram | Voice-to-text entry |
+| Capability            | Technology                   | Application              |
+| --------------------- | ---------------------------- | ------------------------ |
+| Query understanding   | Claude, GPT-4                | Natural language search  |
+| Entity extraction     | spaCy, custom NER            | Parse item descriptions  |
+| Intent classification | Fine-tuned transformer       | Understand user requests |
+| Semantic search       | Vector embeddings + Pinecone | Fuzzy item matching      |
+| Voice transcription   | Whisper, Deepgram            | Voice-to-text entry      |
 
 ### 12.3 Core Architecture Principles
 
@@ -921,13 +938,13 @@ AI recommends items for the essentials box based on:
 
 ### 12.4 Performance Requirements
 
-| Metric | Target | Rationale |
-|--------|--------|-----------|
-| Photo processing | <3 seconds | User patience during rapid capture |
-| Search results | <1 second | Instant gratification |
-| AI recognition accuracy | >80% first-try | Trust and adoption |
-| Sync latency | <5 seconds | Multi-user coordination |
-| Offline capability | 100% core features | Move-day reliability |
+| Metric                  | Target             | Rationale                          |
+| ----------------------- | ------------------ | ---------------------------------- |
+| Photo processing        | <3 seconds         | User patience during rapid capture |
+| Search results          | <1 second          | Instant gratification              |
+| AI recognition accuracy | >80% first-try     | Trust and adoption                 |
+| Sync latency            | <5 seconds         | Multi-user coordination            |
+| Offline capability      | 100% core features | Move-day reliability               |
 
 ---
 
@@ -936,6 +953,7 @@ AI recommends items for the essentials box based on:
 ### Tier 1: MVP Core (Months 1-3)
 
 **Must ship for initial release:**
+
 - Photo-to-inventory with AI recognition
 - Natural language search ("where is my...")
 - Multi-location architecture (home + storage)
@@ -947,6 +965,7 @@ AI recommends items for the essentials box based on:
 ### Tier 2: Retention Drivers (Months 4-6)
 
 **Features that drive continued usage:**
+
 - Voice entry and query
 - Bulk capture mode with batch review
 - Insurance report generation
@@ -958,6 +977,7 @@ AI recommends items for the essentials box based on:
 ### Tier 3: Differentiation (Months 7-12)
 
 **Features that create competitive moat:**
+
 - Purchase history import (Amazon, email)
 - Smart home device sync
 - Predictive currency prompts
@@ -969,6 +989,7 @@ AI recommends items for the essentials box based on:
 ### Tier 4: Ecosystem (Year 2+)
 
 **Platform expansion:**
+
 - Moving company API integrations
 - Insurance carrier partnerships
 - Storage facility B2B2C deals
@@ -982,30 +1003,30 @@ AI recommends items for the essentials box based on:
 
 ### 14.1 Technical Risks
 
-| Risk | Likelihood | Impact | Mitigation |
-|------|-----------|--------|------------|
-| AI recognition accuracy below 80% | Medium | High | Fallback to manual entry, iterative improvement |
-| Offline sync conflicts | Medium | Medium | Last-write-wins with conflict notification |
-| Photo storage costs | Low | Medium | Compression optimization, tiered storage |
-| API dependency (vision services) | Low | High | Multi-provider fallback, local processing option |
+| Risk                              | Likelihood | Impact | Mitigation                                       |
+| --------------------------------- | ---------- | ------ | ------------------------------------------------ |
+| AI recognition accuracy below 80% | Medium     | High   | Fallback to manual entry, iterative improvement  |
+| Offline sync conflicts            | Medium     | Medium | Last-write-wins with conflict notification       |
+| Photo storage costs               | Low        | Medium | Compression optimization, tiered storage         |
+| API dependency (vision services)  | Low        | High   | Multi-provider fallback, local processing option |
 
 ### 14.2 Market Risks
 
-| Risk | Likelihood | Impact | Mitigation |
-|------|-----------|--------|------------|
-| Sortly introduces prosumer tier | Medium | High | Speed to market, feature differentiation |
-| Apple/Google native inventory feature | Low | Very High | Niche focus, integration rather than competition |
-| Economic downturn reduces moving | Medium | Medium | Storage retention, insurance documentation value |
-| Subscription fatigue reversal | Low | Medium | Offer subscription option alongside one-time |
+| Risk                                  | Likelihood | Impact    | Mitigation                                       |
+| ------------------------------------- | ---------- | --------- | ------------------------------------------------ |
+| Sortly introduces prosumer tier       | Medium     | High      | Speed to market, feature differentiation         |
+| Apple/Google native inventory feature | Low        | Very High | Niche focus, integration rather than competition |
+| Economic downturn reduces moving      | Medium     | Medium    | Storage retention, insurance documentation value |
+| Subscription fatigue reversal         | Low        | Medium    | Offer subscription option alongside one-time     |
 
 ### 14.3 Execution Risks
 
-| Risk | Likelihood | Impact | Mitigation |
-|------|-----------|--------|------------|
-| Feature creep delays MVP | High | High | Strict prioritization, ship minimum viable |
-| User acquisition cost too high | Medium | High | Focus on organic, partnership channels |
-| Retention below projections | Medium | High | Storage-first positioning, household sharing |
-| Solo founder bandwidth | High | Medium | AI-assisted development, focused scope |
+| Risk                           | Likelihood | Impact | Mitigation                                   |
+| ------------------------------ | ---------- | ------ | -------------------------------------------- |
+| Feature creep delays MVP       | High       | High   | Strict prioritization, ship minimum viable   |
+| User acquisition cost too high | Medium     | High   | Focus on organic, partnership channels       |
+| Retention below projections    | Medium     | High   | Storage-first positioning, household sharing |
+| Solo founder bandwidth         | High       | Medium | AI-assisted development, focused scope       |
 
 ---
 
@@ -1013,74 +1034,79 @@ AI recommends items for the essentials box based on:
 
 ### 15.1 Product Metrics
 
-| Metric | Target | Measurement |
-|--------|--------|-------------|
-| Items per user | >50 average | Indicates meaningful adoption |
-| AI acceptance rate | >70% | Suggestions accepted without edit |
-| Search success rate | >90% | User finds item on first search |
-| Return visits (30-day) | >40% | Beyond initial move usage |
-| Multi-user households | >30% | Sharing feature adoption |
+| Metric                 | Target      | Measurement                       |
+| ---------------------- | ----------- | --------------------------------- |
+| Items per user         | >50 average | Indicates meaningful adoption     |
+| AI acceptance rate     | >70%        | Suggestions accepted without edit |
+| Search success rate    | >90%        | User finds item on first search   |
+| Return visits (30-day) | >40%        | Beyond initial move usage         |
+| Multi-user households  | >30%        | Sharing feature adoption          |
 
 ### 15.2 Business Metrics
 
-| Metric | Year 1 Target | Year 2 Target |
-|--------|--------------|---------------|
-| Paying users | 2,500 | 10,000 |
-| Monthly revenue | $12,500 | $50,000 |
-| Conversion rate | 2% | 3% |
-| CAC | <$25 | <$20 |
-| LTV | >$55 | >$65 |
+| Metric          | Year 1 Target | Year 2 Target |
+| --------------- | ------------- | ------------- |
+| Paying users    | 2,500         | 10,000        |
+| Monthly revenue | $12,500       | $50,000       |
+| Conversion rate | 2%            | 3%            |
+| CAC             | <$25          | <$20          |
+| LTV             | >$55          | >$65          |
 
 ### 15.3 Validation Milestones
 
-| Milestone | Validation |
-|-----------|------------|
-| 100 users complete inventory >25 items | Product provides real value |
-| 50% of users return after 30 days | Retention mechanism works |
-| 10% organic referrals | Word-of-mouth viable |
-| <3 minute time to first item added | Onboarding friction acceptable |
-| >4.5 app store rating | User satisfaction |
+| Milestone                              | Validation                     |
+| -------------------------------------- | ------------------------------ |
+| 100 users complete inventory >25 items | Product provides real value    |
+| 50% of users return after 30 days      | Retention mechanism works      |
+| 10% organic referrals                  | Word-of-mouth viable           |
+| <3 minute time to first item added     | Onboarding friction acceptable |
+| >4.5 app store rating                  | User satisfaction              |
 
 ---
 
 ## Appendix A: User Research Quotes
 
 **On Data Entry Friction**
+
 > "Bulk add was the thing that sold us. Snapping a picture for each item going in a box one after another and queueing them up for adding names later—the killer feature."
 
 **On Search Value**
+
 > "I knew this was the perfect app in less than five minutes after running through the features and adding items."
 
 **On Multi-Location Need**
+
 > "I used to forget items and buy duplicates; with the app, I can quickly check what's in storage before buying or driving there."
 
 **On Subscription Fatigue**
+
 > "Sortly was great until they raised prices 93%. I'm not paying $74/month for a home inventory app."
 
 **On Moving Stress**
+
 > Moving was rated as the most stressful life event by 57% of survey respondents—higher than having a child, starting a new job, or going through divorce.
 
 ---
 
 ## Appendix B: Competitor Feature Matrix
 
-| Feature | Sortly | Boxes | Everspruce | Encircle | Possessions.app |
-|---------|--------|-------|------------|----------|-----------------|
-| Photo capture | ✓ | ✓ | ✓ | ✓ | ✓ |
-| AI recognition | ✗ | ✗ | ✗ | ✗ | ✓ |
-| QR codes | ✓ (paid) | ✓ | ✓ | ✗ | ✓ |
-| NFC support | ✗ | ✓ | ✗ | ✗ | ✓ |
-| Multi-location | Limited | ✗ | ✗ | ✓ | ✓ |
-| Multi-user | Paid | ✗ | ✗ | ✓ | ✓ |
-| Voice entry | ✗ | ✗ | ✗ | ✗ | ✓ |
-| Natural language search | ✗ | ✗ | ✗ | ✗ | ✓ |
-| Offline mode | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Insurance reports | Manual | ✗ | ✗ | ✓ | ✓ |
-| Value tracking | ✓ | ✗ | ✗ | ✓ | ✓ |
-| Moving workflow | ✗ | ✓ | ✗ | ✗ | ✓ |
-| Storage optimization | ✗ | ✗ | ✗ | ✗ | ✓ |
-| One-time pricing | ✗ | ✓ | ✗ | Free | ✓ |
-| Cross-platform | ✓ | ✓ | iOS only | ✓ | ✓ |
+| Feature                 | Sortly   | Boxes | Everspruce | Encircle | Possessions.app |
+| ----------------------- | -------- | ----- | ---------- | -------- | --------------- |
+| Photo capture           | ✓        | ✓     | ✓          | ✓        | ✓               |
+| AI recognition          | ✗        | ✗     | ✗          | ✗        | ✓               |
+| QR codes                | ✓ (paid) | ✓     | ✓          | ✗        | ✓               |
+| NFC support             | ✗        | ✓     | ✗          | ✗        | ✓               |
+| Multi-location          | Limited  | ✗     | ✗          | ✓        | ✓               |
+| Multi-user              | Paid     | ✗     | ✗          | ✓        | ✓               |
+| Voice entry             | ✗        | ✗     | ✗          | ✗        | ✓               |
+| Natural language search | ✗        | ✗     | ✗          | ✗        | ✓               |
+| Offline mode            | ✓        | ✓     | ✓          | ✓        | ✓               |
+| Insurance reports       | Manual   | ✗     | ✗          | ✓        | ✓               |
+| Value tracking          | ✓        | ✗     | ✗          | ✓        | ✓               |
+| Moving workflow         | ✗        | ✓     | ✗          | ✗        | ✓               |
+| Storage optimization    | ✗        | ✗     | ✗          | ✗        | ✓               |
+| One-time pricing        | ✗        | ✓     | ✗          | Free     | ✓               |
+| Cross-platform          | ✓        | ✓     | iOS only   | ✓        | ✓               |
 
 ---
 
@@ -1088,33 +1114,33 @@ AI recommends items for the essentials box based on:
 
 **Total Addressable Market (TAM)**
 
-| Segment | Population | Annual Value |
-|---------|-----------|--------------|
-| Annual movers | 26M households | — |
-| Storage renters | 43M households (33%) | — |
-| Home inventory need | 78M households (60% without) | — |
-| Move-related spend | — | $18.2B |
-| Storage spend | — | $39.5B |
-| Home inventory apps | — | $1.2-2.2B |
+| Segment             | Population                   | Annual Value |
+| ------------------- | ---------------------------- | ------------ |
+| Annual movers       | 26M households               | —            |
+| Storage renters     | 43M households (33%)         | —            |
+| Home inventory need | 78M households (60% without) | —            |
+| Move-related spend  | —                            | $18.2B       |
+| Storage spend       | —                            | $39.5B       |
+| Home inventory apps | —                            | $1.2-2.2B    |
 
 **Serviceable Addressable Market (SAM)**
 
-| Filter | Remaining Population |
-|--------|---------------------|
-| Smartphone owners | 85% of households |
-| Income >$50K | 60% of movers |
-| Age 25-54 | 65% of movers |
-| Tech-comfortable | 70% of above |
-| **SAM** | ~8-10M households |
+| Filter            | Remaining Population |
+| ----------------- | -------------------- |
+| Smartphone owners | 85% of households    |
+| Income >$50K      | 60% of movers        |
+| Age 25-54         | 65% of movers        |
+| Tech-comfortable  | 70% of above         |
+| **SAM**           | ~8-10M households    |
 
 **Serviceable Obtainable Market (SOM)**
 
-| Scenario | Market Share | Users | Revenue |
-|----------|-------------|-------|---------|
-| Conservative (0.1%) | 8,000-10,000 | $400-650K/year |
-| Moderate (0.25%) | 20,000-25,000 | $1-1.6M/year |
-| Optimistic (0.5%) | 40,000-50,000 | $2-3.2M/year |
+| Scenario            | Market Share  | Users          | Revenue |
+| ------------------- | ------------- | -------------- | ------- |
+| Conservative (0.1%) | 8,000-10,000  | $400-650K/year |
+| Moderate (0.25%)    | 20,000-25,000 | $1-1.6M/year   |
+| Optimistic (0.5%)   | 40,000-50,000 | $2-3.2M/year   |
 
 ---
 
-*Research compiled January 2026*
+_Research compiled January 2026_

@@ -304,8 +304,7 @@ describe('Items API Integration', () => {
       expect(item.currentValue).toBe('800.00');
 
       // Calculate depreciation
-      const depreciation =
-        parseFloat(item.purchasePrice!) - parseFloat(item.currentValue!);
+      const depreciation = parseFloat(item.purchasePrice!) - parseFloat(item.currentValue!);
       expect(depreciation).toBe(700.0);
     });
 
@@ -393,7 +392,10 @@ describe('Items API Integration', () => {
     it('should handle seasonal item rotation between home and storage', async () => {
       const home = await createTestProperty(testUserId, { name: 'Home' });
       const homeCloset = await createTestLocation(home.id, { name: 'Closet' });
-      const storage = await createTestProperty(testUserId, { name: 'Storage', type: 'storage_unit' });
+      const storage = await createTestProperty(testUserId, {
+        name: 'Storage',
+        type: 'storage_unit',
+      });
       const storageShelf = await createTestLocation(storage.id, { name: 'Shelf B' });
 
       // Winter: Store summer items

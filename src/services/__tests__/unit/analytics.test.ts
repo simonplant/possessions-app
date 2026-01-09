@@ -119,12 +119,12 @@ describe('AnalyticsService', () => {
 
       expect(result.byType).toHaveLength(2);
 
-      const storageType = result.byType.find(t => t.type === 'storage_unit');
+      const storageType = result.byType.find((t) => t.type === 'storage_unit');
       expect(storageType?.count).toBe(2);
       expect(storageType?.monthlyTotal).toBe(250);
       expect(storageType?.percentage).toBeCloseTo(83.33, 1);
 
-      const officeType = result.byType.find(t => t.type === 'office');
+      const officeType = result.byType.find((t) => t.type === 'office');
       expect(officeType?.count).toBe(1);
       expect(officeType?.monthlyTotal).toBe(50);
       expect(officeType?.percentage).toBeCloseTo(16.67, 1);
@@ -266,11 +266,11 @@ describe('AnalyticsService', () => {
 
       expect(result.byProperty).toHaveLength(2);
 
-      const homeProperty = result.byProperty.find(p => p.propertyId === property1.id);
+      const homeProperty = result.byProperty.find((p) => p.propertyId === property1.id);
       expect(homeProperty?.totalValue).toBe(1000);
       expect(homeProperty?.itemCount).toBe(1);
 
-      const storageProperty = result.byProperty.find(p => p.propertyId === property2.id);
+      const storageProperty = result.byProperty.find((p) => p.propertyId === property2.id);
       expect(storageProperty?.totalValue).toBe(200);
     });
 
@@ -305,12 +305,12 @@ describe('AnalyticsService', () => {
 
       expect(result.byCategory).toHaveLength(2);
 
-      const electronics = result.byCategory.find(c => c.category === 'Electronics');
+      const electronics = result.byCategory.find((c) => c.category === 'Electronics');
       expect(electronics?.totalValue).toBe(1500);
       expect(electronics?.itemCount).toBe(2);
       expect(electronics?.percentage).toBeCloseTo(96.77, 1);
 
-      const books = result.byCategory.find(c => c.category === 'Books');
+      const books = result.byCategory.find((c) => c.category === 'Books');
       expect(books?.totalValue).toBe(50);
       expect(books?.itemCount).toBe(1);
       expect(books?.percentage).toBeCloseTo(3.23, 1);

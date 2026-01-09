@@ -70,7 +70,10 @@ describe('Skeleton Components', () => {
 
     it('has correct data-slot attribute', () => {
       render(<StatCardSkeleton data-testid="stat-skeleton" />);
-      expect(screen.getByTestId('stat-skeleton')).toHaveAttribute('data-slot', 'stat-card-skeleton');
+      expect(screen.getByTestId('stat-skeleton')).toHaveAttribute(
+        'data-slot',
+        'stat-card-skeleton'
+      );
     });
 
     it('accepts custom className', () => {
@@ -88,14 +91,19 @@ describe('Skeleton Components', () => {
     });
 
     it('renders without image when showImage is false', () => {
-      const { container } = render(<ListItemSkeleton showImage={false} data-testid="list-skeleton" />);
+      const { container } = render(
+        <ListItemSkeleton showImage={false} data-testid="list-skeleton" />
+      );
       const imageSkeletons = container.querySelectorAll('.h-12.w-12');
       expect(imageSkeletons.length).toBe(0);
     });
 
     it('has list item skeleton data-slot', () => {
       render(<ListItemSkeleton data-testid="list-skeleton" />);
-      expect(screen.getByTestId('list-skeleton')).toHaveAttribute('data-slot', 'list-item-skeleton');
+      expect(screen.getByTestId('list-skeleton')).toHaveAttribute(
+        'data-slot',
+        'list-item-skeleton'
+      );
     });
 
     it('contains badge skeleton element', () => {
@@ -116,7 +124,10 @@ describe('Skeleton Components', () => {
 
     it('has grid card skeleton data-slot', () => {
       render(<GridCardSkeleton data-testid="grid-skeleton" />);
-      expect(screen.getByTestId('grid-skeleton')).toHaveAttribute('data-slot', 'grid-card-skeleton');
+      expect(screen.getByTestId('grid-skeleton')).toHaveAttribute(
+        'data-slot',
+        'grid-card-skeleton'
+      );
     });
 
     it('contains icon placeholder', () => {
@@ -137,7 +148,10 @@ describe('Skeleton Components', () => {
 
     it('has form field skeleton data-slot', () => {
       render(<FormFieldSkeleton data-testid="form-skeleton" />);
-      expect(screen.getByTestId('form-skeleton')).toHaveAttribute('data-slot', 'form-field-skeleton');
+      expect(screen.getByTestId('form-skeleton')).toHaveAttribute(
+        'data-slot',
+        'form-field-skeleton'
+      );
     });
 
     it('contains label and input placeholders', () => {
@@ -157,7 +171,10 @@ describe('Skeleton Components', () => {
 
     it('has page header skeleton data-slot', () => {
       render(<PageHeaderSkeleton data-testid="header-skeleton" />);
-      expect(screen.getByTestId('header-skeleton')).toHaveAttribute('data-slot', 'page-header-skeleton');
+      expect(screen.getByTestId('header-skeleton')).toHaveAttribute(
+        'data-slot',
+        'page-header-skeleton'
+      );
     });
 
     it('contains title and action button placeholders', () => {
@@ -199,7 +216,16 @@ describe('Skeleton Components', () => {
       const { container: skeleton7 } = render(<PageHeaderSkeleton />);
       const { container: skeleton8 } = render(<ChartSkeleton />);
 
-      [skeleton1, skeleton2, skeleton3, skeleton4, skeleton5, skeleton6, skeleton7, skeleton8].forEach(container => {
+      [
+        skeleton1,
+        skeleton2,
+        skeleton3,
+        skeleton4,
+        skeleton5,
+        skeleton6,
+        skeleton7,
+        skeleton8,
+      ].forEach((container) => {
         const pulseElements = container.querySelectorAll('[class*="animate-pulse"]');
         expect(pulseElements.length).toBeGreaterThan(0);
       });

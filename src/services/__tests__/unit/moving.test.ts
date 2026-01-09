@@ -211,14 +211,9 @@ describe('MovingService', () => {
     });
 
     it('should support all project statuses', async () => {
-      const statuses: Array<'planning' | 'packing' | 'in_transit' | 'unpacking' | 'completed' | 'cancelled'> = [
-        'planning',
-        'packing',
-        'in_transit',
-        'unpacking',
-        'completed',
-        'cancelled',
-      ];
+      const statuses: Array<
+        'planning' | 'packing' | 'in_transit' | 'unpacking' | 'completed' | 'cancelled'
+      > = ['planning', 'packing', 'in_transit', 'unpacking', 'completed', 'cancelled'];
 
       for (const status of statuses) {
         const project = await service.createProject({

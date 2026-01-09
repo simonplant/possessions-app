@@ -1,0 +1,17 @@
+{
+  "sprintSize": 3,
+  "maxRetries": 2,
+  "testerStrictness": "moderate",
+  "models": {
+    "planner": "sonnet",
+    "developer": "opus",
+    "tester": "opus",
+    "pm": "sonnet"
+  },
+  "signals": {
+    "backlogEmpty": "<promise>BACKLOG_EMPTY</promise>",
+    "itemComplete": "<signal>ITEM_COMPLETE</signal>",
+    "reviewPass": "<signal>REVIEW_PASS</signal>",
+    "reviewReject": "<signal>REVIEW_REJECT</signal>"
+  }
+}

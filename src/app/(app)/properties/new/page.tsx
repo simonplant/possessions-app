@@ -54,17 +54,12 @@ export default function NewPropertyPage() {
       <div className="bg-white border-b border-gray-200">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div className="flex items-center gap-4">
-            <Link
-              href="/properties"
-              className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
-            >
+            <Link href="/properties" className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
               <ArrowLeft className="w-5 h-5" />
             </Link>
             <div>
               <h1 className="text-3xl font-bold text-gray-900">New Property</h1>
-              <p className="mt-1 text-gray-600">
-                Add a home, storage unit, or other property
-              </p>
+              <p className="mt-1 text-gray-600">Add a home, storage unit, or other property</p>
             </div>
           </div>
         </div>
@@ -75,9 +70,7 @@ export default function NewPropertyPage() {
         <form onSubmit={handleSubmit} className="bg-white rounded-lg border border-gray-200 p-6">
           {/* Property Name */}
           <div className="mb-6">
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Property Name *
-            </label>
+            <label className="block text-sm font-medium text-gray-700 mb-2">Property Name *</label>
             <input
               type="text"
               required
@@ -90,9 +83,7 @@ export default function NewPropertyPage() {
 
           {/* Property Type */}
           <div className="mb-6">
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Property Type *
-            </label>
+            <label className="block text-sm font-medium text-gray-700 mb-2">Property Type *</label>
             <select
               required
               value={formData.type}
@@ -108,9 +99,7 @@ export default function NewPropertyPage() {
 
           {/* Address */}
           <div className="mb-6">
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Address
-            </label>
+            <label className="block text-sm font-medium text-gray-700 mb-2">Address</label>
             <textarea
               value={formData.address}
               onChange={(e) => setFormData({ ...formData, address: e.target.value })}
@@ -124,9 +113,7 @@ export default function NewPropertyPage() {
           {formData.type === 'storage_unit' && (
             <div className="mb-6 grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Monthly Cost
-                </label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Monthly Cost</label>
                 <div className="relative">
                   <span className="absolute left-3 top-2.5 text-gray-500">$</span>
                   <input
@@ -156,9 +143,7 @@ export default function NewPropertyPage() {
 
           {/* Notes */}
           <div className="mb-6">
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Notes
-            </label>
+            <label className="block text-sm font-medium text-gray-700 mb-2">Notes</label>
             <textarea
               value={formData.notes}
               onChange={(e) => setFormData({ ...formData, notes: e.target.value })}

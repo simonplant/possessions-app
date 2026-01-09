@@ -1,8 +1,4 @@
-import {
-  StatCardSkeleton,
-  CardSkeleton,
-  ListItemSkeleton,
-} from '@/components/ui/skeleton';
+import { StatCardSkeleton, CardSkeleton, ListItemSkeleton } from '@/components/ui/skeleton';
 
 /**
  * Loading state for the dashboard page

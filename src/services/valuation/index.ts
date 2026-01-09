@@ -52,9 +52,7 @@ export class ValuationService {
   /**
    * Get valuation history for an item
    */
-  async getValuationHistory(
-    itemId: string
-  ): Promise<Array<typeof valuations.$inferSelect>> {
+  async getValuationHistory(itemId: string): Promise<Array<typeof valuations.$inferSelect>> {
     return await this.db.query.valuations.findMany({
       where: eq(valuations.itemId, itemId),
       orderBy: desc(valuations.valuedAt),
@@ -64,9 +62,7 @@ export class ValuationService {
   /**
    * Get the most recent valuation for an item
    */
-  async getLatestValuation(
-    itemId: string
-  ): Promise<typeof valuations.$inferSelect | null> {
+  async getLatestValuation(itemId: string): Promise<typeof valuations.$inferSelect | null> {
     const result = await this.db.query.valuations.findFirst({
       where: eq(valuations.itemId, itemId),
       orderBy: desc(valuations.valuedAt),
@@ -97,8 +93,7 @@ export class ValuationService {
     const newValue = parseFloat(newest.value);
 
     // Calculate time difference in years
-    const timeDiffMs =
-      new Date(newest.valuedAt).getTime() - new Date(oldest.valuedAt).getTime();
+    const timeDiffMs = new Date(newest.valuedAt).getTime() - new Date(oldest.valuedAt).getTime();
     const timeDiffYears = timeDiffMs / (1000 * 60 * 60 * 24 * 365);
 
     if (timeDiffYears < 0.01) {
@@ -152,7 +147,9 @@ export class ValuationService {
     const byCategory: Record<string, { current: number; previous: number }> = {};
 
     for (const item of userItems) {
-      const currentValue = parseFloat(item.currentValue?.toString() || item.value?.toString() || '0');
+      const currentValue = parseFloat(
+        item.currentValue?.toString() || item.value?.toString() || '0'
+      );
       currentTotal += currentValue;
 
       const category = item.category || 'Uncategorized';
@@ -300,8 +297,7 @@ export class ValuationService {
     return {
       total: Math.round(total * 100) / 100,
       itemCount: userItems.length,
-      averageValue:
-        userItems.length > 0 ? Math.round((total / userItems.length) * 100) / 100 : 0,
+      averageValue: userItems.length > 0 ? Math.round((total / userItems.length) * 100) / 100 : 0,
       highestValue,
     };
   }

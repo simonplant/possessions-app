@@ -75,7 +75,7 @@ export async function compressImage(
 
   // If image is very large, scale down dimensions first
   if (originalSize > targetBytes * 4) {
-    scaleFactor = Math.sqrt(targetBytes * 2 / originalSize);
+    scaleFactor = Math.sqrt((targetBytes * 2) / originalSize);
     scaleFactor = Math.max(scaleFactor, 0.25); // Don't scale below 25%
   }
 
@@ -199,9 +199,10 @@ export function logCaptureMetrics(metrics: CaptureMetrics, context?: string): vo
     phases.push(`save: ${metrics.saveEnd - metrics.saveStart}ms`);
   }
 
-  const sizeInfo = metrics.originalSize && metrics.compressedSize
-    ? ` | size: ${formatBytes(metrics.originalSize)} → ${formatBytes(metrics.compressedSize)} (${Math.round((metrics.compressionRatio || 1) * 100)}%)`
-    : '';
+  const sizeInfo =
+    metrics.originalSize && metrics.compressedSize
+      ? ` | size: ${formatBytes(metrics.originalSize)} → ${formatBytes(metrics.compressedSize)} (${Math.round((metrics.compressionRatio || 1) * 100)}%)`
+      : '';
 
   console.log(
     `[Capture Performance]${context ? ` ${context}` : ''} total: ${metrics.totalDuration}ms | ${phases.join(' | ')}${sizeInfo}`
@@ -256,28 +257,23 @@ export function getCaptureStats(): {
   }
 
   const durations = metricsStorage
-    .map(m => m.totalDuration || 0)
-    .filter(d => d > 0)
+    .map((m) => m.totalDuration || 0)
+    .filter((d) => d > 0)
     .sort((a, b) => a - b);
 
-  const compressionRatios = metricsStorage
-    .map(m => m.compressionRatio || 1)
-    .filter(r => r < 1);
+  const compressionRatios = metricsStorage.map((m) => m.compressionRatio || 1).filter((r) => r < 1);
 
   const p95Index = Math.floor(durations.length * 0.95);
-  const under10s = durations.filter(d => d < 10000).length;
+  const under10s = durations.filter((d) => d < 10000).length;
 
   return {
     count: metricsStorage.length,
-    avgDuration: durations.length > 0
-      ? durations.reduce((a, b) => a + b, 0) / durations.length
-      : 0,
+    avgDuration: durations.length > 0 ? durations.reduce((a, b) => a + b, 0) / durations.length : 0,
     p95Duration: durations[p95Index] || durations[durations.length - 1] || 0,
-    avgCompressionRatio: compressionRatios.length > 0
-      ? compressionRatios.reduce((a, b) => a + b, 0) / compressionRatios.length
-      : 1,
-    under10Seconds: durations.length > 0
-      ? (under10s / durations.length) * 100
-      : 0,
+    avgCompressionRatio:
+      compressionRatios.length > 0
+        ? compressionRatios.reduce((a, b) => a + b, 0) / compressionRatios.length
+        : 1,
+    under10Seconds: durations.length > 0 ? (under10s / durations.length) * 100 : 0,
   };
 }

@@ -39,14 +39,16 @@ export default function NewItemPage() {
   // Load properties and containers on mount
   useEffect(() => {
     Promise.all([
-      fetch('/api/properties').then(r => r.json()),
-      fetch('/api/containers').then(r => r.json())
-    ]).then(([propsData, containersData]) => {
-      setProperties(propsData.data || propsData || []);
-      setContainers(containersData.data || containersData || []);
-    }).catch(err => {
-      console.error('Failed to load properties/containers:', err);
-    });
+      fetch('/api/properties').then((r) => r.json()),
+      fetch('/api/containers').then((r) => r.json()),
+    ])
+      .then(([propsData, containersData]) => {
+        setProperties(propsData.data || propsData || []);
+        setContainers(containersData.data || containersData || []);
+      })
+      .catch((err) => {
+        console.error('Failed to load properties/containers:', err);
+      });
   }, []);
 
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -130,7 +132,7 @@ export default function NewItemPage() {
     }
   };
 
-  const selectedPropertyData = properties.find(p => p.id === selectedProperty);
+  const selectedPropertyData = properties.find((p) => p.id === selectedProperty);
 
   return (
     <div className="max-w-2xl mx-auto space-y-6">
@@ -230,12 +232,7 @@ export default function NewItemPage() {
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="category">Category</Label>
-                <Input
-                  type="text"
-                  name="category"
-                  id="category"
-                  placeholder="e.g., Furniture"
-                />
+                <Input type="text" name="category" id="category" placeholder="e.g., Furniture" />
               </div>
 
               <div className="space-y-2">
@@ -253,13 +250,7 @@ export default function NewItemPage() {
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="quantity">Quantity</Label>
-                <Input
-                  type="number"
-                  name="quantity"
-                  id="quantity"
-                  min="1"
-                  defaultValue="1"
-                />
+                <Input type="number" name="quantity" id="quantity" min="1" defaultValue="1" />
               </div>
 
               <div className="space-y-2">
@@ -311,7 +302,7 @@ export default function NewItemPage() {
                       className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                     >
                       <option value="">None</option>
-                      {properties.map(property => (
+                      {properties.map((property) => (
                         <option key={property.id} value={property.id}>
                           {property.name} ({property.type})
                         </option>
@@ -328,8 +319,10 @@ export default function NewItemPage() {
                       className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-50"
                     >
                       <option value="">None</option>
-                      {selectedPropertyData?.locations?.map(location => (
-                        <option key={location.id} value={location.id}>{location.name}</option>
+                      {selectedPropertyData?.locations?.map((location) => (
+                        <option key={location.id} value={location.id}>
+                          {location.name}
+                        </option>
                       ))}
                     </select>
                   </div>
@@ -349,8 +342,10 @@ export default function NewItemPage() {
                     className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                   >
                     <option value="">None</option>
-                    {containers.map(container => (
-                      <option key={container.id} value={container.id}>{container.name}</option>
+                    {containers.map((container) => (
+                      <option key={container.id} value={container.id}>
+                        {container.name}
+                      </option>
                     ))}
                   </select>
                 </div>

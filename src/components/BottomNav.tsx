@@ -57,9 +57,7 @@ export function BottomNav() {
                 aria-label={item.label}
                 aria-current={active ? 'page' : undefined}
                 className={`flex flex-col items-center justify-center min-h-[44px] min-w-[44px] py-2 transition-colors ${
-                  active
-                    ? 'text-primary'
-                    : 'text-muted-foreground hover:text-foreground'
+                  active ? 'text-primary' : 'text-muted-foreground hover:text-foreground'
                 }`}
               >
                 <Icon className="h-5 w-5" aria-hidden="true" />

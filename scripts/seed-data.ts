@@ -94,7 +94,9 @@ async function seedData() {
   // 1. Import properties
   console.log('\n1. Importing properties...');
   const propertiesCsv = fs.readFileSync(path.join(dataDir, 'properties.csv'), 'utf-8');
-  const propertyRows = parseCsv<{ name: string; type: string; address: string; notes: string }>(propertiesCsv);
+  const propertyRows = parseCsv<{ name: string; type: string; address: string; notes: string }>(
+    propertiesCsv
+  );
 
   const propertyMap: Record<string, string> = {};
   for (const row of propertyRows) {

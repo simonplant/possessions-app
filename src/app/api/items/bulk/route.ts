@@ -3,6 +3,10 @@ import { db } from '@/db/client';
 import { items, ItemState } from '@/db/schema';
 import { eq, and, inArray } from 'drizzle-orm';
 import { withAuth, parseJsonBody, ApiError } from '@/lib/api';
+import { ServiceFactory } from '@/lib/service-factory';
+
+const factory = ServiceFactory.getInstance();
+const inventoryService = factory.getInventoryService();
 
 // POST /api/items/bulk - Bulk operations on items
 export const POST = withAuth(async (request, { userId }) => {
@@ -17,10 +21,7 @@ export const POST = withAuth(async (request, { userId }) => {
 
   // Verify all items belong to the user
   const userItems = await db.query.items.findMany({
-    where: and(
-      eq(items.userId, userId),
-      inArray(items.id, itemIds as string[])
-    ),
+    where: and(eq(items.userId, userId), inArray(items.id, itemIds as string[])),
   });
 
   if (userItems.length !== itemIds.length) {
@@ -31,12 +32,9 @@ export const POST = withAuth(async (request, { userId }) => {
 
   switch (action) {
     case 'delete':
-      await db.delete(items).where(
-        and(
-          eq(items.userId, userId),
-          inArray(items.id, itemIds as string[])
-        )
-      );
+      await db
+        .delete(items)
+        .where(and(eq(items.userId, userId), inArray(items.id, itemIds as string[])));
       result = { deleted: itemIds.length };
       break;
 
@@ -44,14 +42,10 @@ export const POST = withAuth(async (request, { userId }) => {
       if (!(data as Record<string, unknown>)?.state) {
         return ApiError.badRequest('State is required for updateState action');
       }
-      await db.update(items)
+      await db
+        .update(items)
         .set({ state: (data as Record<string, unknown>).state as ItemState, updatedAt: new Date() })
-        .where(
-          and(
-            eq(items.userId, userId),
-            inArray(items.id, itemIds as string[])
-          )
-        );
+        .where(and(eq(items.userId, userId), inArray(items.id, itemIds as string[])));
       result = { updated: itemIds.length };
       break;
 
@@ -67,12 +61,26 @@ export const POST = withAuth(async (request, { userId }) => {
         if (!locationData.locationId) {
           return ApiError.badRequest('locationId is required for location');
         }
+        // Validate target location belongs to user (security: prevent cross-user access)
+        const targetLocation = await inventoryService.getLocation(
+          locationData.locationId as string
+        );
+        if (!targetLocation || targetLocation.property?.userId !== userId) {
+          return ApiError.forbidden('Cannot move items to a location you do not own');
+        }
         updateData.currentLocationId = locationData.locationId;
         updateData.currentContainerId = null;
         updateData.customLocation = null;
       } else if (locationData.locationType === 'container') {
         if (!locationData.containerId) {
           return ApiError.badRequest('containerId is required for container');
+        }
+        // Validate target container belongs to user (security: prevent cross-user access)
+        const targetContainer = await inventoryService.getContainer(
+          locationData.containerId as string
+        );
+        if (!targetContainer || targetContainer.userId !== userId) {
+          return ApiError.forbidden('Cannot move items to a container you do not own');
         }
         updateData.currentContainerId = locationData.containerId;
         updateData.currentLocationId = null;
@@ -86,15 +94,30 @@ export const POST = withAuth(async (request, { userId }) => {
         updateData.currentContainerId = null;
       }
 
-      await db.update(items)
+      await db
+        .update(items)
         .set(updateData)
-        .where(
-          and(
-            eq(items.userId, userId),
-            inArray(items.id, itemIds as string[])
-          )
-        );
+        .where(and(eq(items.userId, userId), inArray(items.id, itemIds as string[])));
       result = { updated: itemIds.length };
+      break;
+    }
+
+    case 'assignCategory': {
+      const categoryData = data as Record<string, unknown>;
+      if (!categoryData?.category || typeof categoryData.category !== 'string') {
+        return ApiError.badRequest('category is required for assignCategory action');
+      }
+
+      const categorizationService = factory.getCategorizationService();
+      const bulkResult = await categorizationService.bulkAssignCategory({
+        itemIds: itemIds as string[],
+        userId,
+        category: categoryData.category as string,
+        subCategory: categoryData.subCategory as string | undefined,
+        actorId: userId,
+        notes: categoryData.notes as string | undefined,
+      });
+      result = { updated: bulkResult.updated };
       break;
     }
 

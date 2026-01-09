@@ -171,7 +171,10 @@ describe('Containers API Integration', () => {
     });
 
     it('should support moving container from storage to home', async () => {
-      const storage = await createTestProperty(testUserId, { name: 'Storage', type: 'storage_unit' });
+      const storage = await createTestProperty(testUserId, {
+        name: 'Storage',
+        type: 'storage_unit',
+      });
       const home = await createTestProperty(testUserId, { name: 'Home', type: 'home' });
       const homeCloset = await createTestLocation(home.id, { name: 'Closet', type: 'closet' });
 

@@ -17,13 +17,39 @@ export const POST = withAuth<RouteParams>(async (request, { userId }, params) =>
 
   // Validate at least one destination is provided
   if (!toPropertyId && !toLocationId && !toContainerId) {
-    return ApiError.badRequest('At least one destination (toPropertyId, toLocationId, or toContainerId) is required');
+    return ApiError.badRequest(
+      'At least one destination (toPropertyId, toLocationId, or toContainerId) is required'
+    );
   }
 
   const item = await inventoryService.getItem(params!.id);
 
   const ownership = verifyOwnership(item, item?.userId, userId, 'Item');
   if (!ownership.success) return ownership.response;
+
+  // Validate target property belongs to user (security: prevent cross-user access)
+  if (toPropertyId) {
+    const targetProperty = await inventoryService.getProperty(toPropertyId as string);
+    if (!targetProperty || targetProperty.userId !== userId) {
+      return ApiError.forbidden('Cannot move item to a property you do not own');
+    }
+  }
+
+  // Validate target location belongs to user
+  if (toLocationId) {
+    const targetLocation = await inventoryService.getLocation(toLocationId as string);
+    if (!targetLocation || targetLocation.property?.userId !== userId) {
+      return ApiError.forbidden('Cannot move item to a location you do not own');
+    }
+  }
+
+  // Validate target container belongs to user
+  if (toContainerId) {
+    const targetContainer = await inventoryService.getContainer(toContainerId as string);
+    if (!targetContainer || targetContainer.userId !== userId) {
+      return ApiError.forbidden('Cannot move item to a container you do not own');
+    }
+  }
 
   const updatedItem = await inventoryService.moveItem({
     itemId: params!.id,

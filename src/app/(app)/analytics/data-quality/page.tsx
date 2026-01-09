@@ -34,9 +34,7 @@ export default async function DataQualityPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold text-gray-900">Data Quality</h1>
-          <p className="mt-2 text-gray-600">
-            Monitor and improve the accuracy of your inventory
-          </p>
+          <p className="mt-2 text-gray-600">Monitor and improve the accuracy of your inventory</p>
         </div>
         <Link
           href="/verify"
@@ -70,7 +68,9 @@ export default async function DataQualityPage() {
           <div className="bg-gray-50 rounded-lg p-4">
             <div className="flex items-center justify-between">
               <span className="text-sm text-gray-600">Verification</span>
-              <span className={`font-bold ${getScoreColor(qualityScore.breakdown.verificationScore)}`}>
+              <span
+                className={`font-bold ${getScoreColor(qualityScore.breakdown.verificationScore)}`}
+              >
                 {qualityScore.breakdown.verificationScore}%
               </span>
             </div>
@@ -86,7 +86,9 @@ export default async function DataQualityPage() {
           <div className="bg-gray-50 rounded-lg p-4">
             <div className="flex items-center justify-between">
               <span className="text-sm text-gray-600">Completeness</span>
-              <span className={`font-bold ${getScoreColor(qualityScore.breakdown.completenessScore)}`}>
+              <span
+                className={`font-bold ${getScoreColor(qualityScore.breakdown.completenessScore)}`}
+              >
                 {qualityScore.breakdown.completenessScore}%
               </span>
             </div>
@@ -155,7 +157,9 @@ export default async function DataQualityPage() {
               </div>
               <div className="ml-4">
                 <div className="font-medium text-gray-900">Verify Stale Items</div>
-                <div className="text-sm text-gray-500">{qualityScore.staleItems} items need checking</div>
+                <div className="text-sm text-gray-500">
+                  {qualityScore.staleItems} items need checking
+                </div>
               </div>
             </Link>
           )}
@@ -170,14 +174,20 @@ export default async function DataQualityPage() {
               </div>
               <div className="ml-4">
                 <div className="font-medium text-gray-900">Find Lost Items</div>
-                <div className="text-sm text-gray-500">{qualityScore.unknownItems} items missing</div>
+                <div className="text-sm text-gray-500">
+                  {qualityScore.unknownItems} items missing
+                </div>
               </div>
             </Link>
           )}
 
           {duplicates.length > 0 && (
             <button
-              onClick={() => document.getElementById('duplicates-section')?.scrollIntoView({ behavior: 'smooth' })}
+              onClick={() =>
+                document
+                  .getElementById('duplicates-section')
+                  ?.scrollIntoView({ behavior: 'smooth' })
+              }
               className="flex items-center p-4 border-2 border-orange-200 rounded-lg hover:border-orange-400 transition-colors text-left"
             >
               <div className="flex-shrink-0 w-10 h-10 bg-orange-100 rounded-full flex items-center justify-center">

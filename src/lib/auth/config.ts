@@ -1,18 +1,39 @@
 import NextAuth from 'next-auth';
 import Credentials from 'next-auth/providers/credentials';
+import Google from 'next-auth/providers/google';
+import Apple from 'next-auth/providers/apple';
 import { DrizzleAdapter } from '@auth/drizzle-adapter';
 import { db } from '@/db/client';
 import { users } from '@/db/schema';
 import { eq } from 'drizzle-orm';
 import bcrypt from 'bcryptjs';
 
+// Session expires after 24 hours of inactivity
+const SESSION_MAX_AGE = 24 * 60 * 60; // 24 hours in seconds
+
 export const { handlers, signIn, signOut, auth } = NextAuth({
   adapter: DrizzleAdapter(db),
-  session: { strategy: 'jwt' },
+  session: {
+    strategy: 'jwt',
+    maxAge: SESSION_MAX_AGE,
+  },
   pages: {
     signIn: '/auth/signin',
+    error: '/auth/error',
   },
   providers: [
+    // Google OAuth provider
+    Google({
+      clientId: process.env.GOOGLE_CLIENT_ID,
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+      allowDangerousEmailAccountLinking: true,
+    }),
+    // Apple Sign-In provider
+    Apple({
+      clientId: process.env.APPLE_CLIENT_ID,
+      clientSecret: process.env.APPLE_CLIENT_SECRET,
+    }),
+    // Email/password credentials
     Credentials({
       name: 'credentials',
       credentials: {

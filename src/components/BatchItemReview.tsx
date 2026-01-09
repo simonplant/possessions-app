@@ -72,9 +72,7 @@ export function BatchItemReview({
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h3 className="text-lg font-semibold text-gray-900">
-            Review Detected Items
-          </h3>
+          <h3 className="text-lg font-semibold text-gray-900">Review Detected Items</h3>
           <p className="text-sm text-gray-600 mt-1">
             {items.length} item{items.length !== 1 ? 's' : ''} found
             {containerName && ` in ${containerName}`}
@@ -86,9 +84,7 @@ export function BatchItemReview({
       <div className="space-y-3">
         {items.length === 0 ? (
           <div className="text-center py-12 bg-gray-50 rounded-lg">
-            <p className="text-gray-600">
-              No items to review. Add items or cancel.
-            </p>
+            <p className="text-gray-600">No items to review. Add items or cancel.</p>
           </div>
         ) : (
           items.map((item, index) => (
@@ -102,9 +98,7 @@ export function BatchItemReview({
                   <input
                     type="text"
                     value={editForm.name}
-                    onChange={(e) =>
-                      setEditForm({ ...editForm, name: e.target.value })
-                    }
+                    onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
                     className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                     placeholder="Item name"
                   />
@@ -113,9 +107,7 @@ export function BatchItemReview({
                     <input
                       type="text"
                       value={editForm.category || ''}
-                      onChange={(e) =>
-                        setEditForm({ ...editForm, category: e.target.value })
-                      }
+                      onChange={(e) => setEditForm({ ...editForm, category: e.target.value })}
                       className="px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                       placeholder="Category"
                     />
@@ -152,9 +144,7 @@ export function BatchItemReview({
                     <input
                       type="text"
                       value={editForm.condition || ''}
-                      onChange={(e) =>
-                        setEditForm({ ...editForm, condition: e.target.value })
-                      }
+                      onChange={(e) => setEditForm({ ...editForm, condition: e.target.value })}
                       className="px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                       placeholder="Condition"
                     />
@@ -210,9 +200,7 @@ export function BatchItemReview({
                       {item.condition && (
                         <span className="inline-flex items-center">
                           <span className="font-medium">Condition:</span>
-                          <span className="ml-1 capitalize">
-                            {item.condition}
-                          </span>
+                          <span className="ml-1 capitalize">{item.condition}</span>
                         </span>
                       )}
                     </div>

@@ -1,4 +1,17 @@
-import { pgTable, uuid, text as pgText, varchar, text, numeric, jsonb, timestamp, date, integer, boolean } from 'drizzle-orm/pg-core';
+import {
+  pgTable,
+  uuid,
+  text as pgText,
+  varchar,
+  text,
+  numeric,
+  jsonb,
+  timestamp,
+  date,
+  integer,
+  boolean,
+  index,
+} from 'drizzle-orm/pg-core';
 import { users } from './users';
 import { properties } from './properties';
 import { locations } from './locations';
@@ -22,75 +35,97 @@ export const ItemState = {
 
 export type ItemState = (typeof ItemState)[keyof typeof ItemState];
 
-export const items = pgTable('items', {
-  id: uuid('id').defaultRandom().primaryKey(),
-  userId: pgText('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+export const items = pgTable(
+  'items',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    userId: pgText('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
 
-  // Basic info
-  name: varchar('name', { length: 255 }).notNull(),
-  description: text('description'),
-  category: varchar('category', { length: 100 }),
-  subCategory: varchar('sub_category', { length: 100 }),
+    // Basic info
+    name: varchar('name', { length: 255 }).notNull(),
+    description: text('description'),
+    category: varchar('category', { length: 100 }),
+    subCategory: varchar('sub_category', { length: 100 }),
 
-  // Current location tracking (Property → Location → Container hierarchy)
-  currentPropertyId: uuid('current_property_id').references(() => properties.id, {
-    onDelete: 'set null',
-  }),
-  currentLocationId: uuid('current_location_id').references(() => locations.id, {
-    onDelete: 'set null',
-  }),
-  currentContainerId: uuid('current_container_id').references(() => containers.id, {
-    onDelete: 'set null',
-  }),
+    // Current location tracking (Property → Location → Container hierarchy)
+    currentPropertyId: uuid('current_property_id').references(() => properties.id, {
+      onDelete: 'set null',
+    }),
+    currentLocationId: uuid('current_location_id').references(() => locations.id, {
+      onDelete: 'set null',
+    }),
+    currentContainerId: uuid('current_container_id').references(() => containers.id, {
+      onDelete: 'set null',
+    }),
 
-  // Item state
-  state: varchar('state', { length: 50 }).$type<ItemState>().notNull().default('ACTIVE'),
+    // Item state
+    state: varchar('state', { length: 50 }).$type<ItemState>().notNull().default('ACTIVE'),
 
-  // Item details
-  quantity: numeric('quantity').default('1'),
-  value: numeric('value', { precision: 10, scale: 2 }),
+    // Item details
+    quantity: numeric('quantity').default('1'),
+    value: numeric('value', { precision: 10, scale: 2 }),
 
-  // Physical attributes
-  dimensions: jsonb('dimensions').$type<{ length?: number; width?: number; height?: number; unit?: string }>(),
-  weight: jsonb('weight').$type<{ value?: number; unit?: string }>(),
+    // Physical attributes
+    dimensions: jsonb('dimensions').$type<{
+      length?: number;
+      width?: number;
+      height?: number;
+      unit?: string;
+    }>(),
+    weight: jsonb('weight').$type<{ value?: number; unit?: string }>(),
 
-  // Media and AI data
-  images: jsonb('images').$type<string[]>().default([]),
-  aiExtractedData: jsonb('ai_extracted_data').$type<Record<string, unknown>>(),
+    // Media and AI data
+    images: jsonb('images').$type<string[]>().default([]),
+    aiExtractedData: jsonb('ai_extracted_data').$type<Record<string, unknown>>(),
 
-  // Insurance and financial tracking (Phase 3)
-  purchaseDate: date('purchase_date'),
-  purchasePrice: numeric('purchase_price', { precision: 10, scale: 2 }),
-  currentValue: numeric('current_value', { precision: 10, scale: 2 }),
+    // Insurance and financial tracking (Phase 3)
+    purchaseDate: date('purchase_date'),
+    purchasePrice: numeric('purchase_price', { precision: 10, scale: 2 }),
+    currentValue: numeric('current_value', { precision: 10, scale: 2 }),
 
-  // Loaning tracking
-  loanedTo: text('loaned_to'), // Person or entity name
-  loanedDate: date('loaned_date'),
-  expectedReturnDate: date('expected_return_date'),
+    // Loaning tracking
+    loanedTo: text('loaned_to'), // Person or entity name
+    loanedDate: date('loaned_date'),
+    expectedReturnDate: date('expected_return_date'),
 
-  // Selling/listing tracking
-  listingPlatform: varchar('listing_platform', { length: 100 }), // eBay, FB Marketplace, Craigslist, etc.
-  listingPrice: numeric('listing_price', { precision: 10, scale: 2 }),
-  listingUrl: text('listing_url'),
-  listedAt: timestamp('listed_at'),
-  soldPrice: numeric('sold_price', { precision: 10, scale: 2 }),
-  soldAt: timestamp('sold_at'),
+    // Selling/listing tracking
+    listingPlatform: varchar('listing_platform', { length: 100 }), // eBay, FB Marketplace, Craigslist, etc.
+    listingPrice: numeric('listing_price', { precision: 10, scale: 2 }),
+    listingUrl: text('listing_url'),
+    listedAt: timestamp('listed_at'),
+    soldPrice: numeric('sold_price', { precision: 10, scale: 2 }),
+    soldAt: timestamp('sold_at'),
 
-  // Disposal tracking
-  disposedAt: timestamp('disposed_at'),
-  disposalMethod: varchar('disposal_method', { length: 50 }), // donated, disposed, sold
-  disposalNotes: text('disposal_notes'),
+    // Disposal tracking
+    disposedAt: timestamp('disposed_at'),
+    disposalMethod: varchar('disposal_method', { length: 50 }), // donated, disposed, sold
+    disposalNotes: text('disposal_notes'),
 
-  // Moving and destination
-  destination: text('destination'),
-  notes: text('notes'),
+    // Moving and destination
+    destination: text('destination'),
+    notes: text('notes'),
 
-  // Data currency / verification tracking (Phase 1)
-  lastVerifiedAt: timestamp('last_verified_at'),
-  verificationDueAt: timestamp('verification_due_at'),
-  stalenessScore: integer('staleness_score').default(0), // 0-100, higher = more stale
-  needsReview: boolean('needs_review').default(false),
+    // Data currency / verification tracking (Phase 1)
+    lastVerifiedAt: timestamp('last_verified_at'),
+    verificationDueAt: timestamp('verification_due_at'),
+    stalenessScore: integer('staleness_score').default(0), // 0-100, higher = more stale
+    needsReview: boolean('needs_review').default(false),
 
-  createdAt: timestamp('created_at').defaultNow().notNull(),
-  updatedAt: timestamp('updated_at').defaultNow().notNull(),
-});
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+    updatedAt: timestamp('updated_at').defaultNow().notNull(),
+  },
+  (table) => ({
+    // Performance indexes for common queries
+    userIdIdx: index('items_user_id_idx').on(table.userId),
+    stateIdx: index('items_state_idx').on(table.state),
+    propertyIdx: index('items_property_id_idx').on(table.currentPropertyId),
+    locationIdx: index('items_location_id_idx').on(table.currentLocationId),
+    containerIdx: index('items_container_id_idx').on(table.currentContainerId),
+    createdAtIdx: index('items_created_at_idx').on(table.createdAt),
+    verifiedAtIdx: index('items_verified_at_idx').on(table.lastVerifiedAt),
+    // Composite index for user + state queries
+    userStateIdx: index('items_user_state_idx').on(table.userId, table.state),
+  })
+);

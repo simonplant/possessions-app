@@ -91,9 +91,7 @@ export default function NewMovePage() {
         <form onSubmit={handleSubmit} className="bg-white rounded-lg border border-gray-200 p-6">
           {/* Project Name */}
           <div className="mb-6">
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Project Name *
-            </label>
+            <label className="block text-sm font-medium text-gray-700 mb-2">Project Name *</label>
             <input
               type="text"
               required
@@ -119,9 +117,7 @@ export default function NewMovePage() {
           {/* From/To Properties */}
           <div className="mb-6 grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                From Property
-              </label>
+              <label className="block text-sm font-medium text-gray-700 mb-2">From Property</label>
               <select
                 value={formData.fromPropertyId}
                 onChange={(e) => setFormData({ ...formData, fromPropertyId: e.target.value })}
@@ -182,15 +178,11 @@ export default function NewMovePage() {
               <input
                 type="checkbox"
                 checked={formData.withDefaultTasks}
-                onChange={(e) =>
-                  setFormData({ ...formData, withDefaultTasks: e.target.checked })
-                }
+                onChange={(e) => setFormData({ ...formData, withDefaultTasks: e.target.checked })}
                 className="mt-1 w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
               />
               <div>
-                <div className="text-sm font-medium text-gray-900">
-                  Create with default tasks
-                </div>
+                <div className="text-sm font-medium text-gray-900">Create with default tasks</div>
                 <div className="text-sm text-gray-600 mt-1">
                   Includes 14 common moving tasks (packing, logistics, utilities, cleaning)
                 </div>

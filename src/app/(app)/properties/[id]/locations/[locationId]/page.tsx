@@ -3,13 +3,7 @@
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
-import {
-  Package,
-  Box,
-  ArrowLeft,
-  ChevronRight,
-  Home,
-} from 'lucide-react';
+import { Package, Box, ArrowLeft, ChevronRight, Home } from 'lucide-react';
 
 type Item = {
   id: string;
@@ -109,7 +103,14 @@ export default function LocationDetailPage() {
     }
 
     setLoadingMore(false);
-  }, [loadingMore, location, hasMoreContainers, hasMoreItems, displayedContainers.length, displayedItems.length]);
+  }, [
+    loadingMore,
+    location,
+    hasMoreContainers,
+    hasMoreItems,
+    displayedContainers.length,
+    displayedItems.length,
+  ]);
 
   // Setup intersection observer for infinite scroll
   useEffect(() => {
@@ -140,7 +141,9 @@ export default function LocationDetailPage() {
   if (loading) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-gray-600" role="status" aria-live="polite">Loading...</div>
+        <div className="text-gray-600" role="status" aria-live="polite">
+          Loading...
+        </div>
       </div>
     );
   }
@@ -148,17 +151,17 @@ export default function LocationDetailPage() {
   if (error || !location) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-red-600" role="alert">{error || 'Location not found'}</div>
+        <div className="text-red-600" role="alert">
+          {error || 'Location not found'}
+        </div>
       </div>
     );
   }
 
   const itemCount = location.items?.length || 0;
   const containerCount = location.containers?.length || 0;
-  const totalItemsInContainers = location.containers?.reduce(
-    (sum, c) => sum + (c.items?.length || 0),
-    0
-  ) || 0;
+  const totalItemsInContainers =
+    location.containers?.reduce((sum, c) => sum + (c.items?.length || 0), 0) || 0;
 
   return (
     <div className="min-h-screen bg-gray-50 pb-20">
@@ -214,12 +217,8 @@ export default function LocationDetailPage() {
                   </span>
                 )}
               </div>
-              {location.floor && (
-                <p className="mt-1 text-gray-600">{location.floor}</p>
-              )}
-              {location.description && (
-                <p className="mt-2 text-gray-600">{location.description}</p>
-              )}
+              {location.floor && <p className="mt-1 text-gray-600">{location.floor}</p>}
+              {location.description && <p className="mt-2 text-gray-600">{location.description}</p>}
             </div>
           </div>
 
@@ -230,18 +229,14 @@ export default function LocationDetailPage() {
                 <Package className="w-4 h-4" aria-hidden="true" />
                 <span>Items here</span>
               </div>
-              <div className="text-2xl font-bold text-gray-900 mt-1">
-                {itemCount}
-              </div>
+              <div className="text-2xl font-bold text-gray-900 mt-1">{itemCount}</div>
             </div>
             <div className="bg-gray-50 rounded-lg p-4">
               <div className="flex items-center gap-2 text-sm text-gray-600">
                 <Box className="w-4 h-4" aria-hidden="true" />
                 <span>Containers</span>
               </div>
-              <div className="text-2xl font-bold text-gray-900 mt-1">
-                {containerCount}
-              </div>
+              <div className="text-2xl font-bold text-gray-900 mt-1">{containerCount}</div>
             </div>
             <div className="bg-gray-50 rounded-lg p-4 col-span-2 sm:col-span-1">
               <div className="flex items-center gap-2 text-sm text-gray-600">
@@ -261,7 +256,10 @@ export default function LocationDetailPage() {
         {/* Containers Section */}
         {containerCount > 0 && (
           <section className="mb-8" aria-labelledby="containers-heading">
-            <h2 id="containers-heading" className="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
+            <h2
+              id="containers-heading"
+              className="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2"
+            >
               <Box className="w-5 h-5" aria-hidden="true" />
               Containers ({containerCount})
             </h2>
@@ -277,19 +275,19 @@ export default function LocationDetailPage() {
                       <Box className="w-5 h-5 text-orange-600" aria-hidden="true" />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <h3 className="font-medium text-gray-900 truncate">
-                        {container.name}
-                      </h3>
+                      <h3 className="font-medium text-gray-900 truncate">{container.name}</h3>
                       {container.type && (
-                        <p className="text-sm text-gray-600 capitalize mt-1">
-                          {container.type}
-                        </p>
+                        <p className="text-sm text-gray-600 capitalize mt-1">{container.type}</p>
                       )}
                       <p className="text-sm text-gray-500 mt-2">
-                        {container.items?.length || 0} item{(container.items?.length || 0) !== 1 ? 's' : ''}
+                        {container.items?.length || 0} item
+                        {(container.items?.length || 0) !== 1 ? 's' : ''}
                       </p>
                     </div>
-                    <ChevronRight className="w-5 h-5 text-gray-400 flex-shrink-0" aria-hidden="true" />
+                    <ChevronRight
+                      className="w-5 h-5 text-gray-400 flex-shrink-0"
+                      aria-hidden="true"
+                    />
                   </div>
                 </Link>
               ))}
@@ -299,7 +297,10 @@ export default function LocationDetailPage() {
 
         {/* Items Section (loose items not in containers) */}
         <section aria-labelledby="items-heading">
-          <h2 id="items-heading" className="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
+          <h2
+            id="items-heading"
+            className="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2"
+          >
             <Package className="w-5 h-5" aria-hidden="true" />
             Items ({itemCount})
           </h2>
@@ -333,13 +334,9 @@ export default function LocationDetailPage() {
                       </div>
                     )}
                     <div className="flex-1 min-w-0">
-                      <h3 className="font-medium text-gray-900 truncate">
-                        {item.name}
-                      </h3>
+                      <h3 className="font-medium text-gray-900 truncate">{item.name}</h3>
                       {item.category && (
-                        <p className="text-sm text-gray-600 mt-1">
-                          {item.category}
-                        </p>
+                        <p className="text-sm text-gray-600 mt-1">{item.category}</p>
                       )}
                       {item.state && item.state !== 'ACTIVE' && (
                         <span className="inline-block mt-2 px-2 py-0.5 bg-amber-100 text-amber-800 text-xs rounded">
@@ -347,7 +344,10 @@ export default function LocationDetailPage() {
                         </span>
                       )}
                     </div>
-                    <ChevronRight className="w-5 h-5 text-gray-400 flex-shrink-0" aria-hidden="true" />
+                    <ChevronRight
+                      className="w-5 h-5 text-gray-400 flex-shrink-0"
+                      aria-hidden="true"
+                    />
                   </div>
                 </Link>
               ))}
@@ -357,11 +357,7 @@ export default function LocationDetailPage() {
 
         {/* Infinite scroll trigger */}
         {(hasMoreItems || hasMoreContainers) && (
-          <div
-            ref={loadMoreRef}
-            className="mt-8 text-center py-4"
-            aria-live="polite"
-          >
+          <div ref={loadMoreRef} className="mt-8 text-center py-4" aria-live="polite">
             {loadingMore ? (
               <span className="text-gray-500">Loading more...</span>
             ) : (

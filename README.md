@@ -31,31 +31,37 @@ A mobile-first web application for personal inventory management with AI-powered
 ### Installation
 
 1. Clone the repository and install dependencies:
+
    ```bash
    npm install
    ```
 
 2. Set up environment variables:
+
    ```bash
    cp .env.example .env.local
    ```
 
    Edit `.env.local` and add your Claude API key:
+
    ```
    ANTHROPIC_API_KEY=your_api_key_here
    ```
 
 3. Start the PostgreSQL database:
+
    ```bash
    npm run docker:up
    ```
 
 4. Initialize the database:
+
    ```bash
    npm run db:push
    ```
 
 5. Start the development server:
+
    ```bash
    npm run dev
    ```
@@ -65,6 +71,7 @@ A mobile-first web application for personal inventory management with AI-powered
 ## Development
 
 See [CLAUDE.md](./CLAUDE.md) for detailed development documentation, including:
+
 - Architecture overview
 - Service layer design
 - Database schema

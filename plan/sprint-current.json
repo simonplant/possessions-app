@@ -1,0 +1,37 @@
+{
+  "sprintId": "sprint-004",
+  "startedAt": "2026-01-08T17:00:00.000Z",
+  "status": "active",
+  "items": [
+    {
+      "id": "F2-003",
+      "status": "review",
+      "attempts": 1,
+      "maxAttempts": 2,
+      "rejectionNotes": null
+    },
+    {
+      "id": "F2-004",
+      "status": "pending",
+      "attempts": 0,
+      "maxAttempts": 2,
+      "rejectionNotes": null
+    },
+    {
+      "id": "B2-001",
+      "status": "pending",
+      "attempts": 0,
+      "maxAttempts": 2,
+      "rejectionNotes": null
+    },
+    {
+      "id": "B8-002",
+      "status": "pending",
+      "attempts": 0,
+      "maxAttempts": 2,
+      "rejectionNotes": null
+    }
+  ],
+  "completedCount": 0,
+  "failedCount": 0
+}

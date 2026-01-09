@@ -19,10 +19,7 @@ console.log('\nWorkers are running. Press Ctrl+C to stop.');
 const gracefulShutdown = async () => {
   console.log('\n⏳ Shutting down workers...');
 
-  await Promise.all([
-    visionWorker.close(),
-    itemWorker.close(),
-  ]);
+  await Promise.all([visionWorker.close(), itemWorker.close()]);
 
   console.log('✓ Workers shut down successfully');
   process.exit(0);

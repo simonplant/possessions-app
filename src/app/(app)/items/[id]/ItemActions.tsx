@@ -112,9 +112,11 @@ export function ItemActions({
           if (res.ok) {
             const data = await res.json();
             // Update property with locations
-            setProperties(prev => prev.map(p =>
-              p.id === selectedPropertyId ? { ...p, locations: data.data || [] } : p
-            ));
+            setProperties((prev) =>
+              prev.map((p) =>
+                p.id === selectedPropertyId ? { ...p, locations: data.data || [] } : p
+              )
+            );
             // Pre-select current location if in this property
             if (currentPropertyId === selectedPropertyId && currentLocationId) {
               setSelectedLocationId(currentLocationId);
@@ -144,7 +146,7 @@ export function ItemActions({
   };
 
   // Get available containers for current selection
-  const availableContainers = containers.filter(c => {
+  const availableContainers = containers.filter((c) => {
     if (selectedLocationId) {
       return c.currentLocationId === selectedLocationId;
     }
@@ -155,7 +157,8 @@ export function ItemActions({
   });
 
   // Get current property locations
-  const currentPropertyLocations = properties.find(p => p.id === selectedPropertyId)?.locations || [];
+  const currentPropertyLocations =
+    properties.find((p) => p.id === selectedPropertyId)?.locations || [];
 
   const handleAction = async (action: string, body: Record<string, unknown> = {}) => {
     setIsLoading(true);
@@ -364,9 +367,7 @@ export function ItemActions({
             <h3 className="text-lg font-medium mb-4">Loan Item</h3>
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Loaned to *
-                </label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Loaned to *</label>
                 <input
                   type="text"
                   value={loanTo}
@@ -496,9 +497,7 @@ export function ItemActions({
             <h3 className="text-lg font-medium mb-4">Mark as Sold</h3>
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Sold Price *
-                </label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Sold Price *</label>
                 <div className="relative">
                   <span className="absolute left-3 top-2 text-gray-500">$</span>
                   <input
@@ -637,15 +636,18 @@ export function ItemActions({
           aria-labelledby="move-dialog-title"
         >
           <div className="bg-white rounded-lg p-6 max-w-md w-full mx-4 max-h-[90vh] overflow-y-auto">
-            <h3 id="move-dialog-title" className="text-lg font-medium mb-4">Move Item</h3>
-            <p className="text-sm text-gray-600 mb-4">
-              Select a new location for this item.
-            </p>
+            <h3 id="move-dialog-title" className="text-lg font-medium mb-4">
+              Move Item
+            </h3>
+            <p className="text-sm text-gray-600 mb-4">Select a new location for this item.</p>
 
             <div className="space-y-4">
               {/* Property Selector */}
               <div>
-                <label htmlFor="move-property" className="block text-sm font-medium text-gray-700 mb-1">
+                <label
+                  htmlFor="move-property"
+                  className="block text-sm font-medium text-gray-700 mb-1"
+                >
                   Property *
                 </label>
                 <select
@@ -665,7 +667,8 @@ export function ItemActions({
                 </select>
                 {currentPropertyId && (
                   <p id="property-current" className="text-xs text-gray-500 mt-1">
-                    Currently at: {properties.find(p => p.id === currentPropertyId)?.name || 'Unknown'}
+                    Currently at:{' '}
+                    {properties.find((p) => p.id === currentPropertyId)?.name || 'Unknown'}
                   </p>
                 )}
               </div>
@@ -673,7 +676,10 @@ export function ItemActions({
               {/* Location Selector */}
               {selectedPropertyId && (
                 <div>
-                  <label htmlFor="move-location" className="block text-sm font-medium text-gray-700 mb-1">
+                  <label
+                    htmlFor="move-location"
+                    className="block text-sm font-medium text-gray-700 mb-1"
+                  >
                     Location (Room/Area)
                   </label>
                   {loadingLocations ? (
@@ -697,7 +703,9 @@ export function ItemActions({
                   )}
                   {currentLocationId && selectedPropertyId === currentPropertyId && (
                     <p id="location-current" className="text-xs text-gray-500 mt-1">
-                      Currently in: {currentPropertyLocations.find(l => l.id === currentLocationId)?.name || 'Unknown'}
+                      Currently in:{' '}
+                      {currentPropertyLocations.find((l) => l.id === currentLocationId)?.name ||
+                        'Unknown'}
                     </p>
                   )}
                 </div>
@@ -706,7 +714,10 @@ export function ItemActions({
               {/* Container Selector - only show if there are containers at the selected location */}
               {(selectedPropertyId || selectedLocationId) && availableContainers.length > 0 && (
                 <div>
-                  <label htmlFor="move-container" className="block text-sm font-medium text-gray-700 mb-1">
+                  <label
+                    htmlFor="move-container"
+                    className="block text-sm font-medium text-gray-700 mb-1"
+                  >
                     Container (Optional)
                   </label>
                   <select
@@ -726,7 +737,9 @@ export function ItemActions({
                   </select>
                   {currentContainerId && (
                     <p id="container-current" className="text-xs text-gray-500 mt-1">
-                      Currently in: {containers.find(c => c.id === currentContainerId)?.name || 'Unknown container'}
+                      Currently in:{' '}
+                      {containers.find((c) => c.id === currentContainerId)?.name ||
+                        'Unknown container'}
                     </p>
                   )}
                 </div>
@@ -737,12 +750,15 @@ export function ItemActions({
                 <div className="mt-4 p-3 bg-blue-50 rounded-md">
                   <p className="text-sm text-blue-800">
                     <span className="font-medium">Moving to:</span>{' '}
-                    {properties.find(p => p.id === selectedPropertyId)?.name}
+                    {properties.find((p) => p.id === selectedPropertyId)?.name}
                     {selectedLocationId && (
-                      <> → {currentPropertyLocations.find(l => l.id === selectedLocationId)?.name}</>
+                      <>
+                        {' '}
+                        → {currentPropertyLocations.find((l) => l.id === selectedLocationId)?.name}
+                      </>
                     )}
                     {selectedContainerId && (
-                      <> → {availableContainers.find(c => c.id === selectedContainerId)?.name}</>
+                      <> → {availableContainers.find((c) => c.id === selectedContainerId)?.name}</>
                     )}
                   </p>
                 </div>

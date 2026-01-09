@@ -23,7 +23,14 @@ export const POST = withAuth(async (request, { userId }) => {
   const parsed = await parseJsonBody<BatchCreateRequest>(request);
   if (!parsed.success) return parsed.response;
 
-  const { imageData, containerName, containerType, propertyId, locationId, items: providedItems } = parsed.data;
+  const {
+    imageData,
+    containerName,
+    containerType,
+    propertyId,
+    locationId,
+    items: providedItems,
+  } = parsed.data;
 
   const factory = ServiceFactory.getInstance();
   const inventoryService = factory.getInventoryService();

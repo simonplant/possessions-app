@@ -222,6 +222,7 @@ export class HistoryService {
   async recordLoaned(params: {
     itemId: string;
     actorId?: string;
+    previousState: string;
     loanedTo: string;
     expectedReturnDate?: string;
     notes?: string;
@@ -230,7 +231,7 @@ export class HistoryService {
       itemId: params.itemId,
       eventType: 'loaned',
       actorId: params.actorId,
-      previousState: 'ACTIVE',
+      previousState: params.previousState,
       newState: 'LOANED',
       metadata: {
         loanedTo: params.loanedTo,
@@ -268,6 +269,7 @@ export class HistoryService {
   async recordListed(params: {
     itemId: string;
     actorId?: string;
+    previousState: string;
     platform: string;
     price: number;
     listingUrl?: string;
@@ -277,7 +279,7 @@ export class HistoryService {
       itemId: params.itemId,
       eventType: 'listed',
       actorId: params.actorId,
-      previousState: 'ACTIVE',
+      previousState: params.previousState,
       newState: 'LISTED',
       metadata: {
         platform: params.platform,
@@ -336,6 +338,7 @@ export class HistoryService {
   async recordDonated(params: {
     itemId: string;
     actorId?: string;
+    previousState: string;
     recipient?: string;
     notes?: string;
   }): Promise<ItemHistory> {
@@ -343,7 +346,7 @@ export class HistoryService {
       itemId: params.itemId,
       eventType: 'donated',
       actorId: params.actorId,
-      previousState: 'ACTIVE',
+      previousState: params.previousState,
       newState: 'DONATED',
       metadata: params.recipient ? { recipient: params.recipient } : undefined,
       notes: params.notes,
@@ -356,6 +359,7 @@ export class HistoryService {
   async recordDisposed(params: {
     itemId: string;
     actorId?: string;
+    previousState: string;
     reason?: string;
     notes?: string;
   }): Promise<ItemHistory> {
@@ -363,7 +367,7 @@ export class HistoryService {
       itemId: params.itemId,
       eventType: 'disposed',
       actorId: params.actorId,
-      previousState: 'ACTIVE',
+      previousState: params.previousState,
       newState: 'DISPOSED',
       metadata: params.reason ? { reason: params.reason } : undefined,
       notes: params.notes,

@@ -2,7 +2,6 @@ import { Database } from '@/db/client';
 import { items, properties, locations, containers } from '@/db/schema';
 import { eq } from 'drizzle-orm';
 import { HistoryService } from '@/services/history';
-import { FEATURES } from '@/lib/feature-flags';
 
 /**
  * Inventory Service
@@ -232,17 +231,16 @@ export class InventoryService {
   }) {
     const item = await this.createItem(params.itemData);
 
-    if (FEATURES.ENABLE_HISTORY_TRACKING) {
-      await this.historyService.recordCreated({
-        itemId: item.id,
-        actorId: params.actorId,
-        propertyId: item.currentPropertyId || undefined,
-        locationId: item.currentLocationId || undefined,
-        containerId: item.currentContainerId || undefined,
-        state: item.state || undefined,
-        evidencePhotoUrl: params.evidencePhotoUrl,
-      });
-    }
+    // PRD: "Truth Over Time" - all item events must be logged
+    await this.historyService.recordCreated({
+      itemId: item.id,
+      actorId: params.actorId,
+      propertyId: item.currentPropertyId || undefined,
+      locationId: item.currentLocationId || undefined,
+      containerId: item.currentContainerId || undefined,
+      state: item.state || undefined,
+      evidencePhotoUrl: params.evidencePhotoUrl,
+    });
 
     return item;
   }
@@ -264,21 +262,19 @@ export class InventoryService {
       throw new Error('Item not found');
     }
 
-    // Record history event
-    if (FEATURES.ENABLE_HISTORY_TRACKING) {
-      await this.historyService.recordMoved({
-        itemId: params.itemId,
-        actorId: params.actorId,
-        fromPropertyId: item.currentPropertyId || undefined,
-        fromLocationId: item.currentLocationId || undefined,
-        fromContainerId: item.currentContainerId || undefined,
-        toPropertyId: params.toPropertyId,
-        toLocationId: params.toLocationId,
-        toContainerId: params.toContainerId,
-        evidencePhotoUrl: params.evidencePhotoUrl,
-        notes: params.notes,
-      });
-    }
+    // PRD: "Truth Over Time" - all moves must be logged
+    await this.historyService.recordMoved({
+      itemId: params.itemId,
+      actorId: params.actorId,
+      fromPropertyId: item.currentPropertyId || undefined,
+      fromLocationId: item.currentLocationId || undefined,
+      fromContainerId: item.currentContainerId || undefined,
+      toPropertyId: params.toPropertyId,
+      toLocationId: params.toLocationId,
+      toContainerId: params.toContainerId,
+      evidencePhotoUrl: params.evidencePhotoUrl,
+      notes: params.notes,
+    });
 
     // Update item location
     return await this.updateItem(params.itemId, {
@@ -303,17 +299,15 @@ export class InventoryService {
       throw new Error('Item not found');
     }
 
-    // Record history event
-    if (FEATURES.ENABLE_HISTORY_TRACKING) {
-      await this.historyService.recordStateChanged({
-        itemId: params.itemId,
-        actorId: params.actorId,
-        previousState: item.state || 'UNKNOWN',
-        newState: params.newState,
-        evidencePhotoUrl: params.evidencePhotoUrl,
-        notes: params.notes,
-      });
-    }
+    // PRD: "Truth Over Time" - all state changes must be logged
+    await this.historyService.recordStateChanged({
+      itemId: params.itemId,
+      actorId: params.actorId,
+      previousState: item.state || 'UNKNOWN',
+      newState: params.newState,
+      evidencePhotoUrl: params.evidencePhotoUrl,
+      notes: params.notes,
+    });
 
     // Update item state
     return await this.updateItem(params.itemId, {
@@ -352,16 +346,15 @@ export class InventoryService {
       throw new Error(`Cannot loan item in state: ${item.state}`);
     }
 
-    // Record history event
-    if (FEATURES.ENABLE_HISTORY_TRACKING) {
-      await this.historyService.recordLoaned({
-        itemId: params.itemId,
-        actorId: params.actorId,
-        loanedTo: params.loanedTo,
-        expectedReturnDate: params.expectedReturnDate,
-        notes: params.notes,
-      });
-    }
+    // PRD: "Truth Over Time" - all loans must be logged
+    await this.historyService.recordLoaned({
+      itemId: params.itemId,
+      actorId: params.actorId,
+      previousState: item.state || 'ACTIVE',
+      loanedTo: params.loanedTo,
+      expectedReturnDate: params.expectedReturnDate,
+      notes: params.notes,
+    });
 
     // Update item
     return await this.updateItem(params.itemId, {
@@ -391,16 +384,14 @@ export class InventoryService {
       throw new Error(`Item is not loaned (current state: ${item.state})`);
     }
 
-    // Record history event
-    if (FEATURES.ENABLE_HISTORY_TRACKING) {
-      await this.historyService.recordReturned({
-        itemId: params.itemId,
-        actorId: params.actorId,
-        propertyId: params.toPropertyId,
-        locationId: params.toLocationId,
-        notes: params.notes,
-      });
-    }
+    // PRD: "Truth Over Time" - all returns must be logged
+    await this.historyService.recordReturned({
+      itemId: params.itemId,
+      actorId: params.actorId,
+      propertyId: params.toPropertyId,
+      locationId: params.toLocationId,
+      notes: params.notes,
+    });
 
     // Update item
     return await this.updateItem(params.itemId, {
@@ -433,17 +424,16 @@ export class InventoryService {
       throw new Error(`Cannot list item in state: ${item.state}`);
     }
 
-    // Record history event
-    if (FEATURES.ENABLE_HISTORY_TRACKING) {
-      await this.historyService.recordListed({
-        itemId: params.itemId,
-        actorId: params.actorId,
-        platform: params.platform,
-        price: params.price,
-        listingUrl: params.listingUrl,
-        notes: params.notes,
-      });
-    }
+    // PRD: "Truth Over Time" - all listings must be logged
+    await this.historyService.recordListed({
+      itemId: params.itemId,
+      actorId: params.actorId,
+      previousState: item.state || 'ACTIVE',
+      platform: params.platform,
+      price: params.price,
+      listingUrl: params.listingUrl,
+      notes: params.notes,
+    });
 
     // Update item
     return await this.updateItem(params.itemId, {
@@ -473,16 +463,14 @@ export class InventoryService {
       throw new Error(`Item is not listed for sale (current state: ${item.state})`);
     }
 
-    // Record history event
-    if (FEATURES.ENABLE_HISTORY_TRACKING) {
-      await this.historyService.recordSold({
-        itemId: params.itemId,
-        actorId: params.actorId,
-        soldPrice: params.soldPrice,
-        platform: item.listingPlatform || undefined,
-        notes: params.notes,
-      });
-    }
+    // PRD: "Truth Over Time" - all sales must be logged
+    await this.historyService.recordSold({
+      itemId: params.itemId,
+      actorId: params.actorId,
+      soldPrice: params.soldPrice,
+      platform: item.listingPlatform || undefined,
+      notes: params.notes,
+    });
 
     // Update item
     return await this.updateItem(params.itemId, {
@@ -497,11 +485,7 @@ export class InventoryService {
   /**
    * Remove an item from sale (unlist)
    */
-  async unlistItem(params: {
-    itemId: string;
-    actorId?: string;
-    notes?: string;
-  }) {
+  async unlistItem(params: { itemId: string; actorId?: string; notes?: string }) {
     const item = await this.getItem(params.itemId);
     if (!item) {
       throw new Error('Item not found');
@@ -511,14 +495,12 @@ export class InventoryService {
       throw new Error(`Item is not listed (current state: ${item.state})`);
     }
 
-    // Record history event
-    if (FEATURES.ENABLE_HISTORY_TRACKING) {
-      await this.historyService.recordUnlisted({
-        itemId: params.itemId,
-        actorId: params.actorId,
-        notes: params.notes,
-      });
-    }
+    // PRD: "Truth Over Time" - all unlistings must be logged
+    await this.historyService.recordUnlisted({
+      itemId: params.itemId,
+      actorId: params.actorId,
+      notes: params.notes,
+    });
 
     // Update item
     return await this.updateItem(params.itemId, {
@@ -549,15 +531,14 @@ export class InventoryService {
       throw new Error(`Cannot donate item in state: ${item.state}`);
     }
 
-    // Record history event
-    if (FEATURES.ENABLE_HISTORY_TRACKING) {
-      await this.historyService.recordDonated({
-        itemId: params.itemId,
-        actorId: params.actorId,
-        recipient: params.recipient,
-        notes: params.notes,
-      });
-    }
+    // PRD: "Truth Over Time" - all donations must be logged
+    await this.historyService.recordDonated({
+      itemId: params.itemId,
+      actorId: params.actorId,
+      previousState: item.state || 'ACTIVE',
+      recipient: params.recipient,
+      notes: params.notes,
+    });
 
     // Update item
     return await this.updateItem(params.itemId, {
@@ -571,12 +552,7 @@ export class InventoryService {
   /**
    * Dispose of an item (throw away)
    */
-  async disposeItem(params: {
-    itemId: string;
-    reason?: string;
-    actorId?: string;
-    notes?: string;
-  }) {
+  async disposeItem(params: { itemId: string; reason?: string; actorId?: string; notes?: string }) {
     const item = await this.getItem(params.itemId);
     if (!item) {
       throw new Error('Item not found');
@@ -587,15 +563,14 @@ export class InventoryService {
       throw new Error(`Cannot dispose item in state: ${item.state}`);
     }
 
-    // Record history event
-    if (FEATURES.ENABLE_HISTORY_TRACKING) {
-      await this.historyService.recordDisposed({
-        itemId: params.itemId,
-        actorId: params.actorId,
-        reason: params.reason,
-        notes: params.notes,
-      });
-    }
+    // PRD: "Truth Over Time" - all disposals must be logged
+    await this.historyService.recordDisposed({
+      itemId: params.itemId,
+      actorId: params.actorId,
+      previousState: item.state || 'ACTIVE',
+      reason: params.reason,
+      notes: params.notes,
+    });
 
     // Update item
     return await this.updateItem(params.itemId, {

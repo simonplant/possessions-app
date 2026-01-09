@@ -50,8 +50,10 @@ export default function ContainerDetailPage() {
     }
   }
 
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  useEffect(() => { loadContainer(); }, [params.id]);
+   
+  useEffect(() => {
+    loadContainer();
+  }, [params.id]);
 
   async function handleDelete() {
     if (!confirm('Are you sure you want to delete this container?')) {
@@ -223,18 +225,14 @@ export default function ContainerDetailPage() {
         <Card>
           <CardContent className="pt-6">
             <div className="text-sm text-muted-foreground">Items</div>
-            <div className="text-2xl font-bold mt-1">
-              {container.items?.length || 0}
-            </div>
+            <div className="text-2xl font-bold mt-1">{container.items?.length || 0}</div>
           </CardContent>
         </Card>
 
         <Card>
           <CardContent className="pt-6">
             <div className="text-sm text-muted-foreground">Status</div>
-            <div className="text-lg font-medium mt-1">
-              {container.isSealed ? 'Sealed' : 'Open'}
-            </div>
+            <div className="text-lg font-medium mt-1">{container.isSealed ? 'Sealed' : 'Open'}</div>
           </CardContent>
         </Card>
 
@@ -265,9 +263,7 @@ export default function ContainerDetailPage() {
             <div className="flex items-start gap-3">
               <MapPin className="h-5 w-5 text-primary mt-0.5" />
               <div>
-                <p className="font-medium">
-                  {container.currentProperty.name}
-                </p>
+                <p className="font-medium">{container.currentProperty.name}</p>
                 {container.currentLocation && (
                   <p className="text-sm text-muted-foreground mt-1">
                     {container.currentLocation.name}

@@ -144,14 +144,15 @@ export default function QuickCreateContainerPage() {
       }
 
       if (items.length === 0) {
-        setError('No items detected in the photo. Please try a clearer photo or add items manually.');
+        setError(
+          'No items detected in the photo. Please try a clearer photo or add items manually.'
+        );
         setStep('info');
         return;
       }
 
       setDetectedItems(items);
       setStep('review');
-
     } catch (err) {
       console.error('Analysis error:', err);
       setError('Failed to analyze image. Please try again.');
@@ -199,7 +200,6 @@ export default function QuickCreateContainerPage() {
 
       // Success! Navigate to container detail or list
       router.push('/containers');
-
     } catch (err) {
       console.error('Creation error:', err);
       setError('Failed to create container and items. Please try again.');
@@ -211,7 +211,7 @@ export default function QuickCreateContainerPage() {
     router.push('/containers');
   };
 
-  const selectedProperty = properties.find(p => p.id === selectedPropertyId);
+  const selectedProperty = properties.find((p) => p.id === selectedPropertyId);
 
   return (
     <div className="min-h-screen bg-gray-50 py-8 px-4">
@@ -237,9 +237,7 @@ export default function QuickCreateContainerPage() {
         {/* Step 1: Photo Capture */}
         {step === 'photo' && (
           <div className="bg-white rounded-lg shadow-sm p-6">
-            <h2 className="text-xl font-semibold text-gray-900 mb-4">
-              Step 1: Take Photo
-            </h2>
+            <h2 className="text-xl font-semibold text-gray-900 mb-4">Step 1: Take Photo</h2>
             <p className="text-gray-600 mb-6">
               Photograph the open container showing as many items as possible
             </p>
@@ -255,9 +253,7 @@ export default function QuickCreateContainerPage() {
         {/* Step 2: Container Info */}
         {step === 'info' && (
           <div className="bg-white rounded-lg shadow-sm p-6 space-y-6">
-            <h2 className="text-xl font-semibold text-gray-900">
-              Step 2: Container Details
-            </h2>
+            <h2 className="text-xl font-semibold text-gray-900">Step 2: Container Details</h2>
 
             {/* Photo Preview */}
             <div className="rounded-lg overflow-hidden bg-gray-100">
@@ -318,7 +314,7 @@ export default function QuickCreateContainerPage() {
                     className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm disabled:bg-gray-100"
                   >
                     <option value="">Select property...</option>
-                    {properties.map(property => (
+                    {properties.map((property) => (
                       <option key={property.id} value={property.id}>
                         {property.name}
                       </option>
@@ -326,23 +322,25 @@ export default function QuickCreateContainerPage() {
                   </select>
                 </div>
 
-                {selectedProperty && selectedProperty.locations && selectedProperty.locations.length > 0 && (
-                  <div>
-                    <label className="block text-xs text-gray-500 mb-1">Room/Area</label>
-                    <select
-                      value={selectedLocationId}
-                      onChange={(e) => setSelectedLocationId(e.target.value)}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
-                    >
-                      <option value="">Select location...</option>
-                      {selectedProperty.locations.map(location => (
-                        <option key={location.id} value={location.id}>
-                          {location.name}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                )}
+                {selectedProperty &&
+                  selectedProperty.locations &&
+                  selectedProperty.locations.length > 0 && (
+                    <div>
+                      <label className="block text-xs text-gray-500 mb-1">Room/Area</label>
+                      <select
+                        value={selectedLocationId}
+                        onChange={(e) => setSelectedLocationId(e.target.value)}
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
+                      >
+                        <option value="">Select location...</option>
+                        {selectedProperty.locations.map((location) => (
+                          <option key={location.id} value={location.id}>
+                            {location.name}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
               </div>
             </div>
 
@@ -373,12 +371,8 @@ export default function QuickCreateContainerPage() {
           <div className="bg-white rounded-lg shadow-sm p-12">
             <div className="text-center">
               <Loader2 className="w-12 h-12 text-blue-600 animate-spin mx-auto mb-4" />
-              <h2 className="text-xl font-semibold text-gray-900 mb-2">
-                Analyzing Photo...
-              </h2>
-              <p className="text-gray-600">
-                Our AI is identifying items in your container
-              </p>
+              <h2 className="text-xl font-semibold text-gray-900 mb-2">Analyzing Photo...</h2>
+              <p className="text-gray-600">Our AI is identifying items in your container</p>
             </div>
           </div>
         )}

@@ -1,6 +1,6 @@
 import { Database } from '@/db/client';
 import { items, itemHistory } from '@/db/schema';
-import { eq, and, desc } from 'drizzle-orm';
+import { eq, and, desc, inArray, max } from 'drizzle-orm';
 import { HistoryService } from '@/services/history';
 
 /**
@@ -13,6 +13,95 @@ export class DataCurrencyService {
 
   constructor(private db: Database) {
     this.historyService = new HistoryService(db);
+  }
+
+  /**
+   * Batch load most recent activity dates for multiple items
+   * Optimized to avoid N+1 queries
+   */
+  private async batchGetLastActivityDates(itemIds: string[]): Promise<Map<string, Date | null>> {
+    if (itemIds.length === 0) return new Map();
+
+    // Get most recent history event for each item in a single query
+    const historyEvents = await this.db
+      .select({
+        itemId: itemHistory.itemId,
+        maxCreatedAt: max(itemHistory.createdAt),
+      })
+      .from(itemHistory)
+      .where(inArray(itemHistory.itemId, itemIds))
+      .groupBy(itemHistory.itemId);
+
+    const resultMap = new Map<string, Date | null>();
+
+    // Initialize all items with null
+    for (const id of itemIds) {
+      resultMap.set(id, null);
+    }
+
+    // Set actual dates from query results
+    for (const event of historyEvents) {
+      if (event.maxCreatedAt) {
+        resultMap.set(event.itemId, event.maxCreatedAt);
+      }
+    }
+
+    return resultMap;
+  }
+
+  /**
+   * Calculate staleness score for an item using pre-loaded data
+   * This is an optimized version that avoids database queries
+   */
+  private calculateStalenessScoreFromData(
+    item: typeof items.$inferSelect,
+    lastActivityDate: Date | null
+  ): number {
+    let score = 0;
+
+    // Factor 1: Days since last verification (0-40 points)
+    const lastVerified = item.lastVerifiedAt || item.createdAt;
+    const daysSinceVerification = Math.floor(
+      (Date.now() - new Date(lastVerified).getTime()) / (1000 * 60 * 60 * 24)
+    );
+    score += Math.min(40, Math.floor(daysSinceVerification / 4.5));
+
+    // Factor 2: Item value - high value items need more frequent verification (0-20 points)
+    const value = parseFloat(item.value?.toString() || '0');
+    if (value > 1000) score += 20;
+    else if (value > 500) score += 15;
+    else if (value > 100) score += 10;
+    else if (value > 50) score += 5;
+
+    // Factor 3: Item state (0-25 points)
+    switch (item.state) {
+      case 'UNKNOWN':
+        score += 25;
+        break;
+      case 'STORED':
+        score += 15;
+        break;
+      case 'LOANED':
+        score += 20;
+        break;
+      case 'IN_TRANSIT':
+        score += 10;
+        break;
+      default:
+        score += 0;
+    }
+
+    // Factor 4: Recent activity reduces staleness (0-15 points reduction)
+    if (lastActivityDate) {
+      const daysSinceActivity = Math.floor(
+        (Date.now() - lastActivityDate.getTime()) / (1000 * 60 * 60 * 24)
+      );
+      if (daysSinceActivity < 7) score -= 15;
+      else if (daysSinceActivity < 30) score -= 10;
+      else if (daysSinceActivity < 90) score -= 5;
+    }
+
+    return Math.max(0, Math.min(100, score));
   }
 
   /**
@@ -116,27 +205,30 @@ export class DataCurrencyService {
       where: and(...whereConditions),
     });
 
-    // Calculate staleness for each item
-    const itemsWithStaleness = await Promise.all(
-      userItems.map(async (item) => {
-        const stalenessScore = await this.calculateStalenessScore(item.id);
-        const lastVerified = item.lastVerifiedAt || item.createdAt;
-        const daysSinceVerified = Math.floor(
-          (Date.now() - new Date(lastVerified).getTime()) / (1000 * 60 * 60 * 24)
-        );
+    // Batch load last activity dates to avoid N+1 queries
+    const itemIds = userItems.map((item) => item.id);
+    const lastActivityDates = await this.batchGetLastActivityDates(itemIds);
 
-        let priority: 'high' | 'medium' | 'low' = 'low';
-        if (stalenessScore >= 70) priority = 'high';
-        else if (stalenessScore >= 40) priority = 'medium';
+    // Calculate staleness for each item using pre-loaded data
+    const itemsWithStaleness = userItems.map((item) => {
+      const lastActivityDate = lastActivityDates.get(item.id) || null;
+      const stalenessScore = this.calculateStalenessScoreFromData(item, lastActivityDate);
+      const lastVerified = item.lastVerifiedAt || item.createdAt;
+      const daysSinceVerified = Math.floor(
+        (Date.now() - new Date(lastVerified).getTime()) / (1000 * 60 * 60 * 24)
+      );
 
-        return {
-          item,
-          stalenessScore,
-          daysSinceVerified,
-          priority,
-        };
-      })
-    );
+      let priority: 'high' | 'medium' | 'low' = 'low';
+      if (stalenessScore >= 70) priority = 'high';
+      else if (stalenessScore >= 40) priority = 'medium';
+
+      return {
+        item,
+        stalenessScore,
+        daysSinceVerified,
+        priority,
+      };
+    });
 
     // Filter and sort by staleness score
     return itemsWithStaleness
@@ -432,29 +524,37 @@ export class DataCurrencyService {
   /**
    * Batch update staleness scores for all user items
    * Should be run periodically (e.g., daily cron job)
+   * Optimized to use batch queries instead of N+1
    */
   async updateAllStalenessScores(userId: string): Promise<number> {
     const userItems = await this.db.query.items.findMany({
       where: eq(items.userId, userId),
     });
 
-    let updated = 0;
+    if (userItems.length === 0) return 0;
 
-    for (const item of userItems) {
-      const score = await this.calculateStalenessScore(item.id);
-      const needsReview = score >= 70 || item.state === 'UNKNOWN';
+    // Batch load last activity dates to avoid N+1 queries
+    const itemIds = userItems.map((item) => item.id);
+    const lastActivityDates = await this.batchGetLastActivityDates(itemIds);
 
-      await this.db
-        .update(items)
-        .set({
-          stalenessScore: score,
-          needsReview,
-        })
-        .where(eq(items.id, item.id));
+    // Update each item with calculated score
+    // Using Promise.all for parallel updates
+    await Promise.all(
+      userItems.map(async (item) => {
+        const lastActivityDate = lastActivityDates.get(item.id) || null;
+        const score = this.calculateStalenessScoreFromData(item, lastActivityDate);
+        const needsReview = score >= 70 || item.state === 'UNKNOWN';
 
-      updated++;
-    }
+        await this.db
+          .update(items)
+          .set({
+            stalenessScore: score,
+            needsReview,
+          })
+          .where(eq(items.id, item.id));
+      })
+    );
 
-    return updated;
+    return userItems.length;
   }
 }

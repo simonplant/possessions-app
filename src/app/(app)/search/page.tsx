@@ -26,7 +26,8 @@ export default function SearchPage() {
             />
           </div>
           <p className="text-sm text-muted-foreground">
-            Full search functionality coming soon. You will be able to search across all your items, containers, and locations.
+            Full search functionality coming soon. You will be able to search across all your items,
+            containers, and locations.
           </p>
         </CardContent>
       </Card>

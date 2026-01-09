@@ -226,7 +226,8 @@ describe('LocationDetailPage', () => {
 
     await waitFor(() => {
       // The breadcrumb current item has aria-current="page"
-      const currentItem = screen.getByRole('navigation', { name: 'Breadcrumb' })
+      const currentItem = screen
+        .getByRole('navigation', { name: 'Breadcrumb' })
         .querySelector('[aria-current="page"]');
       expect(currentItem).toBeInTheDocument();
       expect(currentItem).toHaveTextContent('Living Room');

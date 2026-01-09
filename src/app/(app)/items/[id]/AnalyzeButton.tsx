@@ -52,17 +52,9 @@ export function AnalyzeButton({ itemId, hasImages }: { itemId: string; hasImages
         {analyzing ? '🤖 Analyzing...' : '🤖 Analyze with AI'}
       </button>
 
-      {success && (
-        <p className="text-sm text-green-600">
-          ✓ {success}. Refreshing in 3 seconds...
-        </p>
-      )}
+      {success && <p className="text-sm text-green-600">✓ {success}. Refreshing in 3 seconds...</p>}
 
-      {error && (
-        <p className="text-sm text-red-600">
-          ✗ {error}
-        </p>
-      )}
+      {error && <p className="text-sm text-red-600">✗ {error}</p>}
     </div>
   );
 }

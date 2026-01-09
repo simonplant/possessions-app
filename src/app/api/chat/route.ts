@@ -9,7 +9,9 @@ interface ChatMessage {
 
 // POST /api/chat - Natural language queries about inventory using Claude
 export const POST = withAuth(async (request, { userId }) => {
-  const parsed = await parseJsonBody<{ message?: string; conversationHistory?: ChatMessage[] }>(request);
+  const parsed = await parseJsonBody<{ message?: string; conversationHistory?: ChatMessage[] }>(
+    request
+  );
   if (!parsed.success) return parsed.response;
 
   const { message, conversationHistory } = parsed.data;

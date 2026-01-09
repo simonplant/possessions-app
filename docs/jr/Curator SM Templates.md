@@ -1,4 +1,5 @@
 # SION Social Media Templates
+
 **Organization app for storage & moving | Product information & how-to content**
 
 ---
@@ -41,7 +42,7 @@ Questions? Drop them below 👇
 
 ### Problem/Solution Post
 
-Struggling to find your winter clothes in storage? 
+Struggling to find your winter clothes in storage?
 
 We've been there. 😓
 
@@ -336,6 +337,7 @@ The "where did I pack that?!" struggle is REAL 😅
 But wait... there's a better way ✨
 
 Here's how to never lose anything in storage again:
+
 1. Take pics before sealing boxes
 2. Let SION remember for you
 3. Search and find in seconds
@@ -353,7 +355,7 @@ Try it yourself! Link in bio 👆
 **Hook:** How my moving experience went from 😫 to 😎
 
 **Caption:**
-Before SION: 
+Before SION:
 ❌ "Mystery box #17"
 ❌ Opening 20 boxes to find one thing
 ❌ Buying stuff I already owned

@@ -157,7 +157,10 @@ describe('InsuranceService', () => {
 
     describe('getPolicy', () => {
       it('should return null for non-existent policy', async () => {
-        const policy = await insuranceService.getPolicy('00000000-0000-0000-0000-000000000000', testUserId);
+        const policy = await insuranceService.getPolicy(
+          '00000000-0000-0000-0000-000000000000',
+          testUserId
+        );
         expect(policy).toBeNull();
       });
 

@@ -142,9 +142,7 @@ export default function LocationSetupPage() {
   }
 
   function isPresetAdded(presetName: string) {
-    return pendingLocations.some(
-      (loc) => loc.name.toLowerCase() === presetName.toLowerCase()
-    );
+    return pendingLocations.some((loc) => loc.name.toLowerCase() === presetName.toLowerCase());
   }
 
   async function handleSave() {
@@ -223,9 +221,7 @@ export default function LocationSetupPage() {
               <ArrowLeft className="w-5 h-5" />
             </Link>
             <div>
-              <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">
-                Set Up Locations
-              </h1>
+              <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">Set Up Locations</h1>
               <p className="mt-1 text-gray-600">
                 Add rooms and areas to <span className="font-medium">{property.name}</span>
               </p>
@@ -249,12 +245,8 @@ export default function LocationSetupPage() {
 
         {/* Room Presets */}
         <div className="bg-white rounded-lg border border-gray-200 p-6 mb-6">
-          <h2 className="text-lg font-semibold text-gray-900 mb-4">
-            Quick Add Common Rooms
-          </h2>
-          <p className="text-sm text-gray-600 mb-4">
-            Tap to add rooms to your property
-          </p>
+          <h2 className="text-lg font-semibold text-gray-900 mb-4">Quick Add Common Rooms</h2>
+          <p className="text-sm text-gray-600 mb-4">Tap to add rooms to your property</p>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             {ROOM_PRESETS.map((preset) => {
@@ -279,9 +271,7 @@ export default function LocationSetupPage() {
                   <div className={isAdded ? 'text-blue-600' : 'text-gray-500'}>
                     {isAdded ? <Check className="w-5 h-5" /> : preset.icon}
                   </div>
-                  <span className="text-sm font-medium text-center">
-                    {preset.name}
-                  </span>
+                  <span className="text-sm font-medium text-center">{preset.name}</span>
                 </button>
               );
             })}
@@ -290,9 +280,7 @@ export default function LocationSetupPage() {
 
         {/* Custom Location */}
         <div className="bg-white rounded-lg border border-gray-200 p-6 mb-6">
-          <h2 className="text-lg font-semibold text-gray-900 mb-4">
-            Add Custom Location
-          </h2>
+          <h2 className="text-lg font-semibold text-gray-900 mb-4">Add Custom Location</h2>
 
           {!showCustomForm ? (
             <button
@@ -383,13 +371,9 @@ export default function LocationSetupPage() {
                   <div className="flex items-center gap-3">
                     <MapPin className="w-4 h-4 text-blue-600" />
                     <div>
-                      <span className="font-medium text-gray-900">
-                        {location.name}
-                      </span>
+                      <span className="font-medium text-gray-900">{location.name}</span>
                       {location.floor && (
-                        <span className="text-sm text-gray-500 ml-2">
-                          ({location.floor})
-                        </span>
+                        <span className="text-sm text-gray-500 ml-2">({location.floor})</span>
                       )}
                       {location.isCustom && (
                         <span className="text-xs text-blue-600 ml-2">Custom</span>

@@ -19,7 +19,7 @@ C4Context
     title Container Diagram - Possessions Application
 
     Person(user, "User", "Personal inventory manager")
-    
+
     System_Boundary(app, "Possessions Application") {
         Container(webapp, "Next.js Web Application", "Next.js 16, React 19", "Serves web UI and API routes. Handles authentication, routing, and request coordination.")
         Container(workers, "Worker Process", "TypeScript, BullMQ", "Background job processor for AI vision analysis, batch operations, and exports.")
@@ -41,6 +41,7 @@ C4Context
 ### Container Responsibilities
 
 #### Next.js Web Application
+
 - **Purpose**: Serves as both frontend (React) and API Gateway
 - **Responsibilities**:
   - Render React components for UI
@@ -50,6 +51,7 @@ C4Context
   - Serve static assets and handle image uploads
 
 #### Worker Process
+
 - **Purpose**: Process background jobs asynchronously
 - **Responsibilities**:
   - Process vision analysis jobs (image analysis via Claude)
@@ -58,6 +60,7 @@ C4Context
   - Update database with processed results
 
 #### PostgreSQL Database
+
 - **Purpose**: Primary data store
 - **Stores**:
   - User accounts and authentication data
@@ -67,6 +70,7 @@ C4Context
   - Item history and state changes
 
 #### Redis
+
 - **Purpose**: Message queue and job scheduling
 - **Used by**:
   - BullMQ for job queues (vision, item operations, exports)
@@ -74,6 +78,7 @@ C4Context
   - Job status tracking
 
 #### Anthropic Claude API (External)
+
 - **Purpose**: AI-powered features
 - **Used for**:
   - Vision analysis: Extract item information from uploaded images
@@ -102,32 +107,32 @@ sequenceDiagram
     User->>WebApp: Click "Analyze with AI"
     WebApp->>Auth: Validate session
     Auth-->>WebApp: Session valid
-    
+
     WebApp->>API: POST /api/items/[id]/analyze
     API->>DB: Fetch item and images
     DB-->>API: Item data with image paths
-    
+
     API->>API: Read image files, convert to base64
     API->>Queue: Enqueue vision analysis jobs
     Queue-->>API: Job IDs
-    
+
     API-->>WebApp: Return job IDs
     WebApp-->>User: "Analysis queued"
-    
+
     Note over Worker,Claude: Background Processing
-    
+
     Worker->>Queue: Poll for jobs
     Queue-->>Worker: Vision job available
     Worker->>VisionSvc: Analyze image
     VisionSvc->>Claude: POST /v1/messages<br/>(Vision API call)
     Claude-->>VisionSvc: Extracted item data (JSON)
     VisionSvc-->>Worker: Structured item metadata
-    
+
     Worker->>DB: Update item with AI-extracted data
     DB-->>Worker: Update confirmed
-    
+
     Worker->>Queue: Mark job complete
-    
+
     Note over User,DB: User can now see enriched item data
 ```
 
@@ -146,17 +151,17 @@ sequenceDiagram
     User->>WebApp: Ask "Where is my laptop?"
     WebApp->>Auth: Validate session
     Auth-->>WebApp: Session valid
-    
+
     WebApp->>API: POST /api/chat<br/>(message + history)
     API->>DB: Fetch user's inventory
     DB-->>API: All items with locations
-    
+
     API->>ChatSvc: Process chat message<br/>(with inventory context)
     ChatSvc->>ChatSvc: Build system prompt<br/>(include inventory data)
     ChatSvc->>Claude: POST /v1/messages<br/>(with inventory context)
     Claude-->>ChatSvc: Natural language response
     ChatSvc-->>API: Formatted response
-    
+
     API-->>WebApp: Chat response
     WebApp-->>User: Display answer
 ```
@@ -166,6 +171,7 @@ sequenceDiagram
 ## Tech Stack Summary
 
 ### Frontend
+
 - **Framework**: Next.js 16.1.1 (App Router)
 - **UI Library**: React 19.2.3
 - **Component Library**: shadcn/ui (Radix UI primitives)
@@ -174,28 +180,33 @@ sequenceDiagram
 - **Language**: TypeScript 5
 
 ### Backend
+
 - **Runtime**: Node.js 20+
 - **Framework**: Next.js API Routes (monolithic)
 - **Authentication**: NextAuth.js 5.0.0-beta.30 (Credentials provider)
 - **Password Hashing**: bcryptjs
 
 ### Data Layer
+
 - **Database**: PostgreSQL 16 (via Docker)
 - **ORM**: Drizzle ORM 0.45.1
 - **Migrations**: Drizzle Kit 0.31.8
 
 ### Infrastructure
+
 - **Container Orchestration**: Docker Compose
 - **Message Queue**: Redis 7 (via Docker) with BullMQ 5.66.4
 - **File Storage**: Local filesystem (`public/uploads/`)
 
 ### External Services
+
 - **AI/ML**: Anthropic Claude API (Claude 3.5 Sonnet)
   - Vision API for image analysis
   - Chat API for natural language interface
 - **Queue Management**: BullMQ (Redis-backed)
 
 ### Development Tools
+
 - **Package Manager**: npm
 - **Linting**: ESLint 9 with Next.js config
 - **Formatting**: Prettier 3.7.4
@@ -206,6 +217,7 @@ sequenceDiagram
 ## Architecture Patterns
 
 ### Service Layer Architecture
+
 The application uses a **Service Factory pattern** for dependency injection:
 
 - Services are defined in `src/services/` (Inventory, Vision, Chat, Search, History)
@@ -214,7 +226,9 @@ The application uses a **Service Factory pattern** for dependency injection:
 - Enables testability and future service extraction
 
 ### API Gateway Pattern
+
 Next.js API routes (`src/app/api/`) act as the API Gateway:
+
 - Request validation
 - Authentication middleware
 - Service coordination
@@ -222,18 +236,23 @@ Next.js API routes (`src/app/api/`) act as the API Gateway:
 - Job enqueueing for background processing
 
 ### Queue-Based Background Processing
+
 Asynchronous operations use BullMQ:
+
 - **Vision Queue**: Image analysis jobs (5 concurrent workers)
 - **Item Queue**: Batch operations (3 concurrent workers)
 - **Export Queue**: Report generation (2 concurrent workers)
 - Jobs are persisted in Redis with retry logic and failure handling
 
 ### Data Model
+
 Hierarchical organization with two primary paths:
+
 1. **Home Path**: User → Home → Room → Item
 2. **Storage Path**: User → Storage Unit → Box → Item
 
 Items support:
+
 - Flexible metadata (JSONB for dimensions, weight, AI data)
 - Multiple images per item
 - Location tracking across properties
@@ -275,4 +294,3 @@ Items support:
 - **CDN**: Image delivery via CDN for better performance
 - **Search**: Current search is database-based; consider Elasticsearch for advanced search capabilities
 - **Real-time Updates**: Consider WebSockets or Server-Sent Events for real-time job status updates
-

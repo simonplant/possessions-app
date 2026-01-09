@@ -18,7 +18,9 @@ export const POST = withAuth<RouteParams>(async (request, { userId }, params) =>
   const { status, newLocationId, newPropertyId, evidencePhotoUrl, notes } = body;
 
   if (!status || !['confirmed', 'moved', 'not_found', 'details_wrong'].includes(status as string)) {
-    return ApiError.badRequest('Invalid status. Must be: confirmed, moved, not_found, or details_wrong');
+    return ApiError.badRequest(
+      'Invalid status. Must be: confirmed, moved, not_found, or details_wrong'
+    );
   }
 
   const item = await inventoryService.getItem(params!.id);

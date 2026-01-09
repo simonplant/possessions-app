@@ -53,9 +53,7 @@ export class InsuranceService {
   /**
    * Get all policies for a user
    */
-  async getUserPolicies(
-    userId: string
-  ): Promise<Array<typeof insurancePolicies.$inferSelect>> {
+  async getUserPolicies(userId: string): Promise<Array<typeof insurancePolicies.$inferSelect>> {
     return await this.db.query.insurancePolicies.findMany({
       where: eq(insurancePolicies.userId, userId),
     });
@@ -77,10 +75,7 @@ export class InsuranceService {
     | null
   > {
     const policy = await this.db.query.insurancePolicies.findFirst({
-      where: and(
-        eq(insurancePolicies.id, policyId),
-        eq(insurancePolicies.userId, userId)
-      ),
+      where: and(eq(insurancePolicies.id, policyId), eq(insurancePolicies.userId, userId)),
       with: {
         itemInsurance: {
           with: {
@@ -128,9 +123,7 @@ export class InsuranceService {
         premiumMonthly: data.premiumMonthly?.toString(),
         updatedAt: new Date(),
       })
-      .where(
-        and(eq(insurancePolicies.id, policyId), eq(insurancePolicies.userId, userId))
-      )
+      .where(and(eq(insurancePolicies.id, policyId), eq(insurancePolicies.userId, userId)))
       .returning();
 
     return updated || null;
@@ -142,9 +135,7 @@ export class InsuranceService {
   async deletePolicy(policyId: string, userId: string): Promise<boolean> {
     await this.db
       .delete(insurancePolicies)
-      .where(
-        and(eq(insurancePolicies.id, policyId), eq(insurancePolicies.userId, userId))
-      );
+      .where(and(eq(insurancePolicies.id, policyId), eq(insurancePolicies.userId, userId)));
 
     return true;
   }
@@ -207,9 +198,7 @@ export class InsuranceService {
   async removeItemFromPolicy(itemId: string, policyId: string): Promise<boolean> {
     await this.db
       .delete(itemInsurance)
-      .where(
-        and(eq(itemInsurance.itemId, itemId), eq(itemInsurance.policyId, policyId))
-      );
+      .where(and(eq(itemInsurance.itemId, itemId), eq(itemInsurance.policyId, policyId)));
 
     return true;
   }
@@ -217,9 +206,7 @@ export class InsuranceService {
   /**
    * Get all policies covering a specific item
    */
-  async getItemPolicies(
-    itemId: string
-  ): Promise<
+  async getItemPolicies(itemId: string): Promise<
     Array<{
       policy: typeof insurancePolicies.$inferSelect;
       coverage: typeof itemInsurance.$inferSelect;
@@ -372,9 +359,7 @@ export class InsuranceService {
     let filteredItems = userItems;
 
     if (options?.propertyId) {
-      filteredItems = filteredItems.filter(
-        (i) => i.currentPropertyId === options.propertyId
-      );
+      filteredItems = filteredItems.filter((i) => i.currentPropertyId === options.propertyId);
     }
 
     if (options?.categoryFilter) {
@@ -412,13 +397,10 @@ export class InsuranceService {
       byCategory[category].value += value;
 
       // Location summary
-      const location = [
-        item.currentProperty?.name,
-        item.currentLocation?.name,
-        item.currentContainer?.name,
-      ]
-        .filter(Boolean)
-        .join(' > ') || 'Unknown';
+      const location =
+        [item.currentProperty?.name, item.currentLocation?.name, item.currentContainer?.name]
+          .filter(Boolean)
+          .join(' > ') || 'Unknown';
 
       if (!byLocation[location]) {
         byLocation[location] = { count: 0, value: 0 };

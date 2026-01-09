@@ -83,8 +83,18 @@ export default function InsuranceReportPage() {
   const downloadCSV = () => {
     if (!report) return;
 
-    const headers = ['Name', 'Category', 'Value', 'Location', 'Purchase Date', 'Purchase Price', 'Condition', 'Serial Number', 'Insurance Status'];
-    const rows = report.items.map(item => [
+    const headers = [
+      'Name',
+      'Category',
+      'Value',
+      'Location',
+      'Purchase Date',
+      'Purchase Price',
+      'Condition',
+      'Serial Number',
+      'Insurance Status',
+    ];
+    const rows = report.items.map((item) => [
       item.name,
       item.category || '',
       item.value.toString(),
@@ -97,7 +107,7 @@ export default function InsuranceReportPage() {
     ]);
 
     const csvContent = [headers, ...rows]
-      .map(row => row.map(cell => `"${cell}"`).join(','))
+      .map((row) => row.map((cell) => `"${cell}"`).join(','))
       .join('\n');
 
     const blob = new Blob([csvContent], { type: 'text/csv' });
@@ -127,7 +137,9 @@ export default function InsuranceReportPage() {
             </Link>
             <div>
               <h1 className="text-3xl font-bold text-gray-900">Insurance Report</h1>
-              <p className="mt-1 text-gray-600">Generate inventory reports for insurance purposes</p>
+              <p className="mt-1 text-gray-600">
+                Generate inventory reports for insurance purposes
+              </p>
             </div>
           </div>
         </div>
@@ -151,7 +163,9 @@ export default function InsuranceReportPage() {
               >
                 <option value="">All Properties</option>
                 {properties.map((p) => (
-                  <option key={p.id} value={p.id}>{p.name}</option>
+                  <option key={p.id} value={p.id}>
+                    {p.name}
+                  </option>
                 ))}
               </select>
             </div>
@@ -315,9 +329,7 @@ export default function InsuranceReportPage() {
                             </div>
                           )}
                         </td>
-                        <td className="px-6 py-4 text-sm text-gray-500">
-                          {item.category || '-'}
-                        </td>
+                        <td className="px-6 py-4 text-sm text-gray-500">{item.category || '-'}</td>
                         <td className="px-6 py-4 text-sm font-medium text-gray-900">
                           {formatCurrency(item.value)}
                         </td>

@@ -76,9 +76,7 @@ export function VerificationQueue({ items: initialItems }: VerificationQueueProp
     return (
       <div className="bg-white shadow rounded-lg p-12 text-center">
         <span className="text-6xl mb-4 block">🎉</span>
-        <h3 className="text-lg font-medium text-gray-900 mb-2">
-          Session Complete!
-        </h3>
+        <h3 className="text-lg font-medium text-gray-900 mb-2">Session Complete!</h3>
         <p className="text-gray-500 mb-4">
           You verified {verifiedCount} item{verifiedCount !== 1 ? 's' : ''} in this session.
         </p>
@@ -114,9 +112,7 @@ export function VerificationQueue({ items: initialItems }: VerificationQueueProp
           <span className="text-sm text-gray-600">
             Item {currentIndex + 1} of {items.length}
           </span>
-          <span className="text-sm text-gray-600">
-            {verifiedCount} verified this session
-          </span>
+          <span className="text-sm text-gray-600">{verifiedCount} verified this session</span>
         </div>
         <div className="w-full bg-gray-200 rounded-full h-2">
           <div
@@ -169,15 +165,11 @@ export function VerificationQueue({ items: initialItems }: VerificationQueueProp
           {/* Stats */}
           <div className="grid grid-cols-3 gap-4 mb-6 text-center">
             <div>
-              <div className="text-lg font-bold text-gray-900">
-                {currentItem.daysSinceVerified}
-              </div>
+              <div className="text-lg font-bold text-gray-900">{currentItem.daysSinceVerified}</div>
               <div className="text-xs text-gray-500">Days Since Verified</div>
             </div>
             <div>
-              <div className="text-lg font-bold text-gray-900">
-                {currentItem.stalenessScore}
-              </div>
+              <div className="text-lg font-bold text-gray-900">{currentItem.stalenessScore}</div>
               <div className="text-xs text-gray-500">Staleness Score</div>
             </div>
             <div>

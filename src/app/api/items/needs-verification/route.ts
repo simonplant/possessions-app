@@ -12,10 +12,11 @@ export const GET = withAuth(async (request, { userId }) => {
   const minStaleness = parseInt(searchParams.get('minStaleness') || '30', 10);
   const propertyId = searchParams.get('propertyId') || undefined;
 
-  const itemsNeedingVerification = await dataCurrencyService.getItemsNeedingVerification(
-    userId,
-    { limit, minStaleness, propertyId }
-  );
+  const itemsNeedingVerification = await dataCurrencyService.getItemsNeedingVerification(userId, {
+    limit,
+    minStaleness,
+    propertyId,
+  });
 
   return NextResponse.json({
     items: itemsNeedingVerification,

@@ -8,6 +8,9 @@ import { AnalyticsService } from '@/services/analytics';
 import { DataCurrencyService } from '@/services/data-currency';
 import { ValuationService } from '@/services/valuation';
 import { InsuranceService } from '@/services/insurance';
+import { CategorizationService } from '@/services/categorization';
+import { ItemCorrectionService } from '@/services/correction';
+import { SyncService, getSyncService } from '@/services/sync';
 
 /**
  * Service Factory
@@ -71,5 +74,17 @@ export class ServiceFactory {
 
   getInsuranceService(): InsuranceService {
     return new InsuranceService(this.database);
+  }
+
+  getCategorizationService(): CategorizationService {
+    return new CategorizationService(this.database);
+  }
+
+  getItemCorrectionService(): ItemCorrectionService {
+    return new ItemCorrectionService(this.database);
+  }
+
+  getSyncService(): SyncService {
+    return getSyncService();
   }
 }

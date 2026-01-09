@@ -5,6 +5,7 @@ import { ServiceFactory } from '@/lib/service-factory';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { QRScanButton } from '@/components/QRScanButton';
 
 export default async function ContainersPage() {
   const session = await auth();
@@ -29,6 +30,7 @@ export default async function ContainersPage() {
           </p>
         </div>
         <div className="flex gap-2">
+          <QRScanButton />
           <Button asChild>
             <Link href="/containers/quick-create">
               <Camera className="h-4 w-4 mr-2" />
@@ -80,7 +82,10 @@ export default async function ContainersPage() {
                       </div>
                     </div>
                     {container.isSealed && (
-                      <Badge variant="outline" className="bg-yellow-50 text-yellow-700 border-yellow-200">
+                      <Badge
+                        variant="outline"
+                        className="bg-yellow-50 text-yellow-700 border-yellow-200"
+                      >
                         Sealed
                       </Badge>
                     )}

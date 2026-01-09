@@ -69,7 +69,7 @@ export class VisionService {
   }
 
   async bulkAnalyzeImages(images: string[]): Promise<Anthropic.Message[]> {
-    return Promise.all(images.map(img => this.analyzeImage(img)));
+    return Promise.all(images.map((img) => this.analyzeImage(img)));
   }
 
   /**

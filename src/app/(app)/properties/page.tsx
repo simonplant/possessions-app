@@ -73,8 +73,7 @@ export default async function PropertiesPage() {
             const Icon =
               propertyTypeIcons[property.type as keyof typeof propertyTypeIcons] || MapPin;
             const typeLabel =
-              propertyTypeLabels[property.type as keyof typeof propertyTypeLabels] ||
-              property.type;
+              propertyTypeLabels[property.type as keyof typeof propertyTypeLabels] || property.type;
 
             return (
               <Link key={property.id} href={`/properties/${property.id}`}>

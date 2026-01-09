@@ -70,7 +70,8 @@ describe('BottomNav', () => {
   it('Add button has FAB-style styling (prominent)', () => {
     render(<BottomNav />);
     const addLink = screen.getByLabelText('Add');
-    expect(addLink).toHaveClass('rounded-full', 'bg-blue-600');
+    // Uses shadcn/ui Button with bg-primary (themed) instead of raw bg-blue-600
+    expect(addLink).toHaveClass('rounded-full', 'bg-primary');
   });
 
   it('has accessible aria-label on navigation', () => {

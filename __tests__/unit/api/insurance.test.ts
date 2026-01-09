@@ -165,7 +165,9 @@ describe('Insurance API', () => {
         method: 'PATCH',
         body: JSON.stringify({ name: 'Updated Name' }),
       });
-      const response = await updatePolicy(request, { params: Promise.resolve({ id: mockPolicyId }) });
+      const response = await updatePolicy(request, {
+        params: Promise.resolve({ id: mockPolicyId }),
+      });
 
       expect(response.status).toBe(404);
     });
@@ -181,7 +183,9 @@ describe('Insurance API', () => {
         method: 'PATCH',
         body: JSON.stringify({ name: 'Updated Name', coverageAmount: '600000' }),
       });
-      const response = await updatePolicy(request, { params: Promise.resolve({ id: mockPolicyId }) });
+      const response = await updatePolicy(request, {
+        params: Promise.resolve({ id: mockPolicyId }),
+      });
 
       expect(response.status).toBe(200);
       const data = await response.json();
@@ -196,7 +200,9 @@ describe('Insurance API', () => {
       const request = new NextRequest('http://localhost/api/insurance/policies/test-id', {
         method: 'DELETE',
       });
-      const response = await deletePolicy(request, { params: Promise.resolve({ id: mockPolicyId }) });
+      const response = await deletePolicy(request, {
+        params: Promise.resolve({ id: mockPolicyId }),
+      });
 
       expect(response.status).toBe(200);
       const data = await response.json();
@@ -244,7 +250,10 @@ describe('Insurance API', () => {
 
     it('should assign item to policy', async () => {
       (getMockedInsuranceService().getPolicy as jest.Mock).mockResolvedValue({ id: mockPolicyId });
-      (getMockedInventoryService().getItem as jest.Mock).mockResolvedValue({ id: mockItemId, userId: mockUserId });
+      (getMockedInventoryService().getItem as jest.Mock).mockResolvedValue({
+        id: mockItemId,
+        userId: mockUserId,
+      });
       (getMockedInsuranceService().assignItemToPolicy as jest.Mock).mockResolvedValue({
         id: 'assignment-id',
         itemId: mockItemId,

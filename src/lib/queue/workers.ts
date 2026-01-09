@@ -16,11 +16,7 @@ export const visionWorker = new Worker<VisionJobData>(
     const visionService = factory.getVisionService();
 
     // Process the image
-    const result = await visionService.analyzeImage(
-      imageData || imageUrl,
-      prompt,
-      mediaType
-    );
+    const result = await visionService.analyzeImage(imageData || imageUrl, prompt, mediaType);
 
     // If itemId is provided, update the item with extracted data
     if (itemId) {
@@ -28,7 +24,10 @@ export const visionWorker = new Worker<VisionJobData>(
       // Extract structured data from the AI response
       const extractedData = visionService.extractStructuredData(result);
       await inventoryService.updateItem(itemId, {
-        aiExtractedData: (extractedData.length > 0 ? extractedData[0] : {}) as Record<string, unknown>,
+        aiExtractedData: (extractedData.length > 0 ? extractedData[0] : {}) as Record<
+          string,
+          unknown
+        >,
       });
     }
 
@@ -56,14 +55,14 @@ export const itemWorker = new Worker<ItemJobData>(
       case 'bulk_update':
         for (const itemId of itemIds) {
           await inventoryService.updateItem(itemId, data || {});
-          await job.updateProgress((itemIds.indexOf(itemId) + 1) / itemIds.length * 100);
+          await job.updateProgress(((itemIds.indexOf(itemId) + 1) / itemIds.length) * 100);
         }
         break;
 
       case 'bulk_delete':
         for (const itemId of itemIds) {
           await inventoryService.deleteItem(itemId);
-          await job.updateProgress((itemIds.indexOf(itemId) + 1) / itemIds.length * 100);
+          await job.updateProgress(((itemIds.indexOf(itemId) + 1) / itemIds.length) * 100);
         }
         break;
 
@@ -75,7 +74,7 @@ export const itemWorker = new Worker<ItemJobData>(
             currentContainerId: data?.currentContainerId,
             state: data?.state,
           });
-          await job.updateProgress((itemIds.indexOf(itemId) + 1) / itemIds.length * 100);
+          await job.updateProgress(((itemIds.indexOf(itemId) + 1) / itemIds.length) * 100);
         }
         break;
     }

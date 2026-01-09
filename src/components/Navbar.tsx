@@ -14,8 +14,9 @@ import {
   MessageSquare,
   BarChart3,
   LogOut,
-  Menu
+  Menu,
 } from 'lucide-react';
+import { SyncStatusIndicator } from '@/components/SyncStatusIndicator';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -82,6 +83,7 @@ export function Navbar({ user }: { user?: { name?: string | null; email?: string
           <div className="flex items-center gap-4">
             {user && (
               <>
+                <SyncStatusIndicator userId={user.email || undefined} />
                 <span className="text-sm text-muted-foreground hidden md:block">
                   {user.name || user.email}
                 </span>

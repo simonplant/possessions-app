@@ -49,6 +49,7 @@ npm run db:studio        # Open database viewer (http://localhost:4983)
 ### Making Changes
 
 1. **Create a branch**
+
    ```bash
    git checkout -b feature/my-feature
    ```
@@ -59,6 +60,7 @@ npm run db:studio        # Open database viewer (http://localhost:4983)
    - Update documentation if needed
 
 3. **Commit changes**
+
    ```bash
    git add .
    git commit -m "feat: add new feature"
@@ -70,6 +72,7 @@ npm run db:studio        # Open database viewer (http://localhost:4983)
    - ✅ TypeScript type checking
 
 4. **Push changes**
+
    ```bash
    git push origin feature/my-feature
    ```
@@ -106,22 +109,20 @@ npm run test:ci
 ### Writing Tests
 
 Tests are located in `src/services/__tests__/`:
+
 - `unit/` - Service-level unit tests
 - `integration/` - API integration tests
 
 **Test file naming:**
+
 - Unit: `src/services/__tests__/unit/service-name.test.ts`
 - Integration: `src/services/__tests__/integration/api-resource.test.ts`
 
 **Example test structure:**
+
 ```typescript
 import { InventoryService } from '@/services/inventory';
-import {
-  getTestDb,
-  cleanDatabase,
-  closeTestDb,
-  createTestUser,
-} from '@/lib/test-utils/database';
+import { getTestDb, cleanDatabase, closeTestDb, createTestUser } from '@/lib/test-utils/database';
 
 describe('MyService', () => {
   let service: MyService;
@@ -152,15 +153,18 @@ describe('MyService', () => {
 All commits and pushes trigger automated checks:
 
 **Pre-commit (fast):**
+
 - Lint staged files
 - Format staged files
 - Type check entire project
 
 **Pre-push (comprehensive):**
+
 - Run full test suite
 - Blocks push if tests fail
 
 **CI (on PR/push to main):**
+
 - Type checking
 - Linting
 - Format checking
@@ -221,6 +225,7 @@ Use conventional commits format:
 ```
 
 **Types:**
+
 - `feat:` New feature
 - `fix:` Bug fix
 - `docs:` Documentation changes
@@ -230,6 +235,7 @@ Use conventional commits format:
 - `chore:` Maintenance tasks
 
 **Examples:**
+
 ```bash
 git commit -m "feat: add container sealing functionality"
 git commit -m "fix: resolve item state transition bug"
@@ -279,6 +285,7 @@ npm run build
 The project uses GitHub Actions for CI/CD:
 
 **On Pull Request:**
+
 - Runs all tests with PostgreSQL and Redis services
 - Type checks
 - Lints
@@ -287,6 +294,7 @@ The project uses GitHub Actions for CI/CD:
 - Reports coverage
 
 **On Push to Main:**
+
 - Same checks as PR
 - Potential for automatic deployment (future)
 
@@ -295,6 +303,7 @@ The project uses GitHub Actions for CI/CD:
 No secrets required for CI - tests use mock API keys.
 
 For production deployment, you'll need:
+
 - `ANTHROPIC_API_KEY`
 - `DATABASE_URL`
 - `REDIS_URL`
@@ -313,13 +322,16 @@ For production deployment, you'll need:
 ## UI Guidelines
 
 ### Component Library
+
 Use shadcn/ui components from `src/components/ui/`:
+
 - **Button** - For all clickable actions
 - **Card** - For content sections (CardHeader, CardContent, CardTitle)
 - **Badge** - For status indicators
 - **Input/Label** - For form fields
 
 ### Styling Conventions
+
 - Use theme variables: `bg-background`, `text-muted-foreground`, `border`
 - Page sections: `space-y-6` for consistent spacing
 - Headings: Add `tracking-tight` class

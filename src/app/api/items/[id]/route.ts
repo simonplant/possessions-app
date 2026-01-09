@@ -27,7 +27,10 @@ export const PATCH = withAuth<RouteParams>(async (request, { userId }, params) =
   const ownership = verifyOwnership(item, item?.userId, userId, 'Item');
   if (!ownership.success) return ownership.response;
 
-  const updatedItem = await inventoryService.updateItem(params!.id, parsed.data as Parameters<typeof inventoryService.updateItem>[1]);
+  const updatedItem = await inventoryService.updateItem(
+    params!.id,
+    parsed.data as Parameters<typeof inventoryService.updateItem>[1]
+  );
   return NextResponse.json({ item: updatedItem });
 });
 

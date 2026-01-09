@@ -1,38 +1,29 @@
-import * as React from "react"
+import * as React from 'react';
 
-import { cn } from "@/lib/utils"
+import { cn } from '@/lib/utils';
 
 /**
  * Base skeleton component with pulse animation
  * Use to create loading placeholders that match your content structure
  */
-function Skeleton({
-  className,
-  ...props
-}: React.ComponentProps<"div">) {
+function Skeleton({ className, ...props }: React.ComponentProps<'div'>) {
   return (
     <div
       data-slot="skeleton"
-      className={cn(
-        "animate-pulse rounded-md bg-muted",
-        className
-      )}
+      className={cn('animate-pulse rounded-md bg-muted', className)}
       {...props}
     />
-  )
+  );
 }
 
 /**
  * Skeleton for Card component - matches Card styling
  */
-function CardSkeleton({ className, ...props }: React.ComponentProps<"div">) {
+function CardSkeleton({ className, ...props }: React.ComponentProps<'div'>) {
   return (
     <div
       data-slot="card-skeleton"
-      className={cn(
-        "bg-card rounded-xl border py-6 shadow-sm space-y-4",
-        className
-      )}
+      className={cn('bg-card rounded-xl border py-6 shadow-sm space-y-4', className)}
       {...props}
     >
       <div className="px-6 space-y-2">
@@ -43,20 +34,17 @@ function CardSkeleton({ className, ...props }: React.ComponentProps<"div">) {
         <Skeleton className="h-8 w-full" />
       </div>
     </div>
-  )
+  );
 }
 
 /**
  * Skeleton for stat cards - matches dashboard stat card styling
  */
-function StatCardSkeleton({ className, ...props }: React.ComponentProps<"div">) {
+function StatCardSkeleton({ className, ...props }: React.ComponentProps<'div'>) {
   return (
     <div
       data-slot="stat-card-skeleton"
-      className={cn(
-        "bg-card rounded-xl border py-6 shadow-sm",
-        className
-      )}
+      className={cn('bg-card rounded-xl border py-6 shadow-sm', className)}
       {...props}
     >
       <div className="px-6 pb-2 flex items-center justify-between">
@@ -68,7 +56,7 @@ function StatCardSkeleton({ className, ...props }: React.ComponentProps<"div">) 
         <Skeleton className="h-3 w-24" />
       </div>
     </div>
-  )
+  );
 }
 
 /**
@@ -78,39 +66,31 @@ function ListItemSkeleton({
   showImage = true,
   className,
   ...props
-}: React.ComponentProps<"div"> & { showImage?: boolean }) {
+}: React.ComponentProps<'div'> & { showImage?: boolean }) {
   return (
     <div
       data-slot="list-item-skeleton"
-      className={cn(
-        "flex items-center gap-4 p-3 rounded-lg",
-        className
-      )}
+      className={cn('flex items-center gap-4 p-3 rounded-lg', className)}
       {...props}
     >
-      {showImage && (
-        <Skeleton className="h-12 w-12 rounded-lg shrink-0" />
-      )}
+      {showImage && <Skeleton className="h-12 w-12 rounded-lg shrink-0" />}
       <div className="flex-1 space-y-2">
         <Skeleton className="h-4 w-3/4" />
         <Skeleton className="h-3 w-1/2" />
       </div>
       <Skeleton className="h-6 w-16 rounded-full" />
     </div>
-  )
+  );
 }
 
 /**
  * Skeleton for property/container cards in grid layout
  */
-function GridCardSkeleton({ className, ...props }: React.ComponentProps<"div">) {
+function GridCardSkeleton({ className, ...props }: React.ComponentProps<'div'>) {
   return (
     <div
       data-slot="grid-card-skeleton"
-      className={cn(
-        "bg-card rounded-xl border py-6 shadow-sm h-full",
-        className
-      )}
+      className={cn('bg-card rounded-xl border py-6 shadow-sm h-full', className)}
       {...props}
     >
       <div className="px-6 pb-3">
@@ -131,36 +111,29 @@ function GridCardSkeleton({ className, ...props }: React.ComponentProps<"div">) 
         </div>
       </div>
     </div>
-  )
+  );
 }
 
 /**
  * Skeleton for form fields
  */
-function FormFieldSkeleton({ className, ...props }: React.ComponentProps<"div">) {
+function FormFieldSkeleton({ className, ...props }: React.ComponentProps<'div'>) {
   return (
-    <div
-      data-slot="form-field-skeleton"
-      className={cn("space-y-2", className)}
-      {...props}
-    >
+    <div data-slot="form-field-skeleton" className={cn('space-y-2', className)} {...props}>
       <Skeleton className="h-4 w-20" />
       <Skeleton className="h-9 w-full rounded-md" />
     </div>
-  )
+  );
 }
 
 /**
  * Skeleton for page header with title and action button
  */
-function PageHeaderSkeleton({ className, ...props }: React.ComponentProps<"div">) {
+function PageHeaderSkeleton({ className, ...props }: React.ComponentProps<'div'>) {
   return (
     <div
       data-slot="page-header-skeleton"
-      className={cn(
-        "flex items-center justify-between",
-        className
-      )}
+      className={cn('flex items-center justify-between', className)}
       {...props}
     >
       <div className="space-y-1">
@@ -169,20 +142,17 @@ function PageHeaderSkeleton({ className, ...props }: React.ComponentProps<"div">
       </div>
       <Skeleton className="h-9 w-28 rounded-md" />
     </div>
-  )
+  );
 }
 
 /**
  * Skeleton for a chart/analytics area
  */
-function ChartSkeleton({ className, ...props }: React.ComponentProps<"div">) {
+function ChartSkeleton({ className, ...props }: React.ComponentProps<'div'>) {
   return (
     <div
       data-slot="chart-skeleton"
-      className={cn(
-        "bg-card rounded-xl border py-6 shadow-sm",
-        className
-      )}
+      className={cn('bg-card rounded-xl border py-6 shadow-sm', className)}
       {...props}
     >
       <div className="px-6 pb-4">
@@ -192,7 +162,7 @@ function ChartSkeleton({ className, ...props }: React.ComponentProps<"div">) {
         <Skeleton className="h-48 w-full rounded-lg" />
       </div>
     </div>
-  )
+  );
 }
 
 export {
@@ -204,4 +174,4 @@ export {
   FormFieldSkeleton,
   PageHeaderSkeleton,
   ChartSkeleton,
-}
+};

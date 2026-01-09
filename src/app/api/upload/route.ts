@@ -15,7 +15,9 @@ export const POST = withAuth(async (request) => {
   // Validate file type
   const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/heic'];
   if (!allowedTypes.includes(file.type)) {
-    return ApiError.badRequest('Invalid file type. Only JPEG, PNG, WebP, and HEIC images are allowed.');
+    return ApiError.badRequest(
+      'Invalid file type. Only JPEG, PNG, WebP, and HEIC images are allowed.'
+    );
   }
 
   // Validate file size (10MB max)

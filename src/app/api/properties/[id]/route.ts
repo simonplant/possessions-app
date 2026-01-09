@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { ServiceFactory } from '@/lib/service-factory';
-import { withAuth, verifyOwnershipExplicit, parseJsonBody } from '@/lib/api';
+import { withAuth, verifyOwnershipExplicit, parseJsonBody, ApiError } from '@/lib/api';
 
 const factory = ServiceFactory.getInstance();
 const inventoryService = factory.getInventoryService();
@@ -46,6 +46,22 @@ export const DELETE = withAuth<RouteParams>(async (_request, { userId }, params)
 
   const ownership = verifyOwnershipExplicit(property, property?.userId, userId, 'Property');
   if (!ownership.success) return ownership.response;
+
+  const verifiedProperty = ownership.resource;
+
+  // Prevent deletion if property has items (data integrity protection)
+  if (verifiedProperty.items && verifiedProperty.items.length > 0) {
+    return ApiError.badRequest(
+      `Cannot delete property with ${verifiedProperty.items.length} item(s). Move or delete items first.`
+    );
+  }
+
+  // Prevent deletion if property has containers
+  if (verifiedProperty.containers && verifiedProperty.containers.length > 0) {
+    return ApiError.badRequest(
+      `Cannot delete property with ${verifiedProperty.containers.length} container(s). Move or delete containers first.`
+    );
+  }
 
   await inventoryService.deleteProperty(params!.id);
   return NextResponse.json({ message: 'Property deleted successfully' });

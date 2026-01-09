@@ -1,4 +1,4 @@
-import { pgTable, text, timestamp, uuid, varchar, jsonb } from 'drizzle-orm/pg-core';
+import { pgTable, text, timestamp, uuid, varchar, jsonb, index } from 'drizzle-orm/pg-core';
 import { items } from './items';
 import { properties } from './properties';
 import { locations } from './locations';
@@ -20,58 +20,68 @@ import { containers } from './containers';
  * - actor (who made the change)
  * - timestamp
  */
-export const itemHistory = pgTable('item_history', {
-  id: uuid('id').defaultRandom().primaryKey(),
+export const itemHistory = pgTable(
+  'item_history',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
 
-  // Item reference
-  itemId: uuid('item_id')
-    .notNull()
-    .references(() => items.id, { onDelete: 'cascade' }),
+    // Item reference
+    itemId: uuid('item_id')
+      .notNull()
+      .references(() => items.id, { onDelete: 'cascade' }),
 
-  // Event type
-  eventType: varchar('event_type', { length: 50 }).notNull(),
-  // 'created', 'moved', 'state_changed', 'packed', 'unpacked',
-  // 'loaned', 'returned', 'updated', 'deleted'
+    // Event type
+    eventType: varchar('event_type', { length: 50 }).notNull(),
+    // 'created', 'moved', 'state_changed', 'packed', 'unpacked',
+    // 'loaned', 'returned', 'updated', 'deleted'
 
-  // State transitions (nullable - only for state change events)
-  previousState: varchar('previous_state', { length: 50 }),
-  newState: varchar('new_state', { length: 50 }),
+    // State transitions (nullable - only for state change events)
+    previousState: varchar('previous_state', { length: 50 }),
+    newState: varchar('new_state', { length: 50 }),
 
-  // Location transitions (nullable - only for move events)
-  fromPropertyId: uuid('from_property_id').references(() => properties.id, {
-    onDelete: 'set null',
-  }),
-  fromLocationId: uuid('from_location_id').references(() => locations.id, {
-    onDelete: 'set null',
-  }),
-  fromContainerId: uuid('from_container_id').references(() => containers.id, {
-    onDelete: 'set null',
-  }),
+    // Location transitions (nullable - only for move events)
+    fromPropertyId: uuid('from_property_id').references(() => properties.id, {
+      onDelete: 'set null',
+    }),
+    fromLocationId: uuid('from_location_id').references(() => locations.id, {
+      onDelete: 'set null',
+    }),
+    fromContainerId: uuid('from_container_id').references(() => containers.id, {
+      onDelete: 'set null',
+    }),
 
-  toPropertyId: uuid('to_property_id').references(() => properties.id, {
-    onDelete: 'set null',
-  }),
-  toLocationId: uuid('to_location_id').references(() => locations.id, {
-    onDelete: 'set null',
-  }),
-  toContainerId: uuid('to_container_id').references(() => containers.id, {
-    onDelete: 'set null',
-  }),
+    toPropertyId: uuid('to_property_id').references(() => properties.id, {
+      onDelete: 'set null',
+    }),
+    toLocationId: uuid('to_location_id').references(() => locations.id, {
+      onDelete: 'set null',
+    }),
+    toContainerId: uuid('to_container_id').references(() => containers.id, {
+      onDelete: 'set null',
+    }),
 
-  // Actor tracking
-  actorId: text('actor_id'), // User ID who triggered the event
-  actorType: varchar('actor_type', { length: 50 }).default('user').notNull(), // 'user', 'system', 'api'
+    // Actor tracking
+    actorId: text('actor_id'), // User ID who triggered the event
+    actorType: varchar('actor_type', { length: 50 }).default('user').notNull(), // 'user', 'system', 'api'
 
-  // Evidence and context
-  evidencePhotoUrl: text('evidence_photo_url'), // Photo proof of the event (moving, packing, etc.)
-  metadata: jsonb('metadata'), // Flexible event-specific data
+    // Evidence and context
+    evidencePhotoUrl: text('evidence_photo_url'), // Photo proof of the event (moving, packing, etc.)
+    metadata: jsonb('metadata'), // Flexible event-specific data
 
-  // Notes
-  notes: text('notes'), // User-provided context
+    // Notes
+    notes: text('notes'), // User-provided context
 
-  // Timestamp (immutable - set on creation)
-  createdAt: timestamp('created_at').defaultNow().notNull(),
-});
+    // Timestamp (immutable - set on creation)
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+  },
+  (table) => ({
+    // Performance indexes for history queries
+    itemIdIdx: index('item_history_item_id_idx').on(table.itemId),
+    createdAtIdx: index('item_history_created_at_idx').on(table.createdAt),
+    // Composite index for timeline queries (item + time order)
+    itemTimelineIdx: index('item_history_item_timeline_idx').on(table.itemId, table.createdAt),
+  })
+);
 
 /**
  * Event type enum for type safety

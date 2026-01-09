@@ -29,16 +29,19 @@
 ## What NOT to Do
 
 ❌ **Don't add backwards compatibility layers**
+
 - No old schema support
 - No "legacy" code paths
 - No migration scripts unless migrating real data
 
 ❌ **Don't keep unused code**
+
 - Delete old implementations
 - Remove deprecated methods
 - No commented-out code
 
 ❌ **Don't assume legacy requirements**
+
 - This is a NEW app
 - Start fresh, stay fresh
 - No baggage from imaginary old systems
@@ -46,16 +49,19 @@
 ## What TO Do
 
 ✅ **Implement clean, modern solutions**
+
 - Latest best practices
 - Minimal, elegant code
 - Well-documented when necessary
 
 ✅ **Ask before adding complexity**
+
 - "Should we support migration from X?"
 - "Do you need backwards compatibility?"
 - "Is there existing data to migrate?"
 
 ✅ **Keep it simple**
+
 - One schema
 - One implementation
 - One source of truth
@@ -63,6 +69,7 @@
 ## Applied to This Project
 
 This Possessions App is a **brand new prototype**:
+
 - No existing users
 - No existing data
 - No old system to migrate from
@@ -71,12 +78,14 @@ This Possessions App is a **brand new prototype**:
 ### Schema
 
 ✅ **CORRECT**:
+
 - `properties` - Unified property model
 - `locations` - Fixed areas
 - `containers` - Movable units
 - `items` - With clean state enum
 
 ❌ **WRONG** (removed):
+
 - ~~`homes` and `rooms` tables~~
 - ~~`storageUnits` and `boxes` tables~~
 - ~~Dual-schema support~~
@@ -86,6 +95,7 @@ This Possessions App is a **brand new prototype**:
 ## Remember
 
 **When in doubt, ask the user:**
+
 - "Is this a new app or are you migrating from something?"
 - "Do you have existing data that needs to be preserved?"
 - "Should we support the old system alongside the new one?"
@@ -94,4 +104,4 @@ This Possessions App is a **brand new prototype**:
 
 ---
 
-*This policy ensures the codebase stays maintainable, understandable, and production-ready without unnecessary complexity.*
+_This policy ensures the codebase stays maintainable, understandable, and production-ready without unnecessary complexity._

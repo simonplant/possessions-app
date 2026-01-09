@@ -40,12 +40,7 @@
       "admin",
       "accessibility"
     ],
-    "priorities": [
-      "must",
-      "should",
-      "could",
-      "future"
-    ],
+    "priorities": ["must", "should", "could", "future"],
     "acceptanceCriteriaAdded": true,
     "acceptanceCriteriaEnhanced": true,
     "enhancedAt": "2026-01-07",
@@ -101,9 +96,7 @@
         "Add database connection status indicator"
       ],
       "passes": true,
-      "dependencies": [
-        "F1-001"
-      ],
+      "dependencies": ["F1-001"],
       "acceptanceCriteria": [
         "IndexedDB database initializes successfully on first app load",
         "Database schema includes tables for items, locations, containers, properties, and history",
@@ -130,9 +123,7 @@
         "Export all types from central types/index.ts"
       ],
       "passes": true,
-      "dependencies": [
-        "F1-001"
-      ],
+      "dependencies": ["F1-001"],
       "acceptanceCriteria": [
         "Item interface includes all required fields: id, name, category, photos, locationId, containerId, state, estimatedValue, notes, createdAt, updatedAt",
         "ItemState enum includes: DRAFT, ACTIVE, PACKED, STORED, LOANED, ARCHIVED, UNKNOWN",
@@ -159,10 +150,7 @@
         "Add error handling wrapper for all service methods"
       ],
       "passes": true,
-      "dependencies": [
-        "F1-002",
-        "F1-003"
-      ],
+      "dependencies": ["F1-002", "F1-003"],
       "acceptanceCriteria": [
         "BaseService provides create, read, update, delete, and list operations",
         "InventoryService correctly implements all Item CRUD operations",
@@ -189,9 +177,7 @@
         "Log all property operations to history"
       ],
       "passes": true,
-      "dependencies": [
-        "F1-004"
-      ],
+      "dependencies": ["F1-004"],
       "acceptanceCriteria": [
         "createProperty accepts name (required), type (home/storage), and optional address",
         "getProperty returns complete property data including nested locations",
@@ -229,9 +215,7 @@
         "Implement deleteLocation with item reassignment prompt"
       ],
       "passes": true,
-      "dependencies": [
-        "A2-001"
-      ],
+      "dependencies": ["A2-001"],
       "acceptanceCriteria": [
         "createLocation accepts name, propertyId (required), and optional parentId for nesting",
         "getLocation returns location with full parent chain for breadcrumb display",
@@ -270,10 +254,7 @@
         "Complete setup in under 90 seconds"
       ],
       "passes": true,
-      "dependencies": [
-        "A2-001",
-        "A2-002"
-      ],
+      "dependencies": ["A2-001", "A2-002"],
       "acceptanceCriteria": [
         "Location setup screen guides user through creating first property",
         "Common room presets include: Living Room, Kitchen, Bedroom, Bathroom, Garage, Office, Basement, Attic",
@@ -307,9 +288,7 @@
         "Handle camera errors with fallback to file picker"
       ],
       "passes": true,
-      "dependencies": [
-        "F1-001"
-      ],
+      "dependencies": ["F1-001"],
       "acceptanceCriteria": [
         "Camera permission is requested with clear explanation of purpose",
         "Live camera preview displays without noticeable lag",
@@ -341,9 +320,7 @@
         "Integrate as alternative to camera capture"
       ],
       "passes": true,
-      "dependencies": [
-        "F1-001"
-      ],
+      "dependencies": ["F1-001"],
       "acceptanceCriteria": [
         "File picker accepts JPEG, PNG, HEIC, and WebP image formats",
         "Multiple images can be selected at once for batch processing",
@@ -376,9 +353,7 @@
         "Add confidence indicator to suggestions"
       ],
       "passes": true,
-      "dependencies": [
-        "B1-001"
-      ],
+      "dependencies": ["B1-001"],
       "acceptanceCriteria": [
         "Vision API receives image and returns item name, category, and estimated value",
         "Structured response is parsed into ItemSuggestion object",
@@ -410,10 +385,7 @@
         "Log CREATED event to history with actor and evidence"
       ],
       "passes": true,
-      "dependencies": [
-        "F1-004",
-        "B1-001"
-      ],
+      "dependencies": ["F1-004", "B1-001"],
       "acceptanceCriteria": [
         "createItem stores photo blob, name, category, and locationId",
         "Unique item ID is generated using UUID v4 format",
@@ -448,12 +420,7 @@
         "Navigate to item detail or return to capture for next item"
       ],
       "passes": true,
-      "dependencies": [
-        "B1-001",
-        "B1-002",
-        "B1-003",
-        "B1-004"
-      ],
+      "dependencies": ["B1-001", "B1-002", "B1-003", "B1-004"],
       "acceptanceCriteria": [
         "Capture screen shows camera preview or file picker toggle",
         "AI suggestions display below captured photo with accept/edit/reject buttons",
@@ -485,9 +452,7 @@
         "Target: photo to saved item < 10 seconds"
       ],
       "passes": true,
-      "dependencies": [
-        "B1-005"
-      ],
+      "dependencies": ["B1-005"],
       "acceptanceCriteria": [
         "Capture flow timing is measured and logged for each item",
         "Image compression produces files under 500KB while maintaining quality",
@@ -519,10 +484,7 @@
         "Implement deleteContainer with contents handling"
       ],
       "passes": true,
-      "dependencies": [
-        "F1-004",
-        "A2-002"
-      ],
+      "dependencies": ["F1-004", "A2-002"],
       "acceptanceCriteria": [
         "createContainer accepts name, locationId, and optional photo",
         "Container names auto-increment (Box 1, Box 2) within same location",
@@ -560,9 +522,7 @@
         "Target: container created in < 15 seconds"
       ],
       "passes": true,
-      "dependencies": [
-        "B3-001"
-      ],
+      "dependencies": ["B3-001"],
       "acceptanceCriteria": [
         "Container creation form has name and location fields",
         "Auto-suggested name combines location + sequential number (Kitchen Box 1)",
@@ -593,9 +553,7 @@
         "Implement case-insensitive matching"
       ],
       "passes": true,
-      "dependencies": [
-        "B1-004"
-      ],
+      "dependencies": ["B1-004"],
       "acceptanceCriteria": [
         "searchItems accepts text query and returns matching items",
         "Search matches against item name, category, and notes fields",
@@ -630,9 +588,7 @@
         "Target: results appear in < 1 second"
       ],
       "passes": true,
-      "dependencies": [
-        "D1-001"
-      ],
+      "dependencies": ["D1-001"],
       "acceptanceCriteria": [
         "Search screen has prominent search input with auto-focus",
         "Recent items display when search input is empty",
@@ -665,10 +621,7 @@
         "Return updated item"
       ],
       "passes": true,
-      "dependencies": [
-        "B1-004",
-        "A2-002"
-      ],
+      "dependencies": ["B1-004", "A2-002"],
       "acceptanceCriteria": [
         "moveItem updates locationId and optionally containerId",
         "MOVED history event records fromLocation and toLocation",
@@ -702,9 +655,7 @@
         "Update item detail to show new location"
       ],
       "passes": true,
-      "dependencies": [
-        "E1-001"
-      ],
+      "dependencies": ["E1-001"],
       "acceptanceCriteria": [
         "'Move' action is accessible from item detail screen action menu",
         "Location picker highlights current location with 'Current' label",
@@ -735,9 +686,7 @@
         "Make Add button prominent (FAB style)"
       ],
       "passes": true,
-      "dependencies": [
-        "F1-001"
-      ],
+      "dependencies": ["F1-001"],
       "acceptanceCriteria": [
         "Bottom navigation has 5 tabs: Home, Search, Add, Locations, Settings",
         "Active tab is visually highlighted with color and/or icon change",
@@ -768,10 +717,7 @@
         "Pull-to-refresh gesture"
       ],
       "passes": true,
-      "dependencies": [
-        "UI-001",
-        "D1-001"
-      ],
+      "dependencies": ["UI-001", "D1-001"],
       "acceptanceCriteria": [
         "Dashboard shows total item count prominently",
         "Recent items section shows last 5 added or modified items",
@@ -803,9 +749,7 @@
         "Show creation date and last modified"
       ],
       "passes": true,
-      "dependencies": [
-        "B1-004"
-      ],
+      "dependencies": ["B1-004"],
       "acceptanceCriteria": [
         "Item detail shows photo(s) prominently in hero section",
         "Name, category, and location breadcrumb display below photo",
@@ -836,10 +780,7 @@
         "Breadcrumb navigation for deep hierarchies"
       ],
       "passes": true,
-      "dependencies": [
-        "A2-002",
-        "B3-001"
-      ],
+      "dependencies": ["A2-002", "B3-001"],
       "acceptanceCriteria": [
         "Location browser starts at property list level",
         "Tapping property drills into its locations",
@@ -871,10 +812,7 @@
         "Show visual feedback on successful scan"
       ],
       "passes": true,
-      "dependencies": [
-        "B1-001",
-        "B3-001"
-      ],
+      "dependencies": ["B1-001", "B3-001"],
       "acceptanceCriteria": [
         "QR scanner library loads without blocking main thread",
         "QR scanner reuses camera feed from capture component",
@@ -906,9 +844,7 @@
         "Test on iOS Safari and Android Chrome"
       ],
       "passes": true,
-      "dependencies": [
-        "F1-001"
-      ],
+      "dependencies": ["F1-001"],
       "acceptanceCriteria": [
         "manifest.json includes app name, icons, theme color, and display mode",
         "Service worker caches static assets and app shell for offline access",
@@ -934,10 +870,8 @@
         "Preserve local data when user later creates account",
         "Display 'Local only' indicator in settings"
       ],
-      "passes": false,
-      "dependencies": [
-        "F1-002"
-      ],
+      "passes": true,
+      "dependencies": ["F1-002"],
       "acceptanceCriteria": [
         "App launches and functions without requiring sign-in",
         "All data is stored in local IndexedDB in local-only mode",
@@ -970,10 +904,8 @@
         "Store auth tokens securely",
         "Handle token refresh"
       ],
-      "passes": false,
-      "dependencies": [
-        "F1-001"
-      ],
+      "passes": true,
+      "dependencies": ["F1-001"],
       "acceptanceCriteria": [
         "Email/password sign-up creates account with email verification",
         "Sign-in works with email/password combination",
@@ -1002,10 +934,8 @@
         "Redirect to app after successful auth",
         "Target: account creation < 60 seconds"
       ],
-      "passes": false,
-      "dependencies": [
-        "A1-002"
-      ],
+      "passes": true,
+      "dependencies": ["A1-002"],
       "acceptanceCriteria": [
         "Sign-in screen shows email/password fields and SSO buttons",
         "Sign-up screen collects email, password, and password confirmation",
@@ -1039,9 +969,7 @@
         "Add toggle in settings"
       ],
       "passes": false,
-      "dependencies": [
-        "A1-002"
-      ],
+      "dependencies": ["A1-002"],
       "acceptanceCriteria": [
         "Face ID / Touch ID prompt appears on app launch when enabled",
         "Biometric authentication works on supported iOS and Android devices",
@@ -1075,10 +1003,8 @@
         "Set up connection pooling",
         "Test basic CRUD operations"
       ],
-      "passes": false,
-      "dependencies": [
-        "F1-003"
-      ],
+      "passes": true,
+      "dependencies": ["F1-003"],
       "acceptanceCriteria": [
         "PostgreSQL database is provisioned and accessible",
         "Drizzle ORM schema matches TypeScript type definitions",
@@ -1105,11 +1031,8 @@
         "Add authentication middleware",
         "Add request validation with Zod"
       ],
-      "passes": false,
-      "dependencies": [
-        "F2-001",
-        "A1-002"
-      ],
+      "passes": true,
+      "dependencies": ["F2-001", "A1-002"],
       "acceptanceCriteria": [
         "API routes follow RESTful conventions (GET, POST, PUT, DELETE)",
         "Items API supports create, read, update, delete, and list operations",
@@ -1139,10 +1062,7 @@
         "Show sync status indicator in UI"
       ],
       "passes": false,
-      "dependencies": [
-        "F1-002",
-        "F2-002"
-      ],
+      "dependencies": ["F1-002", "F2-002"],
       "acceptanceCriteria": [
         "SyncService maintains queue of pending local changes",
         "Local changes are marked with 'pending sync' status",
@@ -1172,9 +1092,7 @@
         "Handle upload failures with retry queue"
       ],
       "passes": false,
-      "dependencies": [
-        "F2-002"
-      ],
+      "dependencies": ["F2-002"],
       "acceptanceCriteria": [
         "Cloud storage bucket is configured with appropriate access controls",
         "Photos upload in background after local save completes",
@@ -1204,10 +1122,7 @@
         "Show capture count during session"
       ],
       "passes": false,
-      "dependencies": [
-        "B1-001",
-        "B1-003"
-      ],
+      "dependencies": ["B1-001", "B1-003"],
       "acceptanceCriteria": [
         "Batch capture keeps camera feed active between shots",
         "Each photo capture adds thumbnail to visible strip",
@@ -1241,9 +1156,7 @@
         "Target: 25 items in < 15 minutes"
       ],
       "passes": false,
-      "dependencies": [
-        "B2-001"
-      ],
+      "dependencies": ["B2-001"],
       "acceptanceCriteria": [
         "Captured items display in scrollable grid with thumbnails",
         "Each item shows AI-suggested name with edit option",
@@ -1275,10 +1188,7 @@
         "Log all item additions to history"
       ],
       "passes": false,
-      "dependencies": [
-        "B3-001",
-        "B1-005"
-      ],
+      "dependencies": ["B3-001", "B1-005"],
       "acceptanceCriteria": [
         "Container detail has 'Add items' action button",
         "Item picker allows selecting multiple existing items",
@@ -1310,9 +1220,7 @@
         "Provide undo for recent edits"
       ],
       "passes": false,
-      "dependencies": [
-        "B1-004"
-      ],
+      "dependencies": ["B1-004"],
       "acceptanceCriteria": [
         "updateItem accepts partial updates (only changed fields)",
         "Field-level changes are logged to history (old value, new value)",
@@ -1344,10 +1252,7 @@
         "Target: edit flow < 3 taps for common corrections"
       ],
       "passes": false,
-      "dependencies": [
-        "B8-001",
-        "UI-003"
-      ],
+      "dependencies": ["B8-001", "UI-003"],
       "acceptanceCriteria": [
         "Item name field becomes editable on tap",
         "Category field opens picker with current selection highlighted",
@@ -1377,10 +1282,8 @@
         "Allow bulk category assignment",
         "Filter items by category"
       ],
-      "passes": false,
-      "dependencies": [
-        "B1-004"
-      ],
+      "passes": true,
+      "dependencies": ["B1-004"],
       "acceptanceCriteria": [
         "Items have category field accepting taxonomy or custom values",
         "Predefined taxonomy includes 15+ common categories",
@@ -1413,10 +1316,8 @@
         "Show recently used categories first",
         "Allow creating custom category"
       ],
-      "passes": false,
-      "dependencies": [
-        "C1-001"
-      ],
+      "passes": true,
+      "dependencies": ["C1-001"],
       "acceptanceCriteria": [
         "Category picker opens as modal overlay",
         "Full taxonomy displays with icons for visual recognition",
@@ -1447,9 +1348,7 @@
         "Test with common misspellings"
       ],
       "passes": false,
-      "dependencies": [
-        "D1-001"
-      ],
+      "dependencies": ["D1-001"],
       "acceptanceCriteria": [
         "Fuzzy matching finds 'sofa' when searching 'couch'",
         "Common synonyms are mapped (TV/television, fridge/refrigerator)",
@@ -1483,9 +1382,7 @@
         "Allow clearing individual or all filters"
       ],
       "passes": false,
-      "dependencies": [
-        "D1-002"
-      ],
+      "dependencies": ["D1-002"],
       "acceptanceCriteria": [
         "Filter button shows on search screen with filter count badge",
         "Filter panel includes location, category, and value range options",
@@ -1518,9 +1415,7 @@
         "Fall back to keyword search if NLP fails"
       ],
       "passes": false,
-      "dependencies": [
-        "D1-001"
-      ],
+      "dependencies": ["D1-001"],
       "acceptanceCriteria": [
         "Parser recognizes 'Where is my X?' pattern",
         "Parser handles 'the', 'my', 'that' articles naturally",
@@ -1554,10 +1449,7 @@
         "One-tap update if location is wrong"
       ],
       "passes": false,
-      "dependencies": [
-        "D1-002",
-        "E1-002"
-      ],
+      "dependencies": ["D1-002", "E1-002"],
       "acceptanceCriteria": [
         "Search results show item photo prominently",
         "Full location path displays (Home > Kitchen > Cabinet)",
@@ -1590,10 +1482,7 @@
         "Navigate to item detail on tap"
       ],
       "passes": false,
-      "dependencies": [
-        "B3-001",
-        "B4-001"
-      ],
+      "dependencies": ["B3-001", "B4-001"],
       "acceptanceCriteria": [
         "Container detail shows name, location, and container photo",
         "Item list shows all contents with thumbnails",
@@ -1624,10 +1513,7 @@
         "Return updated container with contents"
       ],
       "passes": false,
-      "dependencies": [
-        "B3-001",
-        "E1-001"
-      ],
+      "dependencies": ["B3-001", "E1-001"],
       "acceptanceCriteria": [
         "moveContainer updates container's locationId",
         "Items inside container retain containerId (no location update needed)",
@@ -1659,10 +1545,7 @@
         "Update container detail with new location"
       ],
       "passes": false,
-      "dependencies": [
-        "E2-001",
-        "D3-001"
-      ],
+      "dependencies": ["E2-001", "D3-001"],
       "acceptanceCriteria": [
         "'Move' action appears in container detail action menu",
         "Location picker shows all valid destinations",
@@ -1694,9 +1577,7 @@
         "Show 'You can always leave' message"
       ],
       "passes": false,
-      "dependencies": [
-        "A1-003"
-      ],
+      "dependencies": ["A1-003"],
       "acceptanceCriteria": [
         "Settings screen has clear section organization",
         "Account section shows email and sign out button",
@@ -1729,9 +1610,7 @@
         "Fall back to AI recognition if lookup fails"
       ],
       "passes": false,
-      "dependencies": [
-        "B1-001"
-      ],
+      "dependencies": ["B1-001"],
       "acceptanceCriteria": [
         "Barcode scanner detects UPC and EAN formats",
         "Scanner activates in camera feed alongside QR scanning",
@@ -1763,9 +1642,7 @@
         "Sync automatically when connection restored"
       ],
       "passes": false,
-      "dependencies": [
-        "F2-003"
-      ],
+      "dependencies": ["F2-003"],
       "acceptanceCriteria": [
         "Online/offline status is detected accurately",
         "Offline banner appears at top of screen when disconnected",
@@ -1794,9 +1671,7 @@
         "Enable storage workflows when unit exists"
       ],
       "passes": false,
-      "dependencies": [
-        "A2-001"
-      ],
+      "dependencies": ["A2-001"],
       "acceptanceCriteria": [
         "'Storage Unit' property type available in property creation",
         "Facility name and address fields are optional",
@@ -1830,9 +1705,7 @@
         "Track acceptance rate by confidence level"
       ],
       "passes": false,
-      "dependencies": [
-        "B1-003"
-      ],
+      "dependencies": ["B1-003"],
       "acceptanceCriteria": [
         "Confidence value (0-100) is parsed from Claude response",
         "High (>80), medium (50-80), low (<50) thresholds are displayed",
@@ -1864,10 +1737,7 @@
         "Respect privacy (no remote training)"
       ],
       "passes": false,
-      "dependencies": [
-        "B1-003",
-        "B8-001"
-      ],
+      "dependencies": ["B1-003", "B8-001"],
       "acceptanceCriteria": [
         "User corrections to AI suggestions are logged locally",
         "Correction patterns are stored in user's local data",
@@ -1899,10 +1769,7 @@
         "Show move dashboard with progress"
       ],
       "passes": false,
-      "dependencies": [
-        "A2-001",
-        "C3-001"
-      ],
+      "dependencies": ["A2-001", "C3-001"],
       "acceptanceCriteria": [
         "MoveProject entity stores dates, origin property, destination details",
         "'New Move' action accessible from dashboard or menu",
@@ -1934,9 +1801,7 @@
         "Allow project archival on completion"
       ],
       "passes": false,
-      "dependencies": [
-        "B1-004"
-      ],
+      "dependencies": ["B1-004"],
       "acceptanceCriteria": [
         "Project entity includes type (move/declutter/audit), name, status, items",
         "createProject initializes project with type and name",
@@ -1968,9 +1833,7 @@
         "Export packing plan as checklist"
       ],
       "passes": false,
-      "dependencies": [
-        "WF-001"
-      ],
+      "dependencies": ["WF-001"],
       "acceptanceCriteria": [
         "Packing plan generates task per room in origin property",
         "Tasks ordered: non-essential first, kitchen/essentials last",
@@ -2005,10 +1868,7 @@
         "Complete room when all items packed or skipped"
       ],
       "passes": false,
-      "dependencies": [
-        "WF-002",
-        "B4-001"
-      ],
+      "dependencies": ["WF-002", "B4-001"],
       "acceptanceCriteria": [
         "Room selection starts packing session for that room",
         "Containers auto-create with room-based naming (Kitchen Box 1)",
@@ -2040,9 +1900,7 @@
         "Export label sheet as PDF"
       ],
       "passes": false,
-      "dependencies": [
-        "B3-001"
-      ],
+      "dependencies": ["B3-001"],
       "acceptanceCriteria": [
         "QR code generates for each container with unique ID",
         "Container record stores qrCodeId linking to generated code",
@@ -2074,9 +1932,7 @@
         "Fall back to PDF download if printing unavailable"
       ],
       "passes": false,
-      "dependencies": [
-        "WF-004"
-      ],
+      "dependencies": ["WF-004"],
       "acceptanceCriteria": [
         "Print label action offers network printer option",
         "Browser print dialog opens with label content",
@@ -2108,10 +1964,7 @@
         "Bulk update items to destination room"
       ],
       "passes": false,
-      "dependencies": [
-        "WF-003",
-        "CAP-001"
-      ],
+      "dependencies": ["WF-003", "CAP-001"],
       "acceptanceCriteria": [
         "Destination property creates automatically from move project details",
         "Rooms can be created for destination during unpacking",
@@ -2144,9 +1997,7 @@
         "Optionally archive empty container"
       ],
       "passes": false,
-      "dependencies": [
-        "E2-001"
-      ],
+      "dependencies": ["E2-001"],
       "acceptanceCriteria": [
         "unpackContainer updates all contained items' locations in bulk",
         "All items state changes from PACKED to ACTIVE",
@@ -2180,10 +2031,7 @@
         "Show success with link to room"
       ],
       "passes": false,
-      "dependencies": [
-        "E3-001",
-        "D3-001"
-      ],
+      "dependencies": ["E3-001", "D3-001"],
       "acceptanceCriteria": [
         "Unpack flow shows all items in container with checkboxes",
         "Bulk location assignment applies to all selected items",
@@ -2214,10 +2062,7 @@
         "Quick actions: Pack next room, Print labels, View box list"
       ],
       "passes": false,
-      "dependencies": [
-        "WF-001",
-        "WF-003"
-      ],
+      "dependencies": ["WF-001", "WF-003"],
       "acceptanceCriteria": [
         "Unpack item screen shows photo and original location",
         "Location picker defaults to suggested destination room",
@@ -2249,9 +2094,7 @@
         "Include in packing checklist"
       ],
       "passes": false,
-      "dependencies": [
-        "B3-001"
-      ],
+      "dependencies": ["B3-001"],
       "acceptanceCriteria": [
         "Essentials container has special type marker",
         "Suggested essentials: medications, phone chargers, toiletries, change of clothes",
@@ -2283,9 +2126,7 @@
         "Update lastVerified on confirmation"
       ],
       "passes": false,
-      "dependencies": [
-        "B1-004"
-      ],
+      "dependencies": ["B1-004"],
       "acceptanceCriteria": [
         "lastVerified timestamp updates on verification confirmation",
         "Staleness score calculated from time since last verification",
@@ -2317,9 +2158,7 @@
         "Show next stale item or completion message"
       ],
       "passes": false,
-      "dependencies": [
-        "DATA-001"
-      ],
+      "dependencies": ["DATA-001"],
       "acceptanceCriteria": [
         "Verification prompt shows item photo prominently",
         "'Still here?' with Yes/No buttons clearly visible",
@@ -2350,9 +2189,7 @@
         "Log LOANED and RETURNED events"
       ],
       "passes": false,
-      "dependencies": [
-        "B1-004"
-      ],
+      "dependencies": ["B1-004"],
       "acceptanceCriteria": [
         "Loan entity stores itemId, borrower name, dates (lent, expected return)",
         "loanItem sets item state to LOANED",
@@ -2384,10 +2221,7 @@
         "Mark returned from list or item detail"
       ],
       "passes": false,
-      "dependencies": [
-        "E4-001",
-        "UI-003"
-      ],
+      "dependencies": ["E4-001", "UI-003"],
       "acceptanceCriteria": [
         "'Loan' action available from item detail actions",
         "Loan form collects borrower name and optional return date",
@@ -2418,9 +2252,7 @@
         "Quick action to mark returned or extend"
       ],
       "passes": false,
-      "dependencies": [
-        "E4-002"
-      ],
+      "dependencies": ["E4-002"],
       "acceptanceCriteria": [
         "Background job checks for overdue loans daily",
         "Overdue count badge shows on loans navigation item",
@@ -2452,9 +2284,7 @@
         "Show confidence range (e.g., $50-100)"
       ],
       "passes": false,
-      "dependencies": [
-        "B1-003"
-      ],
+      "dependencies": ["B1-003"],
       "acceptanceCriteria": [
         "Vision prompt requests estimated replacement value",
         "Value parsed from response as numeric range or single value",
@@ -2486,9 +2316,7 @@
         "Generate missing items report"
       ],
       "passes": false,
-      "dependencies": [
-        "WF-003"
-      ],
+      "dependencies": ["WF-003"],
       "acceptanceCriteria": [
         "Query identifies items with PACKED state after move completion",
         "Query finds items with lastLocation at origin property",
@@ -2521,11 +2349,7 @@
         "Target: first item in < 3 minutes"
       ],
       "passes": false,
-      "dependencies": [
-        "A1-003",
-        "A2-003",
-        "B1-005"
-      ],
+      "dependencies": ["A1-003", "A2-003", "B1-005"],
       "acceptanceCriteria": [
         "Welcome screen communicates value proposition clearly",
         "Sign-in options shown with 'Continue without account' option",
@@ -2556,9 +2380,7 @@
         "Enable deposit/retrieve workflows"
       ],
       "passes": false,
-      "dependencies": [
-        "A3-001"
-      ],
+      "dependencies": ["A3-001"],
       "acceptanceCriteria": [
         "Storage unit creates as property with type 'storage'",
         "Zones (shelves, rows, sections) are optional locations within unit",
@@ -2593,10 +2415,7 @@
         "Update item states to STORED"
       ],
       "passes": false,
-      "dependencies": [
-        "WF-009",
-        "B4-001"
-      ],
+      "dependencies": ["WF-009", "B4-001"],
       "acceptanceCriteria": [
         "Deposit session scopes to specific storage unit",
         "Containers can be created or selected for deposit",
@@ -2629,10 +2448,7 @@
         "Target: retrieval update in one quick flow"
       ],
       "passes": false,
-      "dependencies": [
-        "WF-009",
-        "D1-002"
-      ],
+      "dependencies": ["WF-009", "D1-002"],
       "acceptanceCriteria": [
         "Search within storage unit finds items and containers",
         "Results show container name and zone location",
@@ -2665,10 +2481,7 @@
         "Target: audit < 10 minutes for typical unit"
       ],
       "passes": false,
-      "dependencies": [
-        "WF-009",
-        "DATA-001"
-      ],
+      "dependencies": ["WF-009", "DATA-001"],
       "acceptanceCriteria": [
         "Audit view lists containers with lastVerified dates",
         "Containers needing verification highlighted (> 6 months)",
@@ -2700,9 +2513,7 @@
         "Track reconciliation progress"
       ],
       "passes": false,
-      "dependencies": [
-        "D1-001"
-      ],
+      "dependencies": ["D1-001"],
       "acceptanceCriteria": [
         "Query returns all items with null or 'Unknown' location",
         "Results show photo for visual item recognition",
@@ -2734,9 +2545,7 @@
         "Target: re-home 50 items in few minutes"
       ],
       "passes": false,
-      "dependencies": [
-        "D4-001"
-      ],
+      "dependencies": ["D4-001"],
       "acceptanceCriteria": [
         "Item card shows photo and name prominently",
         "Location picker displays below card",
@@ -2769,9 +2578,7 @@
         "Return pairs for user review"
       ],
       "passes": false,
-      "dependencies": [
-        "B1-004"
-      ],
+      "dependencies": ["B1-004"],
       "acceptanceCriteria": [
         "Duplicate detection compares items by name similarity",
         "Photo similarity comparison is planned (placeholder for now)",
@@ -2804,9 +2611,7 @@
         "Support 'Not duplicates' dismissal"
       ],
       "passes": false,
-      "dependencies": [
-        "B7-001"
-      ],
+      "dependencies": ["B7-001"],
       "acceptanceCriteria": [
         "Duplicate pairs shown side-by-side for comparison",
         "Differences highlighted (location, photo, values)",
@@ -2837,9 +2642,7 @@
         "Handle cascade undos (unpack all items)"
       ],
       "passes": false,
-      "dependencies": [
-        "F1-004"
-      ],
+      "dependencies": ["F1-004"],
       "acceptanceCriteria": [
         "Operation log stores pre-change state for each reversible operation",
         "Undo supported for: move, unpack, merge, delete, bulk updates",
@@ -2871,9 +2674,7 @@
         "Confirm undo success"
       ],
       "passes": false,
-      "dependencies": [
-        "L1-001"
-      ],
+      "dependencies": ["L1-001"],
       "acceptanceCriteria": [
         "Toast notification appears after bulk/destructive operations",
         "'Undo' button prominently visible in toast",
@@ -2904,9 +2705,7 @@
         "Keep item visible (not deleted)"
       ],
       "passes": false,
-      "dependencies": [
-        "B1-004"
-      ],
+      "dependencies": ["B1-004"],
       "acceptanceCriteria": [
         "'Mark as Lost' action available in item detail",
         "Lost sets state to UNKNOWN with isLost flag",
@@ -2938,9 +2737,7 @@
         "Keep item in archive for reference"
       ],
       "passes": false,
-      "dependencies": [
-        "B1-004"
-      ],
+      "dependencies": ["B1-004"],
       "acceptanceCriteria": [
         "disposeItem accepts type: sold, donated, discarded, other",
         "Disposal sets item state to ARCHIVED",
@@ -2972,10 +2769,7 @@
         "Show in item history"
       ],
       "passes": false,
-      "dependencies": [
-        "E6-001",
-        "UI-003"
-      ],
+      "dependencies": ["E6-001", "UI-003"],
       "acceptanceCriteria": [
         "'Remove' action in item detail opens disposition flow",
         "Type selection: Sold, Donated, Discarded, Other",
@@ -3006,10 +2800,7 @@
         "Support undo for bulk operations"
       ],
       "passes": false,
-      "dependencies": [
-        "B8-001",
-        "L1-001"
-      ],
+      "dependencies": ["B8-001", "L1-001"],
       "acceptanceCriteria": [
         "bulkUpdate accepts array of item IDs and field changes",
         "Supports location, category, and tag updates",
@@ -3043,10 +2834,7 @@
         "Bulk action bar (Move, Categorize, Delete)"
       ],
       "passes": false,
-      "dependencies": [
-        "C2-001",
-        "D1-002"
-      ],
+      "dependencies": ["C2-001", "D1-002"],
       "acceptanceCriteria": [
         "Long-press item enters selection mode",
         "Tap toggles individual item selection",
@@ -3077,9 +2865,7 @@
         "Include helpful action buttons"
       ],
       "passes": false,
-      "dependencies": [
-        "UI-002"
-      ],
+      "dependencies": ["UI-002"],
       "acceptanceCriteria": [
         "Empty inventory shows 'Add your first item' with prominent CTA",
         "Empty location shows 'No items here yet' with Add button",
@@ -3110,10 +2896,7 @@
         "Provide retry and manual fallback options"
       ],
       "passes": false,
-      "dependencies": [
-        "B1-005",
-        "F2-005"
-      ],
+      "dependencies": ["B1-005", "F2-005"],
       "acceptanceCriteria": [
         "AI failure shows 'Couldn't identify' with manual entry option",
         "Sync failure shows 'Will retry when online' with manual retry",
@@ -3144,9 +2927,7 @@
         "Store subscription status on user"
       ],
       "passes": false,
-      "dependencies": [
-        "A1-002"
-      ],
+      "dependencies": ["A1-002"],
       "acceptanceCriteria": [
         "Stripe account configured with API keys in environment",
         "Products created for Personal ($49.99/year) and Premium ($99.99/year)",
@@ -3181,9 +2962,7 @@
         "Handle payment success/cancel states"
       ],
       "passes": false,
-      "dependencies": [
-        "PAY-001"
-      ],
+      "dependencies": ["PAY-001"],
       "acceptanceCriteria": [
         "Upgrade screen displays tier comparison table clearly",
         "Current tier highlighted with 'Current plan' badge",
@@ -3217,10 +2996,7 @@
         "Graceful handling for expired subscriptions"
       ],
       "passes": false,
-      "dependencies": [
-        "PAY-001",
-        "B1-004"
-      ],
+      "dependencies": ["PAY-001", "B1-004"],
       "acceptanceCriteria": [
         "Item creation checks tier limit (50 for free) before allowing",
         "Property creation checks tier limit (1 for free)",
@@ -3251,9 +3027,7 @@
         "Handle large inventories efficiently"
       ],
       "passes": false,
-      "dependencies": [
-        "B1-004"
-      ],
+      "dependencies": ["B1-004"],
       "acceptanceCriteria": [
         "exportToCSV generates file with all item fields",
         "Location hierarchy included as path string",
@@ -3286,9 +3060,7 @@
         "Generate downloadable PDF"
       ],
       "passes": false,
-      "dependencies": [
-        "B1-004"
-      ],
+      "dependencies": ["B1-004"],
       "acceptanceCriteria": [
         "PDF includes cover page with inventory summary",
         "Items organized by location with photos",
@@ -3320,10 +3092,7 @@
         "Share option (email, cloud)"
       ],
       "passes": false,
-      "dependencies": [
-        "K1-001",
-        "K2-001"
-      ],
+      "dependencies": ["K1-001", "K2-001"],
       "acceptanceCriteria": [
         "Export options screen accessible from Settings",
         "Format selection: CSV, PDF, JSON backup",
@@ -3355,9 +3124,7 @@
         "Add timestamp and digital signature"
       ],
       "passes": false,
-      "dependencies": [
-        "K2-001"
-      ],
+      "dependencies": ["K2-001"],
       "acceptanceCriteria": [
         "Insurance export report includes all items with values",
         "Report organized by location/room",
@@ -3389,9 +3156,7 @@
         "Track share events in history"
       ],
       "passes": false,
-      "dependencies": [
-        "K2-001"
-      ],
+      "dependencies": ["K2-001"],
       "acceptanceCriteria": [
         "Serial number field added to item detail",
         "Model number field captures product model",
@@ -3424,10 +3189,7 @@
         "Include in exports"
       ],
       "passes": false,
-      "dependencies": [
-        "B1-004",
-        "F2-004"
-      ],
+      "dependencies": ["B1-004", "F2-004"],
       "acceptanceCriteria": [
         "Document upload accepts images (JPEG, PNG) and PDF",
         "Documents store linked to parent item record",
@@ -3460,10 +3222,7 @@
         "Include in PDF reports"
       ],
       "passes": false,
-      "dependencies": [
-        "B1-004",
-        "AI-003"
-      ],
+      "dependencies": ["B1-004", "AI-003"],
       "acceptanceCriteria": [
         "Total inventory value sums all item estimatedValue fields",
         "Category breakdown shows item count per category",
@@ -3496,9 +3255,7 @@
         "Show import summary with success/error counts"
       ],
       "passes": false,
-      "dependencies": [
-        "B1-004"
-      ],
+      "dependencies": ["B1-004"],
       "acceptanceCriteria": [
         "Import screen accepts CSV file upload",
         "Column mapping UI matches CSV columns to item fields",
@@ -3531,10 +3288,7 @@
         "Sign out and redirect to welcome"
       ],
       "passes": false,
-      "dependencies": [
-        "A1-002",
-        "F2-001"
-      ],
+      "dependencies": ["A1-002", "F2-001"],
       "acceptanceCriteria": [
         "'Delete Account' option in settings requires scrolling to find",
         "Deletion requires current password confirmation",
@@ -3569,9 +3323,7 @@
         "Configure signing and provisioning"
       ],
       "passes": false,
-      "dependencies": [
-        "F1-005"
-      ],
+      "dependencies": ["F1-005"],
       "acceptanceCriteria": [
         "Capacitor project initializes wrapping existing Next.js app",
         "iOS build configures for iPhone and iPad",
@@ -3604,9 +3356,7 @@
         "Handle Bluetooth permission requests"
       ],
       "passes": false,
-      "dependencies": [
-        "HW-002"
-      ],
+      "dependencies": ["HW-002"],
       "acceptanceCriteria": [
         "Bluetooth scanning discovers nearby BLE devices",
         "Tracker entity stores ID, type, and linked item/container",
@@ -3639,9 +3389,7 @@
         "Fallback for devices without NFC"
       ],
       "passes": false,
-      "dependencies": [
-        "HW-002"
-      ],
+      "dependencies": ["HW-002"],
       "acceptanceCriteria": [
         "NFC reading capability enabled for Android and iOS 13+",
         "Tag tap reads NFC ID from tag",
@@ -3674,9 +3422,7 @@
         "Handle write errors gracefully"
       ],
       "passes": false,
-      "dependencies": [
-        "HW-004"
-      ],
+      "dependencies": ["HW-004"],
       "acceptanceCriteria": [
         "NFC write action available on container detail",
         "'Write to tag' encodes container ID to NFC tag",
@@ -3708,10 +3454,7 @@
         "Show print status feedback"
       ],
       "passes": false,
-      "dependencies": [
-        "HW-003",
-        "WF-004"
-      ],
+      "dependencies": ["HW-003", "WF-004"],
       "acceptanceCriteria": [
         "BLE printer discovery finds compatible label printers",
         "Pairing flow connects to selected printer",
@@ -3744,10 +3487,7 @@
         "Show backup size and date"
       ],
       "passes": false,
-      "dependencies": [
-        "K1-001",
-        "HW-002"
-      ],
+      "dependencies": ["K1-001", "HW-002"],
       "acceptanceCriteria": [
         "Backup exports all data as JSON with version schema",
         "Photos included as base64 or referenced file paths",
@@ -3780,9 +3520,7 @@
         "Never silently overwrite verified data"
       ],
       "passes": false,
-      "dependencies": [
-        "F2-003"
-      ],
+      "dependencies": ["F2-003"],
       "acceptanceCriteria": [
         "Sync detects conflicts (same item, different changes)",
         "Conflict state stores both local and cloud versions",
@@ -3817,10 +3555,7 @@
         "Respect user preference to disable"
       ],
       "passes": false,
-      "dependencies": [
-        "HW-002",
-        "WF-009"
-      ],
+      "dependencies": ["HW-002", "WF-009"],
       "acceptanceCriteria": [
         "Background location plugin tracks device location",
         "Storage unit coordinates stored on property record",
@@ -3853,9 +3588,7 @@
         "Launch on stores"
       ],
       "passes": false,
-      "dependencies": [
-        "HW-002"
-      ],
+      "dependencies": ["HW-002"],
       "acceptanceCriteria": [
         "App Store listing prepared with descriptions and keywords",
         "Play Store listing prepared with feature graphics",
@@ -3888,9 +3621,7 @@
         "Test with example client"
       ],
       "passes": false,
-      "dependencies": [
-        "F2-002"
-      ],
+      "dependencies": ["F2-002"],
       "acceptanceCriteria": [
         "API follows RESTful conventions with versioned endpoints",
         "API routes at /api/v1/items, /api/v1/locations, etc.",
@@ -3923,10 +3654,7 @@
         "Premium tier only"
       ],
       "passes": false,
-      "dependencies": [
-        "INT-001",
-        "PAY-003"
-      ],
+      "dependencies": ["INT-001", "PAY-003"],
       "acceptanceCriteria": [
         "API tokens section in settings for premium users",
         "Token generation creates secure, revocable tokens",
@@ -3959,9 +3687,7 @@
         "Document agent usage"
       ],
       "passes": false,
-      "dependencies": [
-        "INT-001"
-      ],
+      "dependencies": ["INT-001"],
       "acceptanceCriteria": [
         "MCP protocol handlers implement search, getItem, listByLocation",
         "generateReport tool creates summaries for agent",
@@ -3994,9 +3720,7 @@
         "Expire unconfirmed actions after 24 hours"
       ],
       "passes": false,
-      "dependencies": [
-        "INT-003"
-      ],
+      "dependencies": ["INT-003"],
       "acceptanceCriteria": [
         "PendingAction entity stores agent-requested modifications",
         "Pending actions display in app notification area",
@@ -4029,9 +3753,7 @@
         "Show member activity"
       ],
       "passes": false,
-      "dependencies": [
-        "A1-002"
-      ],
+      "dependencies": ["A1-002"],
       "acceptanceCriteria": [
         "Household entity groups users sharing inventory",
         "Household creation and member invitation workflow",
@@ -4063,9 +3785,7 @@
         "Allow revoking permissions"
       ],
       "passes": false,
-      "dependencies": [
-        "DATA-004"
-      ],
+      "dependencies": ["DATA-004"],
       "acceptanceCriteria": [
         "Permission assignment UI for household members",
         "Scoped sharing by location or collection supported",
@@ -4097,10 +3817,7 @@
         "Allow revoking links"
       ],
       "passes": false,
-      "dependencies": [
-        "DATA-004",
-        "L3-001"
-      ],
+      "dependencies": ["DATA-004", "L3-001"],
       "acceptanceCriteria": [
         "Shareable link generates with scope (item, location, all)",
         "Time limit option expires link after duration",
@@ -4132,9 +3849,7 @@
         "Support heir assignments across households"
       ],
       "passes": false,
-      "dependencies": [
-        "DATA-004"
-      ],
+      "dependencies": ["DATA-004"],
       "acceptanceCriteria": [
         "FamilyNetwork entity connects multiple households",
         "Household joins network by invitation",
@@ -4167,10 +3882,7 @@
         "Export as ZIP package"
       ],
       "passes": false,
-      "dependencies": [
-        "H1-001",
-        "B5-001"
-      ],
+      "dependencies": ["H1-001", "B5-001"],
       "acceptanceCriteria": [
         "Loss event entity records incident details",
         "Affected location/items selection workflow",
@@ -4202,10 +3914,7 @@
         "Generate as PDF or printable package"
       ],
       "passes": false,
-      "dependencies": [
-        "K2-001",
-        "C5-001"
-      ],
+      "dependencies": ["K2-001", "C5-001"],
       "acceptanceCriteria": [
         "Estate-specific export format designed for executors",
         "Heir assignments clearly organized",
@@ -4237,9 +3946,7 @@
         "Log PROVENANCE_SET events"
       ],
       "passes": false,
-      "dependencies": [
-        "B1-004"
-      ],
+      "dependencies": ["B1-004"],
       "acceptanceCriteria": [
         "Provenance fields: source, from, date acquired, notes",
         "Source types: purchased, gifted, inherited, found, other",
@@ -4271,10 +3978,7 @@
         "Track completion progress"
       ],
       "passes": false,
-      "dependencies": [
-        "C3-001",
-        "E6-001"
-      ],
+      "dependencies": ["C3-001", "E6-001"],
       "acceptanceCriteria": [
         "Declutter project type creates structured workflow",
         "Items present for decision (Tinder-style or list)",
@@ -4306,9 +4010,7 @@
         "Copy to clipboard for easy posting"
       ],
       "passes": false,
-      "dependencies": [
-        "D5-001"
-      ],
+      "dependencies": ["D5-001"],
       "acceptanceCriteria": [
         "Listing description generates from item data",
         "Photos export in marketplace-ready sizes (1200x1200)",
@@ -4343,9 +4045,7 @@
         "Support common phrases: 'Add [item] to [location]'"
       ],
       "passes": false,
-      "dependencies": [
-        "B1-005"
-      ],
+      "dependencies": ["B1-005"],
       "acceptanceCriteria": [
         "Voice capture button appears on capture screen",
         "Speech recognition activates on button press",
@@ -4377,9 +4077,7 @@
         "Show condition timeline on item detail"
       ],
       "passes": false,
-      "dependencies": [
-        "B1-004"
-      ],
+      "dependencies": ["B1-004"],
       "acceptanceCriteria": [
         "Condition field accepts: new, excellent, good, fair, poor",
         "Items support multiple photos with timestamps",
@@ -4412,10 +4110,7 @@
         "Log CONDITION_UPDATED event"
       ],
       "passes": false,
-      "dependencies": [
-        "C4-001",
-        "UI-003"
-      ],
+      "dependencies": ["C4-001", "UI-003"],
       "acceptanceCriteria": [
         "'Update condition' action in item detail action menu",
         "Side-by-side shows current photo vs previous photo",
@@ -4449,10 +4144,7 @@
         "Prompt at season changes (spring/fall)"
       ],
       "passes": false,
-      "dependencies": [
-        "WF-009",
-        "C2-001"
-      ],
+      "dependencies": ["WF-009", "C2-001"],
       "acceptanceCriteria": [
         "Seasonal rotation project type available",
         "Items with 'seasonal' tag identified for rotation",
@@ -4485,10 +4177,7 @@
         "Track gap closure progress"
       ],
       "passes": false,
-      "dependencies": [
-        "B5-001",
-        "DATA-003"
-      ],
+      "dependencies": ["B5-001", "DATA-003"],
       "acceptanceCriteria": [
         "High-value items without receipts/appraisals flagged",
         "Coverage gap report lists items needing documentation",
@@ -4521,9 +4210,7 @@
         "Track appraisal age for refresh prompts"
       ],
       "passes": false,
-      "dependencies": [
-        "B5-001"
-      ],
+      "dependencies": ["B5-001"],
       "acceptanceCriteria": [
         "Appraisal upload accepts PDF and image formats",
         "Appraisal links to specific item record",
@@ -4556,10 +4243,7 @@
         "Make visible to designated heirs"
       ],
       "passes": false,
-      "dependencies": [
-        "C3-001",
-        "I1-001"
-      ],
+      "dependencies": ["C3-001", "I1-001"],
       "acceptanceCriteria": [
         "Handoff notes field available on collections and items",
         "Notes formatted for executor readability",
@@ -4592,9 +4276,7 @@
         "Calculate gain/loss vs original value"
       ],
       "passes": false,
-      "dependencies": [
-        "E6-001"
-      ],
+      "dependencies": ["E6-001"],
       "acceptanceCriteria": [
         "Sold disposition captures buyer, price, date, platform",
         "Photo proof of sale can be uploaded (receipt, screenshot)",
@@ -4627,10 +4309,7 @@
         "Preserve provenance link to original"
       ],
       "passes": false,
-      "dependencies": [
-        "E6-001",
-        "CAP-002"
-      ],
+      "dependencies": ["E6-001", "CAP-002"],
       "acceptanceCriteria": [
         "Consumable items identified by category (food, batteries, etc.)",
         "Purchase date and expected lifespan tracked",
@@ -4663,10 +4342,7 @@
         "Handle ambiguous queries gracefully"
       ],
       "passes": false,
-      "dependencies": [
-        "D2-001",
-        "B1-003"
-      ],
+      "dependencies": ["D2-001", "B1-003"],
       "acceptanceCriteria": [
         "ChatService sends queries to Claude with inventory context",
         "System prompt includes inventory summary and capabilities",
@@ -4699,10 +4375,7 @@
         "Learn from user decisions"
       ],
       "passes": false,
-      "dependencies": [
-        "AI-003",
-        "DATA-001"
-      ],
+      "dependencies": ["AI-003", "DATA-001"],
       "acceptanceCriteria": [
         "Usage patterns analyzed from lastVerified timestamps",
         "Items unused >2 years identified for declutter",
@@ -4735,10 +4408,7 @@
         "Show priority order for loading"
       ],
       "passes": false,
-      "dependencies": [
-        "WF-003",
-        "WF-007"
-      ],
+      "dependencies": ["WF-003", "WF-007"],
       "acceptanceCriteria": [
         "Move day checklist generates from move project",
         "Checklist includes essentials box location reminder",
@@ -4773,10 +4443,7 @@
         "Generate loading manifest"
       ],
       "passes": false,
-      "dependencies": [
-        "WF-003",
-        "CAP-001"
-      ],
+      "dependencies": ["WF-003", "CAP-001"],
       "acceptanceCriteria": [
         "Loading checklist shows all containers to load",
         "QR scan marks container as LOADED with timestamp",
@@ -4809,10 +4476,7 @@
         "Generate arrival report"
       ],
       "passes": false,
-      "dependencies": [
-        "WF-014",
-        "WF-005"
-      ],
+      "dependencies": ["WF-014", "WF-005"],
       "acceptanceCriteria": [
         "Arrival checklist shows containers expected from loading manifest",
         "QR scan confirms container arrived safely",
@@ -4845,9 +4509,7 @@
         "Respect Apple's privacy requirements"
       ],
       "passes": false,
-      "dependencies": [
-        "HW-003"
-      ],
+      "dependencies": ["HW-003"],
       "acceptanceCriteria": [
         "Apple FindMy SDK integrated for AirTag discovery",
         "User's AirTags discoverable through SDK",
@@ -4880,9 +4542,7 @@
         "Handle Tile network features"
       ],
       "passes": false,
-      "dependencies": [
-        "HW-003"
-      ],
+      "dependencies": ["HW-003"],
       "acceptanceCriteria": [
         "Tile SDK integrated for Tile tracker support",
         "User's Tile devices discoverable after account linking",
@@ -4915,10 +4575,7 @@
         "Log all OAuth grants"
       ],
       "passes": false,
-      "dependencies": [
-        "INT-001",
-        "INT-002"
-      ],
+      "dependencies": ["INT-001", "INT-002"],
       "acceptanceCriteria": [
         "OAuth 2.0 authorization server implemented",
         "Consent screen shows requested permissions clearly",
@@ -4953,9 +4610,7 @@
         "Log delivery status"
       ],
       "passes": false,
-      "dependencies": [
-        "INT-001"
-      ],
+      "dependencies": ["INT-001"],
       "acceptanceCriteria": [
         "Webhook subscriptions managed in settings",
         "Event types: item.created, item.moved, item.verified, etc.",
@@ -4988,9 +4643,7 @@
         "Paginate for long histories"
       ],
       "passes": false,
-      "dependencies": [
-        "F1-004"
-      ],
+      "dependencies": ["F1-004"],
       "acceptanceCriteria": [
         "History events query by itemId returns complete audit trail",
         "Events formatted with human-readable descriptions",
@@ -5023,9 +4676,7 @@
         "Link to verification events"
       ],
       "passes": false,
-      "dependencies": [
-        "DATA-006"
-      ],
+      "dependencies": ["DATA-006"],
       "acceptanceCriteria": [
         "Location history extracted from MOVED and UNPACKED events",
         "Journey visualization shows location sequence",
@@ -5058,9 +4709,7 @@
         "Optimize for list rendering performance"
       ],
       "passes": false,
-      "dependencies": [
-        "F1-001"
-      ],
+      "dependencies": ["F1-001"],
       "acceptanceCriteria": [
         "ItemCard component displays photo thumbnail at 80x80px minimum",
         "Card shows item name, location, and category",
@@ -5092,10 +4741,7 @@
         "Link to container detail"
       ],
       "passes": false,
-      "dependencies": [
-        "F1-001",
-        "B3-001"
-      ],
+      "dependencies": ["F1-001", "B3-001"],
       "acceptanceCriteria": [
         "ContainerCard shows name, location, and item count",
         "QR code preview displays in corner of card",
@@ -5127,9 +4773,7 @@
         "Return selected location path"
       ],
       "passes": false,
-      "dependencies": [
-        "A2-002"
-      ],
+      "dependencies": ["A2-002"],
       "acceptanceCriteria": [
         "LocationPicker opens as modal or bottom sheet",
         "Hierarchy shows property > location levels with indentation",
@@ -5161,9 +4805,7 @@
         "Integrate with error reporting service (future)"
       ],
       "passes": true,
-      "dependencies": [
-        "F1-001"
-      ],
+      "dependencies": ["F1-001"],
       "acceptanceCriteria": [
         "React Error Boundary catches and displays component-level errors gracefully",
         "Global error handler logs errors with user action context and app state",
@@ -5191,9 +4833,7 @@
         "Handle slow network gracefully"
       ],
       "passes": true,
-      "dependencies": [
-        "F1-001"
-      ],
+      "dependencies": ["F1-001"],
       "acceptanceCriteria": [
         "Skeleton loaders display for all async data-loading operations",
         "Loading states prevent user interaction with incomplete data",
@@ -5221,9 +4861,7 @@
         "Use for demos and testing"
       ],
       "passes": false,
-      "dependencies": [
-        "F2-001"
-      ],
+      "dependencies": ["F2-001"],
       "acceptanceCriteria": [
         "Seed data includes realistic items across multiple categories",
         "Seed includes at least 2 properties with multiple locations each",
@@ -5251,9 +4889,7 @@
         "Rebuild index on demand"
       ],
       "passes": false,
-      "dependencies": [
-        "B1-004"
-      ],
+      "dependencies": ["B1-004"],
       "acceptanceCriteria": [
         "Search index includes item name, category, notes, and location name",
         "Index updates automatically when items change",
@@ -5287,10 +4923,7 @@
         "Smooth flow for 'search, not found, add' pattern"
       ],
       "passes": false,
-      "dependencies": [
-        "D1-002",
-        "B1-005"
-      ],
+      "dependencies": ["D1-002", "B1-005"],
       "acceptanceCriteria": [
         "'Add [search term]' option appears in empty search results",
         "Option pre-fills item name with search query",
@@ -5325,9 +4958,7 @@
         "Clear on user request"
       ],
       "passes": false,
-      "dependencies": [
-        "B1-004"
-      ],
+      "dependencies": ["B1-004"],
       "acceptanceCriteria": [
         "Item access timestamps are updated on view and edit",
         "getRecentItems returns items sorted by last access",
@@ -5360,9 +4991,7 @@
         "Optional - can be disabled"
       ],
       "passes": false,
-      "dependencies": [
-        "DATA-002"
-      ],
+      "dependencies": ["DATA-002"],
       "acceptanceCriteria": [
         "Verification streak counter tracks consecutive days verified",
         "Streak count displays on home dashboard",
@@ -5395,10 +5024,7 @@
         "Log HEIR_ASSIGNED events"
       ],
       "passes": false,
-      "dependencies": [
-        "DATA-004",
-        "I1-001"
-      ],
+      "dependencies": ["DATA-004", "I1-001"],
       "acceptanceCriteria": [
         "Heir field added to items and collections",
         "Heir management adds/removes beneficiary people",
@@ -5433,10 +5059,7 @@
         "Log TRANSFERRED events"
       ],
       "passes": false,
-      "dependencies": [
-        "HEIR-001",
-        "DATA-005"
-      ],
+      "dependencies": ["HEIR-001", "DATA-005"],
       "acceptanceCriteria": [
         "Heir claiming workflow for transfer process",
         "Heir identity verification implemented",
@@ -5469,10 +5092,7 @@
         "Set alerts for degradation"
       ],
       "passes": false,
-      "dependencies": [
-        "B1-006",
-        "D1-001"
-      ],
+      "dependencies": ["B1-006", "D1-001"],
       "acceptanceCriteria": [
         "Capture flow timing measured from camera open to item saved",
         "Search response time logged for all queries",
@@ -5500,9 +5120,7 @@
         "Support A/B testing of integration placements"
       ],
       "passes": false,
-      "dependencies": [
-        "PAY-001"
-      ],
+      "dependencies": ["PAY-001"],
       "acceptanceCriteria": [
         "Integration framework abstracts partner-specific logic",
         "Partner configuration stored in database",
@@ -5535,9 +5153,7 @@
         "Support mobile app deep links"
       ],
       "passes": false,
-      "dependencies": [
-        "INTEG-001"
-      ],
+      "dependencies": ["INTEG-001"],
       "acceptanceCriteria": [
         "Deep link service generates partner-specific URLs",
         "Links include inventory context where permitted",
@@ -5570,10 +5186,7 @@
         "Deep link to booking with pre-filled dates/locations"
       ],
       "passes": false,
-      "dependencies": [
-        "INTEG-002",
-        "WF-001"
-      ],
+      "dependencies": ["INTEG-002", "WF-001"],
       "acceptanceCriteria": [
         "U-Haul affiliate API integrated for quotes",
         "Penske and Budget affiliates provide competitive options",
@@ -5606,10 +5219,7 @@
         "Deep link to booking with job details"
       ],
       "passes": false,
-      "dependencies": [
-        "INTEG-002",
-        "WF-001"
-      ],
+      "dependencies": ["INTEG-002", "WF-001"],
       "acceptanceCriteria": [
         "HireAHelper, Dolly, TaskRabbit integrations available",
         "Labor hours estimated from inventory size",
@@ -5642,11 +5252,7 @@
         "Handle follow-up from movers"
       ],
       "passes": false,
-      "dependencies": [
-        "INTEG-002",
-        "WF-001",
-        "K1-001"
-      ],
+      "dependencies": ["INTEG-002", "WF-001", "K1-001"],
       "acceptanceCriteria": [
         "MovingHelper, Unpakt integration provides mover quotes",
         "Inventory data included in quote request",
@@ -5679,10 +5285,7 @@
         "Track supply list usage"
       ],
       "passes": false,
-      "dependencies": [
-        "INTEG-002",
-        "WF-002"
-      ],
+      "dependencies": ["INTEG-002", "WF-002"],
       "acceptanceCriteria": [
         "Moving supplies recommendations based on inventory size",
         "Amazon, Home Depot, U-Haul box links provided",
@@ -5715,9 +5318,7 @@
         "Reminder notifications for pending changes"
       ],
       "passes": false,
-      "dependencies": [
-        "WF-001"
-      ],
+      "dependencies": ["WF-001"],
       "acceptanceCriteria": [
         "Change of address hub consolidates common address updates",
         "USPS address change link/guide provided",
@@ -5750,9 +5351,7 @@
         "Lead fee integration where available"
       ],
       "passes": false,
-      "dependencies": [
-        "WF-001"
-      ],
+      "dependencies": ["WF-001"],
       "acceptanceCriteria": [
         "Utility setup checklist generated for destination",
         "Links to electric, gas, water providers by location",
@@ -5785,10 +5384,7 @@
         "Track booking conversions"
       ],
       "passes": false,
-      "dependencies": [
-        "INTEG-002",
-        "WF-001"
-      ],
+      "dependencies": ["INTEG-002", "WF-001"],
       "acceptanceCriteria": [
         "Cleaning service integration for move-out/move-in",
         "Service quotes based on property size",
@@ -5821,11 +5417,7 @@
         "Provide certificate for movers"
       ],
       "passes": false,
-      "dependencies": [
-        "INTEG-002",
-        "AI-003",
-        "WF-001"
-      ],
+      "dependencies": ["INTEG-002", "AI-003", "WF-001"],
       "acceptanceCriteria": [
         "Moving insurance options for high-value items",
         "Coverage estimation based on inventory value",
@@ -5858,10 +5450,7 @@
         "Track reservation conversions"
       ],
       "passes": false,
-      "dependencies": [
-        "INTEG-002",
-        "WF-009"
-      ],
+      "dependencies": ["INTEG-002", "WF-009"],
       "acceptanceCriteria": [
         "SpareFoot, Public Storage integration provides quotes",
         "Unit size recommended from container count",
@@ -5894,10 +5483,7 @@
         "Request item return through app"
       ],
       "passes": false,
-      "dependencies": [
-        "INTEG-002",
-        "WF-009"
-      ],
+      "dependencies": ["INTEG-002", "WF-009"],
       "acceptanceCriteria": [
         "On-demand storage services (Clutter, MakeSpace) integrated",
         "Pickup scheduling through app",
@@ -5930,9 +5516,7 @@
         "Storage optimization tips"
       ],
       "passes": false,
-      "dependencies": [
-        "INTEG-002"
-      ],
+      "dependencies": ["INTEG-002"],
       "acceptanceCriteria": [
         "Storage supplies recommended based on storage needs",
         "Bin and container links with affiliate tracking",
@@ -5965,11 +5549,7 @@
         "Track quote-to-policy conversions"
       ],
       "passes": false,
-      "dependencies": [
-        "INTEG-002",
-        "H1-001",
-        "DATA-003"
-      ],
+      "dependencies": ["INTEG-002", "H1-001", "DATA-003"],
       "acceptanceCriteria": [
         "Insurance quote aggregator integration functional",
         "Coverage summary generates from inventory values",
@@ -6002,10 +5582,7 @@
         "Reminder for coverage updates"
       ],
       "passes": false,
-      "dependencies": [
-        "INS-INT-001",
-        "H3-001"
-      ],
+      "dependencies": ["INS-INT-001", "H3-001"],
       "acceptanceCriteria": [
         "High-value items (>$5,000) identified for riders",
         "Specialty insurance providers integrated",
@@ -6038,10 +5615,7 @@
         "Track appraisal expiration for renewals"
       ],
       "passes": false,
-      "dependencies": [
-        "INTEG-002",
-        "H4-001"
-      ],
+      "dependencies": ["INTEG-002", "H4-001"],
       "acceptanceCriteria": [
         "Appraisal service marketplace integration",
         "Items matched to appropriate appraiser specialties",
@@ -6074,9 +5648,7 @@
         "Track claim submission success"
       ],
       "passes": false,
-      "dependencies": [
-        "H2-001"
-      ],
+      "dependencies": ["H2-001"],
       "acceptanceCriteria": [
         "Insurance carrier claim portal formats researched",
         "Claim-ready data exports in carrier formats",
@@ -6109,10 +5681,7 @@
         "Provide estate planning resources"
       ],
       "passes": false,
-      "dependencies": [
-        "INTEG-002",
-        "I1-001"
-      ],
+      "dependencies": ["INTEG-002", "I1-001"],
       "acceptanceCriteria": [
         "Legal services marketplace integration",
         "Estate planning specialty filter applied",
@@ -6145,11 +5714,7 @@
         "Track engagement and conversions"
       ],
       "passes": false,
-      "dependencies": [
-        "INTEG-002",
-        "I1-001",
-        "K2-001"
-      ],
+      "dependencies": ["INTEG-002", "I1-001", "K2-001"],
       "acceptanceCriteria": [
         "Estate sale company directory integrated",
         "Inventory summary generated for quotes",
@@ -6182,10 +5747,7 @@
         "Handle proceeds tracking"
       ],
       "passes": false,
-      "dependencies": [
-        "INTEG-002",
-        "H4-001"
-      ],
+      "dependencies": ["INTEG-002", "H4-001"],
       "acceptanceCriteria": [
         "Auction-worthy items identified by category/value",
         "Auction house connections facilitated",
@@ -6218,10 +5780,7 @@
         "Track listing and sale outcomes"
       ],
       "passes": false,
-      "dependencies": [
-        "INTEG-002",
-        "J2-001"
-      ],
+      "dependencies": ["INTEG-002", "J2-001"],
       "acceptanceCriteria": [
         "eBay listing API creates draft or active listings",
         "Item data maps to eBay required fields",
@@ -6256,10 +5815,7 @@
         "Reminder to mark as sold"
       ],
       "passes": false,
-      "dependencies": [
-        "INTEG-002",
-        "J2-001"
-      ],
+      "dependencies": ["INTEG-002", "J2-001"],
       "acceptanceCriteria": [
         "Facebook Marketplace listing content generated",
         "Listing text copies to clipboard for easy paste",
@@ -6292,11 +5848,7 @@
         "Deep link to consignment/listing"
       ],
       "passes": false,
-      "dependencies": [
-        "INTEG-002",
-        "J2-001",
-        "C1-001"
-      ],
+      "dependencies": ["INTEG-002", "J2-001", "C1-001"],
       "acceptanceCriteria": [
         "Items matched to platform by category",
         "Clothing routes to Poshmark, ThredUp",
@@ -6329,10 +5881,7 @@
         "Record proceeds and fees"
       ],
       "passes": false,
-      "dependencies": [
-        "INTEG-002",
-        "J2-001"
-      ],
+      "dependencies": ["INTEG-002", "J2-001"],
       "acceptanceCriteria": [
         "Consignment-worthy items identified by value threshold",
         "The RealReal submission integration",
@@ -6367,10 +5916,7 @@
         "Track donation for tax purposes"
       ],
       "passes": false,
-      "dependencies": [
-        "INTEG-002",
-        "J1-001"
-      ],
+      "dependencies": ["INTEG-002", "J1-001"],
       "acceptanceCriteria": [
         "Goodwill, Salvation Army, Habitat pickup integrated",
         "Pickup eligibility checked by location",
@@ -6403,10 +5949,7 @@
         "Handle eco-friendly disposal options"
       ],
       "passes": false,
-      "dependencies": [
-        "INTEG-002",
-        "J1-001"
-      ],
+      "dependencies": ["INTEG-002", "J1-001"],
       "acceptanceCriteria": [
         "Junk removal services (1-800-GOT-JUNK, etc.) integrated",
         "Load size estimated from discard item list",
@@ -6439,10 +5982,7 @@
         "Update item as disposed with value received"
       ],
       "passes": false,
-      "dependencies": [
-        "INTEG-002",
-        "CAP-002"
-      ],
+      "dependencies": ["INTEG-002", "CAP-002"],
       "acceptanceCriteria": [
         "Electronics trade-in candidates identified by category",
         "Apple, Best Buy, Gazelle values retrieved",
@@ -6475,9 +6015,7 @@
         "Handle lookup failures gracefully"
       ],
       "passes": false,
-      "dependencies": [
-        "CAP-002"
-      ],
+      "dependencies": ["CAP-002"],
       "acceptanceCriteria": [
         "UPCitemdb API integrated for barcode lookup",
         "Open Food Facts provides grocery product data",
@@ -6510,10 +6048,7 @@
         "Support 'Buy again' workflow"
       ],
       "passes": false,
-      "dependencies": [
-        "INTEG-002",
-        "PROD-INT-001"
-      ],
+      "dependencies": ["INTEG-002", "PROD-INT-001"],
       "acceptanceCriteria": [
         "Amazon Product API integration",
         "Items matched to Amazon listings by name/UPC",
@@ -6546,9 +6081,7 @@
         "Include in reports"
       ],
       "passes": false,
-      "dependencies": [
-        "PROD-INT-002"
-      ],
+      "dependencies": ["PROD-INT-002"],
       "acceptanceCriteria": [
         "CamelCamelCamel or Keepa integration",
         "Price history graph shown for matched products",
@@ -6581,9 +6114,7 @@
         "Handle manual not found gracefully"
       ],
       "passes": false,
-      "dependencies": [
-        "PROD-INT-001"
-      ],
+      "dependencies": ["PROD-INT-001"],
       "acceptanceCriteria": [
         "ManualsLib search integration",
         "Items matched to manuals by model number",
@@ -6616,10 +6147,7 @@
         "Warranty expiration reminders"
       ],
       "passes": false,
-      "dependencies": [
-        "INTEG-002",
-        "PROD-INT-001"
-      ],
+      "dependencies": ["INTEG-002", "PROD-INT-001"],
       "acceptanceCriteria": [
         "Warranty-eligible items identified by category/age",
         "Extended warranty providers (Extend, Mulberry) integrated",
@@ -6652,10 +6180,7 @@
         "Support troubleshooting resources"
       ],
       "passes": false,
-      "dependencies": [
-        "INTEG-002",
-        "WF-004"
-      ],
+      "dependencies": ["INTEG-002", "WF-004"],
       "acceptanceCriteria": [
         "Recommended printers shown based on use case",
         "Affiliate links include for Brother, DYMO, Rollo",
@@ -6688,10 +6213,7 @@
         "Upsell to premium for tracker features"
       ],
       "passes": false,
-      "dependencies": [
-        "INTEG-002",
-        "HW-003"
-      ],
+      "dependencies": ["INTEG-002", "HW-003"],
       "acceptanceCriteria": [
         "Tracker recommendations explain use case benefits",
         "AirTag and Tile products shown with affiliate links",
@@ -6724,10 +6246,7 @@
         "Publish to GPT store"
       ],
       "passes": false,
-      "dependencies": [
-        "INT-005",
-        "INT-003"
-      ],
+      "dependencies": ["INT-005", "INT-003"],
       "acceptanceCriteria": [
         "GPT Action schema created for Possessions",
         "OAuth flow authenticates ChatGPT users",
@@ -6760,10 +6279,7 @@
         "Publish to Assistant directory"
       ],
       "passes": false,
-      "dependencies": [
-        "INT-005",
-        "INT-001"
-      ],
+      "dependencies": ["INT-005", "INT-001"],
       "acceptanceCriteria": [
         "Google Assistant Action created and configured",
         "Account linking connects Assistant to Possessions",
@@ -6796,10 +6312,7 @@
         "Publish to Alexa Skills store"
       ],
       "passes": false,
-      "dependencies": [
-        "INT-005",
-        "INT-001"
-      ],
+      "dependencies": ["INT-005", "INT-001"],
       "acceptanceCriteria": [
         "Alexa Skill created for Possessions",
         "Account linking authenticates Echo users",
@@ -6832,10 +6345,7 @@
         "Document shortcut capabilities"
       ],
       "passes": false,
-      "dependencies": [
-        "HW-002",
-        "INT-001"
-      ],
+      "dependencies": ["HW-002", "INT-001"],
       "acceptanceCriteria": [
         "Siri Shortcuts intents implemented",
         "'Where is X?' shortcut returns item location",
@@ -6868,10 +6378,7 @@
         "Track automation usage"
       ],
       "passes": false,
-      "dependencies": [
-        "INT-001",
-        "INT-006"
-      ],
+      "dependencies": ["INT-001", "INT-006"],
       "acceptanceCriteria": [
         "Zapier app created for Possessions",
         "Triggers: item.added, item.moved, item.verified",
@@ -6904,9 +6411,7 @@
         "Export reports for business review"
       ],
       "passes": false,
-      "dependencies": [
-        "INTEG-001"
-      ],
+      "dependencies": ["INTEG-001"],
       "acceptanceCriteria": [
         "Admin dashboard shows integration metrics",
         "Clicks, conversions, revenue tracked by partner",
@@ -6941,9 +6446,7 @@
         "Document screen reader testing procedures"
       ],
       "passes": false,
-      "dependencies": [
-        "UI-001"
-      ],
+      "dependencies": ["UI-001"],
       "acceptanceCriteria": [
         "All interactive elements have appropriate ARIA roles (button, link, menu, dialog)",
         "All form inputs have associated labels via aria-labelledby or htmlFor",
@@ -6975,9 +6478,7 @@
         "Test with color blindness simulation tools"
       ],
       "passes": false,
-      "dependencies": [
-        "F1-001"
-      ],
+      "dependencies": ["F1-001"],
       "acceptanceCriteria": [
         "All normal text has minimum 4.5:1 contrast ratio against background",
         "All large text (18px+ or 14px+ bold) has minimum 3:1 contrast ratio",
@@ -7008,9 +6509,7 @@
         "Prevent keyboard traps (always allow Tab to move focus)"
       ],
       "passes": false,
-      "dependencies": [
-        "UI-001"
-      ],
+      "dependencies": ["UI-001"],
       "acceptanceCriteria": [
         "All interactive elements reachable via Tab key in logical order",
         "Tab order follows visual left-to-right, top-to-bottom flow",
@@ -7042,9 +6541,7 @@
         "Handle permission denial gracefully"
       ],
       "passes": false,
-      "dependencies": [
-        "A11-003"
-      ],
+      "dependencies": ["A11-003"],
       "acceptanceCriteria": [
         "Microphone button visible on item name, description, and search fields",
         "Tapping microphone initiates speech recognition with visual indicator",
@@ -7074,9 +6571,7 @@
         "Respect browser/OS font size preferences"
       ],
       "passes": false,
-      "dependencies": [
-        "A4-001"
-      ],
+      "dependencies": ["A4-001"],
       "acceptanceCriteria": [
         "All font sizes defined in rem units, not px",
         "Settings includes font size selector with 4 options",
@@ -7104,9 +6599,7 @@
         "Ensure loading indicators work without animation"
       ],
       "passes": false,
-      "dependencies": [
-        "F1-001"
-      ],
+      "dependencies": ["F1-001"],
       "acceptanceCriteria": [
         "All animations respect prefers-reduced-motion: reduce media query",
         "Transitions reduced to instant or <100ms when motion reduced",
@@ -7134,10 +6627,7 @@
         "Track prompt engagement analytics"
       ],
       "passes": false,
-      "dependencies": [
-        "WF-001",
-        "DATA-001"
-      ],
+      "dependencies": ["WF-001", "DATA-001"],
       "acceptanceCriteria": [
         "Moving project includes move date field (required)",
         "Prompt appears 14 days before move with packing checklist",
@@ -7166,10 +6656,7 @@
         "Allow quick confirm, update location, or mark as missing"
       ],
       "passes": false,
-      "dependencies": [
-        "DATA-001",
-        "DATA-002"
-      ],
+      "dependencies": ["DATA-001", "DATA-002"],
       "acceptanceCriteria": [
         "Settings includes high-value threshold configuration (default $500)",
         "Items above threshold flagged as 'high-value' in database",
@@ -7198,10 +6685,7 @@
         "Provide quick action to mark items as 'retrieved'"
       ],
       "passes": false,
-      "dependencies": [
-        "C1-001",
-        "DATA-001"
-      ],
+      "dependencies": ["C1-001", "DATA-001"],
       "acceptanceCriteria": [
         "Items can be tagged with seasonal attribute (winter/summer/holiday/all-season)",
         "Settings includes hemisphere preference (auto-detect from timezone)",
@@ -7230,10 +6714,7 @@
         "Link to instructions for battery replacement"
       ],
       "passes": false,
-      "dependencies": [
-        "HW-009",
-        "HW-010"
-      ],
+      "dependencies": ["HW-009", "HW-010"],
       "acceptanceCriteria": [
         "Battery level retrieved from tracker SDK on app open",
         "Battery status stored in tracker record (percentage or level)",
@@ -7262,10 +6743,7 @@
         "Add 'quiet hours' for prompt timing"
       ],
       "passes": false,
-      "dependencies": [
-        "A4-001",
-        "DATA-001"
-      ],
+      "dependencies": ["A4-001", "DATA-001"],
       "acceptanceCriteria": [
         "Settings includes 'Notifications & Prompts' section",
         "Each prompt type can be individually enabled/disabled",
@@ -7293,9 +6771,7 @@
         "Exclude drafts from main item counts (show separately)"
       ],
       "passes": false,
-      "dependencies": [
-        "B1-004"
-      ],
+      "dependencies": ["B1-004"],
       "acceptanceCriteria": [
         "Item state enum includes DRAFT as valid state",
         "Item can be created with photo only (name defaults to 'Unlabeled item')",
@@ -7324,10 +6800,7 @@
         "Trigger refinement prompt after 7 days"
       ],
       "passes": false,
-      "dependencies": [
-        "DRAFT-001",
-        "UI-003"
-      ],
+      "dependencies": ["DRAFT-001", "UI-003"],
       "acceptanceCriteria": [
         "Home dashboard shows 'X drafts need attention' if drafts exist",
         "Tapping draft count navigates to draft review screen",
@@ -7355,9 +6828,7 @@
         "Update score in real-time as verifications occur"
       ],
       "passes": false,
-      "dependencies": [
-        "DATA-001"
-      ],
+      "dependencies": ["DATA-001"],
       "acceptanceCriteria": [
         "Each item has lastVerified timestamp in database",
         "Freshness score calculated: 100 = verified today, -10 per month stale",
@@ -7386,10 +6857,7 @@
         "Add 'Start verification' quick action"
       ],
       "passes": false,
-      "dependencies": [
-        "CURRENCY-001",
-        "UI-002"
-      ],
+      "dependencies": ["CURRENCY-001", "UI-002"],
       "acceptanceCriteria": [
         "Dashboard shows circular progress indicator with score (0-100)",
         "Trend line shows score history over past 90 days",
@@ -7417,9 +6885,7 @@
         "Push notification when new action pending"
       ],
       "passes": false,
-      "dependencies": [
-        "INT-004"
-      ],
+      "dependencies": ["INT-004"],
       "acceptanceCriteria": [
         "Pending actions screen accessible from settings and home badge",
         "Each action shows: type (add/move/verify), item details, agent name",
@@ -7448,10 +6914,7 @@
         "Allow filtering to high-confidence only"
       ],
       "passes": false,
-      "dependencies": [
-        "D1-003",
-        "D2-001"
-      ],
+      "dependencies": ["D1-003", "D2-001"],
       "acceptanceCriteria": [
         "Search results include confidence score (0-100%)",
         "High confidence (>80%) shows green indicator",
@@ -7480,10 +6943,7 @@
         "Return to search results with updated info"
       ],
       "passes": false,
-      "dependencies": [
-        "E1-001",
-        "D1-001"
-      ],
+      "dependencies": ["E1-001", "D1-001"],
       "acceptanceCriteria": [
         "'Not here? Update' link appears below each search result",
         "Tapping link opens compact location picker (property/location/container)",
@@ -7511,10 +6971,7 @@
         "Add development mode timing overlay"
       ],
       "passes": false,
-      "dependencies": [
-        "A1-002",
-        "A1-003"
-      ],
+      "dependencies": ["A1-002", "A1-003"],
       "acceptanceCriteria": [
         "Each onboarding step logs start/end timestamps",
         "Total onboarding time tracked from app open to first item saved",
@@ -7542,10 +6999,7 @@
         "Preserve demo data if user creates account"
       ],
       "passes": false,
-      "dependencies": [
-        "A1-001",
-        "F1-002"
-      ],
+      "dependencies": ["A1-001", "F1-002"],
       "acceptanceCriteria": [
         "'Try without account' button visible on welcome screen",
         "Tapping creates anonymous session with local storage only",
@@ -7574,9 +7028,7 @@
         "Add privacy policy link"
       ],
       "passes": false,
-      "dependencies": [
-        "A1-003"
-      ],
+      "dependencies": ["A1-003"],
       "acceptanceCriteria": [
         "Onboarding includes privacy screen before account creation",
         "Privacy screen states: 'Your data belongs to you'",
@@ -7604,10 +7056,7 @@
         "Track suggestion acceptance rate for ML improvement"
       ],
       "passes": false,
-      "dependencies": [
-        "DATA-009",
-        "J1-001"
-      ],
+      "dependencies": ["DATA-009", "J1-001"],
       "acceptanceCriteria": [
         "AI identifies items stored >2 years with no search/view activity",
         "Usefulness score factors: storage duration, access frequency, value",
@@ -7636,10 +7085,7 @@
         "Integrate with insurance export workflow"
       ],
       "passes": false,
-      "dependencies": [
-        "AI-003",
-        "H1-001"
-      ],
+      "dependencies": ["AI-003", "H1-001"],
       "acceptanceCriteria": [
         "High-value threshold configurable (default $500)",
         "Documentation requirements: at least 1 photo, value estimate",
@@ -7668,10 +7114,7 @@
         "Suggest alternative containers with space"
       ],
       "passes": false,
-      "dependencies": [
-        "B3-001",
-        "B4-001"
-      ],
+      "dependencies": ["B3-001", "B4-001"],
       "acceptanceCriteria": [
         "Container model includes capacity field (small/medium/large/custom)",
         "Standard sizes: small=1 cubic ft, medium=3 cubic ft, large=6 cubic ft",
@@ -7699,10 +7142,7 @@
         "Use for visual identification during moves"
       ],
       "passes": false,
-      "dependencies": [
-        "B3-001",
-        "B1-001"
-      ],
+      "dependencies": ["B3-001", "B1-001"],
       "acceptanceCriteria": [
         "Container model includes externalPhotoUrl field",
         "Seal container flow prompts 'Take photo of sealed container'",

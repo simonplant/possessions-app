@@ -73,7 +73,7 @@ export function InsurancePoliciesList({ initialPolicies }: InsurancePoliciesList
       if (res.ok) {
         const data = await res.json();
         if (editingPolicy) {
-          setPolicies(policies.map(p => p.id === editingPolicy.id ? data.policy : p));
+          setPolicies(policies.map((p) => (p.id === editingPolicy.id ? data.policy : p)));
         } else {
           setPolicies([...policies, data.policy]);
         }
@@ -113,7 +113,7 @@ export function InsurancePoliciesList({ initialPolicies }: InsurancePoliciesList
       });
 
       if (res.ok) {
-        setPolicies(policies.filter(p => p.id !== policyId));
+        setPolicies(policies.filter((p) => p.id !== policyId));
       }
     } catch (error) {
       console.error('Failed to delete policy:', error);
@@ -302,7 +302,9 @@ export function InsurancePoliciesList({ initialPolicies }: InsurancePoliciesList
           <div className="text-center py-12">
             <Shield className="mx-auto h-12 w-12 text-gray-300" />
             <p className="mt-2 text-sm text-gray-500">No insurance policies yet</p>
-            <p className="text-xs text-gray-400">Add your first policy to start tracking coverage</p>
+            <p className="text-xs text-gray-400">
+              Add your first policy to start tracking coverage
+            </p>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -357,7 +359,9 @@ export function InsurancePoliciesList({ initialPolicies }: InsurancePoliciesList
                   {policy.premiumMonthly && (
                     <div className="flex items-center justify-between">
                       <span className="text-gray-500">Premium</span>
-                      <span className="text-gray-900">{formatCurrency(policy.premiumMonthly)}/mo</span>
+                      <span className="text-gray-900">
+                        {formatCurrency(policy.premiumMonthly)}/mo
+                      </span>
                     </div>
                   )}
                   {policy.renewalDate && (

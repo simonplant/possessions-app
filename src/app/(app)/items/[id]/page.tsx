@@ -98,9 +98,7 @@ export default async function ItemDetailPage({ params }: { params: Promise<{ id:
             <div>
               <dt className="text-sm font-medium text-muted-foreground">State</dt>
               <dd className="mt-1">
-                <Badge variant="secondary">
-                  {(item.state || 'UNKNOWN').replace('_', ' ')}
-                </Badge>
+                <Badge variant="secondary">{(item.state || 'UNKNOWN').replace('_', ' ')}</Badge>
               </dd>
             </div>
 

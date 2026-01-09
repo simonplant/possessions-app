@@ -11,10 +11,10 @@ export default async function VerifyPage() {
 
   const dataCurrencyService = new DataCurrencyService(db);
 
-  const itemsToVerify = await dataCurrencyService.getItemsNeedingVerification(
-    session.user.id,
-    { limit: 50, minStaleness: 20 }
-  );
+  const itemsToVerify = await dataCurrencyService.getItemsNeedingVerification(session.user.id, {
+    limit: 50,
+    minStaleness: 20,
+  });
 
   const qualityScore = await dataCurrencyService.getDataQualityScore(session.user.id);
 
@@ -23,9 +23,7 @@ export default async function VerifyPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold text-gray-900">Verification Queue</h1>
-          <p className="mt-2 text-gray-600">
-            Verify your items are still where you think they are
-          </p>
+          <p className="mt-2 text-gray-600">Verify your items are still where you think they are</p>
         </div>
         <div className="text-right">
           <div className="text-3xl font-bold text-blue-600">{qualityScore.score}</div>

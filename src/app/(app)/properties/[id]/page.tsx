@@ -3,7 +3,16 @@
 import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { MapPin, Trash2, ArrowLeft, DollarSign, Plus, Package, Box, ChevronRight } from 'lucide-react';
+import {
+  MapPin,
+  Trash2,
+  ArrowLeft,
+  DollarSign,
+  Plus,
+  Package,
+  Box,
+  ChevronRight,
+} from 'lucide-react';
 import { differenceInMonths } from 'date-fns';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -18,7 +27,13 @@ type Property = {
   monthlyCost?: string;
   costStartDate?: string;
   locations?: Location[];
-  items?: { id: string; name: string; category?: string; state?: string; currentLocationId?: string }[];
+  items?: {
+    id: string;
+    name: string;
+    category?: string;
+    state?: string;
+    currentLocationId?: string;
+  }[];
   containers?: { id: string; name: string; type?: string; currentLocationId?: string }[];
 };
 
@@ -64,11 +79,17 @@ export default function PropertyDetailPage() {
     }
   }
 
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  useEffect(() => { loadProperty(); }, [params.id]);
+   
+  useEffect(() => {
+    loadProperty();
+  }, [params.id]);
 
   async function handleDelete() {
-    if (!confirm('Are you sure you want to delete this property? This will also delete all locations within it.')) {
+    if (
+      !confirm(
+        'Are you sure you want to delete this property? This will also delete all locations within it.'
+      )
+    ) {
       return;
     }
 
@@ -163,12 +184,11 @@ export default function PropertyDetailPage() {
           <div className="flex items-center gap-3">
             <h1 className="text-3xl font-bold tracking-tight">{property.name}</h1>
             <Badge variant="secondary">
-              {propertyTypeLabels[property.type as keyof typeof propertyTypeLabels] || property.type}
+              {propertyTypeLabels[property.type as keyof typeof propertyTypeLabels] ||
+                property.type}
             </Badge>
           </div>
-          {property.address && (
-            <p className="mt-1 text-muted-foreground">{property.address}</p>
-          )}
+          {property.address && <p className="mt-1 text-muted-foreground">{property.address}</p>}
         </div>
 
         <Button
@@ -186,17 +206,13 @@ export default function PropertyDetailPage() {
         <Card>
           <CardContent className="pt-6">
             <div className="text-sm text-muted-foreground">Locations</div>
-            <div className="text-2xl font-bold mt-1">
-              {property.locations?.length || 0}
-            </div>
+            <div className="text-2xl font-bold mt-1">{property.locations?.length || 0}</div>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="pt-6">
             <div className="text-sm text-muted-foreground">Items</div>
-            <div className="text-2xl font-bold mt-1">
-              {property.items?.length || 0}
-            </div>
+            <div className="text-2xl font-bold mt-1">{property.items?.length || 0}</div>
           </CardContent>
         </Card>
         {property.monthlyCost && (
@@ -298,18 +314,14 @@ export default function PropertyDetailPage() {
                         <MapPin className="h-4 w-4 text-primary" aria-hidden="true" />
                       </div>
                       <div className="flex-1 min-w-0">
-                        <h3 className="font-medium truncate">
-                          {location.name}
-                        </h3>
+                        <h3 className="font-medium truncate">{location.name}</h3>
                         {location.type && (
                           <p className="text-sm text-muted-foreground capitalize mt-1">
                             {location.type}
                           </p>
                         )}
                         {location.floor && (
-                          <p className="text-xs text-muted-foreground mt-1">
-                            {location.floor}
-                          </p>
+                          <p className="text-xs text-muted-foreground mt-1">{location.floor}</p>
                         )}
                         <div className="flex items-center gap-3 mt-2 text-sm text-muted-foreground">
                           <span className="flex items-center gap-1">
@@ -322,7 +334,10 @@ export default function PropertyDetailPage() {
                           </span>
                         </div>
                       </div>
-                      <ChevronRight className="h-5 w-5 text-muted-foreground flex-shrink-0" aria-hidden="true" />
+                      <ChevronRight
+                        className="h-5 w-5 text-muted-foreground flex-shrink-0"
+                        aria-hidden="true"
+                      />
                     </div>
                   </Link>
                 );

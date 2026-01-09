@@ -135,7 +135,11 @@ export default async function InsurancePage() {
                     <div className="w-full bg-gray-200 rounded-full h-2">
                       <div
                         className={`h-2 rounded-full transition-all ${
-                          coveragePercent >= 80 ? 'bg-green-500' : coveragePercent >= 50 ? 'bg-yellow-500' : 'bg-red-500'
+                          coveragePercent >= 80
+                            ? 'bg-green-500'
+                            : coveragePercent >= 50
+                              ? 'bg-yellow-500'
+                              : 'bg-red-500'
                         }`}
                         style={{ width: `${Math.min(coveragePercent, 100)}%` }}
                       />

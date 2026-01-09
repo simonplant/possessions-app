@@ -3,10 +3,7 @@ import { auth } from '@/lib/auth/config';
 import { ServiceFactory } from '@/lib/service-factory';
 
 // Assign an item to a policy
-export async function POST(
-  request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
+export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const session = await auth();
 

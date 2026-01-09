@@ -1,4 +1,5 @@
 # Technical Design Document
+
 ## Possessions - Personal Inventory Management App
 
 **Version**: 2.0
@@ -50,16 +51,16 @@ The codebase follows a **monolith architecture** with clearly separated services
 
 ### 1.3 Technology Stack
 
-| Layer | Technology | Rationale |
-|-------|------------|-----------|
-| **Framework** | Next.js 16 (App Router) | Full-stack, TypeScript-native, great DX |
-| **Styling** | Tailwind CSS 4 | Rapid UI development, responsive |
-| **Database** | PostgreSQL 16 | Reliable, JSONB support for flexible attributes |
-| **ORM** | Drizzle ORM | Type-safe, lightweight, great migrations |
-| **Queue** | BullMQ + Redis 7 | Robust async job processing |
-| **AI Vision** | Anthropic Claude API | Item recognition from photos |
-| **AI Chat** | Anthropic Claude API | Natural language inventory queries |
-| **Dev Environment** | Docker Compose | Local PostgreSQL and Redis |
+| Layer               | Technology              | Rationale                                       |
+| ------------------- | ----------------------- | ----------------------------------------------- |
+| **Framework**       | Next.js 16 (App Router) | Full-stack, TypeScript-native, great DX         |
+| **Styling**         | Tailwind CSS 4          | Rapid UI development, responsive                |
+| **Database**        | PostgreSQL 16           | Reliable, JSONB support for flexible attributes |
+| **ORM**             | Drizzle ORM             | Type-safe, lightweight, great migrations        |
+| **Queue**           | BullMQ + Redis 7        | Robust async job processing                     |
+| **AI Vision**       | Anthropic Claude API    | Item recognition from photos                    |
+| **AI Chat**         | Anthropic Claude API    | Natural language inventory queries              |
+| **Dev Environment** | Docker Compose          | Local PostgreSQL and Redis                      |
 
 ### 1.4 Why This Stack?
 
@@ -77,14 +78,14 @@ The codebase follows a **monolith architecture** with clearly separated services
 
 Each service encapsulates specific business logic in `src/services/`:
 
-| Service | Path | Responsibility |
-|---------|------|----------------|
-| **InventoryService** | `inventory/` | CRUD for items, homes, rooms, storage units, boxes |
-| **VisionService** | `vision/` | Image analysis using Claude Vision API |
-| **SearchService** | `search/` | Full-text and filtered search with location queries |
-| **ChatService** | `chat/` | Natural language interface using Claude API |
-| **IntegrationService** | `integration/` | External API integrations (moving services, etc.) |
-| **OrchestratorService** | `orchestrator/` | Coordinate multi-step workflows across services |
+| Service                 | Path            | Responsibility                                      |
+| ----------------------- | --------------- | --------------------------------------------------- |
+| **InventoryService**    | `inventory/`    | CRUD for items, homes, rooms, storage units, boxes  |
+| **VisionService**       | `vision/`       | Image analysis using Claude Vision API              |
+| **SearchService**       | `search/`       | Full-text and filtered search with location queries |
+| **ChatService**         | `chat/`         | Natural language interface using Claude API         |
+| **IntegrationService**  | `integration/`  | External API integrations (moving services, etc.)   |
+| **OrchestratorService** | `orchestrator/` | Coordinate multi-step workflows across services     |
 
 ### 2.2 Service Factory Pattern
 
@@ -142,6 +143,7 @@ The app supports two hierarchical paths for organizing items:
 ```
 
 **Two main paths:**
+
 1. **Home path**: User → Home → Room → Item
 2. **Storage path**: User → Storage Unit → Box → Item
 
@@ -149,17 +151,18 @@ The app supports two hierarchical paths for organizing items:
 
 Schema files are located in `src/db/schema/`:
 
-| File | Purpose |
-|------|---------|
-| `users.ts` | User accounts |
-| `homes.ts` | Homes and rooms |
-| `storage.ts` | Storage units and boxes |
-| `items.ts` | Items with flexible attributes |
+| File           | Purpose                              |
+| -------------- | ------------------------------------ |
+| `users.ts`     | User accounts                        |
+| `homes.ts`     | Homes and rooms                      |
+| `storage.ts`   | Storage units and boxes              |
+| `items.ts`     | Items with flexible attributes       |
 | `relations.ts` | Drizzle ORM relations between tables |
 
 #### Item Status Values
 
 Items track status to support moving workflows:
+
 - `in_home` - Item is in a home/room
 - `in_storage` - Item is in a storage unit/box
 - `packed` - Item has been packed for moving
@@ -169,6 +172,7 @@ Items track status to support moving workflows:
 #### Flexible Attributes
 
 Items use JSONB columns for:
+
 - Dimensions (width, height, depth)
 - Weight
 - AI-extracted data from photos
@@ -197,19 +201,19 @@ const items = await db.select().from(items).where(...);
 
 Queue infrastructure is located in `src/lib/queue/`:
 
-| File | Purpose |
-|------|---------|
-| `connection.ts` | Redis connection for BullMQ |
-| `queues.ts` | Queue definitions and job type interfaces |
-| `workers.ts` | Worker implementations that process jobs |
+| File            | Purpose                                   |
+| --------------- | ----------------------------------------- |
+| `connection.ts` | Redis connection for BullMQ               |
+| `queues.ts`     | Queue definitions and job type interfaces |
+| `workers.ts`    | Worker implementations that process jobs  |
 
 ### 4.2 Queue Types
 
-| Queue | Purpose | Use Case |
-|-------|---------|----------|
-| **visionQueue** | Image analysis jobs | Claude Vision API calls (high latency) |
-| **itemQueue** | Bulk item operations | Updates, deletes, moves |
-| **exportQueue** | Report generation | Export and report generation |
+| Queue           | Purpose              | Use Case                               |
+| --------------- | -------------------- | -------------------------------------- |
+| **visionQueue** | Image analysis jobs  | Claude Vision API calls (high latency) |
+| **itemQueue**   | Bulk item operations | Updates, deletes, moves                |
+| **exportQueue** | Report generation    | Export and report generation           |
 
 ### 4.3 Queue Usage in API Routes
 
@@ -234,7 +238,7 @@ Client can poll for job status:
 ```typescript
 const job = await visionQueue.getJob(jobId);
 const state = await job.getState(); // 'waiting', 'active', 'completed', 'failed'
-const result = job.returnvalue;     // Available when completed
+const result = job.returnvalue; // Available when completed
 ```
 
 ### 4.4 Worker Process
@@ -256,10 +260,10 @@ Workers automatically retry failed jobs with exponential backoff.
 
 ### 5.1 AI Services
 
-| Service | API | Purpose |
-|---------|-----|---------|
-| **VisionService** | Claude Vision API | Analyze images to extract item information |
-| **ChatService** | Claude Messages API | Natural language interface for querying inventory |
+| Service           | API                 | Purpose                                           |
+| ----------------- | ------------------- | ------------------------------------------------- |
+| **VisionService** | Claude Vision API   | Analyze images to extract item information        |
+| **ChatService**   | Claude Messages API | Natural language interface for querying inventory |
 
 Both services require `ANTHROPIC_API_KEY` environment variable.
 
@@ -505,10 +509,10 @@ import { ServiceFactory } from '@/lib/service-factory';
 export async function GET(request: Request) {
   const factory = ServiceFactory.getInstance();
   const inventoryService = factory.getInventoryService();
-  
+
   const userId = await getUserId(request); // From auth
   const items = await inventoryService.getUserItems(userId);
-  
+
   return Response.json({ data: items });
 }
 ```
@@ -522,16 +526,16 @@ import { visionQueue } from '@/lib/queue/queues';
 export async function POST(request: Request) {
   const { imageUrl, itemId } = await request.json();
   const userId = await getUserId(request);
-  
+
   const job = await visionQueue.add('analyze-image', {
     imageUrl,
     userId,
     itemId,
   });
-  
-  return Response.json({ 
+
+  return Response.json({
     jobId: job.id,
-    status: 'queued'
+    status: 'queued',
   });
 }
 ```
@@ -543,15 +547,15 @@ export async function POST(request: Request) {
 async function pollJobStatus(jobId: string) {
   const response = await fetch(`/api/jobs/${jobId}`);
   const { state, result } = await response.json();
-  
+
   if (state === 'completed') {
     return result;
   } else if (state === 'failed') {
     throw new Error('Job failed');
   }
-  
+
   // Continue polling
-  await new Promise(resolve => setTimeout(resolve, 1000));
+  await new Promise((resolve) => setTimeout(resolve, 1000));
   return pollJobStatus(jobId);
 }
 ```
@@ -562,14 +566,14 @@ async function pollJobStatus(jobId: string) {
 
 ### 11.1 Test Priorities for MVP
 
-| Priority | Type | Coverage |
-|----------|------|----------|
-| P0 | Manual testing | All user flows |
-| P1 | Service unit tests | Business logic |
-| P1 | API endpoint tests | CRUD operations |
-| P1 | Search accuracy tests | Query matching |
-| P2 | Queue/worker tests | Job processing |
-| P3 | E2E tests | Critical paths |
+| Priority | Type                  | Coverage        |
+| -------- | --------------------- | --------------- |
+| P0       | Manual testing        | All user flows  |
+| P1       | Service unit tests    | Business logic  |
+| P1       | API endpoint tests    | CRUD operations |
+| P1       | Search accuracy tests | Query matching  |
+| P2       | Queue/worker tests    | Job processing  |
+| P3       | E2E tests             | Critical paths  |
 
 ### 11.2 Service Testing
 
@@ -619,4 +623,4 @@ async getUserItems(userId: string): Promise<Item[]> {
 
 ---
 
-*Technical Design Document v2.0 | Updated to reflect implemented architecture*
+_Technical Design Document v2.0 | Updated to reflect implemented architecture_

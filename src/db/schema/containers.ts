@@ -1,4 +1,4 @@
-import { pgTable, text, timestamp, uuid, varchar, boolean } from 'drizzle-orm/pg-core';
+import { pgTable, text, timestamp, uuid, varchar, boolean, index } from 'drizzle-orm/pg-core';
 import { properties } from './properties';
 import { locations } from './locations';
 
@@ -17,35 +17,44 @@ import { locations } from './locations';
  * - Suitcase (currently in Home → Bedroom Closet)
  * - Tool Box (currently in Garage)
  */
-export const containers = pgTable('containers', {
-  id: uuid('id').defaultRandom().primaryKey(),
-  userId: text('user_id').notNull(),
+export const containers = pgTable(
+  'containers',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    userId: text('user_id').notNull(),
 
-  // Basic info
-  name: varchar('name', { length: 255 }).notNull(), // "Box 12", "Winter Clothes Bin"
-  type: varchar('type', { length: 50 }), // 'box', 'suitcase', 'bin', 'tote'
-  description: text('description'),
+    // Basic info
+    name: varchar('name', { length: 255 }).notNull(), // "Box 12", "Winter Clothes Bin"
+    type: varchar('type', { length: 50 }), // 'box', 'suitcase', 'bin', 'tote'
+    description: text('description'),
 
-  // Current location tracking (nullable - container can be "unknown location")
-  currentPropertyId: uuid('current_property_id').references(() => properties.id, {
-    onDelete: 'set null',
-  }),
-  currentLocationId: uuid('current_location_id').references(() => locations.id, {
-    onDelete: 'set null',
-  }),
+    // Current location tracking (nullable - container can be "unknown location")
+    currentPropertyId: uuid('current_property_id').references(() => properties.id, {
+      onDelete: 'set null',
+    }),
+    currentLocationId: uuid('current_location_id').references(() => locations.id, {
+      onDelete: 'set null',
+    }),
 
-  // Label/QR code for physical tracking
-  label: text('label'), // QR code data or barcode number
-  externalId: varchar('external_id', { length: 100 }), // External system reference
+    // Label/QR code for physical tracking
+    label: text('label'), // QR code data or barcode number
+    externalId: varchar('external_id', { length: 100 }), // External system reference
 
-  // State tracking
-  isSealed: boolean('is_sealed').default(false).notNull(), // Packed and sealed for moving
-  isPacked: boolean('is_packed').default(false).notNull(), // Contains packed items
+    // State tracking
+    isSealed: boolean('is_sealed').default(false).notNull(), // Packed and sealed for moving
+    isPacked: boolean('is_packed').default(false).notNull(), // Contains packed items
 
-  // Timestamps
-  createdAt: timestamp('created_at').defaultNow().notNull(),
-  updatedAt: timestamp('updated_at').defaultNow().notNull(),
-});
+    // Timestamps
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+    updatedAt: timestamp('updated_at').defaultNow().notNull(),
+  },
+  (table) => ({
+    // Performance indexes for common queries
+    userIdIdx: index('containers_user_id_idx').on(table.userId),
+    propertyIdx: index('containers_property_id_idx').on(table.currentPropertyId),
+    locationIdx: index('containers_location_id_idx').on(table.currentLocationId),
+  })
+);
 
 /**
  * Container type enum for type safety

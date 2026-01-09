@@ -49,7 +49,7 @@ describe('capture-performance', () => {
       const timer = createCaptureTimer();
 
       // Simulate some work
-      await new Promise(resolve => setTimeout(resolve, 10));
+      await new Promise((resolve) => setTimeout(resolve, 10));
 
       const result = finalizeTiming(timer);
 

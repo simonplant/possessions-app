@@ -52,27 +52,29 @@ export default function EditItemPage({ params }: { params: Promise<{ id: string 
   // Load item data, properties, and containers on mount
   useEffect(() => {
     Promise.all([
-      fetch(`/api/items/${id}`).then(r => r.json()),
-      fetch('/api/properties').then(r => r.json()),
-      fetch('/api/containers').then(r => r.json())
-    ]).then(([itemData, propsData, containersData]) => {
-      const loadedItem = itemData.item || itemData;
-      setItem(loadedItem);
-      setUploadedImages(loadedItem.images || []);
-      setProperties(propsData.data || propsData || []);
-      setContainers(containersData.data || containersData || []);
+      fetch(`/api/items/${id}`).then((r) => r.json()),
+      fetch('/api/properties').then((r) => r.json()),
+      fetch('/api/containers').then((r) => r.json()),
+    ])
+      .then(([itemData, propsData, containersData]) => {
+        const loadedItem = itemData.item || itemData;
+        setItem(loadedItem);
+        setUploadedImages(loadedItem.images || []);
+        setProperties(propsData.data || propsData || []);
+        setContainers(containersData.data || containersData || []);
 
-      // Set selected property/container based on item's current location
-      if (loadedItem.currentPropertyId) {
-        setSelectedProperty(loadedItem.currentPropertyId);
-      }
-      if (loadedItem.currentContainerId) {
-        setSelectedContainer(loadedItem.currentContainerId);
-      }
-    }).catch(err => {
-      console.error('Failed to load item data:', err);
-      setError('Failed to load item data');
-    });
+        // Set selected property/container based on item's current location
+        if (loadedItem.currentPropertyId) {
+          setSelectedProperty(loadedItem.currentPropertyId);
+        }
+        if (loadedItem.currentContainerId) {
+          setSelectedContainer(loadedItem.currentContainerId);
+        }
+      })
+      .catch((err) => {
+        console.error('Failed to load item data:', err);
+        setError('Failed to load item data');
+      });
   }, [id]);
 
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -155,7 +157,7 @@ export default function EditItemPage({ params }: { params: Promise<{ id: string 
     }
   };
 
-  const selectedPropertyData = properties.find(p => p.id === selectedProperty);
+  const selectedPropertyData = properties.find((p) => p.id === selectedProperty);
 
   if (!item) {
     return (
@@ -221,9 +223,7 @@ export default function EditItemPage({ params }: { params: Promise<{ id: string 
 
           {/* Images */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Images
-            </label>
+            <label className="block text-sm font-medium text-gray-700 mb-2">Images</label>
 
             {/* Upload Button */}
             <div className="mb-4">
@@ -371,7 +371,10 @@ export default function EditItemPage({ params }: { params: Promise<{ id: string 
               <p className="text-xs font-medium text-gray-600 mb-3">🏠 Property Location</p>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                  <label htmlFor="propertyId" className="block text-sm font-medium text-gray-700 mb-1">
+                  <label
+                    htmlFor="propertyId"
+                    className="block text-sm font-medium text-gray-700 mb-1"
+                  >
                     Property
                   </label>
                   <select
@@ -382,7 +385,7 @@ export default function EditItemPage({ params }: { params: Promise<{ id: string 
                     className="w-full px-3 py-2 border border-gray-300 rounded-md text-gray-900 focus:outline-none focus:ring-blue-500 focus:border-blue-500"
                   >
                     <option value="">None</option>
-                    {properties.map(property => (
+                    {properties.map((property) => (
                       <option key={property.id} value={property.id}>
                         {property.name} ({property.type})
                       </option>
@@ -391,7 +394,10 @@ export default function EditItemPage({ params }: { params: Promise<{ id: string 
                 </div>
 
                 <div>
-                  <label htmlFor="locationId" className="block text-sm font-medium text-gray-700 mb-1">
+                  <label
+                    htmlFor="locationId"
+                    className="block text-sm font-medium text-gray-700 mb-1"
+                  >
                     Location
                   </label>
                   <select
@@ -402,8 +408,10 @@ export default function EditItemPage({ params }: { params: Promise<{ id: string 
                     className="w-full px-3 py-2 border border-gray-300 rounded-md text-gray-900 focus:outline-none focus:ring-blue-500 focus:border-blue-500 disabled:bg-gray-100"
                   >
                     <option value="">None</option>
-                    {selectedPropertyData?.locations?.map(location => (
-                      <option key={location.id} value={location.id}>{location.name}</option>
+                    {selectedPropertyData?.locations?.map((location) => (
+                      <option key={location.id} value={location.id}>
+                        {location.name}
+                      </option>
                     ))}
                   </select>
                 </div>
@@ -414,7 +422,10 @@ export default function EditItemPage({ params }: { params: Promise<{ id: string 
             <div className="p-4 bg-purple-50 rounded-lg border-l-4 border-purple-500">
               <p className="text-xs font-medium text-gray-600 mb-3">📦 Container</p>
               <div>
-                <label htmlFor="containerId" className="block text-sm font-medium text-gray-700 mb-1">
+                <label
+                  htmlFor="containerId"
+                  className="block text-sm font-medium text-gray-700 mb-1"
+                >
                   Container
                 </label>
                 <select
@@ -425,13 +436,14 @@ export default function EditItemPage({ params }: { params: Promise<{ id: string 
                   className="w-full px-3 py-2 border border-gray-300 rounded-md text-gray-900 focus:outline-none focus:ring-blue-500 focus:border-blue-500"
                 >
                   <option value="">None</option>
-                  {containers.map(container => (
-                    <option key={container.id} value={container.id}>{container.name}</option>
+                  {containers.map((container) => (
+                    <option key={container.id} value={container.id}>
+                      {container.name}
+                    </option>
                   ))}
                 </select>
               </div>
             </div>
-
           </div>
 
           {/* Notes */}

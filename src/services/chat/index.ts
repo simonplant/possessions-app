@@ -8,7 +8,6 @@ interface ChatMessage {
   content: string;
 }
 
-
 /**
  * Chat Service
  * Handles natural language queries about items using Claude API with tool use
@@ -32,7 +31,7 @@ export class ChatService {
       {
         name: 'search_items',
         description:
-          'Search for items in the user\'s inventory by name, category, or description. Use this to find specific items or groups of items.',
+          "Search for items in the user's inventory by name, category, or description. Use this to find specific items or groups of items.",
         input_schema: {
           type: 'object' as const,
           properties: {
@@ -74,8 +73,7 @@ export class ChatService {
       },
       {
         name: 'list_properties',
-        description:
-          'List all properties (homes, storage units, etc.) the user has registered.',
+        description: 'List all properties (homes, storage units, etc.) the user has registered.',
         input_schema: {
           type: 'object' as const,
           properties: {},
@@ -84,8 +82,7 @@ export class ChatService {
       },
       {
         name: 'list_locations',
-        description:
-          'List all locations (rooms, areas) within a specific property.',
+        description: 'List all locations (rooms, areas) within a specific property.',
         input_schema: {
           type: 'object' as const,
           properties: {
@@ -118,8 +115,7 @@ export class ChatService {
       },
       {
         name: 'get_items_in_location',
-        description:
-          'Get all items in a specific property, location, or container.',
+        description: 'Get all items in a specific property, location, or container.',
         input_schema: {
           type: 'object' as const,
           properties: {
@@ -142,7 +138,7 @@ export class ChatService {
       {
         name: 'get_inventory_summary',
         description:
-          'Get a summary of the user\'s entire inventory including total items, value, and breakdown by category/location.',
+          "Get a summary of the user's entire inventory including total items, value, and breakdown by category/location.",
         input_schema: {
           type: 'object' as const,
           properties: {},
@@ -163,7 +159,10 @@ export class ChatService {
     try {
       switch (toolName) {
         case 'search_items':
-          return await this.toolSearchItems(userId, toolInput as { query: string; category?: string; state?: string; limit?: number });
+          return await this.toolSearchItems(
+            userId,
+            toolInput as { query: string; category?: string; state?: string; limit?: number }
+          );
         case 'get_item_details':
           return await this.toolGetItemDetails(userId, toolInput as { item_id: string });
         case 'list_properties':
@@ -171,9 +170,15 @@ export class ChatService {
         case 'list_locations':
           return await this.toolListLocations(userId, toolInput as { property_id: string });
         case 'list_containers':
-          return await this.toolListContainers(userId, toolInput as { property_id?: string; location_id?: string });
+          return await this.toolListContainers(
+            userId,
+            toolInput as { property_id?: string; location_id?: string }
+          );
         case 'get_items_in_location':
-          return await this.toolGetItemsInLocation(userId, toolInput as { property_id?: string; location_id?: string; container_id?: string });
+          return await this.toolGetItemsInLocation(
+            userId,
+            toolInput as { property_id?: string; location_id?: string; container_id?: string }
+          );
         case 'get_inventory_summary':
           return await this.toolGetInventorySummary(userId);
         default:
@@ -249,10 +254,7 @@ export class ChatService {
   /**
    * Tool: Get item details
    */
-  private async toolGetItemDetails(
-    userId: string,
-    input: { item_id: string }
-  ): Promise<string> {
+  private async toolGetItemDetails(userId: string, input: { item_id: string }): Promise<string> {
     const item = await this.db.query.items.findFirst({
       where: and(eq(items.id, input.item_id), eq(items.userId, userId)),
       with: {
@@ -315,10 +317,7 @@ export class ChatService {
   /**
    * Tool: List locations in a property
    */
-  private async toolListLocations(
-    userId: string,
-    input: { property_id: string }
-  ): Promise<string> {
+  private async toolListLocations(userId: string, input: { property_id: string }): Promise<string> {
     // Verify property belongs to user
     const property = await this.db.query.properties.findFirst({
       where: and(eq(properties.id, input.property_id), eq(properties.userId, userId)),

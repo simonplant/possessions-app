@@ -59,8 +59,10 @@ export default function MoveDetailPage() {
     }
   }
 
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  useEffect(() => { loadProject(); }, [params.id]);
+   
+  useEffect(() => {
+    loadProject();
+  }, [params.id]);
 
   async function handleDelete() {
     if (!confirm('Are you sure you want to delete this moving project?')) return;
@@ -114,12 +116,15 @@ export default function MoveDetailPage() {
     cancelled: 'Cancelled',
   };
 
-  const tasksByCategory = project.tasks?.reduce((acc, task) => {
-    const cat = task.category || 'other';
-    if (!acc[cat]) acc[cat] = [];
-    acc[cat].push(task);
-    return acc;
-  }, {} as Record<string, MovingTask[]>);
+  const tasksByCategory = project.tasks?.reduce(
+    (acc, task) => {
+      const cat = task.category || 'other';
+      if (!acc[cat]) acc[cat] = [];
+      acc[cat].push(task);
+      return acc;
+    },
+    {} as Record<string, MovingTask[]>
+  );
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -263,17 +268,13 @@ export default function MoveDetailPage() {
                             <div className="flex-1 min-w-0">
                               <div
                                 className={`font-medium ${
-                                  task.isCompleted
-                                    ? 'text-gray-500 line-through'
-                                    : 'text-gray-900'
+                                  task.isCompleted ? 'text-gray-500 line-through' : 'text-gray-900'
                                 }`}
                               >
                                 {task.title}
                               </div>
                               {task.description && (
-                                <div className="text-sm text-gray-600 mt-1">
-                                  {task.description}
-                                </div>
+                                <div className="text-sm text-gray-600 mt-1">{task.description}</div>
                               )}
                               <div className="flex items-center gap-3 mt-2 text-xs text-gray-500">
                                 {task.dueDate && (

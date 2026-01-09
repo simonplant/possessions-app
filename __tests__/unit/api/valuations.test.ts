@@ -203,7 +203,9 @@ describe('Valuations API', () => {
       const request = new NextRequest('http://localhost/api/valuations/trends?months=6');
       await getTrends(request);
 
-      expect(getMockedValuationService().getValueTrends).toHaveBeenCalledWith(mockUserId, { months: 6 });
+      expect(getMockedValuationService().getValueTrends).toHaveBeenCalledWith(mockUserId, {
+        months: 6,
+      });
     });
   });
 });

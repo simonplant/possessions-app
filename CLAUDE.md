@@ -10,6 +10,7 @@
 ## 📊 Current State
 
 ### Completed Features
+
 ✅ **Core Schema**: properties → locations → containers → items with history tracking
 ✅ **Moving Workflow**: Project and task management for moves
 ✅ **API Layer**: 50+ RESTful endpoints with authentication
@@ -23,6 +24,7 @@
 ✅ **Item Workflows**: Verification, loans, selling, disposal, donations
 
 ### Tech Stack
+
 - **Framework**: Next.js 16 (App Router) with TypeScript
 - **Database**: PostgreSQL 16 with Drizzle ORM
 - **Queue**: BullMQ with Redis 7
@@ -36,6 +38,7 @@
 ## 🗄️ Database Schema
 
 ### Core Hierarchy
+
 ```
 User → Property → Location → Item
                          ↓
@@ -49,6 +52,7 @@ Item → Valuation (history)
 ```
 
 ### Tables (12 schema files)
+
 - **users** - User accounts and authentication
 - **properties** - Homes, storage units, offices (unified)
 - **locations** - Fixed areas within properties (rooms, zones, shelves)
@@ -63,6 +67,7 @@ Item → Valuation (history)
 - **auth** - Authentication tables (NextAuth)
 
 ### Item States
+
 `ACTIVE` | `PACKED` | `IN_TRANSIT` | `STORED` | `LOANED` | `LISTED` | `SOLD` | `DONATED` | `DISPOSED` | `UNKNOWN`
 
 ---
@@ -70,6 +75,7 @@ Item → Valuation (history)
 ## 🏗️ Architecture
 
 ### Service Layer (`src/services/`)
+
 Services handle all business logic:
 
 - **InventoryService** - Properties, locations, containers, items CRUD
@@ -83,24 +89,29 @@ Services handle all business logic:
 - **DataCurrencyService** - Data quality and staleness scoring
 
 **Access via ServiceFactory**:
+
 ```typescript
 const factory = ServiceFactory.getInstance();
 const service = factory.getInventoryService();
 ```
 
 ### API Routes (`src/app/api/`)
+
 Next.js API routes act as API Gateway with 50+ endpoints:
+
 - Authentication via NextAuth
 - Request validation via middleware
 - Service coordination
 
 **Core Resources:**
+
 - `/api/properties` - Property CRUD, `/api/properties/[id]/locations` - Nested locations
 - `/api/locations/[id]` - Location management
 - `/api/containers` - Container CRUD, batch-create, seal/unseal, move
 - `/api/items` - Item CRUD, bulk operations
 
 **Item Workflows:**
+
 - `/api/items/[id]/move` - Move item to new location
 - `/api/items/[id]/history` - Item history timeline
 - `/api/items/[id]/verify` - Verification workflow
@@ -110,26 +121,32 @@ Next.js API routes act as API Gateway with 50+ endpoints:
 - `/api/items/needs-verification` - Items needing verification
 
 **Moving:**
+
 - `/api/moves` - Moving projects CRUD
 - `/api/moves/[id]/tasks` - Task management
 - `/api/tasks/[id]/complete` - Task completion
 
 **AI & Vision:**
+
 - `/api/vision/analyze`, `/analyze-sync` - Image analysis
 - `/api/chat` - Natural language queries
 
 **Analytics & Insurance:**
+
 - `/api/analytics/costs`, `/storage-duration`, `/total-value`
 - `/api/insurance/policies`, `/coverage-gaps`, `/report`
 - `/api/data-quality/score`, `/duplicates`
 - `/api/valuations/trends`
 
 **Utilities:**
+
 - `/api/upload` - File uploads
 - `/api/export` - Report generation
 
 ### Queue System (`src/lib/queue/`)
+
 BullMQ handles async operations:
+
 - **visionQueue** - Image analysis jobs
 - **itemQueue** - Bulk operations
 - **exportQueue** - Report generation
@@ -141,6 +158,7 @@ Workers run separately: `npm run workers`
 ## 💻 Development Commands
 
 ### Setup
+
 ```bash
 npm install                  # Install dependencies
 cp .env.example .env.local  # Configure environment
@@ -149,6 +167,7 @@ npm run db:push             # Push schema to database
 ```
 
 ### Daily Development
+
 ```bash
 npm run dev        # Start dev server (http://localhost:3000)
 npm run workers    # Start background workers (separate terminal)
@@ -156,6 +175,7 @@ npm run db:studio  # Database viewer (http://localhost:4983)
 ```
 
 ### Database
+
 ```bash
 npm run db:push      # Push schema changes
 npm run db:generate  # Generate migrations
@@ -163,6 +183,7 @@ npm run db:migrate   # Apply migrations
 ```
 
 ### Quality
+
 ```bash
 npm run lint         # ESLint
 npm run type-check   # TypeScript
@@ -175,6 +196,7 @@ npm run build        # Production build
 ## 🔑 Key Patterns
 
 ### Creating Items with History
+
 ```typescript
 await inventoryService.createItemWithHistory({
   itemData: { name, currentPropertyId, state: 'ACTIVE', ... },
@@ -184,6 +206,7 @@ await inventoryService.createItemWithHistory({
 ```
 
 ### Moving Items
+
 ```typescript
 await inventoryService.moveItem({
   itemId,
@@ -196,6 +219,7 @@ await inventoryService.moveItem({
 ```
 
 ### Using Queues
+
 ```typescript
 import { visionQueue } from '@/lib/queue/queues';
 
@@ -224,6 +248,7 @@ NEXT_PUBLIC_OFFLINE_MODE=false       # PWA offline - Phase 4 (OFFLINE_MODE)
 ```
 
 Usage in code:
+
 ```typescript
 import { isFeatureEnabled, FEATURES } from '@/lib/feature-flags';
 
@@ -238,6 +263,7 @@ if (isFeatureEnabled('ENABLE_HISTORY_TRACKING')) {
 ## 🚫 Important Rules
 
 ### Clean Code Policy
+
 ⚠️ **This is a NEW prototype** - See `CLEAN_CODE_POLICY.md`
 
 1. **NO backwards compatibility** unless explicitly requested
@@ -327,6 +353,7 @@ src/
 ## 🔍 Quick Reference
 
 ### Find Things
+
 ```bash
 # Find schema tables
 ls src/db/schema/
@@ -342,6 +369,7 @@ find src/app/\(app\) -name "page.tsx"
 ```
 
 ### Common Files
+
 - Schema: `src/db/schema/*.ts`
 - Services: `src/services/*/index.ts`
 - API: `src/app/api/*/route.ts`
@@ -352,6 +380,7 @@ find src/app/\(app\) -name "page.tsx"
 ## 🎨 UI Patterns
 
 ### Mobile-First Design
+
 - All pages responsive (mobile → tablet → desktop)
 - Touch-optimized controls (44px minimum tap targets)
 - CameraCapture component for photos
@@ -359,7 +388,9 @@ find src/app/\(app\) -name "page.tsx"
 - Bottom navigation for mobile (BottomNav component)
 
 ### Component Library (shadcn/ui)
+
 Located in `src/components/ui/` (14 components):
+
 - **Avatar** - User avatars
 - **Badge** - Status indicators and tags
 - **Button** - Primary actions with variants (default, outline, ghost, destructive)
@@ -376,6 +407,7 @@ Located in `src/components/ui/` (14 components):
 - **Textarea** - Multi-line text inputs
 
 ### Styling Conventions
+
 - Theme variables: `bg-background`, `text-foreground`, `text-muted-foreground`
 - Spacing: `space-y-6` for page sections
 - Typography: `tracking-tight` on headings
@@ -385,6 +417,7 @@ Located in `src/components/ui/` (14 components):
 - Error states: `text-destructive`
 
 ### Icons
+
 - Lucide React icons throughout
 - Consistent sizing: `h-4 w-4` (small), `h-5 w-5` (medium), `h-8 w-8` (large)
 - Next.js Image optimization for photos
@@ -394,13 +427,16 @@ Located in `src/components/ui/` (14 components):
 ## 📱 QR Code Scanning
 
 ### QR Format
+
 Containers use QR codes with format: `possessions://container/{containerId}`
 
 ### Components
+
 - **QRScanner** (`src/components/QRScanner.tsx`) - Camera-based QR scanner using html5-qrcode
 - **QRScanButton** (`src/components/QRScanButton.tsx`) - Button to trigger scanner modal
 
 ### Usage
+
 ```typescript
 import { QRScanButton } from '@/components/QRScanButton';
 
@@ -413,16 +449,19 @@ import { QRScanButton } from '@/components/QRScanButton';
 ## 🌐 PWA Support
 
 ### Files
+
 - `public/manifest.json` - PWA manifest configuration
 - `public/sw.js` - Service worker with caching strategies
 - `src/components/ServiceWorkerRegistration.tsx` - SW registration component
 - `src/hooks/usePWAInstall.ts` - Install prompt management hook
 
 ### Caching Strategies
+
 - **Cache-first**: Static assets (icons, images)
 - **Network-first**: API calls, dynamic content
 
 ### Install Prompt
+
 ```typescript
 import { usePWAInstall } from '@/hooks/usePWAInstall';
 
@@ -438,7 +477,9 @@ function InstallButton() {
 ## 🚨 Error Handling
 
 ### Error Logger (`src/lib/error-logger.ts`)
+
 Centralized error logging with severity levels:
+
 ```typescript
 import { logError, logWarning, logCritical } from '@/lib/error-logger';
 
@@ -451,11 +492,13 @@ logError(error, {
 ```
 
 ### Severity Levels
+
 - `warning` - Non-critical issues
 - `error` - Standard errors
 - `critical` - System-level failures
 
 ### Error Boundaries
+
 - `src/app/(app)/error.tsx` - Page-level boundary
 - `src/app/global-error.tsx` - Global boundary
 

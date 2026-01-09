@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@/lib/auth/config';
 import { Session } from 'next-auth';
+import { logError } from '@/lib/error-logger';
 
 /**
  * API Middleware Helpers
@@ -23,17 +24,14 @@ export type AuthenticatedHandler<T = unknown> = (
 
 // Standard error responses
 export const ApiError = {
-  unauthorized: () =>
-    NextResponse.json({ error: 'Unauthorized' }, { status: 401 }),
+  unauthorized: () => NextResponse.json({ error: 'Unauthorized' }, { status: 401 }),
 
-  forbidden: () =>
-    NextResponse.json({ error: 'Forbidden' }, { status: 403 }),
+  forbidden: (message = 'Forbidden') => NextResponse.json({ error: message }, { status: 403 }),
 
   notFound: (resource = 'Resource') =>
     NextResponse.json({ error: `${resource} not found` }, { status: 404 }),
 
-  badRequest: (message = 'Bad request') =>
-    NextResponse.json({ error: message }, { status: 400 }),
+  badRequest: (message = 'Bad request') => NextResponse.json({ error: message }, { status: 400 }),
 
   internal: (message = 'Internal server error') =>
     NextResponse.json({ error: message }, { status: 500 }),
@@ -53,6 +51,7 @@ export function withAuth<T = unknown>(
   handler: AuthenticatedHandler<T>
 ): (request: NextRequest, context?: { params?: Promise<T> }) => Promise<NextResponse> {
   return async (request: NextRequest, context?: { params?: Promise<T> }) => {
+    let userId: string | undefined;
     try {
       const session = await auth();
 
@@ -60,11 +59,21 @@ export function withAuth<T = unknown>(
         return ApiError.unauthorized();
       }
 
+      userId = session.user.id;
       const params = context?.params ? await context.params : undefined;
 
-      return handler(request, { session, userId: session.user.id }, params);
+      return handler(request, { session, userId }, params);
     } catch (error) {
-      console.error('API error:', error);
+      logError(error, {
+        userId,
+        userAction: `API ${request.method}`,
+        route: request.nextUrl.pathname,
+        environment: 'server',
+        metadata: {
+          method: request.method,
+          url: request.url,
+        },
+      });
       return ApiError.internal();
     }
   };
@@ -137,9 +146,14 @@ export async function withErrorHandling(
   try {
     return await handler();
   } catch (error) {
-    console.error(`Error ${operation}:`, error);
-    const message = error instanceof Error ? error.message : 'Internal server error';
-    return ApiError.internal(message);
+    // Log with full context for debugging
+    logError(error, {
+      userAction: operation,
+      environment: 'server',
+    });
+
+    // Return generic message to client (security: avoid leaking internal details)
+    return ApiError.internal('An error occurred processing your request');
   }
 }
 

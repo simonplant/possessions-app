@@ -46,8 +46,8 @@ export class AnalyticsService {
     });
 
     const byProperty = userProperties
-      .filter(p => p.monthlyCost && parseFloat(p.monthlyCost) > 0)
-      .map(p => {
+      .filter((p) => p.monthlyCost && parseFloat(p.monthlyCost) > 0)
+      .map((p) => {
         const monthlyCost = parseFloat(p.monthlyCost || '0');
         const monthsActive = p.costStartDate
           ? differenceInMonths(new Date(), new Date(p.costStartDate))
@@ -83,14 +83,17 @@ export class AnalyticsService {
   }> {
     const { total, byProperty } = await this.getMonthlyStorageCosts(userId);
 
-    const typeMap = byProperty.reduce((acc, p) => {
-      if (!acc[p.propertyType]) {
-        acc[p.propertyType] = { count: 0, monthlyTotal: 0 };
-      }
-      acc[p.propertyType].count++;
-      acc[p.propertyType].monthlyTotal += p.monthlyCost;
-      return acc;
-    }, {} as Record<string, { count: number; monthlyTotal: number }>);
+    const typeMap = byProperty.reduce(
+      (acc, p) => {
+        if (!acc[p.propertyType]) {
+          acc[p.propertyType] = { count: 0, monthlyTotal: 0 };
+        }
+        acc[p.propertyType].count++;
+        acc[p.propertyType].monthlyTotal += p.monthlyCost;
+        return acc;
+      },
+      {} as Record<string, { count: number; monthlyTotal: number }>
+    );
 
     const byType = Object.entries(typeMap).map(([type, data]) => ({
       type,
@@ -105,7 +108,10 @@ export class AnalyticsService {
   /**
    * Get cost trends over time
    */
-  async getCostTrends(userId: string, range: TimeRange): Promise<{
+  async getCostTrends(
+    userId: string,
+    range: TimeRange
+  ): Promise<{
     months: Array<{
       month: string;
       totalCost: number;
@@ -129,7 +135,7 @@ export class AnalyticsService {
       let totalCost = 0;
       let propertiesWithCost = 0;
 
-      userProperties.forEach(p => {
+      userProperties.forEach((p) => {
         if (!p.monthlyCost || !p.costStartDate) return;
 
         const costStart = new Date(p.costStartDate);
@@ -187,9 +193,10 @@ export class AnalyticsService {
       });
 
       // Find when item entered storage (STORED state or moved to storage_unit)
-      const storageEvent = history.find(h =>
-        h.newState === 'STORED' ||
-        (h.eventType === 'moved' && item.currentProperty?.type === 'storage_unit')
+      const storageEvent = history.find(
+        (h) =>
+          h.newState === 'STORED' ||
+          (h.eventType === 'moved' && item.currentProperty?.type === 'storage_unit')
       );
 
       if (!storageEvent) continue;
@@ -256,9 +263,10 @@ export class AnalyticsService {
         orderBy: (history, { asc }) => [asc(history.createdAt)],
       });
 
-      const storageEvent = history.find(h =>
-        h.newState === 'STORED' ||
-        (h.eventType === 'moved' && item.currentProperty?.type === 'storage_unit')
+      const storageEvent = history.find(
+        (h) =>
+          h.newState === 'STORED' ||
+          (h.eventType === 'moved' && item.currentProperty?.type === 'storage_unit')
       );
 
       if (!storageEvent) continue;
@@ -320,10 +328,13 @@ export class AnalyticsService {
     let totalPurchasePrice = 0;
     let totalCurrentValue = 0;
 
-    const propertyMap = new Map<string | null, { name: string | null; value: number; count: number }>();
+    const propertyMap = new Map<
+      string | null,
+      { name: string | null; value: number; count: number }
+    >();
     const categoryMap = new Map<string, { value: number; count: number }>();
 
-    userItems.forEach(item => {
+    userItems.forEach((item) => {
       const itemValue = parseFloat(item.value || '0');
       const purchasePrice = parseFloat(item.purchasePrice || '0');
       const currentValue = parseFloat(item.currentValue || '0');
@@ -337,7 +348,7 @@ export class AnalyticsService {
       const propData = propertyMap.get(propKey) || {
         name: item.currentProperty?.name || null,
         value: 0,
-        count: 0
+        count: 0,
       };
       propertyMap.set(propKey, {
         ...propData,

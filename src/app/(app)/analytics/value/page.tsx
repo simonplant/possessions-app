@@ -179,9 +179,7 @@ export default function ValueAnalyticsPage() {
                 </p>
               </div>
               <div
-                className={`p-3 rounded-lg ${
-                  trends.change >= 0 ? 'bg-green-100' : 'bg-red-100'
-                }`}
+                className={`p-3 rounded-lg ${trends.change >= 0 ? 'bg-green-100' : 'bg-red-100'}`}
               >
                 {trends.change >= 0 ? (
                   <TrendingUp className="w-6 h-6 text-green-600" />
@@ -262,9 +260,7 @@ export default function ValueAnalyticsPage() {
                         <div className="flex items-center space-x-3">
                           <span className="text-gray-900">{formatCurrency(data.current)}</span>
                           <span
-                            className={`text-xs ${
-                              change >= 0 ? 'text-green-600' : 'text-red-600'
-                            }`}
+                            className={`text-xs ${change >= 0 ? 'text-green-600' : 'text-red-600'}`}
                           >
                             {change >= 0 ? '+' : ''}
                             {changePercent}%
@@ -319,9 +315,7 @@ export default function ValueAnalyticsPage() {
                 ))}
               </div>
             ) : (
-              <p className="text-gray-500 text-center py-4">
-                No items with appreciation data yet
-              </p>
+              <p className="text-gray-500 text-center py-4">No items with appreciation data yet</p>
             )}
           </div>
 
@@ -358,9 +352,7 @@ export default function ValueAnalyticsPage() {
                 ))}
               </div>
             ) : (
-              <p className="text-gray-500 text-center py-4">
-                No items with depreciation data yet
-              </p>
+              <p className="text-gray-500 text-center py-4">No items with depreciation data yet</p>
             )}
           </div>
         </div>

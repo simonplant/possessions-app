@@ -16,10 +16,7 @@ export class MovingService {
   // ========================================
 
   async createProject(data: typeof movingProjects.$inferInsert) {
-    const [project] = await this.db
-      .insert(movingProjects)
-      .values(data)
-      .returning();
+    const [project] = await this.db.insert(movingProjects).values(data).returning();
     return project;
   }
 
@@ -54,10 +51,7 @@ export class MovingService {
 
   async getActiveProjects(userId: string) {
     return await this.db.query.movingProjects.findMany({
-      where: and(
-        eq(movingProjects.userId, userId),
-        eq(movingProjects.isArchived, false)
-      ),
+      where: and(eq(movingProjects.userId, userId), eq(movingProjects.isArchived, false)),
       with: {
         fromProperty: true,
         toProperty: true,
@@ -96,10 +90,7 @@ export class MovingService {
   // ========================================
 
   async createTask(data: typeof movingTasks.$inferInsert) {
-    const [task] = await this.db
-      .insert(movingTasks)
-      .values(data)
-      .returning();
+    const [task] = await this.db.insert(movingTasks).values(data).returning();
     return task;
   }
 
@@ -190,7 +181,11 @@ export class MovingService {
 
       // Cleaning
       { title: 'Deep clean old property', category: 'cleaning', priority: 'medium' as const },
-      { title: 'Clean new property before move-in', category: 'cleaning', priority: 'medium' as const },
+      {
+        title: 'Clean new property before move-in',
+        category: 'cleaning',
+        priority: 'medium' as const,
+      },
     ];
 
     for (const taskData of defaultTasks) {
