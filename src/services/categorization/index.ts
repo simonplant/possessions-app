@@ -332,7 +332,7 @@ export class CategorizationService {
 
     // Electronics
     if (
-      /\b(tv|television|laptop|computer|phone|tablet|camera|speaker|headphone|monitor|keyboard|mouse|console|playstation|xbox|nintendo)\b/.test(
+      /\b(tv|television|laptop|computer|phone|tablet|camera|speaker|headphone|monitor|keyboard|mouse|console|playstation|xbox|nintendo|iphone|samsung|wireless)\b/i.test(
         name
       )
     ) {
@@ -350,7 +350,7 @@ export class CategorizationService {
 
     // Appliances
     if (
-      /\b(refrigerator|fridge|washer|dryer|dishwasher|microwave|oven|stove|toaster|blender|mixer|vacuum|air conditioner|heater|fan)\b/.test(
+      /\b(refrigerator|fridge|washer|washing|dryer|dishwasher|microwave|oven|stove|toaster|blender|mixer|vacuum|air conditioner|heater|fan)\b/i.test(
         name
       )
     ) {

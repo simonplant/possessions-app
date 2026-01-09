@@ -249,8 +249,15 @@ export class ItemCorrectionService {
             message: 'Purchase date must be in YYYY-MM-DD format',
           });
         } else {
-          const parsedDate = new Date(data.purchaseDate);
-          if (isNaN(parsedDate.getTime())) {
+          // Parse and validate the date components match (catches invalid dates like Feb 31)
+          const [year, month, day] = data.purchaseDate.split('-').map(Number);
+          const parsedDate = new Date(year, month - 1, day);
+          if (
+            isNaN(parsedDate.getTime()) ||
+            parsedDate.getFullYear() !== year ||
+            parsedDate.getMonth() !== month - 1 ||
+            parsedDate.getDate() !== day
+          ) {
             errors.push({ field: 'purchaseDate', message: 'Purchase date is not a valid date' });
           }
         }
