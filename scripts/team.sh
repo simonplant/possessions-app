@@ -1,10 +1,20 @@
 #!/bin/bash
 set -e
 
-# Team Sprint Orchestrator
-# Simulates a small engineering team: Planner, Developers, Tester, PM
+# Team Sprint Orchestrator v2.0
+# Simulates a mature engineering team with quality gates
 #
-# Usage: ./scripts/team.sh <sprints>
+# Team Roles:
+#   - Tech Lead (Opus): Pre-flight, code review, integration checks
+#   - Planner (Sonnet): Curates sprint backlog
+#   - Developer (Opus): Implements features
+#   - Tester (Opus): Reviews and validates
+#   - PM (Sonnet): Orchestrates and tracks
+#
+# Flow:
+#   Pre-Flight → Planner → [Developer → Code Review → Validation → Tester]* → Integration → PM
+#
+# Usage: ./scripts/team.sh <sprints> [--quick] [--skip-preflight]
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
@@ -24,14 +34,17 @@ GREEN='\033[0;32m'
 YELLOW='\033[1;33m'
 BLUE='\033[0;34m'
 CYAN='\033[0;36m'
+MAGENTA='\033[0;35m'
 NC='\033[0m' # No Color
 
 # Model mapping
 MODEL_SONNET="claude-sonnet-4-20250514"
 MODEL_OPUS="claude-opus-4-5-20251101"
 
-# Quick mode flag (skip tester, validation-only)
+# Mode flags
 QUICK_MODE=false
+SKIP_PREFLIGHT=false
+RUN_GROOMING=false
 
 log_header() {
     echo ""
@@ -45,6 +58,10 @@ log_subheader() {
     echo ""
     echo -e "${CYAN}--- $1 ---${NC}"
     echo ""
+}
+
+log_agent() {
+    echo -e "${MAGENTA}[$1]${NC} $2"
 }
 
 log_success() {
@@ -140,12 +157,15 @@ run_agent() {
 $extra_context"
     fi
 
-    log_subheader "Running $agent_name agent (model: $model)"
+    log_agent "$agent_name" "Starting (model: $model)"
 
     # Run claude and capture output (streams to terminal AND file)
-    claude --model "$model" \
+    # Clear CLAUDECODE env vars to avoid nested session conflicts
+    env -u CLAUDECODE -u CLAUDE_CODE_ENTRYPOINT \
+        claude --model "$model" \
         --permission-mode acceptEdits \
         --allowedTools "Bash(git:*)" \
+        --output-format text \
         -p "@plan/backlog-mvp.json @plan/backlog-meta.json @plan/progress.txt @plan/sprint-current.json @CLAUDE.md
 $full_prompt" 2>&1 | tee "$LAST_AGENT_OUTPUT"
 
@@ -153,6 +173,8 @@ $full_prompt" 2>&1 | tee "$LAST_AGENT_OUTPUT"
     local end_time=$(date +%s)
     local duration=$((end_time - start_time))
     echo "$(date -Iseconds) | $agent_name | ${duration}s | $model" >> "$LOG_DIR/agent-runs.log"
+
+    log_agent "$agent_name" "Completed in ${duration}s"
 }
 
 # Check for signals in output file (supports both old and new formats)
@@ -174,9 +196,115 @@ get_sprint_items() {
     fi
 }
 
+# Run pre-flight check via Tech Lead
+run_preflight() {
+    log_header "PRE-FLIGHT CHECK"
+
+    local preflight_context="mode: preflight
+
+Run pre-flight checks to ensure the codebase is ready for a new sprint."
+
+    run_agent "tech-lead" "$MODEL_OPUS" "$preflight_context"
+
+    if check_signal "PREFLIGHT_PASS"; then
+        log_success "Pre-flight check PASSED"
+        cleanup_output
+        return 0
+    elif check_signal "PREFLIGHT_FAIL"; then
+        log_error "Pre-flight check FAILED - sprint cannot start"
+        log_warning "Review the issues above and fix before retrying."
+        cleanup_output
+        return 1
+    else
+        # No explicit signal - check if validation passes as fallback
+        log_warning "No explicit pre-flight signal - running validation as fallback..."
+        cleanup_output
+        if run_validation; then
+            log_success "Fallback validation PASSED - proceeding"
+            return 0
+        else
+            log_error "Fallback validation FAILED"
+            return 1
+        fi
+    fi
+}
+
+# Run code review via Tech Lead
+run_code_review() {
+    local item_id="$1"
+
+    log_subheader "Code Review: $item_id"
+
+    local review_context="mode: code-review
+
+Review the code changes for item: $item_id
+
+Use 'git diff --cached' to see the staged changes."
+
+    run_agent "tech-lead" "$MODEL_OPUS" "$review_context"
+
+    if check_signal "CODE_APPROVED"; then
+        log_success "Code review: APPROVED"
+        cleanup_output
+        return 0
+    elif check_signal "CODE_NEEDS_WORK"; then
+        log_warning "Code review: NEEDS WORK"
+        # Extract feedback and store it
+        cleanup_output
+        return 1
+    else
+        # No explicit signal - assume approved if no issues found
+        log_warning "No explicit code review signal - assuming approved"
+        cleanup_output
+        return 0
+    fi
+}
+
+# Run integration check via Tech Lead
+run_integration_check() {
+    log_header "INTEGRATION CHECK"
+
+    local integration_context="mode: integration
+
+Verify all sprint items integrate correctly and the codebase is healthy."
+
+    run_agent "tech-lead" "$MODEL_OPUS" "$integration_context"
+
+    if check_signal "INTEGRATION_PASS"; then
+        log_success "Integration check PASSED"
+        cleanup_output
+        return 0
+    elif check_signal "INTEGRATION_FAIL"; then
+        log_error "Integration check FAILED"
+        cleanup_output
+        return 1
+    else
+        # No explicit signal - run validation as fallback
+        log_warning "No explicit integration signal - running validation as fallback..."
+        cleanup_output
+        if run_validation; then
+            log_success "Fallback validation PASSED"
+            return 0
+        else
+            log_error "Fallback validation FAILED"
+            return 1
+        fi
+    fi
+}
+
 # Main sprint loop
 run_sprint() {
     local sprint_num="$1"
+
+    # PRE-FLIGHT CHECK (unless skipped)
+    if [[ "$SKIP_PREFLIGHT" != "true" ]]; then
+        if ! run_preflight; then
+            log_error "Sprint $sprint_num cannot start - pre-flight failed"
+            return 1
+        fi
+    else
+        log_warning "Skipping pre-flight check (--skip-preflight)"
+    fi
 
     log_header "SPRINT $sprint_num - PLANNING PHASE"
 
@@ -218,11 +346,26 @@ run_sprint() {
             if [[ $attempts -gt 1 ]]; then
                 dev_context="$dev_context
 
-IMPORTANT: This is retry attempt $attempts. Check rejectionNotes in sprint-current.json for feedback from the tester."
+IMPORTANT: This is retry attempt $attempts. Check rejectionNotes in sprint-current.json for feedback from the tester or code reviewer."
             fi
 
             run_agent "developer" "$MODEL_OPUS" "$dev_context"
             cleanup_output
+
+            # CODE REVIEW CHECKPOINT (unless quick mode)
+            if [[ "$QUICK_MODE" != "true" ]]; then
+                if ! run_code_review "$item_id"; then
+                    log_warning "Code review rejected - updating sprint state"
+                    jq --arg id "$item_id" --arg notes "Code review: needs work - see tech lead feedback" \
+                        '.items = [.items[] | if .id == $id then .status = "rejected" | .attempts += 1 | .rejectionNotes = $notes else . end]' \
+                        "$PLAN_DIR/sprint-current.json" > "$PLAN_DIR/sprint-current.json.tmp" && \
+                        mv "$PLAN_DIR/sprint-current.json.tmp" "$PLAN_DIR/sprint-current.json"
+                    if [[ $attempts -ge $max_attempts ]]; then
+                        rollback_item "$item_id"
+                    fi
+                    continue
+                fi
+            fi
 
             # VALIDATION CHECKPOINT: Run validation before tester
             if ! run_validation; then
@@ -269,6 +412,14 @@ IMPORTANT: This is retry attempt $attempts. Check rejectionNotes in sprint-curre
         done
     done
 
+    # INTEGRATION CHECK (unless quick mode)
+    if [[ "$QUICK_MODE" != "true" ]]; then
+        if ! run_integration_check; then
+            log_error "Integration check failed - sprint may have issues"
+            # Don't fail the sprint, but warn
+        fi
+    fi
+
     log_header "SPRINT $sprint_num - CLOSING PHASE"
 
     # Run PM to close sprint
@@ -290,15 +441,27 @@ main() {
                 QUICK_MODE=true
                 shift
                 ;;
+            --skip-preflight)
+                SKIP_PREFLIGHT=true
+                shift
+                ;;
+            --groom)
+                RUN_GROOMING=true
+                shift
+                ;;
             -h|--help)
-                echo "Usage: $0 <sprints> [--quick]"
+                echo "Usage: $0 <sprints> [--quick] [--skip-preflight] [--groom]"
                 echo ""
                 echo "Options:"
-                echo "  --quick    Skip tester, validation-only mode (faster)"
+                echo "  --groom          Run backlog grooming before sprint planning"
+                echo "  --quick          Skip tester and code review (validation-only)"
+                echo "  --skip-preflight Skip pre-flight environment check"
                 echo ""
                 echo "Examples:"
-                echo "  $0 1           # Run 1 sprint with full team"
-                echo "  $0 3 --quick   # Run 3 sprints, skip tester"
+                echo "  $0 1              # Run 1 sprint with full team"
+                echo "  $0 1 --groom      # Groom backlog, then run sprint"
+                echo "  $0 3 --quick      # Run 3 sprints, validation-only mode"
+                echo "  $0 1 --skip-preflight  # Skip pre-flight check"
                 exit 0
                 ;;
             *)
@@ -309,38 +472,64 @@ main() {
     done
 
     if [[ -z "$num_sprints" ]]; then
-        echo "Usage: $0 <sprints> [--quick]"
+        echo "Usage: $0 <sprints> [--quick] [--skip-preflight]"
         exit 1
     fi
 
     check_deps
     cd "$PROJECT_ROOT"
 
-    log_header "TEAM SPRINT ORCHESTRATOR"
+    log_header "TEAM SPRINT ORCHESTRATOR v2.0"
     echo "Sprints: $num_sprints"
     echo "Project: $PROJECT_ROOT"
     if [[ "$QUICK_MODE" == "true" ]]; then
-        echo -e "Mode: ${YELLOW}QUICK (skip tester)${NC}"
+        echo -e "Mode: ${YELLOW}QUICK (skip tester + code review)${NC}"
     else
         echo "Mode: Full team"
     fi
+    if [[ "$SKIP_PREFLIGHT" == "true" ]]; then
+        echo -e "Pre-flight: ${YELLOW}SKIPPED${NC}"
+    fi
+    if [[ "$RUN_GROOMING" == "true" ]]; then
+        echo -e "Grooming: ${CYAN}ENABLED${NC}"
+    fi
     echo ""
     echo "Team:"
+    echo "  - Tech Lead (Opus): Pre-flight, code review, integration"
     echo "  - Planner (Sonnet): Curates sprint backlog"
     echo "  - Developer (Opus): Implements features"
     [[ "$QUICK_MODE" != "true" ]] && echo "  - Tester (Opus): Reviews and validates"
     echo "  - PM (Sonnet): Orchestrates and tracks"
+    echo ""
+    echo "Flow:"
+    if [[ "$QUICK_MODE" == "true" ]]; then
+        echo "  Pre-Flight → Planner → Developer → Validation → PM"
+    else
+        echo "  Pre-Flight → Planner → [Developer → Code Review → Validation → Tester]* → Integration → PM"
+    fi
+    echo ""
     echo "Logs: $LOG_DIR"
 
     # Check for interrupted sprint
     check_recovery && log_success "Resuming interrupted sprint..."
+
+    # Run grooming if requested
+    if [[ "$RUN_GROOMING" == "true" ]]; then
+        log_header "BACKLOG GROOMING"
+        log_warning "Running grooming session before sprint planning..."
+        "$SCRIPT_DIR/groom.sh" --quick
+        echo ""
+    fi
 
     local completed_sprints=0
     local backlog_empty=false
 
     for i in $(seq 1 "$num_sprints"); do
         if ! run_sprint "$i"; then
-            backlog_empty=true
+            # Check if it was a preflight failure vs backlog empty
+            if [[ -f "$LAST_AGENT_OUTPUT" ]] && check_signal "BACKLOG_EMPTY"; then
+                backlog_empty=true
+            fi
             break
         fi
         completed_sprints=$((completed_sprints + 1))
@@ -357,7 +546,7 @@ main() {
     if [[ -f "$LOG_DIR/agent-runs.log" ]]; then
         echo ""
         echo "Recent agent runs:"
-        tail -10 "$LOG_DIR/agent-runs.log" | column -t -s'|' 2>/dev/null || tail -10 "$LOG_DIR/agent-runs.log"
+        tail -20 "$LOG_DIR/agent-runs.log" | column -t -s'|' 2>/dev/null || tail -20 "$LOG_DIR/agent-runs.log"
     fi
 
     echo ""

@@ -191,14 +191,73 @@ npm run format       # Prettier
 npm run build        # Production build
 ```
 
-### Team Sprint Orchestrator
-
-Automated backlog implementation using AI agents:
+### Team Commands
 
 ```bash
-npm run team 1         # Run 1 sprint with full team (Planner → Developer → Tester → PM)
-npm run team:quick 3   # Run 3 sprints, skip tester (validation-only)
+# Backlog Grooming (run before sprints or weekly)
+npm run team:groom          # Standard grooming with Product Owner
+npm run team:groom:full     # Full grooming with PO + Architect
+
+# Sprint Execution
+npm run team 1              # Run 1 sprint with full team
+npm run team 1 --groom      # Groom backlog, then run sprint
+npm run team:quick 3        # Run 3 sprints, validation-only (faster)
+npm run team:full           # Full workflow: groom + 1 sprint
+
+# Architecture Reviews (periodic)
+npm run architect           # Read-only architecture review
+npm run architect:update    # Review and update CLAUDE.md
 ```
+
+### Team Sprint Orchestrator v2.0
+
+Automated backlog implementation using a mature AI agent team with quality gates.
+
+**Team Roles:**
+
+| Agent | Model | Responsibility |
+|-------|-------|----------------|
+| Product Owner | Opus | Backlog grooming, story refinement, prioritization |
+| Tech Lead | Opus | Pre-flight checks, code review, integration validation |
+| Planner | Sonnet | Curates sprint backlog from ready items |
+| Developer | Opus | Implements features following acceptance criteria |
+| Tester | Opus | Reviews against acceptance criteria |
+| PM | Sonnet | Closes sprints, updates progress tracking |
+| Architect | Opus | Periodic strategic reviews (separate script) |
+
+**Full Process Flow:**
+```
+┌─────────────────────────────────────────────────────────────────────┐
+│  GROOMING (periodic, before sprints)                                │
+│  Product Owner + Architect review backlog against PRODUCT.md        │
+│  Mark items as "readyForSprint: true" when they meet DoR            │
+└─────────────────────────────────────────────────────────────────────┘
+                              ↓
+┌─────────────────────────────────────────────────────────────────────┐
+│  SPRINT EXECUTION                                                    │
+│  Pre-Flight → Planner → [Developer → Code Review → Tester]* → PM    │
+└─────────────────────────────────────────────────────────────────────┘
+```
+
+**Definition of Ready (DoR):**
+Items must meet these criteria before sprint selection (see `plan/definitions.md` for full details):
+1. Clear acceptance criteria (at least 3 testable criteria)
+2. Implementation steps defined
+3. Dependencies identified and satisfied
+4. Appropriately sized (fits in one sprint)
+5. Aligned with current product phase
+
+**Quality Gates:**
+1. **Pre-flight**: Verifies environment (Docker, schema, tests) before sprint starts
+2. **Code Review**: Tech lead reviews patterns, security, integration after each item
+3. **Validation**: Type-check, lint, tests must pass
+4. **Acceptance Testing**: Tester verifies against acceptance criteria
+5. **Integration**: Final check that all items work together
+
+**Sprint Options:**
+- `--groom`: Run backlog grooming before sprint planning
+- `--quick`: Skip code review and tester (validation-only)
+- `--skip-preflight`: Skip environment pre-flight check
 
 ---
 
@@ -215,8 +274,21 @@ The `plan/` directory contains the prioritized backlog:
 | `backlog-meta.json` | Summary statistics |
 | `sprint-current.json` | Active sprint state |
 | `progress.txt` | Sprint history log |
+| `definitions.md` | DoR, DoD, and team standards |
 
-Each item has: `id`, `title`, `description`, `steps`, `acceptanceCriteria`, `status` (done/todo/in_progress), `passes` (boolean).
+**Item Fields:**
+- `id`, `title`, `description`, `steps`, `acceptanceCriteria`
+- `status`: done/todo/in_progress
+- `passes`: boolean (true when completed)
+- `readyForSprint`: boolean (true when groomed and ready)
+- `groomedAt`: ISO date of last grooming
+- `groomingNotes`: Feedback from Product Owner
+
+**Priority Levels:**
+- `must` (P0): Required for current phase
+- `should` (P1): Important, not blocking
+- `could` (P2): Nice to have
+- `future` (P3): Long-term consideration
 
 ---
 
@@ -306,17 +378,27 @@ if (isFeatureEnabled('ENABLE_HISTORY_TRACKING')) {
 
 ```
 plan/                       # Backlog and sprint management
-├── backlog-mvp.json        # MVP items
-├── backlog-growth.json     # Post-launch items
-├── backlog-polish.json     # Nice-to-have items
-├── backlog-future.json     # Long-term items
+├── backlog-mvp.json        # MVP items (must priority)
+├── backlog-growth.json     # Growth items (should priority)
+├── backlog-polish.json     # Polish items (could priority)
+├── backlog-future.json     # Future items (future priority)
 ├── backlog-meta.json       # Summary stats
 ├── sprint-current.json     # Active sprint
-└── progress.txt            # Sprint history
+├── progress.txt            # Sprint history
+└── definitions.md          # DoR, DoD, team standards
 
 scripts/
-├── team.sh                 # Sprint orchestrator
-└── agents/                 # Agent prompts (planner, developer, tester, pm)
+├── team.sh                 # Sprint orchestrator v2.0
+├── groom.sh                # Backlog grooming sessions
+├── architect.sh            # Periodic architecture reviews
+└── agents/                 # Agent prompts
+    ├── product-owner.md    # Backlog grooming, story refinement
+    ├── tech-lead.md        # Pre-flight, code review, integration
+    ├── planner.md          # Sprint planning (selects ready items)
+    ├── developer.md        # Feature implementation
+    ├── tester.md           # Acceptance testing
+    ├── pm.md               # Sprint closing
+    └── architect.md        # Strategic reviews
 
 src/
 ├── app/

@@ -45,6 +45,8 @@ async function setupTestDatabase() {
         "email_verified" timestamp,
         "image" text,
         "password" text,
+        "password_reset_token" text,
+        "password_reset_expires" timestamp,
         "created_at" timestamp DEFAULT now() NOT NULL,
         "updated_at" timestamp DEFAULT now() NOT NULL
       );

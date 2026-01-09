@@ -991,7 +991,10 @@
         "Sync conflict shows both versions for user resolution",
         "Sync failure preserves local changes for retry"
       ],
-      "status": "todo"
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-09",
+      "groomingNotes": "Ready for sprint. Dependencies F1-002 and F2-002 are both passing. Clear AC with 10 testable criteria. Implementation steps well-defined. Consider splitting UI sync indicator into separate item if scope grows."
     },
     {
       "id": "F2-004",
@@ -1024,7 +1027,10 @@
         "Upload of unsupported file type returns 400 with allowed types",
         "Upload size limit enforced with clear error message"
       ],
-      "status": "todo"
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-09",
+      "groomingNotes": "Ready for sprint. Dependency F2-002 is passing. Previous sprint-004 failure - needs fresh implementation approach. Consider using existing queue infrastructure (BullMQ). Thumbnail generation can use sharp library."
     },
     {
       "id": "B2-001",
@@ -1061,7 +1067,10 @@
         "All code passes TypeScript strict mode without errors",
         "Error states (camera denied, upload failed) handled with user feedback"
       ],
-      "status": "todo"
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-09",
+      "groomingNotes": "Ready for sprint. Dependencies B1-001 and B1-003 both passing. Failed in sprint-004 - needs fresh approach. Reuse CameraCapture component. Store batch state in React state/context. Consider localStorage for interruption recovery."
     },
     {
       "id": "B2-002",
@@ -1097,7 +1106,10 @@
         "Accessibility: ARIA labels present on interactive elements",
         "All code passes TypeScript strict mode without errors"
       ],
-      "status": "todo"
+      "status": "todo",
+      "readyForSprint": false,
+      "groomedAt": "2026-01-09",
+      "groomingNotes": "BLOCKED: Depends on B2-001 which is not passing. Wait for B2-001 completion before planning. Existing BatchItemReview.tsx component can be reused/extended."
     },
     {
       "id": "B4-001",
@@ -1150,7 +1162,7 @@
         "Auto-save on blur",
         "Provide undo for recent edits"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "B1-004"
       ],
@@ -1185,7 +1197,7 @@
         "Show visual feedback on save",
         "Target: edit flow < 3 taps for common corrections"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "B8-001",
         "UI-003"
@@ -1312,7 +1324,10 @@
         "All code passes TypeScript strict mode without errors",
         "Invalid input returns appropriate error response"
       ],
-      "status": "in_progress"
+      "status": "in_progress",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-09",
+      "groomingNotes": "IN PROGRESS - Currently being worked on. Dependency D1-001 is passing. Consider using fuse.js library for fuzzy matching. Synonym dictionary can be static JSON file initially."
     },
     {
       "id": "D2-001",
@@ -1599,7 +1614,10 @@
         "All code passes TypeScript strict mode without errors",
         "Invalid input returns appropriate error response"
       ],
-      "status": "todo"
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-09",
+      "groomingNotes": "Ready for sprint. Dependency B1-004 is passing. Phase 3 but selected for current sprint - blocks WF-001. Existing moving_projects table may partially satisfy this. Review if moving_projects can be generalized or if separate projects table needed."
     },
     {
       "id": "WF-002",
@@ -2105,7 +2123,10 @@
         "All code passes TypeScript strict mode without errors",
         "Unauthorized access returns 403 with appropriate message"
       ],
-      "status": "todo"
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-09",
+      "groomingNotes": "Ready for sprint. Dependency F1-004 is passing. Phase 4 but selected for current sprint. Create UndoOperation table with serialized state. Consider using history table as source of truth for state recovery."
     },
     {
       "id": "L1-002",
@@ -2790,7 +2811,10 @@
         "Accessibility: ARIA labels present on interactive elements",
         "All code passes TypeScript strict mode without errors"
       ],
-      "status": "todo"
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-09",
+      "groomingNotes": "REJECTED in sprint-005 after 3 attempts. Ready to retry with fresh approach. Dependency F1-001 passing. Use shadcn/ui Card as base. Focus on test coverage first - write tests before implementation. Check src/components/ItemCard.tsx for partial implementation."
     },
     {
       "id": "UI-009",
@@ -2826,7 +2850,10 @@
         "Accessibility: ARIA labels present on interactive elements",
         "All code passes TypeScript strict mode without errors"
       ],
-      "status": "todo"
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-09",
+      "groomingNotes": "Ready for sprint. Dependencies F1-001 and B3-001 both passing. Use shadcn/ui Card as base. QR code preview can use qrcode library or static image. Consider pairing with UI-008 since similar pattern."
     },
     {
       "id": "UI-010",
@@ -2861,7 +2888,10 @@
         "Accessibility: ARIA labels present on interactive elements",
         "All code passes TypeScript strict mode without errors"
       ],
-      "status": "todo"
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-09",
+      "groomingNotes": "REJECTED in sprint-005 after 2 attempts. Ready to retry. Dependency A2-002 passing. Check src/components/LocationPicker.tsx for partial implementation. Use shadcn/ui Dialog + Select. Recent locations can use localStorage similar to CategoryPicker."
     },
     {
       "id": "DATA-008",
@@ -2899,7 +2929,10 @@
         "All code passes TypeScript strict mode without errors",
         "Invalid input returns appropriate error response"
       ],
-      "status": "in_progress"
+      "status": "in_progress",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-09",
+      "groomingNotes": "IN PROGRESS - Currently being worked on. Dependency B1-004 passing. Consider PostgreSQL full-text search (tsvector) for server-side, and lightweight in-memory index for client. Pairs well with D1-003 fuzzy search."
     },
     {
       "id": "DATA-009",
@@ -2935,7 +2968,10 @@
         "All code passes TypeScript strict mode without errors",
         "Invalid input returns appropriate error response"
       ],
-      "status": "todo"
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-09",
+      "groomingNotes": "Ready for sprint. Dependency B1-004 is passing. Phase 1 item - should be prioritized. Simple service with clear AC. Can use existing updatedAt field or add lastAccessedAt to items schema."
     },
     {
       "id": "INTEG-001",

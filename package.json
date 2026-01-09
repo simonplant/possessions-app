@@ -33,7 +33,12 @@
     "docker:logs:postgres": "docker compose logs -f postgres",
     "docker:logs:redis": "docker compose logs -f redis",
     "team": "./scripts/team.sh",
-    "team:quick": "./scripts/team.sh --quick"
+    "team:quick": "./scripts/team.sh --quick",
+    "team:groom": "./scripts/groom.sh",
+    "team:groom:full": "./scripts/groom.sh --with-architect",
+    "team:full": "./scripts/groom.sh && ./scripts/team.sh 1",
+    "architect": "./scripts/architect.sh",
+    "architect:update": "./scripts/architect.sh --update-docs"
   },
   "lint-staged": {
     "*.{js,jsx,ts,tsx}": [

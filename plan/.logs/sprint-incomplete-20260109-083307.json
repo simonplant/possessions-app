@@ -1,0 +1,44 @@
+{
+  "sprintId": "sprint-005",
+  "startedAt": "2026-01-09T08:00:00.000Z",
+  "status": "in_progress",
+  "items": [
+    {
+      "id": "UI-010",
+      "status": "rejected",
+      "attempts": 3,
+      "maxAttempts": 2,
+      "rejectionNotes": "Auto-rejected: Validation failed"
+    },
+    {
+      "id": "UI-008",
+      "status": "pending",
+      "attempts": 0,
+      "maxAttempts": 2,
+      "rejectionNotes": null
+    },
+    {
+      "id": "UI-009",
+      "status": "pending",
+      "attempts": 0,
+      "maxAttempts": 2,
+      "rejectionNotes": null
+    },
+    {
+      "id": "ONBOARD-003",
+      "status": "pending",
+      "attempts": 0,
+      "maxAttempts": 2,
+      "rejectionNotes": null
+    },
+    {
+      "id": "A11-002",
+      "status": "pending",
+      "attempts": 0,
+      "maxAttempts": 2,
+      "rejectionNotes": null
+    }
+  ],
+  "completedCount": 0,
+  "failedCount": 0
+}
