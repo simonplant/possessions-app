@@ -191,6 +191,33 @@ npm run format       # Prettier
 npm run build        # Production build
 ```
 
+### Team Sprint Orchestrator
+
+Automated backlog implementation using AI agents:
+
+```bash
+npm run team 1         # Run 1 sprint with full team (Planner → Developer → Tester → PM)
+npm run team:quick 3   # Run 3 sprints, skip tester (validation-only)
+```
+
+---
+
+## 📋 Backlog System
+
+The `plan/` directory contains the prioritized backlog:
+
+| File | Purpose |
+|------|---------|
+| `backlog-mvp.json` | Must-have items for MVP (~90 items) |
+| `backlog-growth.json` | Post-launch features (~90 items) |
+| `backlog-polish.json` | Nice-to-have improvements (~24 items) |
+| `backlog-future.json` | Long-term roadmap (~17 items) |
+| `backlog-meta.json` | Summary statistics |
+| `sprint-current.json` | Active sprint state |
+| `progress.txt` | Sprint history log |
+
+Each item has: `id`, `title`, `description`, `steps`, `acceptanceCriteria`, `status` (done/todo/in_progress), `passes` (boolean).
+
 ---
 
 ## 🔑 Key Patterns
@@ -278,6 +305,19 @@ if (isFeatureEnabled('ENABLE_HISTORY_TRACKING')) {
 ## 📂 Project Structure
 
 ```
+plan/                       # Backlog and sprint management
+├── backlog-mvp.json        # MVP items
+├── backlog-growth.json     # Post-launch items
+├── backlog-polish.json     # Nice-to-have items
+├── backlog-future.json     # Long-term items
+├── backlog-meta.json       # Summary stats
+├── sprint-current.json     # Active sprint
+└── progress.txt            # Sprint history
+
+scripts/
+├── team.sh                 # Sprint orchestrator
+└── agents/                 # Agent prompts (planner, developer, tester, pm)
+
 src/
 ├── app/
 │   ├── (app)/              # Authenticated pages (28 pages)
