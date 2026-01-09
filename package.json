@@ -32,8 +32,8 @@
     "docker:logs": "docker compose logs -f",
     "docker:logs:postgres": "docker compose logs -f postgres",
     "docker:logs:redis": "docker compose logs -f redis",
-    "ralph": "./scripts/ralph.sh",
-    "ralph:once": "./scripts/ralph-once.sh"
+    "team": "./scripts/team.sh",
+    "team:quick": "./scripts/team.sh --quick"
   },
   "lint-staged": {
     "*.{js,jsx,ts,tsx}": [

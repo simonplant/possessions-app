@@ -309,6 +309,48 @@ For production deployment, you'll need:
 - `REDIS_URL`
 - `NEXTAUTH_SECRET`
 
+## Team Sprint Orchestrator
+
+The project includes an automated backlog implementation system using multiple AI agents.
+
+### Running Sprints
+
+```bash
+# Run a single sprint with full team (includes tester review)
+npm run team 1
+
+# Run 3 sprints in quick mode (skip tester, validation-only)
+npm run team:quick 3
+
+# Direct script usage
+./scripts/team.sh <sprints> [--quick]
+```
+
+### How It Works
+
+The team orchestrator simulates a small engineering team:
+
+1. **Planner (Sonnet)**: Selects items from `plan/backlog-mvp.json` for the sprint
+2. **Developer (Opus)**: Implements each item following acceptance criteria
+3. **Tester (Opus)**: Reviews implementation against criteria (skipped in quick mode)
+4. **PM (Sonnet)**: Closes sprint and updates `plan/progress.txt`
+
+### Backlog Structure
+
+- `plan/backlog-mvp.json` - Must-have items for MVP
+- `plan/backlog-growth.json` - Post-launch features
+- `plan/backlog-polish.json` - Nice-to-have improvements
+- `plan/backlog-future.json` - Long-term roadmap
+- `plan/backlog-meta.json` - Summary statistics
+
+### Sprint Recovery
+
+If a sprint is interrupted, the orchestrator will detect it on next run and offer to resume.
+
+### Logs
+
+Agent run durations are logged to `plan/.logs/agent-runs.log`.
+
 ## Best Practices
 
 1. **Write tests first** - TDD when possible

@@ -5,10 +5,10 @@
   "items": [
     {
       "id": "F2-003",
-      "status": "review",
-      "attempts": 1,
+      "status": "rejected",
+      "attempts": 2,
       "maxAttempts": 2,
-      "rejectionNotes": null
+      "rejectionNotes": "Auto-rejected: Validation failed"
     },
     {
       "id": "F2-004",
