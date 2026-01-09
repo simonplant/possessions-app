@@ -13,7 +13,7 @@
 
 ✅ **Core Schema**: properties → locations → containers → items with history tracking
 ✅ **Moving Workflow**: Project and task management for moves
-✅ **API Layer**: 50+ RESTful endpoints with authentication
+✅ **API Layer**: 55 RESTful endpoints with authentication
 ✅ **UI Pages**: 28 pages covering inventory, analytics, insurance, and workflows
 ✅ **Components**: CameraCapture, BatchItemReview, QRScanner, QRScanButton
 ✅ **QR Scanning**: Container identification via QR codes
@@ -95,9 +95,21 @@ const factory = ServiceFactory.getInstance();
 const service = factory.getInventoryService();
 ```
 
+### Service Statistics
+
+- **12 services**, ~5,589 total LOC
+- **Largest**: SyncService (796 LOC), InventoryService (650+ LOC)
+- **Average**: ~465 LOC per service
+
+### Service Dependencies
+
+- All services receive Database instance via constructor
+- VisionService and ChatService also require `ANTHROPIC_API_KEY`
+- SyncService is a singleton (`getSyncService()`)
+
 ### API Routes (`src/app/api/`)
 
-Next.js API routes act as API Gateway with 50+ endpoints:
+Next.js API routes act as API Gateway with 55 endpoints:
 
 - Authentication via NextAuth
 - Request validation via middleware
@@ -190,6 +202,15 @@ npm run type-check   # TypeScript
 npm run format       # Prettier
 npm run build        # Production build
 ```
+
+### Testing
+
+```bash
+npm run test         # Fast tests (~2s, no DB required)
+npm run test:watch   # Watch mode for development
+```
+
+Tests run component and library tests only - no database needed. ~330 tests in under 2 seconds.
 
 ### Team Commands
 
@@ -335,6 +356,19 @@ const status = await job.getState();
 const result = job.returnvalue;
 ```
 
+### API Error Responses
+
+```typescript
+import { ApiError } from '@/lib/api/middleware';
+
+// Throw structured errors
+throw new ApiError(404, 'Item not found');
+throw new ApiError(400, 'Invalid request body');
+
+// Errors automatically formatted as JSON:
+// { "error": "Item not found" }
+```
+
 ---
 
 ## 📝 Feature Flags
@@ -419,7 +453,7 @@ src/
 │   │   ├── verify/         # Verification workflow
 │   │   ├── error.tsx       # Page-level error boundary
 │   │   └── __tests__/      # Page tests
-│   ├── api/                # API routes (50+ endpoints)
+│   ├── api/                # API routes (55 endpoints)
 │   │   ├── properties/     # Properties endpoints
 │   │   ├── containers/     # Containers (CRUD, batch, seal/unseal)
 │   │   ├── locations/      # Locations endpoints
@@ -449,7 +483,7 @@ src/
 ├── db/
 │   ├── schema/             # Drizzle schema (12 files)
 │   └── client.ts           # Database client
-├── services/               # Business logic (9 services, ~3800 LOC)
+├── services/               # Business logic (12 services, ~5,589 LOC)
 │   ├── inventory/          # Core CRUD operations
 │   ├── history/            # Event logging
 │   ├── moving/             # Moving workflow
@@ -545,6 +579,31 @@ Located in `src/components/ui/` (14 components):
 - Lucide React icons throughout
 - Consistent sizing: `h-4 w-4` (small), `h-5 w-5` (medium), `h-8 w-8` (large)
 - Next.js Image optimization for photos
+
+### Component Patterns
+
+**Memoization for list items:**
+
+```typescript
+export const ItemCard = React.memo(function ItemCard(props: ItemCardProps) {
+  // Component implementation
+});
+ItemCard.displayName = 'ItemCard';
+```
+
+**Loading states with Skeleton:**
+
+```typescript
+if (isLoading) {
+  return <Skeleton className="h-24 w-full" />;
+}
+```
+
+**Conventions:**
+- Use `React.memo` for frequently-rendered list item components
+- Always set `displayName` on memoized components for debugging
+- Use Skeleton components for loading placeholders
+- Export TypeScript interfaces for component props
 
 ---
 
