@@ -1,0 +1,3216 @@
+{
+  "description": "MVP Items - Must Have for Launch",
+  "priority": "must",
+  "items": [
+    {
+      "id": "F1-001",
+      "category": "foundation",
+      "description": "Project scaffolding - Next.js 14 with App Router, TypeScript, Tailwind",
+      "phase": 1,
+      "useCase": null,
+      "priority": "must",
+      "steps": [
+        "Initialize Next.js 14 project with TypeScript",
+        "Configure Tailwind CSS with custom theme tokens",
+        "Set up project directory structure (app, components, lib, types)",
+        "Configure ESLint and Prettier",
+        "Create base layout component with mobile-first viewport"
+      ],
+      "passes": true,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "Next.js 14 app compiles and runs without errors using 'npm run dev' and 'npm run build'",
+        "TypeScript strict mode is enabled and all files pass type checking",
+        "Tailwind CSS custom theme tokens match design system specifications",
+        "Project structure follows Next.js 14 App Router conventions (app/, components/, lib/, types/)",
+        "ESLint and Prettier configurations are applied consistently across all files",
+        "Base layout renders correctly on viewports from 320px to 1920px width",
+        "All code passes TypeScript strict mode without errors",
+        "Unit test coverage meets minimum 80% for new code",
+        "All endpoints require authentication except public routes",
+        "User can only access their own data (ownership verified)"
+      ],
+      "status": "done"
+    },
+    {
+      "id": "F1-002",
+      "category": "foundation",
+      "description": "Local database setup - IndexedDB with Dexie.js for offline-first storage",
+      "phase": 1,
+      "useCase": null,
+      "priority": "must",
+      "steps": [
+        "Install and configure Dexie.js",
+        "Define database schema for items, locations, containers, history",
+        "Create database initialization on app load",
+        "Implement version migration strategy",
+        "Add database connection status indicator"
+      ],
+      "passes": true,
+      "dependencies": [
+        "F1-001"
+      ],
+      "acceptanceCriteria": [
+        "IndexedDB database initializes successfully on first app load",
+        "Database schema includes tables for items, locations, containers, properties, and history",
+        "Version migrations execute correctly when schema changes are deployed",
+        "Database operations complete within 100ms for typical CRUD operations",
+        "Connection status indicator accurately reflects database availability",
+        "Data persists correctly after browser refresh and app restart",
+        "All code passes TypeScript strict mode without errors",
+        "Unit test coverage meets minimum 80% for new code"
+      ],
+      "status": "done"
+    },
+    {
+      "id": "F1-003",
+      "category": "foundation",
+      "description": "Type definitions - Core TypeScript interfaces for data model",
+      "phase": 1,
+      "useCase": null,
+      "priority": "must",
+      "steps": [
+        "Define Item interface with all fields from data model",
+        "Define Location, Property, Container interfaces",
+        "Define ItemState enum (DRAFT, ACTIVE, PACKED, etc.)",
+        "Define HistoryEvent types",
+        "Export all types from central types/index.ts"
+      ],
+      "passes": true,
+      "dependencies": [
+        "F1-001"
+      ],
+      "acceptanceCriteria": [
+        "Item interface includes all required fields: id, name, category, photos, locationId, containerId, state, estimatedValue, notes, createdAt, updatedAt",
+        "ItemState enum includes: DRAFT, ACTIVE, PACKED, STORED, LOANED, ARCHIVED, UNKNOWN",
+        "Location interface supports hierarchical parent-child relationships",
+        "HistoryEvent types cover: CREATED, UPDATED, MOVED, PACKED, UNPACKED, VERIFIED, LOANED, RETURNED, DISPOSED",
+        "All types are exported from types/index.ts and importable throughout the app",
+        "TypeScript compilation succeeds with strict mode enabled",
+        "All code passes TypeScript strict mode without errors",
+        "Unit test coverage meets minimum 80% for new code"
+      ],
+      "status": "done"
+    },
+    {
+      "id": "F1-004",
+      "category": "foundation",
+      "description": "Service layer architecture - Base service pattern for data operations",
+      "phase": 1,
+      "useCase": null,
+      "priority": "must",
+      "steps": [
+        "Create BaseService abstract class with CRUD pattern",
+        "Implement InventoryService extending BaseService",
+        "Implement HistoryService for append-only logging",
+        "Create service factory/provider pattern",
+        "Add error handling wrapper for all service methods"
+      ],
+      "passes": true,
+      "dependencies": [
+        "F1-002",
+        "F1-003"
+      ],
+      "acceptanceCriteria": [
+        "BaseService provides create, read, update, delete, and list operations",
+        "InventoryService correctly implements all Item CRUD operations",
+        "HistoryService appends events immutably without modifying existing records",
+        "Service methods return consistent response types with success/error states",
+        "All service errors are caught and logged with appropriate context",
+        "Services are injectable via provider pattern for testing",
+        "All code passes TypeScript strict mode without errors",
+        "Unit test coverage meets minimum 80% for new code"
+      ],
+      "status": "done"
+    },
+    {
+      "id": "A2-001",
+      "category": "data",
+      "description": "A2: Property CRUD - Create, read, update, delete properties",
+      "phase": 1,
+      "useCase": "A2",
+      "priority": "must",
+      "steps": [
+        "Implement createProperty with name, type, optional address",
+        "Implement getProperty by ID",
+        "Implement updateProperty for name/address changes",
+        "Implement deleteProperty with cascade warning",
+        "Log all property operations to history"
+      ],
+      "passes": true,
+      "dependencies": [
+        "F1-004"
+      ],
+      "acceptanceCriteria": [
+        "createProperty accepts name (required), type (home/storage), and optional address",
+        "getProperty returns complete property data including nested locations",
+        "updateProperty modifies only specified fields without affecting others",
+        "deleteProperty shows warning with count of affected locations and items",
+        "All property operations create corresponding history events",
+        "Property names must be unique per user account",
+        "Operation completes successfully and returns expected result in offline mode or queues for sync",
+        "All mutations create audit trail in history table",
+        "Invalid input returns 400 with field-level error messages",
+        "Deletion of non-existent resource returns 404",
+        "Deletion is prevented if resource has dependent children (or cascades with warning)",
+        "Duplicate creation returns 409 Conflict with existing resource reference",
+        "Creation with missing required fields returns 400 with field list",
+        "Update of non-existent resource returns 404",
+        "Partial update only modifies specified fields",
+        "Unit test coverage meets minimum 80% for new code",
+        "Service methods have corresponding unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Invalid input returns appropriate error response"
+      ],
+      "status": "done"
+    },
+    {
+      "id": "A2-002",
+      "category": "data",
+      "description": "A2: Location CRUD - Create, read, update, delete locations within properties",
+      "phase": 1,
+      "useCase": "A2",
+      "priority": "must",
+      "steps": [
+        "Implement createLocation with name, propertyId, optional parentId",
+        "Implement getLocation by ID with parent chain",
+        "Implement getLocationsByProperty for listing",
+        "Implement updateLocation for name/parent changes",
+        "Implement deleteLocation with item reassignment prompt"
+      ],
+      "passes": true,
+      "dependencies": [
+        "A2-001"
+      ],
+      "acceptanceCriteria": [
+        "createLocation accepts name, propertyId (required), and optional parentId for nesting",
+        "getLocation returns location with full parent chain for breadcrumb display",
+        "getLocationsByProperty returns flat list with hierarchy metadata",
+        "updateLocation allows changing name and reparenting to different parent",
+        "deleteLocation prompts for item reassignment before completion",
+        "Location depth is limited to 3 levels (property > room > area)",
+        "Operation completes successfully and returns expected result in offline mode or queues for sync",
+        "All mutations create audit trail in history table",
+        "Invalid input returns 400 with field-level error messages",
+        "Deletion of non-existent resource returns 404",
+        "Deletion is prevented if resource has dependent children (or cascades with warning)",
+        "Duplicate creation returns 409 Conflict with existing resource reference",
+        "Creation with missing required fields returns 400 with field list",
+        "Update of non-existent resource returns 404",
+        "Partial update only modifies specified fields",
+        "Unit test coverage meets minimum 80% for new code",
+        "Service methods have corresponding unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Invalid input returns appropriate error response"
+      ],
+      "status": "done"
+    },
+    {
+      "id": "A2-003",
+      "category": "ui",
+      "description": "A2: Location setup screen - Create home and rooms",
+      "phase": 1,
+      "useCase": "A2",
+      "priority": "must",
+      "steps": [
+        "Create location setup screen with property creation",
+        "Add common room presets (Kitchen, Bedroom, Garage, etc.)",
+        "Allow custom room names",
+        "Show location hierarchy visually",
+        "Include 'Add later' skip option",
+        "Complete setup in under 90 seconds"
+      ],
+      "passes": true,
+      "dependencies": [
+        "A2-001",
+        "A2-002"
+      ],
+      "acceptanceCriteria": [
+        "Location setup screen guides user through creating first property",
+        "Common room presets include: Living Room, Kitchen, Bedroom, Bathroom, Garage, Office, Basement, Attic",
+        "Custom room names can be entered via text input",
+        "Location hierarchy is displayed as visual tree or nested list",
+        "'Skip for now' option allows completing setup without any locations",
+        "Complete location setup flow takes under 90 seconds for typical home",
+        "Screen renders correctly on viewports from 320px to 1920px",
+        "All interactive elements have minimum 44px touch targets",
+        "Screen reader announces dynamic content changes",
+        "Duplicate creation returns 409 Conflict with existing resource reference",
+        "Creation with missing required fields returns 400 with field list",
+        "Component renders without errors in unit tests",
+        "Accessibility: ARIA labels present on interactive elements",
+        "All code passes TypeScript strict mode without errors"
+      ],
+      "status": "done"
+    },
+    {
+      "id": "B1-001",
+      "category": "capture",
+      "description": "B1: Camera capture component - Access device camera for photos",
+      "phase": 1,
+      "useCase": "B1",
+      "priority": "must",
+      "steps": [
+        "Create CameraCapture component using getUserMedia API",
+        "Handle camera permission request gracefully",
+        "Display live camera preview",
+        "Capture photo on tap with visual feedback",
+        "Store captured image as blob in memory",
+        "Handle camera errors with fallback to file picker"
+      ],
+      "passes": true,
+      "dependencies": [
+        "F1-001"
+      ],
+      "acceptanceCriteria": [
+        "Camera permission is requested with clear explanation of purpose",
+        "Live camera preview displays without noticeable lag",
+        "Photo capture occurs on tap with visual/haptic feedback",
+        "Captured image is stored as blob in memory before processing",
+        "Camera errors (denied, unavailable) fall back to file picker",
+        "Camera works on both front and back cameras where available",
+        "Captured data is preserved if process is interrupted",
+        "Permission denial shows explanation and alternative path",
+        "Works on iOS Safari 15+ and Chrome 90+",
+        "Unit test coverage meets minimum 80% for new code",
+        "Capture flow tested end-to-end with mock data",
+        "All code passes TypeScript strict mode without errors",
+        "Error states (camera denied, upload failed) handled with user feedback"
+      ],
+      "status": "done"
+    },
+    {
+      "id": "B1-002",
+      "category": "capture",
+      "description": "B1: Photo library picker - Select existing photos",
+      "phase": 1,
+      "useCase": "B1",
+      "priority": "must",
+      "steps": [
+        "Create file input for image selection",
+        "Support multiple image formats (JPEG, PNG, HEIC)",
+        "Display selected image preview",
+        "Handle large images with client-side compression",
+        "Integrate as alternative to camera capture"
+      ],
+      "passes": true,
+      "dependencies": [
+        "F1-001"
+      ],
+      "acceptanceCriteria": [
+        "File picker accepts JPEG, PNG, HEIC, and WebP image formats",
+        "Multiple images can be selected at once for batch processing",
+        "Selected images display preview thumbnails before confirmation",
+        "Images over 2MB are compressed client-side to under 500KB",
+        "File picker is accessible via button when camera is unavailable",
+        "EXIF orientation is correctly handled for rotated images",
+        "Captured data is preserved if process is interrupted",
+        "Permission denial shows explanation and alternative path",
+        "Works on iOS Safari 15+ and Chrome 90+",
+        "Unit test coverage meets minimum 80% for new code",
+        "Capture flow tested end-to-end with mock data",
+        "All code passes TypeScript strict mode without errors",
+        "Error states (camera denied, upload failed) handled with user feedback"
+      ],
+      "status": "done"
+    },
+    {
+      "id": "B1-003",
+      "category": "ai",
+      "description": "B1: Claude Vision integration - AI item recognition from photos",
+      "phase": 1,
+      "useCase": "B1",
+      "priority": "must",
+      "steps": [
+        "Create VisionService with Claude API integration",
+        "Design prompt for item recognition (name, category, estimated value)",
+        "Send image to Claude Vision API",
+        "Parse structured response into item suggestion",
+        "Handle API errors with graceful fallback to manual entry",
+        "Add confidence indicator to suggestions"
+      ],
+      "passes": true,
+      "dependencies": [
+        "B1-001"
+      ],
+      "acceptanceCriteria": [
+        "Vision API receives image and returns item name, category, and estimated value",
+        "Structured response is parsed into ItemSuggestion object",
+        "API timeout is set to 10 seconds with graceful timeout handling",
+        "Network errors fall back to manual entry without losing captured photo",
+        "Confidence indicator (high/medium/low) is included in response",
+        "API usage is tracked for billing and analytics",
+        "API timeout set to 30 seconds with graceful fallback",
+        "API errors do not block user from completing task manually",
+        "Token usage is tracked for cost monitoring",
+        "Unit test coverage meets minimum 80% for new code",
+        "AI service calls mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Graceful degradation when AI service unavailable"
+      ],
+      "status": "done"
+    },
+    {
+      "id": "B1-004",
+      "category": "data",
+      "description": "B1: Item creation service - Create items with photos and metadata",
+      "phase": 1,
+      "useCase": "B1",
+      "priority": "must",
+      "steps": [
+        "Implement createItem with photo, name, category, location",
+        "Store photo in IndexedDB as blob",
+        "Generate unique item ID",
+        "Set initial state to DRAFT if incomplete, ACTIVE if complete",
+        "Log CREATED event to history with actor and evidence"
+      ],
+      "passes": true,
+      "dependencies": [
+        "F1-004",
+        "B1-001"
+      ],
+      "acceptanceCriteria": [
+        "createItem stores photo blob, name, category, and locationId",
+        "Unique item ID is generated using UUID v4 format",
+        "Items with missing required fields (name or photo) are saved as DRAFT state",
+        "Complete items are saved with ACTIVE state",
+        "CREATED history event includes actor, timestamp, and photo evidence",
+        "Item creation completes successfully in offline mode with sync pending",
+        "Operation completes successfully and returns expected result in offline mode or queues for sync",
+        "All mutations create audit trail in history table",
+        "Invalid input returns 400 with field-level error messages",
+        "Duplicate creation returns 409 Conflict with existing resource reference",
+        "Creation with missing required fields returns 400 with field list",
+        "Unit test coverage meets minimum 80% for new code",
+        "Service methods have corresponding unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Invalid input returns appropriate error response"
+      ],
+      "status": "done"
+    },
+    {
+      "id": "B1-005",
+      "category": "ui",
+      "description": "B1: Capture screen - Main item capture flow UI",
+      "phase": 1,
+      "useCase": "B1",
+      "priority": "must",
+      "steps": [
+        "Create capture screen with camera/picker toggle",
+        "Display AI suggestions with accept/edit/reject actions",
+        "Show location picker (quick select recent, browse all)",
+        "Allow saving with incomplete data (photo only)",
+        "Show confirmation with item preview on save",
+        "Navigate to item detail or return to capture for next item"
+      ],
+      "passes": true,
+      "dependencies": [
+        "B1-001",
+        "B1-002",
+        "B1-003",
+        "B1-004"
+      ],
+      "acceptanceCriteria": [
+        "Capture screen shows camera preview or file picker toggle",
+        "AI suggestions display below captured photo with accept/edit/reject buttons",
+        "Location picker shows recent locations first, with 'Browse all' option",
+        "Photo-only save creates item in DRAFT state for later completion",
+        "Save confirmation shows item preview card with all captured data",
+        "After save, user can choose 'Add another' or 'View item'",
+        "Screen renders correctly on viewports from 320px to 1920px",
+        "All interactive elements have minimum 44px touch targets",
+        "Screen reader announces dynamic content changes",
+        "Component renders without errors in unit tests",
+        "Accessibility: ARIA labels present on interactive elements",
+        "All code passes TypeScript strict mode without errors"
+      ],
+      "status": "done"
+    },
+    {
+      "id": "B1-006",
+      "category": "capture",
+      "description": "B1: Capture timing optimization - Achieve <10 second capture",
+      "phase": 1,
+      "useCase": "B1",
+      "priority": "must",
+      "steps": [
+        "Profile capture flow end-to-end",
+        "Optimize image compression (target <500KB)",
+        "Parallelize photo save and AI request",
+        "Pre-fetch location list on capture screen mount",
+        "Measure and log capture time per item",
+        "Target: photo to saved item < 10 seconds"
+      ],
+      "passes": true,
+      "dependencies": [
+        "B1-005"
+      ],
+      "acceptanceCriteria": [
+        "Capture flow timing is measured and logged for each item",
+        "Image compression produces files under 500KB while maintaining quality",
+        "Photo save and AI request execute in parallel, not sequentially",
+        "Location list is pre-fetched when capture screen mounts",
+        "95th percentile capture time is under 10 seconds on typical 4G connection",
+        "Performance metrics are available for monitoring and optimization",
+        "Captured data is preserved if process is interrupted",
+        "Permission denial shows explanation and alternative path",
+        "Works on iOS Safari 15+ and Chrome 90+",
+        "Unit test coverage meets minimum 80% for new code",
+        "Capture flow tested end-to-end with mock data",
+        "All code passes TypeScript strict mode without errors",
+        "Error states (camera denied, upload failed) handled with user feedback"
+      ],
+      "status": "done"
+    },
+    {
+      "id": "B3-001",
+      "category": "data",
+      "description": "B3: Container CRUD - Create, read, update, delete containers",
+      "phase": 1,
+      "useCase": "B3",
+      "priority": "must",
+      "steps": [
+        "Implement createContainer with name, locationId, optional photo",
+        "Generate sequential container numbers (Box 1, Box 2)",
+        "Implement getContainer with contents count",
+        "Implement updateContainer for name/location changes",
+        "Implement deleteContainer with contents handling"
+      ],
+      "passes": true,
+      "dependencies": [
+        "F1-004",
+        "A2-002"
+      ],
+      "acceptanceCriteria": [
+        "createContainer accepts name, locationId, and optional photo",
+        "Container names auto-increment (Box 1, Box 2) within same location",
+        "getContainer includes item count and total estimated value of contents",
+        "updateContainer allows changing name and location",
+        "deleteContainer prompts for action on contained items (remove or reassign)",
+        "Container state tracks: OPEN, SEALED, PACKED, IN_TRANSIT",
+        "Operation completes successfully and returns expected result in offline mode or queues for sync",
+        "All mutations create audit trail in history table",
+        "Invalid input returns 400 with field-level error messages",
+        "Deletion of non-existent resource returns 404",
+        "Deletion is prevented if resource has dependent children (or cascades with warning)",
+        "Duplicate creation returns 409 Conflict with existing resource reference",
+        "Creation with missing required fields returns 400 with field list",
+        "Update of non-existent resource returns 404",
+        "Partial update only modifies specified fields",
+        "Unit test coverage meets minimum 80% for new code",
+        "Service methods have corresponding unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Invalid input returns appropriate error response"
+      ],
+      "status": "done"
+    },
+    {
+      "id": "B3-002",
+      "category": "ui",
+      "description": "B3: Container creation screen - Quick container setup",
+      "phase": 1,
+      "useCase": "B3",
+      "priority": "must",
+      "steps": [
+        "Create container form with name and location",
+        "Auto-suggest name based on location (Kitchen Box 1)",
+        "Optional photo of container",
+        "Show newly created container with 'Add items' prompt",
+        "Target: container created in < 15 seconds"
+      ],
+      "passes": true,
+      "dependencies": [
+        "B3-001"
+      ],
+      "acceptanceCriteria": [
+        "Container creation form has name and location fields",
+        "Auto-suggested name combines location + sequential number (Kitchen Box 1)",
+        "Optional photo field captures container appearance",
+        "Newly created container shows 'Add items' call-to-action",
+        "Container creation completes in under 15 seconds",
+        "Created container appears immediately in location view",
+        "Screen renders correctly on viewports from 320px to 1920px",
+        "All interactive elements have minimum 44px touch targets",
+        "Screen reader announces dynamic content changes",
+        "Component renders without errors in unit tests",
+        "Accessibility: ARIA labels present on interactive elements",
+        "All code passes TypeScript strict mode without errors"
+      ],
+      "status": "done"
+    },
+    {
+      "id": "D1-001",
+      "category": "data",
+      "description": "D1: Basic search service - Text search across items",
+      "phase": 1,
+      "useCase": "D1",
+      "priority": "must",
+      "steps": [
+        "Implement searchItems with text query",
+        "Search across name, category, notes fields",
+        "Return results sorted by relevance",
+        "Handle empty query (return recent items)",
+        "Implement case-insensitive matching"
+      ],
+      "passes": true,
+      "dependencies": [
+        "B1-004"
+      ],
+      "acceptanceCriteria": [
+        "searchItems accepts text query and returns matching items",
+        "Search matches against item name, category, and notes fields",
+        "Results are sorted by relevance (exact match > starts with > contains)",
+        "Empty query returns 10 most recently accessed items",
+        "Search is case-insensitive and ignores leading/trailing whitespace",
+        "Search completes in under 500ms for inventories up to 5000 items",
+        "Operation completes successfully and returns expected result in offline mode or queues for sync",
+        "All mutations create audit trail in history table",
+        "Invalid input returns 400 with field-level error messages",
+        "Empty search query returns recent/popular items, not error",
+        "Special characters in search are escaped properly",
+        "Unit test coverage meets minimum 80% for new code",
+        "Service methods have corresponding unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Invalid input returns appropriate error response"
+      ],
+      "status": "done"
+    },
+    {
+      "id": "D1-002",
+      "category": "ui",
+      "description": "D1: Search screen - Main search interface",
+      "phase": 1,
+      "useCase": "D1",
+      "priority": "must",
+      "steps": [
+        "Create search screen with prominent search input",
+        "Show recent items when search is empty",
+        "Display results as scrollable list with thumbnails",
+        "Show item name, location, and photo preview",
+        "Navigate to item detail on tap",
+        "Target: results appear in < 1 second"
+      ],
+      "passes": true,
+      "dependencies": [
+        "D1-001"
+      ],
+      "acceptanceCriteria": [
+        "Search screen has prominent search input with auto-focus",
+        "Recent items display when search input is empty",
+        "Results show as scrollable list with photo thumbnail, name, location",
+        "Each result card is tappable to navigate to item detail",
+        "Results appear within 1 second of typing pause (300ms debounce)",
+        "'No results' state shows helpful message and 'Add item' option",
+        "Screen renders correctly on viewports from 320px to 1920px",
+        "All interactive elements have minimum 44px touch targets",
+        "Screen reader announces dynamic content changes",
+        "Empty search query returns recent/popular items, not error",
+        "Special characters in search are escaped properly",
+        "Component renders without errors in unit tests",
+        "Accessibility: ARIA labels present on interactive elements",
+        "All code passes TypeScript strict mode without errors"
+      ],
+      "status": "done"
+    },
+    {
+      "id": "E1-001",
+      "category": "data",
+      "description": "E1: Move item service - Update item location with history",
+      "phase": 1,
+      "useCase": "E1",
+      "priority": "must",
+      "steps": [
+        "Implement moveItem with itemId, newLocationId, optional newContainerId",
+        "Update item location fields",
+        "Log MOVED event with from/to locations",
+        "Handle moving item out of container",
+        "Return updated item"
+      ],
+      "passes": true,
+      "dependencies": [
+        "B1-004",
+        "A2-002"
+      ],
+      "acceptanceCriteria": [
+        "moveItem updates locationId and optionally containerId",
+        "MOVED history event records fromLocation and toLocation",
+        "Moving item out of container clears containerId field",
+        "Moving item into container sets both locationId and containerId",
+        "Move operation returns updated item object",
+        "Move can be undone within 24-hour window",
+        "Operation completes successfully and returns expected result in offline mode or queues for sync",
+        "All mutations create audit trail in history table",
+        "Invalid input returns 400 with field-level error messages",
+        "Update of non-existent resource returns 404",
+        "Partial update only modifies specified fields",
+        "Unit test coverage meets minimum 80% for new code",
+        "Service methods have corresponding unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Invalid input returns appropriate error response"
+      ],
+      "status": "done"
+    },
+    {
+      "id": "E1-002",
+      "category": "ui",
+      "description": "E1: Move item flow - UI for relocating items",
+      "phase": 1,
+      "useCase": "E1",
+      "priority": "must",
+      "steps": [
+        "Add 'Move' action to item detail screen",
+        "Show location picker with current location highlighted",
+        "Allow selecting container within location",
+        "Confirm move with visual feedback",
+        "Update item detail to show new location"
+      ],
+      "passes": true,
+      "dependencies": [
+        "E1-001"
+      ],
+      "acceptanceCriteria": [
+        "'Move' action is accessible from item detail screen action menu",
+        "Location picker highlights current location with 'Current' label",
+        "Container selection appears when destination has containers",
+        "Move confirmation shows visual feedback (animation or toast)",
+        "Item detail updates immediately to show new location",
+        "Move is logged in item's history timeline",
+        "Screen renders correctly on viewports from 320px to 1920px",
+        "All interactive elements have minimum 44px touch targets",
+        "Screen reader announces dynamic content changes",
+        "Component renders without errors in unit tests",
+        "Accessibility: ARIA labels present on interactive elements",
+        "All code passes TypeScript strict mode without errors"
+      ],
+      "status": "done"
+    },
+    {
+      "id": "UI-001",
+      "category": "ui",
+      "description": "Navigation shell - Bottom tab navigation for main screens",
+      "phase": 1,
+      "useCase": null,
+      "priority": "must",
+      "steps": [
+        "Create bottom navigation component",
+        "Add tabs: Home, Search, Add, Locations, Settings",
+        "Highlight active tab",
+        "Handle navigation state",
+        "Make Add button prominent (FAB style)"
+      ],
+      "passes": true,
+      "dependencies": [
+        "F1-001"
+      ],
+      "acceptanceCriteria": [
+        "Bottom navigation has 5 tabs: Home, Search, Add, Locations, Settings",
+        "Active tab is visually highlighted with color and/or icon change",
+        "Add button is prominent (FAB-style) to encourage capture",
+        "Navigation state persists correctly during tab switches",
+        "Touch targets are minimum 44px for accessibility",
+        "Navigation bar does not overlap content on any screen size",
+        "Screen renders correctly on viewports from 320px to 1920px",
+        "All interactive elements have minimum 44px touch targets",
+        "Screen reader announces dynamic content changes",
+        "Component renders without errors in unit tests",
+        "Accessibility: ARIA labels present on interactive elements",
+        "All code passes TypeScript strict mode without errors"
+      ],
+      "status": "done"
+    },
+    {
+      "id": "UI-002",
+      "category": "ui",
+      "description": "Home dashboard - Main landing screen with inventory overview",
+      "phase": 1,
+      "useCase": null,
+      "priority": "must",
+      "steps": [
+        "Show total item count",
+        "Show recent items (last 5 added/modified)",
+        "Quick action buttons (Add item, Search, Scan)",
+        "Empty state for new users with onboarding prompt",
+        "Pull-to-refresh gesture"
+      ],
+      "passes": true,
+      "dependencies": [
+        "UI-001",
+        "D1-001"
+      ],
+      "acceptanceCriteria": [
+        "Dashboard shows total item count prominently",
+        "Recent items section shows last 5 added or modified items",
+        "Quick action buttons provide one-tap access to Add, Search, Scan",
+        "Empty state for new users shows onboarding prompt with first action",
+        "Pull-to-refresh gesture reloads dashboard data",
+        "Dashboard loads within 1 second on subsequent visits (cached)",
+        "Screen renders correctly on viewports from 320px to 1920px",
+        "All interactive elements have minimum 44px touch targets",
+        "Screen reader announces dynamic content changes",
+        "Component renders without errors in unit tests",
+        "Accessibility: ARIA labels present on interactive elements",
+        "All code passes TypeScript strict mode without errors"
+      ],
+      "status": "done"
+    },
+    {
+      "id": "UI-003",
+      "category": "ui",
+      "description": "Item detail screen - View and edit item information",
+      "phase": 1,
+      "useCase": null,
+      "priority": "must",
+      "steps": [
+        "Display item photo(s) prominently",
+        "Show name, category, location breadcrumb",
+        "Show estimated value if present",
+        "Edit button for all fields",
+        "Delete action with confirmation",
+        "Show creation date and last modified"
+      ],
+      "passes": true,
+      "dependencies": [
+        "B1-004"
+      ],
+      "acceptanceCriteria": [
+        "Item detail shows photo(s) prominently in hero section",
+        "Name, category, and location breadcrumb display below photo",
+        "Estimated value shows with currency formatting if present",
+        "Edit button reveals inline editing for all fields",
+        "Delete requires confirmation dialog before execution",
+        "Created and last modified dates show in metadata section",
+        "Screen renders correctly on viewports from 320px to 1920px",
+        "All interactive elements have minimum 44px touch targets",
+        "Screen reader announces dynamic content changes",
+        "Component renders without errors in unit tests",
+        "Accessibility: ARIA labels present on interactive elements",
+        "All code passes TypeScript strict mode without errors"
+      ],
+      "status": "done"
+    },
+    {
+      "id": "UI-004",
+      "category": "ui",
+      "description": "Location browser - Navigate location hierarchy",
+      "phase": 1,
+      "useCase": "D3",
+      "priority": "must",
+      "steps": [
+        "List properties at top level",
+        "Drill down into locations/rooms",
+        "Show item and container counts per location",
+        "Display containers and items in current location",
+        "Breadcrumb navigation for deep hierarchies"
+      ],
+      "passes": true,
+      "dependencies": [
+        "A2-002",
+        "B3-001"
+      ],
+      "acceptanceCriteria": [
+        "Location browser starts at property list level",
+        "Tapping property drills into its locations",
+        "Each location row shows item count and container count",
+        "Containers and loose items display in current location view",
+        "Breadcrumb navigation allows jumping back to any parent level",
+        "Location browser supports infinite scroll for large inventories",
+        "Screen renders correctly on viewports from 320px to 1920px",
+        "All interactive elements have minimum 44px touch targets",
+        "Screen reader announces dynamic content changes",
+        "Component renders without errors in unit tests",
+        "Accessibility: ARIA labels present on interactive elements",
+        "All code passes TypeScript strict mode without errors"
+      ],
+      "status": "done"
+    },
+    {
+      "id": "A1-002",
+      "category": "foundation",
+      "description": "A1: Authentication service - Email/password and SSO setup",
+      "phase": 2,
+      "useCase": "A1",
+      "priority": "must",
+      "steps": [
+        "Set up authentication provider (Supabase Auth or similar)",
+        "Implement email/password sign-up with verification",
+        "Implement email/password sign-in",
+        "Implement Google OAuth sign-in",
+        "Implement Apple Sign-In",
+        "Store auth tokens securely",
+        "Handle token refresh"
+      ],
+      "passes": true,
+      "dependencies": [
+        "F1-001"
+      ],
+      "acceptanceCriteria": [
+        "Email/password sign-up creates account with email verification",
+        "Sign-in works with email/password combination",
+        "Google SSO completes sign-in with single tap",
+        "Apple SSO works on iOS devices with Face ID/Touch ID",
+        "Password reset flow sends email and allows password change",
+        "Session persists across app restarts until explicit sign-out",
+        "All code passes TypeScript strict mode without errors",
+        "Unit test coverage meets minimum 80% for new code",
+        "Passwords are never logged or exposed in error messages",
+        "Session tokens expire after 24 hours of inactivity"
+      ],
+      "status": "done"
+    },
+    {
+      "id": "A1-003",
+      "category": "ui",
+      "description": "A1: Auth screens - Sign up, sign in, password reset",
+      "phase": 2,
+      "useCase": "A1",
+      "priority": "must",
+      "steps": [
+        "Create sign-up screen with email/password form",
+        "Create sign-in screen with email/password and SSO buttons",
+        "Create password reset flow",
+        "Handle auth errors with clear messages",
+        "Redirect to app after successful auth",
+        "Target: account creation < 60 seconds"
+      ],
+      "passes": true,
+      "dependencies": [
+        "A1-002"
+      ],
+      "acceptanceCriteria": [
+        "Sign-in screen shows email/password fields and SSO buttons",
+        "Sign-up screen collects email, password, and password confirmation",
+        "Form validation shows inline errors for invalid inputs",
+        "Password requirements are clearly communicated (min length, complexity)",
+        "Loading state prevents double-submission",
+        "Successful sign-in redirects to dashboard or intended destination",
+        "Screen renders correctly on viewports from 320px to 1920px",
+        "All interactive elements have minimum 44px touch targets",
+        "Screen reader announces dynamic content changes",
+        "Passwords are never logged or exposed in error messages",
+        "Session tokens expire after 24 hours of inactivity",
+        "Component renders without errors in unit tests",
+        "Accessibility: ARIA labels present on interactive elements",
+        "All code passes TypeScript strict mode without errors"
+      ],
+      "status": "done"
+    },
+    {
+      "id": "F2-001",
+      "category": "foundation",
+      "description": "Cloud database setup - PostgreSQL with Drizzle ORM",
+      "phase": 2,
+      "useCase": null,
+      "priority": "must",
+      "steps": [
+        "Set up PostgreSQL database (Supabase or similar)",
+        "Install and configure Drizzle ORM",
+        "Define database schema matching TypeScript types",
+        "Create migration system",
+        "Set up connection pooling",
+        "Test basic CRUD operations"
+      ],
+      "passes": true,
+      "dependencies": [
+        "F1-003"
+      ],
+      "acceptanceCriteria": [
+        "PostgreSQL database is provisioned and accessible",
+        "Drizzle ORM schema matches TypeScript type definitions",
+        "All tables have appropriate indexes for common queries",
+        "Migration system tracks applied migrations",
+        "Connection pooling handles concurrent requests efficiently",
+        "Database queries complete within 100ms for typical operations",
+        "All code passes TypeScript strict mode without errors",
+        "Unit test coverage meets minimum 80% for new code"
+      ],
+      "status": "done"
+    },
+    {
+      "id": "F2-002",
+      "category": "foundation",
+      "description": "API routes - Next.js API layer for data operations",
+      "phase": 2,
+      "useCase": null,
+      "priority": "must",
+      "steps": [
+        "Create API route structure (app/api/...)",
+        "Implement items API (GET, POST, PUT, DELETE)",
+        "Implement locations API",
+        "Implement containers API",
+        "Add authentication middleware",
+        "Add request validation with Zod"
+      ],
+      "passes": true,
+      "dependencies": [
+        "F2-001",
+        "A1-002"
+      ],
+      "acceptanceCriteria": [
+        "API routes follow RESTful conventions (GET, POST, PUT, DELETE)",
+        "Items API supports create, read, update, delete, and list operations",
+        "Locations API provides hierarchy-aware operations",
+        "Containers API includes contents management",
+        "Authentication middleware rejects unauthenticated requests with 401",
+        "Request validation returns 400 with field-level error details",
+        "All code passes TypeScript strict mode without errors",
+        "Unit test coverage meets minimum 80% for new code",
+        "All endpoints require authentication except public routes",
+        "User can only access their own data (ownership verified)"
+      ],
+      "status": "done"
+    },
+    {
+      "id": "F2-003",
+      "category": "foundation",
+      "description": "Cloud sync service - Sync local data to cloud",
+      "phase": 2,
+      "useCase": null,
+      "priority": "must",
+      "steps": [
+        "Create SyncService with queue management",
+        "Track local changes with sync status flag",
+        "Push local changes to cloud on connectivity",
+        "Pull cloud changes on app launch",
+        "Handle sync conflicts with last-write-wins",
+        "Show sync status indicator in UI"
+      ],
+      "passes": false,
+      "dependencies": [
+        "F1-002",
+        "F2-002"
+      ],
+      "acceptanceCriteria": [
+        "SyncService maintains queue of pending local changes",
+        "Local changes are marked with 'pending sync' status",
+        "Sync pushes changes to cloud when network is available",
+        "App pull fresh data from cloud on launch",
+        "Sync conflicts use last-write-wins with timestamp comparison",
+        "Sync status indicator shows: synced, syncing, pending, offline",
+        "All code passes TypeScript strict mode without errors",
+        "Unit test coverage meets minimum 80% for new code",
+        "Sync conflict shows both versions for user resolution",
+        "Sync failure preserves local changes for retry"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "F2-004",
+      "category": "foundation",
+      "description": "Photo upload service - Store photos in cloud storage",
+      "phase": 2,
+      "useCase": null,
+      "priority": "must",
+      "steps": [
+        "Set up cloud storage (Supabase Storage or S3)",
+        "Create PhotoService with upload method",
+        "Generate unique URLs for photos",
+        "Upload photos after local save",
+        "Update item records with cloud URLs",
+        "Handle upload failures with retry queue"
+      ],
+      "passes": false,
+      "dependencies": [
+        "F2-002"
+      ],
+      "acceptanceCriteria": [
+        "Cloud storage bucket is configured with appropriate access controls",
+        "Photos upload in background after local save completes",
+        "Uploaded photos receive unique URLs stored on item records",
+        "Upload failures add to retry queue with exponential backoff",
+        "Photos are served via CDN for fast loading",
+        "Original and thumbnail versions are generated on upload",
+        "All code passes TypeScript strict mode without errors",
+        "Unit test coverage meets minimum 80% for new code",
+        "Upload of unsupported file type returns 400 with allowed types",
+        "Upload size limit enforced with clear error message"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "B2-001",
+      "category": "capture",
+      "description": "B2: Batch capture mode - Rapid multi-photo capture",
+      "phase": 2,
+      "useCase": "B2",
+      "priority": "must",
+      "steps": [
+        "Create batch capture screen with continuous camera",
+        "Capture photos in rapid succession (tap to capture)",
+        "Show thumbnail strip of captured photos",
+        "Queue photos for AI processing",
+        "Allow setting default location for batch",
+        "Show capture count during session"
+      ],
+      "passes": false,
+      "dependencies": [
+        "B1-001",
+        "B1-003"
+      ],
+      "acceptanceCriteria": [
+        "Batch capture keeps camera feed active between shots",
+        "Each photo capture adds thumbnail to visible strip",
+        "Photos queue for AI processing in order captured",
+        "Default location can be set once for entire batch",
+        "Capture count displays during session (e.g., '15 items')",
+        "Batch can be cancelled with option to save already-captured items",
+        "Captured data is preserved if process is interrupted",
+        "Permission denial shows explanation and alternative path",
+        "Works on iOS Safari 15+ and Chrome 90+",
+        "Unit test coverage meets minimum 80% for new code",
+        "Capture flow tested end-to-end with mock data",
+        "All code passes TypeScript strict mode without errors",
+        "Error states (camera denied, upload failed) handled with user feedback"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "B2-002",
+      "category": "ui",
+      "description": "B2: Batch review screen - Review and edit batch captures",
+      "phase": 2,
+      "useCase": "B2",
+      "priority": "must",
+      "steps": [
+        "Display captured items in grid view",
+        "Show AI suggestions for each item",
+        "Allow bulk location assignment",
+        "Allow individual name/category edits",
+        "Provide 'Accept all' action",
+        "Save all items on confirm",
+        "Target: 25 items in < 15 minutes"
+      ],
+      "passes": false,
+      "dependencies": [
+        "B2-001"
+      ],
+      "acceptanceCriteria": [
+        "Captured items display in scrollable grid with thumbnails",
+        "Each item shows AI-suggested name with edit option",
+        "Bulk location assignment updates all items at once",
+        "Individual item edits open inline form without leaving batch view",
+        "'Accept all' saves all items with current AI suggestions",
+        "25 items can be captured and reviewed in under 15 minutes",
+        "Screen renders correctly on viewports from 320px to 1920px",
+        "All interactive elements have minimum 44px touch targets",
+        "Screen reader announces dynamic content changes",
+        "Component renders without errors in unit tests",
+        "Accessibility: ARIA labels present on interactive elements",
+        "All code passes TypeScript strict mode without errors"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "B4-001",
+      "category": "capture",
+      "description": "B4: Add items to container - Pack items into boxes",
+      "phase": 2,
+      "useCase": "B4",
+      "priority": "must",
+      "steps": [
+        "Add 'Add items' action to container detail",
+        "Allow selecting existing items to add to container",
+        "Allow quick-capture new items directly into container",
+        "Update item locations to container reference",
+        "Show updated container contents count",
+        "Log all item additions to history"
+      ],
+      "passes": false,
+      "dependencies": [
+        "B3-001",
+        "B1-005"
+      ],
+      "acceptanceCriteria": [
+        "Container detail has 'Add items' action button",
+        "Item picker allows selecting multiple existing items",
+        "Quick-capture option creates new item directly into container",
+        "Selected items have locationId and containerId updated",
+        "Container content count updates immediately",
+        "All additions are logged to respective item histories",
+        "Captured data is preserved if process is interrupted",
+        "Permission denial shows explanation and alternative path",
+        "Works on iOS Safari 15+ and Chrome 90+",
+        "Unit test coverage meets minimum 80% for new code",
+        "Capture flow tested end-to-end with mock data",
+        "All code passes TypeScript strict mode without errors",
+        "Error states (camera denied, upload failed) handled with user feedback"
+      ],
+      "status": "done"
+    },
+    {
+      "id": "B8-001",
+      "category": "data",
+      "description": "B8: Item correction service - Edit with minimal friction",
+      "phase": 2,
+      "useCase": "B8",
+      "priority": "must",
+      "steps": [
+        "Implement updateItem with partial updates",
+        "Log field changes to history",
+        "Support inline editing (tap to edit)",
+        "Auto-save on blur",
+        "Provide undo for recent edits"
+      ],
+      "passes": false,
+      "dependencies": [
+        "B1-004"
+      ],
+      "acceptanceCriteria": [
+        "updateItem accepts partial updates (only changed fields)",
+        "Field-level changes are logged to history (old value, new value)",
+        "Inline edit saves on focus blur with visual feedback",
+        "Auto-save triggers 500ms after last keystroke",
+        "Undo action available for 30 seconds after edit",
+        "Edit conflicts are detected and reported to user",
+        "Operation completes successfully and returns expected result in offline mode or queues for sync",
+        "All mutations create audit trail in history table",
+        "Invalid input returns 400 with field-level error messages",
+        "Unit test coverage meets minimum 80% for new code",
+        "Service methods have corresponding unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Invalid input returns appropriate error response"
+      ],
+      "status": "done"
+    },
+    {
+      "id": "B8-002",
+      "category": "ui",
+      "description": "B8: Inline editing UI - Quick corrections on item detail",
+      "phase": 2,
+      "useCase": "B8",
+      "priority": "must",
+      "steps": [
+        "Make name field tap-to-edit",
+        "Make category field tap-to-edit with picker",
+        "Make notes field expandable and editable",
+        "Show visual feedback on save",
+        "Target: edit flow < 3 taps for common corrections"
+      ],
+      "passes": false,
+      "dependencies": [
+        "B8-001",
+        "UI-003"
+      ],
+      "acceptanceCriteria": [
+        "Item name field becomes editable on tap",
+        "Category field opens picker with current selection highlighted",
+        "Notes field expands to show full content when editing",
+        "Save indicator (checkmark or spinner) shows during save",
+        "Common corrections (typos, category) complete in under 3 taps",
+        "Edit mode is clearly distinguishable from view mode",
+        "Screen renders correctly on viewports from 320px to 1920px",
+        "All interactive elements have minimum 44px touch targets",
+        "Screen reader announces dynamic content changes",
+        "Component renders without errors in unit tests",
+        "Accessibility: ARIA labels present on interactive elements",
+        "All code passes TypeScript strict mode without errors"
+      ],
+      "status": "done"
+    },
+    {
+      "id": "C1-001",
+      "category": "data",
+      "description": "C1: Categorization service - Assign and manage categories",
+      "phase": 2,
+      "useCase": "C1",
+      "priority": "must",
+      "steps": [
+        "Implement category assignment on items",
+        "Support predefined category taxonomy",
+        "Support custom user categories",
+        "Allow bulk category assignment",
+        "Filter items by category"
+      ],
+      "passes": true,
+      "dependencies": [
+        "B1-004"
+      ],
+      "acceptanceCriteria": [
+        "Items have category field accepting taxonomy or custom values",
+        "Predefined taxonomy includes 15+ common categories",
+        "Custom categories can be created and reused",
+        "Bulk category assignment updates multiple items atomically",
+        "Filter by category returns all items in that category",
+        "Category changes are logged in item history",
+        "Operation completes successfully and returns expected result in offline mode or queues for sync",
+        "All mutations create audit trail in history table",
+        "Invalid input returns 400 with field-level error messages",
+        "Passwords are never logged or exposed in error messages",
+        "Session tokens expire after 24 hours of inactivity",
+        "Unit test coverage meets minimum 80% for new code",
+        "Service methods have corresponding unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Invalid input returns appropriate error response"
+      ],
+      "status": "done"
+    },
+    {
+      "id": "C1-002",
+      "category": "ui",
+      "description": "C1: Category picker component - Select from taxonomy",
+      "phase": 2,
+      "useCase": "C1",
+      "priority": "must",
+      "steps": [
+        "Create category picker modal",
+        "Show full taxonomy with icons",
+        "Allow search/filter within picker",
+        "Show recently used categories first",
+        "Allow creating custom category"
+      ],
+      "passes": true,
+      "dependencies": [
+        "C1-001"
+      ],
+      "acceptanceCriteria": [
+        "Category picker opens as modal overlay",
+        "Full taxonomy displays with icons for visual recognition",
+        "Search/filter narrows displayed categories",
+        "Recently used categories appear at top for quick access",
+        "'Create custom' option allows entering new category name",
+        "Selected category applies immediately on tap",
+        "Screen renders correctly on viewports from 320px to 1920px",
+        "All interactive elements have minimum 44px touch targets",
+        "Screen reader announces dynamic content changes",
+        "Component renders without errors in unit tests",
+        "Accessibility: ARIA labels present on interactive elements",
+        "All code passes TypeScript strict mode without errors"
+      ],
+      "status": "done"
+    },
+    {
+      "id": "D1-003",
+      "category": "data",
+      "description": "D1: Fuzzy search - Handle typos and synonyms",
+      "phase": 2,
+      "useCase": "D1",
+      "priority": "must",
+      "steps": [
+        "Implement fuzzy matching algorithm (Levenshtein or similar)",
+        "Add common synonym mapping (couch/sofa, TV/television)",
+        "Rank results by match quality",
+        "Handle partial word matches",
+        "Test with common misspellings"
+      ],
+      "passes": false,
+      "dependencies": [
+        "D1-001"
+      ],
+      "acceptanceCriteria": [
+        "Fuzzy matching finds 'sofa' when searching 'couch'",
+        "Common synonyms are mapped (TV/television, fridge/refrigerator)",
+        "Results rank exact matches above fuzzy matches",
+        "Partial word matches work (searching 'cam' finds 'camera')",
+        "Misspellings within 2 characters are corrected",
+        "Fuzzy search adds no more than 200ms to query time",
+        "Operation completes successfully and returns expected result in offline mode or queues for sync",
+        "All mutations create audit trail in history table",
+        "Invalid input returns 400 with field-level error messages",
+        "Empty search query returns recent/popular items, not error",
+        "Special characters in search are escaped properly",
+        "Unit test coverage meets minimum 80% for new code",
+        "Service methods have corresponding unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Invalid input returns appropriate error response"
+      ],
+      "status": "in_progress"
+    },
+    {
+      "id": "D2-001",
+      "category": "ai",
+      "description": "D2: Natural language search - 'Where is my X?' queries",
+      "phase": 2,
+      "useCase": "D2",
+      "priority": "must",
+      "steps": [
+        "Create NLP query parser for common patterns",
+        "Extract item reference from natural language",
+        "Handle variations ('my', 'the', 'that blue')",
+        "Return best match with confidence",
+        "Fall back to keyword search if NLP fails"
+      ],
+      "passes": false,
+      "dependencies": [
+        "D1-001"
+      ],
+      "acceptanceCriteria": [
+        "Parser recognizes 'Where is my X?' pattern",
+        "Parser handles 'the', 'my', 'that' articles naturally",
+        "Color and descriptor modifiers are included in search ('blue backpack')",
+        "Best match returns with confidence score",
+        "Low-confidence results fall back to keyword search",
+        "Unsupported query patterns gracefully degrade to keyword search",
+        "API timeout set to 30 seconds with graceful fallback",
+        "API errors do not block user from completing task manually",
+        "Token usage is tracked for cost monitoring",
+        "Empty search query returns recent/popular items, not error",
+        "Special characters in search are escaped properly",
+        "Unit test coverage meets minimum 80% for new code",
+        "AI service calls mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Graceful degradation when AI service unavailable"
+      ],
+      "status": "done"
+    },
+    {
+      "id": "D2-002",
+      "category": "ui",
+      "description": "D2: Evidence display - Show proof with search results",
+      "phase": 2,
+      "useCase": "D2",
+      "priority": "must",
+      "steps": [
+        "Display item photo prominently in results",
+        "Show full location path (Property > Room > Container)",
+        "Show 'Last verified' date",
+        "Add 'Not here?' correction link",
+        "One-tap update if location is wrong"
+      ],
+      "passes": false,
+      "dependencies": [
+        "D1-002",
+        "E1-002"
+      ],
+      "acceptanceCriteria": [
+        "Search results show item photo prominently",
+        "Full location path displays (Home > Kitchen > Cabinet)",
+        "'Last verified' date shows data currency",
+        "'Not here?' link opens quick location update flow",
+        "One-tap location correction updates item and navigates back",
+        "Evidence (photo) helps user confirm item identity",
+        "Screen renders correctly on viewports from 320px to 1920px",
+        "All interactive elements have minimum 44px touch targets",
+        "Screen reader announces dynamic content changes",
+        "Empty search query returns recent/popular items, not error",
+        "Special characters in search are escaped properly",
+        "Component renders without errors in unit tests",
+        "Accessibility: ARIA labels present on interactive elements",
+        "All code passes TypeScript strict mode without errors"
+      ],
+      "status": "done"
+    },
+    {
+      "id": "D3-001",
+      "category": "ui",
+      "description": "D3: Container detail screen - View container contents",
+      "phase": 2,
+      "useCase": "D3",
+      "priority": "must",
+      "steps": [
+        "Show container name, location, photo",
+        "List all items inside container",
+        "Show item count and total value",
+        "Quick actions: Add item, Move container, Print label",
+        "Navigate to item detail on tap"
+      ],
+      "passes": false,
+      "dependencies": [
+        "B3-001",
+        "B4-001"
+      ],
+      "acceptanceCriteria": [
+        "Container detail shows name, location, and container photo",
+        "Item list shows all contents with thumbnails",
+        "Summary shows item count and total estimated value",
+        "Quick actions: Add item, Move container, Print label, Seal/Unseal",
+        "Tapping item row navigates to item detail",
+        "Empty container shows 'No items yet' with Add button",
+        "Screen renders correctly on viewports from 320px to 1920px",
+        "All interactive elements have minimum 44px touch targets",
+        "Screen reader announces dynamic content changes",
+        "Component renders without errors in unit tests",
+        "Accessibility: ARIA labels present on interactive elements",
+        "All code passes TypeScript strict mode without errors"
+      ],
+      "status": "done"
+    },
+    {
+      "id": "E2-001",
+      "category": "data",
+      "description": "E2: Move container service - Relocate container with contents",
+      "phase": 2,
+      "useCase": "E2",
+      "priority": "must",
+      "steps": [
+        "Implement moveContainer with containerId, newLocationId",
+        "Update container location",
+        "Item locations remain 'inside container' (no change)",
+        "Log MOVED event for container",
+        "Return updated container with contents"
+      ],
+      "passes": false,
+      "dependencies": [
+        "B3-001",
+        "E1-001"
+      ],
+      "acceptanceCriteria": [
+        "moveContainer updates container's locationId",
+        "Items inside container retain containerId (no location update needed)",
+        "MOVED history event logs container movement with from/to",
+        "Moving sealed container keeps sealed state",
+        "Return value includes container with current contents",
+        "Container move can be undone within 24 hours",
+        "Operation completes successfully and returns expected result in offline mode or queues for sync",
+        "All mutations create audit trail in history table",
+        "Invalid input returns 400 with field-level error messages",
+        "Unit test coverage meets minimum 80% for new code",
+        "Service methods have corresponding unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Invalid input returns appropriate error response"
+      ],
+      "status": "done"
+    },
+    {
+      "id": "E2-002",
+      "category": "ui",
+      "description": "E2: Move container flow - UI for relocating containers",
+      "phase": 2,
+      "useCase": "E2",
+      "priority": "must",
+      "steps": [
+        "Add 'Move' action to container detail",
+        "Show location picker for destination",
+        "Preview: 'Move Box 4 and X items to Y'",
+        "Confirm and execute move",
+        "Update container detail with new location"
+      ],
+      "passes": false,
+      "dependencies": [
+        "E2-001",
+        "D3-001"
+      ],
+      "acceptanceCriteria": [
+        "'Move' action appears in container detail action menu",
+        "Location picker shows all valid destinations",
+        "Preview shows 'Move Box 4 and 12 items to Garage'",
+        "Confirmation updates container detail immediately",
+        "Success toast confirms move completion",
+        "Container appears in new location's container list",
+        "Screen renders correctly on viewports from 320px to 1920px",
+        "All interactive elements have minimum 44px touch targets",
+        "Screen reader announces dynamic content changes",
+        "Component renders without errors in unit tests",
+        "Accessibility: ARIA labels present on interactive elements",
+        "All code passes TypeScript strict mode without errors"
+      ],
+      "status": "done"
+    },
+    {
+      "id": "A4-001",
+      "category": "admin",
+      "description": "A4: Settings screen - Privacy, backup, export options",
+      "phase": 2,
+      "useCase": "A4",
+      "priority": "must",
+      "steps": [
+        "Create settings screen with sections",
+        "Account section: email, sign out",
+        "Privacy section: data usage explanation",
+        "Backup section: sync status, last backup time",
+        "Export section: links to export options",
+        "Show 'You can always leave' message"
+      ],
+      "passes": false,
+      "dependencies": [
+        "A1-003"
+      ],
+      "acceptanceCriteria": [
+        "Settings screen has clear section organization",
+        "Account section shows email and sign out button",
+        "Privacy section explains data usage clearly",
+        "Backup section shows sync status and last backup timestamp",
+        "Export section links to CSV and PDF export options",
+        "Footer shows 'You can always leave' data portability message",
+        "Admin actions require confirmation for destructive operations",
+        "Changes are logged with actor and timestamp",
+        "Settings persist across sessions",
+        "Unit test coverage meets minimum 80% for new code",
+        "Permission checks verified in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Unauthorized access returns 403 with appropriate message"
+      ],
+      "status": "done"
+    },
+    {
+      "id": "WF-001",
+      "category": "workflow",
+      "description": "F1: Moving project creation - Set up a move",
+      "phase": 3,
+      "useCase": "F1",
+      "priority": "must",
+      "steps": [
+        "Create MoveProject entity with dates, origin, destination",
+        "Add 'New Move' action in app",
+        "Capture move date, origin property, destination details",
+        "Generate default packing tasks by room",
+        "Show move dashboard with progress"
+      ],
+      "passes": false,
+      "dependencies": [
+        "A2-001",
+        "C3-001"
+      ],
+      "acceptanceCriteria": [
+        "MoveProject entity stores dates, origin property, destination details",
+        "'New Move' action accessible from dashboard or menu",
+        "Move wizard captures move date, origin, destination address",
+        "Packing tasks auto-generate for each room in origin property",
+        "Move dashboard shows overall progress percentage",
+        "Move project can be archived after completion",
+        "Workflow state persists across app restarts",
+        "Incomplete workflow can be resumed later",
+        "User can cancel workflow with confirmation",
+        "Unit test coverage meets minimum 80% for new code",
+        "Workflow state transitions tested with unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Edge cases (empty data, invalid state) handled gracefully"
+      ],
+      "status": "done"
+    },
+    {
+      "id": "C3-001",
+      "category": "data",
+      "description": "C3: Collections/Projects service - Group items for workflows",
+      "phase": 3,
+      "useCase": "C3",
+      "priority": "must",
+      "steps": [
+        "Create Project entity with type, name, status, items",
+        "Implement createProject, addItemToProject, removeItem",
+        "Support project types: move, declutter, audit",
+        "Track project progress (items processed/total)",
+        "Allow project archival on completion"
+      ],
+      "passes": false,
+      "dependencies": [
+        "B1-004"
+      ],
+      "acceptanceCriteria": [
+        "Project entity includes type (move/declutter/audit), name, status, items",
+        "createProject initializes project with type and name",
+        "addItemToProject and removeItem manage project membership",
+        "Progress tracks items processed vs total items",
+        "Project can be archived, hiding from active list",
+        "Projects are scoped to user account (not shared by default)",
+        "Operation completes successfully and returns expected result in offline mode or queues for sync",
+        "All mutations create audit trail in history table",
+        "Invalid input returns 400 with field-level error messages",
+        "Unit test coverage meets minimum 80% for new code",
+        "Service methods have corresponding unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Invalid input returns appropriate error response"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "WF-002",
+      "category": "workflow",
+      "description": "F2: Packing plan generation - Room-by-room task list",
+      "phase": 3,
+      "useCase": "F2",
+      "priority": "must",
+      "steps": [
+        "Generate packing tasks from existing locations",
+        "Order by suggested priority (kitchen last, essentials first)",
+        "Allow reordering and customization",
+        "Show estimated box count per room",
+        "Export packing plan as checklist"
+      ],
+      "passes": false,
+      "dependencies": [
+        "WF-001"
+      ],
+      "acceptanceCriteria": [
+        "Packing plan generates task per room in origin property",
+        "Tasks ordered: non-essential first, kitchen/essentials last",
+        "Drag-and-drop allows reordering tasks",
+        "Each task shows estimated box count based on item count",
+        "Plan exports as printable checklist",
+        "Plan updates as items are packed",
+        "Workflow state persists across app restarts",
+        "Incomplete workflow can be resumed later",
+        "User can cancel workflow with confirmation",
+        "Empty list returns 200 with empty array, not 404",
+        "List supports pagination for large result sets (>50 items)",
+        "Unit test coverage meets minimum 80% for new code",
+        "Workflow state transitions tested with unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Edge cases (empty data, invalid state) handled gracefully"
+      ],
+      "status": "done"
+    },
+    {
+      "id": "WF-003",
+      "category": "workflow",
+      "description": "F3: Guided packing flow - Pack room into containers",
+      "phase": 3,
+      "useCase": "F3",
+      "priority": "must",
+      "steps": [
+        "Select room to pack from task list",
+        "Create containers for room (auto-numbered)",
+        "Add items to containers with quick capture",
+        "Mark items as packed (state -> PACKED)",
+        "Show progress within room",
+        "Complete room when all items packed or skipped"
+      ],
+      "passes": false,
+      "dependencies": [
+        "WF-002",
+        "B4-001"
+      ],
+      "acceptanceCriteria": [
+        "Room selection starts packing session for that room",
+        "Containers auto-create with room-based naming (Kitchen Box 1)",
+        "Items can be added to containers via selection or quick capture",
+        "Packing item updates state to PACKED",
+        "Progress bar shows items packed vs total in room",
+        "Room completes when all items are packed or marked 'leave behind'",
+        "Workflow state persists across app restarts",
+        "Incomplete workflow can be resumed later",
+        "User can cancel workflow with confirmation",
+        "Unit test coverage meets minimum 80% for new code",
+        "Workflow state transitions tested with unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Edge cases (empty data, invalid state) handled gracefully"
+      ],
+      "status": "done"
+    },
+    {
+      "id": "WF-004",
+      "category": "workflow",
+      "description": "F4: Box label generation - Printable labels with QR codes",
+      "phase": 3,
+      "useCase": "F4",
+      "priority": "must",
+      "steps": [
+        "Generate QR code for each container",
+        "Store QR code ID on container record",
+        "Create printable label template (box name, destination, QR)",
+        "Support printing single or batch labels",
+        "Export label sheet as PDF"
+      ],
+      "passes": false,
+      "dependencies": [
+        "B3-001"
+      ],
+      "acceptanceCriteria": [
+        "QR code generates for each container with unique ID",
+        "Container record stores qrCodeId linking to generated code",
+        "Label design includes: QR code, container name, room, content summary",
+        "Print label action sends to connected printer or generates PDF",
+        "Batch print generates all labels for move project",
+        "Label size options: 4x6 shipping, 2x4 standard, custom",
+        "Workflow state persists across app restarts",
+        "Incomplete workflow can be resumed later",
+        "User can cancel workflow with confirmation",
+        "Unit test coverage meets minimum 80% for new code",
+        "Workflow state transitions tested with unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Edge cases (empty data, invalid state) handled gracefully"
+      ],
+      "status": "done"
+    },
+    {
+      "id": "WF-005",
+      "category": "workflow",
+      "description": "F5: Unpack by priority - Post-move unpacking guide",
+      "phase": 3,
+      "useCase": "F5",
+      "priority": "must",
+      "steps": [
+        "Identify 'open first' boxes (essentials)",
+        "Show priority unpacking order",
+        "Scan box QR to see contents",
+        "Mark container as unpacked",
+        "Bulk update items to destination room"
+      ],
+      "passes": false,
+      "dependencies": [
+        "WF-003",
+        "CAP-001"
+      ],
+      "acceptanceCriteria": [
+        "Destination property creates automatically from move project details",
+        "Rooms can be created for destination during unpacking",
+        "Unpack action on container sets item states to ACTIVE",
+        "Unpacked items can be assigned to new destination locations",
+        "Guided flow processes one container at a time",
+        "Unpacking progress tracks containers processed vs total",
+        "Workflow state persists across app restarts",
+        "Incomplete workflow can be resumed later",
+        "User can cancel workflow with confirmation",
+        "Unit test coverage meets minimum 80% for new code",
+        "Workflow state transitions tested with unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Edge cases (empty data, invalid state) handled gracefully"
+      ],
+      "status": "done"
+    },
+    {
+      "id": "E3-001",
+      "category": "data",
+      "description": "E3: Unpack container service - Bulk location update",
+      "phase": 3,
+      "useCase": "E3",
+      "priority": "must",
+      "steps": [
+        "Implement unpackContainer with containerId, targetLocationId",
+        "Update all item locations to target",
+        "Remove items from container reference",
+        "Update item states from PACKED to ACTIVE",
+        "Log MOVED events for all items",
+        "Optionally archive empty container"
+      ],
+      "passes": false,
+      "dependencies": [
+        "E2-001"
+      ],
+      "acceptanceCriteria": [
+        "unpackContainer updates all contained items' locations in bulk",
+        "All items state changes from PACKED to ACTIVE",
+        "Destination location can be set per-item or bulk",
+        "UNPACKED history events logged for each item",
+        "Container state updates to OPEN or deleted based on preference",
+        "Unpack operation can be undone within 24 hours",
+        "Operation completes successfully and returns expected result in offline mode or queues for sync",
+        "All mutations create audit trail in history table",
+        "Invalid input returns 400 with field-level error messages",
+        "Update of non-existent resource returns 404",
+        "Partial update only modifies specified fields",
+        "Unit test coverage meets minimum 80% for new code",
+        "Service methods have corresponding unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Invalid input returns appropriate error response"
+      ],
+      "status": "done"
+    },
+    {
+      "id": "E3-002",
+      "category": "ui",
+      "description": "E3: Unpack flow UI - Bulk relocation interface",
+      "phase": 3,
+      "useCase": "E3",
+      "priority": "must",
+      "steps": [
+        "Add 'Unpack' action to container detail",
+        "Show destination room picker",
+        "Preview items to be relocated",
+        "Confirm and execute unpack",
+        "Show success with link to room"
+      ],
+      "passes": false,
+      "dependencies": [
+        "E3-001",
+        "D3-001"
+      ],
+      "acceptanceCriteria": [
+        "Unpack flow shows all items in container with checkboxes",
+        "Bulk location assignment applies to all selected items",
+        "Individual item location override available inline",
+        "'Unpack all to same location' quick action available",
+        "Progress indicator shows items processed vs total",
+        "Completion confirmation summarizes unpack results",
+        "Screen renders correctly on viewports from 320px to 1920px",
+        "All interactive elements have minimum 44px touch targets",
+        "Screen reader announces dynamic content changes",
+        "Component renders without errors in unit tests",
+        "Accessibility: ARIA labels present on interactive elements",
+        "All code passes TypeScript strict mode without errors"
+      ],
+      "status": "done"
+    },
+    {
+      "id": "WF-006",
+      "category": "workflow",
+      "description": "Move progress dashboard - Overview of move status",
+      "phase": 3,
+      "useCase": "F1",
+      "priority": "must",
+      "steps": [
+        "Show rooms packed / total",
+        "Show boxes created count",
+        "Show items packed / total",
+        "Visual progress bar",
+        "Quick actions: Pack next room, Print labels, View box list"
+      ],
+      "passes": false,
+      "dependencies": [
+        "WF-001",
+        "WF-003"
+      ],
+      "acceptanceCriteria": [
+        "Unpack item screen shows photo and original location",
+        "Location picker defaults to suggested destination room",
+        "'Same as before' quickly assigns to matching room name",
+        "Item state changes from PACKED to ACTIVE",
+        "Item location updates to new destination location",
+        "Item history logs UNPACKED event with new location",
+        "Workflow state persists across app restarts",
+        "Incomplete workflow can be resumed later",
+        "User can cancel workflow with confirmation",
+        "Unit test coverage meets minimum 80% for new code",
+        "Workflow state transitions tested with unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Edge cases (empty data, invalid state) handled gracefully"
+      ],
+      "status": "done"
+    },
+    {
+      "id": "DATA-001",
+      "category": "data",
+      "description": "Verification prompts service - Track and prompt for stale data",
+      "phase": 3,
+      "useCase": null,
+      "priority": "must",
+      "steps": [
+        "Track lastVerified date on items",
+        "Calculate staleness score based on time",
+        "Identify items needing verification (> 6 months)",
+        "Generate verification prompts",
+        "Update lastVerified on confirmation"
+      ],
+      "passes": false,
+      "dependencies": [
+        "B1-004"
+      ],
+      "acceptanceCriteria": [
+        "lastVerified timestamp updates on verification confirmation",
+        "Staleness score calculated from time since last verification",
+        "Items unverified for >6 months flagged as stale",
+        "Verification prompts generated for stale items",
+        "Verification priority considers value and staleness",
+        "Data currency score calculates from verification coverage",
+        "Operation completes successfully and returns expected result in offline mode or queues for sync",
+        "All mutations create audit trail in history table",
+        "Invalid input returns 400 with field-level error messages",
+        "Unit test coverage meets minimum 80% for new code",
+        "Service methods have corresponding unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Invalid input returns appropriate error response"
+      ],
+      "status": "done"
+    },
+    {
+      "id": "DATA-002",
+      "category": "ui",
+      "description": "Verification prompt UI - Confirm item locations",
+      "phase": 3,
+      "useCase": null,
+      "priority": "must",
+      "steps": [
+        "Show verification card with item photo",
+        "'Still here?' yes/no buttons",
+        "If no, show location picker for correction",
+        "Update lastVerified on yes",
+        "Show next stale item or completion message"
+      ],
+      "passes": false,
+      "dependencies": [
+        "DATA-001"
+      ],
+      "acceptanceCriteria": [
+        "Verification prompt shows item photo prominently",
+        "'Still here?' with Yes/No buttons clearly visible",
+        "No response opens location picker for correction",
+        "Yes updates lastVerified to current timestamp",
+        "After response, next stale item shows or completion message",
+        "Verification session can process 20+ items in 5 minutes",
+        "Screen renders correctly on viewports from 320px to 1920px",
+        "All interactive elements have minimum 44px touch targets",
+        "Screen reader announces dynamic content changes",
+        "Component renders without errors in unit tests",
+        "Accessibility: ARIA labels present on interactive elements",
+        "All code passes TypeScript strict mode without errors"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "UI-005",
+      "category": "ui",
+      "description": "Onboarding flow - First-run experience",
+      "phase": 3,
+      "useCase": "A1",
+      "priority": "must",
+      "steps": [
+        "Welcome screen with value proposition",
+        "Sign-in options (or skip for local)",
+        "Quick location setup (1-2 rooms)",
+        "Guided first capture with coaching",
+        "Success celebration on first item",
+        "Target: first item in < 3 minutes"
+      ],
+      "passes": false,
+      "dependencies": [
+        "A1-003",
+        "A2-003",
+        "B1-005"
+      ],
+      "acceptanceCriteria": [
+        "Welcome screen communicates value proposition clearly",
+        "Sign-in options shown with 'Continue without account' option",
+        "Quick location setup creates 1-2 rooms for immediate use",
+        "Guided first capture explains each step with coaching overlays",
+        "Success celebration (animation/confetti) on first item save",
+        "Time to first item is under 3 minutes from app install",
+        "Screen renders correctly on viewports from 320px to 1920px",
+        "All interactive elements have minimum 44px touch targets",
+        "Screen reader announces dynamic content changes",
+        "Component renders without errors in unit tests",
+        "Accessibility: ARIA labels present on interactive elements",
+        "All code passes TypeScript strict mode without errors"
+      ],
+      "status": "done"
+    },
+    {
+      "id": "WF-009",
+      "category": "workflow",
+      "description": "G1: Storage structure setup - Create unit with zones",
+      "phase": 4,
+      "useCase": "G1",
+      "priority": "must",
+      "steps": [
+        "Create storage unit as property",
+        "Add optional zones (shelves, rows, sections)",
+        "Support 'good enough' single-zone setup",
+        "Show storage-specific dashboard",
+        "Enable deposit/retrieve workflows"
+      ],
+      "passes": false,
+      "dependencies": [
+        "A3-001"
+      ],
+      "acceptanceCriteria": [
+        "Storage unit creates as property with type 'storage'",
+        "Zones (shelves, rows, sections) are optional locations within unit",
+        "Single-zone setup works for simple storage units",
+        "Storage dashboard shows all containers by zone",
+        "Deposit and retrieve workflows are enabled for storage properties",
+        "Storage unit shows total container and item counts",
+        "Workflow state persists across app restarts",
+        "Incomplete workflow can be resumed later",
+        "User can cancel workflow with confirmation",
+        "Duplicate creation returns 409 Conflict with existing resource reference",
+        "Creation with missing required fields returns 400 with field list",
+        "Unit test coverage meets minimum 80% for new code",
+        "Workflow state transitions tested with unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Edge cases (empty data, invalid state) handled gracefully"
+      ],
+      "status": "done"
+    },
+    {
+      "id": "WF-010",
+      "category": "workflow",
+      "description": "G2: Storage deposit workflow - Track what goes in",
+      "phase": 4,
+      "useCase": "G2",
+      "priority": "must",
+      "steps": [
+        "Start deposit session for storage unit",
+        "Create or select containers",
+        "Add items to containers",
+        "Assign containers to zones",
+        "Generate deposit receipt/summary",
+        "Update item states to STORED"
+      ],
+      "passes": false,
+      "dependencies": [
+        "WF-009",
+        "B4-001"
+      ],
+      "acceptanceCriteria": [
+        "Deposit session scopes to specific storage unit",
+        "Containers can be created or selected for deposit",
+        "Items add to containers during deposit session",
+        "Containers assign to zones within storage unit",
+        "Deposit receipt/summary generates on session end",
+        "Deposited items update state to STORED",
+        "Workflow state persists across app restarts",
+        "Incomplete workflow can be resumed later",
+        "User can cancel workflow with confirmation",
+        "Unit test coverage meets minimum 80% for new code",
+        "Workflow state transitions tested with unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Edge cases (empty data, invalid state) handled gracefully"
+      ],
+      "status": "done"
+    },
+    {
+      "id": "WF-011",
+      "category": "workflow",
+      "description": "G3: Storage retrieve workflow - Find and get items",
+      "phase": 4,
+      "useCase": "G3",
+      "priority": "must",
+      "steps": [
+        "Search for item in storage",
+        "Show container and zone location",
+        "Mark item as retrieved",
+        "Update location to new destination",
+        "Update container contents",
+        "Target: retrieval update in one quick flow"
+      ],
+      "passes": false,
+      "dependencies": [
+        "WF-009",
+        "D1-002"
+      ],
+      "acceptanceCriteria": [
+        "Search within storage unit finds items and containers",
+        "Results show container name and zone location",
+        "'Retrieved' action updates item state and prompts for destination",
+        "Item location updates to new destination location",
+        "Container contents count decrements appropriately",
+        "Retrieval completes in one quick workflow (< 5 taps)",
+        "Workflow state persists across app restarts",
+        "Incomplete workflow can be resumed later",
+        "User can cancel workflow with confirmation",
+        "Unit test coverage meets minimum 80% for new code",
+        "Workflow state transitions tested with unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Edge cases (empty data, invalid state) handled gracefully"
+      ],
+      "status": "done"
+    },
+    {
+      "id": "L1-001",
+      "category": "admin",
+      "description": "L1: Undo service - Track and reverse operations",
+      "phase": 4,
+      "useCase": "L1",
+      "priority": "must",
+      "steps": [
+        "Create operation log with undo data",
+        "Store pre-change state for reversible ops",
+        "Implement undo for: move, unpack, merge, delete",
+        "Expire undo data after 24 hours",
+        "Handle cascade undos (unpack all items)"
+      ],
+      "passes": false,
+      "dependencies": [
+        "F1-004"
+      ],
+      "acceptanceCriteria": [
+        "Operation log stores pre-change state for each reversible operation",
+        "Undo supported for: move, unpack, merge, delete, bulk updates",
+        "Undo data expires after 24 hours",
+        "Cascade undo handles related operations (unpack all items in container)",
+        "Undo restores exact previous state",
+        "Operation log pruned daily to manage storage",
+        "Admin actions require confirmation for destructive operations",
+        "Changes are logged with actor and timestamp",
+        "Settings persist across sessions",
+        "Unit test coverage meets minimum 80% for new code",
+        "Permission checks verified in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Unauthorized access returns 403 with appropriate message"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "L1-002",
+      "category": "ui",
+      "description": "L1: Undo UI - Toast with undo action",
+      "phase": 4,
+      "useCase": "L1",
+      "priority": "must",
+      "steps": [
+        "Show toast after bulk operations",
+        "Include 'Undo' button in toast",
+        "Toast auto-dismisses after 10 seconds",
+        "Execute undo on tap",
+        "Confirm undo success"
+      ],
+      "passes": false,
+      "dependencies": [
+        "L1-001"
+      ],
+      "acceptanceCriteria": [
+        "Toast notification appears after bulk/destructive operations",
+        "'Undo' button prominently visible in toast",
+        "Toast auto-dismisses after 10 seconds",
+        "Undo tap executes restore and confirms success",
+        "Multiple undos queue if user acts quickly",
+        "Undo unavailable toast shows after expiration",
+        "Screen renders correctly on viewports from 320px to 1920px",
+        "All interactive elements have minimum 44px touch targets",
+        "Screen reader announces dynamic content changes",
+        "Component renders without errors in unit tests",
+        "Accessibility: ARIA labels present on interactive elements",
+        "All code passes TypeScript strict mode without errors"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "PAY-001",
+      "category": "integration",
+      "description": "Payment integration - Stripe setup",
+      "phase": 5,
+      "useCase": null,
+      "priority": "must",
+      "steps": [
+        "Set up Stripe account and API keys",
+        "Create products for tiers (Personal $49.99, Premium $99.99)",
+        "Implement checkout flow",
+        "Handle successful payment webhook",
+        "Store subscription status on user"
+      ],
+      "passes": false,
+      "dependencies": [
+        "A1-002"
+      ],
+      "acceptanceCriteria": [
+        "Stripe account configured with API keys in environment",
+        "Products created for Personal ($49.99/year) and Premium ($99.99/year)",
+        "Checkout flow redirects to Stripe Checkout page",
+        "Success webhook updates user subscription status",
+        "Subscription data stored securely on user record",
+        "PCI compliance maintained (no card data stored locally)",
+        "External API failures are handled with retry and fallback",
+        "API keys are stored securely (not in client code)",
+        "Rate limits are respected with backoff strategy",
+        "No payment card data stored locally or in database",
+        "Payment webhooks verify Stripe signature",
+        "Subscription status checked server-side, not client-side",
+        "Unit test coverage meets minimum 80% for new code",
+        "External API calls mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Error handling for API failures with user-friendly messages"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "PAY-002",
+      "category": "ui",
+      "description": "Upgrade screen - Show tiers and checkout",
+      "phase": 5,
+      "useCase": null,
+      "priority": "must",
+      "steps": [
+        "Display tier comparison table",
+        "Highlight current tier",
+        "Show upgrade benefits clearly",
+        "Initiate Stripe checkout on selection",
+        "Handle payment success/cancel states"
+      ],
+      "passes": false,
+      "dependencies": [
+        "PAY-001"
+      ],
+      "acceptanceCriteria": [
+        "Upgrade screen displays tier comparison table clearly",
+        "Current tier highlighted with 'Current plan' badge",
+        "Upgrade benefits bullet points are compelling and clear",
+        "Tier selection initiates Stripe checkout flow",
+        "Success returns to app with upgrade confirmation",
+        "Cancel returns to app with no changes",
+        "Screen renders correctly on viewports from 320px to 1920px",
+        "All interactive elements have minimum 44px touch targets",
+        "Screen reader announces dynamic content changes",
+        "No payment card data stored locally or in database",
+        "Payment webhooks verify Stripe signature",
+        "Subscription status checked server-side, not client-side",
+        "Component renders without errors in unit tests",
+        "Accessibility: ARIA labels present on interactive elements",
+        "All code passes TypeScript strict mode without errors"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "PAY-003",
+      "category": "foundation",
+      "description": "Tier enforcement - Apply limits based on subscription",
+      "phase": 5,
+      "useCase": null,
+      "priority": "must",
+      "steps": [
+        "Check tier before item creation (50 limit for free)",
+        "Check tier before property creation (1 for free)",
+        "Show upgrade prompt when hitting limit",
+        "Unlock features for paid tiers",
+        "Graceful handling for expired subscriptions"
+      ],
+      "passes": false,
+      "dependencies": [
+        "PAY-001",
+        "B1-004"
+      ],
+      "acceptanceCriteria": [
+        "Item creation checks tier limit (50 for free) before allowing",
+        "Property creation checks tier limit (1 for free)",
+        "Hitting limit shows contextual upgrade prompt",
+        "Premium features gracefully hidden/disabled for free tier",
+        "Expired subscriptions gracefully downgrade to free limits",
+        "Limits are enforced consistently on client and server",
+        "All code passes TypeScript strict mode without errors",
+        "Unit test coverage meets minimum 80% for new code",
+        "No payment card data stored locally or in database",
+        "Payment webhooks verify Stripe signature",
+        "Subscription status checked server-side, not client-side"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "K1-001",
+      "category": "export",
+      "description": "K1: CSV export - Full inventory export",
+      "phase": 5,
+      "useCase": "K1",
+      "priority": "must",
+      "steps": [
+        "Implement exportToCSV service",
+        "Include all item fields",
+        "Include location hierarchy",
+        "Include container relationships",
+        "Generate and download file",
+        "Handle large inventories efficiently"
+      ],
+      "passes": false,
+      "dependencies": [
+        "B1-004"
+      ],
+      "acceptanceCriteria": [
+        "exportToCSV generates file with all item fields",
+        "Location hierarchy included as path string",
+        "Container relationships indicated in container column",
+        "CSV downloads successfully to device",
+        "Large inventories (10,000+ items) export without timeout",
+        "CSV opens correctly in Excel, Google Sheets, Numbers",
+        "Export includes all user data for the selected scope",
+        "Large exports (>1000 items) show progress indicator",
+        "Export file is downloadable on mobile and desktop",
+        "Unit test coverage meets minimum 80% for new code",
+        "Export format validated against schema in tests",
+        "All code passes TypeScript strict mode without errors",
+        "Large dataset export tested (1000+ items)"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "K2-001",
+      "category": "export",
+      "description": "K2: PDF report - Human-readable inventory with photos",
+      "phase": 5,
+      "useCase": "K2",
+      "priority": "must",
+      "steps": [
+        "Create PDF generation service",
+        "Design report template with header, sections",
+        "Include item thumbnails",
+        "Include location grouping",
+        "Add summary statistics",
+        "Generate downloadable PDF"
+      ],
+      "passes": false,
+      "dependencies": [
+        "B1-004"
+      ],
+      "acceptanceCriteria": [
+        "PDF includes cover page with inventory summary",
+        "Items organized by location with photos",
+        "Each item shows name, category, value, photo thumbnail",
+        "Total inventory value calculated on cover page",
+        "PDF generates for inventories up to 1,000 items",
+        "PDF renders correctly on all major PDF viewers",
+        "Export includes all user data for the selected scope",
+        "Large exports (>1000 items) show progress indicator",
+        "Export file is downloadable on mobile and desktop",
+        "Unit test coverage meets minimum 80% for new code",
+        "Export format validated against schema in tests",
+        "All code passes TypeScript strict mode without errors",
+        "Large dataset export tested (1000+ items)"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "K2-002",
+      "category": "ui",
+      "description": "Export options screen - Choose format and scope",
+      "phase": 5,
+      "useCase": "K1",
+      "priority": "must",
+      "steps": [
+        "Format selector (CSV, PDF)",
+        "Scope selector (All, Location, Category)",
+        "Preview estimated size",
+        "Generate and download",
+        "Share option (email, cloud)"
+      ],
+      "passes": false,
+      "dependencies": [
+        "K1-001",
+        "K2-001"
+      ],
+      "acceptanceCriteria": [
+        "Export options screen accessible from Settings",
+        "Format selection: CSV, PDF, JSON backup",
+        "Scope selection: All items, By location, By category",
+        "Date range filter available for exports",
+        "Export preview shows estimated file size",
+        "Download initiates immediately on confirmation",
+        "Screen renders correctly on viewports from 320px to 1920px",
+        "All interactive elements have minimum 44px touch targets",
+        "Screen reader announces dynamic content changes",
+        "Component renders without errors in unit tests",
+        "Accessibility: ARIA labels present on interactive elements",
+        "All code passes TypeScript strict mode without errors"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "H1-001",
+      "category": "export",
+      "description": "H1: Insurance report - Formatted PDF for claims",
+      "phase": 5,
+      "useCase": "H1",
+      "priority": "must",
+      "steps": [
+        "Create insurance-specific PDF template",
+        "Include high-resolution photos",
+        "Include estimated values",
+        "Include serial numbers where available",
+        "Include purchase receipts if attached",
+        "Add timestamp and digital signature"
+      ],
+      "passes": false,
+      "dependencies": [
+        "K2-001"
+      ],
+      "acceptanceCriteria": [
+        "Insurance export report includes all items with values",
+        "Report organized by location/room",
+        "Each item includes photo, description, and estimated value",
+        "Total value summary suitable for coverage discussions",
+        "Export format accepted by major insurance carriers",
+        "Report includes generation date and inventory summary",
+        "Export includes all user data for the selected scope",
+        "Large exports (>1000 items) show progress indicator",
+        "Export file is downloadable on mobile and desktop",
+        "Unit test coverage meets minimum 80% for new code",
+        "Export format validated against schema in tests",
+        "All code passes TypeScript strict mode without errors",
+        "Large dataset export tested (1000+ items)"
+      ],
+      "status": "done"
+    },
+    {
+      "id": "K4-001",
+      "category": "admin",
+      "description": "K4: Account deletion - Delete all data",
+      "phase": 5,
+      "useCase": "K4",
+      "priority": "must",
+      "steps": [
+        "Add 'Delete Account' in settings",
+        "Require password confirmation",
+        "Show clear warning about data loss",
+        "Delete all cloud data",
+        "Clear local data",
+        "Sign out and redirect to welcome"
+      ],
+      "passes": false,
+      "dependencies": [
+        "A1-002",
+        "F2-001"
+      ],
+      "acceptanceCriteria": [
+        "'Delete Account' option in settings requires scrolling to find",
+        "Deletion requires current password confirmation",
+        "Warning clearly states data loss is permanent and irreversible",
+        "Deletion removes all cloud data within 24 hours",
+        "Local data cleared immediately on confirmation",
+        "User redirected to welcome screen after deletion",
+        "Admin actions require confirmation for destructive operations",
+        "Changes are logged with actor and timestamp",
+        "Settings persist across sessions",
+        "Deletion of non-existent resource returns 404",
+        "Deletion is prevented if resource has dependent children (or cascades with warning)",
+        "Unit test coverage meets minimum 80% for new code",
+        "Permission checks verified in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Unauthorized access returns 403 with appropriate message"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "HW-002",
+      "category": "hardware",
+      "description": "Native app wrapper - Capacitor or React Native setup",
+      "phase": 6,
+      "useCase": null,
+      "priority": "must",
+      "steps": [
+        "Choose framework (Capacitor recommended for code sharing)",
+        "Initialize native project",
+        "Configure iOS and Android builds",
+        "Test existing PWA features in native shell",
+        "Set up app store assets (icons, screenshots)",
+        "Configure signing and provisioning"
+      ],
+      "passes": false,
+      "dependencies": [
+        "F1-005"
+      ],
+      "acceptanceCriteria": [
+        "Capacitor project initializes wrapping existing Next.js app",
+        "iOS build configures for iPhone and iPad",
+        "Android build configures for phones and tablets",
+        "All PWA features function in native shell",
+        "App icons provided for all required sizes",
+        "Code signing configured for both platforms",
+        "Feature degrades gracefully when hardware unavailable",
+        "Hardware permissions requested with clear purpose explanation",
+        "Battery impact is minimized for background operations",
+        "Unit test coverage meets minimum 80% for new code",
+        "Hardware APIs mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Fallback behavior when hardware unavailable"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "HW-003",
+      "category": "hardware",
+      "description": "Bluetooth tracker support - Generic BLE integration",
+      "phase": 6,
+      "useCase": null,
+      "priority": "must",
+      "steps": [
+        "Implement Bluetooth scanning plugin",
+        "Discover nearby BLE devices",
+        "Create Tracker entity linked to containers/items",
+        "Store tracker ID and type",
+        "Show proximity indication for nearby trackers",
+        "Handle Bluetooth permission requests"
+      ],
+      "passes": false,
+      "dependencies": [
+        "HW-002"
+      ],
+      "acceptanceCriteria": [
+        "Bluetooth scanning discovers nearby BLE devices",
+        "Tracker entity stores ID, type, and linked item/container",
+        "Proximity indication shows when tracker is nearby",
+        "Bluetooth permission requested with clear explanation",
+        "Battery-efficient scanning mode for background use",
+        "Supported tracker types documented",
+        "Feature degrades gracefully when hardware unavailable",
+        "Hardware permissions requested with clear purpose explanation",
+        "Battery impact is minimized for background operations",
+        "Unit test coverage meets minimum 80% for new code",
+        "Hardware APIs mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Fallback behavior when hardware unavailable"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "HW-004",
+      "category": "hardware",
+      "description": "NFC tag reading - Identify containers via tap",
+      "phase": 6,
+      "useCase": "B3",
+      "priority": "must",
+      "steps": [
+        "Implement NFC plugin for native",
+        "Read NFC tag ID on tap",
+        "Look up container by NFC ID",
+        "Navigate to container detail",
+        "Handle NFC permission requests",
+        "Fallback for devices without NFC"
+      ],
+      "passes": false,
+      "dependencies": [
+        "HW-002"
+      ],
+      "acceptanceCriteria": [
+        "NFC reading capability enabled for Android and iOS 13+",
+        "Tag tap reads NFC ID from tag",
+        "Container lookup by NFC ID navigates to detail",
+        "NFC permission requested with purpose explanation",
+        "Unsupported device shows graceful fallback message",
+        "NFC read completes within 1 second of tap",
+        "Feature degrades gracefully when hardware unavailable",
+        "Hardware permissions requested with clear purpose explanation",
+        "Battery impact is minimized for background operations",
+        "Unit test coverage meets minimum 80% for new code",
+        "Hardware APIs mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Fallback behavior when hardware unavailable"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "HW-008",
+      "category": "hardware",
+      "description": "App store deployment - iOS and Android submission",
+      "phase": 6,
+      "useCase": null,
+      "priority": "must",
+      "steps": [
+        "Prepare App Store listing (iOS)",
+        "Prepare Play Store listing (Android)",
+        "Create screenshots and preview videos",
+        "Submit for review",
+        "Handle review feedback",
+        "Launch on stores"
+      ],
+      "passes": false,
+      "dependencies": [
+        "HW-002"
+      ],
+      "acceptanceCriteria": [
+        "App Store listing prepared with descriptions and keywords",
+        "Play Store listing prepared with feature graphics",
+        "Screenshots show key features for both platforms",
+        "Preview video demonstrates core workflows",
+        "Apps submitted to review process",
+        "Review feedback addressed promptly for approval",
+        "Feature degrades gracefully when hardware unavailable",
+        "Hardware permissions requested with clear purpose explanation",
+        "Battery impact is minimized for background operations",
+        "Unit test coverage meets minimum 80% for new code",
+        "Hardware APIs mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Fallback behavior when hardware unavailable"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "INT-001",
+      "category": "integration",
+      "description": "REST API - External access to inventory",
+      "phase": 7,
+      "useCase": null,
+      "priority": "must",
+      "steps": [
+        "Design API schema based on existing services",
+        "Create versioned API routes (/api/v1/...)",
+        "Implement authentication (API keys)",
+        "Create API documentation",
+        "Add rate limiting",
+        "Test with example client"
+      ],
+      "passes": false,
+      "dependencies": [
+        "F2-002"
+      ],
+      "acceptanceCriteria": [
+        "API follows RESTful conventions with versioned endpoints",
+        "API routes at /api/v1/items, /api/v1/locations, etc.",
+        "API key authentication validates requests",
+        "OpenAPI/Swagger documentation generated and published",
+        "Rate limiting enforces requests per minute/hour",
+        "Example client demonstrates API usage",
+        "External API failures are handled with retry and fallback",
+        "API keys are stored securely (not in client code)",
+        "Rate limits are respected with backoff strategy",
+        "Unit test coverage meets minimum 80% for new code",
+        "External API calls mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Error handling for API failures with user-friendly messages"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "INT-002",
+      "category": "integration",
+      "description": "Personal API tokens - User-managed API access",
+      "phase": 7,
+      "useCase": null,
+      "priority": "must",
+      "steps": [
+        "Add API tokens section to settings",
+        "Generate secure tokens for user",
+        "Store tokens with scopes and expiry",
+        "Allow token revocation",
+        "Log API usage per token",
+        "Premium tier only"
+      ],
+      "passes": false,
+      "dependencies": [
+        "INT-001",
+        "PAY-003"
+      ],
+      "acceptanceCriteria": [
+        "API tokens section in settings for premium users",
+        "Token generation creates secure, revocable tokens",
+        "Tokens store with scopes (read, write) and expiry",
+        "Revocation immediately invalidates token",
+        "API usage logged per token for monitoring",
+        "Premium tier required for API access",
+        "External API failures are handled with retry and fallback",
+        "API keys are stored securely (not in client code)",
+        "Rate limits are respected with backoff strategy",
+        "Unit test coverage meets minimum 80% for new code",
+        "External API calls mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Error handling for API failures with user-friendly messages"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "INT-003",
+      "category": "integration",
+      "description": "MCP server - Claude agent integration",
+      "phase": 7,
+      "useCase": null,
+      "priority": "must",
+      "steps": [
+        "Implement MCP protocol handlers",
+        "Create search, getItem, listByLocation tools",
+        "Create generateReport tool",
+        "Create requestAdd, requestMove tools",
+        "Test with Claude Desktop",
+        "Document agent usage"
+      ],
+      "passes": false,
+      "dependencies": [
+        "INT-001"
+      ],
+      "acceptanceCriteria": [
+        "MCP protocol handlers implement search, getItem, listByLocation",
+        "generateReport tool creates summaries for agent",
+        "requestAdd, requestMove create pending actions",
+        "Claude Desktop integration tested and functional",
+        "Agent usage documentation published",
+        "MCP tools discoverable via protocol",
+        "External API failures are handled with retry and fallback",
+        "API keys are stored securely (not in client code)",
+        "Rate limits are respected with backoff strategy",
+        "Unit test coverage meets minimum 80% for new code",
+        "External API calls mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Error handling for API failures with user-friendly messages"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "INT-004",
+      "category": "integration",
+      "description": "Agent pending actions - Queue modifications for app confirmation",
+      "phase": 7,
+      "useCase": null,
+      "priority": "must",
+      "steps": [
+        "Create PendingAction entity",
+        "Store agent-requested modifications",
+        "Show pending actions in app",
+        "Allow user to confirm or reject",
+        "Execute confirmed actions",
+        "Expire unconfirmed actions after 24 hours"
+      ],
+      "passes": false,
+      "dependencies": [
+        "INT-003"
+      ],
+      "acceptanceCriteria": [
+        "PendingAction entity stores agent-requested modifications",
+        "Pending actions display in app notification area",
+        "User can confirm or reject each pending action",
+        "Confirmed actions execute immediately",
+        "Unconfirmed actions expire after 24 hours",
+        "Action outcomes communicated to requesting agent",
+        "External API failures are handled with retry and fallback",
+        "API keys are stored securely (not in client code)",
+        "Rate limits are respected with backoff strategy",
+        "Unit test coverage meets minimum 80% for new code",
+        "External API calls mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Error handling for API failures with user-friendly messages"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "DATA-004",
+      "category": "data",
+      "description": "Multi-user households - Shared inventory",
+      "phase": 7,
+      "useCase": null,
+      "priority": "must",
+      "steps": [
+        "Create Household entity",
+        "Allow creating household and inviting members",
+        "Share inventory within household",
+        "Track actor for all operations",
+        "Support permission levels (admin, editor, viewer)",
+        "Show member activity"
+      ],
+      "passes": false,
+      "dependencies": [
+        "A1-002"
+      ],
+      "acceptanceCriteria": [
+        "Household entity groups users sharing inventory",
+        "Household creation and member invitation workflow",
+        "Shared inventory visible to all household members",
+        "Actor (userId) tracked on all operations",
+        "Permission levels: admin, editor, viewer",
+        "Member activity shows who changed what",
+        "Operation completes successfully and returns expected result in offline mode or queues for sync",
+        "All mutations create audit trail in history table",
+        "Invalid input returns 400 with field-level error messages",
+        "Unit test coverage meets minimum 80% for new code",
+        "Service methods have corresponding unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Invalid input returns appropriate error response"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "UI-008",
+      "category": "ui",
+      "description": "Item card component - Reusable item display",
+      "phase": 2,
+      "useCase": null,
+      "priority": "must",
+      "steps": [
+        "Create ItemCard component with photo thumbnail",
+        "Show name, location, category",
+        "Support compact and expanded variants",
+        "Handle missing photo gracefully",
+        "Support selection state for multi-select",
+        "Optimize for list rendering performance"
+      ],
+      "passes": false,
+      "dependencies": [
+        "F1-001"
+      ],
+      "acceptanceCriteria": [
+        "ItemCard component displays photo thumbnail at 80x80px minimum",
+        "Card shows item name, location, and category",
+        "Compact variant omits category for dense lists",
+        "Missing photo shows placeholder icon",
+        "Selection checkbox appears in multi-select mode",
+        "Card renders efficiently in virtualized lists (no jank at 100+ items)",
+        "Screen renders correctly on viewports from 320px to 1920px",
+        "All interactive elements have minimum 44px touch targets",
+        "Screen reader announces dynamic content changes",
+        "Component renders without errors in unit tests",
+        "Accessibility: ARIA labels present on interactive elements",
+        "All code passes TypeScript strict mode without errors"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "UI-009",
+      "category": "ui",
+      "description": "Container card component - Reusable container display",
+      "phase": 2,
+      "useCase": null,
+      "priority": "must",
+      "steps": [
+        "Create ContainerCard component",
+        "Show name, location, item count",
+        "Display QR code preview",
+        "Show packed/unpacked state",
+        "Support tap to expand contents preview",
+        "Link to container detail"
+      ],
+      "passes": false,
+      "dependencies": [
+        "F1-001",
+        "B3-001"
+      ],
+      "acceptanceCriteria": [
+        "ContainerCard shows name, location, and item count",
+        "QR code preview displays in corner of card",
+        "Packed/unpacked state shown via visual indicator",
+        "Tap expands to show first 5 items preview",
+        "Link navigates to full container detail",
+        "Card renders consistently across list and grid views",
+        "Screen renders correctly on viewports from 320px to 1920px",
+        "All interactive elements have minimum 44px touch targets",
+        "Screen reader announces dynamic content changes",
+        "Component renders without errors in unit tests",
+        "Accessibility: ARIA labels present on interactive elements",
+        "All code passes TypeScript strict mode without errors"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "UI-010",
+      "category": "ui",
+      "description": "Location picker component - Hierarchical selection",
+      "phase": 2,
+      "useCase": null,
+      "priority": "must",
+      "steps": [
+        "Create LocationPicker modal component",
+        "Show property > location hierarchy",
+        "Support search within picker",
+        "Show recent locations for quick select",
+        "Allow creating new location inline",
+        "Return selected location path"
+      ],
+      "passes": false,
+      "dependencies": [
+        "A2-002"
+      ],
+      "acceptanceCriteria": [
+        "LocationPicker opens as modal or bottom sheet",
+        "Hierarchy shows property > location levels with indentation",
+        "Search input filters locations by name",
+        "Recent locations (last 5 used) appear at top",
+        "'Create new' option allows adding location inline",
+        "Selection returns complete location path object",
+        "Screen renders correctly on viewports from 320px to 1920px",
+        "All interactive elements have minimum 44px touch targets",
+        "Screen reader announces dynamic content changes",
+        "Component renders without errors in unit tests",
+        "Accessibility: ARIA labels present on interactive elements",
+        "All code passes TypeScript strict mode without errors"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "DATA-008",
+      "category": "data",
+      "description": "Search indexing - Fast full-text search",
+      "phase": 2,
+      "useCase": "D1",
+      "priority": "must",
+      "steps": [
+        "Create search index structure",
+        "Index item name, category, notes, location",
+        "Update index on item changes",
+        "Implement efficient query matching",
+        "Support prefix matching for autocomplete",
+        "Rebuild index on demand"
+      ],
+      "passes": false,
+      "dependencies": [
+        "B1-004"
+      ],
+      "acceptanceCriteria": [
+        "Search index includes item name, category, notes, and location name",
+        "Index updates automatically when items change",
+        "Index supports prefix matching for autocomplete",
+        "Full rebuild completes in under 10 seconds for 5000 items",
+        "Index storage size is reasonable (<10% of item data size)",
+        "Query performance is O(log n) or better",
+        "Operation completes successfully and returns expected result in offline mode or queues for sync",
+        "All mutations create audit trail in history table",
+        "Invalid input returns 400 with field-level error messages",
+        "Empty search query returns recent/popular items, not error",
+        "Special characters in search are escaped properly",
+        "Unit test coverage meets minimum 80% for new code",
+        "Service methods have corresponding unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Invalid input returns appropriate error response"
+      ],
+      "status": "in_progress"
+    },
+    {
+      "id": "DATA-009",
+      "category": "data",
+      "description": "Recent items service - Track recently accessed",
+      "phase": 1,
+      "useCase": null,
+      "priority": "must",
+      "steps": [
+        "Track item access timestamps",
+        "Implement getRecentItems query",
+        "Include recently added and recently viewed",
+        "Limit to configurable count (default 10)",
+        "Use for home dashboard and search",
+        "Clear on user request"
+      ],
+      "passes": false,
+      "dependencies": [
+        "B1-004"
+      ],
+      "acceptanceCriteria": [
+        "Item access timestamps are updated on view and edit",
+        "getRecentItems returns items sorted by last access",
+        "Results include both recently added and recently viewed",
+        "Default limit is 10 items, configurable up to 50",
+        "Recent items power home dashboard and search defaults",
+        "'Clear recent' option removes access history",
+        "Operation completes successfully and returns expected result in offline mode or queues for sync",
+        "All mutations create audit trail in history table",
+        "Invalid input returns 400 with field-level error messages",
+        "Unit test coverage meets minimum 80% for new code",
+        "Service methods have corresponding unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Invalid input returns appropriate error response"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "INTEG-001",
+      "category": "integration",
+      "description": "Integration framework - Base architecture for partner connections",
+      "phase": 5,
+      "useCase": null,
+      "priority": "must",
+      "steps": [
+        "Design integration abstraction layer",
+        "Create partner configuration system",
+        "Implement affiliate link tracking with attribution",
+        "Build integration settings UI for users",
+        "Create analytics for integration usage",
+        "Support A/B testing of integration placements"
+      ],
+      "passes": false,
+      "dependencies": [
+        "PAY-001"
+      ],
+      "acceptanceCriteria": [
+        "Integration framework abstracts partner-specific logic",
+        "Partner configuration stored in database",
+        "Affiliate link tracking captures click and attribution",
+        "User settings allow enabling/disabling integrations",
+        "Analytics track usage by integration type",
+        "A/B testing framework supports integration placement tests",
+        "External API failures are handled with retry and fallback",
+        "API keys are stored securely (not in client code)",
+        "Rate limits are respected with backoff strategy",
+        "Unit test coverage meets minimum 80% for new code",
+        "External API calls mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Error handling for API failures with user-friendly messages"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "INTEG-002",
+      "category": "integration",
+      "description": "Deep linking service - Generate tracked links to partners",
+      "phase": 5,
+      "useCase": null,
+      "priority": "must",
+      "steps": [
+        "Create deep link generation service",
+        "Support partner-specific URL formats",
+        "Include user context in links (inventory data)",
+        "Track click-through rates",
+        "Handle link expiration and refresh",
+        "Support mobile app deep links"
+      ],
+      "passes": false,
+      "dependencies": [
+        "INTEG-001"
+      ],
+      "acceptanceCriteria": [
+        "Deep link service generates partner-specific URLs",
+        "Links include inventory context where permitted",
+        "Click-through rates tracked per link",
+        "Link expiration and refresh handled automatically",
+        "Mobile app deep links work on iOS and Android",
+        "Attribution passes through to partner conversion tracking",
+        "External API failures are handled with retry and fallback",
+        "API keys are stored securely (not in client code)",
+        "Rate limits are respected with backoff strategy",
+        "Unit test coverage meets minimum 80% for new code",
+        "External API calls mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Error handling for API failures with user-friendly messages"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "PROD-INT-001",
+      "category": "integration",
+      "description": "Product database enrichment - UPC lookup services",
+      "phase": 3,
+      "useCase": "B1",
+      "priority": "must",
+      "steps": [
+        "Integrate UPCitemdb API",
+        "Integrate Open Food Facts for groceries",
+        "Integrate Barcode Lookup as fallback",
+        "Cache product data locally",
+        "Enrich items with product specs",
+        "Handle lookup failures gracefully"
+      ],
+      "passes": false,
+      "dependencies": [
+        "CAP-002"
+      ],
+      "acceptanceCriteria": [
+        "UPCitemdb API integrated for barcode lookup",
+        "Open Food Facts provides grocery product data",
+        "Barcode Lookup serves as fallback",
+        "Product data cached locally for performance",
+        "Items enriched with product specs automatically",
+        "Lookup failures handled gracefully with manual entry",
+        "External API failures are handled with retry and fallback",
+        "API keys are stored securely (not in client code)",
+        "Rate limits are respected with backoff strategy",
+        "Unit test coverage meets minimum 80% for new code",
+        "External API calls mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Error handling for API failures with user-friendly messages"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "A11-001",
+      "category": "accessibility",
+      "description": "Screen reader compatibility - Full ARIA compliance audit and fixes",
+      "phase": 2,
+      "useCase": null,
+      "priority": "must",
+      "steps": [
+        "Audit all interactive components for ARIA roles and labels",
+        "Add aria-live regions for dynamic content updates",
+        "Ensure focus management during navigation and modals",
+        "Add skip links for main content navigation",
+        "Test with VoiceOver (iOS/macOS) and NVDA (Windows)",
+        "Document screen reader testing procedures"
+      ],
+      "passes": false,
+      "dependencies": [
+        "UI-001"
+      ],
+      "acceptanceCriteria": [
+        "All interactive elements have appropriate ARIA roles (button, link, menu, dialog)",
+        "All form inputs have associated labels via aria-labelledby or htmlFor",
+        "Dynamic content updates announced via aria-live regions",
+        "Focus is trapped within modal dialogs and restored on close",
+        "Skip link allows bypassing navigation to main content",
+        "All images have meaningful alt text or aria-hidden if decorative",
+        "Page landmarks (main, nav, header, footer) are properly defined",
+        "VoiceOver can navigate and complete core workflows (add item, search, move)",
+        "NVDA can navigate and complete core workflows (add item, search, move)",
+        "Axe accessibility audit reports zero critical or serious violations",
+        "All code passes TypeScript strict mode without errors",
+        "Unit tests verify ARIA attributes are present on components"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "A11-002",
+      "category": "accessibility",
+      "description": "Color contrast and visual accessibility - WCAG AA compliance",
+      "phase": 2,
+      "useCase": null,
+      "priority": "must",
+      "steps": [
+        "Audit all text/background color combinations for 4.5:1 ratio",
+        "Audit large text and UI components for 3:1 ratio",
+        "Ensure focus indicators are visible (not just color change)",
+        "Add high contrast mode support via CSS media query",
+        "Verify color is not the only means of conveying information",
+        "Test with color blindness simulation tools"
+      ],
+      "passes": false,
+      "dependencies": [
+        "F1-001"
+      ],
+      "acceptanceCriteria": [
+        "All normal text has minimum 4.5:1 contrast ratio against background",
+        "All large text (18px+ or 14px+ bold) has minimum 3:1 contrast ratio",
+        "All UI components and graphical objects have minimum 3:1 contrast ratio",
+        "Focus indicators visible with minimum 3:1 contrast and 2px outline",
+        "Status indicators use icon/text in addition to color (not color alone)",
+        "Error states include icon and text, not just red color",
+        "App respects prefers-contrast: more media query",
+        "All color combinations pass WebAIM contrast checker",
+        "Deuteranopia/protanopia simulation shows no information loss",
+        "All code passes TypeScript strict mode without errors",
+        "Visual regression tests capture contrast compliance"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "A11-003",
+      "category": "accessibility",
+      "description": "Keyboard navigation - Full keyboard operability without mouse",
+      "phase": 2,
+      "useCase": null,
+      "priority": "must",
+      "steps": [
+        "Ensure all interactive elements are focusable via Tab key",
+        "Implement logical tab order matching visual layout",
+        "Add keyboard shortcuts for common actions",
+        "Ensure dropdown menus are keyboard navigable (arrow keys)",
+        "Add Escape key to close modals and menus",
+        "Prevent keyboard traps (always allow Tab to move focus)"
+      ],
+      "passes": false,
+      "dependencies": [
+        "UI-001"
+      ],
+      "acceptanceCriteria": [
+        "All interactive elements reachable via Tab key in logical order",
+        "Tab order follows visual left-to-right, top-to-bottom flow",
+        "Enter/Space activates buttons and links",
+        "Arrow keys navigate within menus, selects, and radio groups",
+        "Escape closes all modals, dialogs, and dropdown menus",
+        "No keyboard traps - Tab always moves focus to next element",
+        "Visible focus indicator on currently focused element",
+        "Keyboard shortcuts documented and shown in UI (tooltips)",
+        "User can complete full item capture flow using only keyboard",
+        "User can complete search and navigation using only keyboard",
+        "All code passes TypeScript strict mode without errors",
+        "Integration tests verify keyboard-only workflow completion"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "AGENT-UI-001",
+      "category": "ui",
+      "description": "Agent pending actions UI - Review and approve agent modification requests",
+      "phase": 7,
+      "useCase": null,
+      "priority": "must",
+      "steps": [
+        "Create pending actions list screen",
+        "Show action type, details, and requesting agent",
+        "Add approve/reject buttons with confirmation",
+        "Display expiration countdown for time-limited actions",
+        "Push notification when new action pending"
+      ],
+      "passes": false,
+      "dependencies": [
+        "INT-004"
+      ],
+      "acceptanceCriteria": [
+        "Pending actions screen accessible from settings and home badge",
+        "Each action shows: type (add/move/verify), item details, agent name",
+        "Action shows timestamp and expiration time (default 24 hours)",
+        "Approve button confirms action and updates inventory",
+        "Reject button discards action with optional reason",
+        "Expired actions auto-rejected and archived",
+        "Badge on home screen shows pending action count",
+        "Push notification when new action arrives (if enabled)",
+        "All code passes TypeScript strict mode without errors",
+        "Integration tests verify approve/reject workflows"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "ONBOARD-003",
+      "category": "ui",
+      "description": "Privacy messaging - 'You can always leave' transparency",
+      "phase": 2,
+      "useCase": "A1",
+      "priority": "must",
+      "steps": [
+        "Add privacy summary to onboarding flow",
+        "Show data ownership statement",
+        "Link to export functionality",
+        "Display 'Delete account' option in settings",
+        "Add privacy policy link"
+      ],
+      "passes": false,
+      "dependencies": [
+        "A1-003"
+      ],
+      "acceptanceCriteria": [
+        "Onboarding includes privacy screen before account creation",
+        "Privacy screen states: 'Your data belongs to you'",
+        "Screen highlights: export anytime, delete anytime, no lock-in",
+        "Export link navigates to export settings",
+        "Delete account option visible in account settings",
+        "Privacy policy link opens in external browser",
+        "User must acknowledge privacy info to proceed (checkbox)",
+        "All code passes TypeScript strict mode without errors",
+        "Unit tests verify privacy screen content"
+      ],
+      "status": "todo"
+    }
+  ]
+}

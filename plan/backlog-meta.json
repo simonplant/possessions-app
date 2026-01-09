@@ -1,0 +1,89 @@
+{
+  "description": "Possessions App Backlog - Split by Priority",
+  "generated": "2026-01-09",
+  "meta": {
+    "version": "1.4",
+    "generatedFrom": "PRODUCT.md v1.4",
+    "generatedAt": "2026-01-07",
+    "totalItems": 221,
+    "byPhase": {
+      "1": 29,
+      "2": 40,
+      "3": 39,
+      "4": 24,
+      "5": 22,
+      "6": 21,
+      "7": 29,
+      "8": 17
+    },
+    "byCategory": {
+      "foundation": 17,
+      "capture": 11,
+      "data": 35,
+      "workflow": 30,
+      "ai": 9,
+      "hardware": 13,
+      "integration": 45,
+      "export": 7,
+      "ui": 41,
+      "admin": 7,
+      "accessibility": 6
+    },
+    "categories": [
+      "foundation",
+      "capture",
+      "data",
+      "workflow",
+      "ai",
+      "hardware",
+      "integration",
+      "export",
+      "ui",
+      "admin",
+      "accessibility"
+    ],
+    "priorities": [
+      "must",
+      "should",
+      "could",
+      "future"
+    ],
+    "acceptanceCriteriaAdded": true,
+    "acceptanceCriteriaEnhanced": true,
+    "enhancedAt": "2026-01-07",
+    "evaluatedAt": "2026-01-07",
+    "passingItems": 20,
+    "testCriteriaEnhanced": true,
+    "testCriteriaEnhancedAt": "2026-01-08",
+    "mergedAt": "2026-01-08",
+    "additionsCount": 25
+  },
+  "summary": {
+    "total_items": 221,
+    "by_priority": {
+      "mvp_must": 90,
+      "growth_should": 90,
+      "polish_could": 24,
+      "future": 17
+    },
+    "by_status": {
+      "done": 63,
+      "in_progress": 2,
+      "todo": 156
+    },
+    "completion_pct": 28,
+    "mvp": {
+      "done": 52,
+      "in_progress": 2,
+      "todo": 36,
+      "completion_pct": 57
+    },
+    "growth_done": 15
+  },
+  "files": {
+    "mvp": "backlog-mvp.json (must priority - 90 items, 48 done)",
+    "growth": "backlog-growth.json (should priority - 90 items, 15 done)",
+    "polish": "backlog-polish.json (could priority - 24 items)",
+    "future": "backlog-future.json (future priority - 17 items)"
+  }
+}

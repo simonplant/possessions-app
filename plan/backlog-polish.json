@@ -1,0 +1,874 @@
+{
+  "description": "Polish Items - Nice-to-Have Enhancements",
+  "priority": "could",
+  "items": [
+    {
+      "id": "AI-002",
+      "category": "ai",
+      "description": "AI learning from corrections - Improve suggestions over time",
+      "phase": 2,
+      "useCase": "B1",
+      "priority": "could",
+      "steps": [
+        "Log user corrections to AI suggestions",
+        "Store correction patterns locally",
+        "Include correction context in future prompts",
+        "Track improvement in acceptance rate",
+        "Respect privacy (no remote training)"
+      ],
+      "passes": false,
+      "dependencies": [
+        "B1-003",
+        "B8-001"
+      ],
+      "acceptanceCriteria": [
+        "User corrections to AI suggestions are logged locally",
+        "Correction patterns are stored in user's local data",
+        "Future prompts include relevant correction examples",
+        "Acceptance rate improvement is tracked over time",
+        "Correction data never leaves user's device (privacy)",
+        "User can clear correction history in settings",
+        "API timeout set to 30 seconds with graceful fallback",
+        "API errors do not block user from completing task manually",
+        "Token usage is tracked for cost monitoring",
+        "Unit test coverage meets minimum 80% for new code",
+        "AI service calls mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Graceful degradation when AI service unavailable"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "E4-003",
+      "category": "workflow",
+      "description": "E4: Overdue loan reminders - Alert for unreturned items",
+      "phase": 3,
+      "useCase": "E4",
+      "priority": "could",
+      "steps": [
+        "Check for overdue loans daily",
+        "Show overdue count on dashboard",
+        "List overdue items in Loans view",
+        "Optional push notification for overdue",
+        "Quick action to mark returned or extend"
+      ],
+      "passes": false,
+      "dependencies": [
+        "E4-002"
+      ],
+      "acceptanceCriteria": [
+        "Background job checks for overdue loans daily",
+        "Overdue count badge shows on loans navigation item",
+        "Loans view highlights overdue items in red",
+        "Push notification fires for newly overdue items (if enabled)",
+        "Quick action: Mark returned or Extend due date",
+        "Reminder can be snoozed for 1 week",
+        "Workflow state persists across app restarts",
+        "Incomplete workflow can be resumed later",
+        "User can cancel workflow with confirmation",
+        "Unit test coverage meets minimum 80% for new code",
+        "Workflow state transitions tested with unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Edge cases (empty data, invalid state) handled gracefully"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "HW-007",
+      "category": "hardware",
+      "description": "Background location - Storage proximity prompts",
+      "phase": 6,
+      "useCase": "G3",
+      "priority": "could",
+      "steps": [
+        "Implement background location plugin",
+        "Store storage unit coordinates",
+        "Detect when user near storage",
+        "Show local notification prompt",
+        "Deep link to storage audit workflow",
+        "Respect user preference to disable"
+      ],
+      "passes": false,
+      "dependencies": [
+        "HW-002",
+        "WF-009"
+      ],
+      "acceptanceCriteria": [
+        "Background location plugin tracks device location",
+        "Storage unit coordinates stored on property record",
+        "Geofence triggers when user enters storage vicinity",
+        "Local notification prompts 'Near storage - time to audit?'",
+        "Notification deep links to storage audit workflow",
+        "Feature disabled by default, user must enable",
+        "Feature degrades gracefully when hardware unavailable",
+        "Hardware permissions requested with clear purpose explanation",
+        "Battery impact is minimized for background operations",
+        "Unit test coverage meets minimum 80% for new code",
+        "Hardware APIs mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Fallback behavior when hardware unavailable"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "G5-001",
+      "category": "workflow",
+      "description": "G5: Seasonal rotation workflow - Swap seasonal items",
+      "phase": 4,
+      "useCase": "G5",
+      "priority": "could",
+      "steps": [
+        "Create seasonal rotation project type",
+        "Identify items tagged as seasonal",
+        "Guide swap: storage → home, home → storage",
+        "Update locations in batch",
+        "Track rotation history",
+        "Prompt at season changes (spring/fall)"
+      ],
+      "passes": false,
+      "dependencies": [
+        "WF-009",
+        "C2-001"
+      ],
+      "acceptanceCriteria": [
+        "Seasonal rotation project type available",
+        "Items with 'seasonal' tag identified for rotation",
+        "Workflow guides swap: storage → home, home → storage",
+        "Batch location updates execute for all items in rotation",
+        "Rotation history tracks swap dates",
+        "Reminder suggests rotation at season changes",
+        "Workflow state persists across app restarts",
+        "Incomplete workflow can be resumed later",
+        "User can cancel workflow with confirmation",
+        "Unit test coverage meets minimum 80% for new code",
+        "Workflow state transitions tested with unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Edge cases (empty data, invalid state) handled gracefully"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "H4-001",
+      "category": "data",
+      "description": "H4: Appraisal storage - Link professional valuations",
+      "phase": 5,
+      "useCase": "H4",
+      "priority": "could",
+      "steps": [
+        "Add appraisal document type",
+        "Store appraiser name, date, value",
+        "Link appraisal to item",
+        "Show appraisal on item detail",
+        "Include in insurance exports",
+        "Track appraisal age for refresh prompts"
+      ],
+      "passes": false,
+      "dependencies": [
+        "B5-001"
+      ],
+      "acceptanceCriteria": [
+        "Appraisal upload accepts PDF and image formats",
+        "Appraisal links to specific item record",
+        "Appraisal details extracted: appraiser, date, value",
+        "Appraisal displayed in item detail documents section",
+        "Expiration tracking prompts reappraisal at intervals",
+        "Appraisals included in insurance export reports",
+        "Operation completes successfully and returns expected result in offline mode or queues for sync",
+        "All mutations create audit trail in history table",
+        "Invalid input returns 400 with field-level error messages",
+        "Unit test coverage meets minimum 80% for new code",
+        "Service methods have corresponding unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Invalid input returns appropriate error response"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "AI-005",
+      "category": "ai",
+      "description": "AI-assisted declutter recommendations - Smart suggestions",
+      "phase": 4,
+      "useCase": "J1",
+      "priority": "could",
+      "steps": [
+        "Analyze item usage patterns (last verified)",
+        "Identify items unused > 2 years",
+        "Estimate resale value vs storage cost",
+        "Generate personalized declutter suggestions",
+        "Respect user preferences and categories",
+        "Learn from user decisions"
+      ],
+      "passes": false,
+      "dependencies": [
+        "AI-003",
+        "DATA-001"
+      ],
+      "acceptanceCriteria": [
+        "Usage patterns analyzed from lastVerified timestamps",
+        "Items unused >2 years identified for declutter",
+        "Resale value estimated vs storage space cost",
+        "Personalized suggestions respect user preferences",
+        "Keep/Sell/Donate recommendations generated",
+        "System learns from user decisions to improve suggestions",
+        "API timeout set to 30 seconds with graceful fallback",
+        "API errors do not block user from completing task manually",
+        "Token usage is tracked for cost monitoring",
+        "Unit test coverage meets minimum 80% for new code",
+        "AI service calls mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Graceful degradation when AI service unavailable"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "INT-006",
+      "category": "integration",
+      "description": "Webhooks - Event notifications to external systems",
+      "phase": 7,
+      "useCase": null,
+      "priority": "could",
+      "steps": [
+        "Create webhook subscription management",
+        "Define event types (item.created, item.moved, etc.)",
+        "Implement signed payload delivery",
+        "Handle delivery failures with retry",
+        "Provide webhook testing interface",
+        "Log delivery status"
+      ],
+      "passes": false,
+      "dependencies": [
+        "INT-001"
+      ],
+      "acceptanceCriteria": [
+        "Webhook subscriptions managed in settings",
+        "Event types: item.created, item.moved, item.verified, etc.",
+        "Payloads signed for verification by receivers",
+        "Failed deliveries retry with exponential backoff",
+        "Webhook testing interface for debugging",
+        "Delivery status logged per webhook",
+        "External API failures are handled with retry and fallback",
+        "API keys are stored securely (not in client code)",
+        "Rate limits are respected with backoff strategy",
+        "Unit test coverage meets minimum 80% for new code",
+        "External API calls mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Error handling for API failures with user-friendly messages"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "WF-017",
+      "category": "workflow",
+      "description": "Verification streak - Gamify data currency",
+      "phase": 4,
+      "useCase": null,
+      "priority": "could",
+      "steps": [
+        "Track consecutive verification completions",
+        "Show streak count in dashboard",
+        "Provide gentle reminders to maintain streak",
+        "Celebrate milestones (7 days, 30 days)",
+        "No punishment for breaking streak",
+        "Optional - can be disabled"
+      ],
+      "passes": false,
+      "dependencies": [
+        "DATA-002"
+      ],
+      "acceptanceCriteria": [
+        "Verification streak counter tracks consecutive days verified",
+        "Streak count displays on home dashboard",
+        "Gentle reminder appears if streak about to break",
+        "Milestone celebrations at 7, 30, 90, 365 days",
+        "No penalty for breaking streak (resets to 0)",
+        "Streak tracking can be disabled in settings",
+        "Workflow state persists across app restarts",
+        "Incomplete workflow can be resumed later",
+        "User can cancel workflow with confirmation",
+        "Unit test coverage meets minimum 80% for new code",
+        "Workflow state transitions tested with unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Edge cases (empty data, invalid state) handled gracefully"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "MOV-INT-004",
+      "category": "integration",
+      "description": "Moving supplies - Amazon, Home Depot, U-Haul boxes",
+      "phase": 6,
+      "useCase": "F2",
+      "priority": "could",
+      "steps": [
+        "Calculate supplies needed from room count",
+        "Generate shopping list (boxes, tape, bubble wrap)",
+        "Link to Amazon with affiliate tags",
+        "Link to Home Depot store pickup",
+        "Link to U-Haul supplies",
+        "Track supply list usage"
+      ],
+      "passes": false,
+      "dependencies": [
+        "INTEG-002",
+        "WF-002"
+      ],
+      "acceptanceCriteria": [
+        "Moving supplies recommendations based on inventory size",
+        "Amazon, Home Depot, U-Haul box links provided",
+        "Box quantity calculator from item count",
+        "Packing supplies checklist generated (tape, markers, paper)",
+        "Affiliate links tracked for purchases",
+        "Supply reminders at packing phase of move project",
+        "External API failures are handled with retry and fallback",
+        "API keys are stored securely (not in client code)",
+        "Rate limits are respected with backoff strategy",
+        "Unit test coverage meets minimum 80% for new code",
+        "External API calls mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Error handling for API failures with user-friendly messages"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "MOV-INT-006",
+      "category": "integration",
+      "description": "Utility setup - Electric, gas, water, internet",
+      "phase": 7,
+      "useCase": "F1",
+      "priority": "could",
+      "steps": [
+        "Create utility checklist by category",
+        "Lookup providers by destination zip code",
+        "Deep link to provider signup/transfer pages",
+        "Compare internet providers and plans",
+        "Track setup completion",
+        "Lead fee integration where available"
+      ],
+      "passes": false,
+      "dependencies": [
+        "WF-001"
+      ],
+      "acceptanceCriteria": [
+        "Utility setup checklist generated for destination",
+        "Links to electric, gas, water providers by location",
+        "Internet provider comparison for new area",
+        "Utility cancellation reminders for origin address",
+        "Overlap scheduling guidance to avoid gaps",
+        "Confirmation tracking for each utility setup",
+        "External API failures are handled with retry and fallback",
+        "API keys are stored securely (not in client code)",
+        "Rate limits are respected with backoff strategy",
+        "Unit test coverage meets minimum 80% for new code",
+        "External API calls mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Error handling for API failures with user-friendly messages"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "MOV-INT-007",
+      "category": "integration",
+      "description": "Cleaning services - Move-out and move-in cleaning",
+      "phase": 7,
+      "useCase": "F1",
+      "priority": "could",
+      "steps": [
+        "Integrate cleaning service marketplace",
+        "Support move-out cleaning at origin",
+        "Support move-in cleaning at destination",
+        "Estimate pricing from home size",
+        "Deep link to booking",
+        "Track booking conversions"
+      ],
+      "passes": false,
+      "dependencies": [
+        "INTEG-002",
+        "WF-001"
+      ],
+      "acceptanceCriteria": [
+        "Cleaning service integration for move-out/move-in",
+        "Service quotes based on property size",
+        "Multiple provider comparison where available",
+        "Booking deep linked to service provider",
+        "Scheduling coordinated with move timeline",
+        "Cleaning confirmation tracked in move project",
+        "External API failures are handled with retry and fallback",
+        "API keys are stored securely (not in client code)",
+        "Rate limits are respected with backoff strategy",
+        "Unit test coverage meets minimum 80% for new code",
+        "External API calls mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Error handling for API failures with user-friendly messages"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "STOR-INT-002",
+      "category": "integration",
+      "description": "On-demand storage - Clutter, MakeSpace integration",
+      "phase": 7,
+      "useCase": "G2",
+      "priority": "could",
+      "steps": [
+        "Integrate Clutter API/affiliate",
+        "Integrate MakeSpace booking",
+        "Sync inventory with their catalog system",
+        "Schedule pickup from app",
+        "Track items in their custody",
+        "Request item return through app"
+      ],
+      "passes": false,
+      "dependencies": [
+        "INTEG-002",
+        "WF-009"
+      ],
+      "acceptanceCriteria": [
+        "On-demand storage services (Clutter, MakeSpace) integrated",
+        "Pickup scheduling through app",
+        "Item-level tracking with valet storage",
+        "Retrieval requests initiated from app",
+        "Monthly costs estimated from item count",
+        "Inventory sync between app and storage provider",
+        "External API failures are handled with retry and fallback",
+        "API keys are stored securely (not in client code)",
+        "Rate limits are respected with backoff strategy",
+        "Unit test coverage meets minimum 80% for new code",
+        "External API calls mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Error handling for API failures with user-friendly messages"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "STOR-INT-003",
+      "category": "integration",
+      "description": "Storage supplies - Bins, shelving, organization",
+      "phase": 6,
+      "useCase": "G1",
+      "priority": "could",
+      "steps": [
+        "Recommend storage organization products",
+        "Link to Container Store, Amazon, Home Depot",
+        "Size recommendations based on unit and inventory",
+        "Include shelving and rack options",
+        "Affiliate links with tracking",
+        "Storage optimization tips"
+      ],
+      "passes": false,
+      "dependencies": [
+        "INTEG-002"
+      ],
+      "acceptanceCriteria": [
+        "Storage supplies recommended based on storage needs",
+        "Bin and container links with affiliate tracking",
+        "Shelving solutions recommended for unit size",
+        "Organization products suggested for categories",
+        "Purchase links to Amazon, Container Store, etc.",
+        "Supply checklist for storage setup",
+        "External API failures are handled with retry and fallback",
+        "API keys are stored securely (not in client code)",
+        "Rate limits are respected with backoff strategy",
+        "Unit test coverage meets minimum 80% for new code",
+        "External API calls mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Error handling for API failures with user-friendly messages"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "INS-INT-002",
+      "category": "integration",
+      "description": "Valuable items riders - Jewelry, art, collectibles coverage",
+      "phase": 7,
+      "useCase": "H1",
+      "priority": "could",
+      "steps": [
+        "Identify high-value items needing riders",
+        "Integrate specialty insurance providers",
+        "Generate item documentation for underwriting",
+        "Support scheduled items coverage",
+        "Track rider additions",
+        "Reminder for coverage updates"
+      ],
+      "passes": false,
+      "dependencies": [
+        "INS-INT-001",
+        "H3-001"
+      ],
+      "acceptanceCriteria": [
+        "High-value items (>$5,000) identified for riders",
+        "Specialty insurance providers integrated",
+        "Item documentation packages for underwriting",
+        "Scheduled items coverage supported",
+        "Rider addition tracked",
+        "Reminder alerts for coverage review at renewal",
+        "External API failures are handled with retry and fallback",
+        "API keys are stored securely (not in client code)",
+        "Rate limits are respected with backoff strategy",
+        "Unit test coverage meets minimum 80% for new code",
+        "External API calls mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Error handling for API failures with user-friendly messages"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "INS-INT-003",
+      "category": "integration",
+      "description": "Appraisal services - Connect with professional appraisers",
+      "phase": 7,
+      "useCase": "H4",
+      "priority": "could",
+      "steps": [
+        "Integrate appraisal service marketplace",
+        "Match items to appropriate appraisers",
+        "Request appraisal from app",
+        "Receive and store appraisal documents",
+        "Link appraisals to items automatically",
+        "Track appraisal expiration for renewals"
+      ],
+      "passes": false,
+      "dependencies": [
+        "INTEG-002",
+        "H4-001"
+      ],
+      "acceptanceCriteria": [
+        "Appraisal service marketplace integration",
+        "Items matched to appropriate appraiser specialties",
+        "Appraisal request initiates from app",
+        "Appraisal documents received and stored",
+        "Appraisals auto-link to corresponding items",
+        "Expiration tracking prompts re-appraisal at interval",
+        "External API failures are handled with retry and fallback",
+        "API keys are stored securely (not in client code)",
+        "Rate limits are respected with backoff strategy",
+        "Unit test coverage meets minimum 80% for new code",
+        "External API calls mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Error handling for API failures with user-friendly messages"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "SELL-INT-003",
+      "category": "integration",
+      "description": "Specialty resale - Poshmark, ThredUp, Chairish, 1stDibs",
+      "phase": 7,
+      "useCase": "J2",
+      "priority": "could",
+      "steps": [
+        "Match items to appropriate platform by category",
+        "Clothing → Poshmark, ThredUp",
+        "Furniture → Chairish, Apartment Therapy",
+        "Luxury → 1stDibs, The RealReal",
+        "Generate platform-specific listings",
+        "Deep link to consignment/listing"
+      ],
+      "passes": false,
+      "dependencies": [
+        "INTEG-002",
+        "J2-001",
+        "C1-001"
+      ],
+      "acceptanceCriteria": [
+        "Items matched to platform by category",
+        "Clothing routes to Poshmark, ThredUp",
+        "Furniture routes to Chairish, Apartment Therapy",
+        "Luxury routes to 1stDibs, The RealReal",
+        "Platform-specific listing content generated",
+        "Deep links to consignment/listing workflows",
+        "External API failures are handled with retry and fallback",
+        "API keys are stored securely (not in client code)",
+        "Rate limits are respected with backoff strategy",
+        "Unit test coverage meets minimum 80% for new code",
+        "External API calls mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Error handling for API failures with user-friendly messages"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "SELL-INT-004",
+      "category": "integration",
+      "description": "Consignment services - The RealReal, luxury consigners",
+      "phase": 7,
+      "useCase": "J2",
+      "priority": "could",
+      "steps": [
+        "Identify consignment-worthy items",
+        "Integrate The RealReal submission",
+        "Generate item documentation",
+        "Track consignment status",
+        "Handle sale notifications",
+        "Record proceeds and fees"
+      ],
+      "passes": false,
+      "dependencies": [
+        "INTEG-002",
+        "J2-001"
+      ],
+      "acceptanceCriteria": [
+        "Consignment-worthy items identified by value threshold",
+        "The RealReal submission integration",
+        "Item documentation generated for consigner",
+        "Consignment status tracked after submission",
+        "Sale notifications received from consigner",
+        "Proceeds and fees recorded on item record",
+        "External API failures are handled with retry and fallback",
+        "API keys are stored securely (not in client code)",
+        "Rate limits are respected with backoff strategy",
+        "Passwords are never logged or exposed in error messages",
+        "Session tokens expire after 24 hours of inactivity",
+        "Unit test coverage meets minimum 80% for new code",
+        "External API calls mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Error handling for API failures with user-friendly messages"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "SELL-INT-006",
+      "category": "integration",
+      "description": "Junk removal - 1-800-GOT-JUNK, local haulers",
+      "phase": 7,
+      "useCase": "J1",
+      "priority": "could",
+      "steps": [
+        "Integrate junk removal services",
+        "Estimate load size from discard list",
+        "Get quotes from multiple providers",
+        "Schedule pickup",
+        "Track disposal completion",
+        "Handle eco-friendly disposal options"
+      ],
+      "passes": false,
+      "dependencies": [
+        "INTEG-002",
+        "J1-001"
+      ],
+      "acceptanceCriteria": [
+        "Junk removal services (1-800-GOT-JUNK, etc.) integrated",
+        "Load size estimated from discard item list",
+        "Multiple provider quotes retrieved",
+        "Pickup scheduling through app",
+        "Disposal completion tracked",
+        "Eco-friendly disposal options highlighted",
+        "External API failures are handled with retry and fallback",
+        "API keys are stored securely (not in client code)",
+        "Rate limits are respected with backoff strategy",
+        "Unit test coverage meets minimum 80% for new code",
+        "External API calls mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Error handling for API failures with user-friendly messages"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "PROD-INT-003",
+      "category": "integration",
+      "description": "Price tracking - Historical value trends",
+      "phase": 7,
+      "useCase": null,
+      "priority": "could",
+      "steps": [
+        "Integrate CamelCamelCamel or Keepa",
+        "Show price history for matched products",
+        "Alert on significant price drops",
+        "Use for resale pricing suggestions",
+        "Track value trends over time",
+        "Include in reports"
+      ],
+      "passes": false,
+      "dependencies": [
+        "PROD-INT-002"
+      ],
+      "acceptanceCriteria": [
+        "CamelCamelCamel or Keepa integration",
+        "Price history graph shown for matched products",
+        "Significant price drop alerts available",
+        "Resale pricing suggestions based on history",
+        "Value trends tracked over time",
+        "Price data included in reports",
+        "External API failures are handled with retry and fallback",
+        "API keys are stored securely (not in client code)",
+        "Rate limits are respected with backoff strategy",
+        "Unit test coverage meets minimum 80% for new code",
+        "External API calls mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Error handling for API failures with user-friendly messages"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "PROD-INT-004",
+      "category": "integration",
+      "description": "Manual finder - ManualsLib, manufacturer sites",
+      "phase": 5,
+      "useCase": "B5",
+      "priority": "could",
+      "steps": [
+        "Integrate ManualsLib search",
+        "Match items to manuals by model number",
+        "Deep link to manual PDF",
+        "Option to save manual link to item",
+        "Search manufacturer support sites",
+        "Handle manual not found gracefully"
+      ],
+      "passes": false,
+      "dependencies": [
+        "PROD-INT-001"
+      ],
+      "acceptanceCriteria": [
+        "ManualsLib search integration",
+        "Items matched to manuals by model number",
+        "Manual PDF deep linked from item detail",
+        "Save manual link option on item record",
+        "Manufacturer support sites searched as fallback",
+        "Manual not found handled gracefully",
+        "External API failures are handled with retry and fallback",
+        "API keys are stored securely (not in client code)",
+        "Rate limits are respected with backoff strategy",
+        "Unit test coverage meets minimum 80% for new code",
+        "External API calls mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Error handling for API failures with user-friendly messages"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "PROD-INT-005",
+      "category": "integration",
+      "description": "Warranty services - Extended protection plans",
+      "phase": 7,
+      "useCase": null,
+      "priority": "could",
+      "steps": [
+        "Identify warranty-eligible items",
+        "Integrate extended warranty providers (Extend, Mulberry)",
+        "Show available protection plans",
+        "Deep link to purchase",
+        "Track warranty status on items",
+        "Warranty expiration reminders"
+      ],
+      "passes": false,
+      "dependencies": [
+        "INTEG-002",
+        "PROD-INT-001"
+      ],
+      "acceptanceCriteria": [
+        "Warranty-eligible items identified by category/age",
+        "Extended warranty providers (Extend, Mulberry) integrated",
+        "Available protection plans displayed with pricing",
+        "Purchase deep linked",
+        "Warranty status tracked on item records",
+        "Expiration reminders sent",
+        "External API failures are handled with retry and fallback",
+        "API keys are stored securely (not in client code)",
+        "Rate limits are respected with backoff strategy",
+        "Unit test coverage meets minimum 80% for new code",
+        "External API calls mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Error handling for API failures with user-friendly messages"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "PROMPT-003",
+      "category": "workflow",
+      "description": "Seasonal rotation reminders - Spring/fall item rotation prompts",
+      "phase": 5,
+      "useCase": "G5",
+      "priority": "could",
+      "steps": [
+        "Add seasonal tag to items (winter, summer, holiday, all-season)",
+        "Detect hemisphere from user timezone or explicit setting",
+        "Trigger rotation prompt in March/April and September/October",
+        "Show items tagged for upcoming season currently in storage",
+        "Provide quick action to mark items as 'retrieved'"
+      ],
+      "passes": false,
+      "dependencies": [
+        "C1-001",
+        "DATA-001"
+      ],
+      "acceptanceCriteria": [
+        "Items can be tagged with seasonal attribute (winter/summer/holiday/all-season)",
+        "Settings includes hemisphere preference (auto-detect from timezone)",
+        "Spring rotation prompt appears March 15 - April 15 (northern hemisphere)",
+        "Fall rotation prompt appears September 15 - October 15 (northern hemisphere)",
+        "Prompt lists stored items tagged for upcoming season",
+        "User can mark items as retrieved (updates location to home)",
+        "User can snooze prompt for 2 weeks",
+        "Dates adjust for southern hemisphere users",
+        "All code passes TypeScript strict mode without errors",
+        "Unit tests verify date calculations for both hemispheres"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "AI-REC-001",
+      "category": "ai",
+      "description": "AI declutter recommendations - Suggest items to review for disposal",
+      "phase": 5,
+      "useCase": "J1",
+      "priority": "could",
+      "steps": [
+        "Identify items in storage >2 years without access",
+        "Calculate 'usefulness score' based on access patterns",
+        "Generate declutter suggestions with reasoning",
+        "Group suggestions by category or location",
+        "Track suggestion acceptance rate for ML improvement"
+      ],
+      "passes": false,
+      "dependencies": [
+        "DATA-009",
+        "J1-001"
+      ],
+      "acceptanceCriteria": [
+        "AI identifies items stored >2 years with no search/view activity",
+        "Usefulness score factors: storage duration, access frequency, value",
+        "Declutter suggestions include reason ('In storage 3 years, never accessed')",
+        "Suggestions grouped by location ('Garage: 5 items to review')",
+        "User can accept (start declutter), dismiss, or keep item",
+        "Dismissed items excluded from future suggestions for 1 year",
+        "Acceptance rate tracked for algorithm improvement",
+        "Maximum 10 suggestions per session to prevent overwhelm",
+        "All code passes TypeScript strict mode without errors",
+        "Unit tests verify suggestion algorithm"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "CONTAINER-001",
+      "category": "data",
+      "description": "Container capacity tracking - Estimate container fullness",
+      "phase": 4,
+      "useCase": "B3",
+      "priority": "could",
+      "steps": [
+        "Add estimated volume/capacity to container model",
+        "Track cumulative volume of contained items",
+        "Calculate and display fullness percentage",
+        "Warn when container near capacity",
+        "Suggest alternative containers with space"
+      ],
+      "passes": false,
+      "dependencies": [
+        "B3-001",
+        "B4-001"
+      ],
+      "acceptanceCriteria": [
+        "Container model includes capacity field (small/medium/large/custom)",
+        "Standard sizes: small=1 cubic ft, medium=3 cubic ft, large=6 cubic ft",
+        "Items can have optional volume estimate (AI-suggested or manual)",
+        "Container card shows fullness bar (items volume / capacity)",
+        "Warning badge when container >90% full",
+        "'Add to container' flow shows available space",
+        "Suggestions for alternate containers when current is full",
+        "All code passes TypeScript strict mode without errors",
+        "Unit tests verify capacity calculations"
+      ],
+      "status": "todo"
+    }
+  ]
+}

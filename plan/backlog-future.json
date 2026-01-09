@@ -1,0 +1,628 @@
+{
+  "description": "Future Items - Long-term Roadmap (Phase 8+)",
+  "priority": "future",
+  "items": [
+    {
+      "id": "DATA-005",
+      "category": "data",
+      "description": "Family networks - Cross-household visibility",
+      "phase": 8,
+      "useCase": null,
+      "priority": "future",
+      "steps": [
+        "Create FamilyNetwork entity",
+        "Connect households to network",
+        "Define cross-household permissions",
+        "Show family inventory view",
+        "Support heir assignments across households"
+      ],
+      "passes": false,
+      "dependencies": [
+        "DATA-004"
+      ],
+      "acceptanceCriteria": [
+        "FamilyNetwork entity connects multiple households",
+        "Household joins network by invitation",
+        "Cross-household permissions defined at network level",
+        "Family inventory view aggregates across households",
+        "Heir assignments work across household boundaries",
+        "Network membership can be revoked",
+        "Operation completes successfully and returns expected result in offline mode or queues for sync",
+        "All mutations create audit trail in history table",
+        "Invalid input returns 400 with field-level error messages",
+        "Unit test coverage meets minimum 80% for new code",
+        "Service methods have corresponding unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Invalid input returns appropriate error response"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "H2-001",
+      "category": "export",
+      "description": "H2: Insurance claim packet - Complete loss documentation",
+      "phase": 8,
+      "useCase": "H2",
+      "priority": "future",
+      "steps": [
+        "Create loss event entity",
+        "Select affected location/items",
+        "Generate claim bundle (CSV + photos + PDF)",
+        "Include all documentation (receipts, appraisals)",
+        "Add narrative summary (AI-assisted)",
+        "Export as ZIP package"
+      ],
+      "passes": false,
+      "dependencies": [
+        "H1-001",
+        "B5-001"
+      ],
+      "acceptanceCriteria": [
+        "Loss event entity records incident details",
+        "Affected location/items selection workflow",
+        "Claim bundle generates CSV, photos, PDF",
+        "All documentation (receipts, appraisals) included",
+        "AI-assisted narrative summary generated",
+        "Package downloads as ZIP file",
+        "Export includes all user data for the selected scope",
+        "Large exports (>1000 items) show progress indicator",
+        "Export file is downloadable on mobile and desktop",
+        "Unit test coverage meets minimum 80% for new code",
+        "Export format validated against schema in tests",
+        "All code passes TypeScript strict mode without errors",
+        "Large dataset export tested (1000+ items)"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "I1-001",
+      "category": "workflow",
+      "description": "I1: Estate export - Documentation for executors",
+      "phase": 8,
+      "useCase": "I1",
+      "priority": "future",
+      "steps": [
+        "Create estate-specific export format",
+        "Include heir assignments",
+        "Include provenance and notes",
+        "Format for non-app-user readability",
+        "Generate as PDF or printable package"
+      ],
+      "passes": false,
+      "dependencies": [
+        "K2-001",
+        "C5-001"
+      ],
+      "acceptanceCriteria": [
+        "Estate-specific export format designed for executors",
+        "Heir assignments clearly organized",
+        "Provenance and history notes included",
+        "Format readable by non-app-users (standalone PDF)",
+        "Printable package option available",
+        "Export includes contact information and instructions",
+        "Workflow state persists across app restarts",
+        "Incomplete workflow can be resumed later",
+        "User can cancel workflow with confirmation",
+        "Unit test coverage meets minimum 80% for new code",
+        "Workflow state transitions tested with unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Edge cases (empty data, invalid state) handled gracefully"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "C5-001",
+      "category": "data",
+      "description": "C5: Provenance tracking - Origin and history",
+      "phase": 8,
+      "useCase": "C5",
+      "priority": "future",
+      "steps": [
+        "Add provenance fields (source, from, date, notes)",
+        "Support types: purchased, gifted, inherited, found",
+        "Show provenance on item detail",
+        "Include in estate exports",
+        "Log PROVENANCE_SET events"
+      ],
+      "passes": false,
+      "dependencies": [
+        "B1-004"
+      ],
+      "acceptanceCriteria": [
+        "Provenance fields: source, from, date acquired, notes",
+        "Source types: purchased, gifted, inherited, found, other",
+        "Provenance displayed in item detail section",
+        "Provenance required for estate exports",
+        "PROVENANCE_SET events logged in history",
+        "Provenance searchable for finding gifts/inheritances",
+        "Operation completes successfully and returns expected result in offline mode or queues for sync",
+        "All mutations create audit trail in history table",
+        "Invalid input returns 400 with field-level error messages",
+        "Unit test coverage meets minimum 80% for new code",
+        "Service methods have corresponding unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Invalid input returns appropriate error response"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "J1-001",
+      "category": "workflow",
+      "description": "J1: Declutter project - Systematic keep/sell/donate",
+      "phase": 8,
+      "useCase": "J1",
+      "priority": "future",
+      "steps": [
+        "Create declutter project type",
+        "Show items for decision",
+        "Quick actions: Keep, Sell, Donate, Discard",
+        "Generate action lists by decision",
+        "Track completion progress"
+      ],
+      "passes": false,
+      "dependencies": [
+        "C3-001",
+        "E6-001"
+      ],
+      "acceptanceCriteria": [
+        "Declutter project type creates structured workflow",
+        "Items present for decision (Tinder-style or list)",
+        "Quick actions: Keep, Sell, Donate, Discard, Skip",
+        "Action lists generate by decision type",
+        "Progress tracks items decided vs total",
+        "Project completes when all items decided",
+        "Workflow state persists across app restarts",
+        "Incomplete workflow can be resumed later",
+        "User can cancel workflow with confirmation",
+        "Unit test coverage meets minimum 80% for new code",
+        "Workflow state transitions tested with unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Edge cases (empty data, invalid state) handled gracefully"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "J2-001",
+      "category": "export",
+      "description": "J2: Resale listing packet - Marketplace-ready exports",
+      "phase": 8,
+      "useCase": "J2",
+      "priority": "future",
+      "steps": [
+        "Generate listing description from item data",
+        "Export photos in marketplace-ready sizes",
+        "Include specs and condition",
+        "Format for common platforms (eBay, Facebook)",
+        "Copy to clipboard for easy posting"
+      ],
+      "passes": false,
+      "dependencies": [
+        "D5-001"
+      ],
+      "acceptanceCriteria": [
+        "Listing description generates from item data",
+        "Photos export in marketplace-ready sizes (1200x1200)",
+        "Specs and condition information included",
+        "Format templates for eBay, Facebook, Craigslist",
+        "Copy to clipboard for easy posting",
+        "Listing packet usable for multiple platforms",
+        "Export includes all user data for the selected scope",
+        "Large exports (>1000 items) show progress indicator",
+        "Export file is downloadable on mobile and desktop",
+        "Empty list returns 200 with empty array, not 404",
+        "List supports pagination for large result sets (>50 items)",
+        "Unit test coverage meets minimum 80% for new code",
+        "Export format validated against schema in tests",
+        "All code passes TypeScript strict mode without errors",
+        "Large dataset export tested (1000+ items)"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "J3-001",
+      "category": "data",
+      "description": "J3: Sold item tracking - Record sale and retain proof",
+      "phase": 8,
+      "useCase": "J3",
+      "priority": "future",
+      "steps": [
+        "Extend disposition with sale details",
+        "Capture sale price, buyer, platform, date",
+        "Store proof of sale (screenshot, receipt)",
+        "Archive item with sale record",
+        "Support tax reporting export",
+        "Calculate gain/loss vs original value"
+      ],
+      "passes": false,
+      "dependencies": [
+        "E6-001"
+      ],
+      "acceptanceCriteria": [
+        "Sold disposition captures buyer, price, date, platform",
+        "Photo proof of sale can be uploaded (receipt, screenshot)",
+        "Item state changes to ARCHIVED with SOLD type",
+        "Sale price recorded for financial tracking",
+        "Proof of sale preserved for potential disputes",
+        "Sales summary available for tax reporting",
+        "Operation completes successfully and returns expected result in offline mode or queues for sync",
+        "All mutations create audit trail in history table",
+        "Invalid input returns 400 with field-level error messages",
+        "Unit test coverage meets minimum 80% for new code",
+        "Service methods have corresponding unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Invalid input returns appropriate error response"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "J4-001",
+      "category": "workflow",
+      "description": "J4: Replacement workflow - Rebuy exact or compatible item",
+      "phase": 8,
+      "useCase": "J4",
+      "priority": "future",
+      "steps": [
+        "Add 'Replace' action to archived items",
+        "Show original item specs and photos",
+        "Generate search query for marketplaces",
+        "Link to product pages if barcode exists",
+        "Create new item from archived template",
+        "Preserve provenance link to original"
+      ],
+      "passes": false,
+      "dependencies": [
+        "E6-001",
+        "CAP-002"
+      ],
+      "acceptanceCriteria": [
+        "Consumable items identified by category (food, batteries, etc.)",
+        "Purchase date and expected lifespan tracked",
+        "Reorder prompts at customizable threshold",
+        "Deep link to Amazon/retailer for repurchase",
+        "Reorder tracking logs purchases",
+        "Expiration alerts for perishables",
+        "Workflow state persists across app restarts",
+        "Incomplete workflow can be resumed later",
+        "User can cancel workflow with confirmation",
+        "Unit test coverage meets minimum 80% for new code",
+        "Workflow state transitions tested with unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Edge cases (empty data, invalid state) handled gracefully"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "HEIR-002",
+      "category": "workflow",
+      "description": "Heir claiming - Transfer items to heir inventory",
+      "phase": 8,
+      "useCase": "I1",
+      "priority": "future",
+      "steps": [
+        "Create heir claiming workflow",
+        "Verify heir identity",
+        "Show assigned items for claiming",
+        "Transfer item to heir's inventory",
+        "Preserve full history and provenance",
+        "Log TRANSFERRED events"
+      ],
+      "passes": false,
+      "dependencies": [
+        "HEIR-001",
+        "DATA-005"
+      ],
+      "acceptanceCriteria": [
+        "Heir claiming workflow for transfer process",
+        "Heir identity verification implemented",
+        "Assigned items display for claiming",
+        "Item transfer moves to heir's inventory",
+        "Full history and provenance preserved on transfer",
+        "TRANSFERRED events logged with heir details",
+        "Workflow state persists across app restarts",
+        "Incomplete workflow can be resumed later",
+        "User can cancel workflow with confirmation",
+        "Unit test coverage meets minimum 80% for new code",
+        "Workflow state transitions tested with unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Edge cases (empty data, invalid state) handled gracefully"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "INS-INT-004",
+      "category": "integration",
+      "description": "Claim pre-fill - Export data to insurance portals",
+      "phase": 8,
+      "useCase": "H2",
+      "priority": "future",
+      "steps": [
+        "Research carrier claim portal formats",
+        "Generate claim-ready data exports",
+        "Support common carrier formats",
+        "Pre-fill web forms where possible",
+        "Provide claim filing guidance",
+        "Track claim submission success"
+      ],
+      "passes": false,
+      "dependencies": [
+        "H2-001"
+      ],
+      "acceptanceCriteria": [
+        "Insurance carrier claim portal formats researched",
+        "Claim-ready data exports in carrier formats",
+        "Common carrier format templates available",
+        "Web form pre-fill supported where possible",
+        "Claim filing guidance provided",
+        "Submission success tracked",
+        "External API failures are handled with retry and fallback",
+        "API keys are stored securely (not in client code)",
+        "Rate limits are respected with backoff strategy",
+        "Unit test coverage meets minimum 80% for new code",
+        "External API calls mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Error handling for API failures with user-friendly messages"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "EST-INT-001",
+      "category": "integration",
+      "description": "Estate attorney finder - Connect with estate planning help",
+      "phase": 8,
+      "useCase": "I1",
+      "priority": "future",
+      "steps": [
+        "Integrate legal services marketplace",
+        "Filter for estate planning specialty",
+        "Show attorneys by location",
+        "Deep link to consultation booking",
+        "Track referral conversions",
+        "Provide estate planning resources"
+      ],
+      "passes": false,
+      "dependencies": [
+        "INTEG-002",
+        "I1-001"
+      ],
+      "acceptanceCriteria": [
+        "Legal services marketplace integration",
+        "Estate planning specialty filter applied",
+        "Attorneys displayed by user location",
+        "Consultation booking deep linked",
+        "Referral conversion tracked",
+        "Estate planning resources provided",
+        "External API failures are handled with retry and fallback",
+        "API keys are stored securely (not in client code)",
+        "Rate limits are respected with backoff strategy",
+        "Unit test coverage meets minimum 80% for new code",
+        "External API calls mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Error handling for API failures with user-friendly messages"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "EST-INT-002",
+      "category": "integration",
+      "description": "Estate sale companies - Liquidation services",
+      "phase": 8,
+      "useCase": "I1",
+      "priority": "future",
+      "steps": [
+        "Integrate estate sale company directory",
+        "Generate inventory summary for quotes",
+        "Request quotes from multiple companies",
+        "Compare commission rates and services",
+        "Deep link to booking",
+        "Track engagement and conversions"
+      ],
+      "passes": false,
+      "dependencies": [
+        "INTEG-002",
+        "I1-001",
+        "K2-001"
+      ],
+      "acceptanceCriteria": [
+        "Estate sale company directory integrated",
+        "Inventory summary generated for quotes",
+        "Multiple company quotes requested",
+        "Commission rates and services compared",
+        "Booking deep linked to company",
+        "Engagement and conversion tracked",
+        "External API failures are handled with retry and fallback",
+        "API keys are stored securely (not in client code)",
+        "Rate limits are respected with backoff strategy",
+        "Unit test coverage meets minimum 80% for new code",
+        "External API calls mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Error handling for API failures with user-friendly messages"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "EST-INT-003",
+      "category": "integration",
+      "description": "Auction house connections - High-value item sales",
+      "phase": 8,
+      "useCase": "I1",
+      "priority": "future",
+      "steps": [
+        "Identify auction-worthy items by category/value",
+        "Connect with appropriate auction houses",
+        "Generate item documentation for consignment",
+        "Support Heritage, Christie's, Sotheby's inquiry",
+        "Track auction outcomes",
+        "Handle proceeds tracking"
+      ],
+      "passes": false,
+      "dependencies": [
+        "INTEG-002",
+        "H4-001"
+      ],
+      "acceptanceCriteria": [
+        "Auction-worthy items identified by category/value",
+        "Auction house connections facilitated",
+        "Item documentation generated for consignment",
+        "Heritage, Christie's, Sotheby's inquiry supported",
+        "Auction outcomes tracked",
+        "Proceeds tracking for sales",
+        "External API failures are handled with retry and fallback",
+        "API keys are stored securely (not in client code)",
+        "Rate limits are respected with backoff strategy",
+        "Unit test coverage meets minimum 80% for new code",
+        "External API calls mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Error handling for API failures with user-friendly messages"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "AGENT-001",
+      "category": "integration",
+      "description": "OpenAI GPT Actions - ChatGPT inventory queries",
+      "phase": 8,
+      "useCase": null,
+      "priority": "future",
+      "steps": [
+        "Create GPT Action schema for Possessions",
+        "Implement OAuth flow for ChatGPT",
+        "Support search, list, report actions",
+        "Handle modification requests through app",
+        "Test in ChatGPT interface",
+        "Publish to GPT store"
+      ],
+      "passes": false,
+      "dependencies": [
+        "INT-005",
+        "INT-003"
+      ],
+      "acceptanceCriteria": [
+        "GPT Action schema created for Possessions",
+        "OAuth flow authenticates ChatGPT users",
+        "Actions support: search, list, report generation",
+        "Modification requests route through app confirmation",
+        "ChatGPT interface tested end-to-end",
+        "GPT published to ChatGPT store",
+        "External API failures are handled with retry and fallback",
+        "API keys are stored securely (not in client code)",
+        "Rate limits are respected with backoff strategy",
+        "Unit test coverage meets minimum 80% for new code",
+        "External API calls mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Error handling for API failures with user-friendly messages"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "AGENT-002",
+      "category": "integration",
+      "description": "Google Assistant integration - Voice inventory queries",
+      "phase": 8,
+      "useCase": null,
+      "priority": "future",
+      "steps": [
+        "Create Google Assistant Action",
+        "Implement account linking",
+        "Support voice queries ('Where is my passport?')",
+        "Return spoken and visual responses",
+        "Handle follow-up questions",
+        "Publish to Assistant directory"
+      ],
+      "passes": false,
+      "dependencies": [
+        "INT-005",
+        "INT-001"
+      ],
+      "acceptanceCriteria": [
+        "Google Assistant Action created and configured",
+        "Account linking connects Assistant to Possessions",
+        "Voice queries supported ('Where is my passport?')",
+        "Responses optimized for spoken and visual display",
+        "Follow-up questions handled in conversation",
+        "Action published to Assistant directory",
+        "External API failures are handled with retry and fallback",
+        "API keys are stored securely (not in client code)",
+        "Rate limits are respected with backoff strategy",
+        "Unit test coverage meets minimum 80% for new code",
+        "External API calls mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Error handling for API failures with user-friendly messages"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "AGENT-003",
+      "category": "integration",
+      "description": "Alexa Skill - Voice inventory for Echo devices",
+      "phase": 8,
+      "useCase": null,
+      "priority": "future",
+      "steps": [
+        "Create Alexa Skill for Possessions",
+        "Implement account linking",
+        "Support natural voice queries",
+        "Design voice-optimized responses",
+        "Handle multi-turn conversations",
+        "Publish to Alexa Skills store"
+      ],
+      "passes": false,
+      "dependencies": [
+        "INT-005",
+        "INT-001"
+      ],
+      "acceptanceCriteria": [
+        "Alexa Skill created for Possessions",
+        "Account linking authenticates Echo users",
+        "Natural voice queries interpreted correctly",
+        "Voice-optimized responses are concise and clear",
+        "Multi-turn conversations maintain context",
+        "Skill published to Alexa Skills store",
+        "External API failures are handled with retry and fallback",
+        "API keys are stored securely (not in client code)",
+        "Rate limits are respected with backoff strategy",
+        "Unit test coverage meets minimum 80% for new code",
+        "External API calls mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Error handling for API failures with user-friendly messages"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "AGENT-005",
+      "category": "integration",
+      "description": "Zapier / Make integration - Workflow automation",
+      "phase": 8,
+      "useCase": null,
+      "priority": "future",
+      "steps": [
+        "Create Zapier app for Possessions",
+        "Support triggers (item added, moved, verified)",
+        "Support actions (search, get report)",
+        "Create Make.com integration",
+        "Document automation recipes",
+        "Track automation usage"
+      ],
+      "passes": false,
+      "dependencies": [
+        "INT-001",
+        "INT-006"
+      ],
+      "acceptanceCriteria": [
+        "Zapier app created for Possessions",
+        "Triggers: item.added, item.moved, item.verified",
+        "Actions: search inventory, get report",
+        "Make.com integration provides similar capabilities",
+        "Automation recipes documented",
+        "Automation usage tracked for analytics",
+        "External API failures are handled with retry and fallback",
+        "API keys are stored securely (not in client code)",
+        "Rate limits are respected with backoff strategy",
+        "Unit test coverage meets minimum 80% for new code",
+        "External API calls mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Error handling for API failures with user-friendly messages"
+      ],
+      "status": "todo"
+    }
+  ]
+}
