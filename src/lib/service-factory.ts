@@ -11,6 +11,8 @@ import { InsuranceService } from '@/services/insurance';
 import { CategorizationService } from '@/services/categorization';
 import { ItemCorrectionService } from '@/services/correction';
 import { SyncService, getSyncService } from '@/services/sync';
+import { PhotoService, getPhotoService } from '@/services/photo';
+import { ProjectsService } from '@/services/projects';
 
 /**
  * Service Factory
@@ -86,5 +88,13 @@ export class ServiceFactory {
 
   getSyncService(): SyncService {
     return getSyncService();
+  }
+
+  getPhotoService(): PhotoService {
+    return getPhotoService();
+  }
+
+  getProjectsService(): ProjectsService {
+    return new ProjectsService(this.database);
   }
 }

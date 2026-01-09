@@ -34,6 +34,20 @@ export const itemQueue = new Queue('item', {
   },
 });
 
+// Photo upload queue - for background photo uploads to cloud storage
+export const photoQueue = new Queue('photo', {
+  connection: redisConnection,
+  defaultJobOptions: {
+    attempts: 5, // More retries for network operations
+    backoff: {
+      type: 'exponential',
+      delay: 1000,
+    },
+    removeOnComplete: 100,
+    removeOnFail: 500,
+  },
+});
+
 /**
  * Job Type Definitions
  */
@@ -53,4 +67,23 @@ export interface ItemJobData {
   itemIds: string[];
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   data?: Record<string, any>;
+}
+
+export interface PhotoJobData {
+  photoId: string;
+  userId: string;
+  itemId?: string;
+  imageData: string; // Base64 encoded image data
+  mimeType: string;
+  originalFileName?: string;
+}
+
+export interface PhotoJobResult {
+  photoId: string;
+  originalUrl: string;
+  thumbnailUrl: string;
+  size: number;
+  mimeType: string;
+  width?: number;
+  height?: number;
 }

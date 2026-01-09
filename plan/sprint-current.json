@@ -1,44 +1,42 @@
 {
   "sprintId": "sprint-005",
-  "startedAt": "2026-01-09T08:33:07.000Z",
+  "startedAt": "2026-01-09T12:45:00Z",
   "status": "in_progress",
+  "goal": "Complete Phase 2 foundation items and advance cloud sync capabilities",
   "items": [
     {
-      "id": "UI-008",
-      "status": "rejected",
-      "attempts": 3,
-      "maxAttempts": 2,
-      "rejectionNotes": "Auto-rejected: Validation failed"
-    },
-    {
-      "id": "UI-010",
-      "status": "rejected",
-      "attempts": 2,
-      "maxAttempts": 2,
-      "rejectionNotes": "Auto-rejected: Validation failed"
-    },
-    {
-      "id": "DATA-009",
-      "status": "pending",
-      "attempts": 0,
+      "id": "F2-003",
+      "title": "Cloud sync service - Sync local data to cloud",
+      "status": "passed",
+      "attempts": 1,
       "maxAttempts": 2,
       "rejectionNotes": null
     },
     {
-      "id": "L1-001",
-      "status": "pending",
-      "attempts": 0,
+      "id": "F2-004",
+      "title": "Photo upload service - Store photos in cloud storage",
+      "status": "passed",
+      "attempts": 1,
       "maxAttempts": 2,
       "rejectionNotes": null
     },
     {
       "id": "C3-001",
-      "status": "pending",
-      "attempts": 0,
+      "title": "Collections/Projects service - Group items for workflows",
+      "status": "passed",
+      "attempts": 1,
+      "maxAttempts": 2,
+      "rejectionNotes": null
+    },
+    {
+      "id": "B2-001",
+      "title": "Batch capture mode - Rapid multi-photo capture",
+      "status": "review",
+      "attempts": 1,
       "maxAttempts": 2,
       "rejectionNotes": null
     }
   ],
-  "completedCount": 0,
+  "completedCount": 3,
   "failedCount": 0
 }

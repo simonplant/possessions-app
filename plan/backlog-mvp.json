@@ -974,7 +974,7 @@
         "Handle sync conflicts with last-write-wins",
         "Show sync status indicator in UI"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "F1-002",
         "F2-002"
@@ -991,10 +991,7 @@
         "Sync conflict shows both versions for user resolution",
         "Sync failure preserves local changes for retry"
       ],
-      "status": "todo",
-      "readyForSprint": true,
-      "groomedAt": "2026-01-09",
-      "groomingNotes": "Ready for sprint. Dependencies F1-002 and F2-002 are both passing. Clear AC with 10 testable criteria. Implementation steps well-defined. Consider splitting UI sync indicator into separate item if scope grows."
+      "status": "done"
     },
     {
       "id": "F2-004",
@@ -1011,7 +1008,7 @@
         "Update item records with cloud URLs",
         "Handle upload failures with retry queue"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "F2-002"
       ],
@@ -1027,10 +1024,7 @@
         "Upload of unsupported file type returns 400 with allowed types",
         "Upload size limit enforced with clear error message"
       ],
-      "status": "todo",
-      "readyForSprint": true,
-      "groomedAt": "2026-01-09",
-      "groomingNotes": "Ready for sprint. Dependency F2-002 is passing. Previous sprint-004 failure - needs fresh implementation approach. Consider using existing queue infrastructure (BullMQ). Thumbnail generation can use sharp library."
+      "status": "done"
     },
     {
       "id": "B2-001",
@@ -1595,7 +1589,7 @@
         "Track project progress (items processed/total)",
         "Allow project archival on completion"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "B1-004"
       ],
@@ -1614,7 +1608,7 @@
         "All code passes TypeScript strict mode without errors",
         "Invalid input returns appropriate error response"
       ],
-      "status": "todo",
+      "status": "done",
       "readyForSprint": true,
       "groomedAt": "2026-01-09",
       "groomingNotes": "Ready for sprint. Dependency B1-004 is passing. Phase 3 but selected for current sprint - blocks WF-001. Existing moving_projects table may partially satisfy this. Review if moving_projects can be generalized or if separate projects table needed."

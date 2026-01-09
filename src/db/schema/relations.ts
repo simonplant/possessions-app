@@ -8,6 +8,7 @@ import { itemHistory } from './item-history';
 import { movingProjects, movingTasks } from './moving-projects';
 import { valuations } from './valuations';
 import { insurancePolicies, itemInsurance } from './insurance';
+import { projects, projectItems } from './projects';
 
 // User relations
 export const usersRelations = relations(users, ({ many }) => ({
@@ -16,6 +17,7 @@ export const usersRelations = relations(users, ({ many }) => ({
   containers: many(containers),
   movingProjects: many(movingProjects),
   insurancePolicies: many(insurancePolicies),
+  projects: many(projects),
 }));
 
 // Item relations
@@ -39,6 +41,7 @@ export const itemsRelations = relations(items, ({ one, many }) => ({
   history: many(itemHistory),
   valuations: many(valuations),
   insurance: many(itemInsurance),
+  projectItems: many(projectItems),
 }));
 
 // Property relations
@@ -122,5 +125,25 @@ export const movingTasksRelations = relations(movingTasks, ({ one }) => ({
   project: one(movingProjects, {
     fields: [movingTasks.projectId],
     references: [movingProjects.id],
+  }),
+}));
+
+// Project relations (C3-001)
+export const projectsRelations = relations(projects, ({ one, many }) => ({
+  user: one(users, {
+    fields: [projects.userId],
+    references: [users.id],
+  }),
+  projectItems: many(projectItems),
+}));
+
+export const projectItemsRelations = relations(projectItems, ({ one }) => ({
+  project: one(projects, {
+    fields: [projectItems.projectId],
+    references: [projects.id],
+  }),
+  item: one(items, {
+    fields: [projectItems.itemId],
+    references: [items.id],
   }),
 }));

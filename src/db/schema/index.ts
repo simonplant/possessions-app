@@ -16,4 +16,7 @@ export * from './moving-projects';
 export * from './valuations';
 export * from './insurance';
 
+// Projects/Collections (Phase 3)
+export * from './projects';
+
 export * from './relations';

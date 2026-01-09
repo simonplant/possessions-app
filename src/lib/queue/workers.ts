@@ -1,7 +1,10 @@
 import { Worker, Job } from 'bullmq';
 import { redisConnection } from './connection';
-import { VisionJobData, ItemJobData } from './queues';
+import { VisionJobData, ItemJobData, PhotoJobData, PhotoJobResult } from './queues';
 import { ServiceFactory } from '../service-factory';
+import { writeFile, mkdir } from 'fs/promises';
+import { join } from 'path';
+import { getPhotoService } from '@/services/photo';
 
 /**
  * Vision Worker
@@ -87,8 +90,118 @@ export const itemWorker = new Worker<ItemJobData>(
   }
 );
 
+/**
+ * Photo Worker
+ * Processes photo uploads and thumbnail generation
+ */
+export const photoWorker = new Worker<PhotoJobData, PhotoJobResult>(
+  'photo',
+  async (job: Job<PhotoJobData>) => {
+    const { photoId, itemId, imageData, mimeType } = job.data;
+    // userId is available in job.data for logging/auditing if needed
+
+    const photoService = getPhotoService();
+    const extension = photoService.getExtensionFromMimeType(mimeType);
+    const urls = photoService.generateUrls(photoId, extension);
+
+    // Decode base64 image data
+    const base64Data = imageData.includes(',') ? imageData.split(',')[1] : imageData;
+    const buffer = Buffer.from(base64Data, 'base64');
+
+    await job.updateProgress(10);
+
+    // Determine storage path
+    const uploadDir = join(process.cwd(), 'public', 'uploads');
+
+    // Ensure upload directory exists
+    await mkdir(uploadDir, { recursive: true });
+
+    // Save original image
+    const originalPath = join(uploadDir, `${photoId}.${extension}`);
+    await writeFile(originalPath, buffer);
+
+    await job.updateProgress(40);
+
+    // Generate thumbnail using sharp (imported dynamically to avoid issues in environments without sharp)
+    let originalWidth: number | undefined;
+    let originalHeight: number | undefined;
+
+    try {
+      // Dynamic import of sharp
+      const sharp = (await import('sharp')).default;
+
+      // Get original dimensions
+      const metadata = await sharp(buffer).metadata();
+      originalWidth = metadata.width;
+      originalHeight = metadata.height;
+
+      // Generate thumbnail
+      const config = photoService.getConfig();
+      const thumbnailBuffer = await sharp(buffer)
+        .resize(config.thumbnailWidth, config.thumbnailHeight, {
+          fit: 'cover',
+          position: 'centre',
+        })
+        .jpeg({ quality: 80 })
+        .toBuffer();
+
+      // Save thumbnail (always as jpg for consistency)
+      const thumbnailPath = join(uploadDir, `${photoId}_thumb.jpg`);
+      await writeFile(thumbnailPath, thumbnailBuffer);
+    } catch (sharpError) {
+      // If sharp fails, create a copy as thumbnail (fallback)
+      console.warn('Sharp thumbnail generation failed, using original as thumbnail:', sharpError);
+      const thumbnailPath = join(uploadDir, `${photoId}_thumb.${extension}`);
+      await writeFile(thumbnailPath, buffer);
+    }
+
+    await job.updateProgress(80);
+
+    // If itemId is provided, update the item with the photo URL
+    if (itemId) {
+      try {
+        const factory = ServiceFactory.getInstance();
+        const inventoryService = factory.getInventoryService();
+
+        // Get current item to append to images array
+        const item = await inventoryService.getItem(itemId);
+        if (item) {
+          const currentImages = (item.images as string[]) || [];
+          await inventoryService.updateItem(itemId, {
+            images: [...currentImages, urls.originalUrl],
+          });
+        }
+      } catch (updateError) {
+        // Log but don't fail the upload - the photo is saved
+        console.error('Failed to update item with photo URL:', updateError);
+      }
+    }
+
+    await job.updateProgress(100);
+
+    // Adjust thumbnail URL extension if we generated a jpg thumbnail
+    const thumbnailUrl = urls.thumbnailUrl.replace(`.${extension}`, '.jpg');
+
+    const result: PhotoJobResult = {
+      photoId,
+      originalUrl: urls.originalUrl,
+      thumbnailUrl,
+      size: buffer.length,
+      mimeType,
+      width: originalWidth,
+      height: originalHeight,
+    };
+
+    return result;
+  },
+  {
+    connection: redisConnection,
+    concurrency: 3, // Process 3 photos concurrently
+  }
+);
+
 // Error handling for workers
-[visionWorker, itemWorker].forEach((worker) => {
+[visionWorker, itemWorker, photoWorker].forEach((worker) => {
   worker.on('completed', (job) => {
     console.log(`Job ${job.id} in queue ${job.queueName} completed`);
   });
