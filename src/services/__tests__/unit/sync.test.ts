@@ -641,7 +641,7 @@ describe('SyncService', () => {
           ],
         }); // items
 
-      const result = await syncService.pullChanges('user-123');
+      await syncService.pullChanges('user-123');
 
       // In jsdom, IndexedDB may not be fully available
       // We just verify the API fetches happened and errors are handled gracefully

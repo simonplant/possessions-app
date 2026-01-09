@@ -617,6 +617,7 @@ export function BatchCaptureMode({
                   className="w-16 h-16 rounded-lg overflow-hidden border-2 border-gray-600 focus:border-blue-500 focus:outline-none transition-colors"
                   aria-label={`Photo ${index + 1}${photo.aiResult?.name ? `: ${photo.aiResult.name}` : ''}`}
                 >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={`data:image/jpeg;base64,${photo.thumbnail}`}
                     alt={`Captured item ${index + 1}`}

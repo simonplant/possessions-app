@@ -323,6 +323,7 @@ export default function LocationDetailPage() {
                 >
                   <div className="flex items-start gap-3">
                     {item.photoUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element
                       <img
                         src={item.photoUrl}
                         alt=""

@@ -257,6 +257,7 @@ export default function QuickCreateContainerPage() {
 
             {/* Photo Preview */}
             <div className="rounded-lg overflow-hidden bg-gray-100">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={`data:image/jpeg;base64,${photoData}`}
                 alt="Container"

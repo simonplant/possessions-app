@@ -59,9 +59,9 @@ export default function MoveDetailPage() {
     }
   }
 
-   
   useEffect(() => {
     loadProject();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [params.id]);
 
   async function handleDelete() {

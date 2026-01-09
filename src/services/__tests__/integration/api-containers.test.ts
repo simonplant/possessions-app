@@ -41,7 +41,7 @@ describe('Containers API Integration', () => {
       const oldKitchen = await createTestLocation(oldHome.id, { name: 'Kitchen', type: 'room' });
 
       // Create moving boxes in old home
-      const box1 = await service.createContainer({
+      await service.createContainer({
         userId: testUserId,
         name: 'Box #1 - Kitchen Dishes',
         type: 'box',
@@ -49,7 +49,7 @@ describe('Containers API Integration', () => {
         currentLocationId: oldKitchen.id,
       });
 
-      const box2 = await service.createContainer({
+      await service.createContainer({
         userId: testUserId,
         name: 'Box #2 - Kitchen Utensils',
         type: 'box',
@@ -137,7 +137,7 @@ describe('Containers API Integration', () => {
       const shelfB = await createTestLocation(storage.id, { name: 'Shelf B', type: 'shelf' });
 
       // Place boxes on different shelves
-      const box1 = await service.createContainer({
+      await service.createContainer({
         userId: testUserId,
         name: 'Winter Clothes',
         type: 'bin',
@@ -145,7 +145,7 @@ describe('Containers API Integration', () => {
         currentLocationId: shelfA.id,
       });
 
-      const box2 = await service.createContainer({
+      await service.createContainer({
         userId: testUserId,
         name: 'Holiday Decorations',
         type: 'bin',
@@ -153,7 +153,7 @@ describe('Containers API Integration', () => {
         currentLocationId: shelfB.id,
       });
 
-      const box3 = await service.createContainer({
+      await service.createContainer({
         userId: testUserId,
         name: 'Old Electronics',
         type: 'box',
@@ -203,21 +203,21 @@ describe('Containers API Integration', () => {
       const container = await createTestContainer(testUserId, home.id, { name: 'Kitchen Box' });
 
       // Add items to container
-      const item1 = await createTestItem(testUserId, {
+      await createTestItem(testUserId, {
         name: 'Coffee Maker',
         currentPropertyId: home.id,
         currentContainerId: container.id,
         state: 'PACKED',
       });
 
-      const item2 = await createTestItem(testUserId, {
+      await createTestItem(testUserId, {
         name: 'Blender',
         currentPropertyId: home.id,
         currentContainerId: container.id,
         state: 'PACKED',
       });
 
-      const item3 = await createTestItem(testUserId, {
+      await createTestItem(testUserId, {
         name: 'Toaster',
         currentPropertyId: home.id,
         currentContainerId: container.id,

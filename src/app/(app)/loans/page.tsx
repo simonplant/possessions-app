@@ -74,6 +74,7 @@ export default async function LoansPage() {
                     <td className="px-6 py-4 whitespace-nowrap">
                       <div className="flex items-center">
                         {item.images && (item.images as string[]).length > 0 ? (
+                          // eslint-disable-next-line @next/next/no-img-element
                           <img
                             src={(item.images as string[])[0]}
                             alt={item.name}

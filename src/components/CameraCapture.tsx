@@ -141,6 +141,7 @@ export function CameraCapture({
         <div className="space-y-4">
           {/* Image Preview */}
           <div className="relative rounded-lg overflow-hidden bg-gray-100">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={capturedImage}
               alt="Captured"

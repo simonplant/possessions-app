@@ -468,7 +468,7 @@ describe('MovingService', () => {
       });
 
       const task1 = await service.createTask({ projectId: project.id, title: 'Task 1' });
-      const task2 = await service.createTask({ projectId: project.id, title: 'Task 2' });
+      await service.createTask({ projectId: project.id, title: 'Task 2' });
 
       await service.completeTask(task1.id);
 

@@ -123,7 +123,7 @@ describe('Moving Workflow API Integration', () => {
       });
 
       // Project 1: Main house move
-      const project1 = await movingService.createProject({
+      await movingService.createProject({
         userId: testUserId,
         name: 'Main Move',
         fromPropertyId: home1.id,
@@ -133,7 +133,7 @@ describe('Moving Workflow API Integration', () => {
       });
 
       // Project 2: Moving items to storage
-      const project2 = await movingService.createProject({
+      await movingService.createProject({
         userId: testUserId,
         name: 'To Storage',
         fromPropertyId: home1.id,
@@ -301,9 +301,9 @@ describe('Moving Workflow API Integration', () => {
         status: 'planning',
       });
 
-      const task1 = await movingService.createTask({ projectId: project.id, title: 'Task 1' });
+      await movingService.createTask({ projectId: project.id, title: 'Task 1' });
       const task2 = await movingService.createTask({ projectId: project.id, title: 'Task 2' });
-      const task3 = await movingService.createTask({ projectId: project.id, title: 'Task 3' });
+      await movingService.createTask({ projectId: project.id, title: 'Task 3' });
 
       // Delete task 2
       await movingService.deleteTask(task2.id);

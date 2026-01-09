@@ -65,21 +65,21 @@ describe('Items API Integration', () => {
       const home = await createTestProperty(testUserId);
       const kitchen = await createTestLocation(home.id, { name: 'Kitchen' });
 
-      const item1 = await createTestItem(testUserId, {
+      await createTestItem(testUserId, {
         name: 'Coffee Maker',
         currentPropertyId: home.id,
         currentLocationId: kitchen.id,
         category: 'Kitchen',
       });
 
-      const item2 = await createTestItem(testUserId, {
+      await createTestItem(testUserId, {
         name: 'Blender',
         currentPropertyId: home.id,
         currentLocationId: kitchen.id,
         category: 'Kitchen',
       });
 
-      const item3 = await createTestItem(testUserId, {
+      await createTestItem(testUserId, {
         name: 'Toaster',
         currentPropertyId: home.id,
         currentLocationId: kitchen.id,
@@ -345,7 +345,7 @@ describe('Items API Integration', () => {
       expect(item.state).toBe('ACTIVE');
 
       // 2. Pack into box
-      const packed = await service.moveItem({
+      await service.moveItem({
         itemId: item.id,
         toContainerId: movingBox.id,
         actorId: testUserId,

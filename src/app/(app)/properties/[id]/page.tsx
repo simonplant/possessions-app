@@ -79,9 +79,9 @@ export default function PropertyDetailPage() {
     }
   }
 
-   
   useEffect(() => {
     loadProperty();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [params.id]);
 
   async function handleDelete() {

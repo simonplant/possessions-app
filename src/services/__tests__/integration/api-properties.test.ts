@@ -44,21 +44,21 @@ describe('Properties API Integration', () => {
       });
 
       // Add rooms
-      const bedroom = await service.createLocation({
+      await service.createLocation({
         propertyId: home.id,
         name: 'Master Bedroom',
         type: 'room',
         floor: '2nd Floor',
       });
 
-      const kitchen = await service.createLocation({
+      await service.createLocation({
         propertyId: home.id,
         name: 'Kitchen',
         type: 'room',
         floor: '1st Floor',
       });
 
-      const garage = await service.createLocation({
+      await service.createLocation({
         propertyId: home.id,
         name: 'Garage',
         type: 'room',
@@ -130,14 +130,14 @@ describe('Properties API Integration', () => {
     });
 
     it('should track monthly costs for multiple properties', async () => {
-      const home = await service.createProperty({
+      await service.createProperty({
         userId: testUserId,
         name: 'Home',
         type: 'home',
         monthlyCost: '0',
       });
 
-      const storage1 = await service.createProperty({
+      await service.createProperty({
         userId: testUserId,
         name: 'Storage Unit A',
         type: 'storage_unit',
@@ -145,7 +145,7 @@ describe('Properties API Integration', () => {
         costStartDate: '2026-01-01',
       });
 
-      const storage2 = await service.createProperty({
+      await service.createProperty({
         userId: testUserId,
         name: 'Storage Unit B',
         type: 'storage_unit',
@@ -182,13 +182,13 @@ describe('Properties API Integration', () => {
       // Create second user
       const user2 = await createTestUser({ id: 'user2', email: 'user2@example.com' });
 
-      const property1 = await service.createProperty({
+      await service.createProperty({
         userId: testUserId,
         name: 'User 1 Home',
         type: 'home',
       });
 
-      const property2 = await service.createProperty({
+      await service.createProperty({
         userId: user2.id,
         name: 'User 2 Home',
         type: 'home',

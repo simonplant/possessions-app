@@ -6,7 +6,6 @@ import {
   ProjectType,
   ProjectStatus,
   type Project,
-  type NewProject,
   type ProjectItem,
 } from '@/db/schema/projects';
 import { items } from '@/db/schema/items';

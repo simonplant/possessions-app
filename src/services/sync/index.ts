@@ -443,9 +443,9 @@ export class SyncService {
 
   /**
    * Pull latest data from cloud
-   * @param _userId - User ID for filtering (used for auth context in API calls)
    */
-  async pullChanges(_userId: string): Promise<{
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  async pullChanges(userId: string): Promise<{
     success: boolean;
     updated: number;
     errors: string[];

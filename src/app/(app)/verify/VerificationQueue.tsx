@@ -127,6 +127,7 @@ export function VerificationQueue({ items: initialItems }: VerificationQueueProp
         {/* Image */}
         <div className="h-48 bg-gray-100 flex items-center justify-center">
           {currentItem.item.images && currentItem.item.images.length > 0 ? (
+            // eslint-disable-next-line @next/next/no-img-element
             <img
               src={currentItem.item.images[0]}
               alt={currentItem.item.name}

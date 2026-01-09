@@ -50,9 +50,9 @@ export default function ContainerDetailPage() {
     }
   }
 
-   
   useEffect(() => {
     loadContainer();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [params.id]);
 
   async function handleDelete() {

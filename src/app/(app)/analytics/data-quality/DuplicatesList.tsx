@@ -45,6 +45,7 @@ export function DuplicatesList({ duplicates }: DuplicatesListProps) {
               >
                 <div className="flex-shrink-0 w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center overflow-hidden">
                   {item.images && item.images.length > 0 ? (
+                    // eslint-disable-next-line @next/next/no-img-element
                     <img
                       src={item.images[0]}
                       alt={item.name}

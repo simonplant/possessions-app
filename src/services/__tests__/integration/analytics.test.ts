@@ -5,7 +5,6 @@
  */
 
 import { AnalyticsService } from '@/services/analytics';
-import { HistoryService } from '@/services/history';
 import {
   getTestDb,
   cleanDatabase,
@@ -14,17 +13,15 @@ import {
   createTestProperty,
   createTestItem,
 } from '@/lib/test-utils/database';
-import { subMonths, subDays } from 'date-fns';
+import { subMonths } from 'date-fns';
 
 describe('AnalyticsService', () => {
   let service: AnalyticsService;
-  let historyService: HistoryService;
   let testUserId: string;
 
   beforeAll(async () => {
     const db = getTestDb();
     service = new AnalyticsService(db);
-    historyService = new HistoryService(db);
   });
 
   beforeEach(async () => {

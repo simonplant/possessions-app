@@ -52,9 +52,9 @@ export function ValuationHistory({ itemId, currentValue }: ValuationHistoryProps
     }
   }
 
-   
   useEffect(() => {
     fetchValuations();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [itemId]);
 
   const handleAddValuation = async (e: React.FormEvent) => {
