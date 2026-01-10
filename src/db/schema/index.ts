@@ -34,4 +34,7 @@ export * from './api-keys';
 // Households (DATA-004)
 export * from './households';
 
+// Integrations (INTEG-001)
+export * from './integrations';
+
 export * from './relations';

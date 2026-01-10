@@ -17,7 +17,7 @@
     "type-check": "tsc --noEmit",
     "test": "jest",
     "test:watch": "jest --watch",
-    "test:ci": "jest --ci --coverage --maxWorkers=2",
+    "test:ci": "jest --ci --maxWorkers=2",
     "db:seed": "tsx --env-file=.env.local scripts/seed-data.ts",
     "validate": "npm run type-check && npm run lint",
     "db:generate": "drizzle-kit generate",

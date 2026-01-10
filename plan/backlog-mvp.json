@@ -2802,7 +2802,7 @@
         "Support permission levels (admin, editor, viewer)",
         "Show member activity"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "A1-002"
       ],
@@ -2821,10 +2821,7 @@
         "All code passes TypeScript strict mode without errors",
         "Invalid input returns appropriate error response"
       ],
-      "status": "todo",
-      "readyForSprint": true,
-      "groomedAt": "2026-01-10",
-      "groomingNotes": "Ready for sprint. A1-002 (auth) complete. Well-defined household sharing steps."
+      "status": "done"
     },
     {
       "id": "UI-008",
@@ -3056,9 +3053,9 @@
         "Error handling for API failures with user-friendly messages"
       ],
       "status": "todo",
-      "readyForSprint": false,
+      "readyForSprint": true,
       "groomedAt": "2026-01-10",
-      "groomingNotes": "NOT READY - Blocked by PAY-001. Ready once payment integration completes."
+      "groomingNotes": "Ready for sprint. Dependency PAY-001 is complete. L-sized item with 6 steps: integration abstraction, partner config, affiliate tracking, settings UI, analytics, and A/B testing. Creates foundation for partner integrations."
     },
     {
       "id": "INTEG-002",

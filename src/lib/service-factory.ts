@@ -24,6 +24,7 @@ import { PDFReportService } from '@/services/pdf-report';
 import { BluetoothService } from '@/services/bluetooth';
 import { ApiKeyService } from '@/services/api-key';
 import { HouseholdService } from '@/services/household';
+import { IntegrationService } from '@/services/integration';
 
 /**
  * Service Factory
@@ -151,5 +152,9 @@ export class ServiceFactory {
 
   getHouseholdService(): HouseholdService {
     return new HouseholdService(this.database);
+  }
+
+  getIntegrationService(): IntegrationService {
+    return new IntegrationService(this.database);
   }
 }

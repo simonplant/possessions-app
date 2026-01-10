@@ -1,18 +1,18 @@
 {
-  "sprintId": "sprint-028",
-  "startedAt": "2026-01-10T11:01:31Z",
+  "sprintId": "sprint-029",
+  "startedAt": "2026-01-10T16:06:21Z",
   "status": "in_progress",
-  "goal": "Enable households to share inventory with role-based permissions (admin, editor, viewer) so families can collaboratively manage their possessions",
+  "goal": "Create partner integration framework enabling affiliate link tracking, partner configuration management, and A/B testing for monetization features",
   "item": {
-    "id": "DATA-004",
-    "title": "Multi-user households - Shared inventory",
+    "id": "INTEG-001",
+    "title": "Integration framework - Base architecture for partner connections",
     "size": "L",
-    "status": "review",
-    "attempts": 1,
+    "status": "pending",
+    "attempts": 0,
     "maxAttempts": 2,
     "rejectionNotes": null,
-    "selectedAt": "2026-01-10T11:01:31Z",
-    "startedAt": "2026-01-10T08:54:29-07:00",
+    "selectedAt": "2026-01-10T16:06:21Z",
+    "startedAt": "2026-01-10T09:06:36-07:00",
     "completedAt": null,
     "cycleTimeMinutes": null
   },
@@ -24,5 +24,5 @@
     "validate",
     "close"
   ],
-  "notes": "DATA-004 implementation complete: HouseholdService (829 lines), schema (210 lines), tests (1052 lines, 66 tests passing), API routes (5 files). Ready for validation and close."
+  "notes": "L-sized item - requires design review before implementation. Creates foundation for partner integrations: abstraction layer, config system, affiliate tracking, user settings, analytics, and A/B testing."
 }
