@@ -137,14 +137,77 @@ Or simple declarative statements:
 
 | Approach | Items | Purpose |
 |----------|-------|---------|
-| Focused (default) | 1 | Full team works together: UX → Design → Implement → Review |
+| Focused (default) | 1 | Full team works together dynamically based on item needs |
 
 ### Anti-Patterns
 
 - **Over-commitment**: More than 1 item in focused mode
 - **Unclear items**: Vague acceptance criteria
 - **Epics**: Items that are too large (should be broken down)
-- **Skipping UX review**: Missing design guidance leads to rework
+
+---
+
+## MoE (Mixture of Experts) Routing
+
+Dynamic team assignment based on item characteristics. The Planner identifies characteristics, the PM assigns the appropriate team.
+
+### Item Characteristics
+
+| Characteristic | How Identified | Team Member |
+|----------------|----------------|-------------|
+| `hasUI` | Steps mention components, pages, UI, forms, CSS | UX Designer |
+| `hasSchema` | Steps mention schema, tables, columns, Drizzle | Data Engineer |
+| `hasAPI` | Steps mention routes, endpoints, API, REST | (standard path) |
+| `hasCaching` | Steps mention Redis, cache, queue | Data Engineer |
+| `complexity` | Step count, file count, cross-cutting concerns | Design Review if high |
+
+### Routing Rules
+
+```
+IF hasSchema OR hasCaching:
+  → Include Data Engineer
+
+IF hasUI:
+  → Include UX Designer
+
+IF complexity == "high" OR size in ["L", "XL"]:
+  → Include Design Review (developer proposes, tech lead reviews)
+
+IF complexity == "low" AND size in ["XS", "S"] AND NOT hasSchema AND NOT hasUI:
+  → Fast path: Developer only (skip reviews)
+
+OTHERWISE (standard path):
+  → Developer + Code Review + Tester
+```
+
+### Team Compositions
+
+| Item Profile | Characteristics | Assigned Team |
+|--------------|-----------------|---------------|
+| XS bug fix | low, backend only | [developer] |
+| S API endpoint | low/medium, hasAPI | [developer, code-review, tester] |
+| M UI feature | medium, hasUI | [ux-designer, developer, code-review, tester] |
+| M schema change | medium, hasSchema | [data-engineer, developer, code-review, tester] |
+| L full-stack | high, hasUI, hasSchema | [data-engineer, ux-designer, design-review, developer, code-review, tester] |
+
+### Sprint JSON Fields
+
+Items include characteristics for routing:
+
+```json
+{
+  "id": "ITEM-001",
+  "characteristics": {
+    "hasUI": true,
+    "hasSchema": false,
+    "hasAPI": true,
+    "hasCaching": false,
+    "complexity": "medium",
+    "technicalDomains": ["frontend", "api"]
+  },
+  "assignedTeam": ["ux-designer", "developer", "code-review", "tester"]
+}
+```
 
 ---
 
