@@ -1,4 +1,4 @@
-import { eq, and, lt, desc } from 'drizzle-orm';
+import { eq, and, lt, gt, desc } from 'drizzle-orm';
 import type { Database } from '@/db/client';
 import {
   undoOperations,
@@ -7,7 +7,7 @@ import {
   EntityState,
   UndoOperation,
 } from '@/db/schema/undo-operations';
-import { items } from '@/db/schema/items';
+import { items, ItemState } from '@/db/schema/items';
 import { containers } from '@/db/schema/containers';
 import { HistoryService } from '@/services/history';
 
@@ -87,7 +87,7 @@ export class UndoService {
         and(
           eq(undoOperations.userId, userId),
           eq(undoOperations.undone, false),
-          lt(now, undoOperations.expiresAt)
+          gt(undoOperations.expiresAt, now)
         )
       )
       .orderBy(desc(undoOperations.createdAt));
@@ -105,7 +105,7 @@ export class UndoService {
         and(
           eq(undoOperations.userId, userId),
           eq(undoOperations.undone, false),
-          lt(now, undoOperations.expiresAt)
+          gt(undoOperations.expiresAt, now)
         )
       )
       .orderBy(desc(undoOperations.createdAt))
@@ -349,7 +349,7 @@ export class UndoService {
         await this.db
           .update(items)
           .set({
-            state: (data.state as string) || 'ACTIVE',
+            state: (data.state as ItemState) || ItemState.ACTIVE,
             currentPropertyId: (data.currentPropertyId as string) || null,
             currentLocationId: (data.currentLocationId as string) || null,
             currentContainerId: (data.currentContainerId as string) || null,
@@ -391,7 +391,7 @@ export class UndoService {
             name: data.name as string,
             description: (data.description as string) || null,
             category: (data.category as string) || null,
-            state: (data.state as string) || 'ACTIVE',
+            state: (data.state as ItemState) || ItemState.ACTIVE,
             currentPropertyId: (data.currentPropertyId as string) || null,
             currentLocationId: (data.currentLocationId as string) || null,
             currentContainerId: (data.currentContainerId as string) || null,
@@ -468,7 +468,7 @@ export class UndoService {
         await this.db
           .update(items)
           .set({
-            state: (data.state as string) || 'ACTIVE',
+            state: (data.state as ItemState) || ItemState.ACTIVE,
             currentPropertyId: (data.currentPropertyId as string) || null,
             currentLocationId: (data.currentLocationId as string) || null,
             currentContainerId: (data.currentContainerId as string) || null,
