@@ -36,7 +36,9 @@
     "aishore:groom": "./scripts/aishore.sh --groom",
     "architect": "./scripts/architect.sh",
     "architect:update": "./scripts/architect.sh --update-docs",
-    "metrics": "./scripts/metrics.sh"
+    "metrics": "./scripts/metrics.sh",
+    "aishore:batch": "./scripts/aishore.sh --batch",
+    "aishore:batch:10": "./scripts/aishore.sh --batch 10"
   },
   "lint-staged": {
     "*.{js,jsx,ts,tsx}": [

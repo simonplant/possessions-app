@@ -229,6 +229,8 @@ npm run aishore:quick        # Fast mode: validation only, no code review
 npm run aishore:review       # Force code review (even for XS/S items)
 npm run aishore:full         # Full ceremony: design proposal + code review
 npm run aishore:groom        # Standalone backlog grooming (no sprint)
+npm run aishore:batch        # Run 5 sprints in sequence, auto-commit each
+npm run aishore:batch:10     # Run 10 sprints in sequence, auto-commit each
 
 # Metrics & Analysis
 npm run metrics              # View sprint metrics (cycle time, velocity, backlog health)
@@ -307,6 +309,8 @@ Simplified sprint orchestrator: 3 agents, 4 gates, adaptive complexity based on 
 - `--review`: Force code review (even for XS/S)
 - `--full`: Full ceremony (design + review)
 - `--groom`: Standalone backlog grooming (no sprint)
+- `--batch [N]`: Run N sprints in sequence (default: 5), auto-commit each
+- `--auto-commit`: Auto-commit after successful sprint (no prompt)
 - `--skip-preflight`: Skip environment check
 
 ---

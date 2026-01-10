@@ -43,6 +43,13 @@ FORCE_REVIEW=false
 FULL_CEREMONY=false
 GROOM_ONLY=false
 SKIP_PREFLIGHT=false
+BATCH_MODE=false
+BATCH_COUNT=5
+AUTO_COMMIT=false
+
+# Batch tracking
+BATCH_RESULTS=()
+BATCH_START_TIME=""
 
 # === Logging ===
 
@@ -507,6 +514,75 @@ Design approved. Proceed with implementation."
     return 0
 }
 
+# === Batch Functions ===
+
+record_batch_result() {
+    local item_id="$1"
+    local status="$2"
+    local duration="$3"
+    BATCH_RESULTS+=("$item_id:$status:$duration")
+}
+
+show_batch_summary() {
+    local total_time=$(($(date +%s) - BATCH_START_TIME))
+    local passed=0
+    local failed=0
+    local skipped=0
+
+    log_header "BATCH SUMMARY"
+
+    echo "Results:"
+    for result in "${BATCH_RESULTS[@]}"; do
+        local item_id status duration
+        IFS=':' read -r item_id status duration <<< "$result"
+        case "$status" in
+            pass)
+                echo -e "  ${GREEN}✓${NC} $item_id (${duration}s)"
+                passed=$((passed + 1))
+                ;;
+            fail)
+                echo -e "  ${RED}✗${NC} $item_id (${duration}s)"
+                failed=$((failed + 1))
+                ;;
+            skip)
+                echo -e "  ${YELLOW}○${NC} $item_id (skipped)"
+                skipped=$((skipped + 1))
+                ;;
+        esac
+    done
+
+    echo ""
+    echo "Statistics:"
+    echo "  Total sprints: ${#BATCH_RESULTS[@]}"
+    echo "  Passed: $passed"
+    echo "  Failed: $failed"
+    echo "  Skipped: $skipped"
+    echo "  Total time: $((total_time / 60))m $((total_time % 60))s"
+
+    if [[ $passed -gt 0 ]]; then
+        echo ""
+        log_success "Batch complete: $passed items shipped!"
+    fi
+}
+
+auto_commit_sprint() {
+    local item_id="$1"
+    local desc="$2"
+
+    if [[ -z "$(git diff --cached --name-only)" ]]; then
+        log_warning "No staged changes to commit"
+        return 0
+    fi
+
+    git commit -m "$(cat <<EOF
+feat: implement $item_id - $desc
+
+Co-Authored-By: Claude <noreply@anthropic.com>
+EOF
+)"
+    log_success "Committed: $item_id"
+}
+
 show_help() {
     echo "aiShore v0.1 - AI Engineering Team Orchestrator"
     echo "Your onshore AI development team"
@@ -519,6 +595,8 @@ show_help() {
     echo "  --full           Full ceremony (design + code review)"
     echo "  --groom          Standalone backlog grooming (no sprint)"
     echo "  --skip-preflight Skip environment pre-flight check"
+    echo "  --batch [N]      Run N sprints in sequence (default: 5), auto-commit each"
+    echo "  --auto-commit    Auto-commit after successful sprint (no prompt)"
     echo "  -h, --help       Show this help"
     echo ""
     echo "Flow by size (default):"
@@ -531,6 +609,8 @@ show_help() {
     echo "  $0 --groom       # Groom backlog only"
     echo "  $0 --quick       # Fast validation only"
     echo "  $0 --full        # Full ceremony for any size"
+    echo "  $0 --batch       # Run 5 sprints, auto-commit each"
+    echo "  $0 --batch 10    # Run 10 sprints, auto-commit each"
 }
 
 main() {
@@ -557,6 +637,19 @@ main() {
                 SKIP_PREFLIGHT=true
                 shift
                 ;;
+            --batch)
+                BATCH_MODE=true
+                AUTO_COMMIT=true
+                if [[ -n "$2" && "$2" =~ ^[0-9]+$ ]]; then
+                    BATCH_COUNT="$2"
+                    shift
+                fi
+                shift
+                ;;
+            --auto-commit)
+                AUTO_COMMIT=true
+                shift
+                ;;
             -h|--help)
                 show_help
                 exit 0
@@ -572,12 +665,17 @@ main() {
     check_deps
     cd "$PROJECT_ROOT"
 
-    # Check for crashed run
+    # Check for crashed run - auto-clear in batch mode
     if check_checkpoint; then
-        read -p "Clear checkpoint and start fresh? [y/N] " clear_ckpt
-        if [[ $clear_ckpt == [yY] ]]; then
+        if [[ "$BATCH_MODE" == "true" ]]; then
             clear_checkpoint
-            log_success "Checkpoint cleared"
+            log_success "Checkpoint auto-cleared (batch mode)"
+        else
+            read -p "Clear checkpoint and start fresh? [y/N] " clear_ckpt
+            if [[ $clear_ckpt == [yY] ]]; then
+                clear_checkpoint
+                log_success "Checkpoint cleared"
+            fi
         fi
     fi
 
@@ -601,7 +699,11 @@ main() {
     echo "Team: Tech Lead, Developer, Validator"
     echo "Flow: Start → Implement → [Review] → Validate → Close"
     echo ""
-    if [[ "$QUICK_MODE" == "true" ]]; then
+
+    # Show mode
+    if [[ "$BATCH_MODE" == "true" ]]; then
+        echo -e "Mode: ${MAGENTA}BATCH ($BATCH_COUNT sprints, auto-commit)${NC}"
+    elif [[ "$QUICK_MODE" == "true" ]]; then
         echo -e "Mode: ${YELLOW}QUICK (validation only)${NC}"
     elif [[ "$FULL_CEREMONY" == "true" ]]; then
         echo -e "Mode: ${CYAN}FULL (design + review)${NC}"
@@ -612,9 +714,77 @@ main() {
     fi
     echo ""
 
-    # Run sprint
+    # === BATCH MODE ===
+    if [[ "$BATCH_MODE" == "true" ]]; then
+        BATCH_START_TIME=$(date +%s)
+        local sprint_num=0
+        local consecutive_failures=0
+        local max_consecutive_failures=3
+
+        while [[ $sprint_num -lt $BATCH_COUNT ]]; do
+            sprint_num=$((sprint_num + 1))
+            log_header "BATCH SPRINT $sprint_num of $BATCH_COUNT"
+
+            local sprint_start=$(date +%s)
+            local item_id=""
+            local item_desc=""
+
+            if run_sprint; then
+                local sprint_end=$(date +%s)
+                local sprint_duration=$((sprint_end - sprint_start))
+
+                item_id=$(jq -r '.item.id' "$PLAN_DIR/sprint-current.json" 2>/dev/null || echo "unknown")
+                item_desc=$(jq -r '.item.description // .item.id' "$PLAN_DIR/sprint-current.json" 2>/dev/null || echo "")
+
+                # Auto-commit
+                auto_commit_sprint "$item_id" "$item_desc"
+
+                record_batch_result "$item_id" "pass" "$sprint_duration"
+                consecutive_failures=0
+
+                log_success "Sprint $sprint_num complete: $item_id"
+            else
+                local sprint_end=$(date +%s)
+                local sprint_duration=$((sprint_end - sprint_start))
+
+                item_id=$(jq -r '.item.id' "$PLAN_DIR/sprint-current.json" 2>/dev/null || echo "unknown")
+
+                # Reset any staged changes on failure
+                git reset HEAD 2>/dev/null || true
+
+                record_batch_result "$item_id" "fail" "$sprint_duration"
+                consecutive_failures=$((consecutive_failures + 1))
+
+                log_error "Sprint $sprint_num failed: $item_id"
+
+                # Check if backlog is empty
+                if [[ "$item_id" == "unknown" || "$item_id" == "null" ]]; then
+                    log_warning "Backlog appears empty, stopping batch"
+                    break
+                fi
+
+                # Stop if too many consecutive failures
+                if [[ $consecutive_failures -ge $max_consecutive_failures ]]; then
+                    log_error "Too many consecutive failures ($max_consecutive_failures), stopping batch"
+                    break
+                fi
+            fi
+
+            # Clear checkpoint between sprints
+            clear_checkpoint
+        done
+
+        show_batch_summary
+        exit 0
+    fi
+
+    # === SINGLE SPRINT MODE ===
     if run_sprint; then
         log_header "SPRINT COMPLETE"
+
+        local item_id item_desc
+        item_id=$(jq -r '.item.id' "$PLAN_DIR/sprint-current.json" 2>/dev/null || echo "item")
+        item_desc=$(jq -r '.item.description // .item.id' "$PLAN_DIR/sprint-current.json" 2>/dev/null || echo "")
 
         echo ""
         echo "Staged changes:"
@@ -623,19 +793,15 @@ main() {
         git diff --cached --stat 2>/dev/null || true
         echo ""
 
-        read -p "Commit? [y/N] " confirm
-        if [[ $confirm == [yY] ]]; then
-            local item_id
-            item_id=$(jq -r '.item.id' "$PLAN_DIR/sprint-current.json" 2>/dev/null || echo "item")
-            git commit -m "$(cat <<EOF
-feat: implement $item_id
-
-Co-Authored-By: Claude <noreply@anthropic.com>
-EOF
-)"
-            log_success "Committed!"
+        if [[ "$AUTO_COMMIT" == "true" ]]; then
+            auto_commit_sprint "$item_id" "$item_desc"
         else
-            log_warning "Changes remain staged. Review with: git diff --cached"
+            read -p "Commit? [y/N] " confirm
+            if [[ $confirm == [yY] ]]; then
+                auto_commit_sprint "$item_id" "$item_desc"
+            else
+                log_warning "Changes remain staged. Review with: git diff --cached"
+            fi
         fi
     else
         log_error "Sprint failed"
