@@ -36,7 +36,8 @@
     "team:groom:full": "./scripts/groom.sh --with-architect",
     "team:full": "./scripts/groom.sh && ./scripts/team.sh 1",
     "architect": "./scripts/architect.sh",
-    "architect:update": "./scripts/architect.sh --update-docs"
+    "architect:update": "./scripts/architect.sh --update-docs",
+    "metrics": "./scripts/metrics.sh"
   },
   "lint-staged": {
     "*.{js,jsx,ts,tsx}": [

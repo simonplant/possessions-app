@@ -133,6 +133,44 @@ rollback_item() {
     git reset HEAD 2>/dev/null || true
 }
 
+# Record timestamp for item lifecycle tracking
+record_item_timestamp() {
+    local item_id="$1"
+    local field="$2"  # startedAt, completedAt
+    local timestamp
+    timestamp=$(date -Iseconds)
+
+    jq --arg id "$item_id" --arg ts "$timestamp" --arg field "$field" \
+        '.items = [.items[] | if .id == $id then .[$field] = $ts else . end]' \
+        "$PLAN_DIR/sprint-current.json" > "$PLAN_DIR/sprint-current.json.tmp" && \
+        mv "$PLAN_DIR/sprint-current.json.tmp" "$PLAN_DIR/sprint-current.json"
+}
+
+# Calculate and record cycle time when item completes
+record_cycle_time() {
+    local item_id="$1"
+    local started_at completed_at cycle_minutes
+
+    # Get timestamps from sprint-current.json
+    started_at=$(jq -r --arg id "$item_id" '.items[] | select(.id == $id) | .startedAt // empty' "$PLAN_DIR/sprint-current.json")
+    completed_at=$(jq -r --arg id "$item_id" '.items[] | select(.id == $id) | .completedAt // empty' "$PLAN_DIR/sprint-current.json")
+
+    if [[ -n "$started_at" && -n "$completed_at" ]]; then
+        # Calculate minutes between timestamps
+        local start_epoch end_epoch
+        start_epoch=$(date -d "$started_at" +%s 2>/dev/null || echo "0")
+        end_epoch=$(date -d "$completed_at" +%s 2>/dev/null || echo "0")
+        if [[ $start_epoch -gt 0 && $end_epoch -gt 0 ]]; then
+            cycle_minutes=$(( (end_epoch - start_epoch) / 60 ))
+            jq --arg id "$item_id" --argjson mins "$cycle_minutes" \
+                '.items = [.items[] | if .id == $id then .cycleTimeMinutes = $mins else . end]' \
+                "$PLAN_DIR/sprint-current.json" > "$PLAN_DIR/sprint-current.json.tmp" && \
+                mv "$PLAN_DIR/sprint-current.json.tmp" "$PLAN_DIR/sprint-current.json"
+            log_success "Cycle time for $item_id: ${cycle_minutes} minutes"
+        fi
+    fi
+}
+
 # Run an agent with specified model
 # Sets LAST_AGENT_OUTPUT to the output file path
 run_agent() {
@@ -403,6 +441,15 @@ run_sprint() {
 
     log_header "SPRINT $sprint_num - PLANNING PHASE"
 
+    # Check ready buffer - auto-trigger grooming if too low
+    local ready_count
+    ready_count=$(jq '[.items[] | select(.readyForSprint == true and .passes != true)] | length' "$PLAN_DIR/backlog-mvp.json" 2>/dev/null || echo "0")
+    if [[ $ready_count -lt 3 ]]; then
+        log_warning "Ready buffer low ($ready_count items). Consider running: npm run team:groom"
+    else
+        log_success "Ready buffer healthy ($ready_count items)"
+    fi
+
     # Run planner to select items
     run_agent "planner" "$MODEL_SONNET"
 
@@ -495,6 +542,11 @@ run_sprint() {
                 log_success "Design approved - proceeding to implementation"
             fi
 
+            # Record start timestamp (first attempt only)
+            if [[ $attempts -eq 1 ]]; then
+                record_item_timestamp "$item_id" "startedAt"
+            fi
+
             # Run developer (implementation)
             local dev_context="mode: implement
 
@@ -540,6 +592,9 @@ IMPORTANT: This is retry attempt $attempts. Check rejectionNotes in sprint-curre
             if [[ "$QUICK_MODE" == "true" ]]; then
                 log_success "Item $item_id: PASSED (quick mode)"
                 item_passed=true
+                # Record completion timestamp and cycle time
+                record_item_timestamp "$item_id" "completedAt"
+                record_cycle_time "$item_id"
                 jq --arg id "$item_id" '.items = [.items[] | if .id == $id then .passes = true | .status = "done" else . end]' \
                     "$PLAN_DIR/backlog-mvp.json" > "$PLAN_DIR/backlog-mvp.json.tmp" && \
                     mv "$PLAN_DIR/backlog-mvp.json.tmp" "$PLAN_DIR/backlog-mvp.json"
@@ -555,6 +610,9 @@ IMPORTANT: This is retry attempt $attempts. Check rejectionNotes in sprint-curre
             if check_signal "REVIEW_PASS"; then
                 log_success "Item $item_id: PASSED"
                 item_passed=true
+                # Record completion timestamp and cycle time
+                record_item_timestamp "$item_id" "completedAt"
+                record_cycle_time "$item_id"
             elif check_signal "REVIEW_REJECT"; then
                 if [[ $attempts -lt $max_attempts ]]; then
                     log_warning "Item $item_id: REJECTED - will retry"

@@ -41,7 +41,25 @@ Select **exactly 1 item** per sprint:
 - **Quality over quantity**: Deep collaboration on a single story
 - **Prefer substantial items**: 4-6 steps that benefit from team input
 
-### 4. Anti-Patterns to Avoid
+### 4. Size Estimation
+
+Estimate the size of selected items using T-shirt sizing:
+
+| Size | Time | Indicators |
+|------|------|------------|
+| XS | ~15 min | Trivial fix, 1-2 steps, single file |
+| S | ~30 min | Small feature, 2-3 steps, few files |
+| M | ~60 min | Medium feature, 3-5 steps, multiple files |
+| L | ~120 min | Complex feature, 5-7 steps, cross-cutting |
+| XL | ~240 min | Should be split into smaller items |
+
+Base your estimate on:
+- Number of implementation steps
+- Complexity of acceptance criteria
+- Dependencies and integration points
+- Similar completed items from progress.txt
+
+### 5. Anti-Patterns to Avoid
 
 - **Over-commitment**: Never select more than 1 item
 - **Unclear items**: Skip items with vague acceptance criteria (flag for grooming)
@@ -58,15 +76,20 @@ Write to `plan/sprint-current.json`:
   "sprintId": "sprint-XXX",
   "startedAt": "ISO-8601 timestamp",
   "status": "planning",
-  "goal": "Brief description of sprint focus",
+  "goal": "Outcome-focused goal (what user/business value this delivers)",
   "items": [
     {
       "id": "ITEM-ID",
       "title": "Brief title",
       "status": "pending",
+      "size": "S|M|L",
       "attempts": 0,
       "maxAttempts": 2,
-      "rejectionNotes": null
+      "rejectionNotes": null,
+      "selectedAt": "ISO-8601 timestamp",
+      "startedAt": null,
+      "completedAt": null,
+      "cycleTimeMinutes": null
     }
   ],
   "completedCount": 0,
@@ -74,21 +97,22 @@ Write to `plan/sprint-current.json`:
 }
 ```
 
+**Goal Format**: Write outcome-focused goals, not output-focused:
+- Instead of: "Implement fuzzy search"
+- Write: "Users can find items even with typos, reducing search friction"
+
 ### Summary Output
 
 ```
 SPRINT PLANNING COMPLETE
 ========================
 Sprint ID: sprint-XXX
-Goal: [Sprint goal]
-Items Selected: N
+Goal: [Outcome-focused sprint goal]
+Items Selected: 1
 
-Selected Items:
-1. [ITEM-ID] - Description
-   Priority: P0/must | Ready: Yes/No | Steps: N
-
-2. [ITEM-ID] - Description
-   Priority: P0/must | Ready: Yes/No | Steps: N
+Selected Item:
+[ITEM-ID] - Description
+   Priority: P0/must | Ready: Yes/No | Steps: N | Size: M (~60 min)
 ...
 
 Items Skipped:

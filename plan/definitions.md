@@ -133,21 +133,61 @@ Or simple declarative statements:
 
 ## Sprint Composition Guidelines
 
-Each sprint should contain:
+**Focused sprints**: Select exactly 1 item per sprint for deep team collaboration.
 
-| Type | Count | Purpose |
-|------|-------|---------|
-| Quick wins | 1-2 | Momentum, visible progress |
-| Substantial work | 2-3 | Real feature progress |
-| Total | 3-5 | Focused, achievable scope |
+| Approach | Items | Purpose |
+|----------|-------|---------|
+| Focused (default) | 1 | Full team works together: UX → Design → Implement → Review |
 
 ### Anti-Patterns
 
-- **Over-commitment**: More than 5 items
-- **Dependency chains**: Items depending on each other within sprint
-- **All large items**: No quick wins for momentum
-- **All small items**: No substantial progress
+- **Over-commitment**: More than 1 item in focused mode
 - **Unclear items**: Vague acceptance criteria
+- **Epics**: Items that are too large (should be broken down)
+- **Skipping UX review**: Missing design guidance leads to rework
+
+---
+
+## Size Estimation (T-Shirt Sizing)
+
+Estimate item size during planning:
+
+| Size | Time | Indicators |
+|------|------|------------|
+| XS | ~15 min | Trivial fix, 1-2 steps, single file |
+| S | ~30 min | Small feature, 2-3 steps, few files |
+| M | ~60 min | Medium feature, 3-5 steps, multiple files |
+| L | ~120 min | Complex feature, 5-7 steps, cross-cutting |
+| XL | ~240 min | Should be split into smaller items |
+
+### Estimation Basis
+
+- Number of implementation steps
+- Complexity of acceptance criteria
+- Dependencies and integration points
+- Similar completed items (check progress.txt)
+
+### Tracking
+
+Sprint items include:
+- `size`: Estimated size (XS, S, M, L, XL)
+- `cycleTimeMinutes`: Actual time from start to completion
+
+Compare estimated vs actual to improve future estimates.
+
+---
+
+## Ready Buffer Guidelines
+
+Maintain a healthy buffer of ready items:
+
+| Buffer Level | Count | Action |
+|--------------|-------|--------|
+| Healthy | 3+ items | Ready to sprint |
+| Low | 1-2 items | Warning: run grooming soon |
+| Empty | 0 items | Blocked: must run grooming |
+
+The team.sh script checks buffer before each sprint and warns if low.
 
 ---
 
@@ -188,45 +228,67 @@ Items are **rejected** if:
 
 ```
 ┌─────────────────────────────────────────────────────────────────────┐
-│  GROOMING (before sprint)                                           │
+│  1. GROOMING (before sprint)                                        │
 │  ✓ Meets Definition of Ready                                        │
 │  ✓ INVEST criteria satisfied                                        │
 │  ✓ Aligned with PRODUCT.md                                          │
 └─────────────────────────────────────────────────────────────────────┘
                               ↓
 ┌─────────────────────────────────────────────────────────────────────┐
-│  PRE-FLIGHT (start of sprint)                                       │
+│  2. PRE-FLIGHT (start of sprint)                                    │
 │  ✓ Docker containers running                                        │
 │  ✓ Database schema synced                                           │
 │  ✓ All tests passing                                                │
-│  ✓ Working tree clean                                               │
+│  ✓ Ready buffer healthy (3+ items)                                  │
 └─────────────────────────────────────────────────────────────────────┘
                               ↓
 ┌─────────────────────────────────────────────────────────────────────┐
-│  CODE REVIEW (after implementation)                                 │
+│  3. UX REVIEW (before design)                                       │
+│  ✓ Layout and structure recommendations                             │
+│  ✓ Component selection guidance                                     │
+│  ✓ User flow and interaction patterns                               │
+│  ✓ Mobile and accessibility considerations                          │
+└─────────────────────────────────────────────────────────────────────┘
+                              ↓
+┌─────────────────────────────────────────────────────────────────────┐
+│  4. DESIGN REVIEW (before implementation)                           │
+│  ✓ Developer proposes approach                                      │
+│  ✓ Tech Lead validates against architecture                         │
+│  ✓ Catches misunderstandings before coding                          │
+└─────────────────────────────────────────────────────────────────────┘
+                              ↓
+┌─────────────────────────────────────────────────────────────────────┐
+│  5. CODE REVIEW (after implementation)                              │
 │  ✓ Pattern compliance                                               │
 │  ✓ Security review                                                  │
 │  ✓ Integration check                                                │
 └─────────────────────────────────────────────────────────────────────┘
                               ↓
 ┌─────────────────────────────────────────────────────────────────────┐
-│  VALIDATION (before acceptance testing)                             │
+│  6. VALIDATION (before acceptance testing)                          │
 │  ✓ npm run type-check                                               │
 │  ✓ npm run lint                                                     │
 │  ✓ npm test                                                         │
 └─────────────────────────────────────────────────────────────────────┘
                               ↓
 ┌─────────────────────────────────────────────────────────────────────┐
-│  ACCEPTANCE TESTING                                                 │
+│  7. ACCEPTANCE TESTING                                              │
 │  ✓ All acceptance criteria met                                      │
 │  ✓ No regressions                                                   │
 │  ✓ Meets Definition of Done                                         │
 └─────────────────────────────────────────────────────────────────────┘
                               ↓
 ┌─────────────────────────────────────────────────────────────────────┐
-│  INTEGRATION CHECK (end of sprint)                                  │
+│  8. INTEGRATION CHECK (end of sprint)                               │
 │  ✓ All items work together                                          │
 │  ✓ Build succeeds                                                   │
-│  ✓ No conflicts                                                     │
+│  ✓ Cycle time recorded                                              │
+└─────────────────────────────────────────────────────────────────────┘
+                              ↓
+┌─────────────────────────────────────────────────────────────────────┐
+│  9. RETROSPECTIVE (sprint close)                                    │
+│  ✓ Metrics captured (cycle time, pass rate)                         │
+│  ✓ What went well / what to improve                                 │
+│  ✓ Action items for next sprint                                     │
 └─────────────────────────────────────────────────────────────────────┘
 ```

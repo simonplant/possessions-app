@@ -226,6 +226,9 @@ npm run team 1 --groom      # Groom backlog, then run sprint
 npm run team:quick 3        # Run 3 sprints, validation-only (faster)
 npm run team:full           # Full workflow: groom + 1 sprint
 
+# Metrics & Analysis
+npm run metrics             # View sprint metrics (cycle time, velocity, backlog health)
+
 # Architecture Reviews (periodic)
 npm run architect           # Read-only architecture review
 npm run architect:update    # Review and update CLAUDE.md
@@ -266,14 +269,22 @@ Items must meet these criteria before sprint selection (see `plan/definitions.md
 4. Appropriately sized (fits in one sprint)
 5. Aligned with current product phase
 
-**Quality Gates:**
-1. **Pre-flight**: Verifies environment (Docker, schema, tests) before sprint starts
+**Quality Gates (9 checkpoints):**
+1. **Pre-flight**: Verifies environment (Docker, schema, tests) + ready buffer check
 2. **UX Review**: UX Designer provides layout, component, and interaction guidance
 3. **Design Review**: Tech lead validates developer's proposed approach before coding
 4. **Code Review**: Tech lead reviews patterns, security, integration after implementation
 5. **Validation**: Type-check, lint, tests must pass
 6. **Acceptance Testing**: Tester verifies against acceptance criteria
 7. **Integration**: Final check that the item works with existing code
+8. **Metrics**: Cycle time recorded, size accuracy tracked
+9. **Retrospective**: PM captures what went well, what to improve, action items
+
+**Sprint Metrics:**
+- **Cycle Time**: Tracks time from implementation start to completion
+- **Size Estimation**: T-shirt sizing (XS/S/M/L/XL) for velocity forecasting
+- **Ready Buffer**: Maintains 3+ groomed items ready for sprint selection
+- Run `npm run metrics` to view current metrics
 
 **Sprint Options:**
 - `--no-design`: Skip UX review and design checkpoint (faster for simple items)
@@ -294,17 +305,24 @@ The `plan/` directory contains the prioritized backlog:
 | `backlog-polish.json` | Nice-to-have improvements (~24 items) |
 | `backlog-future.json` | Long-term roadmap (~17 items) |
 | `backlog-meta.json` | Summary statistics |
-| `sprint-current.json` | Active sprint state |
-| `progress.txt` | Sprint history log |
-| `definitions.md` | DoR, DoD, and team standards |
+| `sprint-current.json` | Active sprint state with metrics |
+| `progress.txt` | Sprint history log with retrospectives |
+| `definitions.md` | DoR, DoD, sizing guide, and team standards |
 
-**Item Fields:**
+**Backlog Item Fields:**
 - `id`, `title`, `description`, `steps`, `acceptanceCriteria`
 - `status`: done/todo/in_progress
 - `passes`: boolean (true when completed)
 - `readyForSprint`: boolean (true when groomed and ready)
 - `groomedAt`: ISO date of last grooming
 - `groomingNotes`: Feedback from Product Owner
+
+**Sprint Item Fields (in sprint-current.json):**
+- `size`: T-shirt size estimate (XS/S/M/L/XL)
+- `selectedAt`: When item was selected for sprint
+- `startedAt`: When implementation began
+- `completedAt`: When item passed acceptance
+- `cycleTimeMinutes`: Calculated time from start to completion
 
 **Priority Levels:**
 - `must` (P0): Required for current phase
@@ -426,14 +444,15 @@ scripts/
 ├── team.sh                 # Sprint orchestrator v2.0 (focused sprints)
 ├── groom.sh                # Backlog grooming sessions
 ├── architect.sh            # Periodic architecture reviews
+├── metrics.sh              # Sprint metrics analyzer (cycle time, velocity)
 └── agents/                 # Agent prompts
     ├── product-owner.md    # Backlog grooming, story refinement
     ├── tech-lead.md        # Pre-flight, design review, code review, integration
     ├── ux-designer.md      # UI/UX guidance before implementation
-    ├── planner.md          # Sprint planning (selects 1 item)
+    ├── planner.md          # Sprint planning (selects 1 item, estimates size)
     ├── developer.md        # Feature implementation
     ├── tester.md           # Acceptance testing
-    ├── pm.md               # Sprint closing
+    ├── pm.md               # Sprint closing, metrics, retrospective
     └── architect.md        # Strategic reviews
 
 src/
