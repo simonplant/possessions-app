@@ -23,9 +23,6 @@ npm run docker:up
 
 # Initialize database
 npm run db:push
-
-# Setup test database (one-time)
-npm run test:db:setup
 ```
 
 ### 2. Development Workflow
@@ -92,19 +89,17 @@ npm run db:studio        # Open database viewer (http://localhost:4983)
 ### Running Tests
 
 ```bash
-# Run all tests with coverage
+# Run all tests
 npm test
-
-# Run specific test suites
-npm run test:unit              # Unit tests only
-npm run test:integration       # Integration tests only
 
 # Watch mode for development
 npm run test:watch
 
-# CI mode (used by GitHub Actions)
+# CI mode with coverage (used by GitHub Actions)
 npm run test:ci
 ```
+
+Tests run in ~2 seconds without database dependencies.
 
 ### Writing Tests
 
@@ -197,11 +192,7 @@ When modifying database schema:
    ```bash
    npm run db:push
    ```
-3. Update test database schema:
-   ```bash
-   npm run test:db:setup
-   ```
-4. Run tests to ensure no breakage:
+3. Run tests to ensure no breakage:
    ```bash
    npm test
    ```
@@ -255,16 +246,12 @@ npm run prepare
 ### Tests Failing
 
 ```bash
-# Rebuild test database
-npm run test:db:setup
-
-# Check if Docker services are running
+# Check if Docker services are running (for local dev)
 npm run docker:up
 docker ps
 
-# View logs
-npm run docker:logs:postgres
-npm run docker:logs:redis
+# Run tests with verbose output
+npm test -- --verbose
 ```
 
 ### Type Errors After Schema Changes
@@ -282,32 +269,19 @@ npm run build
 
 ### GitHub Actions
 
-The project uses GitHub Actions for CI/CD:
+The project uses a single GitHub Actions workflow:
 
-**On Pull Request:**
+**On PR and Push to Main:**
 
-- Runs all tests with PostgreSQL and Redis services
-- Type checks
-- Lints
-- Checks formatting
+- Validates code (type-check, lint, format)
+- Runs test suite
 - Builds the project
-- Reports coverage
 
-**On Push to Main:**
-
-- Same checks as PR
-- Potential for automatic deployment (future)
+Stale runs are automatically cancelled when new commits are pushed.
 
 ### Required Secrets
 
 No secrets required for CI - tests use mock API keys.
-
-For production deployment, you'll need:
-
-- `ANTHROPIC_API_KEY`
-- `DATABASE_URL`
-- `REDIS_URL`
-- `NEXTAUTH_SECRET`
 
 ## aiShore Sprint Orchestrator
 

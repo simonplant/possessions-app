@@ -1,20 +1,26 @@
 {
   "sprintId": "sprint-012",
   "startedAt": "2026-01-10T04:15:00Z",
-  "status": "in_progress",
+  "status": "review",
   "goal": "Enable users to undo recent operations (move, unpack, delete) within 24 hours",
   "item": {
     "id": "L1-001",
     "title": "Undo service - Track and reverse operations",
     "size": "M",
-    "status": "pending",
+    "status": "review",
     "attempts": 0,
     "maxAttempts": 2,
     "rejectionNotes": null,
     "selectedAt": "2026-01-10T04:15:00Z",
-    "startedAt": "2026-01-09T21:20:57-07:00",
+    "startedAt": "2026-01-09T21:31:39-07:00",
     "completedAt": null,
     "cycleTimeMinutes": null
   },
-  "flow": ["start", "implement", "review", "validate", "close"]
+  "flow": [
+    "start",
+    "implement",
+    "review",
+    "validate",
+    "close"
+  ]
 }

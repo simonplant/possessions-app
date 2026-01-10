@@ -220,7 +220,7 @@ sequenceDiagram
 
 The application uses a **Service Factory pattern** for dependency injection:
 
-- Services are defined in `src/services/` (Inventory, Vision, Chat, Search, History)
+- Services are defined in `src/services/` (17 services including Inventory, Vision, Chat, Search, History, Sync, Undo, etc.)
 - ServiceFactory (`src/lib/service-factory.ts`) provides centralized instantiation
 - Services receive dependencies (database, API keys) via constructor injection
 - Enables testability and future service extraction
@@ -246,10 +246,14 @@ Asynchronous operations use BullMQ:
 
 ### Data Model
 
-Hierarchical organization with two primary paths:
+Hierarchical organization:
 
-1. **Home Path**: User → Home → Room → Item
-2. **Storage Path**: User → Storage Unit → Box → Item
+**Primary Path**: User → Property → Location → Container → Item
+
+- **Property**: Homes, storage units, offices (unified model)
+- **Location**: Fixed areas within properties (rooms, zones, shelves)
+- **Container**: Movable storage units (boxes, bins, suitcases)
+- **Item**: Individual possessions with state tracking
 
 Items support:
 

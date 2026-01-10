@@ -87,6 +87,14 @@ Services handle all business logic:
 - **ValuationService** - Item value history and depreciation
 - **InsuranceService** - Policy management and coverage analysis
 - **DataCurrencyService** - Data quality and staleness scoring
+- **SearchService** - Full-text and semantic search
+- **SyncService** - Offline/online data synchronization
+- **PhotoService** - Photo upload and management
+- **ProjectsService** - Capture projects workflow
+- **CorrectionService** - Item correction and undo
+- **CategorizationService** - AI-powered categorization
+- **RecentItemsService** - Recently accessed items
+- **UndoService** - Reversible operations (24h window)
 
 **Access via ServiceFactory**:
 
@@ -97,9 +105,9 @@ const service = factory.getInventoryService();
 
 ### Service Statistics
 
-- **12 services**, ~5,589 total LOC
-- **Largest**: SyncService (796 LOC), InventoryService (650+ LOC)
-- **Average**: ~465 LOC per service
+- **17 services** in `src/services/`
+- **Largest**: SyncService, InventoryService, CorrectionService
+- Services accessed via ServiceFactory
 
 ### Service Dependencies
 
@@ -210,7 +218,7 @@ npm run test         # Fast tests (~2s, no DB required)
 npm run test:watch   # Watch mode for development
 ```
 
-Tests run component and library tests only - no database needed. ~330 tests in under 2 seconds.
+Tests run component and library tests only - no database needed. ~870 tests in ~2 seconds.
 
 ### aiShore Commands
 
@@ -509,7 +517,7 @@ src/
 ├── db/
 │   ├── schema/             # Drizzle schema (12 files)
 │   └── client.ts           # Database client
-├── services/               # Business logic (12 services, ~5,589 LOC)
+├── services/               # Business logic (17 services)
 │   ├── inventory/          # Core CRUD operations
 │   ├── history/            # Event logging
 │   ├── moving/             # Moving workflow
@@ -519,7 +527,14 @@ src/
 │   ├── analytics/          # Cost and storage analytics
 │   ├── valuation/          # Value tracking
 │   ├── insurance/          # Insurance management
-│   └── data-currency/      # Data quality scoring
+│   ├── data-currency/      # Data quality scoring
+│   ├── sync/               # Offline/online sync
+│   ├── photo/              # Photo management
+│   ├── projects/           # Capture projects
+│   ├── correction/         # Item correction
+│   ├── categorization/     # AI categorization
+│   ├── recent-items/       # Recent items tracking
+│   └── undo/               # Reversible operations
 └── lib/
     ├── queue/              # BullMQ infrastructure
     ├── api/                # API middleware (withAuth, verifyOwnership)
