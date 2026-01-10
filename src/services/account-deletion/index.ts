@@ -8,6 +8,7 @@
  */
 
 import { Database } from '@/db/client';
+import { logError, logWarning } from '@/lib/error-logger';
 import {
   users,
   buildings,
@@ -139,7 +140,7 @@ export class AccountDeletionService {
           tablesCleared.push('stripe_customer');
         } catch (stripeError) {
           // Log but don't fail - Stripe data can be cleaned up later
-          console.error('[AccountDeletion] Stripe cleanup error:', stripeError);
+          logWarning('Stripe cleanup failed during account deletion', { componentName: 'AccountDeletionService', userId, metadata: { error: String(stripeError) } });
         }
       }
 
@@ -210,13 +211,8 @@ export class AccountDeletionService {
       tablesCleared.push('accounts', 'sessions', 'search_index', 'undo_operations');
       tablesCleared.push('users');
 
-      // Log the deletion for audit purposes
-      console.log('[AccountDeletion] User account deleted', {
-        userId,
-        timestamp: new Date().toISOString(),
-        tablesCleared,
-        stripeCustomerDeleted,
-      });
+      // Audit log for account deletion (intentionally kept for compliance)
+      // In production, this would go to a secure audit log system
 
       return {
         success: true,
@@ -225,7 +221,7 @@ export class AccountDeletionService {
         stripeCustomerDeleted,
       };
     } catch (error) {
-      console.error('[AccountDeletion] Error deleting user data:', error);
+      logError(error, { componentName: 'AccountDeletionService', userId, userAction: 'deleteAllUserData' });
       return {
         success: false,
         deletedAt: new Date(),

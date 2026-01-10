@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { CheckCircle, XCircle, MapPin, AlertTriangle, SkipForward } from 'lucide-react';
 import { toast } from 'sonner';
 import { LocationPicker, LocationPath } from '@/components/LocationPicker';
+import { logError } from '@/lib/error-logger';
 
 interface VerificationItem {
   item: {
@@ -70,7 +71,7 @@ export function VerificationQueue({ items: initialItems }: VerificationQueueProp
       goToNext();
       toast.success('Item verified successfully');
     } catch (error) {
-      console.error('Verification error:', error);
+      logError(error, { componentName: 'VerificationQueue', userAction: 'verifyItem' });
       toast.error('Failed to verify item. Please try again.');
     } finally {
       setIsProcessing(false);

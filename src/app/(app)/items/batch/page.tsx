@@ -1,4 +1,5 @@
 'use client';
+import { logError, logWarning } from '@/lib/error-logger';
 
 import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
@@ -65,7 +66,7 @@ export default function BatchCapturePage() {
           setProperties(data.data || []);
         }
       } catch (err) {
-        console.warn('[BatchCapture] Failed to pre-fetch properties:', err);
+        logWarning('Failed to pre-fetch properties', { componentName: 'BatchCapture' });
       } finally {
         setIsLoadingProperties(false);
       }
@@ -153,7 +154,7 @@ export default function BatchCapturePage() {
                 imageUrl = uploadData.url;
               }
             } catch (err) {
-              console.warn('[BatchCapture] Failed to upload image:', err);
+              logWarning('Failed to upload image', { componentName: 'BatchCapture' });
             }
           }
 
@@ -174,7 +175,7 @@ export default function BatchCapturePage() {
           });
 
           if (!response.ok) {
-            console.warn('[BatchCapture] Failed to create item:', item.name);
+            logWarning(`Failed to create item: ${item.name}`, { componentName: 'BatchCapture' });
             continue;
           }
 
@@ -193,7 +194,7 @@ export default function BatchCapturePage() {
         router.push('/items');
         router.refresh();
       } catch (err) {
-        console.error('[BatchCapture] Save error:', err);
+        logError(err, { componentName: 'BatchCapture', userAction: 'saveItems' });
         setIsSaving(false);
       }
     },

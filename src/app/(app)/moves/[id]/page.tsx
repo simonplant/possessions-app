@@ -1,4 +1,5 @@
 'use client';
+import { logError } from '@/lib/error-logger';
 
 import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
@@ -53,7 +54,7 @@ export default function MoveDetailPage() {
       setProject(data.data);
     } catch (err) {
       setError('Failed to load project');
-      console.error(err);
+      logError(err, { route: '/moves/[id]' });
     } finally {
       setLoading(false);
     }
@@ -73,7 +74,7 @@ export default function MoveDetailPage() {
       router.push('/moves');
     } catch (err) {
       alert('Failed to delete project');
-      console.error(err);
+      logError(err, { route: '/moves/[id]' });
     }
   }
 
@@ -87,7 +88,7 @@ export default function MoveDetailPage() {
       await loadProject();
     } catch (err) {
       alert('Failed to update task');
-      console.error(err);
+      logError(err, { route: '/moves/[id]' });
     }
   }
 

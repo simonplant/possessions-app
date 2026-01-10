@@ -11,6 +11,7 @@
 import { Database } from '@/db/client';
 import { trackers, TrackerType, rssiToDistance, rssiToProximity } from '@/db/schema/trackers';
 import { eq, and, desc, sql } from 'drizzle-orm';
+import { logError } from '@/lib/error-logger';
 
 /**
  * Scan mode for BLE scanning
@@ -443,7 +444,7 @@ export class BleScanner {
       await plugin.requestPermissions();
       return true;
     } catch (error) {
-      console.error('[BleScanner] Permission request failed:', error);
+      logError(error, { componentName: 'BluetoothService', userAction: 'requestPermissions' });
       return false;
     }
   }

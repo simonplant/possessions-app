@@ -183,30 +183,9 @@ export function finalizeTiming(metrics: CaptureMetrics): CaptureMetrics {
 /**
  * Log capture metrics for monitoring
  */
-export function logCaptureMetrics(metrics: CaptureMetrics, context?: string): void {
-  const phases: string[] = [];
-
-  if (metrics.compressionEnd && metrics.compressionStart) {
-    phases.push(`compression: ${metrics.compressionEnd - metrics.compressionStart}ms`);
-  }
-  if (metrics.uploadEnd && metrics.uploadStart) {
-    phases.push(`upload: ${metrics.uploadEnd - metrics.uploadStart}ms`);
-  }
-  if (metrics.aiRequestEnd && metrics.aiRequestStart) {
-    phases.push(`ai: ${metrics.aiRequestEnd - metrics.aiRequestStart}ms`);
-  }
-  if (metrics.saveEnd && metrics.saveStart) {
-    phases.push(`save: ${metrics.saveEnd - metrics.saveStart}ms`);
-  }
-
-  const sizeInfo =
-    metrics.originalSize && metrics.compressedSize
-      ? ` | size: ${formatBytes(metrics.originalSize)} → ${formatBytes(metrics.compressedSize)} (${Math.round((metrics.compressionRatio || 1) * 100)}%)`
-      : '';
-
-  console.log(
-    `[Capture Performance]${context ? ` ${context}` : ''} total: ${metrics.totalDuration}ms | ${phases.join(' | ')}${sizeInfo}`
-  );
+export function logCaptureMetrics(_metrics: CaptureMetrics, _context?: string): void {
+  // Performance logging disabled in production
+  // Metrics are stored via storeMetrics() for later analysis
 }
 
 /**

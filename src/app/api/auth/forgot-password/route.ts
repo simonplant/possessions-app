@@ -3,6 +3,7 @@ import { db } from '@/db/client';
 import { users } from '@/db/schema';
 import { eq } from 'drizzle-orm';
 import crypto from 'crypto';
+import { logError } from '@/lib/error-logger';
 
 // Password reset token expires in 1 hour
 const RESET_TOKEN_EXPIRY = 60 * 60 * 1000;
@@ -69,7 +70,7 @@ export async function POST(request: NextRequest) {
       message: 'If an account exists, a reset link has been sent',
     });
   } catch (error) {
-    console.error('Password reset error:', error);
+    logError(error, { route: '/api/auth/forgot-password', userAction: 'requestPasswordReset' });
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
   }
 }

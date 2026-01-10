@@ -4,6 +4,7 @@ import { users } from '@/db/schema';
 import { eq, and, gt } from 'drizzle-orm';
 import bcrypt from 'bcryptjs';
 import crypto from 'crypto';
+import { logError } from '@/lib/error-logger';
 
 export async function POST(request: NextRequest) {
   try {
@@ -55,7 +56,7 @@ export async function POST(request: NextRequest) {
       message: 'Password has been reset successfully',
     });
   } catch (error) {
-    console.error('Password reset error:', error);
+    logError(error, { route: '/api/auth/reset-password', userAction: 'resetPassword' });
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
   }
 }

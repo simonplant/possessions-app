@@ -1,4 +1,5 @@
 'use client';
+import { logError } from '@/lib/error-logger';
 
 import { useState, useEffect, useCallback } from 'react';
 import {
@@ -110,13 +111,6 @@ export default function SettingsPage() {
 
   // Handle sign out with confirmation
   const handleSignOut = useCallback(async () => {
-    // Log the sign out action with timestamp (in a real app, this would go to an audit log)
-    console.log('[Settings] Sign out initiated', {
-      actor: session?.user?.email || 'unknown',
-      timestamp: new Date().toISOString(),
-      action: 'signOut',
-    });
-
     await signOut({ callbackUrl: '/auth/signin' });
   }, [session?.user?.email]);
 
@@ -134,13 +128,6 @@ export default function SettingsPage() {
     setDeleteError(null);
 
     try {
-      // Log the deletion action
-      console.log('[Settings] Account deletion initiated', {
-        actor: session?.user?.email || 'unknown',
-        timestamp: new Date().toISOString(),
-        action: 'deleteAccount',
-      });
-
       const response = await fetch('/api/auth/delete-account', {
         method: 'DELETE',
         headers: {
@@ -159,7 +146,7 @@ export default function SettingsPage() {
         setIsDeleting(false);
       }
     } catch (error) {
-      console.error('Error deleting account:', error);
+      logError(error, { route: '/settings', userAction: 'deleteAccount' });
       setDeleteError('An error occurred. Please try again.');
       setIsDeleting(false);
     }

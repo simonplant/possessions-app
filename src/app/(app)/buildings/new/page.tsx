@@ -1,4 +1,5 @@
 'use client';
+import { logError } from '@/lib/error-logger';
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -42,7 +43,7 @@ export default function NewBuildingPage() {
       router.push(`/buildings/${data.id}`);
     } catch (err) {
       alert('Failed to create building');
-      console.error(err);
+      logError(err, { route: '/buildings/new', userAction: 'createBuilding' });
     } finally {
       setLoading(false);
     }

@@ -398,40 +398,31 @@ describe('Capacitor Platform Utilities', () => {
       expect(result).toBe(true);
     });
 
-    it('should log explanation on native platform', async () => {
+    it('should return true on native platform', async () => {
       mockedCapacitor.isNativePlatform.mockReturnValue(true);
-      const consoleSpy = jest.spyOn(console, 'log').mockImplementation();
 
-      await requestPermissionWithExplanation('camera', 'Need camera for photos');
-
-      expect(consoleSpy).toHaveBeenCalledWith(
-        'Permission request (camera): Need camera for photos'
+      const result = await requestPermissionWithExplanation(
+        'camera',
+        'Need camera for photos'
       );
-      consoleSpy.mockRestore();
+
+      expect(result).toBe(true);
     });
   });
 
   describe('configureBatteryOptimization', () => {
     it('should skip configuration on web', async () => {
       mockedCapacitor.isNativePlatform.mockReturnValue(false);
-      const consoleSpy = jest.spyOn(console, 'log').mockImplementation();
 
-      await configureBatteryOptimization();
-
-      expect(consoleSpy).not.toHaveBeenCalled();
-      consoleSpy.mockRestore();
+      // Should complete without error
+      await expect(configureBatteryOptimization()).resolves.not.toThrow();
     });
 
-    it('should configure optimization on native', async () => {
+    it('should complete without error on native', async () => {
       mockedCapacitor.isNativePlatform.mockReturnValue(true);
-      const consoleSpy = jest.spyOn(console, 'log').mockImplementation();
 
-      await configureBatteryOptimization();
-
-      expect(consoleSpy).toHaveBeenCalledWith(
-        'Battery optimization configured for native platform'
-      );
-      consoleSpy.mockRestore();
+      // Should complete without error
+      await expect(configureBatteryOptimization()).resolves.not.toThrow();
     });
   });
 });

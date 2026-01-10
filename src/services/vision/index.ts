@@ -1,4 +1,5 @@
 import Anthropic from '@anthropic-ai/sdk';
+import { logWarning, logError } from '@/lib/error-logger';
 
 /**
  * Detected item from vision analysis
@@ -159,7 +160,7 @@ Return ONLY a valid JSON array of items, no markdown, no explanation:
     try {
       const firstBlock = response.content[0];
       if (firstBlock.type !== 'text') {
-        console.warn('First content block is not text:', firstBlock.type);
+        logWarning('First content block is not text', { componentName: 'VisionService', metadata: { type: firstBlock.type } });
         return [];
       }
       const content = firstBlock.text;
@@ -167,7 +168,7 @@ Return ONLY a valid JSON array of items, no markdown, no explanation:
       // Try to extract JSON from response (may be wrapped in markdown)
       const jsonMatch = content.match(/\[[\s\S]*\]/);
       if (!jsonMatch) {
-        console.warn('No JSON array found in response:', content);
+        logWarning('No JSON array found in vision response', { componentName: 'VisionService', metadata: { contentLength: content.length } });
         return [];
       }
 
@@ -186,11 +187,12 @@ Return ONLY a valid JSON array of items, no markdown, no explanation:
         confidence: item.confidence || 0.7,
       }));
     } catch (error) {
-      console.error('Failed to parse vision response:', error);
       const firstBlock = response.content[0];
-      if (firstBlock.type === 'text') {
-        console.error('Response content:', firstBlock.text);
-      }
+      logError(error, {
+        componentName: 'VisionService',
+        userAction: 'extractStructuredData',
+        metadata: { responseContent: firstBlock.type === 'text' ? firstBlock.text.slice(0, 500) : undefined },
+      });
       return [];
     }
   }

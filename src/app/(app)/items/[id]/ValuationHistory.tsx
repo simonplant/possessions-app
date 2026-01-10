@@ -1,4 +1,5 @@
 'use client';
+import { logError } from '@/lib/error-logger';
 
 import { useState, useEffect } from 'react';
 import { TrendingUp, TrendingDown, Minus, Plus, DollarSign } from 'lucide-react';
@@ -46,7 +47,7 @@ export function ValuationHistory({ itemId, currentValue }: ValuationHistoryProps
         setDepreciation(data.depreciation || null);
       }
     } catch (error) {
-      console.error('Failed to fetch valuations:', error);
+      logError(error, { componentName: 'ValuationHistory', userAction: 'fetchValuations' });
     } finally {
       setLoading(false);
     }
@@ -75,7 +76,7 @@ export function ValuationHistory({ itemId, currentValue }: ValuationHistoryProps
         setNewValuation({ value: '', valuationType: 'manual', source: '', notes: '' });
       }
     } catch (error) {
-      console.error('Failed to add valuation:', error);
+      logError(error, { componentName: 'ValuationHistory', userAction: 'addValuation' });
     } finally {
       setSubmitting(false);
     }

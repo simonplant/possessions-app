@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { ServiceFactory } from '@/lib/service-factory';
 import { withAuth, ApiError } from '@/lib/api';
+import { logError } from '@/lib/error-logger';
 
 const factory = ServiceFactory.getInstance();
 const stripeService = factory.getStripeService();
@@ -23,7 +24,7 @@ export const GET = withAuth(async (_request, { userId }) => {
       },
     });
   } catch (error) {
-    console.error('Failed to get subscription:', error);
+    logError(error, { route: '/api/stripe/subscription', userId, userAction: 'getSubscription' });
     return ApiError.internal('Failed to get subscription info');
   }
 });
@@ -50,7 +51,7 @@ export const DELETE = withAuth(async (_request, { userId }) => {
     if (error instanceof Error && error.message.includes('does not have an active subscription')) {
       return ApiError.badRequest('No active subscription to cancel');
     }
-    console.error('Failed to cancel subscription:', error);
+    logError(error, { route: '/api/stripe/subscription', userId, userAction: 'cancelSubscription' });
     return ApiError.internal('Failed to cancel subscription. Please try again.');
   }
 });

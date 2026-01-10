@@ -1,4 +1,5 @@
 'use client';
+import { logError } from '@/lib/error-logger';
 
 import { useState, useEffect } from 'react';
 import {
@@ -60,7 +61,7 @@ export default function ValueAnalyticsPage() {
           setData(responseData);
         }
       } catch (error) {
-        console.error('Failed to fetch value data:', error);
+        logError(error, { route: '/analytics/value', userAction: 'fetchValueData' });
       } finally {
         setLoading(false);
       }

@@ -1,4 +1,5 @@
 'use client';
+import { logError } from '@/lib/error-logger';
 
 import { useState } from 'react';
 import { Shield, Plus, Edit, Trash2 } from 'lucide-react';
@@ -82,7 +83,7 @@ export function InsurancePoliciesList({ initialPolicies }: InsurancePoliciesList
         resetForm();
       }
     } catch (error) {
-      console.error('Failed to save policy:', error);
+      logError(error, { componentName: 'InsurancePoliciesList', userAction: 'savePolicy' });
     } finally {
       setSubmitting(false);
     }
@@ -116,7 +117,7 @@ export function InsurancePoliciesList({ initialPolicies }: InsurancePoliciesList
         setPolicies(policies.filter((p) => p.id !== policyId));
       }
     } catch (error) {
-      console.error('Failed to delete policy:', error);
+      logError(error, { componentName: 'InsurancePoliciesList', userAction: 'deletePolicy' });
     }
   };
 

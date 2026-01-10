@@ -1,4 +1,5 @@
 'use client';
+import { logError } from '@/lib/error-logger';
 
 import { useState } from 'react';
 import Link from 'next/link';
@@ -106,7 +107,7 @@ export function ItemsList({
       setBulkLocationId('');
       router.refresh();
     } catch (error) {
-      console.error('Bulk action error:', error);
+      logError(error, { componentName: 'ItemsList', userAction: 'bulkAction' });
       alert('Failed to perform bulk action. Please try again.');
     } finally {
       setLoading(false);

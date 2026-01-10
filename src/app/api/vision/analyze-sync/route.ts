@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { ServiceFactory } from '@/lib/service-factory';
 import { withAuth, parseJsonBody, ApiError } from '@/lib/api';
+import { logError } from '@/lib/error-logger';
 
 interface AnalyzeSyncRequest {
   imageData: string;
@@ -55,9 +56,6 @@ export const POST = withAuth(async (request) => {
 
     const duration = Date.now() - startTime;
 
-    // Log timing for performance monitoring
-    console.log(`[Vision Analyze] mode=${mode} items=${items.length} duration=${duration}ms`);
-
     return NextResponse.json({
       items,
       timing: {
@@ -65,7 +63,7 @@ export const POST = withAuth(async (request) => {
       },
     });
   } catch (error) {
-    console.error('[Vision Analyze] Error:', error);
+    logError(error, { route: '/api/vision/analyze-sync', userAction: 'analyzeImage' });
     return ApiError.internal('Failed to analyze image');
   }
 });

@@ -1,4 +1,5 @@
 'use client';
+import { logError } from '@/lib/error-logger';
 
 import { useState, useEffect, useCallback } from 'react';
 import {
@@ -101,7 +102,7 @@ export default function IntegrationSettingsPage() {
         });
         setPreferences(prefsMap);
       } catch (err) {
-        console.error('Error loading integration settings:', err);
+        logError(err, { route: '/settings/integrations', userAction: 'loadSettings' });
         setError(err instanceof Error ? err.message : 'Failed to load settings');
       } finally {
         setIsLoading(false);
@@ -139,7 +140,7 @@ export default function IntegrationSettingsPage() {
         return next;
       });
     } catch (err) {
-      console.error('Error updating preference:', err);
+      logError(err, { route: '/settings/integrations', userAction: 'updatePreference' });
       // Could show a toast here
     } finally {
       setUpdatingPartner(null);

@@ -1,4 +1,5 @@
 'use client';
+import { logError } from '@/lib/error-logger';
 
 import { useState, useEffect, use } from 'react';
 import { useRouter } from 'next/navigation';
@@ -72,7 +73,7 @@ export default function EditItemPage({ params }: { params: Promise<{ id: string 
         }
       })
       .catch((err) => {
-        console.error('Failed to load item data:', err);
+        logError(err, { route: '/items/[id]/edit', userAction: 'loadItemData' });
         setError('Failed to load item data');
       });
   }, [id]);

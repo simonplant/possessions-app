@@ -2,6 +2,7 @@
 
 import { useState, useRef, useEffect } from 'react';
 import { Send, Search, Package, MapPin, DollarSign, BarChart3 } from 'lucide-react';
+import { logError } from '@/lib/error-logger';
 
 type Message = {
   role: 'user' | 'assistant';
@@ -73,7 +74,7 @@ export default function ChatPage() {
         },
       ]);
     } catch (error) {
-      console.error('Chat error:', error);
+      logError(error, { componentName: 'ChatPage', userAction: 'sendMessage' });
       setMessages([
         ...newMessages,
         {

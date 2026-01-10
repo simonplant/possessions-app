@@ -2,6 +2,7 @@ import { Database } from '@/db/client';
 import { items } from '@/db/schema';
 import { eq, sql, desc } from 'drizzle-orm';
 import Fuse from 'fuse.js';
+import { logWarning } from '@/lib/error-logger';
 
 /**
  * Synonym dictionary for common household items
@@ -330,7 +331,7 @@ export class SearchService {
     const endTime = performance.now();
     const duration = endTime - startTime;
     if (duration > 200) {
-      console.warn(`Search for "${query}" took ${duration.toFixed(2)}ms (target: <200ms)`);
+      logWarning(`Search exceeded target time: ${duration.toFixed(2)}ms`, { componentName: 'SearchService', metadata: { query, durationMs: duration } });
     }
 
     return results.slice(0, limit);

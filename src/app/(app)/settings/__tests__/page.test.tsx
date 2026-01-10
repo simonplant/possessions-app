@@ -422,10 +422,8 @@ describe('SettingsPage', () => {
     });
   });
 
-  describe('Logging', () => {
-    it('logs sign out action with actor and timestamp', async () => {
-      const consoleSpy = jest.spyOn(console, 'log').mockImplementation();
-
+  describe('Sign Out Flow', () => {
+    it('calls signOut when confirmed', async () => {
       render(<SettingsPage />);
 
       const signOutButton = screen.getByRole('button', { name: /sign out of your account/i });
@@ -439,17 +437,8 @@ describe('SettingsPage', () => {
       fireEvent.click(confirmButton);
 
       await waitFor(() => {
-        expect(consoleSpy).toHaveBeenCalledWith(
-          '[Settings] Sign out initiated',
-          expect.objectContaining({
-            actor: 'test@example.com',
-            action: 'signOut',
-            timestamp: expect.any(String),
-          })
-        );
+        expect(mockSignOut).toHaveBeenCalled();
       });
-
-      consoleSpy.mockRestore();
     });
   });
 });

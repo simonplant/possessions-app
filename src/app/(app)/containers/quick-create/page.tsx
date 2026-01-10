@@ -9,10 +9,10 @@ import {
   createCaptureTimer,
   markTiming,
   finalizeTiming,
-  logCaptureMetrics,
   storeMetrics,
   type CaptureMetrics,
 } from '@/lib/capture-performance';
+import { logError, logWarning } from '@/lib/error-logger';
 
 type Step = 'photo' | 'info' | 'analyzing' | 'review';
 
@@ -81,7 +81,7 @@ export default function QuickCreateContainerPage() {
           setProperties(data.data || []);
         }
       } catch (err) {
-        console.warn('[QuickCreate] Failed to pre-fetch properties:', err);
+        logWarning('Failed to pre-fetch properties', { componentName: 'QuickCreate' });
       } finally {
         setIsLoadingProperties(false);
       }
@@ -138,10 +138,7 @@ export default function QuickCreateContainerPage() {
       const data = await response.json();
       const items = data.items || [];
 
-      // Log API timing from server
-      if (data.timing?.durationMs) {
-        console.log(`[QuickCreate] Server AI processing: ${data.timing.durationMs}ms`);
-      }
+      // API timing tracked in server-side metrics
 
       if (items.length === 0) {
         setError(
@@ -154,7 +151,7 @@ export default function QuickCreateContainerPage() {
       setDetectedItems(items);
       setStep('review');
     } catch (err) {
-      console.error('Analysis error:', err);
+      logError(err, { componentName: 'QuickCreate', userAction: 'analyzeImage' });
       setError('Failed to analyze image. Please try again.');
       setStep('info');
     }
@@ -185,10 +182,8 @@ export default function QuickCreateContainerPage() {
         markTiming(metricsRef.current, 'saveEnd');
         const finalMetrics = finalizeTiming(metricsRef.current);
 
-        // Log and store metrics
-        logCaptureMetrics(finalMetrics, '[QuickCreate]');
+        // Store metrics for performance tracking
         storeMetrics(finalMetrics);
-
         setCaptureTime(finalMetrics.totalDuration || null);
       }
 
@@ -201,7 +196,7 @@ export default function QuickCreateContainerPage() {
       // Success! Navigate to container detail or list
       router.push('/containers');
     } catch (err) {
-      console.error('Creation error:', err);
+      logError(err, { componentName: 'QuickCreate', userAction: 'createContainerAndItems' });
       setError('Failed to create container and items. Please try again.');
       setIsCreating(false);
     }

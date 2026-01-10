@@ -1,4 +1,5 @@
 'use client';
+import { logError } from '@/lib/error-logger';
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
@@ -95,7 +96,7 @@ export function ItemActions({
             setContainers(containersData.data || []);
           }
         } catch (error) {
-          console.error('Failed to fetch buildings/containers:', error);
+          logError(error, { componentName: 'ItemActions', userAction: 'fetchBuildingsContainers' });
         }
       };
       loadData();
@@ -125,7 +126,7 @@ export function ItemActions({
             }
           }
         } catch (error) {
-          console.error('Failed to fetch locations:', error);
+          logError(error, { componentName: 'ItemActions', userAction: 'fetchLocations' });
         } finally {
           setLoadingLocations(false);
         }

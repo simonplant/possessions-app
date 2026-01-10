@@ -1,4 +1,5 @@
 'use client';
+import { logError } from '@/lib/error-logger';
 
 import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
@@ -74,7 +75,7 @@ export default function BuildingDetailPage() {
       setBuilding(data.data);
     } catch (err) {
       setError('Failed to load building');
-      console.error(err);
+      logError(err, { route: '/buildings/[id]' });
     } finally {
       setLoading(false);
     }
@@ -106,7 +107,7 @@ export default function BuildingDetailPage() {
       router.push('/buildings');
     } catch (err) {
       alert('Failed to delete building');
-      console.error(err);
+      logError(err, { route: '/buildings/[id]' });
     }
   }
 

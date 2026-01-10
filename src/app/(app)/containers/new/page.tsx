@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { logError } from '@/lib/error-logger';
 
 type Property = {
   id: string;
@@ -32,7 +33,7 @@ export default function NewContainerPage() {
         setProperties(data.data || data || []);
       })
       .catch((err) => {
-        console.error('Failed to load properties:', err);
+        logError(err, { route: '/containers/new', userAction: 'loadProperties' });
         setError('Failed to load properties');
       });
   }, []);

@@ -1,4 +1,5 @@
 'use client';
+import { logError } from '@/lib/error-logger';
 
 import { useState, useEffect } from 'react';
 import { FileText, Download, Filter, Loader2, ArrowLeft, Image as ImageIcon } from 'lucide-react';
@@ -56,7 +57,7 @@ export default function InsuranceReportPage() {
         setProperties(data.properties || []);
       }
     } catch (error) {
-      console.error('Failed to fetch properties:', error);
+      logError(error, { route: '/insurance/report', userAction: 'fetchProperties' });
     }
   };
 
@@ -74,7 +75,7 @@ export default function InsuranceReportPage() {
         setReport(data.report);
       }
     } catch (error) {
-      console.error('Failed to generate report:', error);
+      logError(error, { route: '/insurance/report', userAction: 'generateReport' });
     } finally {
       setLoading(false);
     }

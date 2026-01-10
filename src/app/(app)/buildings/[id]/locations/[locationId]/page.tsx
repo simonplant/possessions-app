@@ -1,4 +1,5 @@
 'use client';
+import { logError } from '@/lib/error-logger';
 
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { useParams } from 'next/navigation';
@@ -73,7 +74,7 @@ export default function LocationDetailPage() {
       setHasMoreItems(items.length > ITEMS_PER_PAGE);
     } catch (err) {
       setError('Failed to load location');
-      console.error(err);
+      logError(err, { route: '/buildings/[id]/locations/[locationId]' });
     } finally {
       setLoading(false);
     }

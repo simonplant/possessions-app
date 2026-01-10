@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { ServiceFactory } from '@/lib/service-factory';
 import { withAuth, ApiError } from '@/lib/api';
+import { logError } from '@/lib/error-logger';
 
 const factory = ServiceFactory.getInstance();
 const stripeService = factory.getStripeService();
@@ -29,7 +30,7 @@ export const POST = withAuth(async (_request, { userId }) => {
     if (error instanceof Error && error.message.includes('does not have a Stripe customer')) {
       return ApiError.badRequest('No subscription found. Please subscribe first.');
     }
-    console.error('Failed to create portal session:', error);
+    logError(error, { route: '/api/stripe/portal', userId, userAction: 'createPortalSession' });
     return ApiError.internal('Failed to open subscription management. Please try again.');
   }
 });

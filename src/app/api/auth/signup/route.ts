@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createUser } from '@/lib/auth/utils';
+import { logError } from '@/lib/error-logger';
 
 export async function POST(request: NextRequest) {
   try {
@@ -41,7 +42,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'User already exists' }, { status: 409 });
     }
 
-    console.error('Signup error:', error);
+    logError(error, { route: '/api/auth/signup', userAction: 'signup' });
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
   }
 }

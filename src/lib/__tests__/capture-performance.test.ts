@@ -76,9 +76,7 @@ describe('capture-performance', () => {
   });
 
   describe('logCaptureMetrics', () => {
-    it('logs metrics without throwing', () => {
-      const consoleSpy = jest.spyOn(console, 'log').mockImplementation();
-
+    it('does not throw with full metrics', () => {
       const metrics: CaptureMetrics = {
         captureStart: Date.now() - 5000,
         compressionStart: Date.now() - 4000,
@@ -93,23 +91,18 @@ describe('capture-performance', () => {
         compressionRatio: 0.2,
       };
 
+      // Function is now a no-op but should not throw
       expect(() => logCaptureMetrics(metrics, 'TestContext')).not.toThrow();
-      expect(consoleSpy).toHaveBeenCalled();
-
-      consoleSpy.mockRestore();
     });
 
-    it('handles partial metrics', () => {
-      const consoleSpy = jest.spyOn(console, 'log').mockImplementation();
-
+    it('does not throw with partial metrics', () => {
       const metrics: CaptureMetrics = {
         captureStart: Date.now() - 1000,
         totalDuration: 1000,
       };
 
+      // Function is now a no-op but should not throw
       expect(() => logCaptureMetrics(metrics)).not.toThrow();
-
-      consoleSpy.mockRestore();
     });
   });
 

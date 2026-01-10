@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { ServiceFactory } from '@/lib/service-factory';
 import { withAuth, parseJsonBody, ApiError } from '@/lib/api';
+import { logError } from '@/lib/error-logger';
 
 const factory = ServiceFactory.getInstance();
 const stripeService = factory.getStripeService();
@@ -40,7 +41,7 @@ export const POST = withAuth(async (request, { session, userId }) => {
 
     return NextResponse.json({ sessionId, url });
   } catch (error) {
-    console.error('Failed to create checkout session:', error);
+    logError(error, { route: '/api/stripe/checkout', userId, userAction: 'createCheckoutSession' });
     return ApiError.internal('Failed to create checkout session. Please try again.');
   }
 });

@@ -2,6 +2,7 @@ import Stripe from 'stripe';
 import { Database } from '@/db/client';
 import { users } from '@/db/schema';
 import { eq } from 'drizzle-orm';
+import { logError, logWarning } from '@/lib/error-logger';
 
 /**
  * Subscription tier configuration
@@ -267,13 +268,9 @@ export class StripeService {
     const tier = session.metadata?.tier as SubscriptionTier | undefined;
 
     if (!userId || !tier) {
-      console.error('Missing metadata in checkout session:', session.id);
+      logWarning('Missing metadata in checkout session', { metadata: { sessionId: session.id } });
       return;
     }
-
-    // The subscription update will be handled by the subscription webhook
-    // But we can log the checkout completion
-    console.log(`Checkout completed for user ${userId}, tier: ${tier}`);
   }
 
   /**
@@ -295,7 +292,7 @@ export class StripeService {
       });
 
       if (!user) {
-        console.error('Could not find user for subscription:', subscription.id);
+        logWarning('Could not find user for subscription', { metadata: { subscriptionId: subscription.id } });
         return;
       }
 
@@ -319,7 +316,7 @@ export class StripeService {
     });
 
     if (!user) {
-      console.error('Could not find user for canceled subscription:', subscription.id);
+      logWarning('Could not find user for canceled subscription', { metadata: { subscriptionId: subscription.id } });
       return;
     }
 
@@ -349,7 +346,7 @@ export class StripeService {
     });
 
     if (!user) {
-      console.error('Could not find user for failed payment:', invoice.id);
+      logWarning('Could not find user for failed payment', { metadata: { invoiceId: invoice.id } });
       return;
     }
 

@@ -1,4 +1,5 @@
 'use client';
+import { logError } from '@/lib/error-logger';
 
 import { useState, useEffect, useCallback } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -84,7 +85,7 @@ export default function SubscriptionPage() {
         });
       }
     } catch (err) {
-      console.error('Failed to fetch subscription:', err);
+      logError(err, { route: '/settings/subscription', userAction: 'fetchSubscription' });
       // Default to free tier on error
       setSubscription({
         tier: 'free',
@@ -128,7 +129,7 @@ export default function SubscriptionPage() {
       // Redirect to Stripe Checkout
       window.location.href = url;
     } catch (err) {
-      console.error('Checkout error:', err);
+      logError(err, { route: '/settings/subscription', userAction: 'checkout' });
       setError(err instanceof Error ? err.message : 'Failed to start checkout. Please try again.');
       setIsProcessing(null);
     }
@@ -156,7 +157,7 @@ export default function SubscriptionPage() {
       const { url } = await response.json();
       window.location.href = url;
     } catch (err) {
-      console.error('Portal error:', err);
+      logError(err, { route: '/settings/subscription', userAction: 'openPortal' });
       setError(
         err instanceof Error ? err.message : 'Failed to open billing portal. Please try again.'
       );

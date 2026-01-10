@@ -1,4 +1,5 @@
 'use client';
+import { logError } from '@/lib/error-logger';
 
 import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
@@ -76,7 +77,7 @@ export default function LocationSetupPage() {
         setBuilding(data.data);
       } catch (err) {
         setError('Failed to load building');
-        console.error(err);
+        logError(err, { route: '/buildings/[id]/locations/setup' });
       } finally {
         setLoading(false);
       }
@@ -181,7 +182,7 @@ export default function LocationSetupPage() {
       router.push(`/buildings/${params.id}`);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to save locations');
-      console.error(err);
+      logError(err, { route: '/buildings/[id]/locations/setup' });
     } finally {
       setSaving(false);
     }

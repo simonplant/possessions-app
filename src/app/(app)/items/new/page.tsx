@@ -1,4 +1,5 @@
 'use client';
+import { logError } from '@/lib/error-logger';
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
@@ -47,7 +48,7 @@ export default function NewItemPage() {
         setContainers(containersData.data || containersData || []);
       })
       .catch((err) => {
-        console.error('Failed to load properties/containers:', err);
+        logError(err, { route: '/items/new', userAction: 'loadPropertiesContainers' });
       });
   }, []);
 

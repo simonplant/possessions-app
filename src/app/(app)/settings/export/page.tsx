@@ -1,4 +1,5 @@
 'use client';
+import { logError } from '@/lib/error-logger';
 
 import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
@@ -98,7 +99,7 @@ export default function ExportOptionsPage() {
           setCategories(stats.filter((s: CategoryStats) => s.count > 0));
         }
       } catch (err) {
-        console.error('Failed to fetch data:', err);
+        logError(err, { route: '/settings/export', userAction: 'fetchData' });
       } finally {
         setIsLoadingData(false);
       }
@@ -128,7 +129,7 @@ export default function ExportOptionsPage() {
         setEstimate(data);
       }
     } catch (err) {
-      console.error('Failed to fetch estimate:', err);
+      logError(err, { route: '/settings/export', userAction: 'fetchEstimate' });
     } finally {
       setIsLoadingEstimate(false);
     }
@@ -186,7 +187,7 @@ export default function ExportOptionsPage() {
       setExportSuccess(true);
       setTimeout(() => setExportSuccess(false), 3000);
     } catch (err) {
-      console.error('Export error:', err);
+      logError(err, { route: '/settings/export', userAction: 'exportData' });
       setError(err instanceof Error ? err.message : 'Export failed. Please try again.');
     } finally {
       setIsExporting(false);

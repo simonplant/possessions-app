@@ -2,6 +2,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import { Database } from '@/db/client';
 import { items, buildings, locations, containers } from '@/db/schema';
 import { eq, ilike, or, and } from 'drizzle-orm';
+import { logError } from '@/lib/error-logger';
 
 interface ChatMessage {
   role: 'user' | 'assistant';
@@ -185,7 +186,7 @@ export class ChatService {
           return JSON.stringify({ error: `Unknown tool: ${toolName}` });
       }
     } catch (error) {
-      console.error(`Tool execution error for ${toolName}:`, error);
+      logError(error, { componentName: 'ChatService', userAction: 'executeTool', metadata: { toolName } });
       return JSON.stringify({ error: `Failed to execute ${toolName}` });
     }
   }

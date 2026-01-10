@@ -5,6 +5,7 @@ import { ServiceFactory } from '../service-factory';
 import { writeFile, mkdir } from 'fs/promises';
 import { join } from 'path';
 import { getPhotoService } from '@/services/photo';
+import { logWarning, logError } from '@/lib/error-logger';
 
 /**
  * Vision Worker
@@ -150,7 +151,7 @@ export const photoWorker = new Worker<PhotoJobData, PhotoJobResult>(
       await writeFile(thumbnailPath, thumbnailBuffer);
     } catch (sharpError) {
       // If sharp fails, create a copy as thumbnail (fallback)
-      console.warn('Sharp thumbnail generation failed, using original as thumbnail:', sharpError);
+      logWarning('Sharp thumbnail generation failed, using original', { componentName: 'PhotoWorker', metadata: { photoId, error: String(sharpError) } });
       const thumbnailPath = join(uploadDir, `${photoId}_thumb.${extension}`);
       await writeFile(thumbnailPath, buffer);
     }
@@ -173,7 +174,7 @@ export const photoWorker = new Worker<PhotoJobData, PhotoJobResult>(
         }
       } catch (updateError) {
         // Log but don't fail the upload - the photo is saved
-        console.error('Failed to update item with photo URL:', updateError);
+        logWarning('Failed to update item with photo URL', { componentName: 'PhotoWorker', metadata: { itemId, error: String(updateError) } });
       }
     }
 
@@ -202,11 +203,7 @@ export const photoWorker = new Worker<PhotoJobData, PhotoJobResult>(
 
 // Error handling for workers
 [visionWorker, itemWorker, photoWorker].forEach((worker) => {
-  worker.on('completed', (job) => {
-    console.log(`Job ${job.id} in queue ${job.queueName} completed`);
-  });
-
   worker.on('failed', (job, err) => {
-    console.error(`Job ${job?.id} in queue ${job?.queueName} failed:`, err);
+    logError(err, { componentName: 'QueueWorker', metadata: { jobId: job?.id, queueName: job?.queueName } });
   });
 });

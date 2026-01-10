@@ -210,10 +210,6 @@ export async function requestPermissionWithExplanation(
     return true;
   }
 
-  // For now, just log the explanation - actual implementation
-  // would show a native dialog before requesting permission
-  console.log(`Permission request (${permission}): ${explanation}`);
-
   // The actual permission request is handled by the respective Capacitor plugins
   // when they're used (e.g., Camera.getPhoto() will prompt for camera permission)
   return true;
@@ -229,5 +225,4 @@ export async function configureBatteryOptimization(): Promise<void> {
 
   // Battery optimization is handled by the native platform
   // This function serves as a hook for future background task management
-  console.log('Battery optimization configured for native platform');
 }

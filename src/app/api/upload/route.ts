@@ -4,6 +4,7 @@ import { join } from 'path';
 import { withAuth, ApiError } from '@/lib/api';
 import { getPhotoService } from '@/services/photo';
 import { photoQueue } from '@/lib/queue/queues';
+import { logWarning } from '@/lib/error-logger';
 
 // Allowed file types with clear message
 const ALLOWED_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/heic'];
@@ -131,7 +132,7 @@ export const POST = withAuth(async (request, { userId }) => {
     thumbnailUrl = `/uploads/${photoId}_thumb.jpg`;
   } catch (sharpError) {
     // Fallback: copy original as thumbnail
-    console.warn('Sharp thumbnail generation failed:', sharpError);
+    logWarning('Sharp thumbnail generation failed, using original', { route: '/api/upload', metadata: { error: String(sharpError) } });
     const thumbnailPath = join(uploadDir, `${photoId}_thumb.${extension}`);
     await writeFile(thumbnailPath, buffer);
   }

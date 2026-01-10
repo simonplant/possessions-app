@@ -1,4 +1,5 @@
 'use client';
+import { logError } from '@/lib/error-logger';
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
@@ -36,7 +37,7 @@ export default function NewMovePage() {
       const data = await response.json();
       setProperties(data.data || []);
     } catch (err) {
-      console.error('Error loading properties:', err);
+      logError(err, { route: '/moves/new', userAction: 'loadProperties' });
     }
   }
 
@@ -63,7 +64,7 @@ export default function NewMovePage() {
       router.push(`/moves/${data.id}`);
     } catch (err) {
       alert('Failed to create moving project');
-      console.error(err);
+      logError(err, { route: '/moves/new' });
     } finally {
       setLoading(false);
     }

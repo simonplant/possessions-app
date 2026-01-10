@@ -7,6 +7,7 @@ import { Package, MapPin, ArrowLeft, Trash2, Lock, Unlock, Plus, AlertCircle } f
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { logError } from '@/lib/error-logger';
 
 type Container = {
   id: string;
@@ -44,7 +45,7 @@ export default function ContainerDetailPage() {
       setContainer(data.data);
     } catch (err) {
       setError('Failed to load container');
-      console.error(err);
+      logError(err, { route: '/containers/[id]' });
     } finally {
       setLoading(false);
     }
@@ -72,7 +73,7 @@ export default function ContainerDetailPage() {
       router.push('/containers');
     } catch (err) {
       alert('Failed to delete container');
-      console.error(err);
+      logError(err, { route: '/containers/[id]' });
     }
   }
 
@@ -89,7 +90,7 @@ export default function ContainerDetailPage() {
       await loadContainer();
     } catch (err) {
       alert('Failed to seal container');
-      console.error(err);
+      logError(err, { route: '/containers/[id]' });
     }
   }
 
@@ -106,7 +107,7 @@ export default function ContainerDetailPage() {
       await loadContainer();
     } catch (err) {
       alert('Failed to unseal container');
-      console.error(err);
+      logError(err, { route: '/containers/[id]' });
     }
   }
 

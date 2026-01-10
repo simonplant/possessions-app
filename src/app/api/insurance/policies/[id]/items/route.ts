@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@/lib/auth/config';
 import { ServiceFactory } from '@/lib/service-factory';
+import { logError } from '@/lib/error-logger';
 
 // Assign an item to a policy
 export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -44,7 +45,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
 
     return NextResponse.json({ assignment }, { status: 201 });
   } catch (error) {
-    console.error('Error assigning item to policy:', error);
+    logError(error, { route: '/api/insurance/policies/[id]/items', userAction: 'assignItemToPolicy' });
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
   }
 }
@@ -82,7 +83,7 @@ export async function DELETE(
 
     return NextResponse.json({ success: true });
   } catch (error) {
-    console.error('Error removing item from policy:', error);
+    logError(error, { route: '/api/insurance/policies/[id]/items', userAction: 'removeItemFromPolicy' });
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
   }
 }

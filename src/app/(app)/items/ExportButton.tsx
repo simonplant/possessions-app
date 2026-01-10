@@ -1,4 +1,5 @@
 'use client';
+import { logError } from '@/lib/error-logger';
 
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { Download, FileSpreadsheet, FileJson, X } from 'lucide-react';
@@ -102,7 +103,7 @@ export function ExportButton() {
         return;
       }
 
-      console.error('Export error:', error);
+      logError(error, { componentName: 'ExportButton', userAction: 'export' });
       setProgress({
         stage: 'error',
         message: 'Export failed. Please try again.',
