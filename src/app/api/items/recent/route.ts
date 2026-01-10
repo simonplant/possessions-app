@@ -38,7 +38,7 @@ export const GET = withAuth(async (request: NextRequest, { userId }) => {
     includeAdded,
   });
 
-  return NextResponse.json({ items, count: items.length });
+  return NextResponse.json({ data: items, count: items.length });
 });
 
 /**

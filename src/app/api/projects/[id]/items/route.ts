@@ -59,7 +59,7 @@ export const POST = withAuth<RouteParams>(async (request: NextRequest, { userId 
       }
       return ApiError.internal(result.error);
     }
-    return NextResponse.json({ projectItem: result.data }, { status: 201 });
+    return NextResponse.json({ data: result.data }, { status: 201 });
   } else {
     return NextResponse.json(
       {

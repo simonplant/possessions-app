@@ -32,7 +32,7 @@ export const GET = withAuth(async (request: NextRequest, { userId }) => {
     return ApiError.internal(result.error);
   }
 
-  return NextResponse.json({ projects: result.data });
+  return NextResponse.json({ data: result.data });
 });
 
 /**
@@ -103,5 +103,5 @@ export const POST = withAuth(async (request: NextRequest, { userId }) => {
     return ApiError.internal(result.error);
   }
 
-  return NextResponse.json({ project: result.data }, { status: 201 });
+  return NextResponse.json({ data: result.data }, { status: 201 });
 });

@@ -20,5 +20,5 @@ export const GET = withAuth(async (request, { userId }) => {
     policyId: policyId || undefined,
   });
 
-  return NextResponse.json({ report });
+  return NextResponse.json({ data: report });
 });

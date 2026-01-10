@@ -39,5 +39,5 @@ export const PUT = withAuth(async (request, { userId }) => {
     notes,
   });
 
-  return NextResponse.json({ item: updated });
+  return NextResponse.json({ data: updated });
 });

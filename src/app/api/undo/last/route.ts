@@ -13,7 +13,7 @@ export const GET = withAuth(async (_request: NextRequest, { userId }) => {
 
   if (!operation) {
     return NextResponse.json({
-      operation: null,
+      data: null,
       message: 'No undoable operations available',
     });
   }
@@ -21,7 +21,7 @@ export const GET = withAuth(async (_request: NextRequest, { userId }) => {
   const { canUndo, reason } = undoService.canUndo(operation);
 
   return NextResponse.json({
-    operation: {
+    data: {
       id: operation.id,
       operationType: operation.operationType,
       primaryEntityType: operation.primaryEntityType,
@@ -30,9 +30,9 @@ export const GET = withAuth(async (_request: NextRequest, { userId }) => {
       createdAt: operation.createdAt,
       expiresAt: operation.expiresAt,
       metadata: operation.metadata,
+      canUndo,
+      reason: canUndo ? undefined : reason,
+      timeRemaining: Math.max(0, operation.expiresAt.getTime() - Date.now()),
     },
-    canUndo,
-    reason: canUndo ? undefined : reason,
-    timeRemaining: Math.max(0, operation.expiresAt.getTime() - Date.now()),
   });
 });

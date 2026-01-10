@@ -8,7 +8,7 @@ const insuranceService = factory.getInsuranceService();
 // GET /api/insurance/policies - Get all insurance policies
 export const GET = withAuth(async (_request, { userId }) => {
   const policies = await insuranceService.getUserPolicies(userId);
-  return NextResponse.json({ policies });
+  return NextResponse.json({ data: policies });
 });
 
 // POST /api/insurance/policies - Create a new policy
@@ -33,5 +33,5 @@ export const POST = withAuth(async (request, { userId }) => {
     notes: body.notes as string | undefined,
   });
 
-  return NextResponse.json({ policy }, { status: 201 });
+  return NextResponse.json({ data: policy }, { status: 201 });
 });

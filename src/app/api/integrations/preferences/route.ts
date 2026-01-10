@@ -18,7 +18,7 @@ export const GET = withAuth(async (_request, { userId }) => {
   const preferences = await integrationService.getUserPreferences(userId);
 
   return NextResponse.json({
-    preferences: preferences.map((pref) => ({
+    data: preferences.map((pref) => ({
       partnerId: pref.partnerId,
       enabled: pref.enabled,
       settings: pref.settings,
@@ -62,7 +62,7 @@ export const PUT = withAuth(async (request, { userId }) => {
   );
 
   return NextResponse.json({
-    preference: {
+    data: {
       partnerId: preference.partnerId,
       enabled: preference.enabled,
       settings: preference.settings,

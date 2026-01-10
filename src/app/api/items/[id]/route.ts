@@ -22,7 +22,7 @@ export const GET = withAuth<RouteParams>(async (_request, { userId }, params) =>
     // Silently ignore access tracking errors
   });
 
-  return NextResponse.json({ item: ownership.resource });
+  return NextResponse.json({ data: ownership.resource });
 });
 
 // Update item
@@ -45,7 +45,7 @@ export const PATCH = withAuth<RouteParams>(async (request, { userId }, params) =
     // Silently ignore access tracking errors
   });
 
-  return NextResponse.json({ item: updatedItem });
+  return NextResponse.json({ data: updatedItem });
 });
 
 // Delete item

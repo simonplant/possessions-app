@@ -21,8 +21,10 @@ export const GET = withAuth(async (_request, { userId }) => {
   const stats = await categorizationService.getCategoryStats(userId);
 
   return NextResponse.json({
-    predefined: predefined.map((c) => c.value),
-    custom,
-    stats,
+    data: {
+      predefined: predefined.map((c) => c.value),
+      custom,
+      stats,
+    },
   });
 });

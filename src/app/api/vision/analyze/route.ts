@@ -28,7 +28,7 @@ export const POST = withAuth(async (request, { userId }) => {
   });
 
   return NextResponse.json({
-    jobId: job.id,
+    data: { jobId: job.id },
     message: 'Image analysis job queued',
   });
 });
@@ -53,9 +53,11 @@ export const GET = withAuth(async (request) => {
   const result = job.returnvalue;
 
   return NextResponse.json({
-    jobId: job.id,
-    state,
-    progress,
-    result: state === 'completed' ? result : null,
+    data: {
+      jobId: job.id,
+      state,
+      progress,
+      result: state === 'completed' ? result : null,
+    },
   });
 });

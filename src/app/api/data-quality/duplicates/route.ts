@@ -15,7 +15,9 @@ export const GET = withAuth(async (request, { userId }) => {
   });
 
   return NextResponse.json({
-    duplicates,
-    totalGroups: duplicates.length,
+    data: {
+      duplicates,
+      totalGroups: duplicates.length,
+    },
   });
 });

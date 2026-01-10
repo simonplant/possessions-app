@@ -12,7 +12,7 @@ export const GET = withAuth(async (_request: NextRequest, { userId }) => {
   const operations = await undoService.getPendingOperations(userId);
 
   return NextResponse.json({
-    operations: operations.map((op) => ({
+    data: operations.map((op) => ({
       id: op.id,
       operationType: op.operationType,
       primaryEntityType: op.primaryEntityType,

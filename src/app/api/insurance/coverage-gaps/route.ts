@@ -18,7 +18,9 @@ export const GET = withAuth(async (request, { userId }) => {
   ]);
 
   return NextResponse.json({
-    uncoveredItems: gaps,
-    replacementCost,
+    data: {
+      uncoveredItems: gaps,
+      replacementCost,
+    },
   });
 });

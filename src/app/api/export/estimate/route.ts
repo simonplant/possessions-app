@@ -63,7 +63,9 @@ export const GET = withAuth(async (request: NextRequest, { userId }) => {
   }
 
   return NextResponse.json({
-    itemCount,
-    estimatedSize,
+    data: {
+      itemCount,
+      estimatedSize,
+    },
   });
 });

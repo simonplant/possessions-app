@@ -84,12 +84,14 @@ export const POST = withAuth(async (request, { userId }) => {
     const urls = photoService.generateUrls(photoId, extension);
 
     return NextResponse.json({
-      jobId: job.id,
-      photoId,
-      status: 'queued',
-      urls: {
-        original: urls.originalUrl,
-        thumbnail: urls.thumbnailUrl.replace(`.${extension}`, '.jpg'),
+      data: {
+        jobId: job.id,
+        photoId,
+        status: 'queued',
+        urls: {
+          original: urls.originalUrl,
+          thumbnail: urls.thumbnailUrl.replace(`.${extension}`, '.jpg'),
+        },
       },
       message: 'Photo queued for upload. Check /api/upload/status/:jobId for progress.',
     });
@@ -141,16 +143,18 @@ export const POST = withAuth(async (request, { userId }) => {
   const imageUrl = `/uploads/${filename}`;
 
   return NextResponse.json({
-    photoId,
-    url: imageUrl,
-    urls: {
-      original: imageUrl,
-      thumbnail: thumbnailUrl,
+    data: {
+      photoId,
+      url: imageUrl,
+      urls: {
+        original: imageUrl,
+        thumbnail: thumbnailUrl,
+      },
+      filename,
+      size: file.size,
+      type: file.type,
+      width,
+      height,
     },
-    filename,
-    size: file.size,
-    type: file.type,
-    width,
-    height,
   });
 });

@@ -1,20 +1,21 @@
 {
-  "sprintId": "sprint-030",
-  "startedAt": "2026-01-10T17:30:00Z",
-  "status": "in_progress",
-  "goal": "Add search filters enabling users to narrow results by location, category, and value range",
+  "sprintId": "sprint-031",
+  "startedAt": "2026-01-10T17:50:00Z",
+  "completedAt": "2026-01-10T17:20:00Z",
+  "status": "completed",
+  "goal": "Add offline mode indicator showing connectivity and sync status to improve user awareness of data synchronization state",
   "item": {
-    "id": "D1-004",
-    "title": "Search filters - Filter by location, category, value",
+    "id": "F2-005",
+    "title": "Offline mode indicator - Show connectivity and sync status",
     "size": "M",
-    "status": "review",
-    "attempts": 0,
+    "status": "passed",
+    "attempts": 2,
     "maxAttempts": 2,
     "rejectionNotes": null,
-    "selectedAt": "2026-01-10T17:30:00Z",
-    "startedAt": "2026-01-10T09:42:46-07:00",
-    "completedAt": null,
-    "cycleTimeMinutes": null
+    "selectedAt": "2026-01-10T17:50:00Z",
+    "startedAt": "2026-01-10T10:10:50-07:00",
+    "completedAt": "2026-01-10T17:20:00Z",
+    "cycleTimeMinutes": 10
   },
   "flow": [
     "start",
@@ -23,5 +24,5 @@
     "validate",
     "close"
   ],
-  "notes": "M-sized UI item. Add filter button to search screen, create filter panel with location/category/value filters, show filter count badge, support clearing filters individually or all at once. Dependencies satisfied (D1-002 passes)."
+  "notes": "Recovered from failed state - implementation was complete. OfflineBanner (435 lines), 79 tests passing."
 }

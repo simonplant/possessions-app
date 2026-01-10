@@ -28,9 +28,11 @@ export const GET = withAuth(async (request: NextRequest, { userId }) => {
   if (!test) {
     // No test running for this placement, return control
     return NextResponse.json({
-      testId: null,
-      variant: 'control',
-      config: null,
+      data: {
+        testId: null,
+        variant: 'control',
+        config: null,
+      },
     });
   }
 
@@ -42,9 +44,11 @@ export const GET = withAuth(async (request: NextRequest, { userId }) => {
   const config = variants?.[variant]?.config ?? null;
 
   return NextResponse.json({
-    testId: test.id,
-    variant,
-    config,
+    data: {
+      testId: test.id,
+      variant,
+      config,
+    },
   });
 });
 
@@ -71,9 +75,11 @@ export const POST = withAuth(async (request, { userId }) => {
 
   if (test.status !== 'running') {
     return NextResponse.json({
-      testId: test.id,
-      variant: 'control',
-      config: null,
+      data: {
+        testId: test.id,
+        variant: 'control',
+        config: null,
+      },
       message: 'Test is not currently running',
     });
   }
@@ -86,8 +92,10 @@ export const POST = withAuth(async (request, { userId }) => {
   const config = variants?.[variant]?.config ?? null;
 
   return NextResponse.json({
-    testId: test.id,
-    variant,
-    config,
+    data: {
+      testId: test.id,
+      variant,
+      config,
+    },
   });
 });

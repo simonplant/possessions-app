@@ -39,7 +39,7 @@ export const POST = withAuth(async (request, { session, userId }) => {
       cancelUrl: `${appUrl}/settings/subscription?canceled=true`,
     });
 
-    return NextResponse.json({ sessionId, url });
+    return NextResponse.json({ data: { sessionId, url } });
   } catch (error) {
     logError(error, { route: '/api/stripe/checkout', userId, userAction: 'createCheckoutSession' });
     return ApiError.internal('Failed to create checkout session. Please try again.');

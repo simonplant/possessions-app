@@ -25,7 +25,7 @@ export const POST = withAuth(async (_request, { userId }) => {
       returnUrl: `${appUrl}/settings/subscription`,
     });
 
-    return NextResponse.json({ url });
+    return NextResponse.json({ data: { url } });
   } catch (error) {
     if (error instanceof Error && error.message.includes('does not have a Stripe customer')) {
       return ApiError.badRequest('No subscription found. Please subscribe first.');

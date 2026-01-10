@@ -7,6 +7,7 @@ import { SkipLink } from '@/components/SkipLink';
 import { Toaster } from '@/components/ui/sonner';
 import { UndoToastProvider } from '@/contexts/UndoToastContext';
 import { KeyboardShortcutsProvider } from '@/contexts/KeyboardShortcutsContext';
+import { OfflineBannerProvider } from '@/components/OfflineBannerProvider';
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const session = await auth();
@@ -19,6 +20,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           <div className="min-h-screen bg-background">
             {/* Skip link for keyboard/screen reader users - AC5 */}
             <SkipLink href="main-content">Skip to main content</SkipLink>
+
+            {/* Offline banner at top of screen - F2-005 */}
+            <OfflineBannerProvider />
 
             {/* Header landmark with navigation - AC7 */}
             <header role="banner">

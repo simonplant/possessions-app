@@ -57,9 +57,11 @@ export const POST = withAuth(async (request) => {
     const duration = Date.now() - startTime;
 
     return NextResponse.json({
-      items,
-      timing: {
-        durationMs: duration,
+      data: items,
+      meta: {
+        timing: {
+          durationMs: duration,
+        },
       },
     });
   } catch (error) {

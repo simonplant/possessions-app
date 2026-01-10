@@ -24,9 +24,8 @@ export const GET = withAuth(async (request: NextRequest, { userId }) => {
   // Handle empty query
   if (!query.trim()) {
     return NextResponse.json({
-      query: null,
-      results: [],
-      count: 0,
+      data: [],
+      meta: { query: null, count: 0 },
     });
   }
 
@@ -56,10 +55,12 @@ export const GET = withAuth(async (request: NextRequest, { userId }) => {
   const searchTime = performance.now() - startTime;
 
   return NextResponse.json({
-    query,
-    results,
-    count: results.length,
-    searchTimeMs: Math.round(searchTime * 100) / 100,
+    data: results,
+    meta: {
+      query,
+      count: results.length,
+      searchTimeMs: Math.round(searchTime * 100) / 100,
+    },
   });
 });
 
@@ -93,19 +94,23 @@ export const POST = withAuth(async (request: NextRequest, { userId }) => {
       const result = await searchIndexService.indexItems(itemIds);
 
       return NextResponse.json({
-        success: result.errors.length === 0,
-        indexed: result.indexed,
-        errors: result.errors,
+        data: {
+          success: result.errors.length === 0,
+          indexed: result.indexed,
+          errors: result.errors,
+        },
       });
     } else {
       // Rebuild entire index
       const result = await searchIndexService.rebuildIndex(userId);
 
       return NextResponse.json({
-        success: result.success,
-        itemsIndexed: result.itemsIndexed,
-        durationMs: result.durationMs,
-        errors: result.errors,
+        data: {
+          success: result.success,
+          itemsIndexed: result.itemsIndexed,
+          durationMs: result.durationMs,
+          errors: result.errors,
+        },
       });
     }
   } catch {

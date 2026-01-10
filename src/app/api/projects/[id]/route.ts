@@ -28,7 +28,7 @@ export const GET = withAuth<RouteParams>(async (_request, { userId }, params) =>
     return ApiError.notFound('Project');
   }
 
-  return NextResponse.json({ project: result.data });
+  return NextResponse.json({ data: result.data });
 });
 
 /**
@@ -77,7 +77,7 @@ export const PATCH = withAuth<RouteParams>(async (request: NextRequest, { userId
     return ApiError.internal(result.error);
   }
 
-  return NextResponse.json({ project: result.data });
+  return NextResponse.json({ data: result.data });
 });
 
 /**

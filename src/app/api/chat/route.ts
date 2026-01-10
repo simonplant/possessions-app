@@ -24,7 +24,9 @@ export const POST = withAuth(async (request, { userId }) => {
   const result = await chatService.query(userId, message, conversationHistory);
 
   return NextResponse.json({
-    message: result.response,
-    toolsUsed: result.toolsUsed,
+    data: {
+      message: result.response,
+      toolsUsed: result.toolsUsed,
+    },
   });
 });

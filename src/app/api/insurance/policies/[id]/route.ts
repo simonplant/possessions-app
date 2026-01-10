@@ -15,7 +15,7 @@ export const GET = withAuth<RouteParams>(async (_request, { userId }, params) =>
     return ApiError.notFound('Policy');
   }
 
-  return NextResponse.json({ policy });
+  return NextResponse.json({ data: policy });
 });
 
 // PATCH /api/insurance/policies/[id] - Update a policy
@@ -40,7 +40,7 @@ export const PATCH = withAuth<RouteParams>(async (request, { userId }, params) =
     return ApiError.notFound('Policy');
   }
 
-  return NextResponse.json({ policy });
+  return NextResponse.json({ data: policy });
 });
 
 // DELETE /api/insurance/policies/[id] - Delete a policy

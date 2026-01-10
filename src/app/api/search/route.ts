@@ -144,13 +144,15 @@ export const GET = withAuth(async (request: NextRequest, { userId }) => {
   const searchTime = performance.now() - startTime;
 
   return NextResponse.json({
-    query: query || null,
-    results,
-    count: results.length,
-    limit,
-    searchTimeMs: Math.round(searchTime * 100) / 100,
-    activeFilterCount,
-    filters: activeFilterCount > 0 ? filters : undefined,
+    data: results,
+    meta: {
+      query: query || null,
+      count: results.length,
+      limit,
+      searchTimeMs: Math.round(searchTime * 100) / 100,
+      activeFilterCount,
+      filters: activeFilterCount > 0 ? filters : undefined,
+    },
   });
 });
 
@@ -173,8 +175,10 @@ export const POST = withAuth(async (request: NextRequest) => {
     const synonyms = searchService.getSynonymsForTerm(term);
 
     return NextResponse.json({
-      term: term.toLowerCase(),
-      synonyms,
+      data: {
+        term: term.toLowerCase(),
+        synonyms,
+      },
     });
   } catch {
     return ApiError.badRequest('Invalid request body');

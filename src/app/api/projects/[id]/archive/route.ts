@@ -31,7 +31,7 @@ export const POST = withAuth<RouteParams>(async (_request, { userId }, params) =
     return ApiError.internal(result.error);
   }
 
-  return NextResponse.json({ project: result.data });
+  return NextResponse.json({ data: result.data });
 });
 
 /**
@@ -59,5 +59,5 @@ export const DELETE = withAuth<RouteParams>(async (_request, { userId }, params)
     return ApiError.internal(result.error);
   }
 
-  return NextResponse.json({ project: result.data });
+  return NextResponse.json({ data: result.data });
 });

@@ -102,8 +102,10 @@ export const POST = withAuth(async (request, { userId }) => {
   });
 
   return NextResponse.json({
-    clickId: click.id,
-    affiliateUrl,
-    tracked: true,
+    data: {
+      clickId: click.id,
+      affiliateUrl,
+      tracked: true,
+    },
   });
 });

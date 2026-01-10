@@ -39,7 +39,7 @@ export const POST = withAuth<{ id: string }>(async (request, { userId }, params)
     notes: body.notes,
   });
 
-  return NextResponse.json({ assignment }, { status: 201 });
+  return NextResponse.json({ data: assignment }, { status: 201 });
 });
 
 // Remove an item from a policy

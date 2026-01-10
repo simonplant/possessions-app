@@ -31,5 +31,5 @@ export const GET = withAuth<RouteParams>(async (_request, { userId }, params) =>
     return ApiError.internal(result.error);
   }
 
-  return NextResponse.json({ progress: result.data });
+  return NextResponse.json({ data: result.data });
 });

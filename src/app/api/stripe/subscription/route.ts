@@ -16,7 +16,7 @@ export const GET = withAuth(async (_request, { userId }) => {
     const subscription = await stripeService.getUserSubscription(userId);
 
     return NextResponse.json({
-      subscription: {
+      data: {
         tier: subscription.tier,
         status: subscription.status,
         currentPeriodEnd: subscription.currentPeriodEnd?.toISOString() || null,

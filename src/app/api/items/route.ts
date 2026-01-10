@@ -9,7 +9,7 @@ const stripeService = factory.getStripeService();
 // Get all items for authenticated user
 export const GET = withAuth(async (_request, { userId }) => {
   const items = await inventoryService.getUserItems(userId);
-  return NextResponse.json({ items });
+  return NextResponse.json({ data: items });
 });
 
 // Create new item for authenticated user
@@ -52,5 +52,5 @@ export const POST = withAuth(async (request, { userId }) => {
     userId,
   } as Parameters<typeof inventoryService.createItem>[0]);
 
-  return NextResponse.json({ item }, { status: 201 });
+  return NextResponse.json({ data: item }, { status: 201 });
 });

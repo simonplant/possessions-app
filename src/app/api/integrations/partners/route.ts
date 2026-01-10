@@ -35,5 +35,5 @@ export const GET = withAuth(async (_request, { userId }) => {
     userEnabled: prefMap.get(partner.id) ?? true,
   }));
 
-  return NextResponse.json({ partners });
+  return NextResponse.json({ data: partners });
 });
