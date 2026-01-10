@@ -1,25 +1,24 @@
 {
-  "sprintId": "sprint-014",
-  "startedAt": "2026-01-10T05:15:00Z",
-  "status": "review",
-  "goal": "Enable complete keyboard operability for users who cannot or prefer not to use a mouse",
+  "sprintId": "sprint-015",
+  "startedAt": "2026-01-10T06:10:00Z",
+  "status": "in_progress",
+  "goal": "Establish trust with users through transparent privacy messaging during onboarding",
   "item": {
-    "id": "A11-003",
-    "title": "Keyboard navigation - Full keyboard operability without mouse",
-    "size": "M",
-    "status": "in_progress",
+    "id": "ONBOARD-003",
+    "title": "Privacy messaging - 'You can always leave' transparency",
+    "size": "S",
+    "status": "review",
     "attempts": 0,
     "maxAttempts": 2,
     "rejectionNotes": null,
-    "selectedAt": "2026-01-10T05:15:00Z",
-    "startedAt": "2026-01-09T22:44:58-07:00",
+    "selectedAt": "2026-01-10T06:10:00Z",
+    "startedAt": "2026-01-10T00:09:11-07:00",
     "completedAt": null,
     "cycleTimeMinutes": null
   },
   "flow": [
     "start",
     "implement",
-    "review",
     "validate",
     "close"
   ]

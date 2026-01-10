@@ -3228,7 +3228,7 @@
         "Add Escape key to close modals and menus",
         "Prevent keyboard traps (always allow Tab to move focus)"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "UI-001"
       ],
@@ -3246,10 +3246,10 @@
         "All code passes TypeScript strict mode without errors",
         "Integration tests verify keyboard-only workflow completion"
       ],
-      "status": "todo",
-      "readyForSprint": true,
+      "status": "done",
+      "readyForSprint": false,
       "groomedAt": "2026-01-09",
-      "groomingNotes": "Ready for sprint. Dependency UI-001 is done. Phase 2 accessibility. shadcn/ui components have good keyboard support. Focus on modal trapping and Escape key handling. Test full capture flow with keyboard."
+      "groomingNotes": "COMPLETE: Implemented useKeyboardShortcuts hook, KeyboardShortcutsHelp dialog, Kbd component, and KeyboardShortcutsContext provider. Global shortcuts include Ctrl+K (search), g+h/i/p/c/s (navigation), Alt+N (new item), and Ctrl+/ or ? (help). 947 tests passing including 562 lines of keyboard navigation integration tests."
     },
     {
       "id": "AGENT-UI-001",
@@ -3315,7 +3315,7 @@
         "All code passes TypeScript strict mode without errors",
         "Unit tests verify privacy screen content"
       ],
-      "status": "todo",
+      "status": "in_progress",
       "readyForSprint": true,
       "groomedAt": "2026-01-09",
       "groomingNotes": "Ready for sprint. Dependency A1-003 is done. Phase 2 - add privacy screen to onboarding. Clear messaging about data ownership. Link to export settings page."

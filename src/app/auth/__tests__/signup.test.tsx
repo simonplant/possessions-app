@@ -38,188 +38,276 @@ describe('SignUpPage', () => {
     (signIn as jest.Mock).mockResolvedValue({ error: null });
   });
 
-  it('renders sign up form with all required fields', () => {
-    render(<SignUpPage />);
+  describe('Privacy Screen (Step 1)', () => {
+    it('shows privacy screen before account creation form', () => {
+      render(<SignUpPage />);
 
-    expect(screen.getByRole('heading', { name: /create account/i })).toBeInTheDocument();
-    expect(screen.getByLabelText(/^name$/i)).toBeInTheDocument();
-    expect(screen.getByLabelText(/^email$/i)).toBeInTheDocument();
-    expect(screen.getByLabelText(/^password$/i)).toBeInTheDocument();
-    expect(screen.getByLabelText(/confirm password/i)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /create account/i })).toBeInTheDocument();
+      // Should show privacy messaging
+      expect(
+        screen.getByRole('heading', { name: /your data belongs to you/i })
+      ).toBeInTheDocument();
+
+      // Should NOT show the signup form yet
+      expect(screen.queryByRole('heading', { name: /create account/i })).not.toBeInTheDocument();
+    });
+
+    it('displays "Your data belongs to you" statement', () => {
+      render(<SignUpPage />);
+
+      expect(
+        screen.getByRole('heading', { name: /your data belongs to you/i })
+      ).toBeInTheDocument();
+    });
+
+    it('highlights export anytime, delete anytime, no lock-in', () => {
+      render(<SignUpPage />);
+
+      expect(screen.getByText(/export anytime/i)).toBeInTheDocument();
+      expect(screen.getByText(/delete anytime/i)).toBeInTheDocument();
+      expect(screen.getByText(/no lock-in/i)).toBeInTheDocument();
+    });
+
+    it('has privacy policy link that opens in external browser', () => {
+      render(<SignUpPage />);
+
+      const policyLink = screen.getByRole('link', { name: /privacy policy/i });
+      expect(policyLink).toHaveAttribute('target', '_blank');
+      expect(policyLink).toHaveAttribute('rel', 'noopener noreferrer');
+    });
+
+    it('requires checkbox acknowledgment to proceed', () => {
+      render(<SignUpPage />);
+
+      const continueButton = screen.getByRole('button', { name: /continue/i });
+      expect(continueButton).toBeDisabled();
+
+      // Check the acknowledgment checkbox
+      const checkbox = screen.getByRole('checkbox');
+      fireEvent.click(checkbox);
+
+      expect(continueButton).not.toBeDisabled();
+    });
+
+    it('navigates to signin when Back button is clicked', () => {
+      render(<SignUpPage />);
+
+      const backButton = screen.getByRole('button', { name: /back/i });
+      fireEvent.click(backButton);
+
+      expect(mockPush).toHaveBeenCalledWith('/auth/signin');
+    });
+
+    it('shows signup form after acknowledging privacy info', () => {
+      render(<SignUpPage />);
+
+      // Acknowledge privacy info
+      const checkbox = screen.getByRole('checkbox');
+      fireEvent.click(checkbox);
+
+      const continueButton = screen.getByRole('button', { name: /continue/i });
+      fireEvent.click(continueButton);
+
+      // Now signup form should be visible
+      expect(screen.getByRole('heading', { name: /create account/i })).toBeInTheDocument();
+      expect(screen.getByLabelText(/^email$/i)).toBeInTheDocument();
+    });
   });
 
-  it('renders Google and Apple SSO buttons', () => {
-    render(<SignUpPage />);
+  describe('Signup Form (Step 2)', () => {
+    // Helper to get past privacy screen
+    const goToSignupForm = () => {
+      render(<SignUpPage />);
 
-    expect(screen.getByRole('button', { name: /sign up with google/i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /sign up with apple/i })).toBeInTheDocument();
-  });
+      const checkbox = screen.getByRole('checkbox');
+      fireEvent.click(checkbox);
 
-  it('renders sign in link', () => {
-    render(<SignUpPage />);
+      const continueButton = screen.getByRole('button', { name: /continue/i });
+      fireEvent.click(continueButton);
+    };
 
-    expect(screen.getByRole('link', { name: /sign in/i })).toBeInTheDocument();
-  });
+    it('renders sign up form with all required fields', () => {
+      goToSignupForm();
 
-  it('shows password requirements hint', () => {
-    render(<SignUpPage />);
-
-    expect(screen.getByText(/must be at least 8 characters/i)).toBeInTheDocument();
-  });
-
-  it('shows error when passwords do not match', async () => {
-    render(<SignUpPage />);
-
-    fireEvent.change(screen.getByLabelText(/^email$/i), {
-      target: { value: 'test@example.com' },
-    });
-    fireEvent.change(screen.getByLabelText(/^password$/i), {
-      target: { value: 'password123' },
-    });
-    fireEvent.change(screen.getByLabelText(/confirm password/i), {
-      target: { value: 'password456' },
-    });
-    fireEvent.click(screen.getByRole('button', { name: /create account/i }));
-
-    await waitFor(() => {
-      expect(screen.getByRole('alert')).toHaveTextContent(/passwords do not match/i);
+      expect(screen.getByRole('heading', { name: /create account/i })).toBeInTheDocument();
+      expect(screen.getByLabelText(/^name$/i)).toBeInTheDocument();
+      expect(screen.getByLabelText(/^email$/i)).toBeInTheDocument();
+      expect(screen.getByLabelText(/^password$/i)).toBeInTheDocument();
+      expect(screen.getByLabelText(/confirm password/i)).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: /create account/i })).toBeInTheDocument();
     });
 
-    expect(global.fetch).not.toHaveBeenCalled();
-  });
+    it('renders Google and Apple SSO buttons', () => {
+      goToSignupForm();
 
-  it('creates account and auto signs in on success', async () => {
-    render(<SignUpPage />);
+      expect(screen.getByRole('button', { name: /sign up with google/i })).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: /sign up with apple/i })).toBeInTheDocument();
+    });
 
-    fireEvent.change(screen.getByLabelText(/^name$/i), {
-      target: { value: 'Test User' },
-    });
-    fireEvent.change(screen.getByLabelText(/^email$/i), {
-      target: { value: 'test@example.com' },
-    });
-    fireEvent.change(screen.getByLabelText(/^password$/i), {
-      target: { value: 'password123' },
-    });
-    fireEvent.change(screen.getByLabelText(/confirm password/i), {
-      target: { value: 'password123' },
-    });
-    fireEvent.click(screen.getByRole('button', { name: /create account/i }));
+    it('renders sign in link', () => {
+      goToSignupForm();
 
-    await waitFor(() => {
-      expect(global.fetch).toHaveBeenCalledWith('/api/auth/signup', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
+      expect(screen.getByRole('link', { name: /sign in/i })).toBeInTheDocument();
+    });
+
+    it('shows password requirements hint', () => {
+      goToSignupForm();
+
+      expect(screen.getByText(/must be at least 8 characters/i)).toBeInTheDocument();
+    });
+
+    it('shows error when passwords do not match', async () => {
+      goToSignupForm();
+
+      fireEvent.change(screen.getByLabelText(/^email$/i), {
+        target: { value: 'test@example.com' },
+      });
+      fireEvent.change(screen.getByLabelText(/^password$/i), {
+        target: { value: 'password123' },
+      });
+      fireEvent.change(screen.getByLabelText(/confirm password/i), {
+        target: { value: 'password456' },
+      });
+      fireEvent.click(screen.getByRole('button', { name: /create account/i }));
+
+      await waitFor(() => {
+        expect(screen.getByRole('alert')).toHaveTextContent(/passwords do not match/i);
+      });
+
+      expect(global.fetch).not.toHaveBeenCalled();
+    });
+
+    it('creates account and auto signs in on success', async () => {
+      goToSignupForm();
+
+      fireEvent.change(screen.getByLabelText(/^name$/i), {
+        target: { value: 'Test User' },
+      });
+      fireEvent.change(screen.getByLabelText(/^email$/i), {
+        target: { value: 'test@example.com' },
+      });
+      fireEvent.change(screen.getByLabelText(/^password$/i), {
+        target: { value: 'password123' },
+      });
+      fireEvent.change(screen.getByLabelText(/confirm password/i), {
+        target: { value: 'password123' },
+      });
+      fireEvent.click(screen.getByRole('button', { name: /create account/i }));
+
+      await waitFor(() => {
+        expect(global.fetch).toHaveBeenCalledWith('/api/auth/signup', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email: 'test@example.com',
+            password: 'password123',
+            name: 'Test User',
+          }),
+        });
+      });
+
+      await waitFor(() => {
+        expect(signIn).toHaveBeenCalledWith('credentials', {
           email: 'test@example.com',
           password: 'password123',
-          name: 'Test User',
-        }),
+          redirect: false,
+        });
+      });
+
+      await waitFor(() => {
+        expect(mockPush).toHaveBeenCalledWith('/');
       });
     });
 
-    await waitFor(() => {
-      expect(signIn).toHaveBeenCalledWith('credentials', {
-        email: 'test@example.com',
-        password: 'password123',
-        redirect: false,
+    it('shows error when signup fails', async () => {
+      (global.fetch as jest.Mock).mockResolvedValue({
+        ok: false,
+        json: () => Promise.resolve({ error: 'User already exists' }),
+      });
+
+      goToSignupForm();
+
+      fireEvent.change(screen.getByLabelText(/^email$/i), {
+        target: { value: 'existing@example.com' },
+      });
+      fireEvent.change(screen.getByLabelText(/^password$/i), {
+        target: { value: 'password123' },
+      });
+      fireEvent.change(screen.getByLabelText(/confirm password/i), {
+        target: { value: 'password123' },
+      });
+      fireEvent.click(screen.getByRole('button', { name: /create account/i }));
+
+      await waitFor(() => {
+        expect(screen.getByRole('alert')).toHaveTextContent(/user already exists/i);
       });
     });
 
-    await waitFor(() => {
-      expect(mockPush).toHaveBeenCalledWith('/');
+    it('calls Google signIn when Google button is clicked', async () => {
+      (signIn as jest.Mock).mockResolvedValue(undefined);
+
+      goToSignupForm();
+
+      fireEvent.click(screen.getByRole('button', { name: /sign up with google/i }));
+
+      await waitFor(() => {
+        expect(signIn).toHaveBeenCalledWith('google', { callbackUrl: '/' });
+      });
     });
-  });
 
-  it('shows error when signup fails', async () => {
-    (global.fetch as jest.Mock).mockResolvedValue({
-      ok: false,
-      json: () => Promise.resolve({ error: 'User already exists' }),
+    it('calls Apple signIn when Apple button is clicked', async () => {
+      (signIn as jest.Mock).mockResolvedValue(undefined);
+
+      goToSignupForm();
+
+      fireEvent.click(screen.getByRole('button', { name: /sign up with apple/i }));
+
+      await waitFor(() => {
+        expect(signIn).toHaveBeenCalledWith('apple', { callbackUrl: '/' });
+      });
     });
 
-    render(<SignUpPage />);
+    it('has accessible form elements with minimum touch targets', () => {
+      goToSignupForm();
 
-    fireEvent.change(screen.getByLabelText(/^email$/i), {
-      target: { value: 'existing@example.com' },
+      const emailInput = screen.getByLabelText(/^email$/i);
+      const passwordInput = screen.getByLabelText(/^password$/i);
+      const confirmInput = screen.getByLabelText(/confirm password/i);
+      const submitButton = screen.getByRole('button', { name: /create account/i });
+      const googleButton = screen.getByRole('button', { name: /sign up with google/i });
+      const appleButton = screen.getByRole('button', { name: /sign up with apple/i });
+
+      expect(emailInput).toHaveClass('min-h-[44px]');
+      expect(passwordInput).toHaveClass('min-h-[44px]');
+      expect(confirmInput).toHaveClass('min-h-[44px]');
+      expect(submitButton).toHaveClass('min-h-[44px]');
+      expect(googleButton).toHaveClass('min-h-[44px]');
+      expect(appleButton).toHaveClass('min-h-[44px]');
     });
-    fireEvent.change(screen.getByLabelText(/^password$/i), {
-      target: { value: 'password123' },
-    });
-    fireEvent.change(screen.getByLabelText(/confirm password/i), {
-      target: { value: 'password123' },
-    });
-    fireEvent.click(screen.getByRole('button', { name: /create account/i }));
 
-    await waitFor(() => {
-      expect(screen.getByRole('alert')).toHaveTextContent(/user already exists/i);
-    });
-  });
+    it('disables buttons while loading', async () => {
+      (global.fetch as jest.Mock).mockImplementation(
+        () =>
+          new Promise((resolve) =>
+            setTimeout(() => resolve({ ok: true, json: () => Promise.resolve({ user: {} }) }), 100)
+          )
+      );
 
-  it('calls Google signIn when Google button is clicked', async () => {
-    (signIn as jest.Mock).mockResolvedValue(undefined);
+      goToSignupForm();
 
-    render(<SignUpPage />);
+      fireEvent.change(screen.getByLabelText(/^email$/i), {
+        target: { value: 'test@example.com' },
+      });
+      fireEvent.change(screen.getByLabelText(/^password$/i), {
+        target: { value: 'password123' },
+      });
+      fireEvent.change(screen.getByLabelText(/confirm password/i), {
+        target: { value: 'password123' },
+      });
+      fireEvent.click(screen.getByRole('button', { name: /create account/i }));
 
-    fireEvent.click(screen.getByRole('button', { name: /sign up with google/i }));
-
-    await waitFor(() => {
-      expect(signIn).toHaveBeenCalledWith('google', { callbackUrl: '/' });
-    });
-  });
-
-  it('calls Apple signIn when Apple button is clicked', async () => {
-    (signIn as jest.Mock).mockResolvedValue(undefined);
-
-    render(<SignUpPage />);
-
-    fireEvent.click(screen.getByRole('button', { name: /sign up with apple/i }));
-
-    await waitFor(() => {
-      expect(signIn).toHaveBeenCalledWith('apple', { callbackUrl: '/' });
-    });
-  });
-
-  it('has accessible form elements with minimum touch targets', () => {
-    render(<SignUpPage />);
-
-    const emailInput = screen.getByLabelText(/^email$/i);
-    const passwordInput = screen.getByLabelText(/^password$/i);
-    const confirmInput = screen.getByLabelText(/confirm password/i);
-    const submitButton = screen.getByRole('button', { name: /create account/i });
-    const googleButton = screen.getByRole('button', { name: /sign up with google/i });
-    const appleButton = screen.getByRole('button', { name: /sign up with apple/i });
-
-    expect(emailInput).toHaveClass('min-h-[44px]');
-    expect(passwordInput).toHaveClass('min-h-[44px]');
-    expect(confirmInput).toHaveClass('min-h-[44px]');
-    expect(submitButton).toHaveClass('min-h-[44px]');
-    expect(googleButton).toHaveClass('min-h-[44px]');
-    expect(appleButton).toHaveClass('min-h-[44px]');
-  });
-
-  it('disables buttons while loading', async () => {
-    (global.fetch as jest.Mock).mockImplementation(
-      () =>
-        new Promise((resolve) =>
-          setTimeout(() => resolve({ ok: true, json: () => Promise.resolve({ user: {} }) }), 100)
-        )
-    );
-
-    render(<SignUpPage />);
-
-    fireEvent.change(screen.getByLabelText(/^email$/i), {
-      target: { value: 'test@example.com' },
-    });
-    fireEvent.change(screen.getByLabelText(/^password$/i), {
-      target: { value: 'password123' },
-    });
-    fireEvent.change(screen.getByLabelText(/confirm password/i), {
-      target: { value: 'password123' },
-    });
-    fireEvent.click(screen.getByRole('button', { name: /create account/i }));
-
-    await waitFor(() => {
-      expect(screen.getByRole('button', { name: /creating account/i })).toBeDisabled();
+      await waitFor(() => {
+        expect(screen.getByRole('button', { name: /creating account/i })).toBeDisabled();
+      });
     });
   });
 });

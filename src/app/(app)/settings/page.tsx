@@ -17,12 +17,14 @@ import {
   Check,
   CloudOff,
   Loader2,
+  Trash2,
 } from 'lucide-react';
 import Link from 'next/link';
 import { useSession, signOut } from 'next-auth/react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { Input } from '@/components/ui/input';
 import {
   Dialog,
   DialogContent,
@@ -48,6 +50,9 @@ export default function SettingsPage() {
   const { data: session, status } = useSession();
   const { isLocalMode, stats, localUser } = useLocalMode();
   const [showSignOutDialog, setShowSignOutDialog] = useState(false);
+  const [showDeleteAccountDialog, setShowDeleteAccountDialog] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [deleteConfirmText, setDeleteConfirmText] = useState('');
   const [syncState, setSyncState] = useState<SyncState | null>(null);
   const [isSyncing, setIsSyncing] = useState(false);
 
@@ -93,6 +98,36 @@ export default function SettingsPage() {
 
     await signOut({ callbackUrl: '/auth/signin' });
   }, [session?.user?.email]);
+
+  // Handle account deletion
+  const handleDeleteAccount = useCallback(async () => {
+    if (deleteConfirmText !== 'DELETE') return;
+
+    setIsDeleting(true);
+
+    try {
+      // Log the deletion action
+      console.log('[Settings] Account deletion initiated', {
+        actor: session?.user?.email || 'unknown',
+        timestamp: new Date().toISOString(),
+        action: 'deleteAccount',
+      });
+
+      const response = await fetch('/api/auth/delete-account', {
+        method: 'DELETE',
+      });
+
+      if (response.ok) {
+        await signOut({ callbackUrl: '/auth/signin?deleted=true' });
+      } else {
+        console.error('Failed to delete account');
+        setIsDeleting(false);
+      }
+    } catch (error) {
+      console.error('Error deleting account:', error);
+      setIsDeleting(false);
+    }
+  }, [deleteConfirmText, session?.user?.email]);
 
   // Format time ago for last synced
   const formatTimeAgo = (date: Date | null): string => {
@@ -207,15 +242,26 @@ export default function SettingsPage() {
                   <p className="text-sm text-muted-foreground">{session.user.email}</p>
                 </div>
               </div>
-              <Button
-                variant="outline"
-                onClick={() => setShowSignOutDialog(true)}
-                className="min-h-[44px] text-destructive hover:text-destructive"
-                aria-label="Sign out of your account"
-              >
-                <LogOut className="h-4 w-4 mr-2" />
-                Sign out
-              </Button>
+              <div className="flex flex-wrap gap-3">
+                <Button
+                  variant="outline"
+                  onClick={() => setShowSignOutDialog(true)}
+                  className="min-h-[44px] text-destructive hover:text-destructive"
+                  aria-label="Sign out of your account"
+                >
+                  <LogOut className="h-4 w-4 mr-2" />
+                  Sign out
+                </Button>
+                <Button
+                  variant="outline"
+                  onClick={() => setShowDeleteAccountDialog(true)}
+                  className="min-h-[44px] text-destructive hover:text-destructive"
+                  aria-label="Delete your account permanently"
+                >
+                  <Trash2 className="h-4 w-4 mr-2" />
+                  Delete account
+                </Button>
+              </div>
             </>
           ) : (
             <div className="flex gap-3">
@@ -474,6 +520,77 @@ export default function SettingsPage() {
             >
               <LogOut className="h-4 w-4 mr-2" />
               Sign out
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Delete Account Confirmation Dialog */}
+      <Dialog
+        open={showDeleteAccountDialog}
+        onOpenChange={(open) => {
+          setShowDeleteAccountDialog(open);
+          if (!open) setDeleteConfirmText('');
+        }}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle className="text-destructive">Delete Account</DialogTitle>
+            <DialogDescription className="space-y-3">
+              <span className="block">
+                This action is permanent and cannot be undone. All your inventory data, photos, and
+                account information will be permanently deleted.
+              </span>
+              <span className="block font-medium">
+                We recommend exporting your data first using the export options above.
+              </span>
+            </DialogDescription>
+          </DialogHeader>
+          <div className="py-4 space-y-3">
+            <label htmlFor="delete-confirm" className="text-sm font-medium">
+              Type <span className="font-bold text-destructive">DELETE</span> to confirm:
+            </label>
+            <Input
+              id="delete-confirm"
+              value={deleteConfirmText}
+              onChange={(e) => setDeleteConfirmText(e.target.value)}
+              placeholder="DELETE"
+              className="min-h-[44px]"
+              aria-describedby="delete-confirm-hint"
+            />
+            <p id="delete-confirm-hint" className="text-xs text-muted-foreground">
+              This will immediately and permanently delete all your data.
+            </p>
+          </div>
+          <DialogFooter className="gap-2 sm:gap-0">
+            <Button
+              variant="outline"
+              onClick={() => {
+                setShowDeleteAccountDialog(false);
+                setDeleteConfirmText('');
+              }}
+              className="min-h-[44px]"
+            >
+              Cancel
+            </Button>
+            <Button
+              variant="destructive"
+              onClick={handleDeleteAccount}
+              disabled={deleteConfirmText !== 'DELETE' || isDeleting}
+              className="min-h-[44px]"
+              aria-label="Permanently delete account"
+            >
+              {isDeleting ? (
+                <>
+                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                  Deleting...
+                </>
+              ) : (
+                <>
+                  <Trash2 className="h-4 w-4 mr-2" />
+                  Delete Account
+                </>
+              )}
             </Button>
           </DialogFooter>
         </DialogContent>
