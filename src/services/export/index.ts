@@ -1,6 +1,6 @@
 import { Database } from '@/db/client';
 import { items } from '@/db/schema';
-import { eq, count } from 'drizzle-orm';
+import { eq, count, and, gte, lte, SQL } from 'drizzle-orm';
 
 /**
  * CSV Field definitions for export
@@ -10,6 +10,8 @@ export interface CSVExportOptions {
   scope?: 'all' | 'building' | 'category';
   buildingId?: string;
   category?: string;
+  dateFrom?: string;
+  dateTo?: string;
 }
 
 /**
@@ -178,6 +180,35 @@ export type ExportProgressCallback = (progress: {
  */
 export class ExportService {
   constructor(private db: Database) {}
+
+  /**
+   * Build filter conditions from export options
+   */
+  private buildFilterConditions(options: CSVExportOptions): SQL[] {
+    const { userId, scope, buildingId, category, dateFrom, dateTo } = options;
+    const conditions: SQL[] = [eq(items.userId, userId)];
+
+    if (scope === 'building' && buildingId) {
+      conditions.push(eq(items.currentBuildingId, buildingId));
+    }
+
+    if (scope === 'category' && category) {
+      conditions.push(eq(items.category, category));
+    }
+
+    if (dateFrom) {
+      conditions.push(gte(items.createdAt, new Date(dateFrom)));
+    }
+
+    if (dateTo) {
+      // Add one day to include the end date fully
+      const endDate = new Date(dateTo);
+      endDate.setDate(endDate.getDate() + 1);
+      conditions.push(lte(items.createdAt, endDate));
+    }
+
+    return conditions;
+  }
 
   /**
    * Get total item count for a user (for progress tracking)
@@ -369,11 +400,12 @@ export class ExportService {
    * For large exports, use exportToCSVStream instead
    */
   async exportToCSV(options: CSVExportOptions): Promise<string> {
-    const { userId } = options;
+    // Build filter conditions from options
+    const conditions = this.buildFilterConditions(options);
 
-    // Fetch all items with relationships
+    // Fetch items with relationships, applying filters
     const userItems = await this.db.query.items.findMany({
-      where: eq(items.userId, userId),
+      where: and(...conditions),
       with: {
         currentBuilding: true,
         currentLocation: true,

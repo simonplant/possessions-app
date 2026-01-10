@@ -325,17 +325,18 @@ describe('SettingsPage', () => {
   });
 
   describe('Export Section', () => {
-    it('displays export section with CSV option', () => {
+    it('displays export section', () => {
       render(<SettingsPage />);
       expect(screen.getByText('Export Your Data')).toBeInTheDocument();
-      const csvLink = screen.getByRole('link', { name: /export inventory as csv/i });
-      expect(csvLink).toHaveAttribute('href', '/api/export?format=csv');
+      expect(
+        screen.getByText(/choose from CSV, PDF, or JSON formats with customizable filters/i)
+      ).toBeInTheDocument();
     });
 
-    it('displays JSON export option', () => {
+    it('has link to export options page', () => {
       render(<SettingsPage />);
-      const jsonLink = screen.getByRole('link', { name: /export inventory as json/i });
-      expect(jsonLink).toHaveAttribute('href', '/api/export?format=json');
+      const exportLink = screen.getByRole('link', { name: /go to export options/i });
+      expect(exportLink).toHaveAttribute('href', '/settings/export');
     });
   });
 
@@ -356,8 +357,7 @@ describe('SettingsPage', () => {
       render(<SettingsPage />);
       expect(screen.getByRole('button', { name: /sign out of your account/i })).toBeInTheDocument();
       expect(screen.getByRole('button', { name: /sync data now/i })).toBeInTheDocument();
-      expect(screen.getByRole('link', { name: /export inventory as csv/i })).toBeInTheDocument();
-      expect(screen.getByRole('link', { name: /export inventory as json/i })).toBeInTheDocument();
+      expect(screen.getByRole('link', { name: /go to export options/i })).toBeInTheDocument();
     });
 
     it('buttons have minimum touch target size (44px)', () => {

@@ -12,7 +12,6 @@ import {
   Shield,
   RefreshCw,
   FileDown,
-  FileText,
   ExternalLink,
   Check,
   CloudOff,
@@ -491,26 +490,15 @@ export default function SettingsPage() {
         <CardContent className="space-y-4">
           <p className="text-sm text-muted-foreground">
             Export your complete inventory to keep a local backup or use your data in other
-            applications.
+            applications. Choose from CSV, PDF, or JSON formats with customizable filters.
           </p>
 
-          <div className="grid gap-3 sm:grid-cols-2">
-            <Button variant="outline" className="justify-start min-h-[44px]" asChild>
-              <a href="/api/export?format=csv" download aria-label="Export inventory as CSV file">
-                <FileDown className="h-4 w-4 mr-2" />
-                Export as CSV
-                <ExternalLink className="h-3 w-3 ml-auto" />
-              </a>
-            </Button>
-
-            <Button variant="outline" className="justify-start min-h-[44px]" asChild>
-              <a href="/api/export?format=json" download aria-label="Export inventory as JSON file">
-                <FileText className="h-4 w-4 mr-2" />
-                Export as JSON
-                <ExternalLink className="h-3 w-3 ml-auto" />
-              </a>
-            </Button>
-          </div>
+          <Button className="w-full sm:w-auto min-h-[44px]" asChild>
+            <Link href="/settings/export" aria-label="Go to export options">
+              <FileDown className="h-4 w-4 mr-2" />
+              Export Options
+            </Link>
+          </Button>
         </CardContent>
       </Card>
 

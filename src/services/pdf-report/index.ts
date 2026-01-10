@@ -1,6 +1,6 @@
 import { Database } from '@/db/client';
 import { items } from '@/db/schema';
-import { eq, count } from 'drizzle-orm';
+import { eq, count, and, gte, lte, SQL } from 'drizzle-orm';
 import { jsPDF } from 'jspdf';
 import 'jspdf-autotable';
 
@@ -32,6 +32,8 @@ export interface PDFReportOptions {
   scope?: 'all' | 'building' | 'category';
   buildingId?: string;
   category?: string;
+  dateFrom?: string;
+  dateTo?: string;
   includePhotos?: boolean;
 }
 
@@ -85,6 +87,35 @@ export class PDFReportService {
   constructor(private db: Database) {}
 
   /**
+   * Build filter conditions from options
+   */
+  private buildFilterConditions(options: PDFReportOptions): SQL[] {
+    const { userId, scope, buildingId, category, dateFrom, dateTo } = options;
+    const conditions: SQL[] = [eq(items.userId, userId)];
+
+    if (scope === 'building' && buildingId) {
+      conditions.push(eq(items.currentBuildingId, buildingId));
+    }
+
+    if (scope === 'category' && category) {
+      conditions.push(eq(items.category, category));
+    }
+
+    if (dateFrom) {
+      conditions.push(gte(items.createdAt, new Date(dateFrom)));
+    }
+
+    if (dateTo) {
+      // Add one day to include the end date fully
+      const endDate = new Date(dateTo);
+      endDate.setDate(endDate.getDate() + 1);
+      conditions.push(lte(items.createdAt, endDate));
+    }
+
+    return conditions;
+  }
+
+  /**
    * Get total item count for progress tracking
    */
   async getItemCount(userId: string): Promise<number> {
@@ -92,6 +123,19 @@ export class PDFReportService {
       .select({ count: count() })
       .from(items)
       .where(eq(items.userId, userId));
+
+    return result[0]?.count ?? 0;
+  }
+
+  /**
+   * Get filtered item count for validation
+   */
+  async getFilteredItemCount(options: PDFReportOptions): Promise<number> {
+    const conditions = this.buildFilterConditions(options);
+    const result = await this.db
+      .select({ count: count() })
+      .from(items)
+      .where(and(...conditions));
 
     return result[0]?.count ?? 0;
   }
@@ -108,6 +152,36 @@ export class PDFReportService {
       },
     });
 
+    return this.calculateSummary(userItems);
+  }
+
+  /**
+   * Get summary statistics for filtered items
+   */
+  async getSummaryFiltered(options: PDFReportOptions): Promise<PDFReportSummary> {
+    const conditions = this.buildFilterConditions(options);
+
+    // Get filtered items with relationships
+    const userItems = await this.db.query.items.findMany({
+      where: and(...conditions),
+      with: {
+        currentBuilding: true,
+      },
+    });
+
+    return this.calculateSummary(userItems);
+  }
+
+  /**
+   * Calculate summary statistics from items
+   */
+  private calculateSummary(
+    userItems: Array<{
+      category: string | null;
+      value: string | null;
+      currentBuilding: { name: string } | null;
+    }>
+  ): PDFReportSummary {
     // Calculate statistics
     const itemsByCategory: Record<string, number> = {};
     const itemsByBuilding: Record<string, number> = {};
@@ -176,17 +250,18 @@ export class PDFReportService {
     options: PDFReportOptions,
     onProgress?: PDFProgressCallback
   ): Promise<ArrayBuffer> {
-    const { userId } = options;
+    // Build filter conditions
+    const conditions = this.buildFilterConditions(options);
 
     // Report progress - loading phase
     onProgress?.({ current: 0, total: 100, phase: 'loading' });
 
-    // Get summary statistics
-    const summary = await this.getSummary(userId);
+    // Get summary statistics (from filtered items)
+    const summary = await this.getSummaryFiltered(options);
 
-    // Get all items with relationships
+    // Get filtered items with relationships
     const userItems = await this.db.query.items.findMany({
-      where: eq(items.userId, userId),
+      where: and(...conditions),
       with: {
         currentBuilding: true,
         currentLocation: true,
@@ -495,19 +570,25 @@ export class PDFReportService {
    * Validate that the PDF can be generated for the given item count
    * (prevents timeout for very large inventories)
    */
-  async canGeneratePDF(userId: string): Promise<{
+  async canGeneratePDF(
+    userId: string,
+    options?: Omit<PDFReportOptions, 'userId'>
+  ): Promise<{
     canGenerate: boolean;
     itemCount: number;
     reason?: string;
   }> {
-    const itemCount = await this.getItemCount(userId);
+    // If options are provided, use filtered count
+    const itemCount = options
+      ? await this.getFilteredItemCount({ userId, ...options })
+      : await this.getItemCount(userId);
 
     // Maximum of 1000 items per acceptance criteria
     if (itemCount > 1000) {
       return {
         canGenerate: false,
         itemCount,
-        reason: `Inventory has ${itemCount} items. PDF export supports up to 1,000 items. Please use CSV export for larger inventories.`,
+        reason: `Selection has ${itemCount} items. PDF export supports up to 1,000 items. Please use CSV export for larger inventories.`,
       };
     }
 

@@ -2334,7 +2334,7 @@
         "Add summary statistics",
         "Generate downloadable PDF"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "B1-004"
       ],
@@ -2353,10 +2353,10 @@
         "All code passes TypeScript strict mode without errors",
         "Large dataset export tested (1000+ items)"
       ],
-      "status": "todo",
+      "status": "done",
       "readyForSprint": true,
-      "groomedAt": "2026-01-09",
-      "groomingNotes": "Ready for sprint. Phase 5, low priority for now. Use streaming CSV generation for large exports. Consider papaparse or csv-stringify library."
+      "groomedAt": "2026-01-10",
+      "groomingNotes": "COMPLETE: Implemented PDFReportService with jsPDF. Cover page with summary stats, category breakdown page, items organized by building/location with tables. Total value calculated. 1000 item limit with validation. Progress callback for large exports. 48 unit tests (854 lines). API route at /api/export?format=pdf."
     },
     {
       "id": "K2-002",
@@ -2392,9 +2392,9 @@
         "All code passes TypeScript strict mode without errors"
       ],
       "status": "todo",
-      "readyForSprint": false,
+      "readyForSprint": true,
       "groomedAt": "2026-01-10",
-      "groomingNotes": "NOT READY - Blocked by K1-001 and K2-001. K2-001 (PDF report) still todo."
+      "groomingNotes": "Ready for sprint. Dependencies K1-001 (CSV export) and K2-001 (PDF report) now complete. Clear implementation steps for export options UI with format selector, scope selector, and download trigger."
     },
     {
       "id": "H1-001",

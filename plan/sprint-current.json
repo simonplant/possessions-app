@@ -1,18 +1,18 @@
 {
-  "sprintId": "sprint-023",
-  "startedAt": "2026-01-10T09:22:26Z",
-  "status": "in_progress",
-  "goal": "Enable users to generate professional PDF reports of their inventory with photos and location grouping",
+  "sprintId": "sprint-024",
+  "startedAt": "2026-01-10T10:15:00Z",
+  "status": "review",
+  "goal": "Enable users to customize their export experience by choosing format (CSV/PDF/JSON), scope (all/location/category), and date range before downloading",
   "item": {
-    "id": "K2-001",
-    "title": "PDF report - Human-readable inventory with photos",
+    "id": "K2-002",
+    "title": "Export options screen - Choose format and scope",
     "size": "M",
     "status": "review",
     "attempts": 0,
     "maxAttempts": 2,
     "rejectionNotes": null,
-    "selectedAt": "2026-01-10T09:22:26Z",
-    "startedAt": "2026-01-10T02:22:45-07:00",
+    "selectedAt": "2026-01-10T10:15:00Z",
+    "startedAt": "2026-01-10T02:44:24-07:00",
     "completedAt": null,
     "cycleTimeMinutes": null
   },
@@ -23,5 +23,5 @@
     "validate",
     "close"
   ],
-  "notes": "Re-attempting K2-001 - code exists from sprint-022 with 48 passing tests. Previous failure was code review but code appears complete."
+  "notes": "K2-002 completes the export feature set (K1-001 CSV + K2-001 PDF + K2-002 options screen). ExportService and PdfReportService already exist - this adds the UI layer."
 }
