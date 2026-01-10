@@ -17,7 +17,9 @@
         "Support heir assignments across households"
       ],
       "passes": false,
-      "dependencies": ["DATA-004"],
+      "dependencies": [
+        "DATA-004"
+      ],
       "acceptanceCriteria": [
         "FamilyNetwork entity connects multiple households",
         "Household joins network by invitation",
@@ -33,7 +35,10 @@
         "All code passes TypeScript strict mode without errors",
         "Invalid input returns appropriate error response"
       ],
-      "status": "todo"
+      "status": "todo",
+      "readyForSprint": false,
+      "groomedAt": "2026-01-10",
+      "groomingNotes": "NOT READY - Blocked by: DATA-004"
     },
     {
       "id": "H2-001",
@@ -51,7 +56,10 @@
         "Export as ZIP package"
       ],
       "passes": false,
-      "dependencies": ["H1-001", "B5-001"],
+      "dependencies": [
+        "H1-001",
+        "B5-001"
+      ],
       "acceptanceCriteria": [
         "Loss event entity records incident details",
         "Affected location/items selection workflow",
@@ -67,7 +75,10 @@
         "All code passes TypeScript strict mode without errors",
         "Large dataset export tested (1000+ items)"
       ],
-      "status": "todo"
+      "status": "todo",
+      "readyForSprint": false,
+      "groomedAt": "2026-01-10",
+      "groomingNotes": "NOT READY - Blocked by: B5-001"
     },
     {
       "id": "I1-001",
@@ -84,7 +95,10 @@
         "Generate as PDF or printable package"
       ],
       "passes": false,
-      "dependencies": ["K2-001", "C5-001"],
+      "dependencies": [
+        "K2-001",
+        "C5-001"
+      ],
       "acceptanceCriteria": [
         "Estate-specific export format designed for executors",
         "Heir assignments clearly organized",
@@ -100,7 +114,10 @@
         "All code passes TypeScript strict mode without errors",
         "Edge cases (empty data, invalid state) handled gracefully"
       ],
-      "status": "todo"
+      "status": "todo",
+      "readyForSprint": false,
+      "groomedAt": "2026-01-10",
+      "groomingNotes": "NOT READY - Blocked by: K2-001, C5-001"
     },
     {
       "id": "C5-001",
@@ -117,7 +134,9 @@
         "Log PROVENANCE_SET events"
       ],
       "passes": false,
-      "dependencies": ["B1-004"],
+      "dependencies": [
+        "B1-004"
+      ],
       "acceptanceCriteria": [
         "Provenance fields: source, from, date acquired, notes",
         "Source types: purchased, gifted, inherited, found, other",
@@ -133,7 +152,10 @@
         "All code passes TypeScript strict mode without errors",
         "Invalid input returns appropriate error response"
       ],
-      "status": "todo"
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-10",
+      "groomingNotes": "Ready for sprint. All dependencies satisfied."
     },
     {
       "id": "J1-001",
@@ -150,7 +172,10 @@
         "Track completion progress"
       ],
       "passes": false,
-      "dependencies": ["C3-001", "E6-001"],
+      "dependencies": [
+        "C3-001",
+        "E6-001"
+      ],
       "acceptanceCriteria": [
         "Declutter project type creates structured workflow",
         "Items present for decision (Tinder-style or list)",
@@ -166,7 +191,10 @@
         "All code passes TypeScript strict mode without errors",
         "Edge cases (empty data, invalid state) handled gracefully"
       ],
-      "status": "todo"
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-10",
+      "groomingNotes": "Ready for sprint. All dependencies satisfied."
     },
     {
       "id": "J2-001",
@@ -183,7 +211,9 @@
         "Copy to clipboard for easy posting"
       ],
       "passes": false,
-      "dependencies": ["D5-001"],
+      "dependencies": [
+        "D5-001"
+      ],
       "acceptanceCriteria": [
         "Listing description generates from item data",
         "Photos export in marketplace-ready sizes (1200x1200)",
@@ -201,7 +231,10 @@
         "All code passes TypeScript strict mode without errors",
         "Large dataset export tested (1000+ items)"
       ],
-      "status": "todo"
+      "status": "todo",
+      "readyForSprint": false,
+      "groomedAt": "2026-01-10",
+      "groomingNotes": "NOT READY - Blocked by: D5-001"
     },
     {
       "id": "J3-001",
@@ -219,7 +252,9 @@
         "Calculate gain/loss vs original value"
       ],
       "passes": false,
-      "dependencies": ["E6-001"],
+      "dependencies": [
+        "E6-001"
+      ],
       "acceptanceCriteria": [
         "Sold disposition captures buyer, price, date, platform",
         "Photo proof of sale can be uploaded (receipt, screenshot)",
@@ -235,7 +270,10 @@
         "All code passes TypeScript strict mode without errors",
         "Invalid input returns appropriate error response"
       ],
-      "status": "todo"
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-10",
+      "groomingNotes": "Ready for sprint. All dependencies satisfied."
     },
     {
       "id": "J4-001",
@@ -253,7 +291,10 @@
         "Preserve provenance link to original"
       ],
       "passes": false,
-      "dependencies": ["E6-001", "CAP-002"],
+      "dependencies": [
+        "E6-001",
+        "CAP-002"
+      ],
       "acceptanceCriteria": [
         "Consumable items identified by category (food, batteries, etc.)",
         "Purchase date and expected lifespan tracked",
@@ -269,7 +310,10 @@
         "All code passes TypeScript strict mode without errors",
         "Edge cases (empty data, invalid state) handled gracefully"
       ],
-      "status": "todo"
+      "status": "todo",
+      "readyForSprint": false,
+      "groomedAt": "2026-01-10",
+      "groomingNotes": "NOT READY - Blocked by: CAP-002"
     },
     {
       "id": "HEIR-002",
@@ -287,7 +331,10 @@
         "Log TRANSFERRED events"
       ],
       "passes": false,
-      "dependencies": ["HEIR-001", "DATA-005"],
+      "dependencies": [
+        "HEIR-001",
+        "DATA-005"
+      ],
       "acceptanceCriteria": [
         "Heir claiming workflow for transfer process",
         "Heir identity verification implemented",
@@ -303,7 +350,10 @@
         "All code passes TypeScript strict mode without errors",
         "Edge cases (empty data, invalid state) handled gracefully"
       ],
-      "status": "todo"
+      "status": "todo",
+      "readyForSprint": false,
+      "groomedAt": "2026-01-10",
+      "groomingNotes": "NOT READY - Blocked by: HEIR-001, DATA-005"
     },
     {
       "id": "INS-INT-004",
@@ -321,7 +371,9 @@
         "Track claim submission success"
       ],
       "passes": false,
-      "dependencies": ["H2-001"],
+      "dependencies": [
+        "H2-001"
+      ],
       "acceptanceCriteria": [
         "Insurance carrier claim portal formats researched",
         "Claim-ready data exports in carrier formats",
@@ -337,7 +389,10 @@
         "All code passes TypeScript strict mode without errors",
         "Error handling for API failures with user-friendly messages"
       ],
-      "status": "todo"
+      "status": "todo",
+      "readyForSprint": false,
+      "groomedAt": "2026-01-10",
+      "groomingNotes": "NOT READY - Blocked by: H2-001"
     },
     {
       "id": "EST-INT-001",
@@ -355,7 +410,10 @@
         "Provide estate planning resources"
       ],
       "passes": false,
-      "dependencies": ["INTEG-002", "I1-001"],
+      "dependencies": [
+        "INTEG-002",
+        "I1-001"
+      ],
       "acceptanceCriteria": [
         "Legal services marketplace integration",
         "Estate planning specialty filter applied",
@@ -371,7 +429,10 @@
         "All code passes TypeScript strict mode without errors",
         "Error handling for API failures with user-friendly messages"
       ],
-      "status": "todo"
+      "status": "todo",
+      "readyForSprint": false,
+      "groomedAt": "2026-01-10",
+      "groomingNotes": "NOT READY - Blocked by: INTEG-002, I1-001"
     },
     {
       "id": "EST-INT-002",
@@ -389,7 +450,11 @@
         "Track engagement and conversions"
       ],
       "passes": false,
-      "dependencies": ["INTEG-002", "I1-001", "K2-001"],
+      "dependencies": [
+        "INTEG-002",
+        "I1-001",
+        "K2-001"
+      ],
       "acceptanceCriteria": [
         "Estate sale company directory integrated",
         "Inventory summary generated for quotes",
@@ -405,7 +470,10 @@
         "All code passes TypeScript strict mode without errors",
         "Error handling for API failures with user-friendly messages"
       ],
-      "status": "todo"
+      "status": "todo",
+      "readyForSprint": false,
+      "groomedAt": "2026-01-10",
+      "groomingNotes": "NOT READY - Blocked by: INTEG-002, I1-001, K2-001"
     },
     {
       "id": "EST-INT-003",
@@ -423,7 +491,10 @@
         "Handle proceeds tracking"
       ],
       "passes": false,
-      "dependencies": ["INTEG-002", "H4-001"],
+      "dependencies": [
+        "INTEG-002",
+        "H4-001"
+      ],
       "acceptanceCriteria": [
         "Auction-worthy items identified by category/value",
         "Auction house connections facilitated",
@@ -439,7 +510,10 @@
         "All code passes TypeScript strict mode without errors",
         "Error handling for API failures with user-friendly messages"
       ],
-      "status": "todo"
+      "status": "todo",
+      "readyForSprint": false,
+      "groomedAt": "2026-01-10",
+      "groomingNotes": "NOT READY - Blocked by: INTEG-002, H4-001"
     },
     {
       "id": "AGENT-001",
@@ -457,7 +531,10 @@
         "Publish to GPT store"
       ],
       "passes": false,
-      "dependencies": ["INT-005", "INT-003"],
+      "dependencies": [
+        "INT-005",
+        "INT-003"
+      ],
       "acceptanceCriteria": [
         "GPT Action schema created for Possessions",
         "OAuth flow authenticates ChatGPT users",
@@ -473,7 +550,10 @@
         "All code passes TypeScript strict mode without errors",
         "Error handling for API failures with user-friendly messages"
       ],
-      "status": "todo"
+      "status": "todo",
+      "readyForSprint": false,
+      "groomedAt": "2026-01-10",
+      "groomingNotes": "NOT READY - Blocked by: INT-005, INT-003"
     },
     {
       "id": "AGENT-002",
@@ -491,7 +571,10 @@
         "Publish to Assistant directory"
       ],
       "passes": false,
-      "dependencies": ["INT-005", "INT-001"],
+      "dependencies": [
+        "INT-005",
+        "INT-001"
+      ],
       "acceptanceCriteria": [
         "Google Assistant Action created and configured",
         "Account linking connects Assistant to Possessions",
@@ -507,7 +590,10 @@
         "All code passes TypeScript strict mode without errors",
         "Error handling for API failures with user-friendly messages"
       ],
-      "status": "todo"
+      "status": "todo",
+      "readyForSprint": false,
+      "groomedAt": "2026-01-10",
+      "groomingNotes": "NOT READY - Blocked by: INT-005, INT-001"
     },
     {
       "id": "AGENT-003",
@@ -525,7 +611,10 @@
         "Publish to Alexa Skills store"
       ],
       "passes": false,
-      "dependencies": ["INT-005", "INT-001"],
+      "dependencies": [
+        "INT-005",
+        "INT-001"
+      ],
       "acceptanceCriteria": [
         "Alexa Skill created for Possessions",
         "Account linking authenticates Echo users",
@@ -541,7 +630,10 @@
         "All code passes TypeScript strict mode without errors",
         "Error handling for API failures with user-friendly messages"
       ],
-      "status": "todo"
+      "status": "todo",
+      "readyForSprint": false,
+      "groomedAt": "2026-01-10",
+      "groomingNotes": "NOT READY - Blocked by: INT-005, INT-001"
     },
     {
       "id": "AGENT-005",
@@ -559,7 +651,10 @@
         "Track automation usage"
       ],
       "passes": false,
-      "dependencies": ["INT-001", "INT-006"],
+      "dependencies": [
+        "INT-001",
+        "INT-006"
+      ],
       "acceptanceCriteria": [
         "Zapier app created for Possessions",
         "Triggers: item.added, item.moved, item.verified",
@@ -575,7 +670,10 @@
         "All code passes TypeScript strict mode without errors",
         "Error handling for API failures with user-friendly messages"
       ],
-      "status": "todo"
+      "status": "todo",
+      "readyForSprint": false,
+      "groomedAt": "2026-01-10",
+      "groomingNotes": "NOT READY - Blocked by: INT-001, INT-006"
     }
   ]
 }
