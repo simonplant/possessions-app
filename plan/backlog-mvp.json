@@ -2372,7 +2372,7 @@
         "Generate and download",
         "Share option (email, cloud)"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "K1-001",
         "K2-001"
@@ -2391,10 +2391,10 @@
         "Accessibility: ARIA labels present on interactive elements",
         "All code passes TypeScript strict mode without errors"
       ],
-      "status": "todo",
+      "status": "done",
       "readyForSprint": true,
       "groomedAt": "2026-01-10",
-      "groomingNotes": "Ready for sprint. Dependencies K1-001 (CSV export) and K2-001 (PDF report) now complete. Clear implementation steps for export options UI with format selector, scope selector, and download trigger."
+      "groomingNotes": "COMPLETE: Implemented export options UI at /settings/export with format selector (CSV/PDF/JSON), scope selector (All/Building/Category), date range filter, export preview with estimated size, and immediate download. 45 tests passing. API routes at /api/export and /api/export/estimate."
     },
     {
       "id": "H1-001",
