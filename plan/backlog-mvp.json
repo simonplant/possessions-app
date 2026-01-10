@@ -2567,7 +2567,7 @@
         "Handle NFC permission requests",
         "Fallback for devices without NFC"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "HW-002"
       ],
@@ -2586,10 +2586,10 @@
         "All code passes TypeScript strict mode without errors",
         "Fallback behavior when hardware unavailable"
       ],
-      "status": "todo",
+      "status": "done",
       "readyForSprint": true,
       "groomedAt": "2026-01-10",
-      "groomingNotes": "Ready for sprint. Dependency HW-002 (Native app wrapper) now complete. Similar pattern to HW-003 (Bluetooth). Use Capacitor NFC plugin (@capacitor-community/nfc). Add nfcTagId field to containers table. Create NfcScanner component with permission handling and graceful fallback."
+      "groomingNotes": "COMPLETE: Implemented NFC tag reading with NfcService, NfcScanner component, NfcScanButton, 3 API routes, nfcTagId field in containers schema. 1759 tests passing."
     },
     {
       "id": "HW-008",
