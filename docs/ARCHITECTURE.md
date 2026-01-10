@@ -235,6 +235,30 @@ Next.js API routes (`src/app/api/`) act as the API Gateway:
 - Response formatting
 - Job enqueueing for background processing
 
+### API Response Standard
+
+All API endpoints use a standardized response envelope for consistency:
+
+```typescript
+// Success - data payload
+{ data: resource }              // Single resource
+{ data: [resources] }           // Collection
+{ data: results, meta: {...} }  // With pagination/timing metadata
+
+// Success - action confirmation
+{ success: true }
+{ success: true, message: '...' }
+
+// Error responses
+{ error: 'Message' }
+{ error: 'Message', code: 'ERROR_CODE' }
+```
+
+This pattern enables:
+- Consistent frontend data access via `response.data`
+- Unified error handling across all endpoints
+- Optional metadata without polluting the main payload
+
 ### Queue-Based Background Processing
 
 Asynchronous operations use BullMQ:

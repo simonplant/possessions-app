@@ -397,6 +397,40 @@ const status = await job.getState();
 const result = job.returnvalue;
 ```
 
+### API Response Format
+
+All API endpoints use a standardized response envelope:
+
+```typescript
+// Success responses - single resource or list
+{ data: resource }           // GET /api/items/[id]
+{ data: [resources] }        // GET /api/items
+
+// Success with metadata
+{ data: results, meta: { count, searchTimeMs } }  // GET /api/search
+{ data: results, count: 10 }                       // GET /api/undo
+
+// Action confirmations
+{ success: true }                    // DELETE operations
+{ success: true, message: '...' }    // With status message
+
+// Error responses
+{ error: 'Item not found' }                           // Simple error
+{ error: 'Validation failed', code: 'INVALID_INPUT' } // With error code
+```
+
+**Consuming API responses:**
+
+```typescript
+// Frontend pattern - consistent data access
+const response = await fetch('/api/items');
+const { data } = await response.json();  // Always use response.data
+
+// With metadata
+const { data, meta } = await response.json();
+console.log(`Found ${meta.count} results in ${meta.searchTimeMs}ms`);
+```
+
 ### API Error Responses
 
 ```typescript
