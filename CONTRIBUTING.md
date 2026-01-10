@@ -302,7 +302,7 @@ npm run aishore:review
 # Full ceremony - design proposal + code review
 npm run aishore:full
 
-# Quick-groom items during start
+# Standalone backlog grooming (no sprint)
 npm run aishore:groom
 ```
 

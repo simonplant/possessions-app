@@ -41,7 +41,7 @@ MODEL_OPUS="claude-opus-4-5-20251101"
 QUICK_MODE=false
 FORCE_REVIEW=false
 FULL_CEREMONY=false
-RUN_GROOM=false
+GROOM_ONLY=false
 SKIP_PREFLIGHT=false
 
 # === Logging ===
@@ -212,22 +212,32 @@ cleanup_output() {
 
 # === Gate Functions ===
 
+run_groom() {
+    log_header "BACKLOG GROOMING"
+
+    run_agent "tech-lead" "groom" ""
+
+    if check_signal "GROOM_COMPLETE"; then
+        log_success "Grooming complete"
+        cleanup_output
+        return 0
+    else
+        log_error "Grooming did not complete successfully"
+        cleanup_output
+        return 1
+    fi
+}
+
 run_start() {
     log_header "GATE 1: START"
     save_checkpoint "start" "sprint"
-
-    local groom_flag=""
-    if [[ "$RUN_GROOM" == "true" ]]; then
-        groom_flag="Quick-groom enabled: Mark items ready if they meet DoR."
-    fi
 
     local preflight_flag=""
     if [[ "$SKIP_PREFLIGHT" == "true" ]]; then
         preflight_flag="Skip pre-flight: Environment check is skipped."
     fi
 
-    run_agent "tech-lead" "start" "$groom_flag
-$preflight_flag"
+    run_agent "tech-lead" "start" "$preflight_flag"
 
     if check_signal "START_COMPLETE"; then
         log_success "Sprint started"
@@ -507,7 +517,7 @@ show_help() {
     echo "  --quick          Skip code review and AC check (validation only)"
     echo "  --review         Force code review (even for XS/S items)"
     echo "  --full           Full ceremony (design + code review)"
-    echo "  --groom          Quick-groom items during start"
+    echo "  --groom          Standalone backlog grooming (no sprint)"
     echo "  --skip-preflight Skip environment pre-flight check"
     echo "  -h, --help       Show this help"
     echo ""
@@ -518,6 +528,7 @@ show_help() {
     echo ""
     echo "Examples:"
     echo "  $0               # Run adaptive sprint"
+    echo "  $0 --groom       # Groom backlog only"
     echo "  $0 --quick       # Fast validation only"
     echo "  $0 --full        # Full ceremony for any size"
 }
@@ -539,7 +550,7 @@ main() {
                 shift
                 ;;
             --groom)
-                RUN_GROOM=true
+                GROOM_ONLY=true
                 shift
                 ;;
             --skip-preflight)
@@ -573,6 +584,20 @@ main() {
     log_header "aiShore v0.1 - AI Engineering Team"
     echo "Project: $PROJECT_ROOT"
     echo ""
+
+    # Handle groom-only mode
+    if [[ "$GROOM_ONLY" == "true" ]]; then
+        echo -e "Mode: ${MAGENTA}GROOM (backlog grooming only)${NC}"
+        echo ""
+        if run_groom; then
+            log_success "Backlog grooming complete"
+            exit 0
+        else
+            log_error "Grooming failed"
+            exit 1
+        fi
+    fi
+
     echo "Team: Tech Lead, Developer, Validator"
     echo "Flow: Start → Implement → [Review] → Validate → Close"
     echo ""
