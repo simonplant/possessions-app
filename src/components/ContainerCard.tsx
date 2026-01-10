@@ -177,7 +177,7 @@ export const ContainerCard = React.memo(function ContainerCard({
           {container.isSealed ? (
             <Badge
               variant="outline"
-              className="bg-yellow-50 text-yellow-700 border-yellow-200 shrink-0"
+              className="bg-amber-50 text-amber-800 border-amber-300 dark:bg-amber-900/30 dark:text-amber-300 dark:border-amber-700 shrink-0"
             >
               <Lock className="h-3 w-3 mr-1" aria-hidden="true" />
               Sealed

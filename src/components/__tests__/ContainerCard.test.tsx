@@ -172,7 +172,8 @@ describe('ContainerCard', () => {
     it('shows Sealed badge with proper styling', () => {
       render(<ContainerCard container={mockSealedContainer} />);
       const badge = screen.getByText('Sealed').closest('span');
-      expect(badge).toHaveClass('bg-yellow-50', 'text-yellow-700');
+      // Using amber colors for WCAG AA contrast compliance
+      expect(badge).toHaveClass('bg-amber-50', 'text-amber-800');
     });
   });
 

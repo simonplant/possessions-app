@@ -1,9 +1,26 @@
 {
-  "sprintId": null,
-  "startedAt": null,
-  "status": "idle",
-  "goal": null,
-  "items": [],
-  "completedCount": 0,
-  "failedCount": 0
+  "sprintId": "sprint-011",
+  "startedAt": "2026-01-09T21:15:00Z",
+  "status": "in_progress",
+  "goal": "Achieve WCAG AA color contrast compliance across all UI components",
+  "item": {
+    "id": "A11-002",
+    "title": "Color contrast and visual accessibility - WCAG AA compliance",
+    "size": "M",
+    "status": "pending",
+    "attempts": 0,
+    "maxAttempts": 2,
+    "rejectionNotes": null,
+    "selectedAt": "2026-01-09T21:15:00Z",
+    "startedAt": "2026-01-09T20:48:54-07:00",
+    "completedAt": null,
+    "cycleTimeMinutes": null
+  },
+  "flow": [
+    "start",
+    "implement",
+    "review",
+    "validate",
+    "close"
+  ]
 }

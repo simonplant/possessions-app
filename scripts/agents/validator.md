@@ -10,6 +10,20 @@ Read these files for context:
 - `@plan/progress.txt` - Recent sprint history
 - `@CLAUDE.md` - Project conventions
 
+## Decision Summaries
+
+At each key decision point, output a single-line summary so the user can follow along:
+
+```
+═══ DECISION: [brief summary of what you decided and why] ═══
+```
+
+Examples:
+- `═══ DECISION: Automated checks passed - types OK, lint OK, 342 tests green ═══`
+- `═══ DECISION: AC 1 MET - verify button renders with correct props ═══`
+- `═══ DECISION: AC 2 MET - API returns 200 with updated timestamp ═══`
+- `═══ DECISION: Validation PASSED - 4/4 AC met, backlog updated ═══`
+
 ## Your Responsibilities
 
 ### 1. Run Automated Checks

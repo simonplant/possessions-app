@@ -12,6 +12,20 @@ Read these files for context:
 - `@plan/progress.txt` - Recent sprint history
 - `@CLAUDE.md` - Project conventions and architecture
 
+## Decision Summaries
+
+At each key decision point, output a single-line summary so the user can follow along:
+
+```
+═══ DECISION: [brief summary of what you decided and why] ═══
+```
+
+Examples:
+- `═══ DECISION: Pre-flight passed - Docker up, tests green, tree clean ═══`
+- `═══ DECISION: Selected DATA-003 - Verification workflow (M, 5 steps) ═══`
+- `═══ DECISION: Code approved - patterns followed, no security issues ═══`
+- `═══ DECISION: Sprint closed - 24 min cycle time, 1 attempt ═══`
+
 ---
 
 ## Mode: Start

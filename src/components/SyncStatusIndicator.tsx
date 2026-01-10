@@ -75,8 +75,8 @@ function getStatusDisplay(status: SyncState['status']): {
       return {
         icon: <Cloud className="h-4 w-4" />,
         label: 'Pending',
-        color: 'text-yellow-600 dark:text-yellow-400',
-        bgColor: 'bg-yellow-100 dark:bg-yellow-900/30',
+        color: 'text-amber-700 dark:text-amber-400',
+        bgColor: 'bg-amber-100 dark:bg-amber-900/30',
       };
     case 'offline':
       return {

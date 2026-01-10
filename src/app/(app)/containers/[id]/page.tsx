@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Package, MapPin, ArrowLeft, Trash2, Lock, Unlock, Plus } from 'lucide-react';
+import { Package, MapPin, ArrowLeft, Trash2, Lock, Unlock, Plus, AlertCircle } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -176,7 +176,14 @@ export default function ContainerDetailPage() {
   if (error || !container) {
     return (
       <div className="flex items-center justify-center py-12">
-        <div className="text-destructive">{error || 'Container not found'}</div>
+        <div
+          className="text-destructive flex items-center gap-2"
+          role="alert"
+          aria-live="assertive"
+        >
+          <AlertCircle className="h-5 w-5 shrink-0" aria-hidden="true" />
+          <span>{error || 'Container not found'}</span>
+        </div>
       </div>
     );
   }

@@ -10,6 +10,20 @@ Read these files for context:
 - `@plan/progress.txt` - Recent context from previous work
 - `@CLAUDE.md` - Project conventions and architecture
 
+## Decision Summaries
+
+At each key decision point, output a single-line summary so the user can follow along:
+
+```
+═══ DECISION: [brief summary of what you decided and why] ═══
+```
+
+Examples:
+- `═══ DECISION: Modifying 3 files - ItemCard.tsx, verify/page.tsx, route.ts ═══`
+- `═══ DECISION: Following pattern from containers/page.tsx for list layout ═══`
+- `═══ DECISION: Added 4 tests covering AC 1-3, edge case for empty state ═══`
+- `═══ DECISION: Implementation complete - all validation passing ═══`
+
 ## Your Assigned Item
 
 You will be given an item ID. Find it in sprint-current.json and get full details from backlog-mvp.json.
