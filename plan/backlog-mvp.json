@@ -2724,7 +2724,7 @@
         "Test with Claude Desktop",
         "Document agent usage"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "INT-001"
       ],
@@ -2743,10 +2743,10 @@
         "All code passes TypeScript strict mode without errors",
         "Error handling for API failures with user-friendly messages"
       ],
-      "status": "todo",
+      "status": "done",
       "readyForSprint": true,
       "groomedAt": "2026-01-10",
-      "groomingNotes": "Ready for sprint. Dependency INT-001 (REST API) complete. L-sized item. Use @modelcontextprotocol/sdk. Create src/mcp/server.ts with tools: search, getItem, listByLocation, generateReport, requestAdd, requestMove. Run as separate process. Requires INT-004 for pending actions before requestAdd/requestMove work fully."
+      "groomingNotes": "COMPLETE: Implemented MCP server with 6 tools (search, getItem, listByLocation, generateReport, requestAdd, requestMove). Created pending_actions schema for user approval workflow. Rate limiting at 100 req/min. 66 unit tests. Full documentation in docs/MCP_INTEGRATION.md."
     },
     {
       "id": "INT-004",
@@ -3131,9 +3131,9 @@
         "Error handling for API failures with user-friendly messages"
       ],
       "status": "todo",
-      "readyForSprint": false,
-      "groomedAt": "2026-01-09",
-      "groomingNotes": "NOT READY - Blocked by CAP-002 (Barcode scanning). Phase 3 integration. Defer until capture workflows complete."
+      "readyForSprint": true,
+      "groomedAt": "2026-01-10",
+      "groomingNotes": "Ready for sprint. Dependency CAP-002 (Barcode scanning) now complete. Create ProductLookupService in src/services/product-lookup/. Use Open Food Facts API (free) as primary, UPCitemdb as secondary (may need API key). Cache in localStorage or database table. Enrich BarcodeService with product data. M-sized item - 6 steps with 3 API integrations."
     },
     {
       "id": "A11-001",

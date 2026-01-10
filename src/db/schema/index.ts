@@ -40,4 +40,7 @@ export * from './integrations';
 // MCP Pending Actions (INT-003)
 export * from './pending-actions';
 
+// Product Cache (PROD-INT-001)
+export * from './product-cache';
+
 export * from './relations';

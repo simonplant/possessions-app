@@ -27,6 +27,7 @@ import { HouseholdService } from '@/services/household';
 import { IntegrationService } from '@/services/integration';
 import { NfcService } from '@/services/nfc';
 import { BarcodeService, getBarcodeService } from '@/services/barcode';
+import { ProductLookupService, getProductLookupService } from '@/services/product-lookup';
 
 /**
  * Service Factory
@@ -166,5 +167,9 @@ export class ServiceFactory {
 
   getBarcodeService(): BarcodeService {
     return getBarcodeService();
+  }
+
+  getProductLookupService(): ProductLookupService {
+    return getProductLookupService(this.database);
   }
 }
