@@ -94,6 +94,71 @@ check_deps() {
     fi
 }
 
+# Validate required files exist and contain valid JSON
+validate_inputs() {
+    local errors=0
+
+    # Required files
+    local required_files=(
+        "$PLAN_DIR/backlog-mvp.json"
+        "$PLAN_DIR/backlog-meta.json"
+        "$PROJECT_ROOT/CLAUDE.md"
+    )
+
+    for file in "${required_files[@]}"; do
+        if [[ ! -f "$file" ]]; then
+            log_error "Required file missing: $file"
+            errors=$((errors + 1))
+        elif [[ "$file" == *.json ]]; then
+            # Validate JSON syntax
+            if ! jq empty "$file" 2>/dev/null; then
+                log_error "Invalid JSON in: $file"
+                errors=$((errors + 1))
+            fi
+        fi
+    done
+
+    # Validate backlog-mvp.json has required structure
+    if [[ -f "$PLAN_DIR/backlog-mvp.json" ]]; then
+        if ! jq -e '.items | type == "array"' "$PLAN_DIR/backlog-mvp.json" >/dev/null 2>&1; then
+            log_error "backlog-mvp.json missing 'items' array"
+            errors=$((errors + 1))
+        fi
+    fi
+
+    # Validate sprint-current.json if it exists
+    if [[ -f "$PLAN_DIR/sprint-current.json" ]]; then
+        if ! jq empty "$PLAN_DIR/sprint-current.json" 2>/dev/null; then
+            log_error "Invalid JSON in sprint-current.json"
+            errors=$((errors + 1))
+        elif ! jq -e '.sprintId' "$PLAN_DIR/sprint-current.json" >/dev/null 2>&1; then
+            log_error "sprint-current.json missing 'sprintId'"
+            errors=$((errors + 1))
+        fi
+    fi
+
+    # Validate agent prompts exist
+    local required_agents=("planner" "developer" "tester" "pm" "tech-lead")
+    if [[ "$DESIGN_MODE" == "true" ]]; then
+        required_agents+=("ux-designer")
+    fi
+
+    for agent in "${required_agents[@]}"; do
+        if [[ ! -f "$AGENTS_DIR/${agent}.md" ]]; then
+            log_error "Agent prompt missing: $AGENTS_DIR/${agent}.md"
+            errors=$((errors + 1))
+        fi
+    done
+
+    if [[ $errors -gt 0 ]]; then
+        log_error "Input validation failed with $errors error(s)"
+        return 1
+    fi
+
+    log_success "Input validation passed"
+    return 0
+}
+
 # Check for interrupted sprint and offer recovery
 check_recovery() {
     if [[ -f "$PLAN_DIR/sprint-current.json" ]]; then
@@ -133,6 +198,34 @@ rollback_item() {
     git reset HEAD 2>/dev/null || true
 }
 
+# Update sprint item status (uses atomic update)
+update_sprint_item() {
+    local item_id="$1"
+    local status="$2"
+    local notes="$3"
+
+    if ! atomic_json_update "$PLAN_DIR/sprint-current.json" \
+        '.items = [.items[] | if .id == $id then .status = $status | .attempts += 1 | .rejectionNotes = $notes else . end]' \
+        --arg id "$item_id" --arg status "$status" --arg notes "$notes"; then
+        log_error "Failed to update sprint item status for $item_id"
+        return 1
+    fi
+    return 0
+}
+
+# Mark item as passed in backlog (uses atomic update)
+mark_item_passed() {
+    local item_id="$1"
+
+    if ! atomic_json_update "$PLAN_DIR/backlog-mvp.json" \
+        '.items = [.items[] | if .id == $id then .passes = true | .status = "done" else . end]' \
+        --arg id "$item_id"; then
+        log_error "Failed to mark item $item_id as passed"
+        return 1
+    fi
+    return 0
+}
+
 # Record timestamp for item lifecycle tracking
 record_item_timestamp() {
     local item_id="$1"
@@ -140,10 +233,11 @@ record_item_timestamp() {
     local timestamp
     timestamp=$(date -Iseconds)
 
-    jq --arg id "$item_id" --arg ts "$timestamp" --arg field "$field" \
+    if ! atomic_json_update "$PLAN_DIR/sprint-current.json" \
         '.items = [.items[] | if .id == $id then .[$field] = $ts else . end]' \
-        "$PLAN_DIR/sprint-current.json" > "$PLAN_DIR/sprint-current.json.tmp" && \
-        mv "$PLAN_DIR/sprint-current.json.tmp" "$PLAN_DIR/sprint-current.json"
+        --arg id "$item_id" --arg ts "$timestamp" --arg field "$field"; then
+        log_warning "Failed to record timestamp for $item_id"
+    fi
 }
 
 # Calculate and record cycle time when item completes
@@ -162,11 +256,13 @@ record_cycle_time() {
         end_epoch=$(date -d "$completed_at" +%s 2>/dev/null || echo "0")
         if [[ $start_epoch -gt 0 && $end_epoch -gt 0 ]]; then
             cycle_minutes=$(( (end_epoch - start_epoch) / 60 ))
-            jq --arg id "$item_id" --argjson mins "$cycle_minutes" \
+            if atomic_json_update "$PLAN_DIR/sprint-current.json" \
                 '.items = [.items[] | if .id == $id then .cycleTimeMinutes = $mins else . end]' \
-                "$PLAN_DIR/sprint-current.json" > "$PLAN_DIR/sprint-current.json.tmp" && \
-                mv "$PLAN_DIR/sprint-current.json.tmp" "$PLAN_DIR/sprint-current.json"
-            log_success "Cycle time for $item_id: ${cycle_minutes} minutes"
+                --arg id "$item_id" --argjson mins "$cycle_minutes"; then
+                log_success "Cycle time for $item_id: ${cycle_minutes} minutes"
+            else
+                log_warning "Failed to record cycle time for $item_id"
+            fi
         fi
     fi
 }
@@ -229,6 +325,78 @@ cleanup_output() {
     rm -f "$LAST_AGENT_OUTPUT" 2>/dev/null || true
 }
 
+# Atomic JSON file update - prevents corruption on failure
+atomic_json_update() {
+    local file="$1"
+    local jq_filter="$2"
+    shift 2
+    local jq_args=("$@")
+
+    local tmp_file="${file}.tmp.$$"
+    local backup_file="${file}.bak"
+
+    # Create backup
+    cp "$file" "$backup_file" 2>/dev/null || true
+
+    # Apply jq filter to temp file
+    if jq "${jq_args[@]}" "$jq_filter" "$file" > "$tmp_file" 2>/dev/null; then
+        # Validate JSON is valid
+        if jq empty "$tmp_file" 2>/dev/null; then
+            # Atomic rename
+            mv "$tmp_file" "$file"
+            rm -f "$backup_file"
+            return 0
+        else
+            log_error "JSON validation failed after jq update"
+            rm -f "$tmp_file"
+            return 1
+        fi
+    else
+        log_error "jq update failed"
+        rm -f "$tmp_file"
+        return 1
+    fi
+}
+
+# Save checkpoint for crash recovery
+save_checkpoint() {
+    local phase="$1"
+    local item_id="$2"
+    local attempt="${3:-1}"
+
+    local checkpoint_file="$LOG_DIR/checkpoint.json"
+    cat > "$checkpoint_file" <<EOF
+{
+    "timestamp": "$(date -Iseconds)",
+    "phase": "$phase",
+    "itemId": "$item_id",
+    "attempt": $attempt,
+    "sprintId": "$(jq -r '.sprintId // "unknown"' "$PLAN_DIR/sprint-current.json" 2>/dev/null)"
+}
+EOF
+    log_agent "checkpoint" "Saved: $phase for $item_id (attempt $attempt)"
+}
+
+# Clear checkpoint on successful completion
+clear_checkpoint() {
+    rm -f "$LOG_DIR/checkpoint.json" 2>/dev/null || true
+}
+
+# Check for and report existing checkpoint
+check_checkpoint() {
+    local checkpoint_file="$LOG_DIR/checkpoint.json"
+    if [[ -f "$checkpoint_file" ]]; then
+        local phase item_id attempt
+        phase=$(jq -r '.phase' "$checkpoint_file")
+        item_id=$(jq -r '.itemId' "$checkpoint_file")
+        attempt=$(jq -r '.attempt' "$checkpoint_file")
+        log_warning "Found checkpoint: $phase for $item_id (attempt $attempt)"
+        log_warning "Previous run may have crashed. Review and clear with: rm $checkpoint_file"
+        return 0
+    fi
+    return 1
+}
+
 # Get current sprint items
 get_sprint_items() {
     if [[ -f "$PLAN_DIR/sprint-current.json" ]]; then
@@ -242,7 +410,11 @@ run_preflight() {
 
     local preflight_context="mode: preflight
 
-Run pre-flight checks to ensure the codebase is ready for a new sprint."
+Run pre-flight checks to ensure the codebase is ready for a new sprint.
+
+IMPORTANT: You MUST output exactly one of these signals:
+- <<SIGNAL:PREFLIGHT_PASS>> if all checks pass
+- <<SIGNAL:PREFLIGHT_FAIL>> if any check fails"
 
     run_agent "tech-lead" "$MODEL_OPUS" "$preflight_context"
 
@@ -256,16 +428,10 @@ Run pre-flight checks to ensure the codebase is ready for a new sprint."
         cleanup_output
         return 1
     else
-        # No explicit signal - check if validation passes as fallback
-        log_warning "No explicit pre-flight signal - running validation as fallback..."
+        log_error "SIGNAL MISSING: Tech Lead did not output required signal"
+        log_error "Expected: PREFLIGHT_PASS or PREFLIGHT_FAIL"
         cleanup_output
-        if run_validation; then
-            log_success "Fallback validation PASSED - proceeding"
-            return 0
-        else
-            log_error "Fallback validation FAILED"
-            return 1
-        fi
+        return 1
     fi
 }
 
@@ -277,7 +443,10 @@ run_ux_review() {
 
     local ux_context="Review item ID: $item_id
 
-Provide UI/UX guidance before implementation begins."
+Provide UI/UX guidance before implementation begins.
+
+IMPORTANT: You MUST output this signal when complete:
+<<SIGNAL:UX_REVIEW_COMPLETE>>"
 
     run_agent "ux-designer" "$MODEL_OPUS" "$ux_context"
 
@@ -285,8 +454,9 @@ Provide UI/UX guidance before implementation begins."
         log_success "UX review complete"
         return 0
     else
-        log_warning "No UX review signal - proceeding anyway"
-        return 0
+        log_warning "SIGNAL MISSING: UX Designer did not output UX_REVIEW_COMPLETE"
+        log_warning "UX guidance may be incomplete - proceeding with caution"
+        return 0  # Advisory phase - warn but proceed
     fi
 }
 
@@ -305,7 +475,10 @@ Your assigned item ID is: $item_id
 $ux_guidance
 
 Propose your implementation approach following the UX guidance above. DO NOT write any code yet.
-Read the item's acceptance criteria and steps, explore the codebase, and output a design proposal."
+Read the item's acceptance criteria and steps, explore the codebase, and output a design proposal.
+
+IMPORTANT: You MUST output this signal when your proposal is complete:
+<<SIGNAL:DESIGN_PROPOSED>>"
 
     run_agent "developer" "$MODEL_OPUS" "$design_context"
 
@@ -314,9 +487,9 @@ Read the item's acceptance criteria and steps, explore the codebase, and output 
         # Keep output file for design review
         return 0
     else
-        log_warning "No design proposal signal - proceeding anyway"
+        log_error "SIGNAL MISSING: Developer did not output DESIGN_PROPOSED"
         cleanup_output
-        return 0
+        return 1
     fi
 }
 
@@ -338,7 +511,12 @@ run_design_review() {
 Review the developer's proposed approach for item: $item_id
 
 ## Developer's Design Proposal
-$design_content"
+$design_content
+
+IMPORTANT: You MUST output exactly one of these signals:
+- <<SIGNAL:DESIGN_APPROVED>> if the approach is sound
+- <<SIGNAL:DESIGN_NEEDS_REVISION>> if minor changes needed
+- <<SIGNAL:DESIGN_REJECTED>> if fundamental issues exist"
 
     run_agent "tech-lead" "$MODEL_OPUS" "$review_context"
 
@@ -355,10 +533,10 @@ $design_content"
         cleanup_output
         return 2
     else
-        # No explicit signal - assume approved
-        log_warning "No explicit design review signal - assuming approved"
+        log_error "SIGNAL MISSING: Tech Lead did not output required design review signal"
+        log_error "Expected: DESIGN_APPROVED, DESIGN_NEEDS_REVISION, or DESIGN_REJECTED"
         cleanup_output
-        return 0
+        return 1  # Treat as needs revision - safer than assuming approved
     fi
 }
 
@@ -372,7 +550,11 @@ run_code_review() {
 
 Review the code changes for item: $item_id
 
-Use 'git diff --cached' to see the staged changes."
+Use 'git diff --cached' to see the staged changes.
+
+IMPORTANT: You MUST output exactly one of these signals:
+- <<SIGNAL:CODE_APPROVED>> if the code is ready to merge
+- <<SIGNAL:CODE_NEEDS_WORK>> if changes are required"
 
     run_agent "tech-lead" "$MODEL_OPUS" "$review_context"
 
@@ -382,14 +564,13 @@ Use 'git diff --cached' to see the staged changes."
         return 0
     elif check_signal "CODE_NEEDS_WORK"; then
         log_warning "Code review: NEEDS WORK"
-        # Extract feedback and store it
         cleanup_output
         return 1
     else
-        # No explicit signal - assume approved if no issues found
-        log_warning "No explicit code review signal - assuming approved"
+        log_error "SIGNAL MISSING: Tech Lead did not output required code review signal"
+        log_error "Expected: CODE_APPROVED or CODE_NEEDS_WORK"
         cleanup_output
-        return 0
+        return 1  # Treat as needs work - safer than assuming approved
     fi
 }
 
@@ -399,7 +580,11 @@ run_integration_check() {
 
     local integration_context="mode: integration
 
-Verify all sprint items integrate correctly and the codebase is healthy."
+Verify all sprint items integrate correctly and the codebase is healthy.
+
+IMPORTANT: You MUST output exactly one of these signals:
+- <<SIGNAL:INTEGRATION_PASS>> if all checks pass
+- <<SIGNAL:INTEGRATION_FAIL>> if any integration issues found"
 
     run_agent "tech-lead" "$MODEL_OPUS" "$integration_context"
 
@@ -412,16 +597,10 @@ Verify all sprint items integrate correctly and the codebase is healthy."
         cleanup_output
         return 1
     else
-        # No explicit signal - run validation as fallback
-        log_warning "No explicit integration signal - running validation as fallback..."
+        log_error "SIGNAL MISSING: Tech Lead did not output required integration signal"
+        log_error "Expected: INTEGRATION_PASS or INTEGRATION_FAIL"
         cleanup_output
-        if run_validation; then
-            log_success "Fallback validation PASSED"
-            return 0
-        else
-            log_error "Fallback validation FAILED"
-            return 1
-        fi
+        return 1
     fi
 }
 
@@ -430,6 +609,7 @@ run_sprint() {
     local sprint_num="$1"
 
     # PRE-FLIGHT CHECK (unless skipped)
+    save_checkpoint "preflight" "sprint-$sprint_num"
     if [[ "$SKIP_PREFLIGHT" != "true" ]]; then
         if ! run_preflight; then
             log_error "Sprint $sprint_num cannot start - pre-flight failed"
@@ -440,6 +620,7 @@ run_sprint() {
     fi
 
     log_header "SPRINT $sprint_num - PLANNING PHASE"
+    save_checkpoint "planning" "sprint-$sprint_num"
 
     # Check ready buffer - auto-trigger grooming if too low
     local ready_count
@@ -471,6 +652,7 @@ run_sprint() {
     fi
 
     log_header "SPRINT $sprint_num - DEVELOPMENT PHASE"
+    save_checkpoint "development" "sprint-$sprint_num"
 
     # Process each item sequentially
     for item_id in $items; do
@@ -480,6 +662,7 @@ run_sprint() {
 
         while [[ $attempts -lt $max_attempts ]] && [[ "$item_passed" != "true" ]]; do
             attempts=$((attempts + 1))
+            save_checkpoint "item-start" "$item_id" "$attempts"
 
             log_subheader "Item: $item_id (Attempt $attempts of $max_attempts)"
 
@@ -490,6 +673,7 @@ run_sprint() {
                 local max_design_attempts=2
 
                 # UX REVIEW: Get UX guidance before design proposals
+                save_checkpoint "ux-review" "$item_id" "$attempts"
                 run_ux_review "$item_id"
                 local ux_output="$LAST_AGENT_OUTPUT"
                 local ux_guidance=""
@@ -500,12 +684,14 @@ run_sprint() {
 
                 while [[ $design_attempts -lt $max_design_attempts ]] && [[ "$design_approved" != "true" ]]; do
                     design_attempts=$((design_attempts + 1))
+                    save_checkpoint "design-proposal" "$item_id" "$design_attempts"
 
                     # Run design proposal (with UX guidance)
                     run_design_proposal "$item_id" "$ux_guidance"
                     local design_output="$LAST_AGENT_OUTPUT"
 
                     # Run design review
+                    save_checkpoint "design-review" "$item_id" "$design_attempts"
                     run_design_review "$item_id" "$design_output"
                     local review_result=$?
 
@@ -517,10 +703,7 @@ run_sprint() {
                     elif [[ $review_result -eq 2 ]]; then
                         # Design rejected (fundamental issues) - skip to next attempt
                         log_error "Design rejected - fundamental misunderstanding"
-                        jq --arg id "$item_id" --arg notes "Design rejected: fundamental issues with proposed approach" \
-                            '.items = [.items[] | if .id == $id then .status = "rejected" | .attempts += 1 | .rejectionNotes = $notes else . end]' \
-                            "$PLAN_DIR/sprint-current.json" > "$PLAN_DIR/sprint-current.json.tmp" && \
-                            mv "$PLAN_DIR/sprint-current.json.tmp" "$PLAN_DIR/sprint-current.json"
+                        update_sprint_item "$item_id" "rejected" "Design rejected: fundamental issues with proposed approach"
                         continue 2  # Continue outer loop (next attempt)
                     else
                         # Design needs revision - retry design phase
@@ -532,10 +715,7 @@ run_sprint() {
 
                 if [[ "$design_approved" != "true" ]]; then
                     log_error "Design not approved after $max_design_attempts attempts"
-                    jq --arg id "$item_id" --arg notes "Design phase failed: could not get approved approach" \
-                        '.items = [.items[] | if .id == $id then .status = "rejected" | .attempts += 1 | .rejectionNotes = $notes else . end]' \
-                        "$PLAN_DIR/sprint-current.json" > "$PLAN_DIR/sprint-current.json.tmp" && \
-                        mv "$PLAN_DIR/sprint-current.json.tmp" "$PLAN_DIR/sprint-current.json"
+                    update_sprint_item "$item_id" "rejected" "Design phase failed: could not get approved approach"
                     continue
                 fi
 
@@ -548,6 +728,7 @@ run_sprint() {
             fi
 
             # Run developer (implementation)
+            save_checkpoint "implementation" "$item_id" "$attempts"
             local dev_context="mode: implement
 
 Your assigned item ID is: $item_id"
@@ -562,12 +743,10 @@ IMPORTANT: This is retry attempt $attempts. Check rejectionNotes in sprint-curre
 
             # CODE REVIEW CHECKPOINT (unless quick mode)
             if [[ "$QUICK_MODE" != "true" ]]; then
+                save_checkpoint "code-review" "$item_id" "$attempts"
                 if ! run_code_review "$item_id"; then
                     log_warning "Code review rejected - updating sprint state"
-                    jq --arg id "$item_id" --arg notes "Code review: needs work - see tech lead feedback" \
-                        '.items = [.items[] | if .id == $id then .status = "rejected" | .attempts += 1 | .rejectionNotes = $notes else . end]' \
-                        "$PLAN_DIR/sprint-current.json" > "$PLAN_DIR/sprint-current.json.tmp" && \
-                        mv "$PLAN_DIR/sprint-current.json.tmp" "$PLAN_DIR/sprint-current.json"
+                    update_sprint_item "$item_id" "rejected" "Code review: needs work - see tech lead feedback"
                     if [[ $attempts -ge $max_attempts ]]; then
                         rollback_item "$item_id"
                     fi
@@ -576,12 +755,10 @@ IMPORTANT: This is retry attempt $attempts. Check rejectionNotes in sprint-curre
             fi
 
             # VALIDATION CHECKPOINT: Run validation before tester
+            save_checkpoint "validation" "$item_id" "$attempts"
             if ! run_validation; then
                 log_error "Validation failed - auto-reject"
-                jq --arg id "$item_id" --arg notes "Auto-rejected: Validation failed" \
-                    '.items = [.items[] | if .id == $id then .status = "rejected" | .attempts += 1 | .rejectionNotes = $notes else . end]' \
-                    "$PLAN_DIR/sprint-current.json" > "$PLAN_DIR/sprint-current.json.tmp" && \
-                    mv "$PLAN_DIR/sprint-current.json.tmp" "$PLAN_DIR/sprint-current.json"
+                update_sprint_item "$item_id" "rejected" "Auto-rejected: Validation failed"
                 if [[ $attempts -ge $max_attempts ]]; then
                     rollback_item "$item_id"
                 fi
@@ -595,13 +772,12 @@ IMPORTANT: This is retry attempt $attempts. Check rejectionNotes in sprint-curre
                 # Record completion timestamp and cycle time
                 record_item_timestamp "$item_id" "completedAt"
                 record_cycle_time "$item_id"
-                jq --arg id "$item_id" '.items = [.items[] | if .id == $id then .passes = true | .status = "done" else . end]' \
-                    "$PLAN_DIR/backlog-mvp.json" > "$PLAN_DIR/backlog-mvp.json.tmp" && \
-                    mv "$PLAN_DIR/backlog-mvp.json.tmp" "$PLAN_DIR/backlog-mvp.json"
+                mark_item_passed "$item_id"
                 continue
             fi
 
             # Run tester
+            save_checkpoint "testing" "$item_id" "$attempts"
             log_subheader "Testing: $item_id"
             local test_context="Review item ID: $item_id"
             run_agent "tester" "$MODEL_OPUS" "$test_context"
@@ -613,11 +789,20 @@ IMPORTANT: This is retry attempt $attempts. Check rejectionNotes in sprint-curre
                 # Record completion timestamp and cycle time
                 record_item_timestamp "$item_id" "completedAt"
                 record_cycle_time "$item_id"
+                mark_item_passed "$item_id"
             elif check_signal "REVIEW_REJECT"; then
+                update_sprint_item "$item_id" "rejected" "Tester rejected - see feedback"
                 if [[ $attempts -lt $max_attempts ]]; then
                     log_warning "Item $item_id: REJECTED - will retry"
                 else
                     log_error "Item $item_id: FAILED after $max_attempts attempts"
+                    rollback_item "$item_id"
+                fi
+            else
+                log_error "SIGNAL MISSING: Tester did not output required signal"
+                log_error "Expected: REVIEW_PASS or REVIEW_REJECT"
+                update_sprint_item "$item_id" "rejected" "Tester did not output required signal"
+                if [[ $attempts -ge $max_attempts ]]; then
                     rollback_item "$item_id"
                 fi
             fi
@@ -628,6 +813,7 @@ IMPORTANT: This is retry attempt $attempts. Check rejectionNotes in sprint-curre
 
     # INTEGRATION CHECK (unless quick mode)
     if [[ "$QUICK_MODE" != "true" ]]; then
+        save_checkpoint "integration" "sprint-$sprint_num"
         if ! run_integration_check; then
             log_error "Integration check failed - sprint may have issues"
             # Don't fail the sprint, but warn
@@ -635,11 +821,16 @@ IMPORTANT: This is retry attempt $attempts. Check rejectionNotes in sprint-curre
     fi
 
     log_header "SPRINT $sprint_num - CLOSING PHASE"
+    save_checkpoint "closing" "sprint-$sprint_num"
 
     # Run PM to close sprint
     local pm_context="mode: close"
     run_agent "pm" "$MODEL_SONNET" "$pm_context"
     cleanup_output
+
+    # Clear checkpoint on successful completion
+    clear_checkpoint
+    log_success "Sprint $sprint_num completed successfully"
 
     return 0
 }
@@ -704,6 +895,24 @@ main() {
 
     check_deps
     cd "$PROJECT_ROOT"
+
+    # Validate inputs before proceeding
+    if ! validate_inputs; then
+        log_error "Cannot proceed with invalid inputs"
+        exit 1
+    fi
+
+    # Check for crashed run (checkpoint exists)
+    if check_checkpoint; then
+        log_warning "A previous run may have crashed."
+        read -p "Clear checkpoint and start fresh? [y/N] " clear_ckpt
+        if [[ $clear_ckpt == [yY] ]]; then
+            clear_checkpoint
+            log_success "Checkpoint cleared"
+        else
+            log_warning "Checkpoint preserved - you may want to investigate before proceeding"
+        fi
+    fi
 
     log_header "TEAM SPRINT ORCHESTRATOR v2.0"
     echo "Sprints: $num_sprints"
