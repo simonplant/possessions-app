@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { QRScanButton } from '@/components/QRScanButton';
+import { NfcScanButton } from '@/components/NfcScanButton';
 
 export default async function ContainersPage() {
   const session = await auth();
@@ -30,6 +31,7 @@ export default async function ContainersPage() {
           </p>
         </div>
         <div className="flex gap-2">
+          <NfcScanButton />
           <QRScanButton />
           <Button asChild>
             <Link href="/containers/quick-create">

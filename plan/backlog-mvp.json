@@ -2587,9 +2587,9 @@
         "Fallback behavior when hardware unavailable"
       ],
       "status": "todo",
-      "readyForSprint": false,
+      "readyForSprint": true,
       "groomedAt": "2026-01-10",
-      "groomingNotes": "NOT READY - Blocked by HW-002 (Native app wrapper). Ready once Capacitor setup completes."
+      "groomingNotes": "Ready for sprint. Dependency HW-002 (Native app wrapper) now complete. Similar pattern to HW-003 (Bluetooth). Use Capacitor NFC plugin (@capacitor-community/nfc). Add nfcTagId field to containers table. Create NfcScanner component with permission handling and graceful fallback."
     },
     {
       "id": "HW-008",
@@ -2705,9 +2705,9 @@
         "Error handling for API failures with user-friendly messages"
       ],
       "status": "todo",
-      "readyForSprint": false,
+      "readyForSprint": true,
       "groomedAt": "2026-01-10",
-      "groomingNotes": "NOT READY - Blocked by INT-001 and PAY-003 (tier enforcement)."
+      "groomingNotes": "Ready for sprint. Dependencies INT-001 (REST API) and PAY-003 (tier enforcement) both complete. Extend existing api_keys table with user ownership. Create settings UI at /settings/api-tokens. Similar patterns to existing ApiKeyService. Token generation with crypto.randomBytes, SHA-256 hashing for storage."
     },
     {
       "id": "INT-003",
@@ -2744,9 +2744,9 @@
         "Error handling for API failures with user-friendly messages"
       ],
       "status": "todo",
-      "readyForSprint": false,
+      "readyForSprint": true,
       "groomedAt": "2026-01-10",
-      "groomingNotes": "NOT READY - Blocked by INT-001 (REST API). Ready once API is exposed."
+      "groomingNotes": "Ready for sprint. Dependency INT-001 (REST API) complete. L-sized item. Use @modelcontextprotocol/sdk. Create src/mcp/server.ts with tools: search, getItem, listByLocation, generateReport, requestAdd, requestMove. Run as separate process. Requires INT-004 for pending actions before requestAdd/requestMove work fully."
     },
     {
       "id": "INT-004",

@@ -40,6 +40,9 @@ export const containers = pgTable(
     label: text('label'), // QR code data or barcode number
     externalId: varchar('external_id', { length: 100 }), // External system reference
 
+    // NFC tag for tap-to-identify
+    nfcTagId: varchar('nfc_tag_id', { length: 100 }), // NFC tag serial number / NDEF payload
+
     // State tracking
     isSealed: boolean('is_sealed').default(false).notNull(), // Packed and sealed for moving
     isPacked: boolean('is_packed').default(false).notNull(), // Contains packed items
@@ -53,6 +56,7 @@ export const containers = pgTable(
     userIdIdx: index('containers_user_id_idx').on(table.userId),
     buildingIdx: index('containers_building_id_idx').on(table.currentBuildingId),
     locationIdx: index('containers_location_id_idx').on(table.currentLocationId),
+    nfcTagIdIdx: index('containers_nfc_tag_id_idx').on(table.nfcTagId),
   })
 );
 

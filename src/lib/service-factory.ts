@@ -25,6 +25,7 @@ import { BluetoothService } from '@/services/bluetooth';
 import { ApiKeyService } from '@/services/api-key';
 import { HouseholdService } from '@/services/household';
 import { IntegrationService } from '@/services/integration';
+import { NfcService } from '@/services/nfc';
 
 /**
  * Service Factory
@@ -156,5 +157,9 @@ export class ServiceFactory {
 
   getIntegrationService(): IntegrationService {
     return new IntegrationService(this.database);
+  }
+
+  getNfcService(): NfcService {
+    return new NfcService(this.database);
   }
 }
