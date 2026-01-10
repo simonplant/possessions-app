@@ -128,23 +128,24 @@ src/
 └── lib/           # Utilities, middleware, queues
 
 plan/              # Backlog and sprint management
-scripts/           # Automation (team orchestrator, grooming, architect)
+scripts/           # Automation (aiShore orchestrator, architect)
 docs/              # Product and architecture documentation
 ```
 
 ---
 
-## Automated Development
+## Automated Development (aiShore)
 
-This project uses an AI agent team for backlog implementation:
+This project uses an AI engineering team for backlog implementation:
 
 ```bash
-npm run team 1          # Run 1 sprint with full team
-npm run team:quick 3    # Run 3 sprints, validation-only mode
-npm run architect       # Run architecture review
+npm run aishore              # Run 1 adaptive sprint
+npm run aishore:quick        # Fast mode (validation only)
+npm run aishore:full         # Full ceremony (design + review)
+npm run architect            # Run architecture review
 ```
 
-See [CONTRIBUTING.md](./CONTRIBUTING.md#team-sprint-orchestrator) for details.
+See [CONTRIBUTING.md](./CONTRIBUTING.md#aishore-sprint-orchestrator) for details.
 
 ---
 

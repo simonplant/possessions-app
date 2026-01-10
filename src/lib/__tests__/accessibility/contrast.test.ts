@@ -100,8 +100,8 @@ describe('checkContrast', () => {
   });
 
   it('correctly identifies failing normal text but passing large text', () => {
-    // This gray on white has ~3.5:1 contrast
-    const gray: RGBColor = { r: 118, g: 118, b: 118 };
+    // This gray on white has ~4:1 contrast (between 3:1 and 4.5:1)
+    const gray: RGBColor = { r: 130, g: 130, b: 130 };
     const white: RGBColor = { r: 255, g: 255, b: 255 };
 
     const result = checkContrast(gray, white);

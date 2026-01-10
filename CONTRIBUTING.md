@@ -309,31 +309,43 @@ For production deployment, you'll need:
 - `REDIS_URL`
 - `NEXTAUTH_SECRET`
 
-## Team Sprint Orchestrator
+## aiShore Sprint Orchestrator
 
-The project includes an automated backlog implementation system using multiple AI agents.
+The project includes an automated backlog implementation system using AI agents.
 
 ### Running Sprints
 
 ```bash
-# Run a single sprint with full team (includes tester review)
-npm run team 1
+# Run an adaptive sprint (flow based on item size)
+npm run aishore
 
-# Run 3 sprints in quick mode (skip tester, validation-only)
-npm run team:quick 3
+# Fast mode - validation only, no code review
+npm run aishore:quick
 
-# Direct script usage
-./scripts/team.sh <sprints> [--quick]
+# Force code review even for small items
+npm run aishore:review
+
+# Full ceremony - design proposal + code review
+npm run aishore:full
+
+# Quick-groom items during start
+npm run aishore:groom
 ```
 
 ### How It Works
 
-The team orchestrator simulates a small engineering team:
+aiShore v0.1 uses 3 agents with adaptive complexity:
 
-1. **Planner (Sonnet)**: Selects items from `plan/backlog-mvp.json` for the sprint
-2. **Developer (Opus)**: Implements each item following acceptance criteria
-3. **Tester (Opus)**: Reviews implementation against criteria (skipped in quick mode)
-4. **PM (Sonnet)**: Closes sprint and updates `plan/progress.txt`
+| Agent | Responsibility |
+|-------|----------------|
+| **Tech Lead** | Pre-flight, item selection, code review, sprint close |
+| **Developer** | Feature implementation |
+| **Validator** | Validation, acceptance criteria, backlog updates |
+
+**Flow adapts based on item size:**
+- **XS/S**: Start → Implement → Validate → Close (skip code review)
+- **M**: Start → Implement → Code Review → Validate → Close
+- **L/XL**: Start → Design → Review → Implement → Code Review → Validate → Close
 
 ### Backlog Structure
 

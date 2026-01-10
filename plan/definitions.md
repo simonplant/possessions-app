@@ -147,65 +147,46 @@ Or simple declarative statements:
 
 ---
 
-## MoE (Mixture of Experts) Routing
+## Adaptive Complexity (aiShore v0.1)
 
-Dynamic team assignment based on item characteristics. The Planner identifies characteristics, the PM assigns the appropriate team.
+Flow adapts based on item size. Smaller items skip code review for faster iteration.
 
-### Item Characteristics
+### Flow by Size
 
-| Characteristic | How Identified | Team Member |
-|----------------|----------------|-------------|
-| `hasUI` | Steps mention components, pages, UI, forms, CSS | UX Designer |
-| `hasSchema` | Steps mention schema, tables, columns, Drizzle | Data Engineer |
-| `hasAPI` | Steps mention routes, endpoints, API, REST | (standard path) |
-| `hasCaching` | Steps mention Redis, cache, queue | Data Engineer |
-| `complexity` | Step count, file count, cross-cutting concerns | Design Review if high |
+| Size | Flow | Skip |
+|------|------|------|
+| XS/S | Start → Implement → Validate → Close | Code review |
+| M | Start → Implement → Code Review → Validate → Close | - |
+| L/XL | Start → Design → Review → Implement → Code Review → Validate → Close | - |
 
-### Routing Rules
+### Team (3 Agents)
 
-```
-IF hasSchema OR hasCaching:
-  → Include Data Engineer
+| Agent | Responsibility |
+|-------|----------------|
+| Tech Lead | Pre-flight, item selection, code review, sprint close |
+| Developer | Feature implementation |
+| Validator | Validation, acceptance criteria, backlog updates |
 
-IF hasUI:
-  → Include UX Designer
-
-IF complexity == "high" OR size in ["L", "XL"]:
-  → Include Design Review (developer proposes, tech lead reviews)
-
-IF complexity == "low" AND size in ["XS", "S"] AND NOT hasSchema AND NOT hasUI:
-  → Fast path: Developer only (skip reviews)
-
-OTHERWISE (standard path):
-  → Developer + Code Review + Tester
-```
-
-### Team Compositions
-
-| Item Profile | Characteristics | Assigned Team |
-|--------------|-----------------|---------------|
-| XS bug fix | low, backend only | [developer] |
-| S API endpoint | low/medium, hasAPI | [developer, code-review, tester] |
-| M UI feature | medium, hasUI | [ux-designer, developer, code-review, tester] |
-| M schema change | medium, hasSchema | [data-engineer, developer, code-review, tester] |
-| L full-stack | high, hasUI, hasSchema | [data-engineer, ux-designer, design-review, developer, code-review, tester] |
-
-### Sprint JSON Fields
-
-Items include characteristics for routing:
+### Sprint JSON Structure
 
 ```json
 {
-  "id": "ITEM-001",
-  "characteristics": {
-    "hasUI": true,
-    "hasSchema": false,
-    "hasAPI": true,
-    "hasCaching": false,
-    "complexity": "medium",
-    "technicalDomains": ["frontend", "api"]
+  "sprintId": "sprint-011",
+  "status": "in_progress",
+  "goal": "Outcome-focused goal",
+  "item": {
+    "id": "ITEM-001",
+    "title": "Item title",
+    "size": "M",
+    "status": "pending",
+    "attempts": 0,
+    "maxAttempts": 2,
+    "selectedAt": "ISO timestamp",
+    "startedAt": null,
+    "completedAt": null,
+    "cycleTimeMinutes": null
   },
-  "assignedTeam": ["ux-designer", "developer", "code-review", "tester"]
+  "flow": ["start", "implement", "review", "validate", "close"]
 }
 ```
 
@@ -250,7 +231,7 @@ Maintain a healthy buffer of ready items:
 | Low | 1-2 items | Warning: run grooming soon |
 | Empty | 0 items | Blocked: must run grooming |
 
-The team.sh script checks buffer before each sprint and warns if low.
+The aishore.sh script checks buffer during START and warns if low.
 
 ---
 
@@ -258,9 +239,8 @@ The team.sh script checks buffer before each sprint and warns if low.
 
 | Activity | Frequency | Owner |
 |----------|-----------|-------|
-| Quick readiness check | Before each sprint | Planner |
-| Standard grooming | Weekly or before sprint batch | Product Owner |
-| Full grooming | Monthly or after major milestones | Product Owner + Architect |
+| Quick readiness check | Before each sprint (in START gate) | Tech Lead |
+| Quick-groom | On-demand via `--groom` flag | Tech Lead |
 | Architecture review | Every 3-5 sprints | Architect |
 
 ---
@@ -287,71 +267,47 @@ Items are **rejected** if:
 
 ---
 
-## Quality Gates Summary
+## Quality Gates Summary (aiShore v0.1)
 
 ```
 ┌─────────────────────────────────────────────────────────────────────┐
-│  1. GROOMING (before sprint)                                        │
-│  ✓ Meets Definition of Ready                                        │
-│  ✓ INVEST criteria satisfied                                        │
-│  ✓ Aligned with PRODUCT.md                                          │
+│  1. START (Tech Lead)                                               │
+│  ✓ Pre-flight: Docker, tests, clean tree                           │
+│  ✓ Item selection: highest priority ready item                      │
+│  ✓ Size estimation: XS/S/M/L/XL                                     │
+│  ✓ Quick-groom if no ready items (with --groom flag)                │
 └─────────────────────────────────────────────────────────────────────┘
                               ↓
 ┌─────────────────────────────────────────────────────────────────────┐
-│  2. PRE-FLIGHT (start of sprint)                                    │
-│  ✓ Docker containers running                                        │
-│  ✓ Database schema synced                                           │
-│  ✓ All tests passing                                                │
-│  ✓ Ready buffer healthy (3+ items)                                  │
+│  2. IMPLEMENT (Developer)                                           │
+│  ✓ Follow acceptance criteria                                       │
+│  ✓ Write tests                                                      │
+│  ✓ Stage changes                                                    │
+│  (L/XL items: design proposal first, then implementation)           │
 └─────────────────────────────────────────────────────────────────────┘
                               ↓
 ┌─────────────────────────────────────────────────────────────────────┐
-│  3. UX REVIEW (before design)                                       │
-│  ✓ Layout and structure recommendations                             │
-│  ✓ Component selection guidance                                     │
-│  ✓ User flow and interaction patterns                               │
-│  ✓ Mobile and accessibility considerations                          │
-└─────────────────────────────────────────────────────────────────────┘
-                              ↓
-┌─────────────────────────────────────────────────────────────────────┐
-│  4. DESIGN REVIEW (before implementation)                           │
-│  ✓ Developer proposes approach                                      │
-│  ✓ Tech Lead validates against architecture                         │
-│  ✓ Catches misunderstandings before coding                          │
-└─────────────────────────────────────────────────────────────────────┘
-                              ↓
-┌─────────────────────────────────────────────────────────────────────┐
-│  5. CODE REVIEW (after implementation)                              │
+│  3. CODE REVIEW (Tech Lead) - M/L/XL items only                     │
 │  ✓ Pattern compliance                                               │
 │  ✓ Security review                                                  │
 │  ✓ Integration check                                                │
+│  (XS/S items skip this gate)                                        │
 └─────────────────────────────────────────────────────────────────────┘
                               ↓
 ┌─────────────────────────────────────────────────────────────────────┐
-│  6. VALIDATION (before acceptance testing)                          │
+│  4. VALIDATE (Validator)                                            │
 │  ✓ npm run type-check                                               │
 │  ✓ npm run lint                                                     │
 │  ✓ npm test                                                         │
-└─────────────────────────────────────────────────────────────────────┘
-                              ↓
-┌─────────────────────────────────────────────────────────────────────┐
-│  7. ACCEPTANCE TESTING                                              │
 │  ✓ All acceptance criteria met                                      │
-│  ✓ No regressions                                                   │
-│  ✓ Meets Definition of Done                                         │
+│  ✓ Update backlog on pass                                           │
 └─────────────────────────────────────────────────────────────────────┘
                               ↓
 ┌─────────────────────────────────────────────────────────────────────┐
-│  8. INTEGRATION CHECK (end of sprint)                               │
-│  ✓ All items work together                                          │
-│  ✓ Build succeeds                                                   │
+│  5. CLOSE (Tech Lead)                                               │
+│  ✓ Integration check                                                │
 │  ✓ Cycle time recorded                                              │
-└─────────────────────────────────────────────────────────────────────┘
-                              ↓
-┌─────────────────────────────────────────────────────────────────────┐
-│  9. RETROSPECTIVE (sprint close)                                    │
-│  ✓ Metrics captured (cycle time, pass rate)                         │
-│  ✓ What went well / what to improve                                 │
-│  ✓ Action items for next sprint                                     │
+│  ✓ Update progress.txt                                              │
+│  ✓ Mini retrospective                                               │
 └─────────────────────────────────────────────────────────────────────┘
 ```
