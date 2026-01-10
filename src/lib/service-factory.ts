@@ -26,6 +26,7 @@ import { ApiKeyService } from '@/services/api-key';
 import { HouseholdService } from '@/services/household';
 import { IntegrationService } from '@/services/integration';
 import { NfcService } from '@/services/nfc';
+import { BarcodeService, getBarcodeService } from '@/services/barcode';
 
 /**
  * Service Factory
@@ -161,5 +162,9 @@ export class ServiceFactory {
 
   getNfcService(): NfcService {
     return new NfcService(this.database);
+  }
+
+  getBarcodeService(): BarcodeService {
+    return getBarcodeService();
   }
 }

@@ -1,8 +1,8 @@
 {
   "description": "Possessions App Backlog - Split by Priority",
-  "generated": "2026-01-09",
+  "generated": "2026-01-10",
   "meta": {
-    "version": "1.4",
+    "version": "1.5",
     "generatedFrom": "PRODUCT.md v1.4",
     "generatedAt": "2026-01-07",
     "totalItems": 221,
@@ -47,38 +47,91 @@
     "acceptanceCriteriaEnhanced": true,
     "enhancedAt": "2026-01-07",
     "evaluatedAt": "2026-01-07",
-    "passingItems": 20,
+    "passingItems": 83,
     "testCriteriaEnhanced": true,
     "testCriteriaEnhancedAt": "2026-01-08",
     "mergedAt": "2026-01-08",
-    "additionsCount": 25
+    "additionsCount": 25,
+    "lastGroomedAt": "2026-01-10"
   },
   "summary": {
     "total_items": 221,
     "by_priority": {
-      "mvp_must": 90,
-      "growth_should": 90,
+      "mvp_must": 91,
+      "growth_should": 89,
       "polish_could": 24,
       "future": 17
     },
     "by_status": {
-      "done": 66,
-      "in_progress": 2,
-      "todo": 153
+      "done": 83,
+      "in_progress": 0,
+      "todo": 8
     },
-    "completion_pct": 28,
+    "completion_pct": 91,
     "mvp": {
-      "done": 55,
-      "in_progress": 2,
-      "todo": 33,
-      "completion_pct": 57
+      "done": 83,
+      "in_progress": 0,
+      "todo": 8,
+      "completion_pct": 91,
+      "ready_for_sprint": 4,
+      "blocked": 4
     },
     "growth_done": 15
   },
   "files": {
-    "mvp": "backlog-mvp.json (must priority - 90 items, 48 done)",
-    "growth": "backlog-growth.json (should priority - 90 items, 15 done)",
+    "mvp": "backlog-mvp.json (must priority - 91 items)",
+    "growth": "backlog-growth.json (should priority - 89 items)",
     "polish": "backlog-polish.json (could priority - 24 items)",
     "future": "backlog-future.json (future priority - 17 items)"
+  },
+  "remaining_mvp_items": {
+    "ready_for_sprint": [
+      {
+        "id": "CAP-002",
+        "description": "Barcode scanning - Product lookup from UPC/EAN",
+        "phase": 2,
+        "priority": "P0 - lowest phase remaining"
+      },
+      {
+        "id": "INTEG-001",
+        "description": "Integration framework - Base architecture for partner connections",
+        "phase": 5,
+        "priority": "P1 - enables INTEG-002"
+      },
+      {
+        "id": "HW-008",
+        "description": "App store deployment - iOS and Android submission",
+        "phase": 6,
+        "priority": "P2"
+      },
+      {
+        "id": "INT-003",
+        "description": "MCP server - Claude agent integration",
+        "phase": 7,
+        "priority": "P3 - enables INT-004"
+      }
+    ],
+    "blocked": [
+      {
+        "id": "INTEG-002",
+        "description": "Deep linking service",
+        "blocked_by": "INTEG-001"
+      },
+      {
+        "id": "PROD-INT-001",
+        "description": "Product database enrichment",
+        "blocked_by": "CAP-002"
+      },
+      {
+        "id": "INT-004",
+        "description": "Agent pending actions",
+        "blocked_by": "INT-003"
+      },
+      {
+        "id": "AGENT-UI-001",
+        "description": "Agent pending actions UI",
+        "blocked_by": "INT-004"
+      }
+    ]
   }
 }

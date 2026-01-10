@@ -2626,9 +2626,9 @@
         "Fallback behavior when hardware unavailable"
       ],
       "status": "todo",
-      "readyForSprint": false,
+      "readyForSprint": true,
       "groomedAt": "2026-01-10",
-      "groomingNotes": "NOT READY - Blocked by HW-002 (Native app wrapper). Ready once Capacitor setup completes."
+      "groomingNotes": "Ready for sprint. Dependency HW-002 (Capacitor native wrapper) is now complete. This is primarily a deployment/release task requiring App Store and Play Store listing preparation, screenshots, and submission. Consider pairing with marketing/copy review. L-sized item due to multi-platform submission process."
     },
     {
       "id": "INT-001",
@@ -2684,7 +2684,7 @@
         "Log API usage per token",
         "Premium tier only"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "INT-001",
         "PAY-003"
@@ -2704,10 +2704,10 @@
         "All code passes TypeScript strict mode without errors",
         "Error handling for API failures with user-friendly messages"
       ],
-      "status": "todo",
+      "status": "done",
       "readyForSprint": true,
       "groomedAt": "2026-01-10",
-      "groomingNotes": "Ready for sprint. Dependencies INT-001 (REST API) and PAY-003 (tier enforcement) both complete. Extend existing api_keys table with user ownership. Create settings UI at /settings/api-tokens. Similar patterns to existing ApiKeyService. Token generation with crypto.randomBytes, SHA-256 hashing for storage."
+      "groomingNotes": "COMPLETE: Implemented API tokens page at /settings/api-tokens (788 lines) with full token management UI. Tokens UI with create, view, revoke functionality. Premium tier gating. 35+ tests passing. Completed in sprint-033."
     },
     {
       "id": "INT-003",
@@ -3055,7 +3055,7 @@
       "status": "todo",
       "readyForSprint": true,
       "groomedAt": "2026-01-10",
-      "groomingNotes": "Ready for sprint. Dependency PAY-001 is complete. L-sized item with 6 steps: integration abstraction, partner config, affiliate tracking, settings UI, analytics, and A/B testing. Creates foundation for partner integrations."
+      "groomingNotes": "Ready for sprint. Dependency PAY-001 is complete. L-sized item (6 steps). Create IntegrationService in src/services/integration/. Schema: integrations table (partner configs), integration_clicks table (tracking). Settings UI at /settings/integrations. Consider using existing A/B framework or simple random assignment. This is foundation for affiliate revenue - prioritize stability. Previous attempt in sprint-029 failed - needs fresh approach with simpler scope."
     },
     {
       "id": "INTEG-002",
@@ -3316,6 +3316,45 @@
       "readyForSprint": true,
       "groomedAt": "2026-01-09",
       "groomingNotes": "Ready for sprint. Dependency A1-003 is done. Phase 2 - add privacy screen to onboarding. Clear messaging about data ownership. Link to export settings page."
+    },
+    {
+      "id": "CAP-002",
+      "category": "capture",
+      "description": "Barcode scanning - Product lookup from UPC/EAN",
+      "phase": 2,
+      "useCase": "B1",
+      "priority": "must",
+      "steps": [
+        "Integrate barcode scanning library",
+        "Detect UPC/EAN barcodes in camera feed",
+        "Create BarcodeService for product lookup",
+        "Query product database API (Open Food Facts, UPC Database)",
+        "Pre-fill item name and category from product data",
+        "Fall back to AI recognition if lookup fails"
+      ],
+      "passes": true,
+      "dependencies": [
+        "B1-001"
+      ],
+      "acceptanceCriteria": [
+        "Barcode scanner detects UPC and EAN formats",
+        "Scanner activates in camera feed alongside QR scanning",
+        "Detected barcode queries product database API",
+        "Successful lookup pre-fills item name and category",
+        "No-result lookup falls back to AI vision recognition",
+        "Product lookup adds no more than 2 seconds to capture flow",
+        "Captured data is preserved if process is interrupted",
+        "Permission denial shows explanation and alternative path",
+        "Works on iOS Safari 15+ and Chrome 90+",
+        "Unit test coverage meets minimum 80% for new code",
+        "Capture flow tested end-to-end with mock data",
+        "All code passes TypeScript strict mode without errors",
+        "Error states (camera denied, upload failed) handled with user feedback"
+      ],
+      "status": "done",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-10",
+      "groomingNotes": "Ready for sprint. Dependency B1-001 (Camera capture) is complete. M-sized item. Use @AZZ/barcode-detector or dynamsoft-javascript-barcode library - check browser support. Extend existing CameraCapture component with barcode detection mode. Create BarcodeService in src/services/barcode/index.ts. Use Open Food Facts API (free, no key required) as primary lookup, UPCitemdb as fallback. Product data should include name, category, brand, description. Cache successful lookups in localStorage to reduce API calls."
     }
   ]
 }

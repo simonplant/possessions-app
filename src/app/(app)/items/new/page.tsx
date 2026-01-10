@@ -1,7 +1,7 @@
 'use client';
 import { logError } from '@/lib/error-logger';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -9,7 +9,9 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { ArrowLeft, Upload, X, AlertCircle } from 'lucide-react';
+import { ArrowLeft, Upload, X, AlertCircle, ScanBarcode } from 'lucide-react';
+import { BarcodeScanner, type BarcodeScanResult } from '@/components/BarcodeScanner';
+import type { ProductInfo } from '@/services/barcode';
 
 type Property = {
   id: string;
@@ -37,6 +39,16 @@ export default function NewItemPage() {
   const [selectedProperty, setSelectedProperty] = useState('');
   const [selectedContainer, setSelectedContainer] = useState('');
 
+  // Barcode scanner state
+  const [showBarcodeScanner, setShowBarcodeScanner] = useState(false);
+  const [scannedProduct, setScannedProduct] = useState<ProductInfo | null>(null);
+
+  // Form refs for pre-filling from barcode scan
+  const nameRef = useRef<HTMLInputElement>(null);
+  const categoryRef = useRef<HTMLInputElement>(null);
+  const subCategoryRef = useRef<HTMLInputElement>(null);
+  const valueRef = useRef<HTMLInputElement>(null);
+
   // Load properties and containers on mount
   useEffect(() => {
     Promise.all([
@@ -51,6 +63,107 @@ export default function NewItemPage() {
         logError(err, { route: '/items/new', userAction: 'loadPropertiesContainers' });
       });
   }, []);
+
+  // Trigger AI vision recognition fallback
+  const triggerAIRecognition = async () => {
+    // Open file picker for user to select an image
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = 'image/*';
+    input.capture = 'environment';
+
+    input.onchange = async (e) => {
+      const file = (e.target as HTMLInputElement).files?.[0];
+      if (!file) return;
+
+      setUploading(true);
+      try {
+        // Upload the image first
+        const formData = new FormData();
+        formData.append('file', file);
+
+        const uploadResponse = await fetch('/api/upload', {
+          method: 'POST',
+          body: formData,
+        });
+
+        if (!uploadResponse.ok) {
+          throw new Error('Failed to upload image');
+        }
+
+        const { url } = await uploadResponse.json();
+        setUploadedImages((prev) => [...prev, url]);
+
+        // Trigger AI vision analysis
+        const visionResponse = await fetch('/api/vision/analyze-sync', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ imageUrl: url }),
+        });
+
+        if (visionResponse.ok) {
+          const visionData = await visionResponse.json();
+          if (visionData.data?.name && nameRef.current) {
+            nameRef.current.value = visionData.data.name;
+          }
+          if (visionData.data?.category && categoryRef.current) {
+            categoryRef.current.value = visionData.data.category;
+          }
+          if (visionData.data?.estimatedValue && valueRef.current) {
+            valueRef.current.value = visionData.data.estimatedValue.toFixed(2);
+          }
+        }
+      } catch (err) {
+        logError(err, { route: '/items/new', userAction: 'aiRecognition' });
+        setError(err instanceof Error ? err.message : 'AI recognition failed');
+      } finally {
+        setUploading(false);
+      }
+    };
+
+    input.click();
+  };
+
+  // Handle barcode scan result
+  const handleBarcodeScan = async (result: BarcodeScanResult) => {
+    setShowBarcodeScanner(false);
+
+    // If AI fallback was requested, trigger AI recognition flow
+    if (result.useAIFallback) {
+      triggerAIRecognition();
+      return;
+    }
+
+    if (result.product) {
+      const product = result.product;
+      setScannedProduct(product);
+
+      // Pre-fill form fields from product data
+      if (nameRef.current && product.name) {
+        nameRef.current.value = product.brand
+          ? `${product.brand} ${product.name}`
+          : product.name;
+      }
+      if (categoryRef.current && product.category) {
+        categoryRef.current.value = product.category;
+      }
+      if (subCategoryRef.current && product.subCategory) {
+        subCategoryRef.current.value = product.subCategory;
+      }
+      if (valueRef.current && product.estimatedValue) {
+        valueRef.current.value = product.estimatedValue.toFixed(2);
+      }
+
+      // Add product image to uploaded images if available
+      if (product.imageUrl) {
+        setUploadedImages((prev) => {
+          // Avoid duplicates
+          if (prev.includes(product.imageUrl!)) return prev;
+          return [...prev, product.imageUrl!];
+        });
+      }
+    }
+  };
 
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
@@ -137,6 +250,16 @@ export default function NewItemPage() {
 
   return (
     <div className="max-w-2xl mx-auto space-y-6">
+{/* Barcode Scanner Modal */}
+      {showBarcodeScanner && (
+        <BarcodeScanner
+          onScan={handleBarcodeScan}
+          onClose={() => setShowBarcodeScanner(false)}
+          autoLookup={true}
+          autoClose={true}
+        />
+      )}
+
       <Button variant="ghost" size="sm" asChild>
         <Link href="/items" className="gap-2">
           <ArrowLeft className="h-4 w-4" />
@@ -165,12 +288,18 @@ export default function NewItemPage() {
             <div className="space-y-2">
               <Label htmlFor="name">Name *</Label>
               <Input
+                ref={nameRef}
                 type="text"
                 name="name"
                 id="name"
                 required
                 placeholder="e.g., Living Room Couch"
               />
+              {scannedProduct && (
+                <p className="text-xs text-muted-foreground">
+                  Pre-filled from barcode scan ({scannedProduct.source})
+                </p>
+              )}
             </div>
 
             {/* Description */}
@@ -185,10 +314,10 @@ export default function NewItemPage() {
               />
             </div>
 
-            {/* Images */}
+            {/* Images & Barcode Scanner */}
             <div className="space-y-2">
               <Label>Images</Label>
-              <div className="mb-4">
+              <div className="mb-4 flex flex-wrap gap-2">
                 <label className="cursor-pointer">
                   <Button type="button" variant="outline" asChild disabled={uploading}>
                     <span>
@@ -205,10 +334,18 @@ export default function NewItemPage() {
                     className="hidden"
                   />
                 </label>
-                <p className="mt-2 text-sm text-muted-foreground">
-                  JPEG, PNG, WebP, or HEIC. Max 10MB per image.
-                </p>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setShowBarcodeScanner(true)}
+                >
+                  <ScanBarcode className="h-4 w-4 mr-2" />
+                  Scan Barcode
+                </Button>
               </div>
+              <p className="text-sm text-muted-foreground">
+                JPEG, PNG, WebP, or HEIC. Max 10MB per image. Scan a product barcode to auto-fill details.
+              </p>
 
               {uploadedImages.length > 0 && (
                 <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
@@ -239,12 +376,19 @@ export default function NewItemPage() {
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="category">Category</Label>
-                <Input type="text" name="category" id="category" placeholder="e.g., Furniture" />
+                <Input
+                  ref={categoryRef}
+                  type="text"
+                  name="category"
+                  id="category"
+                  placeholder="e.g., Furniture"
+                />
               </div>
 
               <div className="space-y-2">
                 <Label htmlFor="subCategory">Sub-category</Label>
                 <Input
+                  ref={subCategoryRef}
                   type="text"
                   name="subCategory"
                   id="subCategory"
@@ -263,6 +407,7 @@ export default function NewItemPage() {
               <div className="space-y-2">
                 <Label htmlFor="value">Value ($)</Label>
                 <Input
+                  ref={valueRef}
                   type="number"
                   name="value"
                   id="value"

@@ -1,28 +1,10 @@
 {
-  "sprintId": "sprint-033",
-  "startedAt": "2026-01-10T18:12:26Z",
-  "completedAt": "2026-01-10T18:30:00Z",
-  "status": "completed",
-  "goal": "Enable premium users to create and manage personal API tokens for external integrations, completing the API access foundation",
-  "item": {
-    "id": "INT-002",
-    "title": "Personal API tokens - User-managed API access",
-    "size": "M",
-    "status": "passed",
-    "attempts": 2,
-    "maxAttempts": 2,
-    "rejectionNotes": null,
-    "selectedAt": "2026-01-10T18:12:26Z",
-    "startedAt": "2026-01-10T11:21:50-07:00",
-    "completedAt": "2026-01-10T18:30:00Z",
-    "cycleTimeMinutes": 12
-  },
-  "flow": [
-    "start",
-    "implement",
-    "review",
-    "validate",
-    "close"
-  ],
-  "notes": "Recovered from failed state - implementation was complete. API tokens page (788 lines), 35+ tests passing."
+  "sprintId": null,
+  "startedAt": null,
+  "completedAt": null,
+  "status": "idle",
+  "goal": null,
+  "item": null,
+  "flow": [],
+  "notes": null
 }
