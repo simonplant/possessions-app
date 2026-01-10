@@ -13,6 +13,7 @@ import { ItemCorrectionService } from '@/services/correction';
 import { SyncService, getSyncService } from '@/services/sync';
 import { PhotoService, getPhotoService } from '@/services/photo';
 import { ProjectsService } from '@/services/projects';
+import { RecentItemsService } from '@/services/recent-items';
 
 /**
  * Service Factory
@@ -96,5 +97,9 @@ export class ServiceFactory {
 
   getProjectsService(): ProjectsService {
     return new ProjectsService(this.database);
+  }
+
+  getRecentItemsService(): RecentItemsService {
+    return new RecentItemsService(this.database);
   }
 }

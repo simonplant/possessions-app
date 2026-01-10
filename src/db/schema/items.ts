@@ -113,6 +113,9 @@ export const items = pgTable(
     stalenessScore: integer('staleness_score').default(0), // 0-100, higher = more stale
     needsReview: boolean('needs_review').default(false),
 
+    // Recent access tracking (DATA-009)
+    lastAccessedAt: timestamp('last_accessed_at'),
+
     createdAt: timestamp('created_at').defaultNow().notNull(),
     updatedAt: timestamp('updated_at').defaultNow().notNull(),
   },
@@ -125,6 +128,7 @@ export const items = pgTable(
     containerIdx: index('items_container_id_idx').on(table.currentContainerId),
     createdAtIdx: index('items_created_at_idx').on(table.createdAt),
     verifiedAtIdx: index('items_verified_at_idx').on(table.lastVerifiedAt),
+    lastAccessedAtIdx: index('items_last_accessed_at_idx').on(table.lastAccessedAt),
     // Composite index for user + state queries
     userStateIdx: index('items_user_state_idx').on(table.userId, table.state),
   })

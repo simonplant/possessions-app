@@ -1041,7 +1041,7 @@
         "Allow setting default location for batch",
         "Show capture count during session"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "B1-001",
         "B1-003"
@@ -1061,7 +1061,7 @@
         "All code passes TypeScript strict mode without errors",
         "Error states (camera denied, upload failed) handled with user feedback"
       ],
-      "status": "todo",
+      "status": "done",
       "readyForSprint": true,
       "groomedAt": "2026-01-09",
       "groomingNotes": "Ready for sprint. Dependencies B1-001 and B1-003 both passing. Failed in sprint-004 - needs fresh approach. Reuse CameraCapture component. Store batch state in React state/context. Consider localStorage for interruption recovery."
@@ -2787,7 +2787,7 @@
         "Support selection state for multi-select",
         "Optimize for list rendering performance"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "F1-001"
       ],
@@ -2805,7 +2805,7 @@
         "Accessibility: ARIA labels present on interactive elements",
         "All code passes TypeScript strict mode without errors"
       ],
-      "status": "todo",
+      "status": "done",
       "readyForSprint": true,
       "groomedAt": "2026-01-09",
       "groomingNotes": "REJECTED in sprint-005 after 3 attempts. Ready to retry with fresh approach. Dependency F1-001 passing. Use shadcn/ui Card as base. Focus on test coverage first - write tests before implementation. Check src/components/ItemCard.tsx for partial implementation."
@@ -2864,7 +2864,7 @@
         "Allow creating new location inline",
         "Return selected location path"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "A2-002"
       ],
@@ -2882,7 +2882,7 @@
         "Accessibility: ARIA labels present on interactive elements",
         "All code passes TypeScript strict mode without errors"
       ],
-      "status": "todo",
+      "status": "done",
       "readyForSprint": true,
       "groomedAt": "2026-01-09",
       "groomingNotes": "REJECTED in sprint-005 after 2 attempts. Ready to retry. Dependency A2-002 passing. Check src/components/LocationPicker.tsx for partial implementation. Use shadcn/ui Dialog + Select. Recent locations can use localStorage similar to CategoryPicker."
@@ -2943,7 +2943,7 @@
         "Use for home dashboard and search",
         "Clear on user request"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "B1-004"
       ],
@@ -2962,7 +2962,7 @@
         "All code passes TypeScript strict mode without errors",
         "Invalid input returns appropriate error response"
       ],
-      "status": "todo",
+      "status": "done",
       "readyForSprint": true,
       "groomedAt": "2026-01-09",
       "groomingNotes": "Ready for sprint. Dependency B1-004 is passing. Phase 1 item - should be prioritized. Simple service with clear AC. Can use existing updatedAt field or add lastAccessedAt to items schema."

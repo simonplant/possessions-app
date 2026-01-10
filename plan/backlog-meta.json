@@ -67,15 +67,15 @@
       "future": 17
     },
     "by_status": {
-      "done": 63,
+      "done": 66,
       "in_progress": 2,
-      "todo": 156
+      "todo": 153
     },
     "completion_pct": 28,
     "mvp": {
-      "done": 52,
+      "done": 55,
       "in_progress": 2,
-      "todo": 36,
+      "todo": 33,
       "completion_pct": 57
     },
     "growth_done": 15

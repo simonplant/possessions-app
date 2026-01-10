@@ -1,42 +1,43 @@
 {
-  "sprintId": "sprint-005",
-  "startedAt": "2026-01-09T12:45:00Z",
-  "status": "in_progress",
-  "goal": "Complete Phase 2 foundation items and advance cloud sync capabilities",
+  "sprintId": "sprint-006",
+  "startedAt": "2026-01-09T15:30:00.000Z",
+  "status": "completed",
+  "goal": "Core UI components and data services - recent items service plus key component foundations",
   "items": [
     {
-      "id": "F2-003",
-      "title": "Cloud sync service - Sync local data to cloud",
+      "id": "DATA-009",
+      "title": "Recent items service - Track and retrieve recently accessed items",
       "status": "passed",
       "attempts": 1,
       "maxAttempts": 2,
       "rejectionNotes": null
     },
     {
-      "id": "F2-004",
-      "title": "Photo upload service - Store photos in cloud storage",
+      "id": "UI-008",
+      "title": "Item card component - Reusable item display with photo and metadata",
       "status": "passed",
       "attempts": 1,
       "maxAttempts": 2,
       "rejectionNotes": null
     },
     {
-      "id": "C3-001",
-      "title": "Collections/Projects service - Group items for workflows",
+      "id": "UI-010",
+      "title": "Location picker component - Select property and location with hierarchy",
       "status": "passed",
       "attempts": 1,
       "maxAttempts": 2,
       "rejectionNotes": null
     },
     {
-      "id": "B2-001",
-      "title": "Batch capture mode - Rapid multi-photo capture",
-      "status": "review",
-      "attempts": 1,
+      "id": "UI-009",
+      "title": "Container card component - Display containers with QR codes and content preview",
+      "status": "deferred",
+      "attempts": 0,
       "maxAttempts": 2,
-      "rejectionNotes": null
+      "rejectionNotes": "Sprint interrupted by rate limit, deferred to next sprint"
     }
   ],
   "completedCount": 3,
-  "failedCount": 0
+  "failedCount": 0,
+  "deferredCount": 1
 }

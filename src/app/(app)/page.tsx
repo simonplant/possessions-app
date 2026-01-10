@@ -2,6 +2,7 @@ import { auth } from '@/lib/auth/config';
 import { db } from '@/db/client';
 import { items, properties } from '@/db/schema';
 import { eq, count, sql } from 'drizzle-orm';
+import { RecentItemsService } from '@/services/recent-items';
 import Link from 'next/link';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -74,11 +75,13 @@ export default async function Dashboard() {
     .sort((a, b) => b[1] - a[1])
     .slice(0, 5);
 
-  // Get recent items
-  const recentItems = await db.query.items.findMany({
-    where: eq(items.userId, userId),
+  // Get recent items using the RecentItemsService (DATA-009)
+  // Returns items sorted by last access time (viewed, edited, or added)
+  const recentItemsService = new RecentItemsService(db);
+  const recentItems = await recentItemsService.getRecentItems(userId, {
     limit: 5,
-    orderBy: (items, { desc }) => [desc(items.createdAt)],
+    includeViewed: true,
+    includeAdded: true,
   });
 
   const getStateBadge = (state: string) => {
@@ -348,7 +351,9 @@ export default async function Dashboard() {
                         ${Number(item.value).toLocaleString()}
                       </span>
                     )}
-                    <Badge variant={getStateBadge(item.state)}>{item.state.toLowerCase()}</Badge>
+                    <Badge variant={getStateBadge(item.state || 'UNKNOWN')}>
+                      {(item.state || 'unknown').toLowerCase()}
+                    </Badge>
                   </div>
                 </Link>
               ))}
