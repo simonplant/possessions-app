@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 
-interface Property {
+interface Building {
   id: string;
   name: string;
   locations?: Location[];
@@ -12,13 +12,13 @@ interface Property {
 interface Location {
   id: string;
   name: string;
-  propertyId: string;
+  buildingId: string;
 }
 
 interface Container {
   id: string;
   name: string;
-  currentPropertyId?: string | null;
+  currentBuildingId?: string | null;
   currentLocationId?: string | null;
 }
 
@@ -28,7 +28,7 @@ interface ItemActionsProps {
   loanedTo?: string | null;
   listingPlatform?: string | null;
   listingPrice?: string | null;
-  currentPropertyId?: string | null;
+  currentBuildingId?: string | null;
   currentLocationId?: string | null;
   currentContainerId?: string | null;
 }
@@ -39,7 +39,7 @@ export function ItemActions({
   loanedTo,
   listingPlatform,
   listingPrice,
-  currentPropertyId,
+  currentBuildingId,
   currentLocationId,
   currentContainerId,
 }: ItemActionsProps) {
@@ -64,29 +64,29 @@ export function ItemActions({
   const [reason, setReason] = useState('');
 
   // Move dialog state
-  const [properties, setProperties] = useState<Property[]>([]);
+  const [buildings, setBuildings] = useState<Building[]>([]);
   const [containers, setContainers] = useState<Container[]>([]);
-  const [selectedPropertyId, setSelectedPropertyId] = useState<string>('');
+  const [selectedBuildingId, setSelectedBuildingId] = useState<string>('');
   const [selectedLocationId, setSelectedLocationId] = useState<string>('');
   const [selectedContainerId, setSelectedContainerId] = useState<string>('');
   const [loadingLocations, setLoadingLocations] = useState(false);
 
-  // Fetch properties and containers when move dialog opens
+  // Fetch buildings and containers when move dialog opens
   useEffect(() => {
     if (showMoveDialog) {
       const loadData = async () => {
         try {
-          const [propsRes, containersRes] = await Promise.all([
-            fetch('/api/properties'),
+          const [buildingsRes, containersRes] = await Promise.all([
+            fetch('/api/buildings'),
             fetch('/api/containers'),
           ]);
 
-          if (propsRes.ok) {
-            const propsData = await propsRes.json();
-            setProperties(propsData.data || []);
-            // Pre-select current property
-            if (currentPropertyId) {
-              setSelectedPropertyId(currentPropertyId);
+          if (buildingsRes.ok) {
+            const buildingsData = await buildingsRes.json();
+            setBuildings(buildingsData.data || []);
+            // Pre-select current building
+            if (currentBuildingId) {
+              setSelectedBuildingId(currentBuildingId);
             }
           }
 
@@ -95,30 +95,30 @@ export function ItemActions({
             setContainers(containersData.data || []);
           }
         } catch (error) {
-          console.error('Failed to fetch properties/containers:', error);
+          console.error('Failed to fetch buildings/containers:', error);
         }
       };
       loadData();
     }
-  }, [showMoveDialog, currentPropertyId]);
+  }, [showMoveDialog, currentBuildingId]);
 
-  // Fetch locations when property changes
+  // Fetch locations when building changes
   useEffect(() => {
-    if (selectedPropertyId && showMoveDialog) {
+    if (selectedBuildingId && showMoveDialog) {
       const loadLocations = async () => {
         setLoadingLocations(true);
         try {
-          const res = await fetch(`/api/properties/${selectedPropertyId}/locations`);
+          const res = await fetch(`/api/buildings/${selectedBuildingId}/locations`);
           if (res.ok) {
             const data = await res.json();
-            // Update property with locations
-            setProperties((prev) =>
-              prev.map((p) =>
-                p.id === selectedPropertyId ? { ...p, locations: data.data || [] } : p
+            // Update building with locations
+            setBuildings((prev) =>
+              prev.map((b) =>
+                b.id === selectedBuildingId ? { ...b, locations: data.data || [] } : b
               )
             );
-            // Pre-select current location if in this property
-            if (currentPropertyId === selectedPropertyId && currentLocationId) {
+            // Pre-select current location if in this building
+            if (currentBuildingId === selectedBuildingId && currentLocationId) {
               setSelectedLocationId(currentLocationId);
             } else {
               setSelectedLocationId('');
@@ -132,10 +132,10 @@ export function ItemActions({
       };
       loadLocations();
     }
-  }, [selectedPropertyId, showMoveDialog, currentPropertyId, currentLocationId]);
+  }, [selectedBuildingId, showMoveDialog, currentBuildingId, currentLocationId]);
 
-  const handlePropertyChange = (propertyId: string) => {
-    setSelectedPropertyId(propertyId);
+  const handleBuildingChange = (buildingId: string) => {
+    setSelectedBuildingId(buildingId);
     setSelectedLocationId('');
     setSelectedContainerId('');
   };
@@ -150,15 +150,15 @@ export function ItemActions({
     if (selectedLocationId) {
       return c.currentLocationId === selectedLocationId;
     }
-    if (selectedPropertyId) {
-      return c.currentPropertyId === selectedPropertyId;
+    if (selectedBuildingId) {
+      return c.currentBuildingId === selectedBuildingId;
     }
     return false;
   });
 
-  // Get current property locations
-  const currentPropertyLocations =
-    properties.find((p) => p.id === selectedPropertyId)?.locations || [];
+  // Get current building locations
+  const currentBuildingLocations =
+    buildings.find((b) => b.id === selectedBuildingId)?.locations || [];
 
   const handleAction = async (action: string, body: Record<string, unknown> = {}) => {
     setIsLoading(true);
@@ -190,7 +190,7 @@ export function ItemActions({
   };
 
   const handleMove = async () => {
-    if (!selectedPropertyId && !selectedLocationId && !selectedContainerId) {
+    if (!selectedBuildingId && !selectedLocationId && !selectedContainerId) {
       alert('Please select a destination');
       return;
     }
@@ -201,7 +201,7 @@ export function ItemActions({
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          toPropertyId: selectedPropertyId || undefined,
+          toBuildingId: selectedBuildingId || undefined,
           toLocationId: selectedLocationId || undefined,
           toContainerId: selectedContainerId || undefined,
         }),
@@ -225,7 +225,7 @@ export function ItemActions({
 
   const resetMoveDialog = () => {
     setShowMoveDialog(false);
-    setSelectedPropertyId(currentPropertyId || '');
+    setSelectedBuildingId(currentBuildingId || '');
     setSelectedLocationId(currentLocationId || '');
     setSelectedContainerId(currentContainerId || '');
   };
@@ -642,39 +642,39 @@ export function ItemActions({
             <p className="text-sm text-gray-600 mb-4">Select a new location for this item.</p>
 
             <div className="space-y-4">
-              {/* Property Selector */}
+              {/* Building Selector */}
               <div>
                 <label
-                  htmlFor="move-property"
+                  htmlFor="move-building"
                   className="block text-sm font-medium text-gray-700 mb-1"
                 >
-                  Property *
+                  Building *
                 </label>
                 <select
-                  id="move-property"
-                  value={selectedPropertyId}
-                  onChange={(e) => handlePropertyChange(e.target.value)}
+                  id="move-building"
+                  value={selectedBuildingId}
+                  onChange={(e) => handleBuildingChange(e.target.value)}
                   className="w-full min-h-[44px] px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  aria-describedby="property-current"
+                  aria-describedby="building-current"
                 >
-                  <option value="">Select property...</option>
-                  {properties.map((property) => (
-                    <option key={property.id} value={property.id}>
-                      {property.name}
-                      {property.id === currentPropertyId ? ' (Current)' : ''}
+                  <option value="">Select building...</option>
+                  {buildings.map((building) => (
+                    <option key={building.id} value={building.id}>
+                      {building.name}
+                      {building.id === currentBuildingId ? ' (Current)' : ''}
                     </option>
                   ))}
                 </select>
-                {currentPropertyId && (
-                  <p id="property-current" className="text-xs text-gray-500 mt-1">
+                {currentBuildingId && (
+                  <p id="building-current" className="text-xs text-gray-500 mt-1">
                     Currently at:{' '}
-                    {properties.find((p) => p.id === currentPropertyId)?.name || 'Unknown'}
+                    {buildings.find((b) => b.id === currentBuildingId)?.name || 'Unknown'}
                   </p>
                 )}
               </div>
 
               {/* Location Selector */}
-              {selectedPropertyId && (
+              {selectedBuildingId && (
                 <div>
                   <label
                     htmlFor="move-location"
@@ -693,7 +693,7 @@ export function ItemActions({
                       aria-describedby="location-current"
                     >
                       <option value="">Select location...</option>
-                      {currentPropertyLocations.map((location) => (
+                      {currentBuildingLocations.map((location) => (
                         <option key={location.id} value={location.id}>
                           {location.name}
                           {location.id === currentLocationId ? ' (Current)' : ''}
@@ -701,10 +701,10 @@ export function ItemActions({
                       ))}
                     </select>
                   )}
-                  {currentLocationId && selectedPropertyId === currentPropertyId && (
+                  {currentLocationId && selectedBuildingId === currentBuildingId && (
                     <p id="location-current" className="text-xs text-gray-500 mt-1">
                       Currently in:{' '}
-                      {currentPropertyLocations.find((l) => l.id === currentLocationId)?.name ||
+                      {currentBuildingLocations.find((l) => l.id === currentLocationId)?.name ||
                         'Unknown'}
                     </p>
                   )}
@@ -712,7 +712,7 @@ export function ItemActions({
               )}
 
               {/* Container Selector - only show if there are containers at the selected location */}
-              {(selectedPropertyId || selectedLocationId) && availableContainers.length > 0 && (
+              {(selectedBuildingId || selectedLocationId) && availableContainers.length > 0 && (
                 <div>
                   <label
                     htmlFor="move-container"
@@ -746,15 +746,15 @@ export function ItemActions({
               )}
 
               {/* Preview */}
-              {selectedPropertyId && (
+              {selectedBuildingId && (
                 <div className="mt-4 p-3 bg-blue-50 rounded-md">
                   <p className="text-sm text-blue-800">
                     <span className="font-medium">Moving to:</span>{' '}
-                    {properties.find((p) => p.id === selectedPropertyId)?.name}
+                    {buildings.find((b) => b.id === selectedBuildingId)?.name}
                     {selectedLocationId && (
                       <>
                         {' '}
-                        → {currentPropertyLocations.find((l) => l.id === selectedLocationId)?.name}
+                        → {currentBuildingLocations.find((l) => l.id === selectedLocationId)?.name}
                       </>
                     )}
                     {selectedContainerId && (
@@ -774,7 +774,7 @@ export function ItemActions({
               </button>
               <button
                 onClick={handleMove}
-                disabled={!selectedPropertyId || isLoading}
+                disabled={!selectedBuildingId || isLoading}
                 className="min-h-[44px] px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-blue-500"
               >
                 {isLoading ? 'Moving...' : 'Move Item'}

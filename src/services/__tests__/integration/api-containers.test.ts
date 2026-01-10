@@ -10,7 +10,7 @@ import {
   cleanDatabase,
   closeTestDb,
   createTestUser,
-  createTestProperty,
+  createTestBuilding,
   createTestLocation,
   createTestContainer,
   createTestItem,
@@ -37,7 +37,7 @@ describe('Containers API Integration', () => {
 
   describe('Moving Box Workflows', () => {
     it('should create and track moving boxes during a move', async () => {
-      const oldHome = await createTestProperty(testUserId, { name: 'Old Home' });
+      const oldHome = await createTestBuilding(testUserId, { name: 'Old Home' });
       const oldKitchen = await createTestLocation(oldHome.id, { name: 'Kitchen', type: 'room' });
 
       // Create moving boxes in old home
@@ -45,7 +45,7 @@ describe('Containers API Integration', () => {
         userId: testUserId,
         name: 'Box #1 - Kitchen Dishes',
         type: 'box',
-        currentPropertyId: oldHome.id,
+        currentBuildingId: oldHome.id,
         currentLocationId: oldKitchen.id,
       });
 
@@ -53,18 +53,18 @@ describe('Containers API Integration', () => {
         userId: testUserId,
         name: 'Box #2 - Kitchen Utensils',
         type: 'box',
-        currentPropertyId: oldHome.id,
+        currentBuildingId: oldHome.id,
         currentLocationId: oldKitchen.id,
       });
 
       const boxes = await service.getUserContainers(testUserId);
       expect(boxes).toHaveLength(2);
-      expect(boxes.every((b) => b.currentPropertyId === oldHome.id)).toBe(true);
+      expect(boxes.every((b) => b.currentBuildingId === oldHome.id)).toBe(true);
     });
 
     it('should seal boxes when ready for moving', async () => {
-      const property = await createTestProperty(testUserId);
-      const container = await createTestContainer(testUserId, property.id, {
+      const building = await createTestBuilding(testUserId);
+      const container = await createTestContainer(testUserId, building.id, {
         name: 'Box #5',
         isSealed: false,
       });
@@ -76,8 +76,8 @@ describe('Containers API Integration', () => {
     });
 
     it('should unseal boxes after arrival at new location', async () => {
-      const property = await createTestProperty(testUserId);
-      const container = await createTestContainer(testUserId, property.id, {
+      const building = await createTestBuilding(testUserId);
+      const container = await createTestContainer(testUserId, building.id, {
         name: 'Box #10',
         isSealed: true,
       });
@@ -88,8 +88,8 @@ describe('Containers API Integration', () => {
     });
 
     it('should move multiple boxes from old home to new home', async () => {
-      const oldHome = await createTestProperty(testUserId, { name: 'Old Home' });
-      const newHome = await createTestProperty(testUserId, { name: 'New Home' });
+      const oldHome = await createTestBuilding(testUserId, { name: 'Old Home' });
+      const newHome = await createTestBuilding(testUserId, { name: 'New Home' });
       const newGarage = await createTestLocation(newHome.id, { name: 'Garage', type: 'room' });
 
       // Create boxes in old home
@@ -100,35 +100,35 @@ describe('Containers API Integration', () => {
       // Move all boxes to new home garage
       await service.moveContainer({
         containerId: box1.id,
-        toPropertyId: newHome.id,
+        toBuildingId: newHome.id,
         toLocationId: newGarage.id,
         actorId: testUserId,
       });
 
       await service.moveContainer({
         containerId: box2.id,
-        toPropertyId: newHome.id,
+        toBuildingId: newHome.id,
         toLocationId: newGarage.id,
         actorId: testUserId,
       });
 
       await service.moveContainer({
         containerId: box3.id,
-        toPropertyId: newHome.id,
+        toBuildingId: newHome.id,
         toLocationId: newGarage.id,
         actorId: testUserId,
       });
 
       // Verify all boxes are in new location
       const containers = await service.getUserContainers(testUserId);
-      expect(containers.every((c) => c.currentPropertyId === newHome.id)).toBe(true);
+      expect(containers.every((c) => c.currentBuildingId === newHome.id)).toBe(true);
       expect(containers.every((c) => c.currentLocationId === newGarage.id)).toBe(true);
     });
   });
 
   describe('Storage Unit Box Management', () => {
     it('should organize boxes in storage unit shelves', async () => {
-      const storage = await createTestProperty(testUserId, {
+      const storage = await createTestBuilding(testUserId, {
         name: 'Storage Unit',
         type: 'storage_unit',
       });
@@ -141,7 +141,7 @@ describe('Containers API Integration', () => {
         userId: testUserId,
         name: 'Winter Clothes',
         type: 'bin',
-        currentPropertyId: storage.id,
+        currentBuildingId: storage.id,
         currentLocationId: shelfA.id,
       });
 
@@ -149,7 +149,7 @@ describe('Containers API Integration', () => {
         userId: testUserId,
         name: 'Holiday Decorations',
         type: 'bin',
-        currentPropertyId: storage.id,
+        currentBuildingId: storage.id,
         currentLocationId: shelfB.id,
       });
 
@@ -157,7 +157,7 @@ describe('Containers API Integration', () => {
         userId: testUserId,
         name: 'Old Electronics',
         type: 'box',
-        currentPropertyId: storage.id,
+        currentBuildingId: storage.id,
         currentLocationId: shelfA.id,
       });
 
@@ -171,11 +171,11 @@ describe('Containers API Integration', () => {
     });
 
     it('should support moving container from storage to home', async () => {
-      const storage = await createTestProperty(testUserId, {
+      const storage = await createTestBuilding(testUserId, {
         name: 'Storage',
         type: 'storage_unit',
       });
-      const home = await createTestProperty(testUserId, { name: 'Home', type: 'home' });
+      const home = await createTestBuilding(testUserId, { name: 'Home', type: 'home' });
       const homeCloset = await createTestLocation(home.id, { name: 'Closet', type: 'closet' });
 
       // Box starts in storage
@@ -187,39 +187,39 @@ describe('Containers API Integration', () => {
       // Move to home closet
       const moved = await service.moveContainer({
         containerId: container.id,
-        toPropertyId: home.id,
+        toBuildingId: home.id,
         toLocationId: homeCloset.id,
         actorId: testUserId,
       });
 
-      expect(moved.currentPropertyId).toBe(home.id);
+      expect(moved.currentBuildingId).toBe(home.id);
       expect(moved.currentLocationId).toBe(homeCloset.id);
     });
   });
 
   describe('Container with Items', () => {
     it('should track items inside a container', async () => {
-      const home = await createTestProperty(testUserId);
+      const home = await createTestBuilding(testUserId);
       const container = await createTestContainer(testUserId, home.id, { name: 'Kitchen Box' });
 
       // Add items to container
       await createTestItem(testUserId, {
         name: 'Coffee Maker',
-        currentPropertyId: home.id,
+        currentBuildingId: home.id,
         currentContainerId: container.id,
         state: 'PACKED',
       });
 
       await createTestItem(testUserId, {
         name: 'Blender',
-        currentPropertyId: home.id,
+        currentBuildingId: home.id,
         currentContainerId: container.id,
         state: 'PACKED',
       });
 
       await createTestItem(testUserId, {
         name: 'Toaster',
-        currentPropertyId: home.id,
+        currentBuildingId: home.id,
         currentContainerId: container.id,
         state: 'PACKED',
       });
@@ -231,68 +231,68 @@ describe('Containers API Integration', () => {
     });
 
     it('should move container with items - items follow container', async () => {
-      const home1 = await createTestProperty(testUserId, { name: 'Home 1' });
-      const home2 = await createTestProperty(testUserId, { name: 'Home 2' });
+      const home1 = await createTestBuilding(testUserId, { name: 'Home 1' });
+      const home2 = await createTestBuilding(testUserId, { name: 'Home 2' });
 
       const container = await createTestContainer(testUserId, home1.id, { name: 'Moving Box' });
 
       // Add items to container
       await createTestItem(testUserId, {
         name: 'Item 1',
-        currentPropertyId: home1.id,
+        currentBuildingId: home1.id,
         currentContainerId: container.id,
       });
 
       await createTestItem(testUserId, {
         name: 'Item 2',
-        currentPropertyId: home1.id,
+        currentBuildingId: home1.id,
         currentContainerId: container.id,
       });
 
       // Move container to home 2
       await service.moveContainer({
         containerId: container.id,
-        toPropertyId: home2.id,
+        toBuildingId: home2.id,
         actorId: testUserId,
       });
 
-      // Items remain in container (their property reference may need updating separately in real implementation)
+      // Items remain in container (their building reference may need updating separately in real implementation)
       const movedContainer = await service.getContainer(container.id);
-      expect(movedContainer?.currentPropertyId).toBe(home2.id);
+      expect(movedContainer?.currentBuildingId).toBe(home2.id);
       expect(movedContainer?.items).toHaveLength(2);
     });
   });
 
   describe('Container Types', () => {
     it('should support different container types', async () => {
-      const property = await createTestProperty(testUserId);
+      const building = await createTestBuilding(testUserId);
 
       const box = await service.createContainer({
         userId: testUserId,
         name: 'Cardboard Box',
         type: 'box',
-        currentPropertyId: property.id,
+        currentBuildingId: building.id,
       });
 
       const bin = await service.createContainer({
         userId: testUserId,
         name: 'Plastic Bin',
         type: 'bin',
-        currentPropertyId: property.id,
+        currentBuildingId: building.id,
       });
 
       const suitcase = await service.createContainer({
         userId: testUserId,
         name: 'Travel Suitcase',
         type: 'suitcase',
-        currentPropertyId: property.id,
+        currentBuildingId: building.id,
       });
 
       const tote = await service.createContainer({
         userId: testUserId,
         name: 'Tote Bag',
         type: 'tote',
-        currentPropertyId: property.id,
+        currentBuildingId: building.id,
       });
 
       expect(box.type).toBe('box');
@@ -305,9 +305,9 @@ describe('Containers API Integration', () => {
   describe('Realistic Moving Workflow', () => {
     it('should handle complete box lifecycle: pack -> seal -> move -> unseal', async () => {
       // Setup
-      const oldHome = await createTestProperty(testUserId, { name: 'Old Home' });
+      const oldHome = await createTestBuilding(testUserId, { name: 'Old Home' });
       const oldBedroom = await createTestLocation(oldHome.id, { name: 'Bedroom' });
-      const newHome = await createTestProperty(testUserId, { name: 'New Home' });
+      const newHome = await createTestBuilding(testUserId, { name: 'New Home' });
       const newBedroom = await createTestLocation(newHome.id, { name: 'Bedroom' });
 
       // 1. Create box in old home
@@ -315,7 +315,7 @@ describe('Containers API Integration', () => {
         userId: testUserId,
         name: 'Bedroom Items',
         type: 'box',
-        currentPropertyId: oldHome.id,
+        currentBuildingId: oldHome.id,
         currentLocationId: oldBedroom.id,
         isSealed: false,
         isPacked: false,
@@ -331,12 +331,12 @@ describe('Containers API Integration', () => {
       // 3. Move to new home
       const moved = await service.moveContainer({
         containerId: box.id,
-        toPropertyId: newHome.id,
+        toBuildingId: newHome.id,
         toLocationId: newBedroom.id,
         actorId: testUserId,
       });
 
-      expect(moved.currentPropertyId).toBe(newHome.id);
+      expect(moved.currentBuildingId).toBe(newHome.id);
       expect(moved.currentLocationId).toBe(newBedroom.id);
       expect(moved.isSealed).toBe(true); // Still sealed after move
 

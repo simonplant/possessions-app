@@ -1,6 +1,6 @@
 import { auth } from '@/lib/auth/config';
 import { db } from '@/db/client';
-import { items, properties } from '@/db/schema';
+import { items, buildings } from '@/db/schema';
 import { eq, count, sql } from 'drizzle-orm';
 import { RecentItemsService } from '@/services/recent-items';
 import Link from 'next/link';
@@ -22,21 +22,21 @@ export default async function Dashboard() {
     .from(items)
     .where(eq(items.userId, userId));
 
-  const [propertiesCount] = await db
+  const [buildingsCount] = await db
     .select({ count: count() })
-    .from(properties)
-    .where(eq(properties.userId, userId));
+    .from(buildings)
+    .where(eq(buildings.userId, userId));
 
   const [storageCount] = await db
     .select({ count: count() })
-    .from(properties)
-    .where(sql`${properties.userId} = ${userId} AND ${properties.type} = 'storage_unit'`);
+    .from(buildings)
+    .where(sql`${buildings.userId} = ${userId} AND ${buildings.type} = 'storage_unit'`);
 
   // Get all items for detailed stats
   const allItems = await db.query.items.findMany({
     where: eq(items.userId, userId),
     with: {
-      currentProperty: true,
+      currentBuilding: true,
       currentLocation: true,
       currentContainer: true,
     },
@@ -46,11 +46,11 @@ export default async function Dashboard() {
   const totalValue = allItems.reduce((sum, item) => sum + (Number(item.value) || 0), 0);
 
   // Items by location
-  const itemsInHomes = allItems.filter((item) => item.currentProperty?.type === 'home').length;
+  const itemsInHomes = allItems.filter((item) => item.currentBuilding?.type === 'home').length;
   const itemsInStorage = allItems.filter(
-    (item) => item.currentProperty?.type === 'storage_unit'
+    (item) => item.currentBuilding?.type === 'storage_unit'
   ).length;
-  const itemsUnlocated = allItems.filter((item) => !item.currentPropertyId).length;
+  const itemsUnlocated = allItems.filter((item) => !item.currentBuildingId).length;
 
   // Items by state
   const stateCounts = allItems.reduce(
@@ -141,18 +141,18 @@ export default async function Dashboard() {
         </Card>
 
         <Link
-          href="/properties"
-          aria-label={`Properties: ${propertiesCount.count} locations managed. View all properties`}
+          href="/buildings"
+          aria-label={`Buildings: ${buildingsCount.count} locations managed. View all buildings`}
         >
           <Card className="hover:bg-accent/50 transition-colors cursor-pointer">
             <CardHeader className="flex flex-row items-center justify-between pb-2">
               <CardTitle className="text-sm font-medium text-muted-foreground">
-                Properties
+                Buildings
               </CardTitle>
               <Home className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
             </CardHeader>
             <CardContent>
-              <div className="text-3xl font-bold">{propertiesCount.count}</div>
+              <div className="text-3xl font-bold">{buildingsCount.count}</div>
               <p className="text-xs text-muted-foreground mt-1">locations managed</p>
             </CardContent>
           </Card>
@@ -195,9 +195,9 @@ export default async function Dashboard() {
               </Link>
             </Button>
             <Button variant="outline" asChild className="min-h-[44px]">
-              <Link href="/properties/new?type=home">
+              <Link href="/buildings/new?type=home">
                 <Home className="mr-2 h-4 w-4" aria-hidden="true" />
-                Add Property
+                Add Building
               </Link>
             </Button>
             <Button variant="outline" asChild className="min-h-[44px]">

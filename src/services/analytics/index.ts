@@ -1,5 +1,5 @@
 import { Database } from '@/db/client';
-import { properties, items, itemHistory } from '@/db/schema';
+import { buildings, items, itemHistory } from '@/db/schema';
 import { eq } from 'drizzle-orm';
 import { differenceInMonths, differenceInDays, subMonths, startOfMonth } from 'date-fns';
 
@@ -27,53 +27,53 @@ export class AnalyticsService {
   // ========================================
 
   /**
-   * Calculate total monthly costs across all properties
+   * Calculate total monthly costs across all buildings
    */
   async getMonthlyStorageCosts(userId: string): Promise<{
     total: number;
-    byProperty: Array<{
-      propertyId: string;
-      propertyName: string;
-      propertyType: string;
+    byBuilding: Array<{
+      buildingId: string;
+      buildingName: string;
+      buildingType: string;
       monthlyCost: number;
       costStartDate: string | null;
       monthsActive: number;
       cumulativeCost: number;
     }>;
   }> {
-    const userProperties = await this.db.query.properties.findMany({
-      where: eq(properties.userId, userId),
+    const userBuildings = await this.db.query.buildings.findMany({
+      where: eq(buildings.userId, userId),
     });
 
-    const byProperty = userProperties
-      .filter((p) => p.monthlyCost && parseFloat(p.monthlyCost) > 0)
-      .map((p) => {
-        const monthlyCost = parseFloat(p.monthlyCost || '0');
-        const monthsActive = p.costStartDate
-          ? differenceInMonths(new Date(), new Date(p.costStartDate))
+    const byBuilding = userBuildings
+      .filter((b) => b.monthlyCost && parseFloat(b.monthlyCost) > 0)
+      .map((b) => {
+        const monthlyCost = parseFloat(b.monthlyCost || '0');
+        const monthsActive = b.costStartDate
+          ? differenceInMonths(new Date(), new Date(b.costStartDate))
           : 0;
         const cumulativeCost = monthsActive * monthlyCost;
 
         return {
-          propertyId: p.id,
-          propertyName: p.name,
-          propertyType: p.type,
+          buildingId: b.id,
+          buildingName: b.name,
+          buildingType: b.type,
           monthlyCost,
-          costStartDate: p.costStartDate,
+          costStartDate: b.costStartDate,
           monthsActive,
           cumulativeCost,
         };
       });
 
-    const total = byProperty.reduce((sum, p) => sum + p.monthlyCost, 0);
+    const total = byBuilding.reduce((sum, b) => sum + b.monthlyCost, 0);
 
-    return { total, byProperty };
+    return { total, byBuilding };
   }
 
   /**
-   * Get cost breakdown by property type
+   * Get cost breakdown by building type
    */
-  async getCostsByPropertyType(userId: string): Promise<{
+  async getCostsByBuildingType(userId: string): Promise<{
     byType: Array<{
       type: string;
       count: number;
@@ -81,15 +81,15 @@ export class AnalyticsService {
       percentage: number;
     }>;
   }> {
-    const { total, byProperty } = await this.getMonthlyStorageCosts(userId);
+    const { total, byBuilding } = await this.getMonthlyStorageCosts(userId);
 
-    const typeMap = byProperty.reduce(
+    const typeMap = byBuilding.reduce(
       (acc, p) => {
-        if (!acc[p.propertyType]) {
-          acc[p.propertyType] = { count: 0, monthlyTotal: 0 };
+        if (!acc[p.buildingType]) {
+          acc[p.buildingType] = { count: 0, monthlyTotal: 0 };
         }
-        acc[p.propertyType].count++;
-        acc[p.propertyType].monthlyTotal += p.monthlyCost;
+        acc[p.buildingType].count++;
+        acc[p.buildingType].monthlyTotal += p.monthlyCost;
         return acc;
       },
       {} as Record<string, { count: number; monthlyTotal: number }>
@@ -115,17 +115,17 @@ export class AnalyticsService {
     months: Array<{
       month: string;
       totalCost: number;
-      propertiesWithCost: number;
+      buildingsWithCost: number;
     }>;
   }> {
     const rangeMonths = range === 'ALL' ? 120 : parseInt(range.replace('M', ''));
 
-    const userProperties = await this.db.query.properties.findMany({
-      where: eq(properties.userId, userId),
+    const userBuildings = await this.db.query.buildings.findMany({
+      where: eq(buildings.userId, userId),
     });
 
     // Generate monthly data points
-    const months: Array<{ month: string; totalCost: number; propertiesWithCost: number }> = [];
+    const months: Array<{ month: string; totalCost: number; buildingsWithCost: number }> = [];
 
     for (let i = 0; i < rangeMonths; i++) {
       const monthDate = subMonths(new Date(), rangeMonths - i - 1);
@@ -133,22 +133,22 @@ export class AnalyticsService {
       const monthKey = monthStart.toISOString().slice(0, 7); // "YYYY-MM"
 
       let totalCost = 0;
-      let propertiesWithCost = 0;
+      let buildingsWithCost = 0;
 
-      userProperties.forEach((p) => {
-        if (!p.monthlyCost || !p.costStartDate) return;
+      userBuildings.forEach((b) => {
+        if (!b.monthlyCost || !b.costStartDate) return;
 
-        const costStart = new Date(p.costStartDate);
+        const costStart = new Date(b.costStartDate);
         if (costStart <= monthStart) {
-          totalCost += parseFloat(p.monthlyCost);
-          propertiesWithCost++;
+          totalCost += parseFloat(b.monthlyCost);
+          buildingsWithCost++;
         }
       });
 
       months.push({
         month: monthKey,
         totalCost,
-        propertiesWithCost,
+        buildingsWithCost,
       });
     }
 
@@ -166,8 +166,8 @@ export class AnalyticsService {
     items: Array<{
       itemId: string;
       itemName: string;
-      propertyId: string | null;
-      propertyName: string | null;
+      buildingId: string | null;
+      buildingName: string | null;
       daysInStorage: number;
       estimatedCost: number;
       state: string;
@@ -178,7 +178,7 @@ export class AnalyticsService {
     const userItems = await this.db.query.items.findMany({
       where: eq(items.userId, userId),
       with: {
-        currentProperty: true,
+        currentBuilding: true,
       },
     });
 
@@ -196,7 +196,7 @@ export class AnalyticsService {
       const storageEvent = history.find(
         (h) =>
           h.newState === 'STORED' ||
-          (h.eventType === 'moved' && item.currentProperty?.type === 'storage_unit')
+          (h.eventType === 'moved' && item.currentBuilding?.type === 'storage_unit')
       );
 
       if (!storageEvent) continue;
@@ -204,8 +204,8 @@ export class AnalyticsService {
       const daysInStorage = differenceInDays(new Date(), new Date(storageEvent.createdAt));
 
       // Calculate estimated storage cost
-      const monthlyCost = item.currentProperty?.monthlyCost
-        ? parseFloat(item.currentProperty.monthlyCost)
+      const monthlyCost = item.currentBuilding?.monthlyCost
+        ? parseFloat(item.currentBuilding.monthlyCost)
         : 0;
       const estimatedCost = (daysInStorage / 30) * monthlyCost;
 
@@ -216,8 +216,8 @@ export class AnalyticsService {
       longTermItems.push({
         itemId: item.id,
         itemName: item.name,
-        propertyId: item.currentPropertyId,
-        propertyName: item.currentProperty?.name || null,
+        buildingId: item.currentBuildingId,
+        buildingName: item.currentBuilding?.name || null,
         daysInStorage,
         estimatedCost,
         state: item.state || 'UNKNOWN',
@@ -247,14 +247,14 @@ export class AnalyticsService {
     const userItems = await this.db.query.items.findMany({
       where: eq(items.userId, userId),
       with: {
-        currentProperty: true,
+        currentBuilding: true,
       },
     });
 
     const categoryMap = new Map<string, { totalDays: number; count: number }>();
 
     for (const item of userItems) {
-      if (item.state !== 'STORED' && item.currentProperty?.type !== 'storage_unit') {
+      if (item.state !== 'STORED' && item.currentBuilding?.type !== 'storage_unit') {
         continue;
       }
 
@@ -266,7 +266,7 @@ export class AnalyticsService {
       const storageEvent = history.find(
         (h) =>
           h.newState === 'STORED' ||
-          (h.eventType === 'moved' && item.currentProperty?.type === 'storage_unit')
+          (h.eventType === 'moved' && item.currentBuilding?.type === 'storage_unit')
       );
 
       if (!storageEvent) continue;
@@ -304,9 +304,9 @@ export class AnalyticsService {
     totalPurchasePrice: number;
     totalCurrentValue: number;
     itemCount: number;
-    byProperty: Array<{
-      propertyId: string | null;
-      propertyName: string | null;
+    byBuilding: Array<{
+      buildingId: string | null;
+      buildingName: string | null;
       itemCount: number;
       totalValue: number;
     }>;
@@ -320,7 +320,7 @@ export class AnalyticsService {
     const userItems = await this.db.query.items.findMany({
       where: eq(items.userId, userId),
       with: {
-        currentProperty: true,
+        currentBuilding: true,
       },
     });
 
@@ -328,7 +328,7 @@ export class AnalyticsService {
     let totalPurchasePrice = 0;
     let totalCurrentValue = 0;
 
-    const propertyMap = new Map<
+    const buildingMap = new Map<
       string | null,
       { name: string | null; value: number; count: number }
     >();
@@ -344,16 +344,16 @@ export class AnalyticsService {
       totalCurrentValue += currentValue;
 
       // By property
-      const propKey = item.currentPropertyId || null;
-      const propData = propertyMap.get(propKey) || {
-        name: item.currentProperty?.name || null,
+      const buildingKey = item.currentBuildingId || null;
+      const buildingData = buildingMap.get(buildingKey) || {
+        name: item.currentBuilding?.name || null,
         value: 0,
         count: 0,
       };
-      propertyMap.set(propKey, {
-        ...propData,
-        value: propData.value + itemValue,
-        count: propData.count + 1,
+      buildingMap.set(buildingKey, {
+        ...buildingData,
+        value: buildingData.value + itemValue,
+        count: buildingData.count + 1,
       });
 
       // By category
@@ -365,9 +365,9 @@ export class AnalyticsService {
       });
     });
 
-    const byProperty = Array.from(propertyMap.entries()).map(([propertyId, data]) => ({
-      propertyId,
-      propertyName: data.name,
+    const byBuilding = Array.from(buildingMap.entries()).map(([buildingId, data]) => ({
+      buildingId,
+      buildingName: data.name,
       itemCount: data.count,
       totalValue: data.value,
     }));
@@ -386,7 +386,7 @@ export class AnalyticsService {
       totalPurchasePrice,
       totalCurrentValue,
       itemCount: userItems.length,
-      byProperty,
+      byBuilding,
       byCategory,
     };
   }
@@ -401,9 +401,9 @@ export class AnalyticsService {
     recommendation: string;
   }> {
     const { totalValue } = await this.getTotalValue(userId);
-    const { byProperty } = await this.getMonthlyStorageCosts(userId);
+    const { byBuilding } = await this.getMonthlyStorageCosts(userId);
 
-    const totalCumulativeCost = byProperty.reduce((sum, p) => sum + p.cumulativeCost, 0);
+    const totalCumulativeCost = byBuilding.reduce((sum, p) => sum + p.cumulativeCost, 0);
     const efficiencyRatio = totalValue > 0 ? (totalCumulativeCost / totalValue) * 100 : 0;
 
     let recommendation = '';

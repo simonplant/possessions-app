@@ -11,7 +11,7 @@ import {
   cleanDatabase,
   closeTestDb,
   createTestUser,
-  createTestProperty,
+  createTestBuilding,
 } from '@/lib/test-utils/database';
 
 describe('Moving Workflow API Integration', () => {
@@ -38,13 +38,13 @@ describe('Moving Workflow API Integration', () => {
   describe('Complete Moving Workflow', () => {
     it('should handle full moving project lifecycle from planning to completion', async () => {
       // Create properties
-      const oldHome = await createTestProperty(testUserId, {
+      const oldHome = await createTestBuilding(testUserId, {
         name: 'Old Apartment',
         type: 'home',
         address: '123 Oak St',
       });
 
-      const newHome = await createTestProperty(testUserId, {
+      const newHome = await createTestBuilding(testUserId, {
         name: 'New House',
         type: 'home',
         address: '456 Maple Ave',
@@ -55,8 +55,8 @@ describe('Moving Workflow API Integration', () => {
         userId: testUserId,
         name: 'Move to New House',
         description: 'Cross-town move',
-        fromPropertyId: oldHome.id,
-        toPropertyId: newHome.id,
+        fromBuildingId: oldHome.id,
+        toBuildingId: newHome.id,
         moveDate: '2026-02-15',
       });
 
@@ -115,9 +115,9 @@ describe('Moving Workflow API Integration', () => {
 
   describe('Multiple Concurrent Projects', () => {
     it('should manage multiple moves simultaneously', async () => {
-      const home1 = await createTestProperty(testUserId, { name: 'Home 1' });
-      const home2 = await createTestProperty(testUserId, { name: 'Home 2' });
-      const storage = await createTestProperty(testUserId, {
+      const home1 = await createTestBuilding(testUserId, { name: 'Home 1' });
+      const home2 = await createTestBuilding(testUserId, { name: 'Home 2' });
+      const storage = await createTestBuilding(testUserId, {
         name: 'Storage',
         type: 'storage_unit',
       });
@@ -126,8 +126,8 @@ describe('Moving Workflow API Integration', () => {
       await movingService.createProject({
         userId: testUserId,
         name: 'Main Move',
-        fromPropertyId: home1.id,
-        toPropertyId: home2.id,
+        fromBuildingId: home1.id,
+        toBuildingId: home2.id,
         moveDate: '2026-03-01',
         status: 'packing',
       });
@@ -136,8 +136,8 @@ describe('Moving Workflow API Integration', () => {
       await movingService.createProject({
         userId: testUserId,
         name: 'To Storage',
-        fromPropertyId: home1.id,
-        toPropertyId: storage.id,
+        fromBuildingId: home1.id,
+        toBuildingId: storage.id,
         moveDate: '2026-02-20',
         status: 'planning',
       });
@@ -356,15 +356,15 @@ describe('Moving Workflow API Integration', () => {
   describe('Integration with Inventory', () => {
     it('should coordinate moving project with container tracking', async () => {
       // Create properties
-      const oldHome = await createTestProperty(testUserId, { name: 'Old Home' });
-      const newHome = await createTestProperty(testUserId, { name: 'New Home' });
+      const oldHome = await createTestBuilding(testUserId, { name: 'Old Home' });
+      const newHome = await createTestBuilding(testUserId, { name: 'New Home' });
 
       // Create moving project
       const project = await movingService.createProject({
         userId: testUserId,
         name: 'Local Move',
-        fromPropertyId: oldHome.id,
-        toPropertyId: newHome.id,
+        fromBuildingId: oldHome.id,
+        toBuildingId: newHome.id,
         status: 'packing',
       });
 
@@ -373,14 +373,14 @@ describe('Moving Workflow API Integration', () => {
         userId: testUserId,
         name: 'Box #1',
         type: 'box',
-        currentPropertyId: oldHome.id,
+        currentBuildingId: oldHome.id,
       });
 
       const box2 = await inventoryService.createContainer({
         userId: testUserId,
         name: 'Box #2',
         type: 'box',
-        currentPropertyId: oldHome.id,
+        currentBuildingId: oldHome.id,
       });
 
       // Pack boxes
@@ -397,13 +397,13 @@ describe('Moving Workflow API Integration', () => {
       // Move boxes to new home
       await inventoryService.moveContainer({
         containerId: box1.id,
-        toPropertyId: newHome.id,
+        toBuildingId: newHome.id,
         actorId: testUserId,
       });
 
       await inventoryService.moveContainer({
         containerId: box2.id,
-        toPropertyId: newHome.id,
+        toBuildingId: newHome.id,
         actorId: testUserId,
       });
 
@@ -415,7 +415,7 @@ describe('Moving Workflow API Integration', () => {
       expect(updatedProject?.status).toBe('unpacking');
 
       const containers = await inventoryService.getUserContainers(testUserId);
-      expect(containers.every((c) => c.currentPropertyId === newHome.id)).toBe(true);
+      expect(containers.every((c) => c.currentBuildingId === newHome.id)).toBe(true);
     });
   });
 

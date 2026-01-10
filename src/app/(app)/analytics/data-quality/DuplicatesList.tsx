@@ -8,7 +8,7 @@ interface DuplicateGroup {
     name: string;
     category: string | null;
     value: string | null;
-    currentPropertyId: string | null;
+    currentBuildingId: string | null;
     currentLocationId: string | null;
     images: string[] | null;
   }>;

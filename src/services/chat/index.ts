@@ -1,6 +1,6 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { Database } from '@/db/client';
-import { items, properties, locations, containers } from '@/db/schema';
+import { items, buildings, locations, containers } from '@/db/schema';
 import { eq, ilike, or, and } from 'drizzle-orm';
 
 interface ChatMessage {
@@ -72,8 +72,8 @@ export class ChatService {
         },
       },
       {
-        name: 'list_properties',
-        description: 'List all properties (homes, storage units, etc.) the user has registered.',
+        name: 'list_buildings',
+        description: 'List all buildings (homes, storage units, etc.) the user has registered.',
         input_schema: {
           type: 'object' as const,
           properties: {},
@@ -82,28 +82,28 @@ export class ChatService {
       },
       {
         name: 'list_locations',
-        description: 'List all locations (rooms, areas) within a specific property.',
+        description: 'List all locations (rooms, areas) within a specific building.',
         input_schema: {
           type: 'object' as const,
           properties: {
-            property_id: {
+            building_id: {
               type: 'string',
-              description: 'The ID of the property to list locations for',
+              description: 'The ID of the building to list locations for',
             },
           },
-          required: ['property_id'],
+          required: ['building_id'],
         },
       },
       {
         name: 'list_containers',
         description:
-          'List all containers (boxes, bins, cases) the user has, optionally filtered by property or location.',
+          'List all containers (boxes, bins, cases) the user has, optionally filtered by building or location.',
         input_schema: {
           type: 'object' as const,
           properties: {
-            property_id: {
+            building_id: {
               type: 'string',
-              description: 'Optional property filter',
+              description: 'Optional building filter',
             },
             location_id: {
               type: 'string',
@@ -115,13 +115,13 @@ export class ChatService {
       },
       {
         name: 'get_items_in_location',
-        description: 'Get all items in a specific property, location, or container.',
+        description: 'Get all items in a specific building, location, or container.',
         input_schema: {
           type: 'object' as const,
           properties: {
-            property_id: {
+            building_id: {
               type: 'string',
-              description: 'Property ID to filter by',
+              description: 'Building ID to filter by',
             },
             location_id: {
               type: 'string',
@@ -165,19 +165,19 @@ export class ChatService {
           );
         case 'get_item_details':
           return await this.toolGetItemDetails(userId, toolInput as { item_id: string });
-        case 'list_properties':
-          return await this.toolListProperties(userId);
+        case 'list_buildings':
+          return await this.toolListBuildings(userId);
         case 'list_locations':
-          return await this.toolListLocations(userId, toolInput as { property_id: string });
+          return await this.toolListLocations(userId, toolInput as { building_id: string });
         case 'list_containers':
           return await this.toolListContainers(
             userId,
-            toolInput as { property_id?: string; location_id?: string }
+            toolInput as { building_id?: string; location_id?: string }
           );
         case 'get_items_in_location':
           return await this.toolGetItemsInLocation(
             userId,
-            toolInput as { property_id?: string; location_id?: string; container_id?: string }
+            toolInput as { building_id?: string; location_id?: string; container_id?: string }
           );
         case 'get_inventory_summary':
           return await this.toolGetInventorySummary(userId);
@@ -222,7 +222,7 @@ export class ChatService {
       where: and(...whereConditions),
       limit,
       with: {
-        currentProperty: true,
+        currentBuilding: true,
         currentLocation: true,
         currentContainer: true,
       },
@@ -243,7 +243,7 @@ export class ChatService {
         category: item.category,
         state: item.state,
         value: item.value,
-        property: item.currentProperty?.name,
+        building: item.currentBuilding?.name,
         location: item.currentLocation?.name,
         container: item.currentContainer?.name,
         lastVerified: item.lastVerifiedAt,
@@ -258,7 +258,7 @@ export class ChatService {
     const item = await this.db.query.items.findFirst({
       where: and(eq(items.id, input.item_id), eq(items.userId, userId)),
       with: {
-        currentProperty: true,
+        currentBuilding: true,
         currentLocation: true,
         currentContainer: true,
       },
@@ -277,8 +277,8 @@ export class ChatService {
       state: item.state,
       value: item.value,
       quantity: item.quantity,
-      property: item.currentProperty
-        ? { id: item.currentProperty.id, name: item.currentProperty.name }
+      building: item.currentBuilding
+        ? { id: item.currentBuilding.id, name: item.currentBuilding.name }
         : null,
       location: item.currentLocation
         ? { id: item.currentLocation.id, name: item.currentLocation.name }
@@ -296,44 +296,44 @@ export class ChatService {
   }
 
   /**
-   * Tool: List properties
+   * Tool: List buildings
    */
-  private async toolListProperties(userId: string): Promise<string> {
-    const userProperties = await this.db.query.properties.findMany({
-      where: eq(properties.userId, userId),
+  private async toolListBuildings(userId: string): Promise<string> {
+    const userBuildings = await this.db.query.buildings.findMany({
+      where: eq(buildings.userId, userId),
     });
 
     return JSON.stringify({
-      properties: userProperties.map((p) => ({
-        id: p.id,
-        name: p.name,
-        type: p.type,
-        address: p.address,
-        monthlyCost: p.monthlyCost,
+      buildings: userBuildings.map((b) => ({
+        id: b.id,
+        name: b.name,
+        type: b.type,
+        address: b.address,
+        monthlyCost: b.monthlyCost,
       })),
     });
   }
 
   /**
-   * Tool: List locations in a property
+   * Tool: List locations in a building
    */
-  private async toolListLocations(userId: string, input: { property_id: string }): Promise<string> {
-    // Verify property belongs to user
-    const property = await this.db.query.properties.findFirst({
-      where: and(eq(properties.id, input.property_id), eq(properties.userId, userId)),
+  private async toolListLocations(userId: string, input: { building_id: string }): Promise<string> {
+    // Verify building belongs to user
+    const building = await this.db.query.buildings.findFirst({
+      where: and(eq(buildings.id, input.building_id), eq(buildings.userId, userId)),
     });
 
-    if (!property) {
-      return JSON.stringify({ error: 'Property not found' });
+    if (!building) {
+      return JSON.stringify({ error: 'Building not found' });
     }
 
-    const propertyLocations = await this.db.query.locations.findMany({
-      where: eq(locations.propertyId, input.property_id),
+    const buildingLocations = await this.db.query.locations.findMany({
+      where: eq(locations.buildingId, input.building_id),
     });
 
     return JSON.stringify({
-      property: property.name,
-      locations: propertyLocations.map((l) => ({
+      building: building.name,
+      locations: buildingLocations.map((l) => ({
         id: l.id,
         name: l.name,
         type: l.type,
@@ -347,12 +347,12 @@ export class ChatService {
    */
   private async toolListContainers(
     userId: string,
-    input: { property_id?: string; location_id?: string }
+    input: { building_id?: string; location_id?: string }
   ): Promise<string> {
     const whereConditions = [eq(containers.userId, userId)];
 
-    if (input.property_id) {
-      whereConditions.push(eq(containers.currentPropertyId, input.property_id));
+    if (input.building_id) {
+      whereConditions.push(eq(containers.currentBuildingId, input.building_id));
     }
     if (input.location_id) {
       whereConditions.push(eq(containers.currentLocationId, input.location_id));
@@ -361,7 +361,7 @@ export class ChatService {
     const userContainers = await this.db.query.containers.findMany({
       where: and(...whereConditions),
       with: {
-        currentProperty: true,
+        currentBuilding: true,
         currentLocation: true,
       },
     });
@@ -373,7 +373,7 @@ export class ChatService {
         type: c.type,
         isSealed: c.isSealed,
         isPacked: c.isPacked,
-        property: c.currentProperty?.name,
+        building: c.currentBuilding?.name,
         location: c.currentLocation?.name,
       })),
     });
@@ -384,12 +384,12 @@ export class ChatService {
    */
   private async toolGetItemsInLocation(
     userId: string,
-    input: { property_id?: string; location_id?: string; container_id?: string }
+    input: { building_id?: string; location_id?: string; container_id?: string }
   ): Promise<string> {
     const whereConditions = [eq(items.userId, userId)];
 
-    if (input.property_id) {
-      whereConditions.push(eq(items.currentPropertyId, input.property_id));
+    if (input.building_id) {
+      whereConditions.push(eq(items.currentBuildingId, input.building_id));
     }
     if (input.location_id) {
       whereConditions.push(eq(items.currentLocationId, input.location_id));
@@ -401,7 +401,7 @@ export class ChatService {
     const locationItems = await this.db.query.items.findMany({
       where: and(...whereConditions),
       with: {
-        currentProperty: true,
+        currentBuilding: true,
         currentLocation: true,
         currentContainer: true,
       },
@@ -428,8 +428,8 @@ export class ChatService {
       where: eq(items.userId, userId),
     });
 
-    const allProperties = await this.db.query.properties.findMany({
-      where: eq(properties.userId, userId),
+    const allBuildings = await this.db.query.buildings.findMany({
+      where: eq(buildings.userId, userId),
     });
 
     // Calculate totals
@@ -455,7 +455,7 @@ export class ChatService {
     return JSON.stringify({
       totalItems: allItems.length,
       totalValue: totalValue.toFixed(2),
-      totalProperties: allProperties.length,
+      totalBuildings: allBuildings.length,
       categoryBreakdown,
       stateBreakdown,
     });
@@ -471,18 +471,18 @@ export class ChatService {
       columns: { id: true },
     });
 
-    const propertyCount = await this.db.query.properties.findMany({
-      where: eq(properties.userId, userId),
+    const buildingCount = await this.db.query.buildings.findMany({
+      where: eq(buildings.userId, userId),
       columns: { id: true, name: true },
     });
 
-    const propertyNames = propertyCount.map((p) => p.name).join(', ');
+    const buildingNames = buildingCount.map((b) => b.name).join(', ');
 
     return `You are a helpful assistant for a personal possession inventory app. You help users find items, understand where their belongings are, and manage their inventory.
 
 The user has:
 - ${itemCount.length} items in their inventory
-- ${propertyCount.length} properties${propertyNames ? ` (${propertyNames})` : ''}
+- ${buildingCount.length} buildings${buildingNames ? ` (${buildingNames})` : ''}
 
 You have access to tools to search and query the user's inventory. Use them to answer questions about:
 - Where specific items are located

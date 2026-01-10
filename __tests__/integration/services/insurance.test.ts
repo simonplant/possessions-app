@@ -9,7 +9,7 @@ import { drizzle } from 'drizzle-orm/postgres-js';
 import postgres from 'postgres';
 import { InsuranceService } from '@/services/insurance';
 import * as schema from '@/db/schema';
-import { users, items, properties, insurancePolicies, itemInsurance } from '@/db/schema';
+import { users, items, buildings, insurancePolicies, itemInsurance } from '@/db/schema';
 import { eq } from 'drizzle-orm';
 
 describe('InsuranceService', () => {
@@ -17,7 +17,7 @@ describe('InsuranceService', () => {
   let connection: ReturnType<typeof postgres>;
   let insuranceService: InsuranceService;
   let testUserId: string;
-  let testPropertyId: string;
+  let testBuildingId: string;
   let testItemId: string;
   let testItem2Id: string;
 
@@ -37,7 +37,7 @@ describe('InsuranceService', () => {
     await db.delete(itemInsurance);
     await db.delete(insurancePolicies);
     await db.delete(items);
-    await db.delete(properties);
+    await db.delete(buildings);
     await db.delete(users);
 
     // Create test user
@@ -48,16 +48,16 @@ describe('InsuranceService', () => {
       name: 'Test User',
     });
 
-    // Create test property
-    const [property] = await db
-      .insert(properties)
+    // Create test building
+    const [building] = await db
+      .insert(buildings)
       .values({
         userId: testUserId,
         name: 'Test Home',
         type: 'home',
       })
       .returning();
-    testPropertyId = property.id;
+    testBuildingId = building.id;
 
     // Create test items
     const [item1] = await db
@@ -66,7 +66,7 @@ describe('InsuranceService', () => {
         userId: testUserId,
         name: 'Expensive Watch',
         category: 'Jewelry',
-        currentPropertyId: testPropertyId,
+        currentBuildingId: testBuildingId,
         currentValue: '5000.00',
         state: 'ACTIVE',
       })
@@ -79,7 +79,7 @@ describe('InsuranceService', () => {
         userId: testUserId,
         name: 'Laptop',
         category: 'Electronics',
-        currentPropertyId: testPropertyId,
+        currentBuildingId: testBuildingId,
         currentValue: '2000.00',
         state: 'ACTIVE',
       })
@@ -399,9 +399,9 @@ describe('InsuranceService', () => {
       it('should calculate breakdown by property', async () => {
         const result = await insuranceService.calculateReplacementCost(testUserId);
 
-        expect(result.byProperty).toBeDefined();
-        expect(result.byProperty['Test Home']).toBeDefined();
-        expect(result.byProperty['Test Home'].total).toBe(7000);
+        expect(result.byBuilding).toBeDefined();
+        expect(result.byBuilding['Test Home']).toBeDefined();
+        expect(result.byBuilding['Test Home'].total).toBe(7000);
       });
     });
   });
@@ -427,13 +427,13 @@ describe('InsuranceService', () => {
         expect(watch!.insuranceStatus).toBe('uncovered');
       });
 
-      it('should filter by property', async () => {
-        // Create another property with an item
-        const [otherProperty] = await db
-          .insert(properties)
+      it('should filter by building', async () => {
+        // Create another building with an item
+        const [otherBuilding] = await db
+          .insert(buildings)
           .values({
             userId: testUserId,
-            name: 'Other Property',
+            name: 'Other Building',
             type: 'storage_unit',
           })
           .returning();
@@ -441,13 +441,13 @@ describe('InsuranceService', () => {
         await db.insert(items).values({
           userId: testUserId,
           name: 'Stored Item',
-          currentPropertyId: otherProperty.id,
+          currentBuildingId: otherBuilding.id,
           currentValue: '100.00',
           state: 'STORED',
         });
 
         const report = await insuranceService.generateInventoryReport(testUserId, {
-          propertyId: testPropertyId,
+          buildingId: testBuildingId,
         });
 
         expect(report.totalItems).toBe(2); // Only items in Test Home

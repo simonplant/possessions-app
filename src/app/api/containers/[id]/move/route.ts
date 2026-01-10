@@ -20,7 +20,7 @@ export const POST = withAuth<RouteParams>(async (request, { userId }, params) =>
   const body = parsed.data;
   const container = await inventoryService.moveContainer({
     containerId: params!.id,
-    toPropertyId: body.toPropertyId as string | undefined,
+    toBuildingId: body.toBuildingId as string | undefined,
     toLocationId: body.toLocationId as string | undefined,
     actorId: userId,
     evidencePhotoUrl: body.evidencePhotoUrl as string | undefined,

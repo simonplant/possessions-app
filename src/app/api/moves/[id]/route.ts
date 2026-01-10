@@ -32,8 +32,8 @@ export const PUT = withAuth<RouteParams>(async (request, { userId }, params) => 
   const updated = await movingService.updateProject(params!.id, {
     name: body.name as string | undefined,
     description: body.description as string | undefined,
-    fromPropertyId: body.fromPropertyId as string | undefined,
-    toPropertyId: body.toPropertyId as string | undefined,
+    fromBuildingId: body.fromBuildingId as string | undefined,
+    toBuildingId: body.toBuildingId as string | undefined,
     startDate: body.startDate as string | undefined,
     moveDate: body.moveDate as string | undefined,
     completionDate: body.completionDate as string | undefined,

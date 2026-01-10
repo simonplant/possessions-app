@@ -1,11 +1,11 @@
 import { Database } from '@/db/client';
-import { items, properties, locations, containers } from '@/db/schema';
+import { items, buildings, locations, containers } from '@/db/schema';
 import { eq } from 'drizzle-orm';
 import { HistoryService } from '@/services/history';
 
 /**
  * Inventory Service
- * Handles CRUD operations for properties, locations, containers, and items
+ * Handles CRUD operations for buildings, locations, containers, and items
  */
 export class InventoryService {
   private historyService: HistoryService;
@@ -46,17 +46,17 @@ export class InventoryService {
   }
 
   // ========================================
-  // Properties
+  // Buildings
   // ========================================
 
-  async createProperty(data: typeof properties.$inferInsert) {
-    const [property] = await this.db.insert(properties).values(data).returning();
-    return property;
+  async createBuilding(data: typeof buildings.$inferInsert) {
+    const [building] = await this.db.insert(buildings).values(data).returning();
+    return building;
   }
 
-  async getProperty(id: string) {
-    return await this.db.query.properties.findFirst({
-      where: eq(properties.id, id),
+  async getBuilding(id: string) {
+    return await this.db.query.buildings.findFirst({
+      where: eq(buildings.id, id),
       with: {
         locations: true,
         containers: true,
@@ -65,26 +65,26 @@ export class InventoryService {
     });
   }
 
-  async getUserProperties(userId: string) {
-    return await this.db.query.properties.findMany({
-      where: eq(properties.userId, userId),
+  async getUserBuildings(userId: string) {
+    return await this.db.query.buildings.findMany({
+      where: eq(buildings.userId, userId),
       with: {
         locations: true,
       },
     });
   }
 
-  async updateProperty(id: string, data: Partial<typeof properties.$inferInsert>) {
+  async updateBuilding(id: string, data: Partial<typeof buildings.$inferInsert>) {
     const [updated] = await this.db
-      .update(properties)
+      .update(buildings)
       .set({ ...data, updatedAt: new Date() })
-      .where(eq(properties.id, id))
+      .where(eq(buildings.id, id))
       .returning();
     return updated;
   }
 
-  async deleteProperty(id: string) {
-    await this.db.delete(properties).where(eq(properties.id, id));
+  async deleteBuilding(id: string) {
+    await this.db.delete(buildings).where(eq(buildings.id, id));
   }
 
   // ========================================
@@ -100,16 +100,16 @@ export class InventoryService {
     return await this.db.query.locations.findFirst({
       where: eq(locations.id, id),
       with: {
-        property: true,
+        building: true,
         items: true,
         containers: true,
       },
     });
   }
 
-  async getPropertyLocations(propertyId: string) {
+  async getBuildingLocations(buildingId: string) {
     return await this.db.query.locations.findMany({
-      where: eq(locations.propertyId, propertyId),
+      where: eq(locations.buildingId, buildingId),
     });
   }
 
@@ -139,7 +139,7 @@ export class InventoryService {
     return await this.db.query.containers.findFirst({
       where: eq(containers.id, id),
       with: {
-        currentProperty: true,
+        currentBuilding: true,
         currentLocation: true,
         items: true,
       },
@@ -150,7 +150,7 @@ export class InventoryService {
     return await this.db.query.containers.findMany({
       where: eq(containers.userId, userId),
       with: {
-        currentProperty: true,
+        currentBuilding: true,
         currentLocation: true,
       },
     });
@@ -175,7 +175,7 @@ export class InventoryService {
    */
   async moveContainer(params: {
     containerId: string;
-    toPropertyId?: string;
+    toBuildingId?: string;
     toLocationId?: string;
     actorId?: string;
     evidencePhotoUrl?: string;
@@ -187,7 +187,7 @@ export class InventoryService {
 
     // Update container location
     const updated = await this.updateContainer(params.containerId, {
-      currentPropertyId: params.toPropertyId,
+      currentBuildingId: params.toBuildingId,
       currentLocationId: params.toLocationId,
     });
 
@@ -235,7 +235,7 @@ export class InventoryService {
     await this.historyService.recordCreated({
       itemId: item.id,
       actorId: params.actorId,
-      propertyId: item.currentPropertyId || undefined,
+      buildingId: item.currentBuildingId || undefined,
       locationId: item.currentLocationId || undefined,
       containerId: item.currentContainerId || undefined,
       state: item.state || undefined,
@@ -250,7 +250,7 @@ export class InventoryService {
    */
   async moveItem(params: {
     itemId: string;
-    toPropertyId?: string;
+    toBuildingId?: string;
     toLocationId?: string;
     toContainerId?: string;
     actorId?: string;
@@ -266,10 +266,10 @@ export class InventoryService {
     await this.historyService.recordMoved({
       itemId: params.itemId,
       actorId: params.actorId,
-      fromPropertyId: item.currentPropertyId || undefined,
+      fromBuildingId: item.currentBuildingId || undefined,
       fromLocationId: item.currentLocationId || undefined,
       fromContainerId: item.currentContainerId || undefined,
-      toPropertyId: params.toPropertyId,
+      toBuildingId: params.toBuildingId,
       toLocationId: params.toLocationId,
       toContainerId: params.toContainerId,
       evidencePhotoUrl: params.evidencePhotoUrl,
@@ -278,7 +278,7 @@ export class InventoryService {
 
     // Update item location
     return await this.updateItem(params.itemId, {
-      currentPropertyId: params.toPropertyId,
+      currentBuildingId: params.toBuildingId,
       currentLocationId: params.toLocationId,
       currentContainerId: params.toContainerId,
     });
@@ -371,7 +371,7 @@ export class InventoryService {
   async returnItem(params: {
     itemId: string;
     actorId?: string;
-    toPropertyId?: string;
+    toBuildingId?: string;
     toLocationId?: string;
     notes?: string;
   }) {
@@ -388,7 +388,7 @@ export class InventoryService {
     await this.historyService.recordReturned({
       itemId: params.itemId,
       actorId: params.actorId,
-      propertyId: params.toPropertyId,
+      buildingId: params.toBuildingId,
       locationId: params.toLocationId,
       notes: params.notes,
     });
@@ -399,7 +399,7 @@ export class InventoryService {
       loanedTo: null,
       loanedDate: null,
       expectedReturnDate: null,
-      currentPropertyId: params.toPropertyId || item.currentPropertyId,
+      currentBuildingId: params.toBuildingId || item.currentBuildingId,
       currentLocationId: params.toLocationId || item.currentLocationId,
     });
   }

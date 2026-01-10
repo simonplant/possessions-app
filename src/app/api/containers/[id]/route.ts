@@ -32,7 +32,7 @@ export const PUT = withAuth<RouteParams>(async (request, { userId }, params) => 
     name: body.name as string | undefined,
     type: body.type as string | undefined,
     description: body.description as string | undefined,
-    currentPropertyId: body.currentPropertyId as string | undefined,
+    currentBuildingId: body.currentBuildingId as string | undefined,
     currentLocationId: body.currentLocationId as string | undefined,
     label: body.label as string | undefined,
     externalId: body.externalId as string | undefined,

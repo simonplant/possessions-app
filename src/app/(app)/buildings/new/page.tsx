@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 
-export default function NewPropertyPage() {
+export default function NewBuildingPage() {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [formData, setFormData] = useState({
@@ -22,7 +22,7 @@ export default function NewPropertyPage() {
     setLoading(true);
 
     try {
-      const response = await fetch('/api/properties', {
+      const response = await fetch('/api/buildings', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -35,13 +35,13 @@ export default function NewPropertyPage() {
       });
 
       if (!response.ok) {
-        throw new Error('Failed to create property');
+        throw new Error('Failed to create building');
       }
 
       const { data } = await response.json();
-      router.push(`/properties/${data.id}`);
+      router.push(`/buildings/${data.id}`);
     } catch (err) {
-      alert('Failed to create property');
+      alert('Failed to create building');
       console.error(err);
     } finally {
       setLoading(false);
@@ -54,12 +54,12 @@ export default function NewPropertyPage() {
       <div className="bg-white border-b border-gray-200">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div className="flex items-center gap-4">
-            <Link href="/properties" className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
+            <Link href="/buildings" className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
               <ArrowLeft className="w-5 h-5" />
             </Link>
             <div>
-              <h1 className="text-3xl font-bold text-gray-900">New Property</h1>
-              <p className="mt-1 text-gray-600">Add a home, storage unit, or other property</p>
+              <h1 className="text-3xl font-bold text-gray-900">New Building</h1>
+              <p className="mt-1 text-gray-600">Add a home, storage unit, or other building</p>
             </div>
           </div>
         </div>
@@ -68,9 +68,9 @@ export default function NewPropertyPage() {
       {/* Form */}
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <form onSubmit={handleSubmit} className="bg-white rounded-lg border border-gray-200 p-6">
-          {/* Property Name */}
+          {/* Building Name */}
           <div className="mb-6">
-            <label className="block text-sm font-medium text-gray-700 mb-2">Property Name *</label>
+            <label className="block text-sm font-medium text-gray-700 mb-2">Building Name *</label>
             <input
               type="text"
               required
@@ -81,9 +81,9 @@ export default function NewPropertyPage() {
             />
           </div>
 
-          {/* Property Type */}
+          {/* Building Type */}
           <div className="mb-6">
-            <label className="block text-sm font-medium text-gray-700 mb-2">Property Type *</label>
+            <label className="block text-sm font-medium text-gray-700 mb-2">Building Type *</label>
             <select
               required
               value={formData.type}
@@ -149,14 +149,14 @@ export default function NewPropertyPage() {
               onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
               rows={4}
               className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-              placeholder="Additional notes about this property..."
+              placeholder="Additional notes about this building..."
             />
           </div>
 
           {/* Actions */}
           <div className="flex justify-end gap-3 pt-4 border-t border-gray-200">
             <Link
-              href="/properties"
+              href="/buildings"
               className="px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
             >
               Cancel
@@ -166,7 +166,7 @@ export default function NewPropertyPage() {
               disabled={loading}
               className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              {loading ? 'Creating...' : 'Create Property'}
+              {loading ? 'Creating...' : 'Create Building'}
             </button>
           </div>
         </form>

@@ -182,7 +182,7 @@ export class DataCurrencyService {
     options?: {
       limit?: number;
       minStaleness?: number;
-      propertyId?: string;
+      buildingId?: string;
     }
   ): Promise<
     Array<{
@@ -195,10 +195,10 @@ export class DataCurrencyService {
     const limit = options?.limit || 20;
     const minStaleness = options?.minStaleness || 30;
 
-    // Get all user items (optionally filtered by property)
+    // Get all user items (optionally filtered by building)
     const whereConditions = [eq(items.userId, userId)];
-    if (options?.propertyId) {
-      whereConditions.push(eq(items.currentPropertyId, options.propertyId));
+    if (options?.buildingId) {
+      whereConditions.push(eq(items.currentBuildingId, options.buildingId));
     }
 
     const userItems = await this.db.query.items.findMany({
@@ -246,7 +246,7 @@ export class DataCurrencyService {
     actorId: string;
     status: 'confirmed' | 'moved' | 'not_found' | 'details_wrong';
     newLocationId?: string;
-    newPropertyId?: string;
+    newBuildingId?: string;
     evidencePhotoUrl?: string;
     notes?: string;
   }): Promise<typeof items.$inferSelect> {
@@ -286,7 +286,7 @@ export class DataCurrencyService {
       updateData.state = 'UNKNOWN';
       updateData.needsReview = true;
     } else if (params.status === 'moved') {
-      if (params.newPropertyId) updateData.currentPropertyId = params.newPropertyId;
+      if (params.newBuildingId) updateData.currentBuildingId = params.newBuildingId;
       if (params.newLocationId) updateData.currentLocationId = params.newLocationId;
     } else if (params.status === 'details_wrong') {
       updateData.needsReview = true;

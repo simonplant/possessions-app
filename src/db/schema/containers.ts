@@ -1,12 +1,12 @@
 import { pgTable, text, timestamp, uuid, varchar, boolean, index } from 'drizzle-orm/pg-core';
-import { properties } from './properties';
+import { buildings } from './buildings';
 import { locations } from './locations';
 
 /**
  * Containers Table
  *
  * Movable units that can contain items (boxes, suitcases, bins, etc.)
- * PRD: "Container — Movable unit" that can relocate between Properties/Locations
+ * PRD: "Container — Movable unit" that can relocate between Buildings/Locations
  *
  * Key difference from old schema:
  * - Old: boxes locked to storageUnits only
@@ -29,7 +29,7 @@ export const containers = pgTable(
     description: text('description'),
 
     // Current location tracking (nullable - container can be "unknown location")
-    currentPropertyId: uuid('current_property_id').references(() => properties.id, {
+    currentBuildingId: uuid('current_building_id').references(() => buildings.id, {
       onDelete: 'set null',
     }),
     currentLocationId: uuid('current_location_id').references(() => locations.id, {
@@ -51,7 +51,7 @@ export const containers = pgTable(
   (table) => ({
     // Performance indexes for common queries
     userIdIdx: index('containers_user_id_idx').on(table.userId),
-    propertyIdx: index('containers_property_id_idx').on(table.currentPropertyId),
+    buildingIdx: index('containers_building_id_idx').on(table.currentBuildingId),
     locationIdx: index('containers_location_id_idx').on(table.currentLocationId),
   })
 );

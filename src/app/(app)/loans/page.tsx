@@ -16,7 +16,7 @@ export default async function LoansPage() {
     where: and(eq(items.userId, userId), eq(items.state, 'LOANED')),
     orderBy: (items, { asc }) => [asc(items.expectedReturnDate)],
     with: {
-      currentProperty: true,
+      currentBuilding: true,
       currentLocation: true,
     },
   });

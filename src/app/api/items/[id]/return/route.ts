@@ -21,7 +21,7 @@ export const POST = withAuth<RouteParams>(async (request, { userId }, params) =>
   const updatedItem = await inventoryService.returnItem({
     itemId: params!.id,
     actorId: userId,
-    toPropertyId: body.toPropertyId as string | undefined,
+    toBuildingId: body.toBuildingId as string | undefined,
     toLocationId: body.toLocationId as string | undefined,
     notes: body.notes as string | undefined,
   });

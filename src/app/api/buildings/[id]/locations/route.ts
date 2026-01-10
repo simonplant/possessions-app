@@ -7,22 +7,22 @@ const inventoryService = factory.getInventoryService();
 
 type RouteParams = { id: string };
 
-// GET /api/properties/[id]/locations - Get all locations for a property
+// GET /api/buildings/[id]/locations - Get all locations for a building
 export const GET = withAuth<RouteParams>(async (_request, { userId }, params) => {
-  const property = await inventoryService.getProperty(params!.id);
+  const building = await inventoryService.getBuilding(params!.id);
 
-  const ownership = verifyOwnershipExplicit(property, property?.userId, userId, 'Property');
+  const ownership = verifyOwnershipExplicit(building, building?.userId, userId, 'Building');
   if (!ownership.success) return ownership.response;
 
-  const locations = await inventoryService.getPropertyLocations(params!.id);
+  const locations = await inventoryService.getBuildingLocations(params!.id);
   return NextResponse.json({ data: locations });
 });
 
-// POST /api/properties/[id]/locations - Create a new location
+// POST /api/buildings/[id]/locations - Create a new location
 export const POST = withAuth<RouteParams>(async (request, { userId }, params) => {
-  const property = await inventoryService.getProperty(params!.id);
+  const building = await inventoryService.getBuilding(params!.id);
 
-  const ownership = verifyOwnershipExplicit(property, property?.userId, userId, 'Property');
+  const ownership = verifyOwnershipExplicit(building, building?.userId, userId, 'Building');
   if (!ownership.success) return ownership.response;
 
   const parsed = await parseJsonBody<Record<string, unknown>>(request);
@@ -30,7 +30,7 @@ export const POST = withAuth<RouteParams>(async (request, { userId }, params) =>
 
   const body = parsed.data;
   const location = await inventoryService.createLocation({
-    propertyId: params!.id,
+    buildingId: params!.id,
     name: body.name as string,
     type: body.type as string | undefined,
     description: body.description as string | undefined,

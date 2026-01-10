@@ -13,7 +13,7 @@ import {
   index,
 } from 'drizzle-orm/pg-core';
 import { users } from './users';
-import { properties } from './properties';
+import { buildings } from './buildings';
 import { locations } from './locations';
 import { containers } from './containers';
 
@@ -22,7 +22,7 @@ export const ItemState = {
   // Active states
   ACTIVE: 'ACTIVE', // Item is accessible in known location
   PACKED: 'PACKED', // Item is inside a closed container
-  IN_TRANSIT: 'IN_TRANSIT', // Item is moving between properties
+  IN_TRANSIT: 'IN_TRANSIT', // Item is moving between buildings
   STORED: 'STORED', // Item is in long-term storage
   LOANED: 'LOANED', // Item is temporarily assigned to a person
   LISTED: 'LISTED', // Item is listed for sale
@@ -49,8 +49,8 @@ export const items = pgTable(
     category: varchar('category', { length: 100 }),
     subCategory: varchar('sub_category', { length: 100 }),
 
-    // Current location tracking (Property → Location → Container hierarchy)
-    currentPropertyId: uuid('current_property_id').references(() => properties.id, {
+    // Current location tracking (Building → Location → Container hierarchy)
+    currentBuildingId: uuid('current_building_id').references(() => buildings.id, {
       onDelete: 'set null',
     }),
     currentLocationId: uuid('current_location_id').references(() => locations.id, {
@@ -123,7 +123,7 @@ export const items = pgTable(
     // Performance indexes for common queries
     userIdIdx: index('items_user_id_idx').on(table.userId),
     stateIdx: index('items_state_idx').on(table.state),
-    propertyIdx: index('items_property_id_idx').on(table.currentPropertyId),
+    buildingIdx: index('items_building_id_idx').on(table.currentBuildingId),
     locationIdx: index('items_location_id_idx').on(table.currentLocationId),
     containerIdx: index('items_container_id_idx').on(table.currentContainerId),
     createdAtIdx: index('items_created_at_idx').on(table.createdAt),

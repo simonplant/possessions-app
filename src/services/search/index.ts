@@ -80,7 +80,7 @@ export interface SearchResult {
   images: string[];
   state: string | null;
   value: string | null;
-  currentPropertyId: string | null;
+  currentBuildingId: string | null;
   currentLocationId: string | null;
   currentContainerId: string | null;
   createdAt: Date;
@@ -151,7 +151,7 @@ export class SearchService {
         images: items.images,
         state: items.state,
         value: items.value,
-        currentPropertyId: items.currentPropertyId,
+        currentBuildingId: items.currentBuildingId,
         currentLocationId: items.currentLocationId,
         currentContainerId: items.currentContainerId,
         createdAt: items.createdAt,
@@ -350,7 +350,7 @@ export class SearchService {
         images: items.images,
         state: items.state,
         value: items.value,
-        currentPropertyId: items.currentPropertyId,
+        currentBuildingId: items.currentBuildingId,
         currentLocationId: items.currentLocationId,
         currentContainerId: items.currentContainerId,
         createdAt: items.createdAt,
@@ -377,7 +377,7 @@ export class SearchService {
       images: unknown;
       state: string | null;
       value: string | null;
-      currentPropertyId: string | null;
+      currentBuildingId: string | null;
       currentLocationId: string | null;
       currentContainerId: string | null;
       createdAt: Date;
@@ -396,7 +396,7 @@ export class SearchService {
       images: (item.images as string[]) ?? [],
       state: item.state,
       value: item.value,
-      currentPropertyId: item.currentPropertyId,
+      currentBuildingId: item.currentBuildingId,
       currentLocationId: item.currentLocationId,
       currentContainerId: item.currentContainerId,
       createdAt: item.createdAt,

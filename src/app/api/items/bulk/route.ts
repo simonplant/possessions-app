@@ -65,7 +65,7 @@ export const POST = withAuth(async (request, { userId }) => {
         const targetLocation = await inventoryService.getLocation(
           locationData.locationId as string
         );
-        if (!targetLocation || targetLocation.property?.userId !== userId) {
+        if (!targetLocation || targetLocation.building?.userId !== userId) {
           return ApiError.forbidden('Cannot move items to a location you do not own');
         }
         updateData.currentLocationId = locationData.locationId;

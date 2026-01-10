@@ -239,7 +239,7 @@ export class UndoService {
     for (const entityState of operation.previousState) {
       if (entityState.entityType === 'item') {
         const data = entityState.data as {
-          currentPropertyId?: string;
+          currentBuildingId?: string;
           currentLocationId?: string;
           currentContainerId?: string;
         };
@@ -248,7 +248,7 @@ export class UndoService {
         await this.historyService.recordMoved({
           itemId: entityState.entityId,
           actorId,
-          toPropertyId: data.currentPropertyId || undefined,
+          toBuildingId: data.currentBuildingId || undefined,
           toLocationId: data.currentLocationId || undefined,
           toContainerId: data.currentContainerId || undefined,
           notes: 'Undone by user',
@@ -258,7 +258,7 @@ export class UndoService {
         await this.db
           .update(items)
           .set({
-            currentPropertyId: data.currentPropertyId || null,
+            currentBuildingId: data.currentBuildingId || null,
             currentLocationId: data.currentLocationId || null,
             currentContainerId: data.currentContainerId || null,
             updatedAt: new Date(),
@@ -266,7 +266,7 @@ export class UndoService {
           .where(eq(items.id, entityState.entityId));
       } else if (entityState.entityType === 'container') {
         const data = entityState.data as {
-          currentPropertyId?: string;
+          currentBuildingId?: string;
           currentLocationId?: string;
         };
 
@@ -274,7 +274,7 @@ export class UndoService {
         await this.db
           .update(containers)
           .set({
-            currentPropertyId: data.currentPropertyId || null,
+            currentBuildingId: data.currentBuildingId || null,
             currentLocationId: data.currentLocationId || null,
             updatedAt: new Date(),
           })
@@ -307,7 +307,7 @@ export class UndoService {
     for (const entityState of cascadeState) {
       if (entityState.entityType === 'item') {
         const data = entityState.data as {
-          currentPropertyId?: string;
+          currentBuildingId?: string;
           currentLocationId?: string;
           currentContainerId?: string;
           state?: string;
@@ -325,7 +325,7 @@ export class UndoService {
         await this.db
           .update(items)
           .set({
-            currentPropertyId: data.currentPropertyId || null,
+            currentBuildingId: data.currentBuildingId || null,
             currentLocationId: data.currentLocationId || null,
             currentContainerId: data.currentContainerId || null,
             state: (data.state as 'PACKED') || 'PACKED',
@@ -350,7 +350,7 @@ export class UndoService {
           .update(items)
           .set({
             state: (data.state as ItemState) || ItemState.ACTIVE,
-            currentPropertyId: (data.currentPropertyId as string) || null,
+            currentBuildingId: (data.currentBuildingId as string) || null,
             currentLocationId: (data.currentLocationId as string) || null,
             currentContainerId: (data.currentContainerId as string) || null,
             disposedAt: null,
@@ -365,7 +365,7 @@ export class UndoService {
         await this.db
           .update(containers)
           .set({
-            currentPropertyId: (data.currentPropertyId as string) || null,
+            currentBuildingId: (data.currentBuildingId as string) || null,
             currentLocationId: (data.currentLocationId as string) || null,
             isSealed: (data.isSealed as boolean) ?? false,
             isPacked: (data.isPacked as boolean) ?? false,
@@ -392,7 +392,7 @@ export class UndoService {
             description: (data.description as string) || null,
             category: (data.category as string) || null,
             state: (data.state as ItemState) || ItemState.ACTIVE,
-            currentPropertyId: (data.currentPropertyId as string) || null,
+            currentBuildingId: (data.currentBuildingId as string) || null,
             currentLocationId: (data.currentLocationId as string) || null,
             currentContainerId: (data.currentContainerId as string) || null,
             updatedAt: new Date(),
@@ -429,7 +429,7 @@ export class UndoService {
     for (const entityState of operation.previousState) {
       if (entityState.entityType === 'item') {
         const data = entityState.data as {
-          currentPropertyId?: string;
+          currentBuildingId?: string;
           currentLocationId?: string;
           currentContainerId?: string;
         };
@@ -438,7 +438,7 @@ export class UndoService {
         await this.historyService.recordMoved({
           itemId: entityState.entityId,
           actorId,
-          toPropertyId: data.currentPropertyId || undefined,
+          toBuildingId: data.currentBuildingId || undefined,
           toLocationId: data.currentLocationId || undefined,
           toContainerId: data.currentContainerId || undefined,
           notes: 'Undone by user (bulk move)',
@@ -447,7 +447,7 @@ export class UndoService {
         await this.db
           .update(items)
           .set({
-            currentPropertyId: data.currentPropertyId || null,
+            currentBuildingId: data.currentBuildingId || null,
             currentLocationId: data.currentLocationId || null,
             currentContainerId: data.currentContainerId || null,
             updatedAt: new Date(),
@@ -469,7 +469,7 @@ export class UndoService {
           .update(items)
           .set({
             state: (data.state as ItemState) || ItemState.ACTIVE,
-            currentPropertyId: (data.currentPropertyId as string) || null,
+            currentBuildingId: (data.currentBuildingId as string) || null,
             currentLocationId: (data.currentLocationId as string) || null,
             currentContainerId: (data.currentContainerId as string) || null,
             disposedAt: null,
@@ -494,7 +494,7 @@ export class UndoService {
     actorId?: string;
     itemId: string;
     currentState: {
-      currentPropertyId?: string | null;
+      currentBuildingId?: string | null;
       currentLocationId?: string | null;
       currentContainerId?: string | null;
     };
@@ -511,7 +511,7 @@ export class UndoService {
           entityType: 'item',
           entityId: params.itemId,
           data: {
-            currentPropertyId: params.currentState.currentPropertyId,
+            currentBuildingId: params.currentState.currentBuildingId,
             currentLocationId: params.currentState.currentLocationId,
             currentContainerId: params.currentState.currentContainerId,
           },
@@ -529,7 +529,7 @@ export class UndoService {
     actorId?: string;
     containerId: string;
     currentState: {
-      currentPropertyId?: string | null;
+      currentBuildingId?: string | null;
       currentLocationId?: string | null;
     };
     description?: string;
@@ -545,7 +545,7 @@ export class UndoService {
           entityType: 'container',
           entityId: params.containerId,
           data: {
-            currentPropertyId: params.currentState.currentPropertyId,
+            currentBuildingId: params.currentState.currentBuildingId,
             currentLocationId: params.currentState.currentLocationId,
           },
         },
@@ -567,7 +567,7 @@ export class UndoService {
     };
     itemsState: Array<{
       itemId: string;
-      currentPropertyId?: string | null;
+      currentBuildingId?: string | null;
       currentLocationId?: string | null;
       currentContainerId?: string | null;
       state?: string;
@@ -578,7 +578,7 @@ export class UndoService {
       entityType: 'item',
       entityId: item.itemId,
       data: {
-        currentPropertyId: item.currentPropertyId,
+        currentBuildingId: item.currentBuildingId,
         currentLocationId: item.currentLocationId,
         currentContainerId: item.currentContainerId,
         state: item.state,
@@ -645,7 +645,7 @@ export class UndoService {
     actorId?: string;
     items: Array<{
       itemId: string;
-      currentPropertyId?: string | null;
+      currentBuildingId?: string | null;
       currentLocationId?: string | null;
       currentContainerId?: string | null;
     }>;
@@ -655,7 +655,7 @@ export class UndoService {
       entityType: 'item',
       entityId: item.itemId,
       data: {
-        currentPropertyId: item.currentPropertyId,
+        currentBuildingId: item.currentBuildingId,
         currentLocationId: item.currentLocationId,
         currentContainerId: item.currentContainerId,
       },
@@ -684,7 +684,7 @@ export class UndoService {
     items: Array<{
       itemId: string;
       state: string;
-      currentPropertyId?: string | null;
+      currentBuildingId?: string | null;
       currentLocationId?: string | null;
       currentContainerId?: string | null;
     }>;
@@ -695,7 +695,7 @@ export class UndoService {
       entityId: item.itemId,
       data: {
         state: item.state,
-        currentPropertyId: item.currentPropertyId,
+        currentBuildingId: item.currentBuildingId,
         currentLocationId: item.currentLocationId,
         currentContainerId: item.currentContainerId,
       },

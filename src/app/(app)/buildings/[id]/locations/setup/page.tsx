@@ -19,7 +19,7 @@ import {
   MapPin,
 } from 'lucide-react';
 
-type Property = {
+type Building = {
   id: string;
   name: string;
   type: string;
@@ -55,7 +55,7 @@ const FLOOR_OPTIONS = ['Ground Floor', '1st Floor', '2nd Floor', '3rd Floor', 'B
 export default function LocationSetupPage() {
   const params = useParams();
   const router = useRouter();
-  const [property, setProperty] = useState<Property | null>(null);
+  const [building, setBuilding] = useState<Building | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
@@ -66,22 +66,22 @@ export default function LocationSetupPage() {
   const [showCustomForm, setShowCustomForm] = useState(false);
 
   useEffect(() => {
-    async function loadProperty() {
+    async function loadBuilding() {
       try {
-        const response = await fetch(`/api/properties/${params.id}`);
+        const response = await fetch(`/api/buildings/${params.id}`);
         if (!response.ok) {
-          throw new Error('Failed to load property');
+          throw new Error('Failed to load building');
         }
         const data = await response.json();
-        setProperty(data.data);
+        setBuilding(data.data);
       } catch (err) {
-        setError('Failed to load property');
+        setError('Failed to load building');
         console.error(err);
       } finally {
         setLoading(false);
       }
     }
-    loadProperty();
+    loadBuilding();
   }, [params.id]);
 
   function generateId() {
@@ -147,7 +147,7 @@ export default function LocationSetupPage() {
 
   async function handleSave() {
     if (pendingLocations.length === 0) {
-      router.push(`/properties/${params.id}`);
+      router.push(`/buildings/${params.id}`);
       return;
     }
 
@@ -157,7 +157,7 @@ export default function LocationSetupPage() {
     try {
       // Create all locations in sequence
       for (const location of pendingLocations) {
-        const response = await fetch(`/api/properties/${params.id}/locations`, {
+        const response = await fetch(`/api/buildings/${params.id}/locations`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -178,7 +178,7 @@ export default function LocationSetupPage() {
         }
       }
 
-      router.push(`/properties/${params.id}`);
+      router.push(`/buildings/${params.id}`);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to save locations');
       console.error(err);
@@ -188,7 +188,7 @@ export default function LocationSetupPage() {
   }
 
   function handleSkip() {
-    router.push(`/properties/${params.id}`);
+    router.push(`/buildings/${params.id}`);
   }
 
   if (loading) {
@@ -199,10 +199,10 @@ export default function LocationSetupPage() {
     );
   }
 
-  if (!property) {
+  if (!building) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-red-600">{error || 'Property not found'}</div>
+        <div className="text-red-600">{error || 'Building not found'}</div>
       </div>
     );
   }
@@ -214,16 +214,16 @@ export default function LocationSetupPage() {
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div className="flex items-center gap-4">
             <Link
-              href={`/properties/${params.id}`}
+              href={`/buildings/${params.id}`}
               className="p-2 hover:bg-gray-100 rounded-lg transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center"
-              aria-label="Back to property"
+              aria-label="Back to building"
             >
               <ArrowLeft className="w-5 h-5" />
             </Link>
             <div>
               <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">Set Up Locations</h1>
               <p className="mt-1 text-gray-600">
-                Add rooms and areas to <span className="font-medium">{property.name}</span>
+                Add rooms and areas to <span className="font-medium">{building.name}</span>
               </p>
             </div>
           </div>
@@ -246,7 +246,7 @@ export default function LocationSetupPage() {
         {/* Room Presets */}
         <div className="bg-white rounded-lg border border-gray-200 p-6 mb-6">
           <h2 className="text-lg font-semibold text-gray-900 mb-4">Quick Add Common Rooms</h2>
-          <p className="text-sm text-gray-600 mb-4">Tap to add rooms to your property</p>
+          <p className="text-sm text-gray-600 mb-4">Tap to add rooms to your building</p>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             {ROOM_PRESETS.map((preset) => {

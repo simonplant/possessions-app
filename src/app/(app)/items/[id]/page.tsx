@@ -27,12 +27,12 @@ export default async function ItemDetailPage({ params }: { params: Promise<{ id:
   const item = await db.query.items.findFirst({
     where: and(eq(items.id, id), eq(items.userId, userId)),
     with: {
-      currentProperty: true,
+      currentBuilding: true,
       currentLocation: {
-        with: { property: true },
+        with: { building: true },
       },
       currentContainer: {
-        with: { currentProperty: true },
+        with: { currentBuilding: true },
       },
     },
   });
@@ -116,7 +116,7 @@ export default async function ItemDetailPage({ params }: { params: Promise<{ id:
               </div>
             )}
 
-            {(item.currentProperty || item.currentLocation || item.currentContainer) && (
+            {(item.currentBuilding || item.currentLocation || item.currentContainer) && (
               <div className="sm:col-span-2">
                 <dt className="text-sm font-medium text-muted-foreground">Location</dt>
                 <dd className="mt-1 text-sm space-y-2">
@@ -124,9 +124,9 @@ export default async function ItemDetailPage({ params }: { params: Promise<{ id:
                     <div className="flex items-center gap-2">
                       <MapPin className="h-4 w-4 text-muted-foreground" />
                       <span>
-                        {(item.currentLocation as unknown as { property?: { name: string } })
-                          .property?.name ??
-                          item.currentProperty?.name ??
+                        {(item.currentLocation as unknown as { building?: { name: string } })
+                          .building?.name ??
+                          item.currentBuilding?.name ??
                           'Unknown'}{' '}
                         &rarr; {item.currentLocation.name}
                       </span>
@@ -137,9 +137,9 @@ export default async function ItemDetailPage({ params }: { params: Promise<{ id:
                       <Package className="h-4 w-4 text-muted-foreground" />
                       <span>
                         {(
-                          item.currentContainer as unknown as { currentProperty?: { name: string } }
-                        ).currentProperty
-                          ? `${(item.currentContainer as unknown as { currentProperty: { name: string } }).currentProperty.name} → `
+                          item.currentContainer as unknown as { currentBuilding?: { name: string } }
+                        ).currentBuilding
+                          ? `${(item.currentContainer as unknown as { currentBuilding: { name: string } }).currentBuilding.name} → `
                           : ''}
                         {item.currentContainer.name}
                       </span>
@@ -224,7 +224,7 @@ export default async function ItemDetailPage({ params }: { params: Promise<{ id:
         loanedTo={item.loanedTo}
         listingPlatform={item.listingPlatform}
         listingPrice={item.listingPrice}
-        currentPropertyId={item.currentPropertyId}
+        currentBuildingId={item.currentBuildingId}
         currentLocationId={item.currentLocationId}
         currentContainerId={item.currentContainerId}
       />

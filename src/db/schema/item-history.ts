@@ -1,6 +1,6 @@
 import { pgTable, text, timestamp, uuid, varchar, jsonb, index } from 'drizzle-orm/pg-core';
 import { items } from './items';
-import { properties } from './properties';
+import { buildings } from './buildings';
 import { locations } from './locations';
 import { containers } from './containers';
 
@@ -40,7 +40,7 @@ export const itemHistory = pgTable(
     newState: varchar('new_state', { length: 50 }),
 
     // Location transitions (nullable - only for move events)
-    fromPropertyId: uuid('from_property_id').references(() => properties.id, {
+    fromBuildingId: uuid('from_building_id').references(() => buildings.id, {
       onDelete: 'set null',
     }),
     fromLocationId: uuid('from_location_id').references(() => locations.id, {
@@ -50,7 +50,7 @@ export const itemHistory = pgTable(
       onDelete: 'set null',
     }),
 
-    toPropertyId: uuid('to_property_id').references(() => properties.id, {
+    toBuildingId: uuid('to_building_id').references(() => buildings.id, {
       onDelete: 'set null',
     }),
     toLocationId: uuid('to_location_id').references(() => locations.id, {
@@ -129,10 +129,10 @@ export type CreateHistoryEvent = {
   newState?: string;
 
   // Location transition
-  fromPropertyId?: string;
+  fromBuildingId?: string;
   fromLocationId?: string;
   fromContainerId?: string;
-  toPropertyId?: string;
+  toBuildingId?: string;
   toLocationId?: string;
   toContainerId?: string;
 

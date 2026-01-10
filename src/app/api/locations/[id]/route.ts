@@ -7,15 +7,15 @@ const inventoryService = factory.getInventoryService();
 
 type RouteParams = { id: string };
 
-// Helper to verify location ownership via property
-function verifyLocationOwnership<T extends { property?: { userId: string } | null }>(
+// Helper to verify location ownership via building
+function verifyLocationOwnership<T extends { building?: { userId: string } | null }>(
   location: T | null | undefined,
   userId: string
 ) {
   if (!location) {
     return { success: false as const, response: ApiError.notFound('Location') };
   }
-  if (location.property && location.property.userId !== userId) {
+  if (location.building && location.building.userId !== userId) {
     return { success: false as const, response: ApiError.forbidden() };
   }
   return { success: true as const, resource: location };

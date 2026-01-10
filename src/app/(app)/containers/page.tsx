@@ -98,11 +98,11 @@ export default async function ContainersPage() {
                     </p>
                   )}
 
-                  {container.currentProperty?.name && (
+                  {container.currentBuilding?.name && (
                     <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
                       <MapPin className="h-3.5 w-3.5" />
                       <span>
-                        {container.currentProperty.name}
+                        {container.currentBuilding.name}
                         {container.currentLocation && ` → ${container.currentLocation.name}`}
                       </span>
                     </div>

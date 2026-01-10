@@ -13,12 +13,12 @@ export const POST = withAuth<RouteParams>(async (request, { userId }, params) =>
   if (!parsed.success) return parsed.response;
 
   const body = parsed.data;
-  const { toPropertyId, toLocationId, toContainerId, notes } = body;
+  const { toBuildingId, toLocationId, toContainerId, notes } = body;
 
   // Validate at least one destination is provided
-  if (!toPropertyId && !toLocationId && !toContainerId) {
+  if (!toBuildingId && !toLocationId && !toContainerId) {
     return ApiError.badRequest(
-      'At least one destination (toPropertyId, toLocationId, or toContainerId) is required'
+      'At least one destination (toBuildingId, toLocationId, or toContainerId) is required'
     );
   }
 
@@ -27,18 +27,18 @@ export const POST = withAuth<RouteParams>(async (request, { userId }, params) =>
   const ownership = verifyOwnership(item, item?.userId, userId, 'Item');
   if (!ownership.success) return ownership.response;
 
-  // Validate target property belongs to user (security: prevent cross-user access)
-  if (toPropertyId) {
-    const targetProperty = await inventoryService.getProperty(toPropertyId as string);
-    if (!targetProperty || targetProperty.userId !== userId) {
-      return ApiError.forbidden('Cannot move item to a property you do not own');
+  // Validate target building belongs to user (security: prevent cross-user access)
+  if (toBuildingId) {
+    const targetBuilding = await inventoryService.getBuilding(toBuildingId as string);
+    if (!targetBuilding || targetBuilding.userId !== userId) {
+      return ApiError.forbidden('Cannot move item to a building you do not own');
     }
   }
 
   // Validate target location belongs to user
   if (toLocationId) {
     const targetLocation = await inventoryService.getLocation(toLocationId as string);
-    if (!targetLocation || targetLocation.property?.userId !== userId) {
+    if (!targetLocation || targetLocation.building?.userId !== userId) {
       return ApiError.forbidden('Cannot move item to a location you do not own');
     }
   }
@@ -53,7 +53,7 @@ export const POST = withAuth<RouteParams>(async (request, { userId }, params) =>
 
   const updatedItem = await inventoryService.moveItem({
     itemId: params!.id,
-    toPropertyId: toPropertyId as string | undefined,
+    toBuildingId: toBuildingId as string | undefined,
     toLocationId: toLocationId as string | undefined,
     toContainerId: toContainerId as string | undefined,
     actorId: userId,

@@ -13,12 +13,12 @@ type Item = {
   value: string | null;
   state: string | null;
   images: string[] | null;
-  currentProperty?: { id: string; name: string; type: string } | null;
+  currentBuilding?: { id: string; name: string; type: string } | null;
   currentLocation?: { id: string; name: string } | null;
   currentContainer?: { id: string; name: string } | null;
 };
 
-type Property = {
+type Building = {
   id: string;
   name: string;
   type: string;
@@ -32,11 +32,11 @@ type Container = {
 
 export function ItemsList({
   items,
-  properties,
+  buildings,
   containers,
 }: {
   items: Item[];
-  properties: Property[];
+  buildings: Building[];
   containers: Container[];
 }) {
   const router = useRouter();
@@ -185,10 +185,10 @@ export function ItemsList({
                     className="px-3 py-2 border border-gray-300 rounded-md text-sm text-gray-900 focus:outline-none focus:ring-blue-500 focus:border-blue-500"
                   >
                     <option value="">Select location...</option>
-                    {properties.flatMap((prop) =>
-                      (prop.locations || []).map((location) => (
+                    {buildings.flatMap((building) =>
+                      (building.locations || []).map((location) => (
                         <option key={location.id} value={location.id}>
-                          {prop.name} - {location.name}
+                          {building.name} - {location.name}
                         </option>
                       ))
                     )}
@@ -278,13 +278,13 @@ export function ItemsList({
                               {item.quantity && ` • Qty: ${item.quantity}`}
                             </p>
                           </div>
-                          {(item.currentProperty ||
+                          {(item.currentBuilding ||
                             item.currentLocation ||
                             item.currentContainer) && (
                             <div className="flex items-center space-x-1 mt-1">
-                              {item.currentProperty && (
+                              {item.currentBuilding && (
                                 <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-blue-100 text-blue-800">
-                                  🏠 {item.currentProperty.name}
+                                  🏠 {item.currentBuilding.name}
                                 </span>
                               )}
                               {item.currentLocation && (

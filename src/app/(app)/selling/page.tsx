@@ -29,7 +29,7 @@ export default async function SellingPage({
     where: and(...conditions),
     orderBy: [desc(items.listedAt)],
     with: {
-      currentProperty: true,
+      currentBuilding: true,
       currentLocation: true,
     },
   });

@@ -1,7 +1,7 @@
 /**
- * Properties API Integration Tests
+ * Buildings API Integration Tests
  *
- * Real-world testing of property management API endpoints
+ * Real-world testing of building management API endpoints
  */
 
 import { InventoryService } from '@/services/inventory';
@@ -10,11 +10,11 @@ import {
   cleanDatabase,
   closeTestDb,
   createTestUser,
-  createTestProperty,
+  createTestBuilding,
   createTestLocation,
 } from '@/lib/test-utils/database';
 
-describe('Properties API Integration', () => {
+describe('Buildings API Integration', () => {
   let service: InventoryService;
   let testUserId: string;
 
@@ -33,10 +33,10 @@ describe('Properties API Integration', () => {
     await closeTestDb();
   });
 
-  describe('Property Management Workflows', () => {
+  describe('Building Management Workflows', () => {
     it('should support creating a home with multiple rooms', async () => {
       // Create a home
-      const home = await service.createProperty({
+      const home = await service.createBuilding({
         userId: testUserId,
         name: 'Main Residence',
         type: 'home',
@@ -45,28 +45,28 @@ describe('Properties API Integration', () => {
 
       // Add rooms
       await service.createLocation({
-        propertyId: home.id,
+        buildingId: home.id,
         name: 'Master Bedroom',
         type: 'room',
         floor: '2nd Floor',
       });
 
       await service.createLocation({
-        propertyId: home.id,
+        buildingId: home.id,
         name: 'Kitchen',
         type: 'room',
         floor: '1st Floor',
       });
 
       await service.createLocation({
-        propertyId: home.id,
+        buildingId: home.id,
         name: 'Garage',
         type: 'room',
         floor: 'Ground',
       });
 
-      // Verify property has all locations
-      const fullHome = await service.getProperty(home.id);
+      // Verify building has all locations
+      const fullHome = await service.getBuilding(home.id);
       expect(fullHome?.locations).toHaveLength(3);
       expect(fullHome?.locations.map((l) => l.name).sort()).toEqual([
         'Garage',
@@ -77,7 +77,7 @@ describe('Properties API Integration', () => {
 
     it('should support creating a storage unit with shelves', async () => {
       // Create storage unit
-      const storageUnit = await service.createProperty({
+      const storageUnit = await service.createBuilding({
         userId: testUserId,
         name: 'Public Storage - Unit 42',
         type: 'storage_unit',
@@ -88,37 +88,37 @@ describe('Properties API Integration', () => {
 
       // Add shelving zones
       await service.createLocation({
-        propertyId: storageUnit.id,
+        buildingId: storageUnit.id,
         name: 'Shelf A',
         type: 'shelf',
       });
 
       await service.createLocation({
-        propertyId: storageUnit.id,
+        buildingId: storageUnit.id,
         name: 'Shelf B',
         type: 'shelf',
       });
 
       await service.createLocation({
-        propertyId: storageUnit.id,
+        buildingId: storageUnit.id,
         name: 'Floor Area',
         type: 'zone',
       });
 
-      const fullStorage = await service.getProperty(storageUnit.id);
+      const fullStorage = await service.getBuilding(storageUnit.id);
       expect(fullStorage?.locations).toHaveLength(3);
       expect(fullStorage?.monthlyCost).toBe('89.99');
     });
 
-    it('should support updating property details', async () => {
-      const property = await service.createProperty({
+    it('should support updating building details', async () => {
+      const building = await service.createBuilding({
         userId: testUserId,
         name: 'Temporary Name',
         type: 'home',
       });
 
       // Update with full details
-      const updated = await service.updateProperty(property.id, {
+      const updated = await service.updateBuilding(building.id, {
         name: 'Final Home Name',
         address: '789 Elm Street',
         notes: 'This is our family home',
@@ -129,15 +129,15 @@ describe('Properties API Integration', () => {
       expect(updated.notes).toBe('This is our family home');
     });
 
-    it('should track monthly costs for multiple properties', async () => {
-      await service.createProperty({
+    it('should track monthly costs for multiple buildings', async () => {
+      await service.createBuilding({
         userId: testUserId,
         name: 'Home',
         type: 'home',
         monthlyCost: '0',
       });
 
-      await service.createProperty({
+      await service.createBuilding({
         userId: testUserId,
         name: 'Storage Unit A',
         type: 'storage_unit',
@@ -145,7 +145,7 @@ describe('Properties API Integration', () => {
         costStartDate: '2026-01-01',
       });
 
-      await service.createProperty({
+      await service.createBuilding({
         userId: testUserId,
         name: 'Storage Unit B',
         type: 'storage_unit',
@@ -153,23 +153,23 @@ describe('Properties API Integration', () => {
         costStartDate: '2026-01-15',
       });
 
-      const properties = await service.getUserProperties(testUserId);
+      const buildings = await service.getUserBuildings(testUserId);
 
-      const totalMonthlyCost = properties.reduce((sum, p) => {
-        return sum + parseFloat(p.monthlyCost || '0');
+      const totalMonthlyCost = buildings.reduce((sum, b) => {
+        return sum + parseFloat(b.monthlyCost || '0');
       }, 0);
 
       expect(totalMonthlyCost).toBe(350.0);
     });
   });
 
-  describe('Property Deletion and Cascade Behavior', () => {
-    it('should cascade delete all locations when property is deleted', async () => {
-      const property = await createTestProperty(testUserId);
-      const location1 = await createTestLocation(property.id, { name: 'Room 1' });
-      const location2 = await createTestLocation(property.id, { name: 'Room 2' });
+  describe('Building Deletion and Cascade Behavior', () => {
+    it('should cascade delete all locations when building is deleted', async () => {
+      const building = await createTestBuilding(testUserId);
+      const location1 = await createTestLocation(building.id, { name: 'Room 1' });
+      const location2 = await createTestLocation(building.id, { name: 'Room 2' });
 
-      await service.deleteProperty(property.id);
+      await service.deleteBuilding(building.id);
 
       const foundLoc1 = await service.getLocation(location1.id);
       const foundLoc2 = await service.getLocation(location2.id);
@@ -178,38 +178,38 @@ describe('Properties API Integration', () => {
       expect(foundLoc2).toBeUndefined();
     });
 
-    it('should not delete properties from other users', async () => {
+    it('should not delete buildings from other users', async () => {
       // Create second user
       const user2 = await createTestUser({ id: 'user2', email: 'user2@example.com' });
 
-      await service.createProperty({
+      await service.createBuilding({
         userId: testUserId,
         name: 'User 1 Home',
         type: 'home',
       });
 
-      await service.createProperty({
+      await service.createBuilding({
         userId: user2.id,
         name: 'User 2 Home',
         type: 'home',
       });
 
-      // Get properties for user 1
-      const user1Props = await service.getUserProperties(testUserId);
-      expect(user1Props).toHaveLength(1);
-      expect(user1Props[0].name).toBe('User 1 Home');
+      // Get buildings for user 1
+      const user1Buildings = await service.getUserBuildings(testUserId);
+      expect(user1Buildings).toHaveLength(1);
+      expect(user1Buildings[0].name).toBe('User 1 Home');
 
-      // Get properties for user 2
-      const user2Props = await service.getUserProperties(user2.id);
-      expect(user2Props).toHaveLength(1);
-      expect(user2Props[0].name).toBe('User 2 Home');
+      // Get buildings for user 2
+      const user2Buildings = await service.getUserBuildings(user2.id);
+      expect(user2Buildings).toHaveLength(1);
+      expect(user2Buildings[0].name).toBe('User 2 Home');
     });
   });
 
-  describe('Realistic Property Scenarios', () => {
+  describe('Realistic Building Scenarios', () => {
     it('should handle a user downsizing from house to apartment', async () => {
       // User has a house
-      const house = await service.createProperty({
+      const house = await service.createBuilding({
         userId: testUserId,
         name: 'Family House',
         type: 'home',
@@ -217,16 +217,16 @@ describe('Properties API Integration', () => {
       });
 
       // Add many rooms
-      await service.createLocation({ propertyId: house.id, name: 'Living Room', type: 'room' });
-      await service.createLocation({ propertyId: house.id, name: 'Dining Room', type: 'room' });
-      await service.createLocation({ propertyId: house.id, name: 'Master Bedroom', type: 'room' });
-      await service.createLocation({ propertyId: house.id, name: 'Guest Bedroom', type: 'room' });
-      await service.createLocation({ propertyId: house.id, name: 'Office', type: 'room' });
-      await service.createLocation({ propertyId: house.id, name: 'Garage', type: 'room' });
-      await service.createLocation({ propertyId: house.id, name: 'Basement', type: 'room' });
+      await service.createLocation({ buildingId: house.id, name: 'Living Room', type: 'room' });
+      await service.createLocation({ buildingId: house.id, name: 'Dining Room', type: 'room' });
+      await service.createLocation({ buildingId: house.id, name: 'Master Bedroom', type: 'room' });
+      await service.createLocation({ buildingId: house.id, name: 'Guest Bedroom', type: 'room' });
+      await service.createLocation({ buildingId: house.id, name: 'Office', type: 'room' });
+      await service.createLocation({ buildingId: house.id, name: 'Garage', type: 'room' });
+      await service.createLocation({ buildingId: house.id, name: 'Basement', type: 'room' });
 
       // User downsizes to apartment
-      const apartment = await service.createProperty({
+      const apartment = await service.createBuilding({
         userId: testUserId,
         name: 'Downtown Apartment',
         type: 'home',
@@ -234,15 +234,15 @@ describe('Properties API Integration', () => {
       });
 
       // Fewer rooms
-      await service.createLocation({ propertyId: apartment.id, name: 'Bedroom', type: 'room' });
+      await service.createLocation({ buildingId: apartment.id, name: 'Bedroom', type: 'room' });
       await service.createLocation({
-        propertyId: apartment.id,
+        buildingId: apartment.id,
         name: 'Kitchen/Living',
         type: 'room',
       });
 
       // Gets storage unit for overflow
-      const storage = await service.createProperty({
+      const storage = await service.createBuilding({
         userId: testUserId,
         name: 'Public Storage',
         type: 'storage_unit',
@@ -250,12 +250,12 @@ describe('Properties API Integration', () => {
         costStartDate: '2026-02-01',
       });
 
-      const properties = await service.getUserProperties(testUserId);
-      expect(properties).toHaveLength(3);
+      const buildings = await service.getUserBuildings(testUserId);
+      expect(buildings).toHaveLength(3);
 
-      const houseDetails = await service.getProperty(house.id);
-      const apartmentDetails = await service.getProperty(apartment.id);
-      const storageDetails = await service.getProperty(storage.id);
+      const houseDetails = await service.getBuilding(house.id);
+      const apartmentDetails = await service.getBuilding(apartment.id);
+      const storageDetails = await service.getBuilding(storage.id);
 
       expect(houseDetails?.locations).toHaveLength(7);
       expect(apartmentDetails?.locations).toHaveLength(2);

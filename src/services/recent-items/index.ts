@@ -21,7 +21,7 @@ export interface RecentItem {
   images: string[];
   state: string | null;
   value: string | null;
-  currentPropertyId: string | null;
+  currentBuildingId: string | null;
   currentLocationId: string | null;
   lastAccessedAt: Date | null;
   createdAt: Date;
@@ -77,7 +77,7 @@ export class RecentItemsService {
         images: items.images,
         state: items.state,
         value: items.value,
-        currentPropertyId: items.currentPropertyId,
+        currentBuildingId: items.currentBuildingId,
         currentLocationId: items.currentLocationId,
         lastAccessedAt: items.lastAccessedAt,
         createdAt: items.createdAt,
@@ -126,7 +126,7 @@ export class RecentItemsService {
         images: (item.images as string[]) || [],
         state: item.state,
         value: item.value,
-        currentPropertyId: item.currentPropertyId,
+        currentBuildingId: item.currentBuildingId,
         currentLocationId: item.currentLocationId,
         lastAccessedAt: item.lastAccessedAt,
         createdAt: item.createdAt,

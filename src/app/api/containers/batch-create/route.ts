@@ -6,7 +6,7 @@ interface BatchCreateRequest {
   imageData?: string;
   containerName?: string;
   containerType?: string;
-  propertyId?: string;
+  buildingId?: string;
   locationId?: string;
   items?: Array<{
     name: string;
@@ -27,7 +27,7 @@ export const POST = withAuth(async (request, { userId }) => {
     imageData,
     containerName,
     containerType,
-    propertyId,
+    buildingId,
     locationId,
     items: providedItems,
   } = parsed.data;
@@ -55,7 +55,7 @@ export const POST = withAuth(async (request, { userId }) => {
     userId,
     name: containerName || `Container ${new Date().toISOString().slice(0, 10)}`,
     type: containerType || 'box',
-    currentPropertyId: propertyId,
+    currentBuildingId: buildingId,
     currentLocationId: locationId,
     isPacked: true,
   });
@@ -71,7 +71,7 @@ export const POST = withAuth(async (request, { userId }) => {
         subCategory: detectedItem.subCategory,
         quantity: String(detectedItem.quantity || 1),
         value: String(detectedItem.estimatedValue || 0),
-        currentPropertyId: propertyId,
+        currentBuildingId: buildingId,
         currentLocationId: locationId,
         currentContainerId: container.id,
         state: 'PACKED',

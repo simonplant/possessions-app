@@ -1,14 +1,13 @@
 import { pgTable, text, timestamp, uuid, varchar, numeric, date } from 'drizzle-orm/pg-core';
 
 /**
- * Properties Table
+ * Buildings Table
  *
- * Unified table for all user properties (homes, storage units, offices, etc.)
- * Replaces the separate homes and storageUnits tables in the old schema.
+ * Unified table for all user buildings (homes, storage units, offices, etc.)
  *
- * PRD Requirement: Property → Location → Container → Item hierarchy
+ * PRD Requirement: Building → Location → Container → Item hierarchy
  */
-export const properties = pgTable('properties', {
+export const buildings = pgTable('buildings', {
   id: uuid('id').defaultRandom().primaryKey(),
   userId: text('user_id').notNull(),
 
@@ -28,19 +27,19 @@ export const properties = pgTable('properties', {
 });
 
 /**
- * Property type enum for type safety
+ * Building type enum for type safety
  */
-export const PropertyType = {
+export const BuildingType = {
   HOME: 'home',
   STORAGE_UNIT: 'storage_unit',
   OFFICE: 'office',
   OTHER: 'other',
 } as const;
 
-export type PropertyType = (typeof PropertyType)[keyof typeof PropertyType];
+export type BuildingType = (typeof BuildingType)[keyof typeof BuildingType];
 
 /**
  * TypeScript type inferred from Drizzle schema
  */
-export type Property = typeof properties.$inferSelect;
-export type NewProperty = typeof properties.$inferInsert;
+export type Building = typeof buildings.$inferSelect;
+export type NewBuilding = typeof buildings.$inferInsert;

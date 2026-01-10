@@ -22,7 +22,7 @@ export const POST = withAuth(async (request, { userId }) => {
     name: body.name as string,
     type: body.type as string | undefined,
     description: body.description as string | undefined,
-    currentPropertyId: body.currentPropertyId as string | undefined,
+    currentBuildingId: body.currentBuildingId as string | undefined,
     currentLocationId: body.currentLocationId as string | undefined,
     label: body.label as string | undefined,
     externalId: body.externalId as string | undefined,

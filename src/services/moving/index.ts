@@ -24,8 +24,8 @@ export class MovingService {
     return await this.db.query.movingProjects.findFirst({
       where: eq(movingProjects.id, id),
       with: {
-        fromProperty: true,
-        toProperty: true,
+        fromBuilding: true,
+        toBuilding: true,
         tasks: {
           orderBy: (tasks, { asc }) => [asc(tasks.dueDate), asc(tasks.createdAt)],
         },
@@ -41,8 +41,8 @@ export class MovingService {
     return await this.db.query.movingProjects.findMany({
       where,
       with: {
-        fromProperty: true,
-        toProperty: true,
+        fromBuilding: true,
+        toBuilding: true,
         tasks: true,
       },
       orderBy: [desc(movingProjects.createdAt)],
@@ -53,8 +53,8 @@ export class MovingService {
     return await this.db.query.movingProjects.findMany({
       where: and(eq(movingProjects.userId, userId), eq(movingProjects.isArchived, false)),
       with: {
-        fromProperty: true,
-        toProperty: true,
+        fromBuilding: true,
+        toBuilding: true,
         tasks: true,
       },
       orderBy: [desc(movingProjects.moveDate)],
@@ -150,8 +150,8 @@ export class MovingService {
     userId: string;
     name: string;
     description?: string;
-    fromPropertyId?: string;
-    toPropertyId?: string;
+    fromBuildingId?: string;
+    toBuildingId?: string;
     moveDate?: string;
   }) {
     const project = await this.createProject({

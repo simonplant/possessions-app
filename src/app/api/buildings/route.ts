@@ -5,19 +5,19 @@ import { withAuth, parseJsonBody } from '@/lib/api';
 const factory = ServiceFactory.getInstance();
 const inventoryService = factory.getInventoryService();
 
-// GET /api/properties - Get all properties for the current user
+// GET /api/buildings - Get all buildings for the current user
 export const GET = withAuth(async (_request, { userId }) => {
-  const properties = await inventoryService.getUserProperties(userId);
-  return NextResponse.json({ data: properties });
+  const buildings = await inventoryService.getUserBuildings(userId);
+  return NextResponse.json({ data: buildings });
 });
 
-// POST /api/properties - Create a new property
+// POST /api/buildings - Create a new building
 export const POST = withAuth(async (request, { userId }) => {
   const parsed = await parseJsonBody<Record<string, unknown>>(request);
   if (!parsed.success) return parsed.response;
 
   const body = parsed.data;
-  const property = await inventoryService.createProperty({
+  const building = await inventoryService.createBuilding({
     userId,
     name: body.name as string,
     type: body.type as string,
@@ -27,5 +27,5 @@ export const POST = withAuth(async (request, { userId }) => {
     costStartDate: body.costStartDate as string | undefined,
   });
 
-  return NextResponse.json({ data: property }, { status: 201 });
+  return NextResponse.json({ data: building }, { status: 201 });
 });

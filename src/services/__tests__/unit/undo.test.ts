@@ -99,7 +99,7 @@ describe('UndoService', () => {
         entityType: 'item',
         entityId: 'item-123',
         data: {
-          currentPropertyId: 'prop-1',
+          currentBuildingId: 'prop-1',
           currentLocationId: 'loc-1',
           currentContainerId: 'container-1',
           state: 'ACTIVE',
@@ -107,7 +107,7 @@ describe('UndoService', () => {
         },
       };
 
-      expect(state.data.currentPropertyId).toBe('prop-1');
+      expect(state.data.currentBuildingId).toBe('prop-1');
       expect(state.data.nested).toEqual({ value: true });
     });
   });
@@ -172,7 +172,7 @@ describe('UndoService', () => {
             {
               entityType: 'item',
               entityId: 'item-1',
-              data: { currentPropertyId: 'prop-1' },
+              data: { currentBuildingId: 'prop-1' },
             },
           ],
         });
@@ -420,7 +420,7 @@ describe('UndoService', () => {
             {
               entityType: 'item',
               entityId: 'item-1',
-              data: { currentPropertyId: 'prop-1' },
+              data: { currentBuildingId: 'prop-1' },
             },
           ],
         };
@@ -490,7 +490,7 @@ describe('UndoService', () => {
             {
               entityType: 'item',
               entityId: 'item-1',
-              data: { state: 'ACTIVE', currentPropertyId: 'prop-1' },
+              data: { state: 'ACTIVE', currentBuildingId: 'prop-1' },
             },
           ],
         };
@@ -518,12 +518,12 @@ describe('UndoService', () => {
             {
               entityType: 'item',
               entityId: 'item-1',
-              data: { currentPropertyId: 'prop-1' },
+              data: { currentBuildingId: 'prop-1' },
             },
             {
               entityType: 'item',
               entityId: 'item-2',
-              data: { currentPropertyId: 'prop-1' },
+              data: { currentBuildingId: 'prop-1' },
             },
           ],
         };
@@ -617,7 +617,7 @@ describe('UndoService', () => {
           userId: 'user-1',
           itemId: 'item-1',
           currentState: {
-            currentPropertyId: 'prop-1',
+            currentBuildingId: 'prop-1',
             currentLocationId: 'loc-1',
             currentContainerId: null,
           },
@@ -684,7 +684,7 @@ describe('UndoService', () => {
           currentState: {
             name: 'Test Item',
             state: 'ACTIVE',
-            currentPropertyId: 'prop-1',
+            currentBuildingId: 'prop-1',
           },
         });
 
@@ -708,9 +708,9 @@ describe('UndoService', () => {
         await service.logBulkMoveOperation({
           userId: 'user-1',
           items: [
-            { itemId: 'item-1', currentPropertyId: 'prop-1' },
-            { itemId: 'item-2', currentPropertyId: 'prop-1' },
-            { itemId: 'item-3', currentPropertyId: 'prop-2' },
+            { itemId: 'item-1', currentBuildingId: 'prop-1' },
+            { itemId: 'item-2', currentBuildingId: 'prop-1' },
+            { itemId: 'item-3', currentBuildingId: 'prop-2' },
           ],
           description: '3 items moved',
         });
@@ -858,7 +858,7 @@ describe('UndoService', () => {
           userId: 'user-1',
           containerId: 'container-1',
           currentState: {
-            currentPropertyId: 'prop-1',
+            currentBuildingId: 'prop-1',
             currentLocationId: 'loc-1',
           },
         });

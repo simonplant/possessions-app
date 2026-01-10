@@ -10,7 +10,7 @@ import {
   cleanDatabase,
   closeTestDb,
   createTestUser,
-  createTestProperty,
+  createTestBuilding,
   createTestLocation,
   createTestContainer,
   createTestItem,
@@ -37,7 +37,7 @@ describe('Items API Integration', () => {
 
   describe('Item Creation and Basic Operations', () => {
     it('should create item with complete details', async () => {
-      const home = await createTestProperty(testUserId, { name: 'Home' });
+      const home = await createTestBuilding(testUserId, { name: 'Home' });
       const livingRoom = await createTestLocation(home.id, { name: 'Living Room' });
 
       const item = await service.createItem({
@@ -46,7 +46,7 @@ describe('Items API Integration', () => {
         description: 'QLED 4K Smart TV',
         category: 'Electronics',
         subCategory: 'Television',
-        currentPropertyId: home.id,
+        currentBuildingId: home.id,
         currentLocationId: livingRoom.id,
         state: 'ACTIVE',
         quantity: '1',
@@ -62,26 +62,26 @@ describe('Items API Integration', () => {
     });
 
     it('should create multiple items in same location', async () => {
-      const home = await createTestProperty(testUserId);
+      const home = await createTestBuilding(testUserId);
       const kitchen = await createTestLocation(home.id, { name: 'Kitchen' });
 
       await createTestItem(testUserId, {
         name: 'Coffee Maker',
-        currentPropertyId: home.id,
+        currentBuildingId: home.id,
         currentLocationId: kitchen.id,
         category: 'Kitchen',
       });
 
       await createTestItem(testUserId, {
         name: 'Blender',
-        currentPropertyId: home.id,
+        currentBuildingId: home.id,
         currentLocationId: kitchen.id,
         category: 'Kitchen',
       });
 
       await createTestItem(testUserId, {
         name: 'Toaster',
-        currentPropertyId: home.id,
+        currentBuildingId: home.id,
         currentLocationId: kitchen.id,
         category: 'Kitchen',
       });
@@ -94,13 +94,13 @@ describe('Items API Integration', () => {
 
   describe('Item Movement Between Locations', () => {
     it('should move item from one room to another', async () => {
-      const home = await createTestProperty(testUserId);
+      const home = await createTestBuilding(testUserId);
       const bedroom = await createTestLocation(home.id, { name: 'Bedroom' });
       const office = await createTestLocation(home.id, { name: 'Office' });
 
       const item = await createTestItem(testUserId, {
         name: 'Laptop',
-        currentPropertyId: home.id,
+        currentBuildingId: home.id,
         currentLocationId: bedroom.id,
       });
 
@@ -116,8 +116,8 @@ describe('Items API Integration', () => {
     });
 
     it('should move item from home to storage unit', async () => {
-      const home = await createTestProperty(testUserId, { name: 'Home', type: 'home' });
-      const storage = await createTestProperty(testUserId, {
+      const home = await createTestBuilding(testUserId, { name: 'Home', type: 'home' });
+      const storage = await createTestBuilding(testUserId, {
         name: 'Storage',
         type: 'storage_unit',
       });
@@ -125,29 +125,29 @@ describe('Items API Integration', () => {
 
       const item = await createTestItem(testUserId, {
         name: 'Winter Clothes',
-        currentPropertyId: home.id,
+        currentBuildingId: home.id,
       });
 
       // Move to storage
       const moved = await service.moveItem({
         itemId: item.id,
-        toPropertyId: storage.id,
+        toBuildingId: storage.id,
         toLocationId: storageShelf.id,
         actorId: testUserId,
         notes: 'Storing for summer',
       });
 
-      expect(moved.currentPropertyId).toBe(storage.id);
+      expect(moved.currentBuildingId).toBe(storage.id);
       expect(moved.currentLocationId).toBe(storageShelf.id);
     });
 
     it('should move item into a container', async () => {
-      const home = await createTestProperty(testUserId);
+      const home = await createTestBuilding(testUserId);
       const container = await createTestContainer(testUserId, home.id, { name: 'Moving Box' });
 
       const item = await createTestItem(testUserId, {
         name: 'Books',
-        currentPropertyId: home.id,
+        currentBuildingId: home.id,
         state: 'ACTIVE',
       });
 
@@ -326,9 +326,9 @@ describe('Items API Integration', () => {
   describe('Realistic Item Workflows', () => {
     it('should track item throughout entire moving process', async () => {
       // Setup
-      const oldHome = await createTestProperty(testUserId, { name: 'Old Home' });
+      const oldHome = await createTestBuilding(testUserId, { name: 'Old Home' });
       const oldBedroom = await createTestLocation(oldHome.id, { name: 'Bedroom' });
-      const newHome = await createTestProperty(testUserId, { name: 'New Home' });
+      const newHome = await createTestBuilding(testUserId, { name: 'New Home' });
       const newBedroom = await createTestLocation(newHome.id, { name: 'Bedroom' });
       const movingBox = await createTestContainer(testUserId, oldHome.id, { name: 'Box #3' });
 
@@ -337,7 +337,7 @@ describe('Items API Integration', () => {
         userId: testUserId,
         name: 'Bedside Lamp',
         state: 'ACTIVE',
-        currentPropertyId: oldHome.id,
+        currentBuildingId: oldHome.id,
         currentLocationId: oldBedroom.id,
         value: '45.00',
       });
@@ -370,7 +370,7 @@ describe('Items API Integration', () => {
 
       // 4. Arrive at new home - remove from container by updating directly
       await service.updateItem(item.id, {
-        currentPropertyId: newHome.id,
+        currentBuildingId: newHome.id,
         currentLocationId: newBedroom.id,
         currentContainerId: null, // Explicitly set to null to remove from container
       });
@@ -384,15 +384,15 @@ describe('Items API Integration', () => {
 
       const finalItem = await service.getItem(item.id);
       expect(finalItem?.state).toBe('ACTIVE');
-      expect(finalItem?.currentPropertyId).toBe(newHome.id);
+      expect(finalItem?.currentBuildingId).toBe(newHome.id);
       expect(finalItem?.currentLocationId).toBe(newBedroom.id);
       expect(finalItem?.currentContainerId).toBeNull();
     });
 
     it('should handle seasonal item rotation between home and storage', async () => {
-      const home = await createTestProperty(testUserId, { name: 'Home' });
+      const home = await createTestBuilding(testUserId, { name: 'Home' });
       const homeCloset = await createTestLocation(home.id, { name: 'Closet' });
-      const storage = await createTestProperty(testUserId, {
+      const storage = await createTestBuilding(testUserId, {
         name: 'Storage',
         type: 'storage_unit',
       });
@@ -403,14 +403,14 @@ describe('Items API Integration', () => {
         userId: testUserId,
         name: 'Summer Clothes Bin',
         state: 'ACTIVE',
-        currentPropertyId: home.id,
+        currentBuildingId: home.id,
         currentLocationId: homeCloset.id,
       });
 
       // Move to storage for winter
       await service.moveItem({
         itemId: summerItem.id,
-        toPropertyId: storage.id,
+        toBuildingId: storage.id,
         toLocationId: storageShelf.id,
         actorId: testUserId,
       });
@@ -422,13 +422,13 @@ describe('Items API Integration', () => {
       });
 
       let item = await service.getItem(summerItem.id);
-      expect(item?.currentPropertyId).toBe(storage.id);
+      expect(item?.currentBuildingId).toBe(storage.id);
       expect(item?.state).toBe('STORED');
 
       // Summer: Retrieve from storage
       await service.moveItem({
         itemId: summerItem.id,
-        toPropertyId: home.id,
+        toBuildingId: home.id,
         toLocationId: homeCloset.id,
         actorId: testUserId,
       });
@@ -440,7 +440,7 @@ describe('Items API Integration', () => {
       });
 
       item = await service.getItem(summerItem.id);
-      expect(item?.currentPropertyId).toBe(home.id);
+      expect(item?.currentBuildingId).toBe(home.id);
       expect(item?.state).toBe('ACTIVE');
     });
   });

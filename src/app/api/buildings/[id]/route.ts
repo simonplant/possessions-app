@@ -7,28 +7,28 @@ const inventoryService = factory.getInventoryService();
 
 type RouteParams = { id: string };
 
-// GET /api/properties/[id] - Get a specific property
+// GET /api/buildings/[id] - Get a specific building
 export const GET = withAuth<RouteParams>(async (_request, { userId }, params) => {
-  const property = await inventoryService.getProperty(params!.id);
+  const building = await inventoryService.getBuilding(params!.id);
 
-  const ownership = verifyOwnershipExplicit(property, property?.userId, userId, 'Property');
+  const ownership = verifyOwnershipExplicit(building, building?.userId, userId, 'Building');
   if (!ownership.success) return ownership.response;
 
   return NextResponse.json({ data: ownership.resource });
 });
 
-// PUT /api/properties/[id] - Update a property
+// PUT /api/buildings/[id] - Update a building
 export const PUT = withAuth<RouteParams>(async (request, { userId }, params) => {
-  const property = await inventoryService.getProperty(params!.id);
+  const building = await inventoryService.getBuilding(params!.id);
 
-  const ownership = verifyOwnershipExplicit(property, property?.userId, userId, 'Property');
+  const ownership = verifyOwnershipExplicit(building, building?.userId, userId, 'Building');
   if (!ownership.success) return ownership.response;
 
   const parsed = await parseJsonBody<Record<string, unknown>>(request);
   if (!parsed.success) return parsed.response;
 
   const body = parsed.data;
-  const updated = await inventoryService.updateProperty(params!.id, {
+  const updated = await inventoryService.updateBuilding(params!.id, {
     name: body.name as string | undefined,
     type: body.type as string | undefined,
     address: body.address as string | undefined,
@@ -40,29 +40,29 @@ export const PUT = withAuth<RouteParams>(async (request, { userId }, params) => 
   return NextResponse.json({ data: updated });
 });
 
-// DELETE /api/properties/[id] - Delete a property
+// DELETE /api/buildings/[id] - Delete a building
 export const DELETE = withAuth<RouteParams>(async (_request, { userId }, params) => {
-  const property = await inventoryService.getProperty(params!.id);
+  const building = await inventoryService.getBuilding(params!.id);
 
-  const ownership = verifyOwnershipExplicit(property, property?.userId, userId, 'Property');
+  const ownership = verifyOwnershipExplicit(building, building?.userId, userId, 'Building');
   if (!ownership.success) return ownership.response;
 
-  const verifiedProperty = ownership.resource;
+  const verifiedBuilding = ownership.resource;
 
-  // Prevent deletion if property has items (data integrity protection)
-  if (verifiedProperty.items && verifiedProperty.items.length > 0) {
+  // Prevent deletion if building has items (data integrity protection)
+  if (verifiedBuilding.items && verifiedBuilding.items.length > 0) {
     return ApiError.badRequest(
-      `Cannot delete property with ${verifiedProperty.items.length} item(s). Move or delete items first.`
+      `Cannot delete building with ${verifiedBuilding.items.length} item(s). Move or delete items first.`
     );
   }
 
-  // Prevent deletion if property has containers
-  if (verifiedProperty.containers && verifiedProperty.containers.length > 0) {
+  // Prevent deletion if building has containers
+  if (verifiedBuilding.containers && verifiedBuilding.containers.length > 0) {
     return ApiError.badRequest(
-      `Cannot delete property with ${verifiedProperty.containers.length} container(s). Move or delete containers first.`
+      `Cannot delete building with ${verifiedBuilding.containers.length} container(s). Move or delete containers first.`
     );
   }
 
-  await inventoryService.deleteProperty(params!.id);
-  return NextResponse.json({ message: 'Property deleted successfully' });
+  await inventoryService.deleteBuilding(params!.id);
+  return NextResponse.json({ message: 'Building deleted successfully' });
 });

@@ -37,10 +37,10 @@ export class HistoryService {
         actorType: event.actorType || 'user',
         previousState: event.previousState,
         newState: event.newState,
-        fromPropertyId: event.fromPropertyId,
+        fromBuildingId: event.fromBuildingId,
         fromLocationId: event.fromLocationId,
         fromContainerId: event.fromContainerId,
-        toPropertyId: event.toPropertyId,
+        toBuildingId: event.toBuildingId,
         toLocationId: event.toLocationId,
         toContainerId: event.toContainerId,
         evidencePhotoUrl: event.evidencePhotoUrl,
@@ -101,7 +101,7 @@ export class HistoryService {
   async recordCreated(params: {
     itemId: string;
     actorId?: string;
-    propertyId?: string;
+    buildingId?: string;
     locationId?: string;
     containerId?: string;
     state?: string;
@@ -112,7 +112,7 @@ export class HistoryService {
       eventType: 'created',
       actorId: params.actorId,
       newState: params.state,
-      toPropertyId: params.propertyId,
+      toBuildingId: params.buildingId,
       toLocationId: params.locationId,
       toContainerId: params.containerId,
       evidencePhotoUrl: params.evidencePhotoUrl,
@@ -125,10 +125,10 @@ export class HistoryService {
   async recordMoved(params: {
     itemId: string;
     actorId?: string;
-    fromPropertyId?: string;
+    fromBuildingId?: string;
     fromLocationId?: string;
     fromContainerId?: string;
-    toPropertyId?: string;
+    toBuildingId?: string;
     toLocationId?: string;
     toContainerId?: string;
     evidencePhotoUrl?: string;
@@ -138,10 +138,10 @@ export class HistoryService {
       itemId: params.itemId,
       eventType: 'moved',
       actorId: params.actorId,
-      fromPropertyId: params.fromPropertyId,
+      fromBuildingId: params.fromBuildingId,
       fromLocationId: params.fromLocationId,
       fromContainerId: params.fromContainerId,
-      toPropertyId: params.toPropertyId,
+      toBuildingId: params.toBuildingId,
       toLocationId: params.toLocationId,
       toContainerId: params.toContainerId,
       evidencePhotoUrl: params.evidencePhotoUrl,
@@ -199,7 +199,7 @@ export class HistoryService {
     itemId: string;
     actorId?: string;
     containerId: string;
-    toPropertyId?: string;
+    toBuildingId?: string;
     toLocationId?: string;
     evidencePhotoUrl?: string;
   }): Promise<ItemHistory> {
@@ -210,7 +210,7 @@ export class HistoryService {
       previousState: 'PACKED',
       newState: 'ACTIVE',
       fromContainerId: params.containerId,
-      toPropertyId: params.toPropertyId,
+      toBuildingId: params.toBuildingId,
       toLocationId: params.toLocationId,
       evidencePhotoUrl: params.evidencePhotoUrl,
     });
@@ -247,7 +247,7 @@ export class HistoryService {
   async recordReturned(params: {
     itemId: string;
     actorId?: string;
-    propertyId?: string;
+    buildingId?: string;
     locationId?: string;
     notes?: string;
   }): Promise<ItemHistory> {
@@ -257,7 +257,7 @@ export class HistoryService {
       actorId: params.actorId,
       previousState: 'LOANED',
       newState: 'ACTIVE',
-      toPropertyId: params.propertyId,
+      toBuildingId: params.buildingId,
       toLocationId: params.locationId,
       notes: params.notes,
     });
@@ -381,7 +381,7 @@ export class HistoryService {
     itemId: string;
     actorId?: string;
     status?: 'confirmed' | 'moved' | 'not_found' | 'details_wrong';
-    propertyId?: string;
+    buildingId?: string;
     locationId?: string;
     containerId?: string;
     evidencePhotoUrl?: string;
@@ -391,7 +391,7 @@ export class HistoryService {
       itemId: params.itemId,
       eventType: 'verified',
       actorId: params.actorId,
-      toPropertyId: params.propertyId,
+      toBuildingId: params.buildingId,
       toLocationId: params.locationId,
       toContainerId: params.containerId,
       evidencePhotoUrl: params.evidencePhotoUrl,

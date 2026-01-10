@@ -27,7 +27,7 @@ type Location = {
   type?: string;
   description?: string;
   floor?: string;
-  property?: {
+  building?: {
     id: string;
     name: string;
   };
@@ -173,21 +173,21 @@ export default function LocationDetailPage() {
             <ol className="flex items-center gap-2 text-sm">
               <li>
                 <Link
-                  href="/properties"
+                  href="/buildings"
                   className="flex items-center gap-1 text-gray-500 hover:text-gray-700 min-h-[44px] min-w-[44px] justify-center"
-                  aria-label="All properties"
+                  aria-label="All buildings"
                 >
                   <Home className="w-4 h-4" aria-hidden="true" />
-                  <span className="hidden sm:inline">Properties</span>
+                  <span className="hidden sm:inline">Buildings</span>
                 </Link>
               </li>
               <ChevronRight className="w-4 h-4 text-gray-400" aria-hidden="true" />
               <li>
                 <Link
-                  href={`/properties/${params.id}`}
+                  href={`/buildings/${params.id}`}
                   className="text-gray-500 hover:text-gray-700 min-h-[44px] flex items-center"
                 >
-                  {location.property?.name || 'Property'}
+                  {location.building?.name || 'Building'}
                 </Link>
               </li>
               <ChevronRight className="w-4 h-4 text-gray-400" aria-hidden="true" />
@@ -202,9 +202,9 @@ export default function LocationDetailPage() {
           {/* Back button and title */}
           <div className="flex items-center gap-4">
             <Link
-              href={`/properties/${params.id}`}
+              href={`/buildings/${params.id}`}
               className="p-2 hover:bg-gray-100 rounded-lg transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center"
-              aria-label="Back to property"
+              aria-label="Back to building"
             >
               <ArrowLeft className="w-5 h-5" aria-hidden="true" />
             </Link>

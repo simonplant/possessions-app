@@ -1,11 +1,11 @@
 import { pgTable, text, timestamp, uuid, varchar } from 'drizzle-orm/pg-core';
-import { properties } from './properties';
+import { buildings } from './buildings';
 
 /**
  * Locations Table
  *
- * Fixed areas within properties (rooms, zones, shelves, sections)
- * PRD: "Location — Fixed area within a Property"
+ * Fixed areas within buildings (rooms, zones, shelves, sections)
+ * PRD: "Location — Fixed area within a Building"
  *
  * Examples:
  * - Home: Living Room, Master Bedroom, Garage
@@ -14,9 +14,9 @@ import { properties } from './properties';
  */
 export const locations = pgTable('locations', {
   id: uuid('id').defaultRandom().primaryKey(),
-  propertyId: uuid('property_id')
+  buildingId: uuid('building_id')
     .notNull()
-    .references(() => properties.id, { onDelete: 'cascade' }),
+    .references(() => buildings.id, { onDelete: 'cascade' }),
 
   // Basic info
   name: varchar('name', { length: 255 }).notNull(),

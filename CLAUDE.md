@@ -11,7 +11,7 @@
 
 ### Completed Features
 
-✅ **Core Schema**: properties → locations → containers → items with history tracking
+✅ **Core Schema**: buildings → locations → containers → items with history tracking
 ✅ **Moving Workflow**: Project and task management for moves
 ✅ **API Layer**: 55 RESTful endpoints with authentication
 ✅ **UI Pages**: 28 pages covering inventory, analytics, insurance, and workflows
@@ -40,7 +40,7 @@
 ### Core Hierarchy
 
 ```
-User → Property → Location → Item
+User → Building → Location → Item
                          ↓
                    Container → Item
                          ↓
@@ -54,8 +54,8 @@ Item → Valuation (history)
 ### Tables (12 schema files)
 
 - **users** - User accounts and authentication
-- **properties** - Homes, storage units, offices (unified)
-- **locations** - Fixed areas within properties (rooms, zones, shelves)
+- **buildings** - Homes, storage units, offices (unified)
+- **locations** - Fixed areas within buildings (rooms, zones, shelves)
 - **containers** - Movable storage units (boxes, bins, suitcases)
 - **items** - Possessions with state tracking
 - **item_history** - Immutable event log (append-only)
@@ -78,7 +78,7 @@ Item → Valuation (history)
 
 Services handle all business logic:
 
-- **InventoryService** - Properties, locations, containers, items CRUD
+- **InventoryService** - Buildings, locations, containers, items CRUD
 - **HistoryService** - Immutable event logging ("Truth Over Time")
 - **MovingService** - Moving projects and tasks
 - **VisionService** - Image analysis with Claude Vision API
@@ -125,7 +125,7 @@ Next.js API routes act as API Gateway with 55 endpoints:
 
 **Core Resources:**
 
-- `/api/properties` - Property CRUD, `/api/properties/[id]/locations` - Nested locations
+- `/api/buildings` - Building CRUD, `/api/buildings/[id]/locations` - Nested locations
 - `/api/locations/[id]` - Location management
 - `/api/containers` - Container CRUD, batch-create, seal/unseal, move
 - `/api/items` - Item CRUD, bulk operations
@@ -362,7 +362,7 @@ The `plan/` directory contains the prioritized backlog:
 
 ```typescript
 await inventoryService.createItemWithHistory({
-  itemData: { name, currentPropertyId, state: 'ACTIVE', ... },
+  itemData: { name, currentBuildingId, state: 'ACTIVE', ... },
   actorId: session.user.id,
   evidencePhotoUrl: 'https://...',
 });
@@ -373,7 +373,7 @@ await inventoryService.createItemWithHistory({
 ```typescript
 await inventoryService.moveItem({
   itemId,
-  toPropertyId,
+  toBuildingId,
   toLocationId,
   actorId: session.user.id,
   evidencePhotoUrl: 'https://...',
@@ -477,7 +477,7 @@ scripts/
 src/
 ├── app/
 │   ├── (app)/              # Authenticated pages (28 pages)
-│   │   ├── properties/     # Properties UI
+│   │   ├── buildings/      # Buildings UI
 │   │   ├── containers/     # Containers UI (including quick-create)
 │   │   ├── items/          # Items UI
 │   │   ├── search/         # Search page
@@ -492,7 +492,7 @@ src/
 │   │   ├── error.tsx       # Page-level error boundary
 │   │   └── __tests__/      # Page tests
 │   ├── api/                # API routes (55 endpoints)
-│   │   ├── properties/     # Properties endpoints
+│   │   ├── buildings/      # Buildings endpoints
 │   │   ├── containers/     # Containers (CRUD, batch, seal/unseal)
 │   │   ├── locations/      # Locations endpoints
 │   │   ├── items/          # Items (CRUD, workflows, bulk)

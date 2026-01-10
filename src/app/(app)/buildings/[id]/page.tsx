@@ -19,7 +19,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 
-type Property = {
+type Building = {
   id: string;
   name: string;
   type: string;
@@ -49,31 +49,31 @@ type Location = {
 // Helper to count items and containers per location
 function getLocationCounts(
   locationId: string,
-  items?: Property['items'],
-  containers?: Property['containers']
+  items?: Building['items'],
+  containers?: Building['containers']
 ) {
   const itemCount = items?.filter((i) => i.currentLocationId === locationId).length || 0;
   const containerCount = containers?.filter((c) => c.currentLocationId === locationId).length || 0;
   return { itemCount, containerCount };
 }
 
-export default function PropertyDetailPage() {
+export default function BuildingDetailPage() {
   const params = useParams();
   const router = useRouter();
-  const [property, setProperty] = useState<Property | null>(null);
+  const [building, setBuilding] = useState<Building | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  async function loadProperty() {
+  async function loadBuilding() {
     try {
-      const response = await fetch(`/api/properties/${params.id}`);
+      const response = await fetch(`/api/buildings/${params.id}`);
       if (!response.ok) {
-        throw new Error('Failed to load property');
+        throw new Error('Failed to load building');
       }
       const data = await response.json();
-      setProperty(data.data);
+      setBuilding(data.data);
     } catch (err) {
-      setError('Failed to load property');
+      setError('Failed to load building');
       console.error(err);
     } finally {
       setLoading(false);
@@ -81,31 +81,31 @@ export default function PropertyDetailPage() {
   }
 
   useEffect(() => {
-    loadProperty();
+    loadBuilding();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [params.id]);
 
   async function handleDelete() {
     if (
       !confirm(
-        'Are you sure you want to delete this property? This will also delete all locations within it.'
+        'Are you sure you want to delete this building? This will also delete all locations within it.'
       )
     ) {
       return;
     }
 
     try {
-      const response = await fetch(`/api/properties/${params.id}`, {
+      const response = await fetch(`/api/buildings/${params.id}`, {
         method: 'DELETE',
       });
 
       if (!response.ok) {
-        throw new Error('Failed to delete property');
+        throw new Error('Failed to delete building');
       }
 
-      router.push('/properties');
+      router.push('/buildings');
     } catch (err) {
-      alert('Failed to delete property');
+      alert('Failed to delete building');
       console.error(err);
     }
   }
@@ -157,7 +157,7 @@ export default function PropertyDetailPage() {
     );
   }
 
-  if (error || !property) {
+  if (error || !building) {
     return (
       <div className="flex items-center justify-center py-12">
         <div
@@ -166,13 +166,13 @@ export default function PropertyDetailPage() {
           aria-live="assertive"
         >
           <AlertCircle className="h-5 w-5 shrink-0" aria-hidden="true" />
-          <span>{error || 'Property not found'}</span>
+          <span>{error || 'Building not found'}</span>
         </div>
       </div>
     );
   }
 
-  const propertyTypeLabels = {
+  const buildingTypeLabels = {
     home: 'Home',
     storage_unit: 'Storage Unit',
     office: 'Office',
@@ -184,19 +184,19 @@ export default function PropertyDetailPage() {
       {/* Header */}
       <div className="flex items-center gap-4">
         <Button variant="ghost" size="icon" asChild>
-          <Link href="/properties">
+          <Link href="/buildings">
             <ArrowLeft className="h-5 w-5" />
           </Link>
         </Button>
         <div className="flex-1">
           <div className="flex items-center gap-3">
-            <h1 className="text-3xl font-bold tracking-tight">{property.name}</h1>
+            <h1 className="text-3xl font-bold tracking-tight">{building.name}</h1>
             <Badge variant="secondary">
-              {propertyTypeLabels[property.type as keyof typeof propertyTypeLabels] ||
-                property.type}
+              {buildingTypeLabels[building.type as keyof typeof buildingTypeLabels] ||
+                building.type}
             </Badge>
           </div>
-          {property.address && <p className="mt-1 text-muted-foreground">{property.address}</p>}
+          {building.address && <p className="mt-1 text-muted-foreground">{building.address}</p>}
         </div>
 
         <Button
@@ -214,22 +214,22 @@ export default function PropertyDetailPage() {
         <Card>
           <CardContent className="pt-6">
             <div className="text-sm text-muted-foreground">Locations</div>
-            <div className="text-2xl font-bold mt-1">{property.locations?.length || 0}</div>
+            <div className="text-2xl font-bold mt-1">{building.locations?.length || 0}</div>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="pt-6">
             <div className="text-sm text-muted-foreground">Items</div>
-            <div className="text-2xl font-bold mt-1">{property.items?.length || 0}</div>
+            <div className="text-2xl font-bold mt-1">{building.items?.length || 0}</div>
           </CardContent>
         </Card>
-        {property.monthlyCost && (
+        {building.monthlyCost && (
           <Card>
             <CardContent className="pt-6">
               <div className="text-sm text-muted-foreground">Monthly Cost</div>
               <div className="text-2xl font-bold mt-1 flex items-center gap-1">
                 <DollarSign className="h-5 w-5" />
-                {property.monthlyCost}
+                {building.monthlyCost}
               </div>
             </CardContent>
           </Card>
@@ -237,7 +237,7 @@ export default function PropertyDetailPage() {
       </div>
 
       {/* Enhanced Cost Display */}
-      {property.monthlyCost && parseFloat(property.monthlyCost) > 0 && (
+      {building.monthlyCost && parseFloat(building.monthlyCost) > 0 && (
         <Card className="border-primary/20 bg-primary/5">
           <CardContent className="pt-6">
             <div className="flex items-center justify-between">
@@ -246,10 +246,10 @@ export default function PropertyDetailPage() {
                   <DollarSign className="h-5 w-5" />
                   Storage Cost
                 </h3>
-                {property.costStartDate && (
+                {building.costStartDate && (
                   <p className="text-sm text-muted-foreground mt-1">
                     Active since{' '}
-                    {new Date(property.costStartDate).toLocaleDateString('en-US', {
+                    {new Date(building.costStartDate).toLocaleDateString('en-US', {
                       year: 'numeric',
                       month: 'long',
                       day: 'numeric',
@@ -259,15 +259,15 @@ export default function PropertyDetailPage() {
               </div>
               <div className="text-right">
                 <p className="text-2xl font-bold">
-                  ${parseFloat(property.monthlyCost).toFixed(2)}
+                  ${parseFloat(building.monthlyCost).toFixed(2)}
                   <span className="text-sm font-normal text-muted-foreground">/month</span>
                 </p>
-                {property.costStartDate && (
+                {building.costStartDate && (
                   <p className="text-sm text-muted-foreground mt-1">
                     Total: $
                     {(
-                      differenceInMonths(new Date(), new Date(property.costStartDate)) *
-                      parseFloat(property.monthlyCost)
+                      differenceInMonths(new Date(), new Date(building.costStartDate)) *
+                      parseFloat(building.monthlyCost)
                     ).toFixed(2)}
                   </p>
                 )}
@@ -283,11 +283,11 @@ export default function PropertyDetailPage() {
           <div>
             <CardTitle>Locations</CardTitle>
             <p className="text-muted-foreground text-sm mt-1">
-              Rooms, zones, and areas within this property
+              Rooms, zones, and areas within this building
             </p>
           </div>
           <Button asChild>
-            <Link href={`/properties/${params.id}/locations/setup`}>
+            <Link href={`/buildings/${params.id}/locations/setup`}>
               <Plus className="h-4 w-4 mr-2" />
               <span className="hidden sm:inline">Add Locations</span>
               <span className="sm:hidden">Add</span>
@@ -295,26 +295,26 @@ export default function PropertyDetailPage() {
           </Button>
         </CardHeader>
         <CardContent>
-          {!property.locations || property.locations.length === 0 ? (
+          {!building.locations || building.locations.length === 0 ? (
             <div className="text-center py-12 bg-muted/50 rounded-lg border-2 border-dashed">
               <MapPin className="h-12 w-12 text-muted-foreground mx-auto mb-3" />
               <p className="text-muted-foreground">No locations yet</p>
               <p className="text-sm text-muted-foreground mt-1">
-                Add locations to organize items within this property
+                Add locations to organize items within this building
               </p>
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {property.locations.map((location) => {
+              {building.locations.map((location) => {
                 const { itemCount, containerCount } = getLocationCounts(
                   location.id,
-                  property.items,
-                  property.containers
+                  building.items,
+                  building.containers
                 );
                 return (
                   <Link
                     key={location.id}
-                    href={`/properties/${params.id}/locations/${location.id}`}
+                    href={`/buildings/${params.id}/locations/${location.id}`}
                     className="block border rounded-lg p-4 hover:bg-accent/50 transition-colors min-h-[44px]"
                   >
                     <div className="flex items-start gap-3">
@@ -356,13 +356,13 @@ export default function PropertyDetailPage() {
       </Card>
 
       {/* Notes */}
-      {property.notes && (
+      {building.notes && (
         <Card>
           <CardHeader>
             <CardTitle>Notes</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="whitespace-pre-wrap">{property.notes}</p>
+            <p className="whitespace-pre-wrap">{building.notes}</p>
           </CardContent>
         </Card>
       )}

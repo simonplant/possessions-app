@@ -15,7 +15,7 @@ export const POST = withAuth<RouteParams>(async (request, { userId }, params) =>
   if (!parsed.success) return parsed.response;
 
   const body = parsed.data;
-  const { status, newLocationId, newPropertyId, evidencePhotoUrl, notes } = body;
+  const { status, newLocationId, newBuildingId, evidencePhotoUrl, notes } = body;
 
   if (!status || !['confirmed', 'moved', 'not_found', 'details_wrong'].includes(status as string)) {
     return ApiError.badRequest(
@@ -33,7 +33,7 @@ export const POST = withAuth<RouteParams>(async (request, { userId }, params) =>
     actorId: userId,
     status: status as 'confirmed' | 'moved' | 'not_found' | 'details_wrong',
     newLocationId: newLocationId as string | undefined,
-    newPropertyId: newPropertyId as string | undefined,
+    newBuildingId: newBuildingId as string | undefined,
     evidencePhotoUrl: evidencePhotoUrl as string | undefined,
     notes: notes as string | undefined,
   });

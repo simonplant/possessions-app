@@ -13,7 +13,7 @@ export const GET = withAuth(async (request, { userId }) => {
 
   const [monthlyCosts, costsByType, trends, efficiency] = await Promise.all([
     analyticsService.getMonthlyStorageCosts(userId),
-    analyticsService.getCostsByPropertyType(userId),
+    analyticsService.getCostsByBuildingType(userId),
     analyticsService.getCostTrends(userId, range),
     analyticsService.getCostEfficiency(userId),
   ]);

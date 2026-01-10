@@ -10,7 +10,7 @@ import {
   cleanDatabase,
   closeTestDb,
   createTestUser,
-  createTestProperty,
+  createTestBuilding,
   createTestLocation,
   createTestContainer,
   createTestItem,
@@ -35,56 +35,56 @@ describe('InventoryService', () => {
     await closeTestDb();
   });
 
-  describe('Property Operations', () => {
-    it('should create a property', async () => {
-      const property = await service.createProperty({
+  describe('Building Operations', () => {
+    it('should create a building', async () => {
+      const building = await service.createBuilding({
         userId: testUserId,
         name: 'My Home',
         type: 'home',
         address: '123 Main St',
       });
 
-      expect(property).toMatchObject({
+      expect(building).toMatchObject({
         name: 'My Home',
         type: 'home',
         address: '123 Main St',
         userId: testUserId,
       });
-      expect(property.id).toBeDefined();
-      expect(property.createdAt).toBeDefined();
+      expect(building.id).toBeDefined();
+      expect(building.createdAt).toBeDefined();
     });
 
-    it('should get a property by id with relations', async () => {
-      const created = await createTestProperty(testUserId, {
+    it('should get a building by id with relations', async () => {
+      const created = await createTestBuilding(testUserId, {
         name: 'Storage Unit A',
         type: 'storage_unit',
       });
 
-      // Create a location in this property
+      // Create a location in this building
       await createTestLocation(created.id, { name: 'Shelf 1' });
 
-      const property = await service.getProperty(created.id);
+      const foundBuilding = await service.getBuilding(created.id);
 
-      expect(property).toBeDefined();
-      expect(property?.name).toBe('Storage Unit A');
-      expect(property?.locations).toHaveLength(1);
-      expect(property?.locations[0].name).toBe('Shelf 1');
+      expect(foundBuilding).toBeDefined();
+      expect(foundBuilding?.name).toBe('Storage Unit A');
+      expect(foundBuilding?.locations).toHaveLength(1);
+      expect(foundBuilding?.locations[0].name).toBe('Shelf 1');
     });
 
-    it('should get all properties for a user', async () => {
-      await createTestProperty(testUserId, { name: 'Home' });
-      await createTestProperty(testUserId, { name: 'Storage' });
+    it('should get all buildings for a user', async () => {
+      await createTestBuilding(testUserId, { name: 'Home' });
+      await createTestBuilding(testUserId, { name: 'Storage' });
 
-      const properties = await service.getUserProperties(testUserId);
+      const buildings = await service.getUserBuildings(testUserId);
 
-      expect(properties).toHaveLength(2);
-      expect(properties.map((p) => p.name).sort()).toEqual(['Home', 'Storage']);
+      expect(buildings).toHaveLength(2);
+      expect(buildings.map((b) => b.name).sort()).toEqual(['Home', 'Storage']);
     });
 
-    it('should update a property', async () => {
-      const property = await createTestProperty(testUserId, { name: 'Old Name' });
+    it('should update a building', async () => {
+      const building = await createTestBuilding(testUserId, { name: 'Old Name' });
 
-      const updated = await service.updateProperty(property.id, {
+      const updated = await service.updateBuilding(building.id, {
         name: 'New Name',
         address: '456 Oak Ave',
       });
@@ -93,17 +93,17 @@ describe('InventoryService', () => {
       expect(updated.address).toBe('456 Oak Ave');
     });
 
-    it('should delete a property', async () => {
-      const property = await createTestProperty(testUserId);
+    it('should delete a building', async () => {
+      const building = await createTestBuilding(testUserId);
 
-      await service.deleteProperty(property.id);
+      await service.deleteBuilding(building.id);
 
-      const found = await service.getProperty(property.id);
+      const found = await service.getBuilding(building.id);
       expect(found).toBeUndefined();
     });
 
-    it('should track monthly cost for properties', async () => {
-      const property = await service.createProperty({
+    it('should track monthly cost for buildings', async () => {
+      const building = await service.createBuilding({
         userId: testUserId,
         name: 'Storage Unit',
         type: 'storage_unit',
@@ -111,24 +111,24 @@ describe('InventoryService', () => {
         costStartDate: '2026-01-01',
       });
 
-      expect(property.monthlyCost).toBe('150.00');
-      expect(property.costStartDate).toBe('2026-01-01');
+      expect(building.monthlyCost).toBe('150.00');
+      expect(building.costStartDate).toBe('2026-01-01');
     });
   });
 
   describe('Location Operations', () => {
-    it('should create a location in a property', async () => {
-      const property = await createTestProperty(testUserId);
+    it('should create a location in a building', async () => {
+      const building = await createTestBuilding(testUserId);
 
       const location = await service.createLocation({
-        propertyId: property.id,
+        buildingId: building.id,
         name: 'Master Bedroom',
         type: 'room',
         description: 'Second floor',
       });
 
       expect(location).toMatchObject({
-        propertyId: property.id,
+        buildingId: building.id,
         name: 'Master Bedroom',
         type: 'room',
         description: 'Second floor',
@@ -136,31 +136,31 @@ describe('InventoryService', () => {
     });
 
     it('should get a location by id with relations', async () => {
-      const property = await createTestProperty(testUserId);
-      const created = await createTestLocation(property.id, { name: 'Kitchen' });
+      const building = await createTestBuilding(testUserId);
+      const created = await createTestLocation(building.id, { name: 'Kitchen' });
 
       const location = await service.getLocation(created.id);
 
       expect(location).toBeDefined();
       expect(location?.name).toBe('Kitchen');
-      expect(location?.property).toBeDefined();
-      expect(location?.property.id).toBe(property.id);
+      expect(location?.building).toBeDefined();
+      expect(location?.building.id).toBe(building.id);
     });
 
-    it('should get all locations for a property', async () => {
-      const property = await createTestProperty(testUserId);
-      await createTestLocation(property.id, { name: 'Room 1' });
-      await createTestLocation(property.id, { name: 'Room 2' });
+    it('should get all locations for a building', async () => {
+      const building = await createTestBuilding(testUserId);
+      await createTestLocation(building.id, { name: 'Room 1' });
+      await createTestLocation(building.id, { name: 'Room 2' });
 
-      const locations = await service.getPropertyLocations(property.id);
+      const locations = await service.getBuildingLocations(building.id);
 
       expect(locations).toHaveLength(2);
       expect(locations.map((l) => l.name).sort()).toEqual(['Room 1', 'Room 2']);
     });
 
     it('should update a location', async () => {
-      const property = await createTestProperty(testUserId);
-      const location = await createTestLocation(property.id, { name: 'Old' });
+      const building = await createTestBuilding(testUserId);
+      const location = await createTestLocation(building.id, { name: 'Old' });
 
       const updated = await service.updateLocation(location.id, {
         name: 'Updated Location',
@@ -172,8 +172,8 @@ describe('InventoryService', () => {
     });
 
     it('should delete a location', async () => {
-      const property = await createTestProperty(testUserId);
-      const location = await createTestLocation(property.id);
+      const building = await createTestBuilding(testUserId);
+      const location = await createTestLocation(building.id);
 
       await service.deleteLocation(location.id);
 
@@ -184,12 +184,12 @@ describe('InventoryService', () => {
 
   describe('Container Operations', () => {
     it('should create a container', async () => {
-      const property = await createTestProperty(testUserId);
-      const location = await createTestLocation(property.id);
+      const building = await createTestBuilding(testUserId);
+      const location = await createTestLocation(building.id);
 
       const container = await service.createContainer({
         userId: testUserId,
-        currentPropertyId: property.id,
+        currentBuildingId: building.id,
         currentLocationId: location.id,
         name: 'Moving Box #1',
         type: 'box',
@@ -198,7 +198,7 @@ describe('InventoryService', () => {
 
       expect(container).toMatchObject({
         userId: testUserId,
-        currentPropertyId: property.id,
+        currentBuildingId: building.id,
         currentLocationId: location.id,
         name: 'Moving Box #1',
         type: 'box',
@@ -207,8 +207,8 @@ describe('InventoryService', () => {
     });
 
     it('should get a container by id with relations', async () => {
-      const property = await createTestProperty(testUserId);
-      const created = await createTestContainer(testUserId, property.id, {
+      const building = await createTestBuilding(testUserId);
+      const created = await createTestContainer(testUserId, building.id, {
         name: 'Box A',
       });
 
@@ -216,14 +216,14 @@ describe('InventoryService', () => {
 
       expect(container).toBeDefined();
       expect(container?.name).toBe('Box A');
-      expect(container?.currentProperty).toBeDefined();
-      expect(container?.currentProperty?.id).toBe(property.id);
+      expect(container?.currentBuilding).toBeDefined();
+      expect(container?.currentBuilding?.id).toBe(building.id);
     });
 
     it('should get all containers for a user', async () => {
-      const property = await createTestProperty(testUserId);
-      await createTestContainer(testUserId, property.id, { name: 'Box 1' });
-      await createTestContainer(testUserId, property.id, { name: 'Box 2' });
+      const building = await createTestBuilding(testUserId);
+      await createTestContainer(testUserId, building.id, { name: 'Box 1' });
+      await createTestContainer(testUserId, building.id, { name: 'Box 2' });
 
       const containers = await service.getUserContainers(testUserId);
 
@@ -232,8 +232,8 @@ describe('InventoryService', () => {
     });
 
     it('should update a container', async () => {
-      const property = await createTestProperty(testUserId);
-      const container = await createTestContainer(testUserId, property.id);
+      const building = await createTestBuilding(testUserId);
+      const container = await createTestContainer(testUserId, building.id);
 
       const updated = await service.updateContainer(container.id, {
         name: 'Updated Box',
@@ -245,8 +245,8 @@ describe('InventoryService', () => {
     });
 
     it('should delete a container', async () => {
-      const property = await createTestProperty(testUserId);
-      const container = await createTestContainer(testUserId, property.id);
+      const building = await createTestBuilding(testUserId);
+      const container = await createTestContainer(testUserId, building.id);
 
       await service.deleteContainer(container.id);
 
@@ -255,8 +255,8 @@ describe('InventoryService', () => {
     });
 
     it('should seal a container', async () => {
-      const property = await createTestProperty(testUserId);
-      const container = await createTestContainer(testUserId, property.id);
+      const building = await createTestBuilding(testUserId);
+      const container = await createTestContainer(testUserId, building.id);
 
       const sealed = await service.sealContainer(container.id);
 
@@ -264,8 +264,8 @@ describe('InventoryService', () => {
     });
 
     it('should unseal a container', async () => {
-      const property = await createTestProperty(testUserId);
-      const container = await createTestContainer(testUserId, property.id, {
+      const building = await createTestBuilding(testUserId);
+      const container = await createTestContainer(testUserId, building.id, {
         isSealed: true,
       });
 
@@ -275,20 +275,20 @@ describe('InventoryService', () => {
     });
 
     it('should move a container to a new location', async () => {
-      const property1 = await createTestProperty(testUserId, { name: 'Home' });
-      const property2 = await createTestProperty(testUserId, { name: 'Storage' });
-      const location2 = await createTestLocation(property2.id, { name: 'Shelf A' });
+      const building1 = await createTestBuilding(testUserId, { name: 'Home' });
+      const building2 = await createTestBuilding(testUserId, { name: 'Storage' });
+      const location2 = await createTestLocation(building2.id, { name: 'Shelf A' });
 
-      const container = await createTestContainer(testUserId, property1.id);
+      const container = await createTestContainer(testUserId, building1.id);
 
       const moved = await service.moveContainer({
         containerId: container.id,
-        toPropertyId: property2.id,
+        toBuildingId: building2.id,
         toLocationId: location2.id,
         actorId: testUserId,
       });
 
-      expect(moved.currentPropertyId).toBe(property2.id);
+      expect(moved.currentBuildingId).toBe(building2.id);
       expect(moved.currentLocationId).toBe(location2.id);
     });
 
@@ -296,7 +296,7 @@ describe('InventoryService', () => {
       await expect(
         service.moveContainer({
           containerId: '00000000-0000-0000-0000-000000000000',
-          toPropertyId: '00000000-0000-0000-0000-000000000000',
+          toBuildingId: '00000000-0000-0000-0000-000000000000',
         })
       ).rejects.toThrow('Container not found');
     });
@@ -304,13 +304,13 @@ describe('InventoryService', () => {
 
   describe('Item Operations', () => {
     it('should create an item', async () => {
-      const property = await createTestProperty(testUserId);
-      const location = await createTestLocation(property.id);
+      const building = await createTestBuilding(testUserId);
+      const location = await createTestLocation(building.id);
 
       const item = await service.createItem({
         userId: testUserId,
         name: 'Coffee Maker',
-        currentPropertyId: property.id,
+        currentBuildingId: building.id,
         currentLocationId: location.id,
         category: 'Kitchen',
         state: 'ACTIVE',
@@ -320,7 +320,7 @@ describe('InventoryService', () => {
       expect(item).toMatchObject({
         userId: testUserId,
         name: 'Coffee Maker',
-        currentPropertyId: property.id,
+        currentBuildingId: building.id,
         currentLocationId: location.id,
         category: 'Kitchen',
         state: 'ACTIVE',
@@ -387,25 +387,25 @@ describe('InventoryService', () => {
 
   describe('Item Operations with History Tracking', () => {
     it('should move an item and track location change', async () => {
-      const property1 = await createTestProperty(testUserId, { name: 'Home' });
-      const location1 = await createTestLocation(property1.id, { name: 'Bedroom' });
-      const property2 = await createTestProperty(testUserId, { name: 'Storage' });
-      const location2 = await createTestLocation(property2.id, { name: 'Unit A' });
+      const building1 = await createTestBuilding(testUserId, { name: 'Home' });
+      const location1 = await createTestLocation(building1.id, { name: 'Bedroom' });
+      const building2 = await createTestBuilding(testUserId, { name: 'Storage' });
+      const location2 = await createTestLocation(building2.id, { name: 'Unit A' });
 
       const item = await createTestItem(testUserId, {
-        currentPropertyId: property1.id,
+        currentBuildingId: building1.id,
         currentLocationId: location1.id,
       });
 
       const moved = await service.moveItem({
         itemId: item.id,
-        toPropertyId: property2.id,
+        toBuildingId: building2.id,
         toLocationId: location2.id,
         actorId: testUserId,
         notes: 'Moving to storage',
       });
 
-      expect(moved.currentPropertyId).toBe(property2.id);
+      expect(moved.currentBuildingId).toBe(building2.id);
       expect(moved.currentLocationId).toBe(location2.id);
     });
 
@@ -413,7 +413,7 @@ describe('InventoryService', () => {
       await expect(
         service.moveItem({
           itemId: '00000000-0000-0000-0000-000000000000',
-          toPropertyId: '00000000-0000-0000-0000-000000000000',
+          toBuildingId: '00000000-0000-0000-0000-000000000000',
         })
       ).rejects.toThrow('Item not found');
     });
@@ -474,26 +474,26 @@ describe('InventoryService', () => {
   });
 
   describe('Cascade Deletes', () => {
-    it('should cascade delete locations when property is deleted', async () => {
-      const property = await createTestProperty(testUserId);
-      const location = await createTestLocation(property.id);
+    it('should cascade delete locations when building is deleted', async () => {
+      const building = await createTestBuilding(testUserId);
+      const location = await createTestLocation(building.id);
 
-      await service.deleteProperty(property.id);
+      await service.deleteBuilding(building.id);
 
       const foundLocation = await service.getLocation(location.id);
       expect(foundLocation).toBeUndefined();
     });
 
-    it('should set null on items when property is deleted', async () => {
-      const property = await createTestProperty(testUserId);
+    it('should set null on items when building is deleted', async () => {
+      const building = await createTestBuilding(testUserId);
       const item = await createTestItem(testUserId, {
-        currentPropertyId: property.id,
+        currentBuildingId: building.id,
       });
 
-      await service.deleteProperty(property.id);
+      await service.deleteBuilding(building.id);
 
       const foundItem = await service.getItem(item.id);
-      expect(foundItem?.currentPropertyId).toBeNull();
+      expect(foundItem?.currentBuildingId).toBeNull();
     });
   });
 });

@@ -262,29 +262,29 @@ export class InsuranceService {
     covered: number;
     uncovered: number;
     coveragePercent: number;
-    byProperty: Record<string, { total: number; covered: number }>;
+    byBuilding: Record<string, { total: number; covered: number }>;
   }> {
     const userItems = await this.db.query.items.findMany({
       where: eq(items.userId, userId),
       with: {
         insurance: true,
-        currentProperty: true,
+        currentBuilding: true,
       },
     });
 
     let total = 0;
     let covered = 0;
-    const byProperty: Record<string, { total: number; covered: number }> = {};
+    const byBuilding: Record<string, { total: number; covered: number }> = {};
 
     for (const item of userItems) {
       const value = parseFloat(item.currentValue?.toString() || item.value?.toString() || '0');
       total += value;
 
-      const propertyName = item.currentProperty?.name || 'No Property';
-      if (!byProperty[propertyName]) {
-        byProperty[propertyName] = { total: 0, covered: 0 };
+      const buildingName = item.currentBuilding?.name || 'No Building';
+      if (!byBuilding[buildingName]) {
+        byBuilding[buildingName] = { total: 0, covered: 0 };
       }
-      byProperty[propertyName].total += value;
+      byBuilding[buildingName].total += value;
 
       if (item.insurance && item.insurance.length > 0) {
         // Use the covered value from insurance, or fall back to item value
@@ -292,7 +292,7 @@ export class InsuranceService {
           return sum + parseFloat(ins.coveredValue?.toString() || value.toString());
         }, 0);
         covered += coveredValue;
-        byProperty[propertyName].covered += coveredValue;
+        byBuilding[buildingName].covered += coveredValue;
       }
     }
 
@@ -301,7 +301,7 @@ export class InsuranceService {
       covered: Math.round(covered * 100) / 100,
       uncovered: Math.round((total - covered) * 100) / 100,
       coveragePercent: total > 0 ? Math.round((covered / total) * 100) : 0,
-      byProperty,
+      byBuilding,
     };
   }
 
@@ -315,7 +315,7 @@ export class InsuranceService {
   async generateInventoryReport(
     userId: string,
     options?: {
-      propertyId?: string;
+      buildingId?: string;
       categoryFilter?: string;
       minValue?: number;
       policyId?: string;
@@ -348,7 +348,7 @@ export class InsuranceService {
     const userItems = await this.db.query.items.findMany({
       where: and(...whereConditions),
       with: {
-        currentProperty: true,
+        currentBuilding: true,
         currentLocation: true,
         currentContainer: true,
         insurance: true,
@@ -358,8 +358,8 @@ export class InsuranceService {
     // Apply filters
     let filteredItems = userItems;
 
-    if (options?.propertyId) {
-      filteredItems = filteredItems.filter((i) => i.currentPropertyId === options.propertyId);
+    if (options?.buildingId) {
+      filteredItems = filteredItems.filter((i) => i.currentBuildingId === options.buildingId);
     }
 
     if (options?.categoryFilter) {
@@ -398,7 +398,7 @@ export class InsuranceService {
 
       // Location summary
       const location =
-        [item.currentProperty?.name, item.currentLocation?.name, item.currentContainer?.name]
+        [item.currentBuilding?.name, item.currentLocation?.name, item.currentContainer?.name]
           .filter(Boolean)
           .join(' > ') || 'Unknown';
 

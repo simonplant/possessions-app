@@ -37,7 +37,7 @@ export async function cleanDatabase() {
   await db.delete(schema.movingProjects);
   await db.delete(schema.containers);
   await db.delete(schema.locations);
-  await db.delete(schema.properties);
+  await db.delete(schema.buildings);
   await db.delete(schema.users);
 }
 
@@ -72,37 +72,37 @@ export async function createTestUser(overrides?: Partial<typeof schema.users.$in
 }
 
 /**
- * Create a test property
+ * Create a test building
  */
-export async function createTestProperty(
+export async function createTestBuilding(
   userId: string,
-  overrides?: Partial<typeof schema.properties.$inferInsert>
+  overrides?: Partial<typeof schema.buildings.$inferInsert>
 ) {
   const db = getTestDb();
-  const [property] = await db
-    .insert(schema.properties)
+  const [building] = await db
+    .insert(schema.buildings)
     .values({
       userId,
-      name: 'Test Property',
+      name: 'Test Building',
       type: 'home',
       ...overrides,
     })
     .returning();
-  return property;
+  return building;
 }
 
 /**
  * Create a test location
  */
 export async function createTestLocation(
-  propertyId: string,
+  buildingId: string,
   overrides?: Partial<typeof schema.locations.$inferInsert>
 ) {
   const db = getTestDb();
   const [location] = await db
     .insert(schema.locations)
     .values({
-      propertyId,
+      buildingId,
       name: 'Test Location',
       type: 'room',
       ...overrides,
@@ -116,7 +116,7 @@ export async function createTestLocation(
  */
 export async function createTestContainer(
   userId: string,
-  propertyId: string,
+  buildingId: string,
   overrides?: Partial<typeof schema.containers.$inferInsert>
 ) {
   const db = getTestDb();
@@ -124,7 +124,7 @@ export async function createTestContainer(
     .insert(schema.containers)
     .values({
       userId,
-      currentPropertyId: propertyId,
+      currentBuildingId: buildingId,
       name: 'Test Container',
       type: 'box',
       ...overrides,

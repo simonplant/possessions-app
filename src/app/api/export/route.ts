@@ -13,12 +13,12 @@ export const GET = withAuth(async (request, { userId }) => {
   const userItems = (await db.query.items.findMany({
     where: eq(items.userId, userId),
     with: {
-      currentProperty: true,
+      currentBuilding: true,
       currentLocation: {
-        with: { property: true },
+        with: { building: true },
       },
       currentContainer: {
-        with: { currentProperty: true },
+        with: { currentBuilding: true },
       },
     },
     orderBy: (items, { desc }) => [desc(items.createdAt)],
@@ -47,11 +47,11 @@ export const GET = withAuth(async (request, { userId }) => {
 
       if (item.currentLocation) {
         locationType = 'Location';
-        location = `${item.currentLocation.property?.name ?? item.currentProperty?.name ?? 'Unknown'} - ${item.currentLocation.name}`;
+        location = `${item.currentLocation.building?.name ?? item.currentBuilding?.name ?? 'Unknown'} - ${item.currentLocation.name}`;
       } else if (item.currentContainer) {
         locationType = 'Container';
-        location = item.currentContainer.currentProperty
-          ? `${item.currentContainer.currentProperty.name} - ${item.currentContainer.name}`
+        location = item.currentContainer.currentBuilding
+          ? `${item.currentContainer.currentBuilding.name} - ${item.currentContainer.name}`
           : item.currentContainer.name;
       }
 
@@ -96,13 +96,13 @@ export const GET = withAuth(async (request, { userId }) => {
         location: item.currentLocation
           ? {
               type: 'location',
-              property: item.currentLocation.property?.name ?? item.currentProperty?.name,
+              building: item.currentLocation.building?.name ?? item.currentBuilding?.name,
               location: item.currentLocation.name,
             }
           : item.currentContainer
             ? {
                 type: 'container',
-                property: item.currentContainer.currentProperty?.name || null,
+                building: item.currentContainer.currentBuilding?.name || null,
                 container: item.currentContainer.name,
               }
             : null,

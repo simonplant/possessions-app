@@ -1,7 +1,7 @@
 import { relations } from 'drizzle-orm';
 import { users } from './users';
 import { items } from './items';
-import { properties } from './properties';
+import { buildings } from './buildings';
 import { locations } from './locations';
 import { containers } from './containers';
 import { itemHistory } from './item-history';
@@ -13,7 +13,7 @@ import { projects, projectItems } from './projects';
 // User relations
 export const usersRelations = relations(users, ({ many }) => ({
   items: many(items),
-  properties: many(properties),
+  buildings: many(buildings),
   containers: many(containers),
   movingProjects: many(movingProjects),
   insurancePolicies: many(insurancePolicies),
@@ -26,9 +26,9 @@ export const itemsRelations = relations(items, ({ one, many }) => ({
     fields: [items.userId],
     references: [users.id],
   }),
-  currentProperty: one(properties, {
-    fields: [items.currentPropertyId],
-    references: [properties.id],
+  currentBuilding: one(buildings, {
+    fields: [items.currentBuildingId],
+    references: [buildings.id],
   }),
   currentLocation: one(locations, {
     fields: [items.currentLocationId],
@@ -44,8 +44,8 @@ export const itemsRelations = relations(items, ({ one, many }) => ({
   projectItems: many(projectItems),
 }));
 
-// Property relations
-export const propertiesRelations = relations(properties, ({ many }) => ({
+// Building relations
+export const buildingsRelations = relations(buildings, ({ many }) => ({
   locations: many(locations),
   containers: many(containers),
   items: many(items),
@@ -55,9 +55,9 @@ export const propertiesRelations = relations(properties, ({ many }) => ({
 
 // Location relations
 export const locationsRelations = relations(locations, ({ one, many }) => ({
-  property: one(properties, {
-    fields: [locations.propertyId],
-    references: [properties.id],
+  building: one(buildings, {
+    fields: [locations.buildingId],
+    references: [buildings.id],
   }),
   containers: many(containers),
   items: many(items),
@@ -65,9 +65,9 @@ export const locationsRelations = relations(locations, ({ one, many }) => ({
 
 // Container relations
 export const containersRelations = relations(containers, ({ one, many }) => ({
-  currentProperty: one(properties, {
-    fields: [containers.currentPropertyId],
-    references: [properties.id],
+  currentBuilding: one(buildings, {
+    fields: [containers.currentBuildingId],
+    references: [buildings.id],
   }),
   currentLocation: one(locations, {
     fields: [containers.currentLocationId],
@@ -82,9 +82,9 @@ export const itemHistoryRelations = relations(itemHistory, ({ one }) => ({
     fields: [itemHistory.itemId],
     references: [items.id],
   }),
-  fromProperty: one(properties, {
-    fields: [itemHistory.fromPropertyId],
-    references: [properties.id],
+  fromBuilding: one(buildings, {
+    fields: [itemHistory.fromBuildingId],
+    references: [buildings.id],
   }),
   fromLocation: one(locations, {
     fields: [itemHistory.fromLocationId],
@@ -94,9 +94,9 @@ export const itemHistoryRelations = relations(itemHistory, ({ one }) => ({
     fields: [itemHistory.fromContainerId],
     references: [containers.id],
   }),
-  toProperty: one(properties, {
-    fields: [itemHistory.toPropertyId],
-    references: [properties.id],
+  toBuilding: one(buildings, {
+    fields: [itemHistory.toBuildingId],
+    references: [buildings.id],
   }),
   toLocation: one(locations, {
     fields: [itemHistory.toLocationId],
@@ -110,13 +110,13 @@ export const itemHistoryRelations = relations(itemHistory, ({ one }) => ({
 
 // Moving Projects relations
 export const movingProjectsRelations = relations(movingProjects, ({ one, many }) => ({
-  fromProperty: one(properties, {
-    fields: [movingProjects.fromPropertyId],
-    references: [properties.id],
+  fromBuilding: one(buildings, {
+    fields: [movingProjects.fromBuildingId],
+    references: [buildings.id],
   }),
-  toProperty: one(properties, {
-    fields: [movingProjects.toPropertyId],
-    references: [properties.id],
+  toBuilding: one(buildings, {
+    fields: [movingProjects.toBuildingId],
+    references: [buildings.id],
   }),
   tasks: many(movingTasks),
 }));
