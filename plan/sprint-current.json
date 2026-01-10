@@ -1,13 +1,13 @@
 {
   "sprintId": "sprint-008",
   "startedAt": "2026-01-09T22:30:00.000Z",
-  "status": "planning",
+  "status": "in_progress",
   "goal": "Foundation for project management and moving workflows with user settings",
   "items": [
     {
       "id": "C3-001",
       "title": "Collections/Projects service - Group items for workflows",
-      "status": "review",
+      "status": "passed",
       "attempts": 1,
       "maxAttempts": 2,
       "rejectionNotes": null
@@ -15,29 +15,29 @@
     {
       "id": "A4-001",
       "title": "Settings screen - Privacy, backup, export options",
-      "status": "pending",
-      "attempts": 0,
+      "status": "rejected",
+      "attempts": 2,
       "maxAttempts": 2,
-      "rejectionNotes": null
+      "rejectionNotes": "Auto-rejected: Validation failed"
     },
     {
       "id": "WF-001",
       "title": "Moving project creation - Set up a move",
-      "status": "pending",
-      "attempts": 0,
+      "status": "rejected",
+      "attempts": 2,
       "maxAttempts": 2,
-      "rejectionNotes": null
+      "rejectionNotes": "Auto-rejected: Validation failed"
     },
     {
       "id": "WF-002",
       "title": "Packing plan generation - Room-by-room task list",
-      "status": "pending",
-      "attempts": 0,
+      "status": "rejected",
+      "attempts": 2,
       "maxAttempts": 2,
-      "rejectionNotes": null
+      "rejectionNotes": "Auto-rejected: Validation failed"
     }
   ],
-  "completedCount": 0,
+  "completedCount": 1,
   "failedCount": 0,
   "deferredCount": 0
 }
