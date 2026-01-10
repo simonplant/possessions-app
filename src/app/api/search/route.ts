@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/db/client';
-import { SearchService } from '@/services/search';
+import { SearchService, SearchFilters } from '@/services/search';
 import { withAuth, ApiError } from '@/lib/api';
 
 const searchService = new SearchService(db);
@@ -14,6 +14,12 @@ const searchService = new SearchService(db);
  * - limit: number (1-100, default 20)
  * - includeState: string (comma-separated states to include)
  * - fuzzyThreshold: number (0.0-1.0, default 0.4)
+ * - buildingId: string - Filter by building ID (location filter)
+ * - locationId: string - Filter by location ID
+ * - containerId: string - Filter by container ID
+ * - category: string - Filter by category
+ * - minValue: number - Minimum estimated value
+ * - maxValue: number - Maximum estimated value
  *
  * Features:
  * - Fuzzy matching (handles typos within 2 characters)
@@ -21,6 +27,7 @@ const searchService = new SearchService(db);
  * - Partial word matching (cam finds camera)
  * - Ranking (exact > prefix > synonym > fuzzy)
  * - Empty query returns recent items
+ * - Filters for location, category, and value range (D1-004)
  */
 export const GET = withAuth(async (request: NextRequest, { userId }) => {
   const searchParams = request.nextUrl.searchParams;
@@ -69,12 +76,70 @@ export const GET = withAuth(async (request: NextRequest, { userId }) => {
     fuzzyThreshold = parsedThreshold;
   }
 
+  // Parse filters (D1-004)
+  const filters: SearchFilters = {};
+  let activeFilterCount = 0;
+
+  const buildingId = searchParams.get('buildingId');
+  if (buildingId) {
+    filters.buildingId = buildingId;
+    activeFilterCount++;
+  }
+
+  const locationId = searchParams.get('locationId');
+  if (locationId) {
+    filters.locationId = locationId;
+    activeFilterCount++;
+  }
+
+  const containerId = searchParams.get('containerId');
+  if (containerId) {
+    filters.containerId = containerId;
+    activeFilterCount++;
+  }
+
+  const category = searchParams.get('category');
+  if (category) {
+    filters.category = category;
+    activeFilterCount++;
+  }
+
+  const minValueParam = searchParams.get('minValue');
+  if (minValueParam) {
+    const parsedMinValue = parseFloat(minValueParam);
+    if (isNaN(parsedMinValue)) {
+      return ApiError.badRequest('minValue must be a number');
+    }
+    if (parsedMinValue < 0) {
+      return ApiError.badRequest('minValue must be non-negative');
+    }
+    filters.minValue = parsedMinValue;
+    activeFilterCount++;
+  }
+
+  const maxValueParam = searchParams.get('maxValue');
+  if (maxValueParam) {
+    const parsedMaxValue = parseFloat(maxValueParam);
+    if (isNaN(parsedMaxValue)) {
+      return ApiError.badRequest('maxValue must be a number');
+    }
+    if (parsedMaxValue < 0) {
+      return ApiError.badRequest('maxValue must be non-negative');
+    }
+    if (filters.minValue !== undefined && parsedMaxValue < filters.minValue) {
+      return ApiError.badRequest('maxValue must be greater than or equal to minValue');
+    }
+    filters.maxValue = parsedMaxValue;
+    activeFilterCount++;
+  }
+
   // Perform search
   const startTime = performance.now();
   const results = await searchService.searchItems(userId, query, {
     limit,
     includeState,
     fuzzyThreshold,
+    filters: activeFilterCount > 0 ? filters : undefined,
   });
   const searchTime = performance.now() - startTime;
 
@@ -84,6 +149,8 @@ export const GET = withAuth(async (request: NextRequest, { userId }) => {
     count: results.length,
     limit,
     searchTimeMs: Math.round(searchTime * 100) / 100,
+    activeFilterCount,
+    filters: activeFilterCount > 0 ? filters : undefined,
   });
 });
 

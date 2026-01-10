@@ -2,7 +2,7 @@ import Stripe from 'stripe';
 import { Database } from '@/db/client';
 import { users } from '@/db/schema';
 import { eq } from 'drizzle-orm';
-import { logError, logWarning } from '@/lib/error-logger';
+import { logWarning } from '@/lib/error-logger';
 
 /**
  * Subscription tier configuration

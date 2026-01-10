@@ -1,28 +1,27 @@
 {
-  "sprintId": "sprint-029",
-  "startedAt": "2026-01-10T16:06:21Z",
+  "sprintId": "sprint-030",
+  "startedAt": "2026-01-10T17:30:00Z",
   "status": "in_progress",
-  "goal": "Create partner integration framework enabling affiliate link tracking, partner configuration management, and A/B testing for monetization features",
+  "goal": "Add search filters enabling users to narrow results by location, category, and value range",
   "item": {
-    "id": "INTEG-001",
-    "title": "Integration framework - Base architecture for partner connections",
-    "size": "L",
-    "status": "pending",
+    "id": "D1-004",
+    "title": "Search filters - Filter by location, category, value",
+    "size": "M",
+    "status": "review",
     "attempts": 0,
     "maxAttempts": 2,
     "rejectionNotes": null,
-    "selectedAt": "2026-01-10T16:06:21Z",
-    "startedAt": "2026-01-10T09:06:36-07:00",
+    "selectedAt": "2026-01-10T17:30:00Z",
+    "startedAt": "2026-01-10T09:42:46-07:00",
     "completedAt": null,
     "cycleTimeMinutes": null
   },
   "flow": [
     "start",
-    "design",
     "implement",
     "review",
     "validate",
     "close"
   ],
-  "notes": "L-sized item - requires design review before implementation. Creates foundation for partner integrations: abstraction layer, config system, affiliate tracking, user settings, analytics, and A/B testing."
+  "notes": "M-sized UI item. Add filter button to search screen, create filter panel with location/category/value filters, show filter count badge, support clearing filters individually or all at once. Dependencies satisfied (D1-002 passes)."
 }

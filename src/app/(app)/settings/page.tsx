@@ -112,7 +112,7 @@ export default function SettingsPage() {
   // Handle sign out with confirmation
   const handleSignOut = useCallback(async () => {
     await signOut({ callbackUrl: '/auth/signin' });
-  }, [session?.user?.email]);
+  }, []);
 
   // Handle account deletion
   const handleDeleteAccount = useCallback(async () => {
@@ -150,7 +150,7 @@ export default function SettingsPage() {
       setDeleteError('An error occurred. Please try again.');
       setIsDeleting(false);
     }
-  }, [deleteConfirmText, deletePassword, isOAuthUser, session?.user?.email]);
+  }, [deleteConfirmText, deletePassword, isOAuthUser]);
 
   // Format time ago for last synced
   const formatTimeAgo = (date: Date | null): string => {

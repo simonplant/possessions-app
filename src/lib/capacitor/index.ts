@@ -202,8 +202,8 @@ export function registerAppStateHandler(
  * Request permission with explanation
  */
 export async function requestPermissionWithExplanation(
-  permission: 'camera' | 'photos' | 'notifications',
-  explanation: string
+  _permission: 'camera' | 'photos' | 'notifications',
+  _explanation: string
 ): Promise<boolean> {
   if (!isNativePlatform()) {
     // Browser will handle its own permission prompts

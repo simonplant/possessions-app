@@ -189,15 +189,6 @@ export function logCaptureMetrics(_metrics: CaptureMetrics, _context?: string): 
 }
 
 /**
- * Format bytes to human-readable string
- */
-function formatBytes(bytes: number): string {
-  if (bytes < 1024) return `${bytes}B`;
-  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)}KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)}MB`;
-}
-
-/**
  * Storage for capture metrics (for monitoring/analytics)
  */
 const metricsStorage: CaptureMetrics[] = [];

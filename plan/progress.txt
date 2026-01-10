@@ -1,5 +1,20 @@
 # PROGRESS.TXT log file
 
+## 2026-01-10 - Team Sprint sprint-029
+
+**Status:** INCOMPLETE (ITEM FAILED)
+
+**Items Failed:**
+1. INTEG-001 - Integration framework - Base architecture for partner connections
+   - Size: L | Attempts: 1 | Status: Failed validation
+   - Notes: Phase 5 item attempted. Sprint aborted after first failure. Item deferred for future sprint.
+
+**Sprint Stats:**
+- Pass rate: 0/1 items (0%)
+- Decision: Selected alternative D1-004 (Phase 2, lower risk) for next sprint
+
+---
+
 ## 2026-01-10 - Team Sprint sprint-028
 
 **Status:** COMPLETE (ALL ITEMS PASSED)

@@ -80,7 +80,7 @@ export default function QuickCreateContainerPage() {
           const data = await response.json();
           setProperties(data.data || []);
         }
-      } catch (err) {
+      } catch {
         logWarning('Failed to pre-fetch properties', { componentName: 'QuickCreate' });
       } finally {
         setIsLoadingProperties(false);

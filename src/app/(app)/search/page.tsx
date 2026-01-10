@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Search as SearchIcon, Clock, Package, Sparkles } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -8,6 +8,11 @@ import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import Link from 'next/link';
 import Image from 'next/image';
+import {
+  SearchFilters,
+  ActiveFilterBadges,
+  SearchFilterState,
+} from '@/components/SearchFilters';
 
 interface SearchResult {
   id: string;
@@ -29,6 +34,11 @@ interface RecentItem {
   accessType: 'viewed' | 'added' | 'edited';
 }
 
+interface Building {
+  id: string;
+  name: string;
+}
+
 export default function SearchPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [debouncedQuery, setDebouncedQuery] = useState('');
@@ -38,6 +48,11 @@ export default function SearchPage() {
   const [isSearching, setIsSearching] = useState(false);
   const [searchTime, setSearchTime] = useState<number | null>(null);
 
+  // Filter state (D1-004)
+  const [filters, setFilters] = useState<SearchFilterState>({});
+  const [activeFilterCount, setActiveFilterCount] = useState(0);
+  const [buildings, setBuildings] = useState<Building[]>([]);
+
   // Debounce search query (300ms)
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -46,42 +61,77 @@ export default function SearchPage() {
     return () => clearTimeout(timer);
   }, [searchQuery]);
 
-  // Fetch recent items on mount (for search defaults - DATA-009)
+  // Fetch recent items and buildings on mount (for search defaults - DATA-009)
   useEffect(() => {
-    async function fetchRecentItems() {
+    async function fetchInitialData() {
       try {
-        const response = await fetch('/api/items/recent?limit=10');
-        if (response.ok) {
-          const data = await response.json();
+        const [recentRes, buildingsRes] = await Promise.all([
+          fetch('/api/items/recent?limit=10'),
+          fetch('/api/buildings'),
+        ]);
+
+        if (recentRes.ok) {
+          const data = await recentRes.json();
           setRecentItems(data.items || []);
         }
+
+        if (buildingsRes.ok) {
+          const data = await buildingsRes.json();
+          setBuildings(data.data || []);
+        }
       } catch {
-        // Silently handle errors - recent items are optional
+        // Silently handle errors - these are optional
       } finally {
         setIsLoading(false);
       }
     }
-    fetchRecentItems();
+    fetchInitialData();
   }, []);
 
-  // Perform search when debounced query changes
+  // Build search URL with filters
+  const buildSearchUrl = useCallback(
+    (query: string): string => {
+      const params = new URLSearchParams();
+      params.set('q', query);
+      params.set('limit', '20');
+
+      if (filters.buildingId) params.set('buildingId', filters.buildingId);
+      if (filters.category) params.set('category', filters.category);
+      if (filters.minValue !== undefined)
+        params.set('minValue', filters.minValue.toString());
+      if (filters.maxValue !== undefined)
+        params.set('maxValue', filters.maxValue.toString());
+
+      return `/api/search?${params.toString()}`;
+    },
+    [filters]
+  );
+
+  // Perform search when debounced query or filters change
   useEffect(() => {
     async function performSearch() {
-      if (!debouncedQuery.trim()) {
+      // Check if we have filters active (should search even with empty query)
+      const hasFilters =
+        filters.buildingId ||
+        filters.category ||
+        filters.minValue !== undefined ||
+        filters.maxValue !== undefined;
+
+      if (!debouncedQuery.trim() && !hasFilters) {
         setSearchResults([]);
         setSearchTime(null);
+        setActiveFilterCount(0);
         return;
       }
 
       setIsSearching(true);
       try {
-        const response = await fetch(
-          `/api/search?q=${encodeURIComponent(debouncedQuery)}&limit=20`
-        );
+        const response = await fetch(buildSearchUrl(debouncedQuery));
         if (response.ok) {
           const data = await response.json();
           setSearchResults(data.results || []);
           setSearchTime(data.searchTimeMs);
+          setActiveFilterCount(data.activeFilterCount || 0);
         }
       } catch {
         // Silently handle errors
@@ -91,7 +141,7 @@ export default function SearchPage() {
       }
     }
     performSearch();
-  }, [debouncedQuery]);
+  }, [debouncedQuery, filters, buildSearchUrl]);
 
   const getStateBadge = (state: string | null) => {
     const variants: Record<string, 'default' | 'secondary' | 'destructive' | 'outline'> = {
@@ -131,7 +181,30 @@ export default function SearchPage() {
     }
   };
 
-  const showSearchResults = searchQuery.trim().length > 0;
+  // Filter handlers (D1-004)
+  const handleFiltersChange = (newFilters: SearchFilterState) => {
+    setFilters(newFilters);
+  };
+
+  const clearFilter = (key: keyof SearchFilterState) => {
+    setFilters((prev) => {
+      const updated = { ...prev };
+      delete updated[key];
+      return updated;
+    });
+  };
+
+  const clearAllFilters = () => {
+    setFilters({});
+  };
+
+  // Show search results if there's a query OR if filters are active
+  const hasActiveFilters =
+    filters.buildingId ||
+    filters.category ||
+    filters.minValue !== undefined ||
+    filters.maxValue !== undefined;
+  const showSearchResults = searchQuery.trim().length > 0 || hasActiveFilters;
 
   return (
     <div className="space-y-6">
@@ -145,22 +218,40 @@ export default function SearchPage() {
           <CardTitle>Search Your Inventory</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="relative">
-            <SearchIcon
-              className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground"
-              aria-hidden="true"
-            />
-            <Input
-              type="search"
-              placeholder="Search items, containers, locations..."
-              className="pl-9"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              aria-label="Search inventory"
-              aria-describedby="search-status"
-              autoFocus
+          <div className="flex gap-2">
+            <div className="relative flex-1">
+              <SearchIcon
+                className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground"
+                aria-hidden="true"
+              />
+              <Input
+                type="search"
+                placeholder="Search items, containers, locations..."
+                className="pl-9 min-h-[44px]"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                aria-label="Search inventory"
+                aria-describedby="search-status"
+                autoFocus
+              />
+            </div>
+            {/* Filter button (D1-004) */}
+            <SearchFilters
+              filters={filters}
+              onFiltersChange={handleFiltersChange}
+              activeFilterCount={activeFilterCount}
             />
           </div>
+
+          {/* Active filters display (D1-004) */}
+          {hasActiveFilters && (
+            <ActiveFilterBadges
+              filters={filters}
+              onClearFilter={clearFilter}
+              onClearAll={clearAllFilters}
+              buildings={buildings}
+            />
+          )}
           {/* Status region for screen readers - AC3 */}
           <div
             id="search-status"
@@ -171,13 +262,15 @@ export default function SearchPage() {
           >
             {isSearching ? (
               <span>Searching...</span>
-            ) : searchQuery && searchTime !== null ? (
+            ) : (searchQuery || hasActiveFilters) && searchTime !== null ? (
               <>
                 <Sparkles className="h-3 w-3" aria-hidden="true" />
                 <span>
                   Found {searchResults.length} result{searchResults.length !== 1 ? 's' : ''} in{' '}
                   {searchTime}ms
                   {searchResults.some((r) => r.matchType === 'synonym') && ' (including synonyms)'}
+                  {activeFilterCount > 0 &&
+                    ` with ${activeFilterCount} filter${activeFilterCount !== 1 ? 's' : ''} applied`}
                 </span>
               </>
             ) : null}
@@ -272,17 +365,31 @@ export default function SearchPage() {
                   aria-hidden="true"
                 />
                 <p className="text-muted-foreground">
-                  No results found for &ldquo;{searchQuery}&rdquo;
+                  {searchQuery
+                    ? `No results found for "${searchQuery}"`
+                    : 'No items match the selected filters'}
                 </p>
                 <p className="text-sm text-muted-foreground mt-1">
-                  Try a different search term or check the spelling
+                  {hasActiveFilters
+                    ? 'Try adjusting your filters or clearing them'
+                    : 'Try a different search term or check the spelling'}
                 </p>
-                <Link
-                  href="/items/new"
-                  className="inline-block mt-4 text-sm text-primary hover:underline min-h-[44px] py-2"
-                >
-                  Add a new item instead
-                </Link>
+                {hasActiveFilters && (
+                  <button
+                    onClick={clearAllFilters}
+                    className="inline-block mt-4 text-sm text-primary hover:underline min-h-[44px] py-2"
+                  >
+                    Clear all filters
+                  </button>
+                )}
+                {!hasActiveFilters && (
+                  <Link
+                    href="/items/new"
+                    className="inline-block mt-4 text-sm text-primary hover:underline min-h-[44px] py-2"
+                  >
+                    Add a new item instead
+                  </Link>
+                )}
               </div>
             )}
           </CardContent>

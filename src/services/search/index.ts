@@ -92,12 +92,25 @@ export interface SearchResult {
 }
 
 /**
+ * Search filter options for narrowing results
+ */
+export interface SearchFilters {
+  buildingId?: string; // Filter by building (location)
+  locationId?: string; // Filter by specific location within building
+  containerId?: string; // Filter by container
+  category?: string; // Filter by category
+  minValue?: number; // Minimum estimated value
+  maxValue?: number; // Maximum estimated value
+}
+
+/**
  * Search options
  */
 export interface SearchOptions {
   limit?: number; // Default 20, max 100
   includeState?: string[]; // Filter by item states (default: all non-terminal)
   fuzzyThreshold?: number; // 0.0 (exact) to 1.0 (loose), default 0.4
+  filters?: SearchFilters; // Additional filters for location, category, value
 }
 
 /**
@@ -171,6 +184,43 @@ export class SearchService {
       // Default: exclude terminal states
       const terminalStates = new Set(['SOLD', 'DONATED', 'DISPOSED']);
       filteredItems = userItems.filter((item) => !terminalStates.has(item.state ?? ''));
+    }
+
+    // Apply additional filters (D1-004)
+    const filters = options.filters;
+    if (filters) {
+      if (filters.buildingId) {
+        filteredItems = filteredItems.filter(
+          (item) => item.currentBuildingId === filters.buildingId
+        );
+      }
+      if (filters.locationId) {
+        filteredItems = filteredItems.filter(
+          (item) => item.currentLocationId === filters.locationId
+        );
+      }
+      if (filters.containerId) {
+        filteredItems = filteredItems.filter(
+          (item) => item.currentContainerId === filters.containerId
+        );
+      }
+      if (filters.category) {
+        filteredItems = filteredItems.filter(
+          (item) => item.category?.toLowerCase() === filters.category?.toLowerCase()
+        );
+      }
+      if (filters.minValue !== undefined) {
+        filteredItems = filteredItems.filter((item) => {
+          const itemValue = item.value ? parseFloat(item.value) : 0;
+          return itemValue >= filters.minValue!;
+        });
+      }
+      if (filters.maxValue !== undefined) {
+        filteredItems = filteredItems.filter((item) => {
+          const itemValue = item.value ? parseFloat(item.value) : 0;
+          return itemValue <= filters.maxValue!;
+        });
+      }
     }
 
     // Results with match info

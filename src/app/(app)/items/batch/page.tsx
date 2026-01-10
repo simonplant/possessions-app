@@ -65,7 +65,7 @@ export default function BatchCapturePage() {
           const data = await response.json();
           setProperties(data.data || []);
         }
-      } catch (err) {
+      } catch {
         logWarning('Failed to pre-fetch properties', { componentName: 'BatchCapture' });
       } finally {
         setIsLoadingProperties(false);
@@ -153,7 +153,7 @@ export default function BatchCapturePage() {
                 const uploadData = await uploadResponse.json();
                 imageUrl = uploadData.url;
               }
-            } catch (err) {
+            } catch {
               logWarning('Failed to upload image', { componentName: 'BatchCapture' });
             }
           }
