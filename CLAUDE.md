@@ -212,85 +212,92 @@ npm run test:watch   # Watch mode for development
 
 Tests run component and library tests only - no database needed. ~330 tests in under 2 seconds.
 
-### Team Commands
+### aiShore Commands
 
 ```bash
-# Backlog Grooming (run before sprints or weekly)
-npm run team:groom          # Standard grooming with Product Owner
-npm run team:groom:full     # Full grooming with PO + Architect
-
-# Sprint Execution (focused: 1 item per sprint with full team collaboration)
-npm run team 1              # Run 1 focused sprint (UX review + design + full team)
-npm run team 1 --no-design  # Skip UX/design review for simpler items
-npm run team 1 --groom      # Groom backlog, then run sprint
-npm run team:quick 3        # Run 3 sprints, validation-only (faster)
-npm run team:full           # Full workflow: groom + 1 sprint
+# Sprint Execution (1 item per sprint, adaptive complexity)
+npm run aishore              # Run 1 adaptive sprint (flow based on item size)
+npm run aishore:quick        # Fast mode: validation only, no code review
+npm run aishore:review       # Force code review (even for XS/S items)
+npm run aishore:full         # Full ceremony: design proposal + code review
+npm run aishore:groom        # Quick-groom during start if no ready items
 
 # Metrics & Analysis
-npm run metrics             # View sprint metrics (cycle time, velocity, backlog health)
+npm run metrics              # View sprint metrics (cycle time, velocity, backlog health)
 
 # Architecture Reviews (periodic)
-npm run architect           # Read-only architecture review
-npm run architect:update    # Review and update CLAUDE.md
+npm run architect            # Read-only architecture review
+npm run architect:update     # Review and update CLAUDE.md
 ```
 
-### Team Sprint Orchestrator v2.0
+### aiShore v4.0 - AI Engineering Team
 
-Focused sprints: 1 item at a time with full team collaboration. The entire team works together on a single user story, ensuring quality through UX review, design validation, and thorough testing.
+Simplified sprint orchestrator: 3 agents, 4 gates, adaptive complexity based on item size.
 
-**Team Roles:**
+**Team (3 agents):**
 
 | Agent | Model | Responsibility |
 |-------|-------|----------------|
-| Product Owner | Opus | Backlog grooming, story refinement, prioritization |
-| Tech Lead | Opus | Pre-flight, design review, code review, integration |
-| UX Designer | Opus | UI/UX guidance before implementation |
-| Planner | Sonnet | Selects 1 item for focused sprint |
-| Developer | Opus | Implements features following UX and acceptance criteria |
-| Tester | Opus | Reviews against acceptance criteria |
-| PM | Sonnet | Closes sprints, updates progress tracking |
-| Architect | Opus | Periodic strategic reviews (separate script) |
+| Tech Lead | Opus | Pre-flight, item selection, code review, sprint close |
+| Developer | Opus | Implements features following acceptance criteria |
+| Validator | Opus | Runs validation, checks AC, updates backlog |
 
-**Default Flow (Focused Sprint):**
+**Flow (4 gates):**
 ```
-┌─────────────────────────────────────────────────────────────────────┐
-│  SPRINT EXECUTION (1 item, full team collaboration)                  │
-│                                                                      │
-│  Pre-Flight → Planner → UX Review → Design → Design Review →        │
-│  Implement → Code Review → Validation → Tester → Integration → PM   │
-└─────────────────────────────────────────────────────────────────────┘
+┌─────────────────────────────────────────────────────────────────┐
+│  START (Tech Lead)                                              │
+│  • Pre-flight check (Docker, tests, clean tree)                 │
+│  • Select item + estimate size                                  │
+│  • Quick-groom if no ready items                                │
+└─────────────────────────────────────────────────────────────────┘
+                              │
+            ┌─────────────────┴─────────────────┐
+            │ XS/S                         M/L/XL│
+            ▼                                   ▼
+┌────────────────────┐          ┌────────────────────────────────┐
+│ IMPLEMENT          │          │ IMPLEMENT (+ design for L/XL)  │
+│ (Developer)        │          │ (Developer)                    │
+└────────────────────┘          └────────────────────────────────┘
+            │                                   │
+            │                      ┌────────────┘
+            │                      ▼
+            │              ┌──────────────────┐
+            │              │ CODE REVIEW      │
+            │              │ (Tech Lead)      │
+            │              └──────────────────┘
+            │                      │
+            ▼                      ▼
+┌─────────────────────────────────────────────────────────────────┐
+│  VALIDATE (Validator)                                           │
+│  • Run type-check, lint, test                                   │
+│  • Check acceptance criteria                                    │
+│  • Update backlog on pass                                       │
+└─────────────────────────────────────────────────────────────────┘
+                              │
+                              ▼
+┌─────────────────────────────────────────────────────────────────┐
+│  CLOSE (Tech Lead)                                              │
+│  • Integration check                                            │
+│  • Cycle time metrics                                           │
+│  • Update progress.txt                                          │
+│  • Mini retrospective                                           │
+└─────────────────────────────────────────────────────────────────┘
 ```
 
-**Definition of Ready (DoR):**
-Items must meet these criteria before sprint selection (see `plan/definitions.md` for full details):
-1. Clear acceptance criteria (at least 3 testable criteria)
-2. Implementation steps defined
-3. Dependencies identified and satisfied
-4. Appropriately sized (fits in one sprint)
-5. Aligned with current product phase
+**Adaptive Complexity (by item size):**
 
-**Quality Gates (9 checkpoints):**
-1. **Pre-flight**: Verifies environment (Docker, schema, tests) + ready buffer check
-2. **UX Review**: UX Designer provides layout, component, and interaction guidance
-3. **Design Review**: Tech lead validates developer's proposed approach before coding
-4. **Code Review**: Tech lead reviews patterns, security, integration after implementation
-5. **Validation**: Type-check, lint, tests must pass
-6. **Acceptance Testing**: Tester verifies against acceptance criteria
-7. **Integration**: Final check that the item works with existing code
-8. **Metrics**: Cycle time recorded, size accuracy tracked
-9. **Retrospective**: PM captures what went well, what to improve, action items
+| Size | Flow | Skip |
+|------|------|------|
+| XS/S | Start → Implement → Validate → Close | Code review |
+| M | Start → Implement → Code Review → Validate → Close | - |
+| L/XL | Start → Design → Review → Implement → Code Review → Validate → Close | - |
 
-**Sprint Metrics:**
-- **Cycle Time**: Tracks time from implementation start to completion
-- **Size Estimation**: T-shirt sizing (XS/S/M/L/XL) for velocity forecasting
-- **Ready Buffer**: Maintains 3+ groomed items ready for sprint selection
-- Run `npm run metrics` to view current metrics
-
-**Sprint Options:**
-- `--no-design`: Skip UX review and design checkpoint (faster for simple items)
-- `--groom`: Run backlog grooming before sprint planning
-- `--quick`: Skip code review and tester (validation-only)
-- `--skip-preflight`: Skip environment pre-flight check
+**Options:**
+- `--quick`: Skip code review and AC check (validation only)
+- `--review`: Force code review (even for XS/S)
+- `--full`: Full ceremony (design + review)
+- `--groom`: Quick-groom items during start
+- `--skip-preflight`: Skip environment check
 
 ---
 
