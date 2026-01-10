@@ -2176,7 +2176,7 @@
         "Handle successful payment webhook",
         "Store subscription status on user"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "A1-002"
       ],
@@ -2198,10 +2198,10 @@
         "All code passes TypeScript strict mode without errors",
         "Error handling for API failures with user-friendly messages"
       ],
-      "status": "todo",
+      "status": "done",
       "readyForSprint": true,
       "groomedAt": "2026-01-10",
-      "groomingNotes": "Ready for sprint. All dependencies satisfied. Well-defined steps and acceptance criteria."
+      "groomingNotes": "COMPLETE: Implemented StripeService with checkout, webhooks, subscription management. 4 API routes, user schema updated with subscription fields, 46 tests. Full PCI compliance via Stripe Checkout."
     },
     {
       "id": "PAY-002",
@@ -2239,9 +2239,9 @@
         "All code passes TypeScript strict mode without errors"
       ],
       "status": "todo",
-      "readyForSprint": false,
+      "readyForSprint": true,
       "groomedAt": "2026-01-10",
-      "groomingNotes": "NOT READY - Blocked by PAY-001 (Stripe setup). Ready once PAY-001 completes."
+      "groomingNotes": "Ready for sprint. PAY-001 (Stripe setup) now complete. Build upgrade UI screen with tier comparison and Stripe checkout integration."
     },
     {
       "id": "PAY-003",
