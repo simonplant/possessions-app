@@ -1,7 +1,7 @@
 #!/bin/bash
 set -e
 
-# aiShore v4.0 - AI Engineering Team Orchestrator
+# aiShore v0.1 - AI Engineering Team Orchestrator
 # Your onshore AI development team: 3 agents, 4 gates, adaptive complexity
 #
 # Flow:
@@ -498,7 +498,7 @@ Design approved. Proceed with implementation."
 }
 
 show_help() {
-    echo "aiShore v4.0 - AI Engineering Team Orchestrator"
+    echo "aiShore v0.1 - AI Engineering Team Orchestrator"
     echo "Your onshore AI development team"
     echo ""
     echo "Usage: $0 [options]"
@@ -570,7 +570,7 @@ main() {
         fi
     fi
 
-    log_header "aiShore v4.0 - AI Engineering Team"
+    log_header "aiShore v0.1 - AI Engineering Team"
     echo "Project: $PROJECT_ROOT"
     echo ""
     echo "Team: Tech Lead, Developer, Validator"

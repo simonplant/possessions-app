@@ -230,7 +230,7 @@ npm run architect            # Read-only architecture review
 npm run architect:update     # Review and update CLAUDE.md
 ```
 
-### aiShore v4.0 - AI Engineering Team
+### aiShore v0.1 - AI Engineering Team
 
 Simplified sprint orchestrator: 3 agents, 4 gates, adaptive complexity based on item size.
 
