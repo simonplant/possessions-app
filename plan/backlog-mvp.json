@@ -1120,7 +1120,7 @@
         "Show updated container contents count",
         "Log all item additions to history"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "B3-001",
         "B1-005"
@@ -1337,7 +1337,7 @@
         "Return best match with confidence",
         "Fall back to keyword search if NLP fails"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "D1-001"
       ],
@@ -1374,7 +1374,7 @@
         "Add 'Not here?' correction link",
         "One-tap update if location is wrong"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "D1-002",
         "E1-002"
@@ -1411,7 +1411,7 @@
         "Quick actions: Add item, Move container, Print label",
         "Navigate to item detail on tap"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "B3-001",
         "B4-001"
@@ -1446,7 +1446,7 @@
         "Log MOVED event for container",
         "Return updated container with contents"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "B3-001",
         "E1-001"
@@ -1482,7 +1482,7 @@
         "Confirm and execute move",
         "Update container detail with new location"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "E2-001",
         "D3-001"
@@ -1518,7 +1518,7 @@
         "Export section: links to export options",
         "Show 'You can always leave' message"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "A1-003"
       ],
@@ -1553,7 +1553,7 @@
         "Generate default packing tasks by room",
         "Show move dashboard with progress"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "A2-001",
         "C3-001"
@@ -1627,7 +1627,7 @@
         "Show estimated box count per room",
         "Export packing plan as checklist"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "WF-001"
       ],
@@ -1665,7 +1665,7 @@
         "Show progress within room",
         "Complete room when all items packed or skipped"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "WF-002",
         "B4-001"
@@ -1701,7 +1701,7 @@
         "Support printing single or batch labels",
         "Export label sheet as PDF"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "B3-001"
       ],
@@ -1736,7 +1736,7 @@
         "Mark container as unpacked",
         "Bulk update items to destination room"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "WF-003",
         "CAP-001"
@@ -1773,7 +1773,7 @@
         "Log MOVED events for all items",
         "Optionally archive empty container"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "E2-001"
       ],
@@ -1810,7 +1810,7 @@
         "Confirm and execute unpack",
         "Show success with link to room"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "E3-001",
         "D3-001"
@@ -1845,7 +1845,7 @@
         "Visual progress bar",
         "Quick actions: Pack next room, Print labels, View box list"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "WF-001",
         "WF-003"
@@ -1881,7 +1881,7 @@
         "Generate verification prompts",
         "Update lastVerified on confirmation"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "B1-004"
       ],
@@ -1954,7 +1954,7 @@
         "Success celebration on first item",
         "Target: first item in < 3 minutes"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "A1-003",
         "A2-003",
@@ -1990,7 +1990,7 @@
         "Show storage-specific dashboard",
         "Enable deposit/retrieve workflows"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "A3-001"
       ],
@@ -2028,7 +2028,7 @@
         "Generate deposit receipt/summary",
         "Update item states to STORED"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "WF-009",
         "B4-001"
@@ -2065,7 +2065,7 @@
         "Update container contents",
         "Target: retrieval update in one quick flow"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "WF-009",
         "D1-002"
@@ -2399,7 +2399,7 @@
         "Include purchase receipts if attached",
         "Add timestamp and digital signature"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "K2-001"
       ],

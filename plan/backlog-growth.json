@@ -367,7 +367,7 @@
         "Mark as 'Open First' priority",
         "Include in packing checklist"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "B3-001"
       ],
@@ -402,7 +402,7 @@
         "Track expected return date",
         "Log LOANED and RETURNED events"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "B1-004"
       ],
@@ -472,7 +472,7 @@
         "Allow user override",
         "Show confidence range (e.g., $50-100)"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "B1-003"
       ],
@@ -507,7 +507,7 @@
         "Allow marking as found (update location) or lost",
         "Generate missing items report"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "WF-003"
       ],
@@ -543,7 +543,7 @@
         "Update lastVerified timestamps",
         "Target: audit < 10 minutes for typical unit"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "WF-009",
         "DATA-001"
@@ -720,7 +720,7 @@
         "Log event with timestamp",
         "Keep item visible (not deleted)"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "B1-004"
       ],
@@ -755,7 +755,7 @@
         "Log DISPOSED event",
         "Keep item in archive for reference"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "B1-004"
       ],
@@ -898,7 +898,7 @@
         "Empty loans: 'Nothing lent out'",
         "Include helpful action buttons"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "UI-002"
       ],
@@ -932,7 +932,7 @@
         "Network error: Offline indicator",
         "Provide retry and manual fallback options"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "B1-005",
         "F2-005"
@@ -1040,7 +1040,7 @@
         "Display on home dashboard",
         "Include in PDF reports"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "B1-004",
         "AI-003"
