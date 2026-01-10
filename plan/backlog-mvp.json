@@ -2956,7 +2956,7 @@
         "Support prefix matching for autocomplete",
         "Rebuild index on demand"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "B1-004"
       ],
@@ -2977,10 +2977,10 @@
         "All code passes TypeScript strict mode without errors",
         "Invalid input returns appropriate error response"
       ],
-      "status": "in_progress",
+      "status": "done",
       "readyForSprint": true,
       "groomedAt": "2026-01-09",
-      "groomingNotes": "IN PROGRESS - Currently being worked on. Dependency B1-004 passing. Consider PostgreSQL full-text search (tsvector) for server-side, and lightweight in-memory index for client. Pairs well with D1-003 fuzzy search."
+      "groomingNotes": "COMPLETE: SearchIndexService with full-text search indexing. Schema with search_index table, indexing name/category/notes/location, prefix matching for autocomplete, batch rebuild, and 37 unit tests."
     },
     {
       "id": "DATA-009",

@@ -16,6 +16,7 @@ import { ProjectsService } from '@/services/projects';
 import { RecentItemsService } from '@/services/recent-items';
 import { SearchService } from '@/services/search';
 import { SearchIndexService } from '@/services/search-index';
+import { StripeService } from '@/services/stripe';
 import { UndoService } from '@/services/undo';
 
 /**
@@ -116,5 +117,9 @@ export class ServiceFactory {
 
   getSearchIndexService(): SearchIndexService {
     return new SearchIndexService(this.database);
+  }
+
+  getStripeService(): StripeService {
+    return new StripeService(this.database);
   }
 }

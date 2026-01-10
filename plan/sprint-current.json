@@ -1,20 +1,20 @@
 {
-  "sprintId": "sprint-016",
-  "startedAt": "2026-01-10T14:30:00Z",
-  "status": "completed",
-  "goal": "Enable fast full-text search with autocomplete for efficient item discovery",
+  "sprintId": "sprint-017",
+  "startedAt": "2026-01-10T15:45:00Z",
+  "status": "in_progress",
+  "goal": "Enable monetization with Stripe payment integration for subscription tiers",
   "item": {
-    "id": "DATA-008",
-    "title": "Search indexing - Fast full-text search",
+    "id": "PAY-001",
+    "title": "Payment integration - Stripe setup",
     "size": "M",
-    "status": "passed",
-    "attempts": 1,
+    "status": "review",
+    "attempts": 0,
     "maxAttempts": 2,
     "rejectionNotes": null,
-    "selectedAt": "2026-01-10T14:30:00Z",
-    "startedAt": "2026-01-10T07:30:32Z",
-    "completedAt": "2026-01-10T07:35:21Z",
-    "cycleTimeMinutes": 5
+    "selectedAt": "2026-01-10T15:45:00Z",
+    "startedAt": "2026-01-10T00:38:18-07:00",
+    "completedAt": null,
+    "cycleTimeMinutes": null
   },
   "flow": [
     "start",
