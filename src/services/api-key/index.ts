@@ -253,7 +253,6 @@ export class ApiKeyService {
     });
 
     // Remove the keyHash from results
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     return keys.map(({ keyHash: _keyHash, ...rest }) => rest);
   }
 
