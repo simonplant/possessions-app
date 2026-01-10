@@ -1,0 +1,238 @@
+/**
+ * Account Deletion Service
+ *
+ * K4-001: Account deletion - Delete all data
+ *
+ * Handles permanent deletion of user account and all associated data.
+ * Designed for privacy compliance and data portability.
+ */
+
+import { Database } from '@/db/client';
+import {
+  users,
+  buildings,
+  locations,
+  containers,
+  movingProjects,
+  movingTasks,
+  insurancePolicies,
+  itemInsurance,
+} from '@/db/schema';
+import { eq } from 'drizzle-orm';
+import bcrypt from 'bcryptjs';
+import Stripe from 'stripe';
+
+/**
+ * Result of account deletion
+ */
+export interface DeletionResult {
+  success: boolean;
+  deletedAt: Date;
+  tablesCleared: string[];
+  stripeCustomerDeleted: boolean;
+  error?: string;
+}
+
+/**
+ * Result of password verification
+ */
+export interface PasswordVerificationResult {
+  success: boolean;
+  error?: string;
+}
+
+/**
+ * Account Deletion Service
+ */
+export class AccountDeletionService {
+  private stripe: Stripe | null = null;
+
+  constructor(private db: Database) {
+    // Initialize Stripe if API key is available
+    if (process.env.STRIPE_SECRET_KEY) {
+      this.stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
+        apiVersion: '2025-12-15.clover',
+      });
+    }
+  }
+
+  /**
+   * Verify user's password before deletion
+   * Required for credentials-based accounts
+   */
+  async verifyPassword(userId: string, password: string): Promise<PasswordVerificationResult> {
+    const user = await this.db.query.users.findFirst({
+      where: eq(users.id, userId),
+    });
+
+    if (!user) {
+      return { success: false, error: 'User not found' };
+    }
+
+    // If user has no password (OAuth account), skip password verification
+    if (!user.password) {
+      return { success: true };
+    }
+
+    // Verify password
+    const isValid = await bcrypt.compare(password, user.password);
+    if (!isValid) {
+      return { success: false, error: 'Invalid password' };
+    }
+
+    return { success: true };
+  }
+
+  /**
+   * Check if user uses OAuth (no password required for deletion)
+   */
+  async isOAuthUser(userId: string): Promise<boolean> {
+    const user = await this.db.query.users.findFirst({
+      where: eq(users.id, userId),
+      columns: { password: true },
+    });
+
+    return !user?.password;
+  }
+
+  /**
+   * Delete all user data from the database
+   *
+   * Deletion order matters due to foreign key relationships:
+   * 1. Cancel Stripe subscription if exists
+   * 2. Delete tables without cascade (containers, buildings, insurance_policies, moving_projects)
+   * 3. Delete user (cascades to items, projects, accounts, sessions, search_index, undo_operations)
+   *
+   * Note: Many tables have ON DELETE CASCADE, so they'll be automatically deleted when user is deleted
+   */
+  async deleteAllUserData(userId: string): Promise<DeletionResult> {
+    const tablesCleared: string[] = [];
+    let stripeCustomerDeleted = false;
+
+    try {
+      // Get user info for Stripe cleanup
+      const user = await this.db.query.users.findFirst({
+        where: eq(users.id, userId),
+      });
+
+      if (!user) {
+        return {
+          success: false,
+          deletedAt: new Date(),
+          tablesCleared: [],
+          stripeCustomerDeleted: false,
+          error: 'User not found',
+        };
+      }
+
+      // 1. Cancel Stripe subscription and delete customer if exists
+      if (this.stripe && user.stripeCustomerId) {
+        try {
+          // Cancel subscription immediately (not at period end)
+          if (user.stripeSubscriptionId) {
+            await this.stripe.subscriptions.cancel(user.stripeSubscriptionId);
+          }
+
+          // Delete Stripe customer (removes all payment methods, subscriptions, invoices)
+          await this.stripe.customers.del(user.stripeCustomerId);
+          stripeCustomerDeleted = true;
+          tablesCleared.push('stripe_customer');
+        } catch (stripeError) {
+          // Log but don't fail - Stripe data can be cleaned up later
+          console.error('[AccountDeletion] Stripe cleanup error:', stripeError);
+        }
+      }
+
+      // 2. Delete moving tasks (references moving_projects, no cascade)
+      await this.db.delete(movingTasks).where(
+        eq(
+          movingTasks.projectId,
+          this.db
+            .select({ id: movingProjects.id })
+            .from(movingProjects)
+            .where(eq(movingProjects.userId, userId))
+        )
+      );
+      tablesCleared.push('moving_tasks');
+
+      // 3. Delete moving projects (references user, no cascade)
+      await this.db.delete(movingProjects).where(eq(movingProjects.userId, userId));
+      tablesCleared.push('moving_projects');
+
+      // 4. Delete item_insurance (references insurance_policies, cascade on item)
+      await this.db.delete(itemInsurance).where(
+        eq(
+          itemInsurance.policyId,
+          this.db
+            .select({ id: insurancePolicies.id })
+            .from(insurancePolicies)
+            .where(eq(insurancePolicies.userId, userId))
+        )
+      );
+      tablesCleared.push('item_insurance');
+
+      // 5. Delete insurance policies (references user, no cascade)
+      await this.db.delete(insurancePolicies).where(eq(insurancePolicies.userId, userId));
+      tablesCleared.push('insurance_policies');
+
+      // 6. Delete containers (references user, no cascade)
+      await this.db.delete(containers).where(eq(containers.userId, userId));
+      tablesCleared.push('containers');
+
+      // 7. Delete locations (references buildings, cascade)
+      // Will be handled by building deletion cascade
+
+      // 8. Delete buildings (references user, no cascade)
+      // First get building IDs to delete locations
+      const userBuildings = await this.db.query.buildings.findMany({
+        where: eq(buildings.userId, userId),
+        columns: { id: true },
+      });
+
+      for (const building of userBuildings) {
+        await this.db.delete(locations).where(eq(locations.buildingId, building.id));
+      }
+      tablesCleared.push('locations');
+
+      await this.db.delete(buildings).where(eq(buildings.userId, userId));
+      tablesCleared.push('buildings');
+
+      // 9. Delete user (cascades to: items, projects, accounts, sessions, search_index, undo_operations)
+      // The following are deleted by cascade:
+      // - items (ON DELETE CASCADE) → item_history, valuations, project_items (all cascade on items)
+      // - projects (ON DELETE CASCADE) → project_items (cascade on projects)
+      // - accounts (ON DELETE CASCADE)
+      // - sessions (ON DELETE CASCADE)
+      // - search_index (ON DELETE CASCADE)
+      // - undo_operations (ON DELETE CASCADE)
+      await this.db.delete(users).where(eq(users.id, userId));
+      tablesCleared.push('items', 'item_history', 'valuations', 'projects', 'project_items');
+      tablesCleared.push('accounts', 'sessions', 'search_index', 'undo_operations');
+      tablesCleared.push('users');
+
+      // Log the deletion for audit purposes
+      console.log('[AccountDeletion] User account deleted', {
+        userId,
+        timestamp: new Date().toISOString(),
+        tablesCleared,
+        stripeCustomerDeleted,
+      });
+
+      return {
+        success: true,
+        deletedAt: new Date(),
+        tablesCleared,
+        stripeCustomerDeleted,
+      };
+    } catch (error) {
+      console.error('[AccountDeletion] Error deleting user data:', error);
+      return {
+        success: false,
+        deletedAt: new Date(),
+        tablesCleared,
+        stripeCustomerDeleted,
+        error: error instanceof Error ? error.message : 'Unknown error',
+      };
+    }
+  }
+}

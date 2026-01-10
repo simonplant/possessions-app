@@ -19,6 +19,7 @@ import { SearchIndexService } from '@/services/search-index';
 import { StripeService } from '@/services/stripe';
 import { UndoService } from '@/services/undo';
 import { ExportService } from '@/services/export';
+import { AccountDeletionService } from '@/services/account-deletion';
 
 /**
  * Service Factory
@@ -126,5 +127,9 @@ export class ServiceFactory {
 
   getExportService(): ExportService {
     return new ExportService(this.database);
+  }
+
+  getAccountDeletionService(): AccountDeletionService {
+    return new AccountDeletionService(this.database);
   }
 }

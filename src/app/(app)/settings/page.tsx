@@ -53,6 +53,9 @@ export default function SettingsPage() {
   const [showDeleteAccountDialog, setShowDeleteAccountDialog] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [deleteConfirmText, setDeleteConfirmText] = useState('');
+  const [deletePassword, setDeletePassword] = useState('');
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [isOAuthUser, setIsOAuthUser] = useState(false);
   const [syncState, setSyncState] = useState<SyncState | null>(null);
   const [isSyncing, setIsSyncing] = useState(false);
 
@@ -69,6 +72,25 @@ export default function SettingsPage() {
       unsubscribe();
     };
   }, []);
+
+  // Check if user is OAuth-only (no password required for deletion)
+  useEffect(() => {
+    async function checkOAuthStatus() {
+      if (status === 'authenticated' && session?.user?.id) {
+        try {
+          const response = await fetch('/api/auth/is-oauth');
+          if (response.ok) {
+            const data = await response.json();
+            setIsOAuthUser(data.isOAuth);
+          }
+        } catch {
+          // Default to requiring password if check fails
+          setIsOAuthUser(false);
+        }
+      }
+    }
+    checkOAuthStatus();
+  }, [status, session?.user?.id]);
 
   // Handle manual sync
   const handleManualSync = useCallback(async () => {
@@ -103,7 +125,14 @@ export default function SettingsPage() {
   const handleDeleteAccount = useCallback(async () => {
     if (deleteConfirmText !== 'DELETE') return;
 
+    // Password required for non-OAuth users
+    if (!isOAuthUser && !deletePassword) {
+      setDeleteError('Password is required to delete your account');
+      return;
+    }
+
     setIsDeleting(true);
+    setDeleteError(null);
 
     try {
       // Log the deletion action
@@ -115,19 +144,27 @@ export default function SettingsPage() {
 
       const response = await fetch('/api/auth/delete-account', {
         method: 'DELETE',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          password: isOAuthUser ? undefined : deletePassword,
+        }),
       });
 
       if (response.ok) {
         await signOut({ callbackUrl: '/auth/signin?deleted=true' });
       } else {
-        console.error('Failed to delete account');
+        const data = await response.json();
+        setDeleteError(data.error || 'Failed to delete account');
         setIsDeleting(false);
       }
     } catch (error) {
       console.error('Error deleting account:', error);
+      setDeleteError('An error occurred. Please try again.');
       setIsDeleting(false);
     }
-  }, [deleteConfirmText, session?.user?.email]);
+  }, [deleteConfirmText, deletePassword, isOAuthUser, session?.user?.email]);
 
   // Format time ago for last synced
   const formatTimeAgo = (date: Date | null): string => {
@@ -530,7 +567,11 @@ export default function SettingsPage() {
         open={showDeleteAccountDialog}
         onOpenChange={(open) => {
           setShowDeleteAccountDialog(open);
-          if (!open) setDeleteConfirmText('');
+          if (!open) {
+            setDeleteConfirmText('');
+            setDeletePassword('');
+            setDeleteError(null);
+          }
         }}
       >
         <DialogContent>
@@ -546,18 +587,58 @@ export default function SettingsPage() {
               </span>
             </DialogDescription>
           </DialogHeader>
-          <div className="py-4 space-y-3">
-            <label htmlFor="delete-confirm" className="text-sm font-medium">
-              Type <span className="font-bold text-destructive">DELETE</span> to confirm:
-            </label>
-            <Input
-              id="delete-confirm"
-              value={deleteConfirmText}
-              onChange={(e) => setDeleteConfirmText(e.target.value)}
-              placeholder="DELETE"
-              className="min-h-[44px]"
-              aria-describedby="delete-confirm-hint"
-            />
+          <div className="py-4 space-y-4">
+            {/* Password confirmation for non-OAuth users */}
+            {!isOAuthUser && (
+              <div className="space-y-2">
+                <label htmlFor="delete-password" className="text-sm font-medium">
+                  Enter your password to confirm:
+                </label>
+                <Input
+                  id="delete-password"
+                  type="password"
+                  value={deletePassword}
+                  onChange={(e) => {
+                    setDeletePassword(e.target.value);
+                    setDeleteError(null);
+                  }}
+                  placeholder="Your password"
+                  className="min-h-[44px]"
+                  aria-describedby="delete-password-hint"
+                  autoComplete="current-password"
+                />
+              </div>
+            )}
+
+            {/* Type DELETE confirmation */}
+            <div className="space-y-2">
+              <label htmlFor="delete-confirm" className="text-sm font-medium">
+                Type <span className="font-bold text-destructive">DELETE</span> to confirm:
+              </label>
+              <Input
+                id="delete-confirm"
+                value={deleteConfirmText}
+                onChange={(e) => {
+                  setDeleteConfirmText(e.target.value);
+                  setDeleteError(null);
+                }}
+                placeholder="DELETE"
+                className="min-h-[44px]"
+                aria-describedby="delete-confirm-hint"
+              />
+            </div>
+
+            {/* Error message */}
+            {deleteError && (
+              <div
+                className="p-3 bg-destructive/10 text-destructive text-sm rounded-lg"
+                role="alert"
+                aria-live="polite"
+              >
+                {deleteError}
+              </div>
+            )}
+
             <p id="delete-confirm-hint" className="text-xs text-muted-foreground">
               This will immediately and permanently delete all your data.
             </p>
@@ -568,6 +649,8 @@ export default function SettingsPage() {
               onClick={() => {
                 setShowDeleteAccountDialog(false);
                 setDeleteConfirmText('');
+                setDeletePassword('');
+                setDeleteError(null);
               }}
               className="min-h-[44px]"
             >
@@ -576,7 +659,11 @@ export default function SettingsPage() {
             <Button
               variant="destructive"
               onClick={handleDeleteAccount}
-              disabled={deleteConfirmText !== 'DELETE' || isDeleting}
+              disabled={
+                deleteConfirmText !== 'DELETE' ||
+                isDeleting ||
+                (!isOAuthUser && !deletePassword)
+              }
               className="min-h-[44px]"
               aria-label="Permanently delete account"
             >

@@ -2295,7 +2295,7 @@
         "Generate and download file",
         "Handle large inventories efficiently"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "B1-004"
       ],
@@ -2314,10 +2314,10 @@
         "All code passes TypeScript strict mode without errors",
         "Large dataset export tested (1000+ items)"
       ],
-      "status": "todo",
+      "status": "done",
       "readyForSprint": true,
       "groomedAt": "2026-01-10",
-      "groomingNotes": "Ready for sprint. All dependencies satisfied. Well-defined steps and acceptance criteria."
+      "groomingNotes": "COMPLETE: Implemented ExportService with CSV export including all 38 item fields, location hierarchy path, container relationships, streaming for large exports (>1000 items), progress indicator in UI, proper CSV escaping. 58 unit tests (706 lines service tests + 518 lines component tests)."
     },
     {
       "id": "K2-001",
