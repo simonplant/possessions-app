@@ -1,5 +1,9 @@
 # Possessions.app
 
+![Node](https://img.shields.io/badge/node-%3E%3D20.0.0-brightgreen)
+![TypeScript](https://img.shields.io/badge/typescript-5.x-blue)
+![License](https://img.shields.io/badge/license-private-lightgrey)
+
 **All your stuff, managed — without the chaos.**
 
 The canonical system of record for personal possessions — an app that bridges the physical and digital worlds, maintains location truth across spaces and generations, and delivers value through life-event workflows.
@@ -78,6 +82,14 @@ See [docs/PRODUCT.md](./docs/PRODUCT.md) for the full product specification and 
 
 ---
 
+## Prerequisites
+
+- **Node.js** >= 20.0.0
+- **Docker** and Docker Compose (for PostgreSQL and Redis)
+- **Anthropic API Key** ([get one here](https://console.anthropic.com/))
+
+---
+
 ## Quick Start
 
 ```bash
@@ -88,7 +100,7 @@ npm install
 
 # Configure environment
 cp .env.example .env.local
-# Add your ANTHROPIC_API_KEY
+# Edit .env.local with your values (see Environment Variables below)
 
 # Start services and database
 npm run docker:up
@@ -101,6 +113,20 @@ npm run dev
 Open [http://localhost:3000](http://localhost:3000) to start.
 
 For complete setup instructions, testing guides, and contribution workflows, see **[CONTRIBUTING.md](./CONTRIBUTING.md)**.
+
+---
+
+## Environment Variables
+
+| Variable | Required | Description |
+|----------|----------|-------------|
+| `DATABASE_URL` | Yes | PostgreSQL connection string |
+| `REDIS_URL` | Yes | Redis connection string |
+| `AUTH_SECRET` | Yes | NextAuth secret (generate with `openssl rand -base64 32`) |
+| `ANTHROPIC_API_KEY` | Yes | Claude API key for AI features |
+| `NEXT_PUBLIC_APP_URL` | No | App URL (defaults to `http://localhost:3000`) |
+
+Default values for local development are provided in `.env.example`.
 
 ---
 
@@ -146,6 +172,19 @@ npm run architect            # Run architecture review
 ```
 
 See [CONTRIBUTING.md](./CONTRIBUTING.md#aishore-sprint-orchestrator) for details.
+
+---
+
+## Acknowledgments
+
+Built with:
+
+- [Next.js](https://nextjs.org/) — React framework
+- [Drizzle ORM](https://orm.drizzle.team/) — TypeScript ORM
+- [shadcn/ui](https://ui.shadcn.com/) — UI components
+- [Tailwind CSS](https://tailwindcss.com/) — Styling
+- [Anthropic Claude](https://www.anthropic.com/) — AI vision and chat
+- [BullMQ](https://bullmq.io/) — Job queues
 
 ---
 
