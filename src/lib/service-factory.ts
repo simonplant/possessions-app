@@ -23,6 +23,7 @@ import { AccountDeletionService } from '@/services/account-deletion';
 import { PDFReportService } from '@/services/pdf-report';
 import { BluetoothService } from '@/services/bluetooth';
 import { ApiKeyService } from '@/services/api-key';
+import { HouseholdService } from '@/services/household';
 
 /**
  * Service Factory
@@ -146,5 +147,9 @@ export class ServiceFactory {
 
   getApiKeyService(): ApiKeyService {
     return new ApiKeyService(this.database);
+  }
+
+  getHouseholdService(): HouseholdService {
+    return new HouseholdService(this.database);
   }
 }

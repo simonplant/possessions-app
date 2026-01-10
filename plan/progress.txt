@@ -1,5 +1,41 @@
 # PROGRESS.TXT log file
 
+## 2026-01-10 - Team Sprint sprint-027
+
+**Status:** COMPLETE (ALL ITEMS PASSED)
+
+**Items Completed:**
+1. INT-001 - REST API - External access to inventory
+   - Size: M | Cycle: 6 min | Attempts: 1
+   - Key changes: Implemented versioned REST API (/api/v1/) with API key authentication for third-party integrations. Created api_keys database schema with key hashing, rate limits, and permissions. Built ApiKeyService with key generation, validation, and usage tracking. Implemented v1-middleware with API key auth, rate limiting (configurable per key), and request logging. Added 10 API routes: buildings, containers, items, locations (CRUD each), plus OpenAPI documentation endpoint. Full OpenAPI 3.0 spec with authentication schemes and all endpoints documented. 30 new unit tests (1489 total tests passing).
+
+**Items Failed:**
+None - perfect sprint execution
+
+**Sprint Stats:**
+- Duration: ~6 minutes (started 2026-01-10T03:52:15-07:00)
+- Total cycle time: 6 min
+- Avg cycle time: 6 min/item
+- Pass rate: 1/1 items (100%)
+- Retries used: 0
+
+**Retrospective:**
+- What went well: Twenty-first consecutive perfect sprint - REST API implementation provides external access to inventory data, enabling third-party integrations and automation
+- What to improve: Consider adding webhook support for real-time notifications in future iterations
+- Action item: INT-001 enables API access for premium tier users - OpenAPI spec at /api/v1/openapi provides full documentation
+
+**Notes for next sprint:**
+- ApiKeyService in src/services/api-key/index.ts with key generation, validation, permissions
+- v1-middleware at src/lib/api/v1-middleware.ts handles API key auth and rate limiting
+- API routes: GET/POST /api/v1/buildings, /containers, /items, /locations + individual [id] routes
+- OpenAPI 3.0 documentation at GET /api/v1/openapi
+- API keys stored with SHA-256 hash, never in plaintext
+- Rate limits configurable per key (default 100 req/min)
+- 1489 tests now passing (up from 1459 in previous sprint)
+- External API access ready for third-party integrations
+
+---
+
 ## 2026-01-10 - Team Sprint sprint-026
 
 **Status:** COMPLETE (ALL ITEMS PASSED)

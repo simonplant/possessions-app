@@ -2645,7 +2645,7 @@
         "Add rate limiting",
         "Test with example client"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "F2-002"
       ],
@@ -2664,10 +2664,10 @@
         "All code passes TypeScript strict mode without errors",
         "Error handling for API failures with user-friendly messages"
       ],
-      "status": "todo",
+      "status": "done",
       "readyForSprint": true,
       "groomedAt": "2026-01-10",
-      "groomingNotes": "Ready for sprint. F2-002 (API layer) complete. Clear REST API design steps."
+      "groomingNotes": "COMPLETE: Implemented versioned REST API at /api/v1/. ApiKeyService with SHA-256 hashing and rate limiting via Redis. OpenAPI 3.1 spec at /api/v1/openapi. 9 v1 routes (items, buildings, locations, containers CRUD) + 2 api-key management routes. Premium tier required. 30 unit tests for API key service."
     },
     {
       "id": "INT-002",

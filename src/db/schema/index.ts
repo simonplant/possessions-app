@@ -31,4 +31,7 @@ export * from './trackers';
 // API Keys (INT-001)
 export * from './api-keys';
 
+// Households (DATA-004)
+export * from './households';
+
 export * from './relations';

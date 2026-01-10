@@ -9,6 +9,12 @@ import { movingProjects, movingTasks } from './moving-projects';
 import { valuations } from './valuations';
 import { insurancePolicies, itemInsurance } from './insurance';
 import { projects, projectItems } from './projects';
+import {
+  households,
+  householdMembers,
+  householdInvitations,
+  householdActivity,
+} from './households';
 
 // User relations
 export const usersRelations = relations(users, ({ many }) => ({
@@ -18,6 +24,9 @@ export const usersRelations = relations(users, ({ many }) => ({
   movingProjects: many(movingProjects),
   insurancePolicies: many(insurancePolicies),
   projects: many(projects),
+  ownedHouseholds: many(households),
+  householdMemberships: many(householdMembers),
+  householdActivity: many(householdActivity),
 }));
 
 // Item relations
@@ -145,5 +154,53 @@ export const projectItemsRelations = relations(projectItems, ({ one }) => ({
   item: one(items, {
     fields: [projectItems.itemId],
     references: [items.id],
+  }),
+}));
+
+// Household relations (DATA-004)
+export const householdsRelations = relations(households, ({ one, many }) => ({
+  owner: one(users, {
+    fields: [households.ownerId],
+    references: [users.id],
+  }),
+  members: many(householdMembers),
+  invitations: many(householdInvitations),
+  activity: many(householdActivity),
+}));
+
+export const householdMembersRelations = relations(householdMembers, ({ one }) => ({
+  household: one(households, {
+    fields: [householdMembers.householdId],
+    references: [households.id],
+  }),
+  user: one(users, {
+    fields: [householdMembers.userId],
+    references: [users.id],
+  }),
+  inviter: one(users, {
+    fields: [householdMembers.invitedBy],
+    references: [users.id],
+  }),
+}));
+
+export const householdInvitationsRelations = relations(householdInvitations, ({ one }) => ({
+  household: one(households, {
+    fields: [householdInvitations.householdId],
+    references: [households.id],
+  }),
+  inviter: one(users, {
+    fields: [householdInvitations.invitedBy],
+    references: [users.id],
+  }),
+}));
+
+export const householdActivityRelations = relations(householdActivity, ({ one }) => ({
+  household: one(households, {
+    fields: [householdActivity.householdId],
+    references: [households.id],
+  }),
+  actor: one(users, {
+    fields: [householdActivity.actorId],
+    references: [users.id],
   }),
 }));
