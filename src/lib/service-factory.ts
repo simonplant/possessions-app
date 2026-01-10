@@ -14,6 +14,7 @@ import { SyncService, getSyncService } from '@/services/sync';
 import { PhotoService, getPhotoService } from '@/services/photo';
 import { ProjectsService } from '@/services/projects';
 import { RecentItemsService } from '@/services/recent-items';
+import { SearchService } from '@/services/search';
 
 /**
  * Service Factory
@@ -101,5 +102,9 @@ export class ServiceFactory {
 
   getRecentItemsService(): RecentItemsService {
     return new RecentItemsService(this.database);
+  }
+
+  getSearchService(): SearchService {
+    return new SearchService(this.database);
   }
 }

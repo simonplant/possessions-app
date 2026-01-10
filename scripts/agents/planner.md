@@ -36,15 +36,14 @@ Do not select P2/could or P3/future items unless P0 and P1 are exhausted.
 
 ### 3. Sprint Composition
 
-Select **3-5 items** balancing:
-- **Quick wins**: 1-2 items with 2-3 steps (momentum builders)
-- **Substantial work**: 2-3 items with 4-6 steps (real progress)
-- **Logical grouping**: Related items that make sense together
+Select **exactly 1 item** per sprint:
+- **Focus**: The entire team works on one item together
+- **Quality over quantity**: Deep collaboration on a single story
+- **Prefer substantial items**: 4-6 steps that benefit from team input
 
 ### 4. Anti-Patterns to Avoid
 
-- **Over-commitment**: Don't select more than 5 items
-- **Dependency chains**: Don't select items that depend on each other within same sprint
+- **Over-commitment**: Never select more than 1 item
 - **Unclear items**: Skip items with vague acceptance criteria (flag for grooming)
 - **Epics**: Skip items that are too large (flag for breakdown)
 

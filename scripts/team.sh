@@ -2,19 +2,20 @@
 set -e
 
 # Team Sprint Orchestrator v2.0
-# Simulates a mature engineering team with quality gates
+# Focused sprints: 1 item at a time with full team collaboration
 #
 # Team Roles:
-#   - Tech Lead (Opus): Pre-flight, code review, integration checks
-#   - Planner (Sonnet): Curates sprint backlog
+#   - Tech Lead (Opus): Pre-flight, design review, code review, integration
+#   - UX Designer (Opus): UI/UX guidance before implementation
+#   - Planner (Sonnet): Selects 1 item for focused sprint
 #   - Developer (Opus): Implements features
 #   - Tester (Opus): Reviews and validates
 #   - PM (Sonnet): Orchestrates and tracks
 #
-# Flow:
-#   Pre-Flight → Planner → [Developer → Code Review → Validation → Tester]* → Integration → PM
+# Default Flow (focused):
+#   Pre-Flight → Planner → [UX Review → Design → Design Review → Implement → Code Review → Validation → Tester]* → Integration → PM
 #
-# Usage: ./scripts/team.sh <sprints> [--quick] [--skip-preflight]
+# Usage: ./scripts/team.sh <sprints> [--no-design] [--quick] [--skip-preflight]
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
@@ -45,7 +46,7 @@ MODEL_OPUS="claude-opus-4-5-20251101"
 QUICK_MODE=false
 SKIP_PREFLIGHT=false
 RUN_GROOMING=false
-DESIGN_MODE=false
+DESIGN_MODE=true  # Default: full design flow with UX review
 
 log_header() {
     echo ""
@@ -230,9 +231,31 @@ Run pre-flight checks to ensure the codebase is ready for a new sprint."
     fi
 }
 
+# Run UX review via UX Designer
+run_ux_review() {
+    local item_id="$1"
+
+    log_subheader "UX Review: $item_id"
+
+    local ux_context="Review item ID: $item_id
+
+Provide UI/UX guidance before implementation begins."
+
+    run_agent "ux-designer" "$MODEL_OPUS" "$ux_context"
+
+    if check_signal "UX_REVIEW_COMPLETE"; then
+        log_success "UX review complete"
+        return 0
+    else
+        log_warning "No UX review signal - proceeding anyway"
+        return 0
+    fi
+}
+
 # Run design proposal via Developer
 run_design_proposal() {
     local item_id="$1"
+    local ux_guidance="$2"
 
     log_subheader "Design Proposal: $item_id"
 
@@ -240,7 +263,10 @@ run_design_proposal() {
 
 Your assigned item ID is: $item_id
 
-Propose your implementation approach. DO NOT write any code yet.
+## UX Designer Guidance
+$ux_guidance
+
+Propose your implementation approach following the UX guidance above. DO NOT write any code yet.
 Read the item's acceptance criteria and steps, explore the codebase, and output a design proposal."
 
     run_agent "developer" "$MODEL_OPUS" "$design_context"
@@ -416,11 +442,20 @@ run_sprint() {
                 local design_attempts=0
                 local max_design_attempts=2
 
+                # UX REVIEW: Get UX guidance before design proposals
+                run_ux_review "$item_id"
+                local ux_output="$LAST_AGENT_OUTPUT"
+                local ux_guidance=""
+                if [[ -f "$ux_output" ]]; then
+                    ux_guidance=$(cat "$ux_output")
+                fi
+                rm -f "$ux_output" 2>/dev/null || true
+
                 while [[ $design_attempts -lt $max_design_attempts ]] && [[ "$design_approved" != "true" ]]; do
                     design_attempts=$((design_attempts + 1))
 
-                    # Run design proposal
-                    run_design_proposal "$item_id"
+                    # Run design proposal (with UX guidance)
+                    run_design_proposal "$item_id" "$ux_guidance"
                     local design_output="$LAST_AGENT_OUTPUT"
 
                     # Run design review
@@ -574,18 +609,24 @@ main() {
                 DESIGN_MODE=true
                 shift
                 ;;
+            --no-design)
+                DESIGN_MODE=false
+                shift
+                ;;
             -h|--help)
-                echo "Usage: $0 <sprints> [--quick] [--design] [--skip-preflight] [--groom]"
+                echo "Usage: $0 <sprints> [--no-design] [--quick] [--skip-preflight] [--groom]"
+                echo ""
+                echo "Default: Focused sprint with 1 item, UX review, and design checkpoint"
                 echo ""
                 echo "Options:"
-                echo "  --design         Enable design checkpoint (developer proposes, tech-lead validates)"
+                echo "  --no-design      Skip UX review and design checkpoint (faster)"
                 echo "  --groom          Run backlog grooming before sprint planning"
                 echo "  --quick          Skip tester and code review (validation-only)"
                 echo "  --skip-preflight Skip pre-flight environment check"
                 echo ""
                 echo "Examples:"
-                echo "  $0 1              # Run 1 sprint with full team"
-                echo "  $0 1 --design     # Run with design review before implementation"
+                echo "  $0 1              # Run 1 focused sprint (UX + design + full team)"
+                echo "  $0 1 --no-design  # Skip UX/design review, go straight to implementation"
                 echo "  $0 1 --groom      # Groom backlog, then run sprint"
                 echo "  $0 3 --quick      # Run 3 sprints, validation-only mode"
                 echo "  $0 1 --skip-preflight  # Skip pre-flight check"
@@ -612,9 +653,9 @@ main() {
     if [[ "$QUICK_MODE" == "true" ]]; then
         echo -e "Mode: ${YELLOW}QUICK (skip tester + code review)${NC}"
     elif [[ "$DESIGN_MODE" == "true" ]]; then
-        echo -e "Mode: ${CYAN}DESIGN (design review before implementation)${NC}"
+        echo -e "Mode: ${CYAN}FOCUSED (1 item, UX review, design checkpoint)${NC}"
     else
-        echo "Mode: Full team"
+        echo "Mode: Fast (no UX/design review)"
     fi
     if [[ "$SKIP_PREFLIGHT" == "true" ]]; then
         echo -e "Pre-flight: ${YELLOW}SKIPPED${NC}"
@@ -626,10 +667,11 @@ main() {
     echo "Team:"
     if [[ "$DESIGN_MODE" == "true" ]]; then
         echo "  - Tech Lead (Opus): Pre-flight, design review, code review, integration"
+        echo "  - UX Designer (Opus): UI/UX guidance before implementation"
     else
         echo "  - Tech Lead (Opus): Pre-flight, code review, integration"
     fi
-    echo "  - Planner (Sonnet): Curates sprint backlog"
+    echo "  - Planner (Sonnet): Selects 1 item for focused sprint"
     echo "  - Developer (Opus): Implements features"
     [[ "$QUICK_MODE" != "true" ]] && echo "  - Tester (Opus): Reviews and validates"
     echo "  - PM (Sonnet): Orchestrates and tracks"
@@ -638,7 +680,7 @@ main() {
     if [[ "$QUICK_MODE" == "true" ]]; then
         echo "  Pre-Flight → Planner → Developer → Validation → PM"
     elif [[ "$DESIGN_MODE" == "true" ]]; then
-        echo "  Pre-Flight → Planner → [Design → Design Review → Implement → Code Review → Validation → Tester]* → Integration → PM"
+        echo "  Pre-Flight → Planner → [UX Review → Design → Design Review → Implement → Code Review → Validation → Tester]* → Integration → PM"
     else
         echo "  Pre-Flight → Planner → [Developer → Code Review → Validation → Tester]* → Integration → PM"
     fi

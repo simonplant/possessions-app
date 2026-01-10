@@ -1082,7 +1082,7 @@
         "Save all items on confirm",
         "Target: 25 items in < 15 minutes"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "B2-001"
       ],
@@ -1100,10 +1100,10 @@
         "Accessibility: ARIA labels present on interactive elements",
         "All code passes TypeScript strict mode without errors"
       ],
-      "status": "todo",
-      "readyForSprint": false,
+      "status": "done",
+      "readyForSprint": true,
       "groomedAt": "2026-01-09",
-      "groomingNotes": "BLOCKED: Depends on B2-001 which is not passing. Wait for B2-001 completion before planning. Existing BatchItemReview.tsx component can be reused/extended."
+      "groomingNotes": "COMPLETE: Implemented BatchReviewScreen with grid view, AI suggestions display, bulk location assignment, inline editing, and Accept All action. 94 unit tests passing."
     },
     {
       "id": "B4-001",
@@ -1297,7 +1297,7 @@
         "Handle partial word matches",
         "Test with common misspellings"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "D1-001"
       ],
@@ -1318,7 +1318,7 @@
         "All code passes TypeScript strict mode without errors",
         "Invalid input returns appropriate error response"
       ],
-      "status": "in_progress",
+      "status": "done",
       "readyForSprint": true,
       "groomedAt": "2026-01-09",
       "groomingNotes": "IN PROGRESS - Currently being worked on. Dependency D1-001 is passing. Consider using fuse.js library for fuzzy matching. Synonym dictionary can be static JSON file initially."
@@ -2825,7 +2825,7 @@
         "Support tap to expand contents preview",
         "Link to container detail"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "F1-001",
         "B3-001"
@@ -2844,7 +2844,7 @@
         "Accessibility: ARIA labels present on interactive elements",
         "All code passes TypeScript strict mode without errors"
       ],
-      "status": "todo",
+      "status": "done",
       "readyForSprint": true,
       "groomedAt": "2026-01-09",
       "groomingNotes": "Ready for sprint. Dependencies F1-001 and B3-001 both passing. Use shadcn/ui Card as base. QR code preview can use qrcode library or static image. Consider pairing with UI-008 since similar pattern."

@@ -219,11 +219,11 @@ Tests run component and library tests only - no database needed. ~330 tests in u
 npm run team:groom          # Standard grooming with Product Owner
 npm run team:groom:full     # Full grooming with PO + Architect
 
-# Sprint Execution
-npm run team 1              # Run 1 sprint with full team
+# Sprint Execution (focused: 1 item per sprint with full team collaboration)
+npm run team 1              # Run 1 focused sprint (UX review + design + full team)
+npm run team 1 --no-design  # Skip UX/design review for simpler items
 npm run team 1 --groom      # Groom backlog, then run sprint
 npm run team:quick 3        # Run 3 sprints, validation-only (faster)
-npm run team:design 1       # Run with design review before implementation
 npm run team:full           # Full workflow: groom + 1 sprint
 
 # Architecture Reviews (periodic)
@@ -233,31 +233,28 @@ npm run architect:update    # Review and update CLAUDE.md
 
 ### Team Sprint Orchestrator v2.0
 
-Automated backlog implementation using a mature AI agent team with quality gates.
+Focused sprints: 1 item at a time with full team collaboration. The entire team works together on a single user story, ensuring quality through UX review, design validation, and thorough testing.
 
 **Team Roles:**
 
 | Agent | Model | Responsibility |
 |-------|-------|----------------|
 | Product Owner | Opus | Backlog grooming, story refinement, prioritization |
-| Tech Lead | Opus | Pre-flight checks, code review, integration validation |
-| Planner | Sonnet | Curates sprint backlog from ready items |
-| Developer | Opus | Implements features following acceptance criteria |
+| Tech Lead | Opus | Pre-flight, design review, code review, integration |
+| UX Designer | Opus | UI/UX guidance before implementation |
+| Planner | Sonnet | Selects 1 item for focused sprint |
+| Developer | Opus | Implements features following UX and acceptance criteria |
 | Tester | Opus | Reviews against acceptance criteria |
 | PM | Sonnet | Closes sprints, updates progress tracking |
 | Architect | Opus | Periodic strategic reviews (separate script) |
 
-**Full Process Flow:**
+**Default Flow (Focused Sprint):**
 ```
 ┌─────────────────────────────────────────────────────────────────────┐
-│  GROOMING (periodic, before sprints)                                │
-│  Product Owner + Architect review backlog against PRODUCT.md        │
-│  Mark items as "readyForSprint: true" when they meet DoR            │
-└─────────────────────────────────────────────────────────────────────┘
-                              ↓
-┌─────────────────────────────────────────────────────────────────────┐
-│  SPRINT EXECUTION                                                    │
-│  Pre-Flight → Planner → [Developer → Code Review → Tester]* → PM    │
+│  SPRINT EXECUTION (1 item, full team collaboration)                  │
+│                                                                      │
+│  Pre-Flight → Planner → UX Review → Design → Design Review →        │
+│  Implement → Code Review → Validation → Tester → Integration → PM   │
 └─────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -271,14 +268,16 @@ Items must meet these criteria before sprint selection (see `plan/definitions.md
 
 **Quality Gates:**
 1. **Pre-flight**: Verifies environment (Docker, schema, tests) before sprint starts
-2. **Code Review**: Tech lead reviews patterns, security, integration after each item
-3. **Validation**: Type-check, lint, tests must pass
-4. **Acceptance Testing**: Tester verifies against acceptance criteria
-5. **Integration**: Final check that all items work together
+2. **UX Review**: UX Designer provides layout, component, and interaction guidance
+3. **Design Review**: Tech lead validates developer's proposed approach before coding
+4. **Code Review**: Tech lead reviews patterns, security, integration after implementation
+5. **Validation**: Type-check, lint, tests must pass
+6. **Acceptance Testing**: Tester verifies against acceptance criteria
+7. **Integration**: Final check that the item works with existing code
 
 **Sprint Options:**
+- `--no-design`: Skip UX review and design checkpoint (faster for simple items)
 - `--groom`: Run backlog grooming before sprint planning
-- `--design`: Enable design checkpoint (developer proposes, tech lead validates before coding)
 - `--quick`: Skip code review and tester (validation-only)
 - `--skip-preflight`: Skip environment pre-flight check
 
@@ -424,13 +423,14 @@ plan/                       # Backlog and sprint management
 └── definitions.md          # DoR, DoD, team standards
 
 scripts/
-├── team.sh                 # Sprint orchestrator v2.0
+├── team.sh                 # Sprint orchestrator v2.0 (focused sprints)
 ├── groom.sh                # Backlog grooming sessions
 ├── architect.sh            # Periodic architecture reviews
 └── agents/                 # Agent prompts
     ├── product-owner.md    # Backlog grooming, story refinement
-    ├── tech-lead.md        # Pre-flight, code review, integration
-    ├── planner.md          # Sprint planning (selects ready items)
+    ├── tech-lead.md        # Pre-flight, design review, code review, integration
+    ├── ux-designer.md      # UI/UX guidance before implementation
+    ├── planner.md          # Sprint planning (selects 1 item)
     ├── developer.md        # Feature implementation
     ├── tester.md           # Acceptance testing
     ├── pm.md               # Sprint closing

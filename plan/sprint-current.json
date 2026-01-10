@@ -1,43 +1,43 @@
 {
-  "sprintId": "sprint-006",
-  "startedAt": "2026-01-09T15:30:00.000Z",
-  "status": "completed",
-  "goal": "Core UI components and data services - recent items service plus key component foundations",
+  "sprintId": "sprint-008",
+  "startedAt": "2026-01-09T22:30:00.000Z",
+  "status": "planning",
+  "goal": "Foundation for project management and moving workflows with user settings",
   "items": [
     {
-      "id": "DATA-009",
-      "title": "Recent items service - Track and retrieve recently accessed items",
-      "status": "passed",
+      "id": "C3-001",
+      "title": "Collections/Projects service - Group items for workflows",
+      "status": "review",
       "attempts": 1,
       "maxAttempts": 2,
       "rejectionNotes": null
     },
     {
-      "id": "UI-008",
-      "title": "Item card component - Reusable item display with photo and metadata",
-      "status": "passed",
-      "attempts": 1,
-      "maxAttempts": 2,
-      "rejectionNotes": null
-    },
-    {
-      "id": "UI-010",
-      "title": "Location picker component - Select property and location with hierarchy",
-      "status": "passed",
-      "attempts": 1,
-      "maxAttempts": 2,
-      "rejectionNotes": null
-    },
-    {
-      "id": "UI-009",
-      "title": "Container card component - Display containers with QR codes and content preview",
-      "status": "deferred",
+      "id": "A4-001",
+      "title": "Settings screen - Privacy, backup, export options",
+      "status": "pending",
       "attempts": 0,
       "maxAttempts": 2,
-      "rejectionNotes": "Sprint interrupted by rate limit, deferred to next sprint"
+      "rejectionNotes": null
+    },
+    {
+      "id": "WF-001",
+      "title": "Moving project creation - Set up a move",
+      "status": "pending",
+      "attempts": 0,
+      "maxAttempts": 2,
+      "rejectionNotes": null
+    },
+    {
+      "id": "WF-002",
+      "title": "Packing plan generation - Room-by-room task list",
+      "status": "pending",
+      "attempts": 0,
+      "maxAttempts": 2,
+      "rejectionNotes": null
     }
   ],
-  "completedCount": 3,
+  "completedCount": 0,
   "failedCount": 0,
-  "deferredCount": 1
+  "deferredCount": 0
 }

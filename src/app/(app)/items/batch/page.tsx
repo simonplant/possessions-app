@@ -3,7 +3,11 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { BatchCaptureMode, CapturedPhoto, BatchLocation } from '@/components/BatchCaptureMode';
-import { BatchItemReview, ReviewableItem } from '@/components/BatchItemReview';
+import {
+  BatchReviewScreen,
+  BatchReviewItem,
+  BatchReviewLocation,
+} from '@/components/BatchReviewScreen';
 import { Loader2 } from 'lucide-react';
 
 type Property = {
@@ -12,25 +16,27 @@ type Property = {
   locations?: Array<{ id: string; name: string }>;
 };
 
-type Step = 'capture' | 'review' | 'saving';
+type Step = 'capture' | 'review';
 
 /**
  * Batch Item Capture Page
  *
  * B2-001: Batch capture mode - Rapid multi-photo capture
+ * B2-002: Batch review screen - Review and edit batch captures
  *
  * Workflow:
  * 1. Capture multiple photos rapidly using BatchCaptureMode
- * 2. Review AI suggestions for all captured items
+ * 2. Review AI suggestions in grid view with BatchReviewScreen
  * 3. Bulk save all items with shared location
  *
  * Features:
  * - Continuous camera feed between captures
  * - Thumbnail strip of captured photos
  * - AI processing queue for each photo
- * - Default location for entire batch
- * - Capture count during session
- * - Batch cancellation with save option
+ * - Grid view review with thumbnails
+ * - Bulk location assignment
+ * - Individual inline editing
+ * - Accept All action
  * - State preservation on interruption
  */
 export default function BatchCapturePage() {
@@ -44,10 +50,10 @@ export default function BatchCapturePage() {
   const [batchLocation, setBatchLocation] = useState<BatchLocation>({});
 
   // Review data
-  const [reviewItems, setReviewItems] = useState<ReviewableItem[]>([]);
+  const [reviewItems, setReviewItems] = useState<BatchReviewItem[]>([]);
 
   // Saving state
-  const [saveError, setSaveError] = useState('');
+  const [isSaving, setIsSaving] = useState(false);
 
   // Pre-fetch properties on mount
   useEffect(() => {
@@ -68,16 +74,17 @@ export default function BatchCapturePage() {
     fetchProperties();
   }, []);
 
-  // Convert captured photos to reviewable items
-  const photosToReviewItems = useCallback((photos: CapturedPhoto[]): ReviewableItem[] => {
+  // Convert captured photos to review items
+  const photosToReviewItems = useCallback((photos: CapturedPhoto[]): BatchReviewItem[] => {
     return photos.map((photo, index) => ({
+      id: photo.id,
+      photoData: photo.imageData,
+      thumbnail: photo.thumbnail,
       name: photo.aiResult?.name || `Item ${index + 1}`,
       category: photo.aiResult?.category,
       estimatedValue: photo.aiResult?.estimatedValue,
       confidence: photo.aiResult?.confidence,
-      // Store photo data for item creation
-      _photoData: photo.imageData,
-      _photoId: photo.id,
+      aiProcessing: photo.aiProcessing,
     }));
   }, []);
 
@@ -114,32 +121,29 @@ export default function BatchCapturePage() {
     [router, photosToReviewItems]
   );
 
-  // Handle saving all reviewed items
+  // Handle saving all reviewed items from BatchReviewScreen
   const handleSaveItems = useCallback(
-    async (items: ReviewableItem[]) => {
-      setStep('saving');
-      setSaveError('');
+    async (items: BatchReviewItem[], location: BatchReviewLocation) => {
+      setIsSaving(true);
 
       try {
         // Create items one by one (could be optimized with bulk endpoint)
         const createdItems: string[] = [];
 
         for (const item of items) {
-          // Find original photo data
-          const originalPhoto = capturedPhotos.find(
-            (p) => p.id === (item as ReviewableItem & { _photoId?: string })._photoId
-          );
+          // Find original photo data from captured photos or use item's photo data
+          const photoData = capturedPhotos.find((p) => p.id === item.id)?.imageData || item.photoData;
 
           // Upload image first
           let imageUrl: string | undefined;
-          if (originalPhoto) {
+          if (photoData) {
             try {
               const uploadResponse = await fetch('/api/upload', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
-                  data: originalPhoto.imageData,
-                  filename: `batch_${originalPhoto.id}.jpg`,
+                  data: photoData,
+                  filename: `batch_${item.id}.jpg`,
                 }),
               });
 
@@ -152,7 +156,7 @@ export default function BatchCapturePage() {
             }
           }
 
-          // Create item
+          // Create item with location from review screen
           const response = await fetch('/api/items', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -160,9 +164,9 @@ export default function BatchCapturePage() {
               name: item.name,
               category: item.category,
               value: item.estimatedValue,
-              quantity: item.quantity || 1,
-              currentPropertyId: batchLocation.propertyId,
-              currentLocationId: batchLocation.locationId,
+              quantity: 1,
+              currentPropertyId: location.propertyId,
+              currentLocationId: location.locationId,
               images: imageUrl ? [imageUrl] : [],
               state: 'ACTIVE',
             }),
@@ -189,15 +193,20 @@ export default function BatchCapturePage() {
         router.refresh();
       } catch (err) {
         console.error('[BatchCapture] Save error:', err);
-        setSaveError('Failed to save items. Please try again.');
-        setStep('review');
+        setIsSaving(false);
       }
     },
-    [capturedPhotos, batchLocation, router]
+    [capturedPhotos, router]
   );
 
   // Handle cancel from review
   const handleReviewCancel = useCallback(() => {
+    // Clear localStorage batch state
+    try {
+      localStorage.removeItem('possessions_batch_capture_state');
+    } catch {
+      // Ignore
+    }
     router.push('/items');
   }, [router]);
 
@@ -221,48 +230,20 @@ export default function BatchCapturePage() {
     );
   }
 
-  if (step === 'saving') {
-    return (
-      <div className="fixed inset-0 z-50 bg-white flex items-center justify-center">
-        <div className="text-center">
-          <Loader2 className="w-12 h-12 text-blue-600 animate-spin mx-auto mb-4" />
-          <h2 className="text-xl font-semibold text-gray-900 mb-2">Saving Items...</h2>
-          <p className="text-gray-600">Creating {reviewItems.length} items</p>
-        </div>
-      </div>
-    );
-  }
-
-  // Review step
+  // Review step - using new BatchReviewScreen with grid view
   return (
-    <div className="max-w-4xl mx-auto py-6 px-4">
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold text-gray-900">Review Captured Items</h1>
-        <p className="text-gray-600 mt-1">
-          {reviewItems.length} item{reviewItems.length !== 1 ? 's' : ''} ready to save
-          {batchLocation.propertyName && (
-            <span className="text-blue-600">
-              {' '}
-              to {batchLocation.propertyName}
-              {batchLocation.locationName && ` → ${batchLocation.locationName}`}
-            </span>
-          )}
-        </p>
-      </div>
-
-      {saveError && (
-        <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg">
-          <p className="text-red-800 text-sm">{saveError}</p>
-        </div>
-      )}
-
-      <div className="bg-white rounded-lg shadow-sm p-6">
-        <BatchItemReview
-          items={reviewItems}
-          onSave={handleSaveItems}
-          onCancel={handleReviewCancel}
-        />
-      </div>
-    </div>
+    <BatchReviewScreen
+      items={reviewItems}
+      initialLocation={{
+        propertyId: batchLocation.propertyId,
+        propertyName: batchLocation.propertyName,
+        locationId: batchLocation.locationId,
+        locationName: batchLocation.locationName,
+      }}
+      properties={properties}
+      onSave={handleSaveItems}
+      onCancel={handleReviewCancel}
+      isSaving={isSaving}
+    />
   );
 }
