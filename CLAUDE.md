@@ -436,7 +436,7 @@ if (isFeatureEnabled('ENABLE_HISTORY_TRACKING')) {
 
 ### Clean Code Policy
 
-⚠️ **This is a NEW prototype** - See `CLEAN_CODE_POLICY.md`
+⚠️ **This is a NEW prototype** - See `CONTRIBUTING.md#clean-code-policy`
 
 1. **NO backwards compatibility** unless explicitly requested
 2. **NO legacy code** - clean, modern solutions only

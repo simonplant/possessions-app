@@ -134,12 +134,11 @@ Default values for local development are provided in `.env.example`.
 
 | Document                                       | Purpose                                                         |
 | ---------------------------------------------- | --------------------------------------------------------------- |
-| [CONTRIBUTING.md](./CONTRIBUTING.md)           | Development setup, testing, git workflow, CI/CD                 |
+| [CONTRIBUTING.md](./CONTRIBUTING.md)           | Development setup, testing, git workflow, code standards        |
 | [CLAUDE.md](./CLAUDE.md)                       | Technical reference for the codebase (services, APIs, patterns) |
 | [docs/PRODUCT.md](./docs/PRODUCT.md)           | Product specification, vision, roadmap, user stories            |
 | [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) | System architecture with C4 diagrams                            |
 | [plan/definitions.md](./plan/definitions.md)   | Definition of Ready, Definition of Done, team standards         |
-| [CLEAN_CODE_POLICY.md](./CLEAN_CODE_POLICY.md) | Code quality standards                                          |
 
 ---
 
