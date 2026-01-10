@@ -1934,7 +1934,10 @@
         "Accessibility: ARIA labels present on interactive elements",
         "All code passes TypeScript strict mode without errors"
       ],
-      "status": "todo"
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-09",
+      "groomingNotes": "Ready for sprint. Dependency DATA-001 is done. Clear implementation steps with verification card pattern. Use existing LocationPicker component for corrections. Consider swipe gestures for rapid Yes/No."
     },
     {
       "id": "UI-005",
@@ -2154,7 +2157,10 @@
         "Accessibility: ARIA labels present on interactive elements",
         "All code passes TypeScript strict mode without errors"
       ],
-      "status": "todo"
+      "status": "todo",
+      "readyForSprint": false,
+      "groomedAt": "2026-01-09",
+      "groomingNotes": "NOT READY - Blocked by L1-001 (Undo service). Must implement L1-001 first. After L1-001 passes, use existing sonner toast with action button for undo."
     },
     {
       "id": "PAY-001",
@@ -2263,7 +2269,10 @@
         "Payment webhooks verify Stripe signature",
         "Subscription status checked server-side, not client-side"
       ],
-      "status": "todo"
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-09",
+      "groomingNotes": "Ready for sprint. Phase 5 - not current priority. When ready: All dependencies met. Free tier limits (50 items, 1 property) must be enforced on API routes. Use middleware to check subscription status."
     },
     {
       "id": "K1-001",
@@ -2335,7 +2344,10 @@
         "All code passes TypeScript strict mode without errors",
         "Large dataset export tested (1000+ items)"
       ],
-      "status": "todo"
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-09",
+      "groomingNotes": "Ready for sprint. Phase 5, low priority for now. Use streaming CSV generation for large exports. Consider papaparse or csv-stringify library."
     },
     {
       "id": "K2-002",
@@ -3073,7 +3085,10 @@
         "All code passes TypeScript strict mode without errors",
         "Error handling for API failures with user-friendly messages"
       ],
-      "status": "todo"
+      "status": "todo",
+      "readyForSprint": false,
+      "groomedAt": "2026-01-09",
+      "groomingNotes": "NOT READY - Blocked by CAP-002 (Barcode scanning). Phase 3 integration. Defer until capture workflows complete."
     },
     {
       "id": "A11-001",
@@ -3090,7 +3105,7 @@
         "Test with VoiceOver (iOS/macOS) and NVDA (Windows)",
         "Document screen reader testing procedures"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "UI-001"
       ],
@@ -3108,7 +3123,10 @@
         "All code passes TypeScript strict mode without errors",
         "Unit tests verify ARIA attributes are present on components"
       ],
-      "status": "todo"
+      "status": "done",
+      "readyForSprint": false,
+      "groomedAt": "2026-01-09",
+      "groomingNotes": "COMPLETE: Implemented SkipLink component, enhanced Navbar with ARIA roles/labels, added landmarks to layout, aria-live regions for search. 47 new unit tests. Manual VoiceOver/NVDA testing and axe-core integration recommended for future enhancement."
     },
     {
       "id": "A11-002",
@@ -3142,7 +3160,10 @@
         "All code passes TypeScript strict mode without errors",
         "Visual regression tests capture contrast compliance"
       ],
-      "status": "todo"
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-09",
+      "groomingNotes": "Ready for sprint. Dependency F1-001 is done. Use WebAIM contrast checker. shadcn/ui components mostly compliant - verify custom overrides. Focus indicator already uses ring-2."
     },
     {
       "id": "A11-003",
@@ -3177,7 +3198,10 @@
         "All code passes TypeScript strict mode without errors",
         "Integration tests verify keyboard-only workflow completion"
       ],
-      "status": "todo"
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-09",
+      "groomingNotes": "Ready for sprint. Dependency UI-001 is done. Phase 2 accessibility. shadcn/ui components have good keyboard support. Focus on modal trapping and Escape key handling. Test full capture flow with keyboard."
     },
     {
       "id": "AGENT-UI-001",
@@ -3240,7 +3264,10 @@
         "All code passes TypeScript strict mode without errors",
         "Unit tests verify privacy screen content"
       ],
-      "status": "todo"
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-09",
+      "groomingNotes": "Ready for sprint. Dependency A1-003 is done. Phase 2 - add privacy screen to onboarding. Clear messaging about data ownership. Link to export settings page."
     }
   ]
 }

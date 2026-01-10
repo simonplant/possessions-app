@@ -59,7 +59,25 @@ Base your estimate on:
 - Dependencies and integration points
 - Similar completed items from progress.txt
 
-### 5. Anti-Patterns to Avoid
+### 5. Characteristics Analysis
+
+For each selected item, analyze and output characteristics to enable dynamic team routing:
+
+| Field | How to Determine |
+|-------|------------------|
+| `hasUI` | Steps mention components, pages, UI, forms, CSS, Tailwind, shadcn |
+| `hasSchema` | Steps mention schema, tables, columns, migrations, Drizzle, database |
+| `hasAPI` | Steps mention routes, endpoints, API, REST, fetch, POST/GET |
+| `hasCaching` | Steps mention Redis, cache, queue, BullMQ |
+| `complexity` | low (1-2 steps, single file), medium (3-5 steps), high (5+ steps, cross-cutting) |
+| `technicalDomains` | Array of relevant domains: `["frontend", "api", "database", "cache"]` |
+
+**Complexity Indicators:**
+- **low**: Bug fixes, simple changes, single file, 1-2 steps
+- **medium**: Standard features, 3-5 steps, few files, clear path
+- **high**: Cross-cutting concerns, 5+ steps, multiple domains, architectural impact
+
+### 6. Anti-Patterns to Avoid
 
 - **Over-commitment**: Never select more than 1 item
 - **Unclear items**: Skip items with vague acceptance criteria (flag for grooming)
@@ -83,6 +101,15 @@ Write to `plan/sprint-current.json`:
       "title": "Brief title",
       "status": "pending",
       "size": "S|M|L",
+      "characteristics": {
+        "hasUI": true,
+        "hasSchema": false,
+        "hasAPI": true,
+        "hasCaching": false,
+        "complexity": "medium",
+        "technicalDomains": ["frontend", "api"]
+      },
+      "assignedTeam": null,
       "attempts": 0,
       "maxAttempts": 2,
       "rejectionNotes": null,
@@ -113,7 +140,13 @@ Items Selected: 1
 Selected Item:
 [ITEM-ID] - Description
    Priority: P0/must | Ready: Yes/No | Steps: N | Size: M (~60 min)
-...
+   Characteristics:
+   - hasUI: true/false
+   - hasSchema: true/false
+   - hasAPI: true/false
+   - hasCaching: true/false
+   - Complexity: low/medium/high
+   - Domains: [frontend, api, database, cache]
 
 Items Skipped:
 - [ITEM-ID] - Reason (unmet dependencies / not ready / unclear AC)

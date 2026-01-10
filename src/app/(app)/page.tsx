@@ -107,14 +107,14 @@ export default async function Dashboard() {
       </div>
 
       {/* Stats Grid */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Link href="/items">
+      <section aria-label="Inventory statistics" className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <Link href="/items" aria-label={`Total Items: ${itemsCount.count} items tracked. View all items`}>
           <Card className="hover:bg-accent/50 transition-colors cursor-pointer">
             <CardHeader className="flex flex-row items-center justify-between pb-2">
               <CardTitle className="text-sm font-medium text-muted-foreground">
                 Total Items
               </CardTitle>
-              <Package className="h-4 w-4 text-muted-foreground" />
+              <Package className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
             </CardHeader>
             <CardContent>
               <div className="text-3xl font-bold">{itemsCount.count}</div>
@@ -123,10 +123,10 @@ export default async function Dashboard() {
           </Card>
         </Link>
 
-        <Card>
+        <Card aria-label={`Total Value: $${totalValue.toLocaleString()} estimated worth`}>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">Total Value</CardTitle>
-            <DollarSign className="h-4 w-4 text-muted-foreground" />
+            <DollarSign className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
           </CardHeader>
           <CardContent>
             <div className="text-3xl font-bold">${totalValue.toLocaleString()}</div>
@@ -134,13 +134,13 @@ export default async function Dashboard() {
           </CardContent>
         </Card>
 
-        <Link href="/properties">
+        <Link href="/properties" aria-label={`Properties: ${propertiesCount.count} locations managed. View all properties`}>
           <Card className="hover:bg-accent/50 transition-colors cursor-pointer">
             <CardHeader className="flex flex-row items-center justify-between pb-2">
               <CardTitle className="text-sm font-medium text-muted-foreground">
                 Properties
               </CardTitle>
-              <Home className="h-4 w-4 text-muted-foreground" />
+              <Home className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
             </CardHeader>
             <CardContent>
               <div className="text-3xl font-bold">{propertiesCount.count}</div>
@@ -149,13 +149,13 @@ export default async function Dashboard() {
           </Card>
         </Link>
 
-        <Link href="/containers">
+        <Link href="/containers" aria-label={`Containers: ${storageCount.count} storage boxes. View all containers`}>
           <Card className="hover:bg-accent/50 transition-colors cursor-pointer">
             <CardHeader className="flex flex-row items-center justify-between pb-2">
               <CardTitle className="text-sm font-medium text-muted-foreground">
                 Containers
               </CardTitle>
-              <Archive className="h-4 w-4 text-muted-foreground" />
+              <Archive className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
             </CardHeader>
             <CardContent>
               <div className="text-3xl font-bold">{storageCount.count}</div>
@@ -163,36 +163,36 @@ export default async function Dashboard() {
             </CardContent>
           </Card>
         </Link>
-      </div>
+      </section>
 
       {/* Quick Actions */}
       <Card>
         <CardHeader>
-          <CardTitle>Quick Actions</CardTitle>
+          <CardTitle id="quick-actions-heading">Quick Actions</CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="flex flex-wrap gap-3">
-            <Button asChild>
+          <div className="flex flex-wrap gap-3" role="group" aria-labelledby="quick-actions-heading">
+            <Button asChild className="min-h-[44px]">
               <Link href="/items/new">
-                <Plus className="mr-2 h-4 w-4" />
+                <Plus className="mr-2 h-4 w-4" aria-hidden="true" />
                 Add Item
               </Link>
             </Button>
-            <Button variant="outline" asChild>
+            <Button variant="outline" asChild className="min-h-[44px]">
               <Link href="/properties/new?type=home">
-                <Home className="mr-2 h-4 w-4" />
+                <Home className="mr-2 h-4 w-4" aria-hidden="true" />
                 Add Property
               </Link>
             </Button>
-            <Button variant="outline" asChild>
+            <Button variant="outline" asChild className="min-h-[44px]">
               <Link href="/containers/new">
-                <Archive className="mr-2 h-4 w-4" />
+                <Archive className="mr-2 h-4 w-4" aria-hidden="true" />
                 Add Container
               </Link>
             </Button>
-            <Button variant="outline" asChild>
+            <Button variant="outline" asChild className="min-h-[44px]">
               <Link href="/items?view=upload">
-                <Camera className="mr-2 h-4 w-4" />
+                <Camera className="mr-2 h-4 w-4" aria-hidden="true" />
                 Upload Photos
               </Link>
             </Button>
@@ -202,22 +202,30 @@ export default async function Dashboard() {
 
       {/* Insights Grid */}
       {itemsCount.count > 0 && (
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <section aria-label="Inventory insights" className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           {/* Location Breakdown */}
           <Card>
             <CardHeader>
-              <CardTitle>Items by Location</CardTitle>
+              <CardTitle id="location-breakdown-heading">Items by Location</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-4">
+            <CardContent className="space-y-4" aria-labelledby="location-breakdown-heading">
               <div className="space-y-2">
                 <div className="flex items-center justify-between text-sm">
                   <div className="flex items-center gap-2">
-                    <Home className="h-4 w-4 text-blue-500" />
-                    <span>In Homes</span>
+                    <Home className="h-4 w-4 text-blue-500" aria-hidden="true" />
+                    <span id="homes-label">In Homes</span>
                   </div>
                   <span className="font-medium">{itemsInHomes}</span>
                 </div>
-                <div className="h-2 bg-secondary rounded-full overflow-hidden">
+                <div
+                  role="progressbar"
+                  aria-labelledby="homes-label"
+                  aria-valuenow={itemsInHomes}
+                  aria-valuemin={0}
+                  aria-valuemax={itemsCount.count}
+                  aria-valuetext={`${itemsInHomes} of ${itemsCount.count} items in homes`}
+                  className="h-2 bg-secondary rounded-full overflow-hidden"
+                >
                   <div
                     className="h-full bg-blue-500 rounded-full transition-all"
                     style={{
@@ -230,12 +238,20 @@ export default async function Dashboard() {
               <div className="space-y-2">
                 <div className="flex items-center justify-between text-sm">
                   <div className="flex items-center gap-2">
-                    <Archive className="h-4 w-4 text-purple-500" />
-                    <span>In Storage</span>
+                    <Archive className="h-4 w-4 text-purple-500" aria-hidden="true" />
+                    <span id="storage-label">In Storage</span>
                   </div>
                   <span className="font-medium">{itemsInStorage}</span>
                 </div>
-                <div className="h-2 bg-secondary rounded-full overflow-hidden">
+                <div
+                  role="progressbar"
+                  aria-labelledby="storage-label"
+                  aria-valuenow={itemsInStorage}
+                  aria-valuemin={0}
+                  aria-valuemax={itemsCount.count}
+                  aria-valuetext={`${itemsInStorage} of ${itemsCount.count} items in storage`}
+                  className="h-2 bg-secondary rounded-full overflow-hidden"
+                >
                   <div
                     className="h-full bg-purple-500 rounded-full transition-all"
                     style={{
@@ -249,12 +265,20 @@ export default async function Dashboard() {
                 <div className="space-y-2">
                   <div className="flex items-center justify-between text-sm">
                     <div className="flex items-center gap-2">
-                      <Package className="h-4 w-4 text-muted-foreground" />
-                      <span>Unlocated</span>
+                      <Package className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+                      <span id="unlocated-label">Unlocated</span>
                     </div>
                     <span className="font-medium">{itemsUnlocated}</span>
                   </div>
-                  <div className="h-2 bg-secondary rounded-full overflow-hidden">
+                  <div
+                    role="progressbar"
+                    aria-labelledby="unlocated-label"
+                    aria-valuenow={itemsUnlocated}
+                    aria-valuemin={0}
+                    aria-valuemax={itemsCount.count}
+                    aria-valuetext={`${itemsUnlocated} of ${itemsCount.count} items unlocated`}
+                    className="h-2 bg-secondary rounded-full overflow-hidden"
+                  >
                     <div
                       className="h-full bg-muted-foreground rounded-full transition-all"
                       style={{
@@ -270,14 +294,14 @@ export default async function Dashboard() {
           {/* State Breakdown */}
           <Card>
             <CardHeader>
-              <CardTitle>Items by State</CardTitle>
+              <CardTitle id="state-breakdown-heading">Items by State</CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap gap-2" role="list" aria-labelledby="state-breakdown-heading">
                 {Object.entries(stateCounts)
                   .sort((a, b) => b[1] - a[1])
                   .map(([state, stateCount]) => (
-                    <Badge key={state} variant={getStateBadge(state)} className="text-sm py-1 px-3">
+                    <Badge key={state} variant={getStateBadge(state)} className="text-sm py-1 px-3" role="listitem">
                       {state.replace('_', ' ').toLowerCase()}: {stateCount}
                     </Badge>
                   ))}
@@ -289,75 +313,88 @@ export default async function Dashboard() {
           {topCategories.length > 0 && (
             <Card>
               <CardHeader>
-                <CardTitle>Top Categories</CardTitle>
+                <CardTitle id="top-categories-heading">Top Categories</CardTitle>
               </CardHeader>
-              <CardContent className="space-y-3">
-                {topCategories.map(([category, catCount], index) => (
-                  <div key={category} className="flex items-center gap-3">
-                    <div className="flex items-center justify-center w-6 h-6 rounded-full bg-primary/10 text-primary text-xs font-medium">
-                      {index + 1}
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center justify-between text-sm">
-                        <span className="truncate">{category}</span>
-                        <span className="font-medium ml-2">{catCount}</span>
+              <CardContent className="space-y-3" aria-labelledby="top-categories-heading">
+                {topCategories.map(([category, catCount], index) => {
+                  const categoryId = `category-${index}`;
+                  return (
+                    <div key={category} className="flex items-center gap-3">
+                      <div className="flex items-center justify-center w-6 h-6 rounded-full bg-primary/10 text-primary text-xs font-medium" aria-hidden="true">
+                        {index + 1}
                       </div>
-                      <div className="h-1.5 bg-secondary rounded-full overflow-hidden mt-1">
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center justify-between text-sm">
+                          <span id={categoryId} className="truncate">{category}</span>
+                          <span className="font-medium ml-2">{catCount}</span>
+                        </div>
                         <div
-                          className="h-full bg-primary rounded-full transition-all"
-                          style={{
-                            width: `${itemsCount.count > 0 ? (catCount / itemsCount.count) * 100 : 0}%`,
-                          }}
-                        />
+                          role="progressbar"
+                          aria-labelledby={categoryId}
+                          aria-valuenow={catCount}
+                          aria-valuemin={0}
+                          aria-valuemax={itemsCount.count}
+                          aria-valuetext={`${catCount} of ${itemsCount.count} items in ${category}`}
+                          className="h-1.5 bg-secondary rounded-full overflow-hidden mt-1"
+                        >
+                          <div
+                            className="h-full bg-primary rounded-full transition-all"
+                            style={{
+                              width: `${itemsCount.count > 0 ? (catCount / itemsCount.count) * 100 : 0}%`,
+                            }}
+                          />
+                        </div>
                       </div>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
               </CardContent>
             </Card>
           )}
-        </div>
+        </section>
       )}
 
       {/* Recent Items */}
       {recentItems.length > 0 && (
         <Card>
           <CardHeader className="flex flex-row items-center justify-between">
-            <CardTitle>Recent Items</CardTitle>
+            <CardTitle id="recent-items-heading">Recent Items</CardTitle>
             <Button variant="ghost" size="sm" asChild>
               <Link href="/items">
                 View all
-                <ArrowRight className="ml-2 h-4 w-4" />
+                <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" />
               </Link>
             </Button>
           </CardHeader>
           <CardContent>
-            <div className="space-y-4">
+            <ul className="space-y-4" role="list" aria-labelledby="recent-items-heading">
               {recentItems.map((item) => (
-                <Link
-                  key={item.id}
-                  href={`/items/${item.id}`}
-                  className="flex items-center justify-between p-3 rounded-lg hover:bg-accent/50 transition-colors"
-                >
-                  <div className="flex-1 min-w-0">
-                    <p className="font-medium truncate">{item.name}</p>
-                    <p className="text-sm text-muted-foreground truncate">
-                      {item.category || 'Uncategorized'}
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-3 ml-4">
-                    {item.value && (
-                      <span className="text-sm text-muted-foreground">
-                        ${Number(item.value).toLocaleString()}
-                      </span>
-                    )}
-                    <Badge variant={getStateBadge(item.state || 'UNKNOWN')}>
-                      {(item.state || 'unknown').toLowerCase()}
-                    </Badge>
-                  </div>
-                </Link>
+                <li key={item.id} role="listitem">
+                  <Link
+                    href={`/items/${item.id}`}
+                    className="flex items-center justify-between p-3 rounded-lg hover:bg-accent/50 transition-colors min-h-[44px]"
+                    aria-label={`View ${item.name}, ${item.category || 'Uncategorized'}, ${(item.state || 'unknown').toLowerCase()}${item.value ? `, valued at $${Number(item.value).toLocaleString()}` : ''}`}
+                  >
+                    <div className="flex-1 min-w-0">
+                      <p className="font-medium truncate">{item.name}</p>
+                      <p className="text-sm text-muted-foreground truncate">
+                        {item.category || 'Uncategorized'}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-3 ml-4">
+                      {item.value && (
+                        <span className="text-sm text-muted-foreground" aria-hidden="true">
+                          ${Number(item.value).toLocaleString()}
+                        </span>
+                      )}
+                      <Badge variant={getStateBadge(item.state || 'UNKNOWN')}>
+                        {(item.state || 'unknown').toLowerCase()}
+                      </Badge>
+                    </div>
+                  </Link>
+                </li>
               ))}
-            </div>
+            </ul>
           </CardContent>
         </Card>
       )}
@@ -365,15 +402,15 @@ export default async function Dashboard() {
       {/* Empty state */}
       {itemsCount.count === 0 && (
         <Card className="p-12">
-          <div className="text-center">
-            <Package className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
+          <div className="text-center" role="status" aria-label="Empty inventory">
+            <Package className="h-12 w-12 mx-auto text-muted-foreground mb-4" aria-hidden="true" />
             <h3 className="text-lg font-semibold mb-2">No items yet</h3>
             <p className="text-muted-foreground mb-6">
               Get started by adding your first item to track
             </p>
-            <Button asChild>
+            <Button asChild className="min-h-[44px]">
               <Link href="/items/new">
-                <Plus className="mr-2 h-4 w-4" />
+                <Plus className="mr-2 h-4 w-4" aria-hidden="true" />
                 Add Your First Item
               </Link>
             </Button>

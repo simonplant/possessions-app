@@ -1,21 +1,28 @@
 #!/bin/bash
 set -e
 
-# Team Sprint Orchestrator v2.0
-# Focused sprints: 1 item at a time with full team collaboration
+# Team Sprint Orchestrator v3.0 - Mixture of Experts (MoE)
+# Dynamic routing: Planner identifies item characteristics, PM assigns team
 #
 # Team Roles:
 #   - Tech Lead (Opus): Pre-flight, design review, code review, integration
+#   - Data Engineer (Opus): Database/schema/caching guidance
 #   - UX Designer (Opus): UI/UX guidance before implementation
-#   - Planner (Sonnet): Selects 1 item for focused sprint
+#   - Planner (Sonnet): Selects 1 item, analyzes characteristics
+#   - PM (Sonnet): Assigns team based on characteristics, tracks progress
 #   - Developer (Opus): Implements features
 #   - Tester (Opus): Reviews and validates
-#   - PM (Sonnet): Orchestrates and tracks
 #
-# Default Flow (focused):
-#   Pre-Flight → Planner → [UX Review → Design → Design Review → Implement → Code Review → Validation → Tester]* → Integration → PM
+# Dynamic Flow (MoE):
+#   Pre-Flight → Planner (identify) → PM (assign) → [Dynamic Team Execution] → Integration → PM Close
 #
-# Usage: ./scripts/team.sh <sprints> [--no-design] [--quick] [--skip-preflight]
+# Team routing based on item characteristics:
+#   - hasSchema/hasCaching → Data Engineer
+#   - hasUI → UX Designer
+#   - high complexity/L-XL size → Design Review
+#   - low complexity/XS-S/backend → Fast path (developer only)
+#
+# Usage: ./scripts/team.sh <sprints> [--quick] [--skip-preflight]
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
@@ -46,7 +53,6 @@ MODEL_OPUS="claude-opus-4-5-20251101"
 QUICK_MODE=false
 SKIP_PREFLIGHT=false
 RUN_GROOMING=false
-DESIGN_MODE=true  # Default: full design flow with UX review
 
 log_header() {
     echo ""
@@ -137,11 +143,8 @@ validate_inputs() {
         fi
     fi
 
-    # Validate agent prompts exist
-    local required_agents=("planner" "developer" "tester" "pm" "tech-lead")
-    if [[ "$DESIGN_MODE" == "true" ]]; then
-        required_agents+=("ux-designer")
-    fi
+    # Validate agent prompts exist (all agents needed for MoE routing)
+    local required_agents=("planner" "developer" "tester" "pm" "tech-lead" "ux-designer" "data-engineer")
 
     for agent in "${required_agents[@]}"; do
         if [[ ! -f "$AGENTS_DIR/${agent}.md" ]]; then
@@ -435,6 +438,56 @@ IMPORTANT: You MUST output exactly one of these signals:
     fi
 }
 
+# Run PM team assignment
+run_pm_assignment() {
+    log_header "TEAM ASSIGNMENT"
+
+    local pm_context="mode: assign
+
+Read the item characteristics from sprint-current.json and assign the appropriate team.
+Apply routing rules to determine which agents should be involved.
+
+IMPORTANT: You MUST output this signal when assignment is complete:
+<<SIGNAL:TEAM_ASSIGNED>>"
+
+    run_agent "pm" "$MODEL_SONNET" "$pm_context"
+
+    if check_signal "TEAM_ASSIGNED"; then
+        log_success "Team assigned"
+        cleanup_output
+        return 0
+    else
+        log_error "SIGNAL MISSING: PM did not output TEAM_ASSIGNED"
+        cleanup_output
+        return 1
+    fi
+}
+
+# Run Data Engineer review
+run_data_engineer() {
+    local item_id="$1"
+
+    log_subheader "Data Review: $item_id"
+
+    local data_context="Review item ID: $item_id
+
+Provide database and data architecture guidance before implementation begins.
+
+IMPORTANT: You MUST output this signal when complete:
+<<SIGNAL:DATA_REVIEW_COMPLETE>>"
+
+    run_agent "data-engineer" "$MODEL_OPUS" "$data_context"
+
+    if check_signal "DATA_REVIEW_COMPLETE"; then
+        log_success "Data review complete"
+        return 0
+    else
+        log_warning "SIGNAL MISSING: Data Engineer did not output DATA_REVIEW_COMPLETE"
+        log_warning "Data guidance may be incomplete - proceeding with caution"
+        return 0  # Advisory phase - warn but proceed
+    fi
+}
+
 # Run UX review via UX Designer
 run_ux_review() {
     local item_id="$1"
@@ -604,6 +657,140 @@ IMPORTANT: You MUST output exactly one of these signals:
     fi
 }
 
+# Execute dynamically assigned team for an item
+# Reads assignedTeam from sprint-current.json and runs appropriate agents
+execute_assigned_team() {
+    local item_id="$1"
+    local attempts="$2"
+
+    # Get assigned team from sprint-current.json
+    local assigned_team
+    assigned_team=$(jq -r --arg id "$item_id" '.items[] | select(.id == $id) | .assignedTeam // [] | .[]' "$PLAN_DIR/sprint-current.json" 2>/dev/null)
+
+    if [[ -z "$assigned_team" ]]; then
+        log_error "No team assigned for item $item_id"
+        return 1
+    fi
+
+    log_success "Assigned team: $(echo $assigned_team | tr '\n' ' ')"
+
+    local collected_guidance=""
+    local design_approved=false
+
+    for agent in $assigned_team; do
+        case "$agent" in
+            "data-engineer")
+                save_checkpoint "data-review" "$item_id" "$attempts"
+                run_data_engineer "$item_id"
+                if [[ -f "$LAST_AGENT_OUTPUT" ]]; then
+                    collected_guidance="$collected_guidance
+
+## Data Engineer Guidance
+$(cat "$LAST_AGENT_OUTPUT")"
+                fi
+                cleanup_output
+                ;;
+            "ux-designer")
+                save_checkpoint "ux-review" "$item_id" "$attempts"
+                run_ux_review "$item_id"
+                if [[ -f "$LAST_AGENT_OUTPUT" ]]; then
+                    collected_guidance="$collected_guidance
+
+## UX Designer Guidance
+$(cat "$LAST_AGENT_OUTPUT")"
+                fi
+                cleanup_output
+                ;;
+            "design-review")
+                # Design review: developer proposes, tech lead reviews
+                local max_design_attempts=2
+                local design_attempts=0
+
+                while [[ $design_attempts -lt $max_design_attempts ]] && [[ "$design_approved" != "true" ]]; do
+                    design_attempts=$((design_attempts + 1))
+                    save_checkpoint "design-proposal" "$item_id" "$design_attempts"
+
+                    run_design_proposal "$item_id" "$collected_guidance"
+                    local design_output="$LAST_AGENT_OUTPUT"
+
+                    save_checkpoint "design-review" "$item_id" "$design_attempts"
+                    run_design_review "$item_id" "$design_output"
+                    local review_result=$?
+
+                    rm -f "$design_output" 2>/dev/null || true
+
+                    if [[ $review_result -eq 0 ]]; then
+                        design_approved=true
+                    elif [[ $review_result -eq 2 ]]; then
+                        log_error "Design rejected - fundamental misunderstanding"
+                        return 2  # Signal fundamental design failure
+                    else
+                        if [[ $design_attempts -lt $max_design_attempts ]]; then
+                            log_warning "Design needs revision (attempt $design_attempts of $max_design_attempts)"
+                        fi
+                    fi
+                done
+
+                if [[ "$design_approved" != "true" ]]; then
+                    log_error "Design not approved after $max_design_attempts attempts"
+                    return 2
+                fi
+                log_success "Design approved - proceeding to implementation"
+                ;;
+            "developer")
+                save_checkpoint "implementation" "$item_id" "$attempts"
+                local dev_context="mode: implement
+
+Your assigned item ID is: $item_id"
+                if [[ -n "$collected_guidance" ]]; then
+                    dev_context="$dev_context
+
+## Team Guidance
+$collected_guidance"
+                fi
+                if [[ $attempts -gt 1 ]]; then
+                    dev_context="$dev_context
+
+IMPORTANT: This is retry attempt $attempts. Check rejectionNotes in sprint-current.json for feedback."
+                fi
+
+                run_agent "developer" "$MODEL_OPUS" "$dev_context"
+                cleanup_output
+                ;;
+            "code-review")
+                save_checkpoint "code-review" "$item_id" "$attempts"
+                if ! run_code_review "$item_id"; then
+                    log_warning "Code review rejected"
+                    return 1
+                fi
+                ;;
+            "tester")
+                save_checkpoint "testing" "$item_id" "$attempts"
+                log_subheader "Testing: $item_id"
+                local test_context="Review item ID: $item_id"
+                run_agent "tester" "$MODEL_OPUS" "$test_context"
+
+                if check_signal "REVIEW_PASS"; then
+                    log_success "Item $item_id: PASSED"
+                    cleanup_output
+                    return 0  # Success
+                elif check_signal "REVIEW_REJECT"; then
+                    log_warning "Tester rejected item"
+                    cleanup_output
+                    return 1  # Retry
+                else
+                    log_error "SIGNAL MISSING: Tester did not output required signal"
+                    cleanup_output
+                    return 1  # Retry
+                fi
+                ;;
+        esac
+    done
+
+    # If we got here without tester (fast path), consider it passed
+    return 0
+}
+
 # Main sprint loop
 run_sprint() {
     local sprint_num="$1"
@@ -631,7 +818,7 @@ run_sprint() {
         log_success "Ready buffer healthy ($ready_count items)"
     fi
 
-    # Run planner to select items
+    # Run planner to select items and identify characteristics
     run_agent "planner" "$MODEL_SONNET"
 
     # Check if backlog is empty
@@ -651,14 +838,24 @@ run_sprint() {
         return 1
     fi
 
+    # PM assigns team based on characteristics (MoE routing)
+    save_checkpoint "team-assignment" "sprint-$sprint_num"
+    if ! run_pm_assignment; then
+        log_error "Team assignment failed"
+        return 1
+    fi
+
     log_header "SPRINT $sprint_num - DEVELOPMENT PHASE"
     save_checkpoint "development" "sprint-$sprint_num"
 
-    # Process each item sequentially
+    # Process each item with dynamically assigned team
     for item_id in $items; do
         local max_attempts=2
         local attempts=0
         local item_passed=false
+
+        # Record start timestamp
+        record_item_timestamp "$item_id" "startedAt"
 
         while [[ $attempts -lt $max_attempts ]] && [[ "$item_passed" != "true" ]]; do
             attempts=$((attempts + 1))
@@ -666,148 +863,42 @@ run_sprint() {
 
             log_subheader "Item: $item_id (Attempt $attempts of $max_attempts)"
 
-            # DESIGN CHECKPOINT (if design mode enabled)
-            if [[ "$DESIGN_MODE" == "true" ]]; then
-                local design_approved=false
-                local design_attempts=0
-                local max_design_attempts=2
+            # Execute dynamically assigned team
+            execute_assigned_team "$item_id" "$attempts"
+            local exec_result=$?
 
-                # UX REVIEW: Get UX guidance before design proposals
-                save_checkpoint "ux-review" "$item_id" "$attempts"
-                run_ux_review "$item_id"
-                local ux_output="$LAST_AGENT_OUTPUT"
-                local ux_guidance=""
-                if [[ -f "$ux_output" ]]; then
-                    ux_guidance=$(cat "$ux_output")
-                fi
-                rm -f "$ux_output" 2>/dev/null || true
-
-                while [[ $design_attempts -lt $max_design_attempts ]] && [[ "$design_approved" != "true" ]]; do
-                    design_attempts=$((design_attempts + 1))
-                    save_checkpoint "design-proposal" "$item_id" "$design_attempts"
-
-                    # Run design proposal (with UX guidance)
-                    run_design_proposal "$item_id" "$ux_guidance"
-                    local design_output="$LAST_AGENT_OUTPUT"
-
-                    # Run design review
-                    save_checkpoint "design-review" "$item_id" "$design_attempts"
-                    run_design_review "$item_id" "$design_output"
-                    local review_result=$?
-
-                    # Cleanup design output
-                    rm -f "$design_output" 2>/dev/null || true
-
-                    if [[ $review_result -eq 0 ]]; then
-                        design_approved=true
-                    elif [[ $review_result -eq 2 ]]; then
-                        # Design rejected (fundamental issues) - skip to next attempt
-                        log_error "Design rejected - fundamental misunderstanding"
-                        update_sprint_item "$item_id" "rejected" "Design rejected: fundamental issues with proposed approach"
-                        continue 2  # Continue outer loop (next attempt)
-                    else
-                        # Design needs revision - retry design phase
-                        if [[ $design_attempts -lt $max_design_attempts ]]; then
-                            log_warning "Design needs revision (attempt $design_attempts of $max_design_attempts)"
-                        fi
-                    fi
-                done
-
-                if [[ "$design_approved" != "true" ]]; then
-                    log_error "Design not approved after $max_design_attempts attempts"
-                    update_sprint_item "$item_id" "rejected" "Design phase failed: could not get approved approach"
-                    continue
-                fi
-
-                log_success "Design approved - proceeding to implementation"
-            fi
-
-            # Record start timestamp (first attempt only)
-            if [[ $attempts -eq 1 ]]; then
-                record_item_timestamp "$item_id" "startedAt"
-            fi
-
-            # Run developer (implementation)
-            save_checkpoint "implementation" "$item_id" "$attempts"
-            local dev_context="mode: implement
-
-Your assigned item ID is: $item_id"
-            if [[ $attempts -gt 1 ]]; then
-                dev_context="$dev_context
-
-IMPORTANT: This is retry attempt $attempts. Check rejectionNotes in sprint-current.json for feedback from the tester or code reviewer."
-            fi
-
-            run_agent "developer" "$MODEL_OPUS" "$dev_context"
-            cleanup_output
-
-            # CODE REVIEW CHECKPOINT (unless quick mode)
-            if [[ "$QUICK_MODE" != "true" ]]; then
-                save_checkpoint "code-review" "$item_id" "$attempts"
-                if ! run_code_review "$item_id"; then
-                    log_warning "Code review rejected - updating sprint state"
-                    update_sprint_item "$item_id" "rejected" "Code review: needs work - see tech lead feedback"
+            if [[ $exec_result -eq 0 ]]; then
+                # Success - run validation
+                save_checkpoint "validation" "$item_id" "$attempts"
+                if run_validation; then
+                    log_success "Item $item_id: PASSED"
+                    item_passed=true
+                    record_item_timestamp "$item_id" "completedAt"
+                    record_cycle_time "$item_id"
+                    mark_item_passed "$item_id"
+                else
+                    log_error "Validation failed - auto-reject"
+                    update_sprint_item "$item_id" "rejected" "Auto-rejected: Validation failed"
                     if [[ $attempts -ge $max_attempts ]]; then
                         rollback_item "$item_id"
                     fi
-                    continue
                 fi
-            fi
-
-            # VALIDATION CHECKPOINT: Run validation before tester
-            save_checkpoint "validation" "$item_id" "$attempts"
-            if ! run_validation; then
-                log_error "Validation failed - auto-reject"
-                update_sprint_item "$item_id" "rejected" "Auto-rejected: Validation failed"
+            elif [[ $exec_result -eq 2 ]]; then
+                # Design phase failed fundamentally
+                update_sprint_item "$item_id" "rejected" "Design phase failed"
                 if [[ $attempts -ge $max_attempts ]]; then
-                    rollback_item "$item_id"
-                fi
-                continue
-            fi
-
-            # Quick mode: skip tester if validation passed
-            if [[ "$QUICK_MODE" == "true" ]]; then
-                log_success "Item $item_id: PASSED (quick mode)"
-                item_passed=true
-                # Record completion timestamp and cycle time
-                record_item_timestamp "$item_id" "completedAt"
-                record_cycle_time "$item_id"
-                mark_item_passed "$item_id"
-                continue
-            fi
-
-            # Run tester
-            save_checkpoint "testing" "$item_id" "$attempts"
-            log_subheader "Testing: $item_id"
-            local test_context="Review item ID: $item_id"
-            run_agent "tester" "$MODEL_OPUS" "$test_context"
-
-            # Check test result
-            if check_signal "REVIEW_PASS"; then
-                log_success "Item $item_id: PASSED"
-                item_passed=true
-                # Record completion timestamp and cycle time
-                record_item_timestamp "$item_id" "completedAt"
-                record_cycle_time "$item_id"
-                mark_item_passed "$item_id"
-            elif check_signal "REVIEW_REJECT"; then
-                update_sprint_item "$item_id" "rejected" "Tester rejected - see feedback"
-                if [[ $attempts -lt $max_attempts ]]; then
-                    log_warning "Item $item_id: REJECTED - will retry"
-                else
-                    log_error "Item $item_id: FAILED after $max_attempts attempts"
                     rollback_item "$item_id"
                 fi
             else
-                log_error "SIGNAL MISSING: Tester did not output required signal"
-                log_error "Expected: REVIEW_PASS or REVIEW_REJECT"
-                update_sprint_item "$item_id" "rejected" "Tester did not output required signal"
+                # Retry-able failure (code review, tester rejection, etc)
+                update_sprint_item "$item_id" "rejected" "Team execution failed - see feedback"
                 if [[ $attempts -ge $max_attempts ]]; then
+                    log_error "Item $item_id: FAILED after $max_attempts attempts"
                     rollback_item "$item_id"
+                else
+                    log_warning "Item $item_id: REJECTED - will retry"
                 fi
             fi
-
-            cleanup_output
         done
     done
 
@@ -854,28 +945,25 @@ main() {
                 RUN_GROOMING=true
                 shift
                 ;;
-            --design)
-                DESIGN_MODE=true
-                shift
-                ;;
-            --no-design)
-                DESIGN_MODE=false
-                shift
-                ;;
             -h|--help)
-                echo "Usage: $0 <sprints> [--no-design] [--quick] [--skip-preflight] [--groom]"
+                echo "Usage: $0 <sprints> [--quick] [--skip-preflight] [--groom]"
                 echo ""
-                echo "Default: Focused sprint with 1 item, UX review, and design checkpoint"
+                echo "MoE (Mixture of Experts) Sprint Orchestrator v3.0"
+                echo "Dynamic team routing based on item characteristics"
                 echo ""
                 echo "Options:"
-                echo "  --no-design      Skip UX review and design checkpoint (faster)"
                 echo "  --groom          Run backlog grooming before sprint planning"
                 echo "  --quick          Skip tester and code review (validation-only)"
                 echo "  --skip-preflight Skip pre-flight environment check"
                 echo ""
+                echo "Team Routing (automatic based on item characteristics):"
+                echo "  hasSchema/hasCaching  → Data Engineer"
+                echo "  hasUI                 → UX Designer"
+                echo "  high complexity/L-XL  → Design Review"
+                echo "  low complexity/XS-S   → Fast path (developer only)"
+                echo ""
                 echo "Examples:"
-                echo "  $0 1              # Run 1 focused sprint (UX + design + full team)"
-                echo "  $0 1 --no-design  # Skip UX/design review, go straight to implementation"
+                echo "  $0 1              # Run 1 sprint with dynamic team assignment"
                 echo "  $0 1 --groom      # Groom backlog, then run sprint"
                 echo "  $0 3 --quick      # Run 3 sprints, validation-only mode"
                 echo "  $0 1 --skip-preflight  # Skip pre-flight check"
@@ -914,15 +1002,13 @@ main() {
         fi
     fi
 
-    log_header "TEAM SPRINT ORCHESTRATOR v2.0"
+    log_header "TEAM SPRINT ORCHESTRATOR v3.0 (MoE)"
     echo "Sprints: $num_sprints"
     echo "Project: $PROJECT_ROOT"
     if [[ "$QUICK_MODE" == "true" ]]; then
         echo -e "Mode: ${YELLOW}QUICK (skip tester + code review)${NC}"
-    elif [[ "$DESIGN_MODE" == "true" ]]; then
-        echo -e "Mode: ${CYAN}FOCUSED (1 item, UX review, design checkpoint)${NC}"
     else
-        echo "Mode: Fast (no UX/design review)"
+        echo -e "Mode: ${CYAN}DYNAMIC (team assigned based on item characteristics)${NC}"
     fi
     if [[ "$SKIP_PREFLIGHT" == "true" ]]; then
         echo -e "Pre-flight: ${YELLOW}SKIPPED${NC}"
@@ -931,26 +1017,23 @@ main() {
         echo -e "Grooming: ${CYAN}ENABLED${NC}"
     fi
     echo ""
-    echo "Team:"
-    if [[ "$DESIGN_MODE" == "true" ]]; then
-        echo "  - Tech Lead (Opus): Pre-flight, design review, code review, integration"
-        echo "  - UX Designer (Opus): UI/UX guidance before implementation"
-    else
-        echo "  - Tech Lead (Opus): Pre-flight, code review, integration"
-    fi
-    echo "  - Planner (Sonnet): Selects 1 item for focused sprint"
+    echo "Available Team (assigned dynamically per item):"
+    echo "  - Tech Lead (Opus): Pre-flight, design review, code review, integration"
+    echo "  - Data Engineer (Opus): Database/schema/caching guidance"
+    echo "  - UX Designer (Opus): UI/UX guidance before implementation"
+    echo "  - Planner (Sonnet): Selects 1 item, analyzes characteristics"
+    echo "  - PM (Sonnet): Assigns team, orchestrates, tracks"
     echo "  - Developer (Opus): Implements features"
-    [[ "$QUICK_MODE" != "true" ]] && echo "  - Tester (Opus): Reviews and validates"
-    echo "  - PM (Sonnet): Orchestrates and tracks"
+    echo "  - Tester (Opus): Reviews and validates"
+    echo ""
+    echo "Routing Rules:"
+    echo "  hasSchema/hasCaching → Data Engineer"
+    echo "  hasUI → UX Designer"
+    echo "  high complexity/L-XL → Design Review"
+    echo "  low complexity/XS-S backend → Fast path"
     echo ""
     echo "Flow:"
-    if [[ "$QUICK_MODE" == "true" ]]; then
-        echo "  Pre-Flight → Planner → Developer → Validation → PM"
-    elif [[ "$DESIGN_MODE" == "true" ]]; then
-        echo "  Pre-Flight → Planner → [UX Review → Design → Design Review → Implement → Code Review → Validation → Tester]* → Integration → PM"
-    else
-        echo "  Pre-Flight → Planner → [Developer → Code Review → Validation → Tester]* → Integration → PM"
-    fi
+    echo "  Pre-Flight → Planner (identify) → PM (assign) → [Dynamic Team] → Integration → PM Close"
     echo ""
     echo "Logs: $LOG_DIR"
 

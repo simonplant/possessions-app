@@ -1,0 +1,200 @@
+/**
+ * @jest-environment jsdom
+ */
+import { render, screen } from '@testing-library/react';
+import '@testing-library/jest-dom';
+import { Navbar } from '../Navbar';
+
+// Mock next/navigation
+jest.mock('next/navigation', () => ({
+  usePathname: jest.fn(),
+}));
+
+// Mock next-auth/react
+jest.mock('next-auth/react', () => ({
+  signOut: jest.fn(),
+}));
+
+// Mock SyncStatusIndicator
+jest.mock('../SyncStatusIndicator', () => ({
+  SyncStatusIndicator: () => <div data-testid="sync-indicator" />,
+}));
+
+import { usePathname } from 'next/navigation';
+
+const mockUsePathname = usePathname as jest.Mock;
+
+describe('Navbar', () => {
+  const mockUser = {
+    name: 'Test User',
+    email: 'test@example.com',
+  };
+
+  beforeEach(() => {
+    mockUsePathname.mockReturnValue('/');
+  });
+
+  describe('ARIA Landmarks and Roles', () => {
+    it('has role="navigation" for proper landmark identification', () => {
+      render(<Navbar user={mockUser} />);
+      const nav = screen.getByRole('navigation');
+      expect(nav).toBeInTheDocument();
+    });
+
+    it('has aria-label="Primary navigation" for screen readers', () => {
+      render(<Navbar user={mockUser} />);
+      const nav = screen.getByRole('navigation');
+      expect(nav).toHaveAttribute('aria-label', 'Primary navigation');
+    });
+
+    it('desktop menu has role="menubar" with aria-label', () => {
+      render(<Navbar user={mockUser} />);
+      const menubar = screen.getByRole('menubar');
+      expect(menubar).toHaveAttribute('aria-label', 'Main menu');
+    });
+
+    it('all navigation items have role="menuitem"', () => {
+      render(<Navbar user={mockUser} />);
+      const menuItems = screen.getAllByRole('menuitem');
+      expect(menuItems.length).toBeGreaterThan(0);
+    });
+  });
+
+  describe('aria-current for Active State', () => {
+    it('sets aria-current="page" on active Dashboard link', () => {
+      mockUsePathname.mockReturnValue('/');
+      render(<Navbar user={mockUser} />);
+      const dashboardLink = screen.getByRole('menuitem', { name: /Dashboard/i });
+      expect(dashboardLink).toHaveAttribute('aria-current', 'page');
+    });
+
+    it('sets aria-current="page" on active Items link', () => {
+      mockUsePathname.mockReturnValue('/items');
+      render(<Navbar user={mockUser} />);
+      const itemsLink = screen.getByRole('menuitem', { name: /Items/i });
+      expect(itemsLink).toHaveAttribute('aria-current', 'page');
+    });
+
+    it('sets aria-current="page" on active Properties link', () => {
+      mockUsePathname.mockReturnValue('/properties');
+      render(<Navbar user={mockUser} />);
+      const propertiesLink = screen.getByRole('menuitem', { name: /Properties/i });
+      expect(propertiesLink).toHaveAttribute('aria-current', 'page');
+    });
+
+    it('does not set aria-current on inactive links', () => {
+      mockUsePathname.mockReturnValue('/');
+      render(<Navbar user={mockUser} />);
+      const itemsLink = screen.getByRole('menuitem', { name: /Items/i });
+      expect(itemsLink).not.toHaveAttribute('aria-current');
+    });
+
+    it('handles nested analytics paths', () => {
+      mockUsePathname.mockReturnValue('/analytics/costs');
+      render(<Navbar user={mockUser} />);
+      const analyticsLink = screen.getByRole('menuitem', { name: /Analytics/i });
+      expect(analyticsLink).toHaveAttribute('aria-current', 'page');
+    });
+
+    it('handles nested insurance paths', () => {
+      mockUsePathname.mockReturnValue('/insurance/policies');
+      render(<Navbar user={mockUser} />);
+      const insuranceLink = screen.getByRole('menuitem', { name: /Insurance/i });
+      expect(insuranceLink).toHaveAttribute('aria-current', 'page');
+    });
+  });
+
+  describe('Icon Accessibility', () => {
+    it('all navigation icons have aria-hidden="true"', () => {
+      render(<Navbar user={mockUser} />);
+      // Icons should not be announced by screen readers
+      const nav = screen.getByRole('navigation');
+      const svgs = nav.querySelectorAll('svg');
+      svgs.forEach((svg) => {
+        expect(svg).toHaveAttribute('aria-hidden', 'true');
+      });
+    });
+
+    it('logo icon has aria-hidden="true"', () => {
+      render(<Navbar user={mockUser} />);
+      const homeLink = screen.getByLabelText('Possessions - Home');
+      const icon = homeLink.querySelector('svg');
+      expect(icon).toHaveAttribute('aria-hidden', 'true');
+    });
+  });
+
+  describe('Accessible Labels', () => {
+    it('home link has aria-label for branding', () => {
+      render(<Navbar user={mockUser} />);
+      const homeLink = screen.getByLabelText('Possessions - Home');
+      expect(homeLink).toBeInTheDocument();
+    });
+
+    it('sign out button has descriptive aria-label', () => {
+      render(<Navbar user={mockUser} />);
+      const signOutButton = screen.getByRole('button', { name: 'Sign out of your account' });
+      expect(signOutButton).toBeInTheDocument();
+    });
+
+    it('mobile menu button has aria-label', () => {
+      render(<Navbar user={mockUser} />);
+      const menuButton = screen.getByRole('button', { name: 'Open navigation menu' });
+      expect(menuButton).toBeInTheDocument();
+    });
+
+    it('displays user name or email with proper labeling', () => {
+      render(<Navbar user={mockUser} />);
+      expect(screen.getByLabelText(/Signed in as Test User/i)).toBeInTheDocument();
+    });
+  });
+
+  describe('Touch Target Sizes', () => {
+    it('desktop navigation links have min-h-[44px] for touch targets', () => {
+      render(<Navbar user={mockUser} />);
+      const menuItems = screen.getAllByRole('menuitem');
+      menuItems.forEach((item) => {
+        expect(item).toHaveClass('min-h-[44px]');
+      });
+    });
+
+    it('sign out button has min-h-[44px] for touch target', () => {
+      render(<Navbar user={mockUser} />);
+      const signOutButton = screen.getByRole('button', { name: 'Sign out of your account' });
+      expect(signOutButton).toHaveClass('min-h-[44px]');
+    });
+
+    it('mobile menu button has min-h-[44px] and min-w-[44px]', () => {
+      render(<Navbar user={mockUser} />);
+      const menuButton = screen.getByRole('button', { name: 'Open navigation menu' });
+      expect(menuButton).toHaveClass('min-h-[44px]');
+      expect(menuButton).toHaveClass('min-w-[44px]');
+    });
+  });
+
+  describe('All Navigation Items Present', () => {
+    it('renders all 8 navigation items', () => {
+      render(<Navbar user={mockUser} />);
+      const expectedItems = [
+        'Dashboard',
+        'Items',
+        'Properties',
+        'Containers',
+        'Moves',
+        'Insurance',
+        'Chat',
+        'Analytics',
+      ];
+      expectedItems.forEach((label) => {
+        expect(screen.getByRole('menuitem', { name: new RegExp(label, 'i') })).toBeInTheDocument();
+      });
+    });
+  });
+
+  describe('Without User', () => {
+    it('does not render user info or sign out when no user', () => {
+      render(<Navbar />);
+      expect(screen.queryByLabelText(/Signed in as/i)).not.toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: 'Sign out of your account' })).not.toBeInTheDocument();
+    });
+  });
+});

@@ -3,6 +3,7 @@ import { Navbar } from '@/components/Navbar';
 import { BottomNav } from '@/components/BottomNav';
 import { LocalModeGate } from '@/components/LocalModeGate';
 import { LocalModeNavbar } from '@/components/LocalModeNavbar';
+import { SkipLink } from '@/components/SkipLink';
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const session = await auth();
@@ -11,11 +12,28 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   return (
     <LocalModeGate hasSession={hasSession}>
       <div className="min-h-screen bg-background">
-        {hasSession ? <Navbar user={session.user} /> : <LocalModeNavbar />}
-        <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-20 md:pb-8">
+        {/* Skip link for keyboard/screen reader users - AC5 */}
+        <SkipLink href="main-content">Skip to main content</SkipLink>
+
+        {/* Header landmark with navigation - AC7 */}
+        <header role="banner">
+          {hasSession ? <Navbar user={session.user} /> : <LocalModeNavbar />}
+        </header>
+
+        {/* Main content landmark - AC7 */}
+        <main
+          id="main-content"
+          className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-20 md:pb-8"
+          tabIndex={-1}
+          aria-label="Main content"
+        >
           {children}
         </main>
-        <BottomNav />
+
+        {/* Footer navigation landmark */}
+        <footer role="contentinfo" className="md:hidden">
+          <BottomNav />
+        </footer>
       </div>
     </LocalModeGate>
   );

@@ -136,7 +136,7 @@ export default function SearchPage() {
   return (
     <div className="space-y-6">
       <div className="flex items-center gap-3">
-        <SearchIcon className="h-8 w-8 text-muted-foreground" />
+        <SearchIcon className="h-8 w-8 text-muted-foreground" aria-hidden="true" />
         <h1 className="text-3xl font-bold tracking-tight">Search</h1>
       </div>
 
@@ -146,7 +146,10 @@ export default function SearchPage() {
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="relative">
-            <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <SearchIcon
+              className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground"
+              aria-hidden="true"
+            />
             <Input
               type="search"
               placeholder="Search items, containers, locations..."
@@ -154,18 +157,30 @@ export default function SearchPage() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               aria-label="Search inventory"
+              aria-describedby="search-status"
               autoFocus
             />
           </div>
-          {searchQuery && searchTime !== null && (
-            <p className="text-xs text-muted-foreground flex items-center gap-1">
-              <Sparkles className="h-3 w-3" />
-              Found {searchResults.length} results in {searchTime}ms
-              {searchResults.some((r) => r.matchType === 'synonym') && (
-                <span className="ml-1">(including synonyms)</span>
-              )}
-            </p>
-          )}
+          {/* Status region for screen readers - AC3 */}
+          <div
+            id="search-status"
+            role="status"
+            aria-live="polite"
+            aria-atomic="true"
+            className="text-xs text-muted-foreground flex items-center gap-1"
+          >
+            {isSearching ? (
+              <span>Searching...</span>
+            ) : searchQuery && searchTime !== null ? (
+              <>
+                <Sparkles className="h-3 w-3" aria-hidden="true" />
+                <span>
+                  Found {searchResults.length} result{searchResults.length !== 1 ? 's' : ''} in {searchTime}ms
+                  {searchResults.some((r) => r.matchType === 'synonym') && ' (including synonyms)'}
+                </span>
+              </>
+            ) : null}
+          </div>
         </CardContent>
       </Card>
 
@@ -173,14 +188,14 @@ export default function SearchPage() {
       {showSearchResults && (
         <Card>
           <CardHeader className="flex flex-row items-center gap-2">
-            <SearchIcon className="h-5 w-5 text-muted-foreground" />
-            <CardTitle>Search Results</CardTitle>
+            <SearchIcon className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
+            <CardTitle id="search-results-heading">Search Results</CardTitle>
           </CardHeader>
           <CardContent>
             {isSearching ? (
-              <div className="space-y-3">
+              <div className="space-y-3" role="status" aria-busy="true" aria-label="Loading search results">
                 {[1, 2, 3].map((i) => (
-                  <div key={i} className="flex items-center gap-3 p-3">
+                  <div key={i} className="flex items-center gap-3 p-3" aria-hidden="true">
                     <Skeleton className="h-10 w-10 rounded" />
                     <div className="flex-1 space-y-2">
                       <Skeleton className="h-4 w-3/4" />
@@ -190,66 +205,74 @@ export default function SearchPage() {
                 ))}
               </div>
             ) : searchResults.length > 0 ? (
-              <div className="space-y-2">
+              <ul
+                className="space-y-2"
+                role="list"
+                aria-labelledby="search-results-heading"
+              >
                 {searchResults.map((result) => {
                   const matchBadge = getMatchTypeBadge(result.matchType);
                   return (
-                    <Link
-                      key={result.id}
-                      href={`/items/${result.id}`}
-                      className="flex items-center justify-between p-3 rounded-lg hover:bg-accent/50 transition-colors min-h-[44px]"
-                      aria-label={`View ${result.name}`}
-                    >
-                      <div className="flex items-center gap-3 flex-1 min-w-0">
-                        <div className="h-10 w-10 rounded bg-muted flex items-center justify-center flex-shrink-0 relative overflow-hidden">
-                          {result.images && result.images.length > 0 ? (
-                            <Image
-                              src={result.images[0]}
-                              alt=""
-                              fill
-                              sizes="40px"
-                              className="object-cover"
-                            />
-                          ) : (
-                            <Package className="h-5 w-5 text-muted-foreground" />
-                          )}
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <p className="font-medium truncate">{result.name}</p>
-                          <p className="text-sm text-muted-foreground truncate">
-                            {result.category || 'Uncategorized'}
-                            {result.matchType === 'synonym' && (
-                              <span className="ml-1 text-xs">
-                                (matched via {result.matchedField})
-                              </span>
+                    <li key={result.id} role="listitem">
+                      <Link
+                        href={`/items/${result.id}`}
+                        className="flex items-center justify-between p-3 rounded-lg hover:bg-accent/50 transition-colors min-h-[44px]"
+                        aria-label={`View ${result.name}, ${result.category || 'Uncategorized'}, ${(result.state || 'unknown').toLowerCase()}`}
+                      >
+                        <div className="flex items-center gap-3 flex-1 min-w-0">
+                          <div
+                            className="h-10 w-10 rounded bg-muted flex items-center justify-center flex-shrink-0 relative overflow-hidden"
+                            aria-hidden="true"
+                          >
+                            {result.images && result.images.length > 0 ? (
+                              <Image
+                                src={result.images[0]}
+                                alt=""
+                                fill
+                                sizes="40px"
+                                className="object-cover"
+                              />
+                            ) : (
+                              <Package className="h-5 w-5 text-muted-foreground" />
                             )}
-                          </p>
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <p className="font-medium truncate">{result.name}</p>
+                            <p className="text-sm text-muted-foreground truncate">
+                              {result.category || 'Uncategorized'}
+                              {result.matchType === 'synonym' && (
+                                <span className="ml-1 text-xs">
+                                  (matched via {result.matchedField})
+                                </span>
+                              )}
+                            </p>
+                          </div>
                         </div>
-                      </div>
-                      <div className="flex items-center gap-2 ml-2 flex-shrink-0">
-                        {result.matchType !== 'exact' && (
-                          <Badge variant={matchBadge.variant} className="text-xs">
-                            {matchBadge.label}
+                        <div className="flex items-center gap-2 ml-2 flex-shrink-0">
+                          {result.matchType !== 'exact' && (
+                            <Badge variant={matchBadge.variant} className="text-xs">
+                              {matchBadge.label}
+                            </Badge>
+                          )}
+                          <Badge variant={getStateBadge(result.state)}>
+                            {(result.state || 'unknown').toLowerCase()}
                           </Badge>
-                        )}
-                        <Badge variant={getStateBadge(result.state)}>
-                          {(result.state || 'unknown').toLowerCase()}
-                        </Badge>
-                      </div>
-                    </Link>
+                        </div>
+                      </Link>
+                    </li>
                   );
                 })}
-              </div>
+              </ul>
             ) : (
-              <div className="text-center py-8">
-                <SearchIcon className="h-12 w-12 mx-auto text-muted-foreground mb-3" />
+              <div className="text-center py-8" role="status">
+                <SearchIcon className="h-12 w-12 mx-auto text-muted-foreground mb-3" aria-hidden="true" />
                 <p className="text-muted-foreground">No results found for &ldquo;{searchQuery}&rdquo;</p>
                 <p className="text-sm text-muted-foreground mt-1">
                   Try a different search term or check the spelling
                 </p>
                 <Link
                   href="/items/new"
-                  className="inline-block mt-4 text-sm text-primary hover:underline"
+                  className="inline-block mt-4 text-sm text-primary hover:underline min-h-[44px] py-2"
                 >
                   Add a new item instead
                 </Link>
@@ -263,14 +286,14 @@ export default function SearchPage() {
       {!showSearchResults && (
         <Card>
           <CardHeader className="flex flex-row items-center gap-2">
-            <Clock className="h-5 w-5 text-muted-foreground" />
-            <CardTitle>Recent Items</CardTitle>
+            <Clock className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
+            <CardTitle id="recent-items-heading">Recent Items</CardTitle>
           </CardHeader>
           <CardContent>
             {isLoading ? (
-              <div className="space-y-3">
+              <div className="space-y-3" role="status" aria-busy="true" aria-label="Loading recent items">
                 {[1, 2, 3, 4, 5].map((i) => (
-                  <div key={i} className="flex items-center gap-3 p-3">
+                  <div key={i} className="flex items-center gap-3 p-3" aria-hidden="true">
                     <Skeleton className="h-10 w-10 rounded" />
                     <div className="flex-1 space-y-2">
                       <Skeleton className="h-4 w-3/4" />
@@ -280,44 +303,52 @@ export default function SearchPage() {
                 ))}
               </div>
             ) : recentItems.length > 0 ? (
-              <div className="space-y-2">
+              <ul
+                className="space-y-2"
+                role="list"
+                aria-labelledby="recent-items-heading"
+              >
                 {recentItems.map((item) => (
-                  <Link
-                    key={item.id}
-                    href={`/items/${item.id}`}
-                    className="flex items-center justify-between p-3 rounded-lg hover:bg-accent/50 transition-colors min-h-[44px]"
-                    aria-label={`View ${item.name}`}
-                  >
-                    <div className="flex items-center gap-3 flex-1 min-w-0">
-                      <div className="h-10 w-10 rounded bg-muted flex items-center justify-center flex-shrink-0 relative overflow-hidden">
-                        {item.images && item.images.length > 0 ? (
-                          <Image
-                            src={item.images[0]}
-                            alt=""
-                            fill
-                            sizes="40px"
-                            className="object-cover"
-                          />
-                        ) : (
-                          <Package className="h-5 w-5 text-muted-foreground" />
-                        )}
+                  <li key={item.id} role="listitem">
+                    <Link
+                      href={`/items/${item.id}`}
+                      className="flex items-center justify-between p-3 rounded-lg hover:bg-accent/50 transition-colors min-h-[44px]"
+                      aria-label={`View ${item.name}, ${item.category || 'Uncategorized'}, ${getAccessTypeLabel(item.accessType)}`}
+                    >
+                      <div className="flex items-center gap-3 flex-1 min-w-0">
+                        <div
+                          className="h-10 w-10 rounded bg-muted flex items-center justify-center flex-shrink-0 relative overflow-hidden"
+                          aria-hidden="true"
+                        >
+                          {item.images && item.images.length > 0 ? (
+                            <Image
+                              src={item.images[0]}
+                              alt=""
+                              fill
+                              sizes="40px"
+                              className="object-cover"
+                            />
+                          ) : (
+                            <Package className="h-5 w-5 text-muted-foreground" />
+                          )}
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <p className="font-medium truncate">{item.name}</p>
+                          <p className="text-sm text-muted-foreground truncate">
+                            {item.category || 'Uncategorized'} • {getAccessTypeLabel(item.accessType)}
+                          </p>
+                        </div>
                       </div>
-                      <div className="flex-1 min-w-0">
-                        <p className="font-medium truncate">{item.name}</p>
-                        <p className="text-sm text-muted-foreground truncate">
-                          {item.category || 'Uncategorized'} • {getAccessTypeLabel(item.accessType)}
-                        </p>
-                      </div>
-                    </div>
-                    <Badge variant={getStateBadge(item.state)} className="ml-2 flex-shrink-0">
-                      {(item.state || 'unknown').toLowerCase()}
-                    </Badge>
-                  </Link>
+                      <Badge variant={getStateBadge(item.state)} className="ml-2 flex-shrink-0">
+                        {(item.state || 'unknown').toLowerCase()}
+                      </Badge>
+                    </Link>
+                  </li>
                 ))}
-              </div>
+              </ul>
             ) : (
-              <div className="text-center py-8">
-                <Package className="h-12 w-12 mx-auto text-muted-foreground mb-3" />
+              <div className="text-center py-8" role="status">
+                <Package className="h-12 w-12 mx-auto text-muted-foreground mb-3" aria-hidden="true" />
                 <p className="text-muted-foreground">No recent items yet</p>
                 <p className="text-sm text-muted-foreground mt-1">
                   Items you view or add will appear here

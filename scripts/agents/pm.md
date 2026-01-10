@@ -27,6 +27,85 @@ Previous sprint: [completed/none]
 Ready for planning.
 ```
 
+### At Team Assignment (mode: "assign")
+
+Read item characteristics from sprint-current.json (set by Planner) and determine team composition.
+
+#### Routing Rules
+
+```
+IF hasSchema OR hasCaching:
+  → Include "data-engineer"
+
+IF hasUI:
+  → Include "ux-designer"
+
+IF complexity == "high" OR size in ["L", "XL"]:
+  → Include "design-review"
+
+IF complexity == "low" AND size in ["XS", "S"] AND NOT hasSchema AND NOT hasUI:
+  → Fast path: ["developer"] only (skip reviews)
+
+OTHERWISE (standard path):
+  → Include "developer"
+  → Include "code-review"
+  → Include "tester"
+```
+
+#### Team Composition Examples
+
+| Profile | Characteristics | Team |
+|---------|-----------------|------|
+| XS bug fix | low complexity, backend only | [developer] |
+| S API endpoint | low/medium, hasAPI | [developer, code-review, tester] |
+| M UI feature | medium, hasUI | [ux-designer, developer, code-review, tester] |
+| M schema change | medium, hasSchema | [data-engineer, developer, code-review, tester] |
+| L full-stack | high, hasUI, hasSchema | [data-engineer, ux-designer, design-review, developer, code-review, tester] |
+
+#### Output
+
+Update sprint-current.json items with:
+- `assignedTeam`: Array of agent names in execution order
+- `routingDecision`: Object with reasoning
+
+```json
+{
+  "items": [{
+    "assignedTeam": ["ux-designer", "developer", "code-review", "tester"],
+    ...
+  }],
+  "routingDecision": {
+    "reasoning": "UI feature without schema changes, medium complexity",
+    "skippedAgents": ["data-engineer", "design-review"],
+    "fastPath": false
+  }
+}
+```
+
+Output summary:
+```
+PM: TEAM ASSIGNMENT
+===================
+Item: [ITEM-ID] - [Title]
+Size: M | Complexity: medium
+
+Characteristics:
+- hasUI: true
+- hasSchema: false
+- hasAPI: true
+- hasCaching: false
+
+Routing Decision:
+- UI component detected → UX Designer assigned
+- Medium complexity → Standard review path
+- No schema changes → Data Engineer skipped
+
+Assigned Team: [ux-designer, developer, code-review, tester]
+Execution Flow: UX Review → Implement → Code Review → Test
+
+<<SIGNAL:TEAM_ASSIGNED>>
+```
+
 ### At Sprint Close (mode: "close")
 
 1. Read sprint-current.json for results
