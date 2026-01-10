@@ -1,24 +1,25 @@
 {
-  "sprintId": "sprint-013",
-  "startedAt": "2026-01-10T04:55:19Z",
-  "status": "completed",
-  "goal": "Surface undo functionality to users via toast notifications with undo action buttons",
+  "sprintId": "sprint-014",
+  "startedAt": "2026-01-10T05:15:00Z",
+  "status": "review",
+  "goal": "Enable complete keyboard operability for users who cannot or prefer not to use a mouse",
   "item": {
-    "id": "L1-002",
-    "title": "Undo UI - Toast with undo action",
-    "size": "S",
-    "status": "passed",
-    "attempts": 1,
+    "id": "A11-003",
+    "title": "Keyboard navigation - Full keyboard operability without mouse",
+    "size": "M",
+    "status": "in_progress",
+    "attempts": 0,
     "maxAttempts": 2,
     "rejectionNotes": null,
-    "selectedAt": "2026-01-10T04:55:19Z",
-    "startedAt": "2026-01-09T21:55:59-07:00",
-    "completedAt": "2026-01-10T05:01:49Z",
-    "cycleTimeMinutes": 6
+    "selectedAt": "2026-01-10T05:15:00Z",
+    "startedAt": "2026-01-09T22:44:58-07:00",
+    "completedAt": null,
+    "cycleTimeMinutes": null
   },
   "flow": [
     "start",
     "implement",
+    "review",
     "validate",
     "close"
   ]

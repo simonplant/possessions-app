@@ -15,6 +15,7 @@ import {
   BarChart3,
   LogOut,
   Menu,
+  Keyboard,
 } from 'lucide-react';
 import { SyncStatusIndicator } from '@/components/SyncStatusIndicator';
 import {
@@ -24,9 +25,11 @@ import {
   DropdownMenuTrigger,
   DropdownMenuSeparator,
 } from '@/components/ui/dropdown-menu';
+import { useKeyboardShortcutsContext } from '@/contexts/KeyboardShortcutsContext';
 
 export function Navbar({ user }: { user?: { name?: string | null; email?: string | null } }) {
   const pathname = usePathname();
+  const { openHelp } = useKeyboardShortcutsContext();
 
   const isActive = (path: string) => {
     if (path.startsWith('/analytics')) {
@@ -96,6 +99,18 @@ export function Navbar({ user }: { user?: { name?: string | null; email?: string
           </div>
 
           <div className="flex items-center gap-4">
+            {/* Keyboard shortcuts button - visible on desktop */}
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={openHelp}
+              className="hidden md:flex min-h-[44px] min-w-[44px]"
+              aria-label="Keyboard shortcuts (press ? for help)"
+              title="Keyboard shortcuts (Ctrl+/)"
+            >
+              <Keyboard className="h-4 w-4" aria-hidden="true" />
+            </Button>
+
             {user && (
               <>
                 <SyncStatusIndicator userId={user.email || undefined} />
@@ -151,6 +166,10 @@ export function Navbar({ user }: { user?: { name?: string | null; email?: string
                       );
                     })}
                     <DropdownMenuSeparator />
+                    <DropdownMenuItem onClick={openHelp} role="menuitem">
+                      <Keyboard className="h-4 w-4 mr-2" aria-hidden="true" />
+                      Keyboard shortcuts
+                    </DropdownMenuItem>
                     <DropdownMenuItem
                       onClick={() => signOut({ callbackUrl: '/auth/signin' })}
                       className="text-destructive"

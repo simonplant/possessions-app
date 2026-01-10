@@ -6,6 +6,7 @@ import { LocalModeNavbar } from '@/components/LocalModeNavbar';
 import { SkipLink } from '@/components/SkipLink';
 import { Toaster } from '@/components/ui/sonner';
 import { UndoToastProvider } from '@/contexts/UndoToastContext';
+import { KeyboardShortcutsProvider } from '@/contexts/KeyboardShortcutsContext';
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const session = await auth();
@@ -14,39 +15,41 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   return (
     <LocalModeGate hasSession={hasSession}>
       <UndoToastProvider>
-        <div className="min-h-screen bg-background">
-          {/* Skip link for keyboard/screen reader users - AC5 */}
-          <SkipLink href="main-content">Skip to main content</SkipLink>
+        <KeyboardShortcutsProvider>
+          <div className="min-h-screen bg-background">
+            {/* Skip link for keyboard/screen reader users - AC5 */}
+            <SkipLink href="main-content">Skip to main content</SkipLink>
 
-          {/* Header landmark with navigation - AC7 */}
-          <header role="banner">
-            {hasSession ? <Navbar user={session.user} /> : <LocalModeNavbar />}
-          </header>
+            {/* Header landmark with navigation - AC7 */}
+            <header role="banner">
+              {hasSession ? <Navbar user={session.user} /> : <LocalModeNavbar />}
+            </header>
 
-          {/* Main content landmark - AC7 */}
-          <main
-            id="main-content"
-            className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-20 md:pb-8"
-            tabIndex={-1}
-            aria-label="Main content"
-          >
-            {children}
-          </main>
+            {/* Main content landmark - AC7 */}
+            <main
+              id="main-content"
+              className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-20 md:pb-8"
+              tabIndex={-1}
+              aria-label="Main content"
+            >
+              {children}
+            </main>
 
-          {/* Footer navigation landmark */}
-          <footer role="contentinfo" className="md:hidden">
-            <BottomNav />
-          </footer>
-        </div>
+            {/* Footer navigation landmark */}
+            <footer role="contentinfo" className="md:hidden">
+              <BottomNav />
+            </footer>
+          </div>
 
-        {/* Toast notifications for undo and other actions */}
-        <Toaster
-          position="bottom-center"
-          expand={false}
-          richColors
-          closeButton
-          duration={10000}
-        />
+          {/* Toast notifications for undo and other actions */}
+          <Toaster
+            position="bottom-center"
+            expand={false}
+            richColors
+            closeButton
+            duration={10000}
+          />
+        </KeyboardShortcutsProvider>
       </UndoToastProvider>
     </LocalModeGate>
   );
