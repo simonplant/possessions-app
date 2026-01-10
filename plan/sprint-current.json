@@ -1,25 +1,24 @@
 {
-  "sprintId": "sprint-012",
-  "startedAt": "2026-01-10T04:15:00Z",
+  "sprintId": "sprint-013",
+  "startedAt": "2026-01-10T04:55:19Z",
   "status": "completed",
-  "goal": "Enable users to undo recent operations (move, unpack, delete) within 24 hours",
+  "goal": "Surface undo functionality to users via toast notifications with undo action buttons",
   "item": {
-    "id": "L1-001",
-    "title": "Undo service - Track and reverse operations",
-    "size": "M",
+    "id": "L1-002",
+    "title": "Undo UI - Toast with undo action",
+    "size": "S",
     "status": "passed",
-    "attempts": 0,
+    "attempts": 1,
     "maxAttempts": 2,
     "rejectionNotes": null,
-    "selectedAt": "2026-01-10T04:15:00Z",
-    "startedAt": "2026-01-09T21:31:39-07:00",
-    "completedAt": "2026-01-10T04:39:04Z",
-    "cycleTimeMinutes": 8
+    "selectedAt": "2026-01-10T04:55:19Z",
+    "startedAt": "2026-01-09T21:55:59-07:00",
+    "completedAt": "2026-01-10T05:01:49Z",
+    "cycleTimeMinutes": 6
   },
   "flow": [
     "start",
     "implement",
-    "review",
     "validate",
     "close"
   ]

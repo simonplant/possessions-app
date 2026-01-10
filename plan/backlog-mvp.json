@@ -1995,7 +1995,7 @@
         "Execute undo on tap",
         "Confirm undo success"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": ["L1-001"],
       "acceptanceCriteria": [
         "Toast notification appears after bulk/destructive operations",
@@ -2011,10 +2011,10 @@
         "Accessibility: ARIA labels present on interactive elements",
         "All code passes TypeScript strict mode without errors"
       ],
-      "status": "todo",
-      "readyForSprint": false,
-      "groomedAt": "2026-01-09",
-      "groomingNotes": "NOT READY - Blocked by L1-001 (Undo service). Must implement L1-001 first. After L1-001 passes, use existing sonner toast with action button for undo."
+      "status": "done",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-10",
+      "groomingNotes": "COMPLETE: UndoToastProvider with toast notifications, undo action buttons, queue management, and 19 unit tests. Integrated into app layout."
     },
     {
       "id": "PAY-001",
