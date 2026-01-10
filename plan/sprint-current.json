@@ -1,23 +1,49 @@
 {
-  "sprintId": "sprint-009",
-  "startedAt": "2026-01-09T19:46:00.000Z",
-  "status": "complete",
-  "goal": "Users with visual impairments can navigate and use the app effectively with screen readers",
+  "sprintId": "sprint-010",
+  "startedAt": "2026-01-09T20:32:00Z",
+  "status": "in_progress",
+  "goal": "Users can efficiently verify item locations through guided prompts, improving data quality and reducing search friction",
   "items": [
     {
-      "id": "A11-001",
-      "title": "Screen reader compatibility - Full ARIA compliance audit and fixes",
-      "status": "passed",
-      "size": "L",
-      "attempts": 1,
+      "id": "DATA-002",
+      "title": "Verification prompt UI - Confirm item locations",
+      "status": "review",
+      "size": "M",
+      "characteristics": {
+        "hasUI": true,
+        "hasSchema": false,
+        "hasAPI": true,
+        "hasCaching": false,
+        "complexity": "medium",
+        "technicalDomains": [
+          "frontend",
+          "api"
+        ]
+      },
+      "assignedTeam": [
+        "ux-designer",
+        "developer",
+        "code-review",
+        "tester"
+      ],
+      "routingDecision": {
+        "reasoning": "UI feature with API endpoints, medium complexity, standard review path",
+        "skippedAgents": [
+          "data-engineer",
+          "design-review"
+        ],
+        "fastPath": false,
+        "rationale": "hasUI=true requires UX Designer, medium complexity requires standard review path, no schema changes so Data Engineer not needed"
+      },
+      "attempts": 0,
       "maxAttempts": 2,
       "rejectionNotes": null,
-      "selectedAt": "2026-01-09T19:46:00.000Z",
-      "startedAt": "2026-01-09T19:34:34-07:00",
-      "completedAt": "2026-01-09T19:49:19-07:00",
-      "cycleTimeMinutes": 14
+      "selectedAt": "2026-01-09T20:32:00Z",
+      "startedAt": "2026-01-09T20:15:45-07:00",
+      "completedAt": null,
+      "cycleTimeMinutes": null
     }
   ],
-  "completedCount": 1,
+  "completedCount": 0,
   "failedCount": 0
 }

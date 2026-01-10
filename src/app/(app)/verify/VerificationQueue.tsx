@@ -1,7 +1,10 @@
 'use client';
 
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { CheckCircle, XCircle, MapPin, AlertTriangle, SkipForward } from 'lucide-react';
+import { toast } from 'sonner';
+import { LocationPicker, LocationPath } from '@/components/LocationPicker';
 
 interface VerificationItem {
   item: {
@@ -26,23 +29,37 @@ interface VerificationQueueProps {
 }
 
 export function VerificationQueue({ items: initialItems }: VerificationQueueProps) {
+  const router = useRouter();
   const [items, setItems] = useState(initialItems);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isProcessing, setIsProcessing] = useState(false);
   const [verifiedCount, setVerifiedCount] = useState(0);
+  const [showLocationPicker, setShowLocationPicker] = useState(false);
+  const [selectedLocation, setSelectedLocation] = useState<LocationPath | null>(null);
 
   const currentItem = items[currentIndex];
 
-  const handleVerify = async (status: 'confirmed' | 'moved' | 'not_found' | 'details_wrong') => {
+  const handleVerify = async (
+    status: 'confirmed' | 'moved' | 'not_found' | 'details_wrong',
+    newLocation?: LocationPath
+  ) => {
     if (!currentItem || isProcessing) return;
 
     setIsProcessing(true);
 
     try {
+      const body: Record<string, unknown> = { status };
+
+      // If moved, include new location data
+      if (status === 'moved' && newLocation) {
+        body.newPropertyId = newLocation.property.id;
+        body.newLocationId = newLocation.location.id;
+      }
+
       const response = await fetch(`/api/items/${currentItem.item.id}/verify`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ status }),
+        body: JSON.stringify(body),
       });
 
       if (!response.ok) {
@@ -51,12 +68,30 @@ export function VerificationQueue({ items: initialItems }: VerificationQueueProp
 
       setVerifiedCount((prev) => prev + 1);
       goToNext();
+      toast.success('Item verified successfully');
     } catch (error) {
       console.error('Verification error:', error);
-      alert('Failed to verify item. Please try again.');
+      toast.error('Failed to verify item. Please try again.');
     } finally {
       setIsProcessing(false);
     }
+  };
+
+  const handleMovedClick = () => {
+    // Open location picker
+    setShowLocationPicker(true);
+  };
+
+  const handleLocationSelected = (location: LocationPath) => {
+    setSelectedLocation(location);
+    setShowLocationPicker(false);
+    // Submit verification with new location
+    handleVerify('moved', location);
+  };
+
+  const handleDetailsWrongClick = () => {
+    // Navigate to item detail page
+    router.push(`/items/${currentItem.item.id}`);
   };
 
   const goToNext = () => {
@@ -82,7 +117,7 @@ export function VerificationQueue({ items: initialItems }: VerificationQueueProp
         </p>
         <button
           onClick={() => window.location.reload()}
-          className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700"
+          className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 min-h-[44px]"
         >
           Start New Session
         </button>
@@ -104,10 +139,17 @@ export function VerificationQueue({ items: initialItems }: VerificationQueueProp
     low: 'bg-green-100 text-green-800',
   };
 
+  const progressPercentage = ((currentIndex + 1) / items.length) * 100;
+
   return (
     <div className="space-y-4">
-      {/* Progress */}
-      <div className="bg-white shadow rounded-lg p-4">
+      {/* Progress - with aria-live for screen readers */}
+      <div
+        className="bg-white shadow rounded-lg p-4"
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+      >
         <div className="flex items-center justify-between mb-2">
           <span className="text-sm text-gray-600">
             Item {currentIndex + 1} of {items.length}
@@ -117,7 +159,12 @@ export function VerificationQueue({ items: initialItems }: VerificationQueueProp
         <div className="w-full bg-gray-200 rounded-full h-2">
           <div
             className="bg-blue-600 h-2 rounded-full transition-all"
-            style={{ width: `${((currentIndex + 1) / items.length) * 100}%` }}
+            style={{ width: `${progressPercentage}%` }}
+            role="progressbar"
+            aria-valuenow={currentIndex + 1}
+            aria-valuemin={1}
+            aria-valuemax={items.length}
+            aria-label={`Progress: ${currentIndex + 1} of ${items.length} items`}
           />
         </div>
       </div>
@@ -157,7 +204,7 @@ export function VerificationQueue({ items: initialItems }: VerificationQueueProp
           {/* Location */}
           <div className="mb-4 p-3 bg-blue-50 rounded-lg">
             <div className="flex items-center text-blue-700">
-              <MapPin className="w-4 h-4 mr-2" />
+              <MapPin className="w-4 h-4 mr-2" aria-hidden="true" />
               <span className="font-medium">Expected Location:</span>
             </div>
             <p className="mt-1 text-blue-900">{location || 'No location set'}</p>
@@ -186,38 +233,42 @@ export function VerificationQueue({ items: initialItems }: VerificationQueueProp
             Is this item still at this location?
           </p>
 
-          {/* Actions */}
+          {/* Actions - 2x2 grid with 44px min touch targets */}
           <div className="grid grid-cols-2 gap-3">
             <button
               onClick={() => handleVerify('confirmed')}
               disabled={isProcessing}
-              className="flex items-center justify-center px-4 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50"
+              className="flex items-center justify-center px-4 py-3 min-h-[44px] bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50 transition-colors"
+              aria-label="Yes, item is still there"
             >
-              <CheckCircle className="w-5 h-5 mr-2" />
+              <CheckCircle className="w-5 h-5 mr-2" aria-hidden="true" />
               Yes, Still There
             </button>
             <button
-              onClick={() => handleVerify('moved')}
+              onClick={handleMovedClick}
               disabled={isProcessing}
-              className="flex items-center justify-center px-4 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
+              className="flex items-center justify-center px-4 py-3 min-h-[44px] bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 transition-colors"
+              aria-label="Item has moved to a different location"
             >
-              <MapPin className="w-5 h-5 mr-2" />
+              <MapPin className="w-5 h-5 mr-2" aria-hidden="true" />
               Moved
             </button>
             <button
               onClick={() => handleVerify('not_found')}
               disabled={isProcessing}
-              className="flex items-center justify-center px-4 py-3 bg-red-600 text-white rounded-lg hover:bg-red-700 disabled:opacity-50"
+              className="flex items-center justify-center px-4 py-3 min-h-[44px] bg-red-600 text-white rounded-lg hover:bg-red-700 disabled:opacity-50 transition-colors"
+              aria-label="Cannot find this item"
             >
-              <XCircle className="w-5 h-5 mr-2" />
+              <XCircle className="w-5 h-5 mr-2" aria-hidden="true" />
               Can&apos;t Find It
             </button>
             <button
-              onClick={() => handleVerify('details_wrong')}
+              onClick={handleDetailsWrongClick}
               disabled={isProcessing}
-              className="flex items-center justify-center px-4 py-3 bg-yellow-600 text-white rounded-lg hover:bg-yellow-700 disabled:opacity-50"
+              className="flex items-center justify-center px-4 py-3 min-h-[44px] bg-yellow-600 text-white rounded-lg hover:bg-yellow-700 disabled:opacity-50 transition-colors"
+              aria-label="Item details are wrong, go to edit page"
             >
-              <AlertTriangle className="w-5 h-5 mr-2" />
+              <AlertTriangle className="w-5 h-5 mr-2" aria-hidden="true" />
               Details Wrong
             </button>
           </div>
@@ -226,13 +277,22 @@ export function VerificationQueue({ items: initialItems }: VerificationQueueProp
           <button
             onClick={skip}
             disabled={isProcessing}
-            className="mt-3 w-full flex items-center justify-center px-4 py-2 text-gray-600 hover:text-gray-900"
+            className="mt-3 w-full flex items-center justify-center px-4 py-2 min-h-[44px] text-gray-600 hover:text-gray-900 transition-colors"
+            aria-label="Skip this item for now"
           >
-            <SkipForward className="w-4 h-4 mr-2" />
+            <SkipForward className="w-4 h-4 mr-2" aria-hidden="true" />
             Skip for now
           </button>
         </div>
       </div>
+
+      {/* Location Picker Dialog */}
+      <LocationPicker
+        value={selectedLocation}
+        onChange={handleLocationSelected}
+        open={showLocationPicker}
+        onOpenChange={setShowLocationPicker}
+      />
     </div>
   );
 }

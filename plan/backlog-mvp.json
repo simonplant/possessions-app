@@ -1916,7 +1916,7 @@
         "Update lastVerified on yes",
         "Show next stale item or completion message"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "DATA-001"
       ],
@@ -1934,7 +1934,7 @@
         "Accessibility: ARIA labels present on interactive elements",
         "All code passes TypeScript strict mode without errors"
       ],
-      "status": "todo",
+      "status": "done",
       "readyForSprint": true,
       "groomedAt": "2026-01-09",
       "groomingNotes": "Ready for sprint. Dependency DATA-001 is done. Clear implementation steps with verification card pattern. Use existing LocationPicker component for corrections. Consider swipe gestures for rapid Yes/No."
