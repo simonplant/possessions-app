@@ -448,18 +448,13 @@ plan/                       # Backlog and sprint management
 └── definitions.md          # DoR, DoD, team standards
 
 scripts/
-├── team.sh                 # Sprint orchestrator v2.0 (focused sprints)
-├── groom.sh                # Backlog grooming sessions
+├── aishore.sh              # Sprint orchestrator v0.1 (adaptive complexity)
 ├── architect.sh            # Periodic architecture reviews
 ├── metrics.sh              # Sprint metrics analyzer (cycle time, velocity)
-└── agents/                 # Agent prompts
-    ├── product-owner.md    # Backlog grooming, story refinement
-    ├── tech-lead.md        # Pre-flight, design review, code review, integration
-    ├── ux-designer.md      # UI/UX guidance before implementation
-    ├── planner.md          # Sprint planning (selects 1 item, estimates size)
+└── agents/                 # Agent prompts (3 agents)
+    ├── tech-lead.md        # Start, code review, close
     ├── developer.md        # Feature implementation
-    ├── tester.md           # Acceptance testing
-    ├── pm.md               # Sprint closing, metrics, retrospective
+    ├── validator.md        # Validation, AC checking, backlog updates
     └── architect.md        # Strategic reviews
 
 src/

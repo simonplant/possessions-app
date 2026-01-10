@@ -127,7 +127,7 @@ if [[ -f "$PLAN_DIR/backlog-mvp.json" ]]; then
     ready=$(jq '[.items[] | select(.readyForSprint == true and .passes != true)] | length' "$PLAN_DIR/backlog-mvp.json")
 
     if [[ $ready -lt 3 ]]; then
-        echo "- Run backlog grooming: npm run team:groom"
+        echo "- Run backlog grooming: npm run aishore:groom"
     fi
 
     if [[ $ready -ge 3 ]]; then
@@ -136,4 +136,4 @@ if [[ -f "$PLAN_DIR/backlog-mvp.json" ]]; then
 fi
 
 echo ""
-echo "Run 'npm run team 1' to start next sprint"
+echo "Run 'npm run aishore' to start next sprint"
