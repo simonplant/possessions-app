@@ -32,6 +32,14 @@ export class InventoryService {
     });
   }
 
+  async getUserItemCount(userId: string): Promise<number> {
+    const userItems = await this.db.query.items.findMany({
+      where: eq(items.userId, userId),
+      columns: { id: true },
+    });
+    return userItems.length;
+  }
+
   async updateItem(id: string, data: Partial<typeof items.$inferInsert>) {
     const [updated] = await this.db
       .update(items)
@@ -72,6 +80,14 @@ export class InventoryService {
         locations: true,
       },
     });
+  }
+
+  async getUserBuildingCount(userId: string): Promise<number> {
+    const userBuildings = await this.db.query.buildings.findMany({
+      where: eq(buildings.userId, userId),
+      columns: { id: true },
+    });
+    return userBuildings.length;
   }
 
   async updateBuilding(id: string, data: Partial<typeof buildings.$inferInsert>) {

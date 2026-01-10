@@ -4,6 +4,7 @@ import { withAuth, parseJsonBody } from '@/lib/api';
 
 const factory = ServiceFactory.getInstance();
 const inventoryService = factory.getInventoryService();
+const stripeService = factory.getStripeService();
 
 // GET /api/buildings - Get all buildings for the current user
 export const GET = withAuth(async (_request, { userId }) => {
@@ -17,6 +18,31 @@ export const POST = withAuth(async (request, { userId }) => {
   if (!parsed.success) return parsed.response;
 
   const body = parsed.data;
+
+  // PAY-003: Check tier limit before creating building (property)
+  const currentBuildingCount = await inventoryService.getUserBuildingCount(userId);
+  const { allowed, limit, tier } = await stripeService.checkTierLimit(
+    userId,
+    'properties',
+    currentBuildingCount
+  );
+
+  if (!allowed) {
+    return NextResponse.json(
+      {
+        error: 'Property limit reached',
+        code: 'TIER_LIMIT_REACHED',
+        details: {
+          limitType: 'properties',
+          currentCount: currentBuildingCount,
+          limit,
+          tier,
+        },
+      },
+      { status: 403 }
+    );
+  }
+
   const building = await inventoryService.createBuilding({
     userId,
     name: body.name as string,

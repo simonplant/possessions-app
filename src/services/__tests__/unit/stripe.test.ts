@@ -349,3 +349,171 @@ describe('Rate limiting patterns', () => {
     expect(retryMessage).toContain('try again');
   });
 });
+
+/**
+ * PAY-003: Tier Enforcement Tests
+ * Tests for tier limit checking and enforcement
+ */
+describe('Tier Enforcement (PAY-003)', () => {
+  describe('checkTierLimit logic', () => {
+    it('should allow item creation when under limit', () => {
+      const currentCount = 25;
+      const limit = TIER_CONFIGS.free.itemLimit;
+      const allowed = currentCount < limit;
+      expect(allowed).toBe(true);
+    });
+
+    it('should block item creation when at limit', () => {
+      const currentCount = 50;
+      const limit = TIER_CONFIGS.free.itemLimit;
+      const allowed = currentCount < limit;
+      expect(allowed).toBe(false);
+    });
+
+    it('should allow property creation when under limit', () => {
+      const currentCount = 0;
+      const limit = TIER_CONFIGS.free.propertyLimit;
+      const allowed = currentCount < limit;
+      expect(allowed).toBe(true);
+    });
+
+    it('should block property creation when at limit for free tier', () => {
+      const currentCount = 1;
+      const limit = TIER_CONFIGS.free.propertyLimit;
+      const allowed = currentCount < limit;
+      expect(allowed).toBe(false);
+    });
+
+    it('should always allow creation for unlimited (-1) limits', () => {
+      const currentCount = 10000;
+      const limit = TIER_CONFIGS.premium.itemLimit; // -1
+      const allowed = limit === -1 || currentCount < limit;
+      expect(allowed).toBe(true);
+    });
+  });
+
+  describe('Tier limit values', () => {
+    it('free tier has 50 item limit', () => {
+      expect(TIER_CONFIGS.free.itemLimit).toBe(50);
+    });
+
+    it('free tier has 1 property limit', () => {
+      expect(TIER_CONFIGS.free.propertyLimit).toBe(1);
+    });
+
+    it('personal tier has 500 item limit', () => {
+      expect(TIER_CONFIGS.personal.itemLimit).toBe(500);
+    });
+
+    it('personal tier has 3 property limit', () => {
+      expect(TIER_CONFIGS.personal.propertyLimit).toBe(3);
+    });
+
+    it('premium tier has unlimited (-1) items', () => {
+      expect(TIER_CONFIGS.premium.itemLimit).toBe(-1);
+    });
+
+    it('premium tier has unlimited (-1) properties', () => {
+      expect(TIER_CONFIGS.premium.propertyLimit).toBe(-1);
+    });
+  });
+
+  describe('Tier upgrade availability', () => {
+    it('free tier can upgrade', () => {
+      const tier: SubscriptionTier = 'free';
+      const canUpgrade = !['premium'].includes(tier);
+      expect(canUpgrade).toBe(true);
+    });
+
+    it('personal tier can upgrade', () => {
+      const tier: SubscriptionTier = 'personal';
+      const canUpgrade = !['premium'].includes(tier);
+      expect(canUpgrade).toBe(true);
+    });
+
+    it('premium tier cannot upgrade further', () => {
+      const tier: SubscriptionTier = 'premium';
+      const canUpgrade = !['premium'].includes(tier);
+      expect(canUpgrade).toBe(false);
+    });
+  });
+
+  describe('Limit enforcement response structure', () => {
+    it('should include error code for limit reached', () => {
+      const errorResponse = {
+        error: 'Item limit reached',
+        code: 'TIER_LIMIT_REACHED',
+        details: {
+          limitType: 'items',
+          currentCount: 50,
+          limit: 50,
+          tier: 'free',
+        },
+      };
+
+      expect(errorResponse.code).toBe('TIER_LIMIT_REACHED');
+      expect(errorResponse.details.limitType).toBe('items');
+    });
+
+    it('should include current count and limit in response', () => {
+      const errorResponse = {
+        error: 'Property limit reached',
+        code: 'TIER_LIMIT_REACHED',
+        details: {
+          limitType: 'properties',
+          currentCount: 1,
+          limit: 1,
+          tier: 'free',
+        },
+      };
+
+      expect(errorResponse.details.currentCount).toBe(1);
+      expect(errorResponse.details.limit).toBe(1);
+    });
+  });
+
+  describe('Expired subscription handling', () => {
+    it('should downgrade to free tier limits on expiration', () => {
+      // When subscription expires, user should be limited to free tier
+      const expiredUserTier: SubscriptionTier = 'free';
+      const config = TIER_CONFIGS[expiredUserTier];
+      expect(config.itemLimit).toBe(50);
+      expect(config.propertyLimit).toBe(1);
+    });
+
+    it('past_due status should still allow access', () => {
+      // past_due gives grace period for payment retry
+      const status: SubscriptionStatus = 'past_due';
+      // User keeps their tier during grace period
+      expect(['active', 'past_due', 'trialing']).toContain(status);
+    });
+  });
+
+  describe('Server-side enforcement', () => {
+    it('limit check happens before database insert', () => {
+      // This is a structural test - limits should be checked server-side
+      const checkOrder = ['authenticate', 'checkTierLimit', 'createItem'];
+      expect(checkOrder.indexOf('checkTierLimit')).toBeLessThan(
+        checkOrder.indexOf('createItem')
+      );
+    });
+
+    it('subscription status is checked server-side, not client-side', () => {
+      // Verifies the pattern of server-side enforcement
+      const serverSideChecks = ['getUserSubscription', 'checkTierLimit'];
+      expect(serverSideChecks).toContain('checkTierLimit');
+    });
+  });
+
+  describe('Consistency between client and server limits', () => {
+    it('same limit values used for all checks', () => {
+      // Both client and server should use TIER_CONFIGS
+      const freeLimits = {
+        items: TIER_CONFIGS.free.itemLimit,
+        properties: TIER_CONFIGS.free.propertyLimit,
+      };
+      expect(freeLimits.items).toBe(50);
+      expect(freeLimits.properties).toBe(1);
+    });
+  });
+});

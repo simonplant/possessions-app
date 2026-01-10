@@ -1,9 +1,10 @@
 import { NextResponse } from 'next/server';
-import { db } from '@/db/client';
-import { InventoryService } from '@/services/inventory';
+import { ServiceFactory } from '@/lib/service-factory';
 import { withAuth, parseJsonBody, ApiError } from '@/lib/api';
 
-const inventoryService = new InventoryService(db);
+const factory = ServiceFactory.getInstance();
+const inventoryService = factory.getInventoryService();
+const stripeService = factory.getStripeService();
 
 // Get all items for authenticated user
 export const GET = withAuth(async (_request, { userId }) => {
@@ -19,6 +20,30 @@ export const POST = withAuth(async (request, { userId }) => {
   const body = parsed.data;
   if (!body.name || typeof body.name !== 'string') {
     return ApiError.badRequest('name is required');
+  }
+
+  // PAY-003: Check tier limit before creating item
+  const currentItemCount = await inventoryService.getUserItemCount(userId);
+  const { allowed, limit, tier } = await stripeService.checkTierLimit(
+    userId,
+    'items',
+    currentItemCount
+  );
+
+  if (!allowed) {
+    return NextResponse.json(
+      {
+        error: 'Item limit reached',
+        code: 'TIER_LIMIT_REACHED',
+        details: {
+          limitType: 'items',
+          currentCount: currentItemCount,
+          limit,
+          tier,
+        },
+      },
+      { status: 403 }
+    );
   }
 
   const item = await inventoryService.createItem({
