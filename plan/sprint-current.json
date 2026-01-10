@@ -1,10 +1,29 @@
 {
-  "sprintId": null,
-  "startedAt": null,
+  "sprintId": "sprint-034",
+  "startedAt": "2026-01-10T23:17:06Z",
   "completedAt": null,
-  "status": "idle",
-  "goal": null,
-  "item": null,
-  "flow": [],
-  "notes": null
+  "status": "in_progress",
+  "goal": "Enable Claude agent integration via MCP protocol for AI-powered inventory queries and actions",
+  "item": {
+    "id": "INT-003",
+    "title": "MCP server - Claude agent integration",
+    "size": "L",
+    "status": "review",
+    "attempts": 0,
+    "maxAttempts": 2,
+    "rejectionNotes": null,
+    "selectedAt": "2026-01-10T23:17:06Z",
+    "startedAt": "2026-01-10T16:17:29-07:00",
+    "completedAt": null,
+    "cycleTimeMinutes": null
+  },
+  "flow": [
+    "start",
+    "design",
+    "implement",
+    "review",
+    "validate",
+    "close"
+  ],
+  "notes": "Continuing from sprint-033 which had uncommitted MCP work. Fresh sprint with clean state."
 }

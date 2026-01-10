@@ -37,4 +37,7 @@ export * from './households';
 // Integrations (INTEG-001)
 export * from './integrations';
 
+// MCP Pending Actions (INT-003)
+export * from './pending-actions';
+
 export * from './relations';

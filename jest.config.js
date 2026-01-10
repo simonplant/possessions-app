@@ -21,6 +21,7 @@ module.exports = createJestConfig({
     '<rootDir>/src/app/**/__tests__/**/*.test.[jt]s?(x)',
     '<rootDir>/src/hooks/__tests__/**/*.test.[jt]s?(x)',
     '<rootDir>/src/services/__tests__/unit/**/*.test.[jt]s?(x)',
+    '<rootDir>/src/mcp/__tests__/**/*.test.[jt]s?(x)',
   ],
   // Skip coverage by default - it's slow
   collectCoverage: false,

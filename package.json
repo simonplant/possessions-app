@@ -43,7 +43,8 @@
     "native:sync": "cap sync",
     "native:ios": "cap open ios",
     "native:android": "cap open android",
-    "native:icons": "tsx scripts/generate-native-icons.ts"
+    "native:icons": "tsx scripts/generate-native-icons.ts",
+    "mcp:server": "tsx --env-file=.env.local src/mcp/server.ts"
   },
   "lint-staged": {
     "*.{js,jsx,ts,tsx}": [
@@ -69,6 +70,7 @@
     "@capacitor/preferences": "^8.0.0",
     "@capacitor/splash-screen": "^8.0.0",
     "@capacitor/status-bar": "^8.0.0",
+    "@modelcontextprotocol/sdk": "^1.25.2",
     "@radix-ui/react-avatar": "^1.1.11",
     "@radix-ui/react-dialog": "^1.1.15",
     "@radix-ui/react-dropdown-menu": "^2.1.16",
