@@ -1959,7 +1959,7 @@
         "Expire undo data after 24 hours",
         "Handle cascade undos (unpack all items)"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": ["F1-004"],
       "acceptanceCriteria": [
         "Operation log stores pre-change state for each reversible operation",
@@ -1976,10 +1976,10 @@
         "All code passes TypeScript strict mode without errors",
         "Unauthorized access returns 403 with appropriate message"
       ],
-      "status": "todo",
+      "status": "done",
       "readyForSprint": true,
       "groomedAt": "2026-01-09",
-      "groomingNotes": "Ready for sprint. Dependency F1-004 is passing. Phase 4 but selected for current sprint. Create UndoOperation table with serialized state. Consider using history table as source of truth for state recovery."
+      "groomingNotes": "COMPLETE: Implemented UndoService with 7 operation types (move, unpack, delete, merge, bulk_update, bulk_move, bulk_delete). 48 unit tests passing. Full schema with undo_operations table."
     },
     {
       "id": "L1-002",

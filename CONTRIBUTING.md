@@ -367,9 +367,39 @@ Use shadcn/ui components from `src/components/ui/`:
 - Hover states: `hover:bg-accent/50`
 - Icons: Lucide React with consistent sizing (`h-4 w-4`, `h-5 w-5`)
 
+## Clean Code Policy
+
+This is a **new prototype application** - not a legacy system migration.
+
+### Core Principles
+
+1. **NO backwards compatibility** unless explicitly requested
+2. **Clean, minimal code only** - no "just in case" code
+3. **Single source of truth** - one schema, one way to do things
+4. **Delete unused code immediately** - no deprecated methods kept "for compatibility"
+
+### What NOT to Do
+
+- Don't add backwards compatibility layers or migration scripts
+- Don't keep commented-out code or unused implementations
+- Don't assume legacy requirements - this is a NEW app
+
+### What TO Do
+
+- Implement clean, modern solutions with latest best practices
+- Ask before adding complexity ("Do you need backwards compatibility?")
+- Keep it simple: one schema, one implementation, one source of truth
+
+### Applied to This Project
+
+- No existing users or data to migrate
+- Clean schema from day one (properties → locations → containers → items)
+- Build clean, simple, production-ready features
+
+---
+
 ## Need Help?
 
 - Check CLAUDE.md for project architecture
-- Check CLEAN_CODE_POLICY.md for coding standards
 - Review existing tests for examples
 - Create an issue using the templates in `.github/ISSUE_TEMPLATE/`

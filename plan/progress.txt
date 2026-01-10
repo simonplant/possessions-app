@@ -1,5 +1,38 @@
 # PROGRESS.TXT log file
 
+## 2026-01-10 - Team Sprint sprint-012
+
+**Status:** COMPLETE (ALL ITEMS PASSED)
+
+**Items Completed:**
+1. L1-001 - Undo service - Track and reverse operations
+   - Size: M | Cycle: 8 min | Attempts: 1
+   - Key changes: Implemented UndoService with comprehensive undo functionality for 7 operation types (move, unpack, delete, merge, bulk_update, bulk_move, bulk_delete). Full database schema with undo_operations table, 24-hour expiration, cascade undo support, and complete unit test coverage (48 tests).
+
+**Items Failed:**
+None - perfect sprint execution
+
+**Sprint Stats:**
+- Duration: ~8 minutes (started 2026-01-09T21:31:39-07:00)
+- Total cycle time: 8 min
+- Avg cycle time: 8 min/item
+- Pass rate: 1/1 items (100%)
+- Retries used: 0
+
+**Retrospective:**
+- What went well: Seventh consecutive perfect sprint - UndoService provides critical safety net for user operations
+- What to improve: Service is feature-complete but UI integration (L1-002) still pending
+- Action item: L1-002 (Undo UI with toast) should be prioritized next to surface undo functionality to users
+
+**Notes for next sprint:**
+- UndoService available via ServiceFactory for all reversible operations
+- Supports 7 operation types with pre-change state preservation
+- 24-hour expiration window with automatic cleanup
+- 48 unit tests ensure robust coverage
+- L1-002 (Toast with undo action) is the natural follow-up
+
+---
+
 ## 2026-01-09 - Team Sprint sprint-011
 
 **Status:** COMPLETE (ALL ITEMS PASSED)
