@@ -25,4 +25,7 @@ export * from './undo-operations';
 // Search indexing (DATA-008)
 export * from './search-index';
 
+// Bluetooth trackers (HW-003)
+export * from './trackers';
+
 export * from './relations';

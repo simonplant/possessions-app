@@ -1,28 +1,27 @@
 {
-  "sprintId": "sprint-025",
-  "startedAt": "2026-01-10T11:00:00Z",
+  "sprintId": "sprint-026",
+  "startedAt": "2026-01-10T11:30:00Z",
   "status": "review",
-  "goal": "Enable native mobile app distribution by setting up Capacitor wrapper for iOS and Android, allowing the PWA to be published to app stores",
+  "goal": "Enable Bluetooth tracker support for finding items and containers using BLE devices like AirTags, Tile, or generic BLE trackers",
   "item": {
-    "id": "HW-002",
-    "title": "Native app wrapper - Capacitor or React Native setup",
-    "size": "L",
-    "status": "implemented",
-    "attempts": 0,
+    "id": "HW-003",
+    "title": "Bluetooth tracker support - Generic BLE integration",
+    "size": "M",
+    "status": "review",
+    "attempts": 1,
     "maxAttempts": 2,
     "rejectionNotes": null,
-    "selectedAt": "2026-01-10T11:00:00Z",
-    "startedAt": "2026-01-10T03:03:07-07:00",
+    "selectedAt": "2026-01-10T11:30:00Z",
+    "startedAt": "2026-01-10T03:29:24-07:00",
     "completedAt": null,
     "cycleTimeMinutes": null
   },
   "flow": [
     "start",
-    "design",
     "implement",
     "review",
     "validate",
     "close"
   ],
-  "notes": "HW-002 is the gateway to native app distribution. Unblocks HW-003 (Bluetooth), HW-004 (NFC), and HW-008 (App store deployment). Using Capacitor for maximum code reuse with existing Next.js app."
+  "notes": "HW-003 builds on the Capacitor foundation from HW-002. Uses @capacitor-community/bluetooth-le plugin for BLE scanning. Requires new tracker schema, BluetoothService, and proximity UI component."
 }

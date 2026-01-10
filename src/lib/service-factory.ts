@@ -21,6 +21,7 @@ import { UndoService } from '@/services/undo';
 import { ExportService } from '@/services/export';
 import { AccountDeletionService } from '@/services/account-deletion';
 import { PDFReportService } from '@/services/pdf-report';
+import { BluetoothService } from '@/services/bluetooth';
 
 /**
  * Service Factory
@@ -136,5 +137,9 @@ export class ServiceFactory {
 
   getPDFReportService(): PDFReportService {
     return new PDFReportService(this.database);
+  }
+
+  getBluetoothService(): BluetoothService {
+    return new BluetoothService(this.database);
   }
 }
