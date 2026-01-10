@@ -1,18 +1,18 @@
 {
-  "sprintId": "sprint-026",
-  "startedAt": "2026-01-10T11:30:00Z",
+  "sprintId": "sprint-027",
+  "startedAt": "2026-01-10T12:15:00Z",
   "status": "review",
-  "goal": "Enable Bluetooth tracker support for finding items and containers using BLE devices like AirTags, Tile, or generic BLE trackers",
+  "goal": "Enable external access to inventory data via versioned REST API with API key authentication for third-party integrations",
   "item": {
-    "id": "HW-003",
-    "title": "Bluetooth tracker support - Generic BLE integration",
+    "id": "INT-001",
+    "title": "REST API - External access to inventory",
     "size": "M",
     "status": "review",
-    "attempts": 1,
+    "attempts": 0,
     "maxAttempts": 2,
     "rejectionNotes": null,
-    "selectedAt": "2026-01-10T11:30:00Z",
-    "startedAt": "2026-01-10T03:29:24-07:00",
+    "selectedAt": "2026-01-10T12:15:00Z",
+    "startedAt": "2026-01-10T03:52:15-07:00",
     "completedAt": null,
     "cycleTimeMinutes": null
   },
@@ -23,5 +23,5 @@
     "validate",
     "close"
   ],
-  "notes": "HW-003 builds on the Capacitor foundation from HW-002. Uses @capacitor-community/bluetooth-le plugin for BLE scanning. Requires new tracker schema, BluetoothService, and proximity UI component."
+  "notes": "INT-001 builds on existing API layer (F2-002). Requires versioned /api/v1/ routes, API key authentication, rate limiting, and OpenAPI documentation. Premium tier feature per PAY-003."
 }

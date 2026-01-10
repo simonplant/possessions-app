@@ -28,4 +28,7 @@ export * from './search-index';
 // Bluetooth trackers (HW-003)
 export * from './trackers';
 
+// API Keys (INT-001)
+export * from './api-keys';
+
 export * from './relations';

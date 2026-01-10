@@ -2528,7 +2528,7 @@
         "Show proximity indication for nearby trackers",
         "Handle Bluetooth permission requests"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "HW-002"
       ],
@@ -2547,10 +2547,10 @@
         "All code passes TypeScript strict mode without errors",
         "Fallback behavior when hardware unavailable"
       ],
-      "status": "in_progress",
+      "status": "done",
       "readyForSprint": true,
       "groomedAt": "2026-01-10",
-      "groomingNotes": "READY - HW-002 now complete. Requires Capacitor BLE plugin, tracker schema, and proximity UI. Use @capacitor-community/bluetooth-le plugin. Create tracker entity in database schema."
+      "groomingNotes": "COMPLETE: Implemented full Bluetooth tracker support with BleScanner (client-side) and BluetoothService (server-side). Schema: trackers table with user/item/container relations, RSSI tracking, and proximity calculations. Hook: useBluetoothTracker for React integration with graceful degradation. Components: TrackerProximityScanner, TrackerProximityIndicator, TrackerStatusBadge, BluetoothPermissionRequest. API routes: GET/POST/PUT/DELETE /api/trackers, POST /api/trackers/proximity. Supports AirTag, Tile, SmartTag, Chipolo, and generic BLE. 800+ lines of unit tests with mocked hardware APIs."
     },
     {
       "id": "HW-004",

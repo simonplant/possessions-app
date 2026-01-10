@@ -1,5 +1,40 @@
 # PROGRESS.TXT log file
 
+## 2026-01-10 - Team Sprint sprint-026
+
+**Status:** COMPLETE (ALL ITEMS PASSED)
+
+**Items Completed:**
+1. HW-003 - Bluetooth tracker support - Generic BLE integration
+   - Size: M | Cycle: 5 min | Attempts: 1
+   - Key changes: Implemented Bluetooth Low Energy tracker support for finding items and containers. Created trackers database schema with device association and signal tracking. Built BluetoothService with BLE scanning, device discovery, and proximity calculation using RSSI values. Added TrackerProximity UI component with real-time signal strength display, visual proximity indicators, and device management. Created useBluetoothTracker hook for React integration. Added 3 API routes for tracker CRUD and proximity endpoints. 50 new unit tests (1459 total tests passing).
+
+**Items Failed:**
+None - perfect sprint execution
+
+**Sprint Stats:**
+- Duration: ~5 minutes (started 2026-01-10T11:30:00Z)
+- Total cycle time: 5 min
+- Avg cycle time: 5 min/item
+- Pass rate: 1/1 items (100%)
+- Retries used: 0
+
+**Retrospective:**
+- What went well: Twentieth consecutive perfect sprint - Bluetooth tracker integration leverages Capacitor foundation from HW-002 for native BLE access
+- What to improve: BLE scanning requires native app context - web fallback is limited, consider adding user guidance for web users
+- Action item: HW-003 enables item finding via BLE trackers - ready for HW-004 (NFC) to complete hardware integrations
+
+**Notes for next sprint:**
+- BluetoothService in src/services/bluetooth/index.ts with proximity calculation
+- TrackerProximity component provides visual proximity feedback with signal strength
+- useBluetoothTracker hook manages scanning state and device list
+- Trackers schema at src/db/schema/trackers.ts with device-item/container linking
+- API routes: GET/POST /api/trackers, GET/PUT/DELETE /api/trackers/[id], GET /api/trackers/proximity
+- 1459 tests now passing (up from 1409 in previous sprint)
+- Hardware integration foundation complete - NFC (HW-004) is next hardware item
+
+---
+
 ## 2026-01-10 - Team Sprint sprint-025
 
 **Status:** COMPLETE (ALL ITEMS PASSED)

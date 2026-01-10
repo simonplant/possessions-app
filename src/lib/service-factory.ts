@@ -22,6 +22,7 @@ import { ExportService } from '@/services/export';
 import { AccountDeletionService } from '@/services/account-deletion';
 import { PDFReportService } from '@/services/pdf-report';
 import { BluetoothService } from '@/services/bluetooth';
+import { ApiKeyService } from '@/services/api-key';
 
 /**
  * Service Factory
@@ -141,5 +142,9 @@ export class ServiceFactory {
 
   getBluetoothService(): BluetoothService {
     return new BluetoothService(this.database);
+  }
+
+  getApiKeyService(): ApiKeyService {
+    return new ApiKeyService(this.database);
   }
 }
