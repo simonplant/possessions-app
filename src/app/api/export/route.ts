@@ -3,89 +3,78 @@ import { db } from '@/db/client';
 import { items } from '@/db/schema';
 import { eq } from 'drizzle-orm';
 import { withAuth, ApiError } from '@/lib/api';
+import { ServiceFactory } from '@/lib/service-factory';
+
+// Threshold for streaming export (items)
+const STREAMING_THRESHOLD = 1000;
 
 // GET /api/export - Export inventory as CSV or JSON
 export const GET = withAuth(async (request, { userId }) => {
   const url = new URL(request.url);
   const format = url.searchParams.get('format') || 'csv';
 
-  // Fetch all items with location relationships
-  const userItems = (await db.query.items.findMany({
-    where: eq(items.userId, userId),
-    with: {
-      currentBuilding: true,
-      currentLocation: {
-        with: { building: true },
-      },
-      currentContainer: {
-        with: { currentBuilding: true },
-      },
-    },
-    orderBy: (items, { desc }) => [desc(items.createdAt)],
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  })) as any[];
-
   if (format === 'csv') {
-    const headers = [
-      'Name',
-      'Description',
-      'Category',
-      'Sub-category',
-      'Quantity',
-      'Value',
-      'Status',
-      'Location Type',
-      'Location',
-      'Custom Location',
-      'Notes',
-      'Created Date',
-    ];
+    const exportService = ServiceFactory.getInstance().getExportService();
 
-    const rows = userItems.map((item) => {
-      let locationType = '';
-      let location = '';
+    // Check item count to determine if streaming is needed
+    const itemCount = await exportService.getItemCount(userId);
 
-      if (item.currentLocation) {
-        locationType = 'Location';
-        location = `${item.currentLocation.building?.name ?? item.currentBuilding?.name ?? 'Unknown'} - ${item.currentLocation.name}`;
-      } else if (item.currentContainer) {
-        locationType = 'Container';
-        location = item.currentContainer.currentBuilding
-          ? `${item.currentContainer.currentBuilding.name} - ${item.currentContainer.name}`
-          : item.currentContainer.name;
-      }
+    if (itemCount > STREAMING_THRESHOLD) {
+      // Use streaming for large exports
+      const encoder = new TextEncoder();
+      const stream = new ReadableStream({
+        async start(controller) {
+          try {
+            for await (const { chunk } of exportService.exportToCSVStream({ userId })) {
+              controller.enqueue(encoder.encode(chunk));
+            }
+            controller.close();
+          } catch (error) {
+            controller.error(error);
+          }
+        },
+      });
 
-      return [
-        item.name,
-        item.description || '',
-        item.category || '',
-        item.subCategory || '',
-        item.quantity || '',
-        item.value || '',
-        item.state,
-        locationType,
-        location,
-        '', // customLocation removed
-        item.notes || '',
-        new Date(item.createdAt).toLocaleDateString(),
-      ]
-        .map((field) => `"${String(field).replace(/"/g, '""')}"`)
-        .join(',');
-    });
+      return new NextResponse(stream, {
+        headers: {
+          'Content-Type': 'text/csv; charset=utf-8',
+          'Content-Disposition': `attachment; filename="inventory-${new Date().toISOString().split('T')[0]}.csv"`,
+          'Transfer-Encoding': 'chunked',
+        },
+      });
+    } else {
+      // Direct export for smaller inventories
+      const csv = await exportService.exportToCSV({ userId });
 
-    const csv = [headers.join(','), ...rows].join('\n');
-
-    return new NextResponse(csv, {
-      headers: {
-        'Content-Type': 'text/csv',
-        'Content-Disposition': `attachment; filename="inventory-${new Date().toISOString().split('T')[0]}.csv"`,
-      },
-    });
+      return new NextResponse(csv, {
+        headers: {
+          'Content-Type': 'text/csv; charset=utf-8',
+          'Content-Disposition': `attachment; filename="inventory-${new Date().toISOString().split('T')[0]}.csv"`,
+        },
+      });
+    }
   } else if (format === 'json') {
+    // Fetch all items with location relationships
+    const userItems = (await db.query.items.findMany({
+      where: eq(items.userId, userId),
+      with: {
+        currentBuilding: true,
+        currentLocation: {
+          with: { building: true },
+        },
+        currentContainer: {
+          with: { currentBuilding: true },
+        },
+      },
+      orderBy: (items, { desc }) => [desc(items.createdAt)],
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    })) as any[];
+
     const exportData = {
       exportDate: new Date().toISOString(),
       totalItems: userItems.length,
       items: userItems.map((item) => ({
+        id: item.id,
         name: item.name,
         description: item.description,
         category: item.category,
@@ -108,7 +97,12 @@ export const GET = withAuth(async (request, { userId }) => {
             : null,
         notes: item.notes,
         images: item.images,
+        purchaseDate: item.purchaseDate,
+        purchasePrice: item.purchasePrice,
+        currentValue: item.currentValue,
+        lastVerifiedAt: item.lastVerifiedAt,
         createdAt: item.createdAt,
+        updatedAt: item.updatedAt,
       })),
     };
 
@@ -120,5 +114,17 @@ export const GET = withAuth(async (request, { userId }) => {
     });
   }
 
-  return ApiError.badRequest('Invalid format');
+  return ApiError.badRequest('Invalid format. Supported: csv, json');
+});
+
+// GET /api/export/count - Get item count for progress estimation
+export const HEAD = withAuth(async (request, { userId }) => {
+  const exportService = ServiceFactory.getInstance().getExportService();
+  const count = await exportService.getItemCount(userId);
+
+  return new NextResponse(null, {
+    headers: {
+      'X-Total-Count': count.toString(),
+    },
+  });
 });

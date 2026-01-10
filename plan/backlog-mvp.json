@@ -2257,7 +2257,7 @@
         "Unlock features for paid tiers",
         "Graceful handling for expired subscriptions"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "PAY-001",
         "B1-004"
@@ -2275,10 +2275,10 @@
         "Payment webhooks verify Stripe signature",
         "Subscription status checked server-side, not client-side"
       ],
-      "status": "todo",
+      "status": "done",
       "readyForSprint": true,
-      "groomedAt": "2026-01-09",
-      "groomingNotes": "Ready for sprint. Phase 5 - not current priority. When ready: All dependencies met. Free tier limits (50 items, 1 property) must be enforced on API routes. Use middleware to check subscription status."
+      "groomedAt": "2026-01-10",
+      "groomingNotes": "COMPLETE: Implemented tier enforcement with server-side limit checking in /api/items and /api/buildings routes, client-side useTierLimits hook, UpgradePrompt component, and /api/tier/limits endpoint. 77+ unit tests covering all flows."
     },
     {
       "id": "K1-001",

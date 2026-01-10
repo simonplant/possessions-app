@@ -18,6 +18,7 @@ import { SearchService } from '@/services/search';
 import { SearchIndexService } from '@/services/search-index';
 import { StripeService } from '@/services/stripe';
 import { UndoService } from '@/services/undo';
+import { ExportService } from '@/services/export';
 
 /**
  * Service Factory
@@ -121,5 +122,9 @@ export class ServiceFactory {
 
   getStripeService(): StripeService {
     return new StripeService(this.database);
+  }
+
+  getExportService(): ExportService {
+    return new ExportService(this.database);
   }
 }
