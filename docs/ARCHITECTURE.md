@@ -268,6 +268,17 @@ Asynchronous operations use BullMQ:
 - **Export Queue**: Report generation (2 concurrent workers)
 - Jobs are persisted in Redis with retry logic and failure handling
 
+### Centralized Error Logging
+
+All errors use the centralized logger (`src/lib/error-logger.ts`):
+
+- **Structured logging** with severity levels (warning, error, critical)
+- **Context-rich** - includes userId, route, userAction, and metadata
+- **Environment-aware** - automatically tags client vs server errors
+- **Production-ready** - designed for integration with error services (Sentry, DataDog)
+
+Error boundaries at page and global levels capture React errors and route them through the same logging infrastructure.
+
 ### Data Model
 
 Hierarchical organization:
@@ -309,9 +320,9 @@ Items support:
 
 4. **API Rate Limiting**: Not explicitly implemented in codebase scan. Assumption: Rate limiting should be added for production (via middleware or API gateway).
 
-5. **Error Handling**: Workers have retry logic configured in BullMQ. Assumption: Failed jobs are logged and can be manually retried.
+5. **Error Handling**: Centralized error logging via `src/lib/error-logger.ts` with severity levels and structured context. Workers have retry logic configured in BullMQ. Error boundaries capture React errors.
 
-6. **Monitoring**: No explicit monitoring/logging infrastructure found. Assumption: Production should include application monitoring (e.g., Sentry, DataDog) and queue monitoring (BullMQ Dashboard).
+6. **Monitoring**: Centralized error logger is production-ready for integration with monitoring services (Sentry, DataDog). Queue monitoring available via BullMQ Dashboard.
 
 ---
 

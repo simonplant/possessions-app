@@ -367,6 +367,71 @@ Use shadcn/ui components from `src/components/ui/`:
 - Hover states: `hover:bg-accent/50`
 - Icons: Lucide React with consistent sizing (`h-4 w-4`, `h-5 w-5`)
 
+## API Guidelines
+
+### Response Format
+
+All API endpoints must use the standardized response envelope:
+
+```typescript
+// Success - return data in 'data' field
+return NextResponse.json({ data: resource });           // Single resource
+return NextResponse.json({ data: resources });          // Collection
+return NextResponse.json({ data: results, meta: {} });  // With metadata
+
+// Action confirmations
+return NextResponse.json({ success: true });
+return NextResponse.json({ success: true, message: 'Done' });
+
+// Errors
+return NextResponse.json({ error: 'Message' }, { status: 400 });
+return NextResponse.json({ error: 'Message', code: 'CODE' }, { status: 400 });
+```
+
+**Do NOT** return data with custom keys like `{ items }`, `{ policy }`, etc. Always use `{ data }`.
+
+### Error Handling
+
+Use the `ApiError` class for consistent error responses:
+
+```typescript
+import { ApiError } from '@/lib/api/middleware';
+
+return ApiError.badRequest('Invalid input');
+return ApiError.notFound('Item');
+return ApiError.internal('Something went wrong');
+```
+
+### Error Logging
+
+**All errors must use centralized logging** — never use bare `console.error()`.
+
+```typescript
+import { logError, logWarning } from '@/lib/error-logger';
+
+// In catch blocks - always log with context
+try {
+  await riskyOperation();
+} catch (error) {
+  logError(error, {
+    route: '/api/items',
+    userId,
+    userAction: 'createItem',
+  });
+  return ApiError.internal('Operation failed');
+}
+
+// For non-critical issues
+logWarning('Fallback to default', { route: '/api/search' });
+```
+
+**Required context fields:**
+- `route` - The API route or page path
+- `userAction` - What the user was trying to do
+- `userId` - When available from session
+
+See [CLAUDE.md](./CLAUDE.md#-error-handling) for complete error logging documentation.
+
 ## Clean Code Policy
 
 This is a **new prototype application** - not a legacy system migration.

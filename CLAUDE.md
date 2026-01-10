@@ -741,24 +741,70 @@ function InstallButton() {
 
 ### Error Logger (`src/lib/error-logger.ts`)
 
-Centralized error logging with severity levels:
+**All errors must use centralized logging** — never use bare `console.error()`.
 
 ```typescript
 import { logError, logWarning, logCritical } from '@/lib/error-logger';
 
-// Log with context
+// In API routes - always include route and userAction
 logError(error, {
   userId: session.user.id,
   route: '/api/items',
-  action: 'createItem',
+  userAction: 'createItem',
+});
+
+// In services - include component context
+logError(error, {
+  componentName: 'InventoryService',
+  userAction: 'moveItem',
+  metadata: { itemId, fromLocation, toLocation },
+});
+
+// Warnings for non-critical issues
+logWarning('Cache miss, falling back to database', {
+  route: '/api/search',
+  metadata: { query },
+});
+
+// Critical for system-level failures
+logCritical(error, {
+  route: '/api/items',
+  userAction: 'bulkImport',
+  metadata: { affectedRecords: 150 },
 });
 ```
 
-### Severity Levels
+### When to Use Each Level
 
-- `warning` - Non-critical issues
-- `error` - Standard errors
-- `critical` - System-level failures
+| Level      | Use For                                          | Examples                                    |
+| ---------- | ------------------------------------------------ | ------------------------------------------- |
+| `warning`  | Expected failures, degraded functionality        | Network timeout, cache miss, rate limit hit |
+| `error`    | Unexpected failures that affect single operation | Invalid input, missing resource, auth fail  |
+| `critical` | System-wide issues requiring immediate attention | Database down, out of memory, data corruption |
+
+### Context Fields
+
+Always provide relevant context:
+
+- `userId` - From session when available
+- `route` - API route path (e.g., `/api/items/[id]`)
+- `userAction` - What operation was attempted (e.g., `createItem`, `moveItem`)
+- `componentName` - Service or component name
+- `metadata` - Additional debugging data (IDs, counts, etc.)
+
+### Component-Specific Logger
+
+For services with many operations, create a bound logger:
+
+```typescript
+import { createErrorLogger } from '@/lib/error-logger';
+
+const logger = createErrorLogger({ componentName: 'VisionService' });
+
+// Later in the service
+logger.error(error, { userAction: 'analyzeImage', metadata: { imageSize } });
+logger.warning('Slow API response', { metadata: { responseTimeMs: 5000 } });
+```
 
 ### Error Boundaries
 
