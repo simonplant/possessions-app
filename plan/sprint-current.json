@@ -1,24 +1,25 @@
 {
-  "sprintId": "sprint-015",
-  "startedAt": "2026-01-10T06:10:00Z",
-  "status": "in_progress",
-  "goal": "Establish trust with users through transparent privacy messaging during onboarding",
+  "sprintId": "sprint-016",
+  "startedAt": "2026-01-10T14:30:00Z",
+  "status": "completed",
+  "goal": "Enable fast full-text search with autocomplete for efficient item discovery",
   "item": {
-    "id": "ONBOARD-003",
-    "title": "Privacy messaging - 'You can always leave' transparency",
-    "size": "S",
-    "status": "review",
-    "attempts": 0,
+    "id": "DATA-008",
+    "title": "Search indexing - Fast full-text search",
+    "size": "M",
+    "status": "passed",
+    "attempts": 1,
     "maxAttempts": 2,
     "rejectionNotes": null,
-    "selectedAt": "2026-01-10T06:10:00Z",
-    "startedAt": "2026-01-10T00:09:11-07:00",
-    "completedAt": null,
-    "cycleTimeMinutes": null
+    "selectedAt": "2026-01-10T14:30:00Z",
+    "startedAt": "2026-01-10T07:30:32Z",
+    "completedAt": "2026-01-10T07:35:21Z",
+    "cycleTimeMinutes": 5
   },
   "flow": [
     "start",
     "implement",
+    "review",
     "validate",
     "close"
   ]

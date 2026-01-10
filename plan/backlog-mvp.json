@@ -3300,7 +3300,7 @@
         "Display 'Delete account' option in settings",
         "Add privacy policy link"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "A1-003"
       ],
@@ -3315,7 +3315,7 @@
         "All code passes TypeScript strict mode without errors",
         "Unit tests verify privacy screen content"
       ],
-      "status": "in_progress",
+      "status": "done",
       "readyForSprint": true,
       "groomedAt": "2026-01-09",
       "groomingNotes": "Ready for sprint. Dependency A1-003 is done. Phase 2 - add privacy screen to onboarding. Clear messaging about data ownership. Link to export settings page."

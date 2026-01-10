@@ -15,6 +15,7 @@ import { PhotoService, getPhotoService } from '@/services/photo';
 import { ProjectsService } from '@/services/projects';
 import { RecentItemsService } from '@/services/recent-items';
 import { SearchService } from '@/services/search';
+import { SearchIndexService } from '@/services/search-index';
 import { UndoService } from '@/services/undo';
 
 /**
@@ -111,5 +112,9 @@ export class ServiceFactory {
 
   getUndoService(): UndoService {
     return new UndoService(this.database);
+  }
+
+  getSearchIndexService(): SearchIndexService {
+    return new SearchIndexService(this.database);
   }
 }

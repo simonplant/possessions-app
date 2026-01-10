@@ -22,4 +22,7 @@ export * from './projects';
 // Undo operations (Phase 4)
 export * from './undo-operations';
 
+// Search indexing (DATA-008)
+export * from './search-index';
+
 export * from './relations';
