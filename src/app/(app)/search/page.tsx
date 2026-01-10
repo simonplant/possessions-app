@@ -175,7 +175,8 @@ export default function SearchPage() {
               <>
                 <Sparkles className="h-3 w-3" aria-hidden="true" />
                 <span>
-                  Found {searchResults.length} result{searchResults.length !== 1 ? 's' : ''} in {searchTime}ms
+                  Found {searchResults.length} result{searchResults.length !== 1 ? 's' : ''} in{' '}
+                  {searchTime}ms
                   {searchResults.some((r) => r.matchType === 'synonym') && ' (including synonyms)'}
                 </span>
               </>
@@ -193,7 +194,12 @@ export default function SearchPage() {
           </CardHeader>
           <CardContent>
             {isSearching ? (
-              <div className="space-y-3" role="status" aria-busy="true" aria-label="Loading search results">
+              <div
+                className="space-y-3"
+                role="status"
+                aria-busy="true"
+                aria-label="Loading search results"
+              >
                 {[1, 2, 3].map((i) => (
                   <div key={i} className="flex items-center gap-3 p-3" aria-hidden="true">
                     <Skeleton className="h-10 w-10 rounded" />
@@ -205,11 +211,7 @@ export default function SearchPage() {
                 ))}
               </div>
             ) : searchResults.length > 0 ? (
-              <ul
-                className="space-y-2"
-                role="list"
-                aria-labelledby="search-results-heading"
-              >
+              <ul className="space-y-2" role="list" aria-labelledby="search-results-heading">
                 {searchResults.map((result) => {
                   const matchBadge = getMatchTypeBadge(result.matchType);
                   return (
@@ -265,8 +267,13 @@ export default function SearchPage() {
               </ul>
             ) : (
               <div className="text-center py-8" role="status">
-                <SearchIcon className="h-12 w-12 mx-auto text-muted-foreground mb-3" aria-hidden="true" />
-                <p className="text-muted-foreground">No results found for &ldquo;{searchQuery}&rdquo;</p>
+                <SearchIcon
+                  className="h-12 w-12 mx-auto text-muted-foreground mb-3"
+                  aria-hidden="true"
+                />
+                <p className="text-muted-foreground">
+                  No results found for &ldquo;{searchQuery}&rdquo;
+                </p>
                 <p className="text-sm text-muted-foreground mt-1">
                   Try a different search term or check the spelling
                 </p>
@@ -291,7 +298,12 @@ export default function SearchPage() {
           </CardHeader>
           <CardContent>
             {isLoading ? (
-              <div className="space-y-3" role="status" aria-busy="true" aria-label="Loading recent items">
+              <div
+                className="space-y-3"
+                role="status"
+                aria-busy="true"
+                aria-label="Loading recent items"
+              >
                 {[1, 2, 3, 4, 5].map((i) => (
                   <div key={i} className="flex items-center gap-3 p-3" aria-hidden="true">
                     <Skeleton className="h-10 w-10 rounded" />
@@ -303,11 +315,7 @@ export default function SearchPage() {
                 ))}
               </div>
             ) : recentItems.length > 0 ? (
-              <ul
-                className="space-y-2"
-                role="list"
-                aria-labelledby="recent-items-heading"
-              >
+              <ul className="space-y-2" role="list" aria-labelledby="recent-items-heading">
                 {recentItems.map((item) => (
                   <li key={item.id} role="listitem">
                     <Link
@@ -335,7 +343,8 @@ export default function SearchPage() {
                         <div className="flex-1 min-w-0">
                           <p className="font-medium truncate">{item.name}</p>
                           <p className="text-sm text-muted-foreground truncate">
-                            {item.category || 'Uncategorized'} • {getAccessTypeLabel(item.accessType)}
+                            {item.category || 'Uncategorized'} •{' '}
+                            {getAccessTypeLabel(item.accessType)}
                           </p>
                         </div>
                       </div>
@@ -348,7 +357,10 @@ export default function SearchPage() {
               </ul>
             ) : (
               <div className="text-center py-8" role="status">
-                <Package className="h-12 w-12 mx-auto text-muted-foreground mb-3" aria-hidden="true" />
+                <Package
+                  className="h-12 w-12 mx-auto text-muted-foreground mb-3"
+                  aria-hidden="true"
+                />
                 <p className="text-muted-foreground">No recent items yet</p>
                 <p className="text-sm text-muted-foreground mt-1">
                   Items you view or add will appear here

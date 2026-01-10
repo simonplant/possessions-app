@@ -115,13 +115,10 @@ export function useSync(options: UseSyncOptions = {}): UseSyncReturn {
   );
 
   // Resolve conflict
-  const resolveConflict = useCallback(
-    async (conflictId: string, resolution: 'local' | 'cloud') => {
-      const syncService = getSyncService();
-      return await syncService.resolveConflict(conflictId, resolution);
-    },
-    []
-  );
+  const resolveConflict = useCallback(async (conflictId: string, resolution: 'local' | 'cloud') => {
+    const syncService = getSyncService();
+    return await syncService.resolveConflict(conflictId, resolution);
+  }, []);
 
   // Full sync (push + pull)
   const sync = useCallback(async () => {

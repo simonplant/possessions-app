@@ -68,9 +68,7 @@ export function hexToRgb(hex: string): RGBColor | null {
  */
 function srgbToLinear(channel: number): number {
   const normalized = channel / 255;
-  return normalized <= 0.03928
-    ? normalized / 12.92
-    : Math.pow((normalized + 0.055) / 1.055, 2.4);
+  return normalized <= 0.03928 ? normalized / 12.92 : Math.pow((normalized + 0.055) / 1.055, 2.4);
 }
 
 /**
@@ -116,7 +114,10 @@ export function checkContrast(foreground: RGBColor, background: RGBColor): Contr
 /**
  * Check contrast ratio between two hex color strings
  */
-export function checkContrastHex(foregroundHex: string, backgroundHex: string): ContrastCheckResult | null {
+export function checkContrastHex(
+  foregroundHex: string,
+  backgroundHex: string
+): ContrastCheckResult | null {
   const foreground = hexToRgb(foregroundHex);
   const background = hexToRgb(backgroundHex);
 

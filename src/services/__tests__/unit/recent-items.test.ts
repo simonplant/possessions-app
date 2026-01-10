@@ -31,7 +31,11 @@ describe('RecentItemsService', () => {
     const db = {
       update: jest.fn().mockReturnValue(chainMock),
       select: jest.fn().mockReturnValue(chainMock),
-    } as unknown as Parameters<typeof RecentItemsService['prototype']['getRecentItems']>[0] extends string ? never : ConstructorParameters<typeof RecentItemsService>[0];
+    } as unknown as Parameters<
+      (typeof RecentItemsService)['prototype']['getRecentItems']
+    >[0] extends string
+      ? never
+      : ConstructorParameters<typeof RecentItemsService>[0];
 
     service = new RecentItemsService(db);
   });
@@ -65,9 +69,7 @@ describe('RecentItemsService', () => {
     it('should throw error when item not found', async () => {
       chainMock.returning.mockResolvedValue([]);
 
-      await expect(service.recordAccess('non-existent', 'view')).rejects.toThrow(
-        'Item not found'
-      );
+      await expect(service.recordAccess('non-existent', 'view')).rejects.toThrow('Item not found');
     });
 
     it('should default to view access type', async () => {

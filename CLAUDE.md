@@ -236,13 +236,14 @@ Simplified sprint orchestrator: 3 agents, 4 gates, adaptive complexity based on 
 
 **Team (3 agents):**
 
-| Agent | Model | Responsibility |
-|-------|-------|----------------|
-| Tech Lead | Opus | Pre-flight, item selection, code review, sprint close |
-| Developer | Opus | Implements features following acceptance criteria |
-| Validator | Opus | Runs validation, checks AC, updates backlog |
+| Agent     | Model | Responsibility                                        |
+| --------- | ----- | ----------------------------------------------------- |
+| Tech Lead | Opus  | Pre-flight, item selection, code review, sprint close |
+| Developer | Opus  | Implements features following acceptance criteria     |
+| Validator | Opus  | Runs validation, checks AC, updates backlog           |
 
 **Flow (4 gates):**
+
 ```
 ┌─────────────────────────────────────────────────────────────────┐
 │  START (Tech Lead)                                              │
@@ -286,13 +287,14 @@ Simplified sprint orchestrator: 3 agents, 4 gates, adaptive complexity based on 
 
 **Adaptive Complexity (by item size):**
 
-| Size | Flow | Skip |
-|------|------|------|
-| XS/S | Start → Implement → Validate → Close | Code review |
-| M | Start → Implement → Code Review → Validate → Close | - |
-| L/XL | Start → Design → Review → Implement → Code Review → Validate → Close | - |
+| Size | Flow                                                                 | Skip        |
+| ---- | -------------------------------------------------------------------- | ----------- |
+| XS/S | Start → Implement → Validate → Close                                 | Code review |
+| M    | Start → Implement → Code Review → Validate → Close                   | -           |
+| L/XL | Start → Design → Review → Implement → Code Review → Validate → Close | -           |
 
 **Options:**
+
 - `--quick`: Skip code review and AC check (validation only)
 - `--review`: Force code review (even for XS/S)
 - `--full`: Full ceremony (design + review)
@@ -305,18 +307,19 @@ Simplified sprint orchestrator: 3 agents, 4 gates, adaptive complexity based on 
 
 The `plan/` directory contains the prioritized backlog:
 
-| File | Purpose |
-|------|---------|
-| `backlog-mvp.json` | Must-have items for MVP (~90 items) |
-| `backlog-growth.json` | Post-launch features (~90 items) |
-| `backlog-polish.json` | Nice-to-have improvements (~24 items) |
-| `backlog-future.json` | Long-term roadmap (~17 items) |
-| `backlog-meta.json` | Summary statistics |
-| `sprint-current.json` | Active sprint state with metrics |
-| `progress.txt` | Sprint history log with retrospectives |
-| `definitions.md` | DoR, DoD, sizing guide, and team standards |
+| File                  | Purpose                                    |
+| --------------------- | ------------------------------------------ |
+| `backlog-mvp.json`    | Must-have items for MVP (~90 items)        |
+| `backlog-growth.json` | Post-launch features (~90 items)           |
+| `backlog-polish.json` | Nice-to-have improvements (~24 items)      |
+| `backlog-future.json` | Long-term roadmap (~17 items)              |
+| `backlog-meta.json`   | Summary statistics                         |
+| `sprint-current.json` | Active sprint state with metrics           |
+| `progress.txt`        | Sprint history log with retrospectives     |
+| `definitions.md`      | DoR, DoD, sizing guide, and team standards |
 
 **Backlog Item Fields:**
+
 - `id`, `title`, `description`, `steps`, `acceptanceCriteria`
 - `status`: done/todo/in_progress
 - `passes`: boolean (true when completed)
@@ -325,6 +328,7 @@ The `plan/` directory contains the prioritized backlog:
 - `groomingNotes`: Feedback from Product Owner
 
 **Sprint Item Fields (in sprint-current.json):**
+
 - `size`: T-shirt size estimate (XS/S/M/L/XL)
 - `selectedAt`: When item was selected for sprint
 - `startedAt`: When implementation began
@@ -332,6 +336,7 @@ The `plan/` directory contains the prioritized backlog:
 - `cycleTimeMinutes`: Calculated time from start to completion
 
 **Priority Levels:**
+
 - `must` (P0): Required for current phase
 - `should` (P1): Important, not blocking
 - `could` (P2): Nice to have
@@ -621,6 +626,7 @@ if (isLoading) {
 ```
 
 **Conventions:**
+
 - Use `React.memo` for frequently-rendered list item components
 - Always set `displayName` on memoized components for debugging
 - Use Skeleton components for loading placeholders

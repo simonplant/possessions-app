@@ -64,7 +64,12 @@ export const POST = withAuth<RouteParams>(async (request: NextRequest, { userId 
     return NextResponse.json(
       {
         error: 'Missing required field: itemId or itemIds',
-        validationErrors: [{ field: 'itemId', message: 'Provide itemId for single item or itemIds array for bulk add' }],
+        validationErrors: [
+          {
+            field: 'itemId',
+            message: 'Provide itemId for single item or itemIds array for bulk add',
+          },
+        ],
       },
       { status: 400 }
     );

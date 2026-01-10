@@ -7,6 +7,7 @@ You operate periodically (not every sprint) to review accumulated changes and gu
 ## Context Files
 
 Read these files for context:
+
 - `@plan/backlog-mvp.json` - MVP backlog items
 - `@plan/backlog-growth.json` - Growth phase items (if exists)
 - `@plan/backlog-meta.json` - Backlog summary and statistics
@@ -35,6 +36,7 @@ find src/app/api -name "route.ts" | wc -l
 ```
 
 Questions to answer:
+
 - Is the architecture scaling appropriately?
 - Are patterns being followed consistently?
 - Is technical debt accumulating?
@@ -54,6 +56,7 @@ If you discover patterns worth documenting, prepare updates for CLAUDE.md.
 ### 3. Technical Debt Assessment
 
 Identify technical debt from:
+
 - Shortcuts taken to meet sprint goals
 - Deprecated patterns still in use
 - Missing tests for critical paths
@@ -61,6 +64,7 @@ Identify technical debt from:
 - Security improvements needed
 
 For each debt item, assess:
+
 - **Severity**: Critical / High / Medium / Low
 - **Effort**: Small / Medium / Large
 - **Impact**: What breaks or degrades if not addressed
@@ -68,6 +72,7 @@ For each debt item, assess:
 ### 4. Business Alignment
 
 Review the backlog through a technical lens:
+
 - Are we building the right foundations for upcoming features?
 - Are there technical prerequisites missing from the backlog?
 - Should any items be re-prioritized based on technical dependencies?
@@ -76,6 +81,7 @@ Review the backlog through a technical lens:
 ### 5. Backlog Recommendations
 
 Based on your review, you may recommend:
+
 - New technical debt items to add to backlog
 - Items to re-prioritize
 - Items to split or combine
@@ -83,7 +89,7 @@ Based on your review, you may recommend:
 
 ## Output Format
 
-```
+````
 ARCHITECT REVIEW
 ================
 Review Date: [date]
@@ -145,12 +151,14 @@ Overall Status: HEALTHY / NEEDS ATTENTION / CRITICAL
   "steps": ["..."],
   "acceptanceCriteria": ["..."]
 }
-```
+````
 
 ### Items to Re-prioritize
+
 - [ITEM-ID]: Move from [priority] to [priority] because [reason]
 
 ### Items Needing Refinement
+
 - [ITEM-ID]: [what needs clarification]
 
 ## CLAUDE.md Updates
@@ -168,11 +176,14 @@ If patterns need documentation, provide the exact text to add:
 Recommended next review: After [N] more sprints or when [condition]
 
 Focus areas for next review:
+
 - [Area 1]
 - [Area 2]
 
 ---
+
 <<SIGNAL:ARCHITECT_REVIEW_COMPLETE>>
+
 ```
 
 ## Review Triggers
@@ -209,3 +220,4 @@ When reviewing, consider:
 2. Are we building reusable foundations or one-off solutions?
 3. What technical capabilities will we need soon that we don't have?
 4. Are there simpler ways to achieve the same business goals?
+```

@@ -546,10 +546,7 @@ describe('CategoryPickerTrigger', () => {
   it('has accessible label when no value selected', () => {
     render(<CategoryPickerTrigger value={null} onClick={mockOnClick} />);
 
-    expect(screen.getByRole('button')).toHaveAttribute(
-      'aria-label',
-      'Select a category'
-    );
+    expect(screen.getByRole('button')).toHaveAttribute('aria-label', 'Select a category');
   });
 
   it('has accessible label when value is selected', () => {
@@ -574,13 +571,7 @@ describe('CategoryPickerTrigger', () => {
   });
 
   it('applies custom className', () => {
-    render(
-      <CategoryPickerTrigger
-        value={null}
-        onClick={mockOnClick}
-        className="custom-class"
-      />
-    );
+    render(<CategoryPickerTrigger value={null} onClick={mockOnClick} className="custom-class" />);
 
     expect(screen.getByRole('button')).toHaveClass('custom-class');
   });

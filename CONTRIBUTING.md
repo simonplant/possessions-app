@@ -336,13 +336,14 @@ npm run aishore:groom
 
 aiShore v0.1 uses 3 agents with adaptive complexity:
 
-| Agent | Responsibility |
-|-------|----------------|
+| Agent         | Responsibility                                        |
+| ------------- | ----------------------------------------------------- |
 | **Tech Lead** | Pre-flight, item selection, code review, sprint close |
-| **Developer** | Feature implementation |
-| **Validator** | Validation, acceptance criteria, backlog updates |
+| **Developer** | Feature implementation                                |
+| **Validator** | Validation, acceptance criteria, backlog updates      |
 
 **Flow adapts based on item size:**
+
 - **XS/S**: Start → Implement → Validate → Close (skip code review)
 - **M**: Start → Implement → Code Review → Validate → Close
 - **L/XL**: Start → Design → Review → Implement → Code Review → Validate → Close

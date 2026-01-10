@@ -141,7 +141,9 @@ describe('BatchCaptureMode', () => {
           properties={mockProperties}
         />
       );
-      expect(screen.getByRole('button', { name: 'Set location for all items' })).toBeInTheDocument();
+      expect(
+        screen.getByRole('button', { name: 'Set location for all items' })
+      ).toBeInTheDocument();
     });
 
     it('displays "Set location for all items..." when no location selected', () => {
@@ -441,11 +443,7 @@ describe('BatchCaptureMode', () => {
 
     it('accepts targetSizeKB prop', () => {
       render(
-        <BatchCaptureMode
-          onComplete={mockOnComplete}
-          onCancel={mockOnCancel}
-          targetSizeKB={300}
-        />
+        <BatchCaptureMode onComplete={mockOnComplete} onCancel={mockOnCancel} targetSizeKB={300} />
       );
 
       // Component should render without issues

@@ -17,10 +17,7 @@
         "Respect privacy (no remote training)"
       ],
       "passes": false,
-      "dependencies": [
-        "B1-003",
-        "B8-001"
-      ],
+      "dependencies": ["B1-003", "B8-001"],
       "acceptanceCriteria": [
         "User corrections to AI suggestions are logged locally",
         "Correction patterns are stored in user's local data",
@@ -53,9 +50,7 @@
         "Quick action to mark returned or extend"
       ],
       "passes": false,
-      "dependencies": [
-        "E4-002"
-      ],
+      "dependencies": ["E4-002"],
       "acceptanceCriteria": [
         "Background job checks for overdue loans daily",
         "Overdue count badge shows on loans navigation item",
@@ -89,10 +84,7 @@
         "Respect user preference to disable"
       ],
       "passes": false,
-      "dependencies": [
-        "HW-002",
-        "WF-009"
-      ],
+      "dependencies": ["HW-002", "WF-009"],
       "acceptanceCriteria": [
         "Background location plugin tracks device location",
         "Storage unit coordinates stored on property record",
@@ -126,10 +118,7 @@
         "Prompt at season changes (spring/fall)"
       ],
       "passes": false,
-      "dependencies": [
-        "WF-009",
-        "C2-001"
-      ],
+      "dependencies": ["WF-009", "C2-001"],
       "acceptanceCriteria": [
         "Seasonal rotation project type available",
         "Items with 'seasonal' tag identified for rotation",
@@ -163,9 +152,7 @@
         "Track appraisal age for refresh prompts"
       ],
       "passes": false,
-      "dependencies": [
-        "B5-001"
-      ],
+      "dependencies": ["B5-001"],
       "acceptanceCriteria": [
         "Appraisal upload accepts PDF and image formats",
         "Appraisal links to specific item record",
@@ -199,10 +186,7 @@
         "Learn from user decisions"
       ],
       "passes": false,
-      "dependencies": [
-        "AI-003",
-        "DATA-001"
-      ],
+      "dependencies": ["AI-003", "DATA-001"],
       "acceptanceCriteria": [
         "Usage patterns analyzed from lastVerified timestamps",
         "Items unused >2 years identified for declutter",
@@ -236,9 +220,7 @@
         "Log delivery status"
       ],
       "passes": false,
-      "dependencies": [
-        "INT-001"
-      ],
+      "dependencies": ["INT-001"],
       "acceptanceCriteria": [
         "Webhook subscriptions managed in settings",
         "Event types: item.created, item.moved, item.verified, etc.",
@@ -272,9 +254,7 @@
         "Optional - can be disabled"
       ],
       "passes": false,
-      "dependencies": [
-        "DATA-002"
-      ],
+      "dependencies": ["DATA-002"],
       "acceptanceCriteria": [
         "Verification streak counter tracks consecutive days verified",
         "Streak count displays on home dashboard",
@@ -308,10 +288,7 @@
         "Track supply list usage"
       ],
       "passes": false,
-      "dependencies": [
-        "INTEG-002",
-        "WF-002"
-      ],
+      "dependencies": ["INTEG-002", "WF-002"],
       "acceptanceCriteria": [
         "Moving supplies recommendations based on inventory size",
         "Amazon, Home Depot, U-Haul box links provided",
@@ -345,9 +322,7 @@
         "Lead fee integration where available"
       ],
       "passes": false,
-      "dependencies": [
-        "WF-001"
-      ],
+      "dependencies": ["WF-001"],
       "acceptanceCriteria": [
         "Utility setup checklist generated for destination",
         "Links to electric, gas, water providers by location",
@@ -381,10 +356,7 @@
         "Track booking conversions"
       ],
       "passes": false,
-      "dependencies": [
-        "INTEG-002",
-        "WF-001"
-      ],
+      "dependencies": ["INTEG-002", "WF-001"],
       "acceptanceCriteria": [
         "Cleaning service integration for move-out/move-in",
         "Service quotes based on property size",
@@ -418,10 +390,7 @@
         "Request item return through app"
       ],
       "passes": false,
-      "dependencies": [
-        "INTEG-002",
-        "WF-009"
-      ],
+      "dependencies": ["INTEG-002", "WF-009"],
       "acceptanceCriteria": [
         "On-demand storage services (Clutter, MakeSpace) integrated",
         "Pickup scheduling through app",
@@ -455,9 +424,7 @@
         "Storage optimization tips"
       ],
       "passes": false,
-      "dependencies": [
-        "INTEG-002"
-      ],
+      "dependencies": ["INTEG-002"],
       "acceptanceCriteria": [
         "Storage supplies recommended based on storage needs",
         "Bin and container links with affiliate tracking",
@@ -491,10 +458,7 @@
         "Reminder for coverage updates"
       ],
       "passes": false,
-      "dependencies": [
-        "INS-INT-001",
-        "H3-001"
-      ],
+      "dependencies": ["INS-INT-001", "H3-001"],
       "acceptanceCriteria": [
         "High-value items (>$5,000) identified for riders",
         "Specialty insurance providers integrated",
@@ -528,10 +492,7 @@
         "Track appraisal expiration for renewals"
       ],
       "passes": false,
-      "dependencies": [
-        "INTEG-002",
-        "H4-001"
-      ],
+      "dependencies": ["INTEG-002", "H4-001"],
       "acceptanceCriteria": [
         "Appraisal service marketplace integration",
         "Items matched to appropriate appraiser specialties",
@@ -565,11 +526,7 @@
         "Deep link to consignment/listing"
       ],
       "passes": false,
-      "dependencies": [
-        "INTEG-002",
-        "J2-001",
-        "C1-001"
-      ],
+      "dependencies": ["INTEG-002", "J2-001", "C1-001"],
       "acceptanceCriteria": [
         "Items matched to platform by category",
         "Clothing routes to Poshmark, ThredUp",
@@ -603,10 +560,7 @@
         "Record proceeds and fees"
       ],
       "passes": false,
-      "dependencies": [
-        "INTEG-002",
-        "J2-001"
-      ],
+      "dependencies": ["INTEG-002", "J2-001"],
       "acceptanceCriteria": [
         "Consignment-worthy items identified by value threshold",
         "The RealReal submission integration",
@@ -642,10 +596,7 @@
         "Handle eco-friendly disposal options"
       ],
       "passes": false,
-      "dependencies": [
-        "INTEG-002",
-        "J1-001"
-      ],
+      "dependencies": ["INTEG-002", "J1-001"],
       "acceptanceCriteria": [
         "Junk removal services (1-800-GOT-JUNK, etc.) integrated",
         "Load size estimated from discard item list",
@@ -679,9 +630,7 @@
         "Include in reports"
       ],
       "passes": false,
-      "dependencies": [
-        "PROD-INT-002"
-      ],
+      "dependencies": ["PROD-INT-002"],
       "acceptanceCriteria": [
         "CamelCamelCamel or Keepa integration",
         "Price history graph shown for matched products",
@@ -715,9 +664,7 @@
         "Handle manual not found gracefully"
       ],
       "passes": false,
-      "dependencies": [
-        "PROD-INT-001"
-      ],
+      "dependencies": ["PROD-INT-001"],
       "acceptanceCriteria": [
         "ManualsLib search integration",
         "Items matched to manuals by model number",
@@ -751,10 +698,7 @@
         "Warranty expiration reminders"
       ],
       "passes": false,
-      "dependencies": [
-        "INTEG-002",
-        "PROD-INT-001"
-      ],
+      "dependencies": ["INTEG-002", "PROD-INT-001"],
       "acceptanceCriteria": [
         "Warranty-eligible items identified by category/age",
         "Extended warranty providers (Extend, Mulberry) integrated",
@@ -787,10 +731,7 @@
         "Provide quick action to mark items as 'retrieved'"
       ],
       "passes": false,
-      "dependencies": [
-        "C1-001",
-        "DATA-001"
-      ],
+      "dependencies": ["C1-001", "DATA-001"],
       "acceptanceCriteria": [
         "Items can be tagged with seasonal attribute (winter/summer/holiday/all-season)",
         "Settings includes hemisphere preference (auto-detect from timezone)",
@@ -820,10 +761,7 @@
         "Track suggestion acceptance rate for ML improvement"
       ],
       "passes": false,
-      "dependencies": [
-        "DATA-009",
-        "J1-001"
-      ],
+      "dependencies": ["DATA-009", "J1-001"],
       "acceptanceCriteria": [
         "AI identifies items stored >2 years with no search/view activity",
         "Usefulness score factors: storage duration, access frequency, value",
@@ -853,10 +791,7 @@
         "Suggest alternative containers with space"
       ],
       "passes": false,
-      "dependencies": [
-        "B3-001",
-        "B4-001"
-      ],
+      "dependencies": ["B3-001", "B4-001"],
       "acceptanceCriteria": [
         "Container model includes capacity field (small/medium/large/custom)",
         "Standard sizes: small=1 cubic ft, medium=3 cubic ft, large=6 cubic ft",

@@ -11,10 +11,7 @@ export async function POST(request: NextRequest) {
     const { token, password } = body;
 
     if (!token || !password) {
-      return NextResponse.json(
-        { error: 'Token and password are required' },
-        { status: 400 }
-      );
+      return NextResponse.json({ error: 'Token and password are required' }, { status: 400 });
     }
 
     // Validate password strength
@@ -37,10 +34,7 @@ export async function POST(request: NextRequest) {
     });
 
     if (!user) {
-      return NextResponse.json(
-        { error: 'Invalid or expired reset token' },
-        { status: 400 }
-      );
+      return NextResponse.json({ error: 'Invalid or expired reset token' }, { status: 400 });
     }
 
     // Hash the new password

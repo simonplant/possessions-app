@@ -25,7 +25,7 @@ export const POST = withAuth<RouteParams>(async (request: NextRequest, { userId 
     return ApiError.notFound('Project');
   }
 
-  const body = await request.json().catch(() => ({})) as { notes?: string };
+  const body = (await request.json().catch(() => ({}))) as { notes?: string };
 
   const result = await projectsService.markItemProcessed(
     params!.id,

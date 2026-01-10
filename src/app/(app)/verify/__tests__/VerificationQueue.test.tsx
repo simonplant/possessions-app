@@ -86,9 +86,7 @@ const mockLocations: Record<string, { id: string; name: string; propertyId: stri
     { id: 'loc-2', name: 'Garage', propertyId: 'prop-1' },
     { id: 'loc-4', name: 'Living Room', propertyId: 'prop-1' },
   ],
-  'prop-2': [
-    { id: 'loc-3', name: 'Main Area', propertyId: 'prop-2' },
-  ],
+  'prop-2': [{ id: 'loc-3', name: 'Main Area', propertyId: 'prop-2' }],
 };
 
 // Setup fetch mock
@@ -241,7 +239,7 @@ describe('VerificationQueue', () => {
       expect(movedButton).toHaveClass('bg-blue-600');
     });
 
-    it('renders Can\'t Find It button', () => {
+    it("renders Can't Find It button", () => {
       render(<VerificationQueue items={mockVerificationItems} />);
 
       // aria-label is "Cannot find this item"
@@ -482,13 +480,18 @@ describe('VerificationQueue', () => {
       const user = userEvent.setup();
 
       // Slow down the API response
-      mockFetch.mockImplementation(() =>
-        new Promise(resolve =>
-          setTimeout(() => resolve({
-            ok: true,
-            json: () => Promise.resolve({ item: {} })
-          }), 100)
-        )
+      mockFetch.mockImplementation(
+        () =>
+          new Promise((resolve) =>
+            setTimeout(
+              () =>
+                resolve({
+                  ok: true,
+                  json: () => Promise.resolve({ item: {} }),
+                }),
+              100
+            )
+          )
       );
 
       render(<VerificationQueue items={mockVerificationItems} />);

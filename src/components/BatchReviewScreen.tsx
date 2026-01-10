@@ -2,16 +2,7 @@
 
 import * as React from 'react';
 import { useState, useCallback, useMemo } from 'react';
-import {
-  Check,
-  Edit2,
-  MapPin,
-  Package,
-  X,
-  Trash2,
-  CheckCircle2,
-  Loader2,
-} from 'lucide-react';
+import { Check, Edit2, MapPin, Package, X, Trash2, CheckCircle2, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -116,7 +107,8 @@ export function BatchReviewScreen({
 
   // Count processing items
   const processingCount = useMemo(
-    () => items.filter((i) => i.aiProcessing === 'pending' || i.aiProcessing === 'processing').length,
+    () =>
+      items.filter((i) => i.aiProcessing === 'pending' || i.aiProcessing === 'processing').length,
     [items]
   );
 
@@ -323,10 +315,7 @@ export function BatchReviewScreen({
               <label htmlFor="bulk-property" className="text-sm font-medium">
                 Property
               </label>
-              <Select
-                value={location.propertyId || ''}
-                onValueChange={handlePropertyChange}
-              >
+              <Select value={location.propertyId || ''} onValueChange={handlePropertyChange}>
                 <SelectTrigger id="bulk-property" className="min-h-[44px]">
                   <SelectValue placeholder="Select property..." />
                 </SelectTrigger>
@@ -346,10 +335,7 @@ export function BatchReviewScreen({
                 <label htmlFor="bulk-location" className="text-sm font-medium">
                   Room / Area
                 </label>
-                <Select
-                  value={location.locationId || ''}
-                  onValueChange={handleLocationChange}
-                >
+                <Select value={location.locationId || ''} onValueChange={handleLocationChange}>
                   <SelectTrigger id="bulk-location" className="min-h-[44px]">
                     <SelectValue placeholder="Select location..." />
                   </SelectTrigger>
@@ -376,10 +362,7 @@ export function BatchReviewScreen({
             >
               Clear
             </Button>
-            <Button
-              onClick={() => setShowLocationPicker(false)}
-              className="flex-1 min-h-[44px]"
-            >
+            <Button onClick={() => setShowLocationPicker(false)} className="flex-1 min-h-[44px]">
               Done
             </Button>
           </div>
@@ -546,11 +529,7 @@ const BatchReviewCard = React.memo(function BatchReviewCard({
                 <X className="h-4 w-4 mr-1" />
                 Cancel
               </Button>
-              <Button
-                size="sm"
-                onClick={onSaveEdit}
-                className="flex-1 min-h-[36px]"
-              >
+              <Button size="sm" onClick={onSaveEdit} className="flex-1 min-h-[36px]">
                 <Check className="h-4 w-4 mr-1" />
                 Save
               </Button>
@@ -564,9 +543,7 @@ const BatchReviewCard = React.memo(function BatchReviewCard({
                 {item.name}
               </p>
               {item.category && (
-                <p className="text-xs text-muted-foreground truncate mt-0.5">
-                  {item.category}
-                </p>
+                <p className="text-xs text-muted-foreground truncate mt-0.5">{item.category}</p>
               )}
               {item.estimatedValue !== undefined && (
                 <p className="text-xs text-muted-foreground mt-0.5">

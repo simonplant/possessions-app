@@ -67,70 +67,36 @@ describe('BatchReviewScreen', () => {
 
   describe('Rendering', () => {
     it('renders without errors', () => {
-      render(
-        <BatchReviewScreen
-          items={mockItems}
-          onSave={mockOnSave}
-          onCancel={mockOnCancel}
-        />
-      );
+      render(<BatchReviewScreen items={mockItems} onSave={mockOnSave} onCancel={mockOnCancel} />);
       expect(screen.getByText('Review Items')).toBeInTheDocument();
     });
 
     it('displays correct item count', () => {
-      render(
-        <BatchReviewScreen
-          items={mockItems}
-          onSave={mockOnSave}
-          onCancel={mockOnCancel}
-        />
-      );
+      render(<BatchReviewScreen items={mockItems} onSave={mockOnSave} onCancel={mockOnCancel} />);
       expect(screen.getByText(/3 items to review/)).toBeInTheDocument();
     });
 
     it('displays singular form for one item', () => {
       render(
-        <BatchReviewScreen
-          items={[mockItems[0]]}
-          onSave={mockOnSave}
-          onCancel={mockOnCancel}
-        />
+        <BatchReviewScreen items={[mockItems[0]]} onSave={mockOnSave} onCancel={mockOnCancel} />
       );
       expect(screen.getByText(/1 item to review/)).toBeInTheDocument();
     });
 
     it('shows processing count when items are being processed', () => {
-      render(
-        <BatchReviewScreen
-          items={mockItems}
-          onSave={mockOnSave}
-          onCancel={mockOnCancel}
-        />
-      );
+      render(<BatchReviewScreen items={mockItems} onSave={mockOnSave} onCancel={mockOnCancel} />);
       expect(screen.getByText(/\(1 processing\)/)).toBeInTheDocument();
     });
 
     it('displays empty state when no items', () => {
-      render(
-        <BatchReviewScreen
-          items={[]}
-          onSave={mockOnSave}
-          onCancel={mockOnCancel}
-        />
-      );
+      render(<BatchReviewScreen items={[]} onSave={mockOnSave} onCancel={mockOnCancel} />);
       expect(screen.getByText('No items to review.')).toBeInTheDocument();
     });
   });
 
   describe('Grid View', () => {
     it('renders items in a grid with thumbnails', () => {
-      render(
-        <BatchReviewScreen
-          items={mockItems}
-          onSave={mockOnSave}
-          onCancel={mockOnCancel}
-        />
-      );
+      render(<BatchReviewScreen items={mockItems} onSave={mockOnSave} onCancel={mockOnCancel} />);
 
       // Check items are rendered
       expect(screen.getByText('Test Camera')).toBeInTheDocument();
@@ -139,64 +105,34 @@ describe('BatchReviewScreen', () => {
     });
 
     it('shows item photos in the grid', () => {
-      render(
-        <BatchReviewScreen
-          items={mockItems}
-          onSave={mockOnSave}
-          onCancel={mockOnCancel}
-        />
-      );
+      render(<BatchReviewScreen items={mockItems} onSave={mockOnSave} onCancel={mockOnCancel} />);
 
       const images = screen.getAllByRole('img');
       expect(images.length).toBeGreaterThanOrEqual(mockItems.length);
     });
 
     it('displays AI-suggested names', () => {
-      render(
-        <BatchReviewScreen
-          items={mockItems}
-          onSave={mockOnSave}
-          onCancel={mockOnCancel}
-        />
-      );
+      render(<BatchReviewScreen items={mockItems} onSave={mockOnSave} onCancel={mockOnCancel} />);
 
       expect(screen.getByText('Test Camera')).toBeInTheDocument();
       expect(screen.getByText('Test Lamp')).toBeInTheDocument();
     });
 
     it('shows category for items with category', () => {
-      render(
-        <BatchReviewScreen
-          items={mockItems}
-          onSave={mockOnSave}
-          onCancel={mockOnCancel}
-        />
-      );
+      render(<BatchReviewScreen items={mockItems} onSave={mockOnSave} onCancel={mockOnCancel} />);
 
       expect(screen.getByText('Electronics')).toBeInTheDocument();
       expect(screen.getByText('Home Decor')).toBeInTheDocument();
     });
 
     it('shows estimated value for items with value', () => {
-      render(
-        <BatchReviewScreen
-          items={mockItems}
-          onSave={mockOnSave}
-          onCancel={mockOnCancel}
-        />
-      );
+      render(<BatchReviewScreen items={mockItems} onSave={mockOnSave} onCancel={mockOnCancel} />);
 
       expect(screen.getByText('$500')).toBeInTheDocument();
     });
 
     it('shows low confidence badge for items with confidence < 0.7', () => {
-      render(
-        <BatchReviewScreen
-          items={mockItems}
-          onSave={mockOnSave}
-          onCancel={mockOnCancel}
-        />
-      );
+      render(<BatchReviewScreen items={mockItems} onSave={mockOnSave} onCancel={mockOnCancel} />);
 
       expect(screen.getByText('Low confidence')).toBeInTheDocument();
     });
@@ -213,7 +149,9 @@ describe('BatchReviewScreen', () => {
         />
       );
 
-      expect(screen.getByRole('button', { name: /Set location for all items/i })).toBeInTheDocument();
+      expect(
+        screen.getByRole('button', { name: /Set location for all items/i })
+      ).toBeInTheDocument();
     });
 
     it('displays initial location when provided', () => {
@@ -298,26 +236,14 @@ describe('BatchReviewScreen', () => {
 
   describe('Individual Item Editing', () => {
     it('shows edit button for each item', () => {
-      render(
-        <BatchReviewScreen
-          items={mockItems}
-          onSave={mockOnSave}
-          onCancel={mockOnCancel}
-        />
-      );
+      render(<BatchReviewScreen items={mockItems} onSave={mockOnSave} onCancel={mockOnCancel} />);
 
       const editButtons = screen.getAllByRole('button', { name: /Edit/i });
       expect(editButtons.length).toBe(mockItems.length);
     });
 
     it('opens inline form when edit button clicked', async () => {
-      render(
-        <BatchReviewScreen
-          items={mockItems}
-          onSave={mockOnSave}
-          onCancel={mockOnCancel}
-        />
-      );
+      render(<BatchReviewScreen items={mockItems} onSave={mockOnSave} onCancel={mockOnCancel} />);
 
       // Click first edit button
       const editButtons = screen.getAllByRole('button', { name: /Edit/i });
@@ -329,13 +255,7 @@ describe('BatchReviewScreen', () => {
     });
 
     it('shows name input with current value when editing', async () => {
-      render(
-        <BatchReviewScreen
-          items={mockItems}
-          onSave={mockOnSave}
-          onCancel={mockOnCancel}
-        />
-      );
+      render(<BatchReviewScreen items={mockItems} onSave={mockOnSave} onCancel={mockOnCancel} />);
 
       const editButtons = screen.getAllByRole('button', { name: /Edit/i });
       fireEvent.click(editButtons[0]);
@@ -347,13 +267,7 @@ describe('BatchReviewScreen', () => {
     });
 
     it('shows category and value inputs when editing', async () => {
-      render(
-        <BatchReviewScreen
-          items={mockItems}
-          onSave={mockOnSave}
-          onCancel={mockOnCancel}
-        />
-      );
+      render(<BatchReviewScreen items={mockItems} onSave={mockOnSave} onCancel={mockOnCancel} />);
 
       const editButtons = screen.getAllByRole('button', { name: /Edit/i });
       fireEvent.click(editButtons[0]);
@@ -365,13 +279,7 @@ describe('BatchReviewScreen', () => {
     });
 
     it('has Save and Cancel buttons in edit mode', async () => {
-      render(
-        <BatchReviewScreen
-          items={mockItems}
-          onSave={mockOnSave}
-          onCancel={mockOnCancel}
-        />
-      );
+      render(<BatchReviewScreen items={mockItems} onSave={mockOnSave} onCancel={mockOnCancel} />);
 
       const editButtons = screen.getAllByRole('button', { name: /Edit/i });
       fireEvent.click(editButtons[0]);
@@ -386,13 +294,7 @@ describe('BatchReviewScreen', () => {
     });
 
     it('saves changes when Save button clicked', async () => {
-      render(
-        <BatchReviewScreen
-          items={mockItems}
-          onSave={mockOnSave}
-          onCancel={mockOnCancel}
-        />
-      );
+      render(<BatchReviewScreen items={mockItems} onSave={mockOnSave} onCancel={mockOnCancel} />);
 
       // Edit first item
       const editButtons = screen.getAllByRole('button', { name: /Edit/i });
@@ -411,13 +313,7 @@ describe('BatchReviewScreen', () => {
     });
 
     it('cancels editing when Cancel button clicked', async () => {
-      render(
-        <BatchReviewScreen
-          items={mockItems}
-          onSave={mockOnSave}
-          onCancel={mockOnCancel}
-        />
-      );
+      render(<BatchReviewScreen items={mockItems} onSave={mockOnSave} onCancel={mockOnCancel} />);
 
       const editButtons = screen.getAllByRole('button', { name: /Edit/i });
       fireEvent.click(editButtons[0]);
@@ -437,13 +333,7 @@ describe('BatchReviewScreen', () => {
     });
 
     it('stays in batch view during inline editing', async () => {
-      render(
-        <BatchReviewScreen
-          items={mockItems}
-          onSave={mockOnSave}
-          onCancel={mockOnCancel}
-        />
-      );
+      render(<BatchReviewScreen items={mockItems} onSave={mockOnSave} onCancel={mockOnCancel} />);
 
       const editButtons = screen.getAllByRole('button', { name: /Edit/i });
       fireEvent.click(editButtons[0]);
@@ -457,46 +347,31 @@ describe('BatchReviewScreen', () => {
 
   describe('Accept All Action', () => {
     it('shows Accept All button', () => {
-      render(
-        <BatchReviewScreen
-          items={mockItems}
-          onSave={mockOnSave}
-          onCancel={mockOnCancel}
-        />
-      );
+      render(<BatchReviewScreen items={mockItems} onSave={mockOnSave} onCancel={mockOnCancel} />);
 
       expect(screen.getByRole('button', { name: /Accept all/i })).toBeInTheDocument();
     });
 
     it('Accept All button is disabled when no items', () => {
-      render(
-        <BatchReviewScreen
-          items={[]}
-          onSave={mockOnSave}
-          onCancel={mockOnCancel}
-        />
-      );
+      render(<BatchReviewScreen items={[]} onSave={mockOnSave} onCancel={mockOnCancel} />);
 
       expect(screen.getByRole('button', { name: /Accept all/i })).toBeDisabled();
     });
 
     it('calls onSave with all items when Accept All clicked', () => {
-      render(
-        <BatchReviewScreen
-          items={mockItems}
-          onSave={mockOnSave}
-          onCancel={mockOnCancel}
-        />
-      );
+      render(<BatchReviewScreen items={mockItems} onSave={mockOnSave} onCancel={mockOnCancel} />);
 
       fireEvent.click(screen.getByRole('button', { name: /Accept all/i }));
 
       expect(mockOnSave).toHaveBeenCalledTimes(1);
-      expect(mockOnSave).toHaveBeenCalledWith(expect.arrayContaining([
-        expect.objectContaining({ id: 'item-1' }),
-        expect.objectContaining({ id: 'item-2' }),
-        expect.objectContaining({ id: 'item-3' }),
-      ]), expect.any(Object));
+      expect(mockOnSave).toHaveBeenCalledWith(
+        expect.arrayContaining([
+          expect.objectContaining({ id: 'item-1' }),
+          expect.objectContaining({ id: 'item-2' }),
+          expect.objectContaining({ id: 'item-3' }),
+        ]),
+        expect.any(Object)
+      );
     });
 
     it('shows saving state when isSaving is true', () => {
@@ -528,26 +403,14 @@ describe('BatchReviewScreen', () => {
 
   describe('Delete Items', () => {
     it('shows delete button for each item', () => {
-      render(
-        <BatchReviewScreen
-          items={mockItems}
-          onSave={mockOnSave}
-          onCancel={mockOnCancel}
-        />
-      );
+      render(<BatchReviewScreen items={mockItems} onSave={mockOnSave} onCancel={mockOnCancel} />);
 
       const deleteButtons = screen.getAllByRole('button', { name: /Remove/i });
       expect(deleteButtons.length).toBe(mockItems.length);
     });
 
     it('removes item when delete button clicked', async () => {
-      render(
-        <BatchReviewScreen
-          items={mockItems}
-          onSave={mockOnSave}
-          onCancel={mockOnCancel}
-        />
-      );
+      render(<BatchReviewScreen items={mockItems} onSave={mockOnSave} onCancel={mockOnCancel} />);
 
       const deleteButtons = screen.getAllByRole('button', { name: /Remove/i });
       fireEvent.click(deleteButtons[0]);
@@ -561,25 +424,13 @@ describe('BatchReviewScreen', () => {
 
   describe('Cancel Flow', () => {
     it('shows cancel button', () => {
-      render(
-        <BatchReviewScreen
-          items={mockItems}
-          onSave={mockOnSave}
-          onCancel={mockOnCancel}
-        />
-      );
+      render(<BatchReviewScreen items={mockItems} onSave={mockOnSave} onCancel={mockOnCancel} />);
 
       expect(screen.getByRole('button', { name: /Cancel and go back/i })).toBeInTheDocument();
     });
 
     it('calls onCancel when cancel button clicked', () => {
-      render(
-        <BatchReviewScreen
-          items={mockItems}
-          onSave={mockOnSave}
-          onCancel={mockOnCancel}
-        />
-      );
+      render(<BatchReviewScreen items={mockItems} onSave={mockOnSave} onCancel={mockOnCancel} />);
 
       fireEvent.click(screen.getByRole('button', { name: /Cancel and go back/i }));
 
@@ -602,115 +453,63 @@ describe('BatchReviewScreen', () => {
 
   describe('Accessibility', () => {
     it('has accessible grid with role and label', () => {
-      render(
-        <BatchReviewScreen
-          items={mockItems}
-          onSave={mockOnSave}
-          onCancel={mockOnCancel}
-        />
-      );
+      render(<BatchReviewScreen items={mockItems} onSave={mockOnSave} onCancel={mockOnCancel} />);
 
       expect(screen.getByRole('list', { name: /Items to review/i })).toBeInTheDocument();
     });
 
     it('item count has aria-live for dynamic updates', () => {
-      render(
-        <BatchReviewScreen
-          items={mockItems}
-          onSave={mockOnSave}
-          onCancel={mockOnCancel}
-        />
-      );
+      render(<BatchReviewScreen items={mockItems} onSave={mockOnSave} onCancel={mockOnCancel} />);
 
       const countElement = screen.getByText(/3 items to review/);
       expect(countElement).toHaveAttribute('aria-live', 'polite');
     });
 
     it('each item card has listitem role', () => {
-      render(
-        <BatchReviewScreen
-          items={mockItems}
-          onSave={mockOnSave}
-          onCancel={mockOnCancel}
-        />
-      );
+      render(<BatchReviewScreen items={mockItems} onSave={mockOnSave} onCancel={mockOnCancel} />);
 
       const listItems = screen.getAllByRole('listitem');
       expect(listItems.length).toBe(mockItems.length);
     });
 
     it('edit buttons have accessible labels', () => {
-      render(
-        <BatchReviewScreen
-          items={mockItems}
-          onSave={mockOnSave}
-          onCancel={mockOnCancel}
-        />
-      );
+      render(<BatchReviewScreen items={mockItems} onSave={mockOnSave} onCancel={mockOnCancel} />);
 
       expect(screen.getByRole('button', { name: /Edit Test Camera/i })).toBeInTheDocument();
     });
 
     it('delete buttons have accessible labels', () => {
-      render(
-        <BatchReviewScreen
-          items={mockItems}
-          onSave={mockOnSave}
-          onCancel={mockOnCancel}
-        />
-      );
+      render(<BatchReviewScreen items={mockItems} onSave={mockOnSave} onCancel={mockOnCancel} />);
 
       expect(screen.getByRole('button', { name: /Remove Test Camera/i })).toBeInTheDocument();
     });
 
     it('Accept All button has accessible label', () => {
-      render(
-        <BatchReviewScreen
-          items={mockItems}
-          onSave={mockOnSave}
-          onCancel={mockOnCancel}
-        />
-      );
+      render(<BatchReviewScreen items={mockItems} onSave={mockOnSave} onCancel={mockOnCancel} />);
 
-      expect(screen.getByRole('button', { name: /Accept all 3 items and save/i })).toBeInTheDocument();
+      expect(
+        screen.getByRole('button', { name: /Accept all 3 items and save/i })
+      ).toBeInTheDocument();
     });
   });
 
   describe('Touch Targets', () => {
     it('cancel button has minimum 44px touch target', () => {
-      render(
-        <BatchReviewScreen
-          items={mockItems}
-          onSave={mockOnSave}
-          onCancel={mockOnCancel}
-        />
-      );
+      render(<BatchReviewScreen items={mockItems} onSave={mockOnSave} onCancel={mockOnCancel} />);
 
       const cancelButton = screen.getByRole('button', { name: /Cancel and go back/i });
       expect(cancelButton).toHaveClass('min-h-[44px]', 'min-w-[44px]');
     });
 
     it('Accept All button has minimum 44px height', () => {
-      render(
-        <BatchReviewScreen
-          items={mockItems}
-          onSave={mockOnSave}
-          onCancel={mockOnCancel}
-        />
-      );
+      render(<BatchReviewScreen items={mockItems} onSave={mockOnSave} onCancel={mockOnCancel} />);
 
       const acceptButton = screen.getByRole('button', { name: /Accept all/i });
       expect(acceptButton).toHaveClass('min-h-[44px]');
     });
 
     it('edit buttons have minimum 44px height', () => {
-      render(
-        <BatchReviewScreen
-          items={mockItems}
-          onSave={mockOnSave}
-          onCancel={mockOnCancel}
-        />
-      );
+      render(<BatchReviewScreen items={mockItems} onSave={mockOnSave} onCancel={mockOnCancel} />);
 
       const editButtons = screen.getAllByRole('button', { name: /Edit/i });
       editButtons.forEach((button) => {
@@ -735,28 +534,22 @@ describe('BatchReviewScreen', () => {
 
   describe('Responsive Design', () => {
     it('uses responsive grid classes', () => {
-      render(
-        <BatchReviewScreen
-          items={mockItems}
-          onSave={mockOnSave}
-          onCancel={mockOnCancel}
-        />
-      );
+      render(<BatchReviewScreen items={mockItems} onSave={mockOnSave} onCancel={mockOnCancel} />);
 
       const grid = screen.getByRole('list', { name: /Items to review/i });
-      expect(grid).toHaveClass('grid-cols-2', 'sm:grid-cols-3', 'md:grid-cols-4', 'lg:grid-cols-5', 'xl:grid-cols-6');
+      expect(grid).toHaveClass(
+        'grid-cols-2',
+        'sm:grid-cols-3',
+        'md:grid-cols-4',
+        'lg:grid-cols-5',
+        'xl:grid-cols-6'
+      );
     });
   });
 
   describe('AI Processing States', () => {
     it('shows processing spinner for items being processed', () => {
-      render(
-        <BatchReviewScreen
-          items={mockItems}
-          onSave={mockOnSave}
-          onCancel={mockOnCancel}
-        />
-      );
+      render(<BatchReviewScreen items={mockItems} onSave={mockOnSave} onCancel={mockOnCancel} />);
 
       // Processing item should have loading indicator
       const processingItem = screen.getByText('Processing Item').closest('[role="listitem"]');
@@ -782,11 +575,7 @@ describe('BatchReviewCard', () => {
     };
 
     render(
-      <BatchReviewScreen
-        items={[itemWithThumbnail]}
-        onSave={mockOnSave}
-        onCancel={mockOnCancel}
-      />
+      <BatchReviewScreen items={[itemWithThumbnail]} onSave={mockOnSave} onCancel={mockOnCancel} />
     );
 
     const img = screen.getByRole('img');

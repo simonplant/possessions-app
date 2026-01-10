@@ -63,10 +63,7 @@ export class RecentItemsService {
    * @param options - Configuration options
    * @returns Array of recent items with access type
    */
-  async getRecentItems(
-    userId: string,
-    options: RecentItemsOptions = {}
-  ): Promise<RecentItem[]> {
+  async getRecentItems(userId: string, options: RecentItemsOptions = {}): Promise<RecentItem[]> {
     const limit = Math.min(Math.max(1, options.limit ?? 10), 50);
     const includeViewed = options.includeViewed ?? true;
     const includeAdded = options.includeAdded ?? true;
@@ -88,9 +85,7 @@ export class RecentItemsService {
       })
       .from(items)
       .where(eq(items.userId, userId))
-      .orderBy(
-        desc(sql`COALESCE(${items.lastAccessedAt}, ${items.createdAt})`)
-      )
+      .orderBy(desc(sql`COALESCE(${items.lastAccessedAt}, ${items.createdAt})`))
       .limit(limit * 2); // Get more than needed to allow filtering
 
     // Map items to RecentItem format with access type
@@ -192,12 +187,7 @@ export class RecentItemsService {
     const result = await this.db
       .select({ count: sql<number>`count(*)::int` })
       .from(items)
-      .where(
-        and(
-          eq(items.userId, userId),
-          sql`${items.lastAccessedAt} >= ${oneDayAgo}`
-        )
-      );
+      .where(and(eq(items.userId, userId), sql`${items.lastAccessedAt} >= ${oneDayAgo}`));
 
     return result[0]?.count ?? 0;
   }

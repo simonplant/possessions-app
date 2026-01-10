@@ -109,16 +109,32 @@ export default function SettingsPage() {
   // Get sync status display
   const getSyncStatusDisplay = () => {
     if (!syncState) {
-      return { icon: <CloudOff className="h-5 w-5" />, label: 'Loading...', color: 'text-muted-foreground' };
+      return {
+        icon: <CloudOff className="h-5 w-5" />,
+        label: 'Loading...',
+        color: 'text-muted-foreground',
+      };
     }
 
     switch (syncState.status) {
       case 'synced':
-        return { icon: <Check className="h-5 w-5" />, label: 'All changes synced', color: 'text-green-600' };
+        return {
+          icon: <Check className="h-5 w-5" />,
+          label: 'All changes synced',
+          color: 'text-green-600',
+        };
       case 'syncing':
-        return { icon: <Loader2 className="h-5 w-5 animate-spin" />, label: 'Syncing...', color: 'text-blue-600' };
+        return {
+          icon: <Loader2 className="h-5 w-5 animate-spin" />,
+          label: 'Syncing...',
+          color: 'text-blue-600',
+        };
       case 'pending':
-        return { icon: <Cloud className="h-5 w-5" />, label: `${syncState.pendingCount} pending changes`, color: 'text-yellow-600' };
+        return {
+          icon: <Cloud className="h-5 w-5" />,
+          label: `${syncState.pendingCount} pending changes`,
+          color: 'text-yellow-600',
+        };
       case 'offline':
         return { icon: <CloudOff className="h-5 w-5" />, label: 'Offline', color: 'text-gray-500' };
     }
@@ -232,8 +248,8 @@ export default function SettingsPage() {
               <div>
                 <p className="font-medium">Your data stays private</p>
                 <p className="text-muted-foreground mt-1">
-                  Your inventory data is encrypted and only accessible by you. We never share or sell
-                  your personal information.
+                  Your inventory data is encrypted and only accessible by you. We never share or
+                  sell your personal information.
                 </p>
               </div>
             </div>
@@ -338,9 +354,7 @@ export default function SettingsPage() {
             <>
               <div className="flex items-center justify-between p-3 bg-muted rounded-lg">
                 <div className="flex items-center gap-3">
-                  <div className={`${syncDisplay.color}`}>
-                    {syncDisplay.icon}
-                  </div>
+                  <div className={`${syncDisplay.color}`}>{syncDisplay.icon}</div>
                   <div>
                     <p className={`text-sm font-medium ${syncDisplay.color}`}>
                       {syncDisplay.label}
@@ -393,15 +407,12 @@ export default function SettingsPage() {
         </CardHeader>
         <CardContent className="space-y-4">
           <p className="text-sm text-muted-foreground">
-            Export your complete inventory to keep a local backup or use your data in other applications.
+            Export your complete inventory to keep a local backup or use your data in other
+            applications.
           </p>
 
           <div className="grid gap-3 sm:grid-cols-2">
-            <Button
-              variant="outline"
-              className="justify-start min-h-[44px]"
-              asChild
-            >
+            <Button variant="outline" className="justify-start min-h-[44px]" asChild>
               <a href="/api/export?format=csv" download aria-label="Export inventory as CSV file">
                 <FileDown className="h-4 w-4 mr-2" />
                 Export as CSV
@@ -409,11 +420,7 @@ export default function SettingsPage() {
               </a>
             </Button>
 
-            <Button
-              variant="outline"
-              className="justify-start min-h-[44px]"
-              asChild
-            >
+            <Button variant="outline" className="justify-start min-h-[44px]" asChild>
               <a href="/api/export?format=json" download aria-label="Export inventory as JSON file">
                 <FileText className="h-4 w-4 mr-2" />
                 Export as JSON
@@ -432,8 +439,9 @@ export default function SettingsPage() {
             <div>
               <p className="font-medium text-sm">You can always leave</p>
               <p className="text-sm text-muted-foreground mt-1">
-                Your data belongs to you. You can export your complete inventory at any time using the
-                export options above. We believe in data portability and will never hold your data hostage.
+                Your data belongs to you. You can export your complete inventory at any time using
+                the export options above. We believe in data portability and will never hold your
+                data hostage.
               </p>
             </div>
           </div>

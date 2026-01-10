@@ -21,9 +21,7 @@ describe('SkipLink', () => {
   });
 
   it('renders with custom href and children', () => {
-    render(
-      <SkipLink href="custom-target">Skip to custom section</SkipLink>
-    );
+    render(<SkipLink href="custom-target">Skip to custom section</SkipLink>);
     const link = screen.getByRole('link', { name: 'Skip to custom section' });
     expect(link).toBeInTheDocument();
     expect(link).toHaveAttribute('href', '#custom-target');
@@ -79,7 +77,10 @@ describe('SkipLink', () => {
     fireEvent.click(link);
 
     expect(focusSpy).toHaveBeenCalledWith({ preventScroll: false });
-    expect(targetElement.scrollIntoView).toHaveBeenCalledWith({ behavior: 'smooth', block: 'start' });
+    expect(targetElement.scrollIntoView).toHaveBeenCalledWith({
+      behavior: 'smooth',
+      block: 'start',
+    });
   });
 
   it('handles missing target element gracefully', () => {

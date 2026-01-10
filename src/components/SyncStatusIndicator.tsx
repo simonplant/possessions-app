@@ -13,12 +13,7 @@
  */
 
 import React, { useEffect, useState, useCallback } from 'react';
-import {
-  getSyncService,
-  getSyncState,
-  type SyncState,
-  type SyncConflict,
-} from '@/services/sync';
+import { getSyncService, getSyncState, type SyncState, type SyncConflict } from '@/services/sync';
 import { Button } from '@/components/ui/button';
 import {
   Sheet,
@@ -29,14 +24,7 @@ import {
   SheetTrigger,
 } from '@/components/ui/sheet';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import {
-  Check,
-  Cloud,
-  CloudOff,
-  Loader2,
-  AlertCircle,
-  RefreshCw,
-} from 'lucide-react';
+import { Check, Cloud, CloudOff, Loader2, AlertCircle, RefreshCw } from 'lucide-react';
 
 interface SyncStatusIndicatorProps {
   /** Show as compact badge (default) or expanded */
@@ -327,11 +315,7 @@ function SyncStatusPanel({
             </p>
             <div className="space-y-2">
               {conflicts.map((conflict) => (
-                <ConflictCard
-                  key={conflict.id}
-                  conflict={conflict}
-                  onResolve={onResolveConflict}
-                />
+                <ConflictCard key={conflict.id} conflict={conflict} onResolve={onResolveConflict} />
               ))}
             </div>
           </div>
@@ -351,10 +335,8 @@ function ConflictCard({
   conflict: SyncConflict;
   onResolve: (id: string, resolution: 'local' | 'cloud') => void;
 }) {
-  const localName =
-    (conflict.localVersion.name as string) || conflict.entityId.slice(0, 8);
-  const cloudName =
-    (conflict.cloudVersion.name as string) || conflict.entityId.slice(0, 8);
+  const localName = (conflict.localVersion.name as string) || conflict.entityId.slice(0, 8);
+  const cloudName = (conflict.cloudVersion.name as string) || conflict.entityId.slice(0, 8);
 
   return (
     <div className="p-3 rounded-lg border border-red-200 dark:border-red-800 bg-red-50/50 dark:bg-red-900/10">

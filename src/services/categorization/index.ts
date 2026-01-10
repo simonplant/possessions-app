@@ -182,7 +182,9 @@ export class CategorizationService {
           newValue: params.category,
           subCategory: params.subCategory,
         },
-        notes: params.notes || `Category changed from "${previousCategory || 'none'}" to "${params.category}"`,
+        notes:
+          params.notes ||
+          `Category changed from "${previousCategory || 'none'}" to "${params.category}"`,
       });
     }
 
@@ -379,9 +381,7 @@ export class CategorizationService {
     }
 
     // Tools
-    if (
-      /\b(hammer|screwdriver|drill|saw|wrench|pliers|toolbox|level|tape measure)\b/.test(name)
-    ) {
+    if (/\b(hammer|screwdriver|drill|saw|wrench|pliers|toolbox|level|tape measure)\b/.test(name)) {
       return CATEGORY_TAXONOMY.TOOLS;
     }
 
@@ -410,23 +410,17 @@ export class CategorizationService {
     }
 
     // Musical Instruments
-    if (
-      /\b(guitar|piano|keyboard|violin|drum|trumpet|saxophone|flute|ukulele|bass)\b/.test(name)
-    ) {
+    if (/\b(guitar|piano|keyboard|violin|drum|trumpet|saxophone|flute|ukulele|bass)\b/.test(name)) {
       return CATEGORY_TAXONOMY.MUSIC;
     }
 
     // Outdoor
-    if (
-      /\b(lawn|garden|grill|bbq|patio|outdoor|umbrella|hose|shovel|rake|mower)\b/.test(name)
-    ) {
+    if (/\b(lawn|garden|grill|bbq|patio|outdoor|umbrella|hose|shovel|rake|mower)\b/.test(name)) {
       return CATEGORY_TAXONOMY.OUTDOOR;
     }
 
     // Bedding
-    if (
-      /\b(pillow|blanket|sheet|comforter|duvet|mattress|towel|curtain|rug)\b/.test(name)
-    ) {
+    if (/\b(pillow|blanket|sheet|comforter|duvet|mattress|towel|curtain|rug)\b/.test(name)) {
       return CATEGORY_TAXONOMY.BEDDING;
     }
 

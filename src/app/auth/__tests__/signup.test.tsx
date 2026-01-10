@@ -201,10 +201,7 @@ describe('SignUpPage', () => {
     (global.fetch as jest.Mock).mockImplementation(
       () =>
         new Promise((resolve) =>
-          setTimeout(
-            () => resolve({ ok: true, json: () => Promise.resolve({ user: {} }) }),
-            100
-          )
+          setTimeout(() => resolve({ ok: true, json: () => Promise.resolve({ user: {} }) }), 100)
         )
     );
 

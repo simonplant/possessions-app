@@ -19,4 +19,7 @@ export * from './insurance';
 // Projects/Collections (Phase 3)
 export * from './projects';
 
+// Undo operations (Phase 4)
+export * from './undo-operations';
+
 export * from './relations';

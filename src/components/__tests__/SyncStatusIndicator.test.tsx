@@ -132,9 +132,7 @@ describe('SyncStatusIndicator', () => {
 
       render(<SyncStatusIndicator />);
 
-      expect(
-        screen.getByLabelText('Sync status: Pending, 3 pending')
-      ).toBeInTheDocument();
+      expect(screen.getByLabelText('Sync status: Pending, 3 pending')).toBeInTheDocument();
     });
   });
 
@@ -197,9 +195,7 @@ describe('SyncStatusIndicator', () => {
 
       render(<SyncStatusIndicator variant="expanded" />);
 
-      expect(
-        screen.getByText(/1 conflict.*need resolution/)
-      ).toBeInTheDocument();
+      expect(screen.getByText(/1 conflict.*need resolution/)).toBeInTheDocument();
     });
   });
 

@@ -10,14 +10,14 @@ A backlog item is **ready for sprint** when it meets ALL of the following criter
 
 ### Required Criteria
 
-| # | Criterion | How to Check |
-|---|-----------|--------------|
-| 1 | **Clear Value** | The "why" is understood - ties to a user outcome or product principle in PRODUCT.md |
-| 2 | **Acceptance Criteria** | At least 3 specific, testable criteria that define "done" |
-| 3 | **Implementation Steps** | Clear steps that a developer can follow |
-| 4 | **Dependencies Satisfied** | All items in `dependencies` array have `passes: true` |
-| 5 | **Appropriately Sized** | Can be completed in one sprint (not an epic needing breakdown) |
-| 6 | **Testable** | Can be verified by automated tests |
+| #   | Criterion                  | How to Check                                                                        |
+| --- | -------------------------- | ----------------------------------------------------------------------------------- |
+| 1   | **Clear Value**            | The "why" is understood - ties to a user outcome or product principle in PRODUCT.md |
+| 2   | **Acceptance Criteria**    | At least 3 specific, testable criteria that define "done"                           |
+| 3   | **Implementation Steps**   | Clear steps that a developer can follow                                             |
+| 4   | **Dependencies Satisfied** | All items in `dependencies` array have `passes: true`                               |
+| 5   | **Appropriately Sized**    | Can be completed in one sprint (not an epic needing breakdown)                      |
+| 6   | **Testable**               | Can be verified by automated tests                                                  |
 
 ### Item Fields When Ready
 
@@ -47,15 +47,15 @@ A backlog item is **done** when it meets ALL of the following criteria:
 
 ### Required Criteria
 
-| # | Criterion | Verified By |
-|---|-----------|-------------|
-| 1 | **Code Complete** | All implementation steps completed | Developer |
-| 2 | **Tests Passing** | `npm test` passes | Validation |
-| 3 | **Type Check Passing** | `npm run type-check` passes | Validation |
-| 4 | **Lint Passing** | `npm run lint` passes | Validation |
-| 5 | **Code Reviewed** | Tech Lead approved changes | Code Review |
-| 6 | **Acceptance Criteria Met** | All AC verified | Tester |
-| 7 | **No Regressions** | Existing tests still pass | Validation |
+| #   | Criterion                   | Verified By                        |
+| --- | --------------------------- | ---------------------------------- | ----------- |
+| 1   | **Code Complete**           | All implementation steps completed | Developer   |
+| 2   | **Tests Passing**           | `npm test` passes                  | Validation  |
+| 3   | **Type Check Passing**      | `npm run type-check` passes        | Validation  |
+| 4   | **Lint Passing**            | `npm run lint` passes              | Validation  |
+| 5   | **Code Reviewed**           | Tech Lead approved changes         | Code Review |
+| 6   | **Acceptance Criteria Met** | All AC verified                    | Tester      |
+| 7   | **No Regressions**          | Existing tests still pass          | Validation  |
 
 ### Item Fields When Done
 
@@ -70,25 +70,25 @@ A backlog item is **done** when it meets ALL of the following criteria:
 
 ## Priority Levels
 
-| Priority | Label | Meaning | Selection Order |
-|----------|-------|---------|-----------------|
-| P0 | `must` | Required for current phase, blocks other work | 1st |
-| P1 | `should` | Important for current phase, not blocking | 2nd |
-| P2 | `could` | Nice to have, can defer | 3rd |
-| P3 | `future` | Future consideration | 4th |
+| Priority | Label    | Meaning                                       | Selection Order |
+| -------- | -------- | --------------------------------------------- | --------------- |
+| P0       | `must`   | Required for current phase, blocks other work | 1st             |
+| P1       | `should` | Important for current phase, not blocking     | 2nd             |
+| P2       | `could`  | Nice to have, can defer                       | 3rd             |
+| P3       | `future` | Future consideration                          | 4th             |
 
 ---
 
 ## Story States
 
-| State | Meaning | Next States |
-|-------|---------|-------------|
-| `icebox` | Idea, not refined | → backlog |
-| `backlog` | Refined, not ready for sprint | → ready, archived |
-| `ready` | Meets DoR, can be pulled | → in_progress |
-| `in_progress` | Currently being worked | → done, rejected |
-| `done` | Meets DoD, completed | (terminal) |
-| `archived` | No longer relevant | (terminal) |
+| State         | Meaning                       | Next States       |
+| ------------- | ----------------------------- | ----------------- |
+| `icebox`      | Idea, not refined             | → backlog         |
+| `backlog`     | Refined, not ready for sprint | → ready, archived |
+| `ready`       | Meets DoR, can be pulled      | → in_progress     |
+| `in_progress` | Currently being worked        | → done, rejected  |
+| `done`        | Meets DoD, completed          | (terminal)        |
+| `archived`    | No longer relevant            | (terminal)        |
 
 ---
 
@@ -104,11 +104,13 @@ A backlog item is **done** when it meets ALL of the following criteria:
 ### Examples
 
 **Bad:**
+
 - "Search works"
 - "User can add items"
 - "Performance is good"
 
 **Good:**
+
 - "User can search items by name with results appearing in <1 second"
 - "Search supports fuzzy matching (typo 'laptpo' returns 'laptop')"
 - "Empty search shows helpful prompt, not error state"
@@ -118,6 +120,7 @@ A backlog item is **done** when it meets ALL of the following criteria:
 ### Format
 
 Use testable statements:
+
 ```
 Given [context]
 When [action]
@@ -125,6 +128,7 @@ Then [expected outcome]
 ```
 
 Or simple declarative statements:
+
 ```
 [Actor] can [action] with [outcome]
 ```
@@ -135,9 +139,9 @@ Or simple declarative statements:
 
 **Focused sprints**: Select exactly 1 item per sprint for deep team collaboration.
 
-| Approach | Items | Purpose |
-|----------|-------|---------|
-| Focused (default) | 1 | Full team works together dynamically based on item needs |
+| Approach          | Items | Purpose                                                  |
+| ----------------- | ----- | -------------------------------------------------------- |
+| Focused (default) | 1     | Full team works together dynamically based on item needs |
 
 ### Anti-Patterns
 
@@ -153,19 +157,19 @@ Flow adapts based on item size. Smaller items skip code review for faster iterat
 
 ### Flow by Size
 
-| Size | Flow | Skip |
-|------|------|------|
-| XS/S | Start → Implement → Validate → Close | Code review |
-| M | Start → Implement → Code Review → Validate → Close | - |
-| L/XL | Start → Design → Review → Implement → Code Review → Validate → Close | - |
+| Size | Flow                                                                 | Skip        |
+| ---- | -------------------------------------------------------------------- | ----------- |
+| XS/S | Start → Implement → Validate → Close                                 | Code review |
+| M    | Start → Implement → Code Review → Validate → Close                   | -           |
+| L/XL | Start → Design → Review → Implement → Code Review → Validate → Close | -           |
 
 ### Team (3 Agents)
 
-| Agent | Responsibility |
-|-------|----------------|
+| Agent     | Responsibility                                        |
+| --------- | ----------------------------------------------------- |
 | Tech Lead | Pre-flight, item selection, code review, sprint close |
-| Developer | Feature implementation |
-| Validator | Validation, acceptance criteria, backlog updates |
+| Developer | Feature implementation                                |
+| Validator | Validation, acceptance criteria, backlog updates      |
 
 ### Sprint JSON Structure
 
@@ -196,13 +200,13 @@ Flow adapts based on item size. Smaller items skip code review for faster iterat
 
 Estimate item size during planning:
 
-| Size | Time | Indicators |
-|------|------|------------|
-| XS | ~15 min | Trivial fix, 1-2 steps, single file |
-| S | ~30 min | Small feature, 2-3 steps, few files |
-| M | ~60 min | Medium feature, 3-5 steps, multiple files |
-| L | ~120 min | Complex feature, 5-7 steps, cross-cutting |
-| XL | ~240 min | Should be split into smaller items |
+| Size | Time     | Indicators                                |
+| ---- | -------- | ----------------------------------------- |
+| XS   | ~15 min  | Trivial fix, 1-2 steps, single file       |
+| S    | ~30 min  | Small feature, 2-3 steps, few files       |
+| M    | ~60 min  | Medium feature, 3-5 steps, multiple files |
+| L    | ~120 min | Complex feature, 5-7 steps, cross-cutting |
+| XL   | ~240 min | Should be split into smaller items        |
 
 ### Estimation Basis
 
@@ -214,6 +218,7 @@ Estimate item size during planning:
 ### Tracking
 
 Sprint items include:
+
 - `size`: Estimated size (XS, S, M, L, XL)
 - `cycleTimeMinutes`: Actual time from start to completion
 
@@ -225,11 +230,11 @@ Compare estimated vs actual to improve future estimates.
 
 Maintain a healthy buffer of ready items:
 
-| Buffer Level | Count | Action |
-|--------------|-------|--------|
-| Healthy | 3+ items | Ready to sprint |
-| Low | 1-2 items | Warning: run grooming soon |
-| Empty | 0 items | Blocked: must run grooming |
+| Buffer Level | Count     | Action                     |
+| ------------ | --------- | -------------------------- |
+| Healthy      | 3+ items  | Ready to sprint            |
+| Low          | 1-2 items | Warning: run grooming soon |
+| Empty        | 0 items   | Blocked: must run grooming |
 
 The aishore.sh script checks buffer during START and warns if low.
 
@@ -237,11 +242,11 @@ The aishore.sh script checks buffer during START and warns if low.
 
 ## Grooming Cadence
 
-| Activity | Frequency | Owner |
-|----------|-----------|-------|
+| Activity              | Frequency                          | Owner     |
+| --------------------- | ---------------------------------- | --------- |
 | Quick readiness check | Before each sprint (in START gate) | Tech Lead |
-| Quick-groom | On-demand via `--groom` flag | Tech Lead |
-| Architecture review | Every 3-5 sprints | Architect |
+| Quick-groom           | On-demand via `--groom` flag       | Tech Lead |
+| Architecture review   | Every 3-5 sprints                  | Architect |
 
 ---
 

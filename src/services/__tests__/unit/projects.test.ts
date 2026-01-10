@@ -3,11 +3,7 @@
  * C3-001: Collections/Projects service - Group items for workflows
  */
 
-import {
-  ProjectType,
-  ProjectStatus,
-  type ValidationError,
-} from '@/services/projects';
+import { ProjectType, ProjectStatus, type ValidationError } from '@/services/projects';
 
 // Import the service class for testing validation
 import { ProjectsService } from '@/services/projects';
@@ -91,9 +87,7 @@ describe('ProjectsService', () => {
       expect(result.success).toBe(false);
       if (!result.success) {
         expect(result.validationErrors).toBeDefined();
-        const nameError = result.validationErrors?.find(
-          (e: ValidationError) => e.field === 'name'
-        );
+        const nameError = result.validationErrors?.find((e: ValidationError) => e.field === 'name');
         expect(nameError).toBeDefined();
         expect(nameError?.message).toBe('Name is required');
       }
@@ -108,9 +102,7 @@ describe('ProjectsService', () => {
 
       expect(result.success).toBe(false);
       if (!result.success) {
-        const nameError = result.validationErrors?.find(
-          (e: ValidationError) => e.field === 'name'
-        );
+        const nameError = result.validationErrors?.find((e: ValidationError) => e.field === 'name');
         expect(nameError).toBeDefined();
       }
     });
@@ -124,9 +116,7 @@ describe('ProjectsService', () => {
 
       expect(result.success).toBe(false);
       if (!result.success) {
-        const typeError = result.validationErrors?.find(
-          (e: ValidationError) => e.field === 'type'
-        );
+        const typeError = result.validationErrors?.find((e: ValidationError) => e.field === 'type');
         expect(typeError).toBeDefined();
         expect(typeError?.message).toBe('Type is required');
       }
@@ -141,9 +131,7 @@ describe('ProjectsService', () => {
 
       expect(result.success).toBe(false);
       if (!result.success) {
-        const typeError = result.validationErrors?.find(
-          (e: ValidationError) => e.field === 'type'
-        );
+        const typeError = result.validationErrors?.find((e: ValidationError) => e.field === 'type');
         expect(typeError).toBeDefined();
         expect(typeError?.message).toContain('Type must be one of');
       }
@@ -459,8 +447,7 @@ describe('ProjectsService', () => {
     it('should calculate 0% for empty project', () => {
       const totalItems = 0;
       const processedItems = 0;
-      const percentage =
-        totalItems > 0 ? Math.round((processedItems / totalItems) * 100) : 0;
+      const percentage = totalItems > 0 ? Math.round((processedItems / totalItems) * 100) : 0;
 
       expect(percentage).toBe(0);
     });
@@ -468,8 +455,7 @@ describe('ProjectsService', () => {
     it('should calculate 50% for half processed', () => {
       const totalItems = 10;
       const processedItems = 5;
-      const percentage =
-        totalItems > 0 ? Math.round((processedItems / totalItems) * 100) : 0;
+      const percentage = totalItems > 0 ? Math.round((processedItems / totalItems) * 100) : 0;
 
       expect(percentage).toBe(50);
     });
@@ -477,8 +463,7 @@ describe('ProjectsService', () => {
     it('should calculate 100% for fully processed', () => {
       const totalItems = 10;
       const processedItems = 10;
-      const percentage =
-        totalItems > 0 ? Math.round((processedItems / totalItems) * 100) : 0;
+      const percentage = totalItems > 0 ? Math.round((processedItems / totalItems) * 100) : 0;
 
       expect(percentage).toBe(100);
     });
@@ -486,8 +471,7 @@ describe('ProjectsService', () => {
     it('should round percentage correctly', () => {
       const totalItems = 3;
       const processedItems = 1;
-      const percentage =
-        totalItems > 0 ? Math.round((processedItems / totalItems) * 100) : 0;
+      const percentage = totalItems > 0 ? Math.round((processedItems / totalItems) * 100) : 0;
 
       expect(percentage).toBe(33);
     });

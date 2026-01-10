@@ -154,10 +154,7 @@ export const ItemCard = React.memo(function ItemCard({
     >
       {/* Selection Checkbox */}
       {selectable && (
-        <div
-          className="flex items-center justify-center shrink-0"
-          onClick={handleCheckboxClick}
-        >
+        <div className="flex items-center justify-center shrink-0" onClick={handleCheckboxClick}>
           <label
             className={cn(
               'relative flex items-center justify-center',
@@ -204,9 +201,7 @@ export const ItemCard = React.memo(function ItemCard({
             loading="lazy"
           />
         ) : (
-          <Package
-            className={cn('text-muted-foreground', isCompact ? 'h-6 w-6' : 'h-8 w-8')}
-          />
+          <Package className={cn('text-muted-foreground', isCompact ? 'h-6 w-6' : 'h-8 w-8')} />
         )}
       </div>
 
@@ -304,12 +299,7 @@ export function ItemCardSkeleton({
       )}
 
       {/* Image placeholder */}
-      <div
-        className={cn(
-          'shrink-0 rounded-lg bg-muted',
-          isCompact ? 'h-12 w-12' : 'h-20 w-20'
-        )}
-      />
+      <div className={cn('shrink-0 rounded-lg bg-muted', isCompact ? 'h-12 w-12' : 'h-20 w-20')} />
 
       {/* Content placeholder */}
       <div className="flex-1 space-y-2">

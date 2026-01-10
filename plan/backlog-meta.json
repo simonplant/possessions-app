@@ -42,12 +42,7 @@
       "admin",
       "accessibility"
     ],
-    "priorities": [
-      "must",
-      "should",
-      "could",
-      "future"
-    ],
+    "priorities": ["must", "should", "could", "future"],
     "acceptanceCriteriaAdded": true,
     "acceptanceCriteriaEnhanced": true,
     "enhancedAt": "2026-01-07",

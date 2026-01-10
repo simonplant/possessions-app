@@ -67,7 +67,11 @@ export function Navbar({ user }: { user?: { name?: string | null; email?: string
               <span>Possessions</span>
             </Link>
 
-            <div className="hidden md:flex items-center gap-1" role="menubar" aria-label="Main menu">
+            <div
+              className="hidden md:flex items-center gap-1"
+              role="menubar"
+              aria-label="Main menu"
+            >
               {navItems.map((item) => {
                 const Icon = item.icon;
                 const active = isActive(item.href);
@@ -124,7 +128,12 @@ export function Navbar({ user }: { user?: { name?: string | null; email?: string
                       <Menu className="h-5 w-5" aria-hidden="true" />
                     </Button>
                   </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end" className="w-56" role="menu" aria-label="Navigation menu">
+                  <DropdownMenuContent
+                    align="end"
+                    className="w-56"
+                    role="menu"
+                    aria-label="Navigation menu"
+                  >
                     {navItems.map((item) => {
                       const Icon = item.icon;
                       const active = isActive(item.href);

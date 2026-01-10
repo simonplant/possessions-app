@@ -340,9 +340,7 @@ export function LocationPicker({ value, onChange, open, onOpenChange }: Location
 
         {/* Search Input */}
         <div className="relative">
-          <Search
-            className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground"
-          />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
             type="text"
             placeholder="Search locations..."
@@ -468,10 +466,7 @@ export function LocationPicker({ value, onChange, open, onOpenChange }: Location
                               ) : displayLocations.length > 0 ? (
                                 <div className="p-1">
                                   {displayLocations.map((location) => {
-                                    const isSelected = isLocationSelected(
-                                      property.id,
-                                      location.id
-                                    );
+                                    const isSelected = isLocationSelected(property.id, location.id);
                                     return (
                                       <button
                                         key={location.id}
@@ -488,9 +483,7 @@ export function LocationPicker({ value, onChange, open, onOpenChange }: Location
                                         aria-selected={isSelected}
                                         aria-label={`Select ${property.name}, ${location.name}`}
                                       >
-                                        <MapPin
-                                          className="h-4 w-4 shrink-0 text-muted-foreground"
-                                        />
+                                        <MapPin className="h-4 w-4 shrink-0 text-muted-foreground" />
                                         <span className="flex-1 truncate text-sm">
                                           {location.name}
                                         </span>
@@ -642,9 +635,7 @@ export function LocationPickerTrigger({
   disabled,
   placeholder = 'Select location...',
 }: LocationPickerTriggerProps) {
-  const PropertyIcon = value
-    ? PROPERTY_TYPE_ICONS[value.property.type] || FolderOpen
-    : MapPin;
+  const PropertyIcon = value ? PROPERTY_TYPE_ICONS[value.property.type] || FolderOpen : MapPin;
 
   return (
     <button

@@ -261,11 +261,7 @@ describe('PhotoService', () => {
     });
 
     it('should create pending upload without itemId', () => {
-      const pending = photoService.createPendingUpload(
-        'user-123',
-        'base64data',
-        'image/png'
-      );
+      const pending = photoService.createPendingUpload('user-123', 'base64data', 'image/png');
 
       expect(pending.itemId).toBeUndefined();
     });

@@ -35,7 +35,12 @@ jest.mock('next/navigation', () => ({
 // Mock LocalModeContext with mutable values
 let mockIsLocalMode = false;
 let mockLocalUser: { id: string; name: string; createdAt: Date } | null = null;
-let mockStats: { itemCount: number; propertyCount: number; containerCount: number; firstUseDate?: Date } | null = null;
+let mockStats: {
+  itemCount: number;
+  propertyCount: number;
+  containerCount: number;
+  firstUseDate?: Date;
+} | null = null;
 
 jest.mock('@/contexts/LocalModeContext', () => ({
   useLocalMode: () => ({

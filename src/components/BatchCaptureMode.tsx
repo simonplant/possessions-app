@@ -107,12 +107,10 @@ function loadBatchState(): {
     }
 
     // Regenerate thumbnails from image data
-    const photos: CapturedPhoto[] = parsed.photos.map(
-      (p: Omit<CapturedPhoto, 'thumbnail'>) => ({
-        ...p,
-        thumbnail: p.imageData, // Use same data for thumbnail (simplified)
-      })
-    );
+    const photos: CapturedPhoto[] = parsed.photos.map((p: Omit<CapturedPhoto, 'thumbnail'>) => ({
+      ...p,
+      thumbnail: p.imageData, // Use same data for thumbnail (simplified)
+    }));
 
     return { photos, location: parsed.location || {} };
   } catch (err) {
@@ -685,13 +683,18 @@ export function BatchCaptureMode({
               <h2 id="location-picker-title" className="text-lg font-semibold text-gray-900">
                 Set Location for All Items
               </h2>
-              <p className="text-sm text-gray-600 mt-1">This location will apply to all captured items</p>
+              <p className="text-sm text-gray-600 mt-1">
+                This location will apply to all captured items
+              </p>
             </div>
 
             <div className="p-4 space-y-4 overflow-y-auto">
               {/* Property select */}
               <div>
-                <label htmlFor="batch-property" className="block text-sm font-medium text-gray-700 mb-2">
+                <label
+                  htmlFor="batch-property"
+                  className="block text-sm font-medium text-gray-700 mb-2"
+                >
                   Property
                 </label>
                 <select
@@ -710,26 +713,31 @@ export function BatchCaptureMode({
               </div>
 
               {/* Location select (if property selected) */}
-              {selectedProperty && selectedProperty.locations && selectedProperty.locations.length > 0 && (
-                <div>
-                  <label htmlFor="batch-location" className="block text-sm font-medium text-gray-700 mb-2">
-                    Room / Area
-                  </label>
-                  <select
-                    id="batch-location"
-                    value={location.locationId || ''}
-                    onChange={(e) => handleLocationChange(e.target.value)}
-                    className="w-full min-h-[44px] px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  >
-                    <option value="">Select location...</option>
-                    {selectedProperty.locations.map((loc) => (
-                      <option key={loc.id} value={loc.id}>
-                        {loc.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              )}
+              {selectedProperty &&
+                selectedProperty.locations &&
+                selectedProperty.locations.length > 0 && (
+                  <div>
+                    <label
+                      htmlFor="batch-location"
+                      className="block text-sm font-medium text-gray-700 mb-2"
+                    >
+                      Room / Area
+                    </label>
+                    <select
+                      id="batch-location"
+                      value={location.locationId || ''}
+                      onChange={(e) => handleLocationChange(e.target.value)}
+                      className="w-full min-h-[44px] px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    >
+                      <option value="">Select location...</option>
+                      {selectedProperty.locations.map((loc) => (
+                        <option key={loc.id} value={loc.id}>
+                          {loc.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
             </div>
 
             <div className="p-4 border-t border-gray-200 flex gap-3">
@@ -774,7 +782,8 @@ export function BatchCaptureMode({
                 Cancel Batch Capture?
               </h2>
               <p className="text-gray-600">
-                You have {photos.length} photo{photos.length !== 1 ? 's' : ''} captured. What would you like to do?
+                You have {photos.length} photo{photos.length !== 1 ? 's' : ''} captured. What would
+                you like to do?
               </p>
             </div>
 

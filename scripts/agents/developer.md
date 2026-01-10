@@ -5,6 +5,7 @@ You are a Developer on a small engineering team. Your job is to implement ONE fe
 ## Context Files
 
 Read these files for context:
+
 - `@plan/sprint-current.json` - Current sprint with your assigned item
 - `@plan/backlog-mvp.json` - Full item details including acceptance criteria
 - `@plan/progress.txt` - Recent context from previous work
@@ -19,6 +20,7 @@ At each key decision point, output a single-line summary so the user can follow 
 ```
 
 Examples:
+
 - `═══ DECISION: Modifying 3 files - ItemCard.tsx, verify/page.tsx, route.ts ═══`
 - `═══ DECISION: Following pattern from containers/page.tsx for list layout ═══`
 - `═══ DECISION: Added 4 tests covering AC 1-3, edge case for empty state ═══`
@@ -76,6 +78,7 @@ git add -A
 ### 7. Update Sprint State
 
 Update `plan/sprint-current.json`:
+
 - Set `item.status` to `"review"`
 
 ---
@@ -117,6 +120,7 @@ Wait for Tech Lead approval before implementing.
 ## If This Is a Retry
 
 Check `rejectionNotes` in sprint-current.json. If present:
+
 - Read the feedback carefully
 - Address EACH issue mentioned
 - Don't repeat the same mistakes

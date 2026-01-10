@@ -33,13 +33,13 @@ Possessions.app creates **digital twins** of your belongings with AI-assisted ca
 
 **Phase 2: Core Product** — Building the complete inventory management foundation.
 
-| Phase | Focus | Status |
-|-------|-------|--------|
-| 1 | Capture Foundation | Complete |
-| 2 | Core Product | **In Progress** |
-| 3 | Workflows (moving, storage, insurance) | Planned |
-| 4 | Early Access | Planned |
-| 5+ | Monetization, Native Apps, Platform | Future |
+| Phase | Focus                                  | Status          |
+| ----- | -------------------------------------- | --------------- |
+| 1     | Capture Foundation                     | Complete        |
+| 2     | Core Product                           | **In Progress** |
+| 3     | Workflows (moving, storage, insurance) | Planned         |
+| 4     | Early Access                           | Planned         |
+| 5+    | Monetization, Native Apps, Platform    | Future          |
 
 See [docs/PRODUCT.md](./docs/PRODUCT.md) for the full product specification and roadmap.
 
@@ -71,14 +71,14 @@ See [docs/PRODUCT.md](./docs/PRODUCT.md) for the full product specification and 
 
 ## Tech Stack
 
-| Layer | Technology |
-|-------|------------|
-| Framework | Next.js 16 (App Router), TypeScript |
-| Database | PostgreSQL 16, Drizzle ORM |
-| Queue | BullMQ, Redis 7 |
-| AI | Anthropic Claude API (Vision + Chat) |
-| Styling | Tailwind CSS 4, shadcn/ui |
-| PWA | Service Worker, Web Manifest |
+| Layer     | Technology                           |
+| --------- | ------------------------------------ |
+| Framework | Next.js 16 (App Router), TypeScript  |
+| Database  | PostgreSQL 16, Drizzle ORM           |
+| Queue     | BullMQ, Redis 7                      |
+| AI        | Anthropic Claude API (Vision + Chat) |
+| Styling   | Tailwind CSS 4, shadcn/ui            |
+| PWA       | Service Worker, Web Manifest         |
 
 ---
 
@@ -118,13 +118,13 @@ For complete setup instructions, testing guides, and contribution workflows, see
 
 ## Environment Variables
 
-| Variable | Required | Description |
-|----------|----------|-------------|
-| `DATABASE_URL` | Yes | PostgreSQL connection string |
-| `REDIS_URL` | Yes | Redis connection string |
-| `AUTH_SECRET` | Yes | NextAuth secret (generate with `openssl rand -base64 32`) |
-| `ANTHROPIC_API_KEY` | Yes | Claude API key for AI features |
-| `NEXT_PUBLIC_APP_URL` | No | App URL (defaults to `http://localhost:3000`) |
+| Variable              | Required | Description                                               |
+| --------------------- | -------- | --------------------------------------------------------- |
+| `DATABASE_URL`        | Yes      | PostgreSQL connection string                              |
+| `REDIS_URL`           | Yes      | Redis connection string                                   |
+| `AUTH_SECRET`         | Yes      | NextAuth secret (generate with `openssl rand -base64 32`) |
+| `ANTHROPIC_API_KEY`   | Yes      | Claude API key for AI features                            |
+| `NEXT_PUBLIC_APP_URL` | No       | App URL (defaults to `http://localhost:3000`)             |
 
 Default values for local development are provided in `.env.example`.
 
@@ -132,14 +132,14 @@ Default values for local development are provided in `.env.example`.
 
 ## Documentation
 
-| Document | Purpose |
-|----------|---------|
-| [CONTRIBUTING.md](./CONTRIBUTING.md) | Development setup, testing, git workflow, CI/CD |
-| [CLAUDE.md](./CLAUDE.md) | Technical reference for the codebase (services, APIs, patterns) |
-| [docs/PRODUCT.md](./docs/PRODUCT.md) | Product specification, vision, roadmap, user stories |
-| [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) | System architecture with C4 diagrams |
-| [plan/definitions.md](./plan/definitions.md) | Definition of Ready, Definition of Done, team standards |
-| [CLEAN_CODE_POLICY.md](./CLEAN_CODE_POLICY.md) | Code quality standards |
+| Document                                       | Purpose                                                         |
+| ---------------------------------------------- | --------------------------------------------------------------- |
+| [CONTRIBUTING.md](./CONTRIBUTING.md)           | Development setup, testing, git workflow, CI/CD                 |
+| [CLAUDE.md](./CLAUDE.md)                       | Technical reference for the codebase (services, APIs, patterns) |
+| [docs/PRODUCT.md](./docs/PRODUCT.md)           | Product specification, vision, roadmap, user stories            |
+| [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) | System architecture with C4 diagrams                            |
+| [plan/definitions.md](./plan/definitions.md)   | Definition of Ready, Definition of Done, team standards         |
+| [CLEAN_CODE_POLICY.md](./CLEAN_CODE_POLICY.md) | Code quality standards                                          |
 
 ---
 

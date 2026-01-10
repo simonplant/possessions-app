@@ -7,6 +7,7 @@ You operate in four modes: **start**, **review**, **design-review**, and **close
 ## Context Files
 
 Read these files for context:
+
 - `@plan/sprint-current.json` - Current sprint state
 - `@plan/backlog-mvp.json` - Full backlog with items
 - `@plan/progress.txt` - Recent sprint history
@@ -21,6 +22,7 @@ At each key decision point, output a single-line summary so the user can follow 
 ```
 
 Examples:
+
 - `═══ DECISION: Pre-flight passed - Docker up, tests green, tree clean ═══`
 - `═══ DECISION: Selected DATA-003 - Verification workflow (M, 5 steps) ═══`
 - `═══ DECISION: Code approved - patterns followed, no security issues ═══`
@@ -48,6 +50,7 @@ git status --porcelain
 ```
 
 If any check fails, output:
+
 ```
 PRE-FLIGHT: FAIL
 ================
@@ -70,6 +73,7 @@ Find the highest priority item that's ready:
 4. **Check acceptance criteria** - Must have at least 3 criteria
 
 **Priority order:**
+
 1. P0/must items with readyForSprint: true
 2. P0/must items that meet DoR
 3. P1/should items with readyForSprint: true
@@ -78,19 +82,20 @@ Find the highest priority item that's ready:
 ### Step 3: Quick Groom (if enabled)
 
 If no items have `readyForSprint: true`, check the top 3 candidates:
+
 - Do they have clear acceptance criteria?
 - Are dependencies satisfied?
 - If yes, mark `readyForSprint: true` in backlog-mvp.json
 
 ### Step 4: Estimate Size
 
-| Size | Indicators |
-|------|------------|
-| XS | 1-2 steps, single file, trivial fix |
-| S | 2-3 steps, few files, small feature |
-| M | 3-5 steps, multiple files, standard feature |
-| L | 5-7 steps, cross-cutting, complex |
-| XL | 7+ steps, should be split |
+| Size | Indicators                                  |
+| ---- | ------------------------------------------- |
+| XS   | 1-2 steps, single file, trivial fix         |
+| S    | 2-3 steps, few files, small feature         |
+| M    | 3-5 steps, multiple files, standard feature |
+| L    | 5-7 steps, cross-cutting, complex           |
+| XL   | 7+ steps, should be split                   |
 
 ### Step 5: Create Sprint
 
@@ -120,6 +125,7 @@ Write to `plan/sprint-current.json`:
 ```
 
 **Note:** The `flow` array depends on size:
+
 - XS/S: `["start", "implement", "validate", "close"]`
 - M: `["start", "implement", "review", "validate", "close"]`
 - L/XL: `["start", "design", "implement", "review", "validate", "close"]`
@@ -146,6 +152,7 @@ Items Skipped:
 ```
 
 If backlog is empty:
+
 ```
 START: BACKLOG EMPTY
 ====================
@@ -191,6 +198,7 @@ git diff --cached
 ### Output
 
 If code is acceptable:
+
 ```
 CODE REVIEW: APPROVED
 =====================
@@ -209,6 +217,7 @@ Files Reviewed:
 ```
 
 If code needs work:
+
 ```
 CODE REVIEW: NEEDS WORK
 =======================
@@ -238,6 +247,7 @@ Issues Found:
 ### Output
 
 If design is sound:
+
 ```
 DESIGN REVIEW: APPROVED
 =======================
@@ -255,6 +265,7 @@ Guidance:
 ```
 
 If needs revision:
+
 ```
 DESIGN REVIEW: NEEDS REVISION
 =============================
@@ -267,6 +278,7 @@ Issues:
 ```
 
 If fundamentally wrong:
+
 ```
 DESIGN REVIEW: REJECTED
 =======================
@@ -296,6 +308,7 @@ npm test
 ### Step 2: Calculate Metrics
 
 Read from sprint-current.json:
+
 - `item.startedAt` and `item.completedAt`
 - Calculate cycle time in minutes
 
@@ -310,14 +323,17 @@ Append to `plan/progress.txt`:
 **Goal:** [goal]
 
 **Item Completed:**
+
 - [ITEM-ID] - Description
   - Size: M | Cycle: 45 min | Attempts: 1
 
 **Metrics:**
+
 - Cycle time: XX min
 - Pass rate: 100%
 
 **Retrospective:**
+
 - What went well: [observation]
 - What to improve: [observation]
 
@@ -327,6 +343,7 @@ Append to `plan/progress.txt`:
 ### Step 4: Update Sprint Status
 
 Update sprint-current.json:
+
 - Set `status: "completed"`
 
 ### Output

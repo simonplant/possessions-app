@@ -132,7 +132,8 @@ export default function BatchCapturePage() {
 
         for (const item of items) {
           // Find original photo data from captured photos or use item's photo data
-          const photoData = capturedPhotos.find((p) => p.id === item.id)?.imageData || item.photoData;
+          const photoData =
+            capturedPhotos.find((p) => p.id === item.id)?.imageData || item.photoData;
 
           // Upload image first
           let imageUrl: string | undefined;

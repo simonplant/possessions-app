@@ -531,10 +531,7 @@ describe('SyncService', () => {
 
       await syncService.pushChanges();
 
-      expect(mockFetch).toHaveBeenCalledWith(
-        '/api/items/item-123',
-        expect.any(Object)
-      );
+      expect(mockFetch).toHaveBeenCalledWith('/api/items/item-123', expect.any(Object));
     });
 
     it('should map property entity to correct endpoint', async () => {
@@ -543,10 +540,7 @@ describe('SyncService', () => {
 
       await syncService.pushChanges();
 
-      expect(mockFetch).toHaveBeenCalledWith(
-        '/api/properties/prop-123',
-        expect.any(Object)
-      );
+      expect(mockFetch).toHaveBeenCalledWith('/api/properties/prop-123', expect.any(Object));
     });
 
     it('should map location entity to correct endpoint', async () => {
@@ -555,10 +549,7 @@ describe('SyncService', () => {
 
       await syncService.pushChanges();
 
-      expect(mockFetch).toHaveBeenCalledWith(
-        '/api/locations/loc-123',
-        expect.any(Object)
-      );
+      expect(mockFetch).toHaveBeenCalledWith('/api/locations/loc-123', expect.any(Object));
     });
 
     it('should map container entity to correct endpoint', async () => {
@@ -567,10 +558,7 @@ describe('SyncService', () => {
 
       await syncService.pushChanges();
 
-      expect(mockFetch).toHaveBeenCalledWith(
-        '/api/containers/cont-123',
-        expect.any(Object)
-      );
+      expect(mockFetch).toHaveBeenCalledWith('/api/containers/cont-123', expect.any(Object));
     });
   });
 
@@ -649,8 +637,7 @@ describe('SyncService', () => {
     });
 
     it('should update lastSyncedAt on successful pull', async () => {
-      mockFetch
-        .mockResolvedValue({ ok: true, json: async () => [] });
+      mockFetch.mockResolvedValue({ ok: true, json: async () => [] });
 
       await syncService.pullChanges('user-123');
 
@@ -660,8 +647,7 @@ describe('SyncService', () => {
     });
 
     it('should set status to synced after successful pull with empty queue', async () => {
-      mockFetch
-        .mockResolvedValue({ ok: true, json: async () => [] });
+      mockFetch.mockResolvedValue({ ok: true, json: async () => [] });
 
       await syncService.pullChanges('user-123');
 

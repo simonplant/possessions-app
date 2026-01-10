@@ -194,7 +194,9 @@ describe('Navbar', () => {
     it('does not render user info or sign out when no user', () => {
       render(<Navbar />);
       expect(screen.queryByLabelText(/Signed in as/i)).not.toBeInTheDocument();
-      expect(screen.queryByRole('button', { name: 'Sign out of your account' })).not.toBeInTheDocument();
+      expect(
+        screen.queryByRole('button', { name: 'Sign out of your account' })
+      ).not.toBeInTheDocument();
     });
   });
 });

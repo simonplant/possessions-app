@@ -107,8 +107,14 @@ export default async function Dashboard() {
       </div>
 
       {/* Stats Grid */}
-      <section aria-label="Inventory statistics" className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Link href="/items" aria-label={`Total Items: ${itemsCount.count} items tracked. View all items`}>
+      <section
+        aria-label="Inventory statistics"
+        className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4"
+      >
+        <Link
+          href="/items"
+          aria-label={`Total Items: ${itemsCount.count} items tracked. View all items`}
+        >
           <Card className="hover:bg-accent/50 transition-colors cursor-pointer">
             <CardHeader className="flex flex-row items-center justify-between pb-2">
               <CardTitle className="text-sm font-medium text-muted-foreground">
@@ -134,7 +140,10 @@ export default async function Dashboard() {
           </CardContent>
         </Card>
 
-        <Link href="/properties" aria-label={`Properties: ${propertiesCount.count} locations managed. View all properties`}>
+        <Link
+          href="/properties"
+          aria-label={`Properties: ${propertiesCount.count} locations managed. View all properties`}
+        >
           <Card className="hover:bg-accent/50 transition-colors cursor-pointer">
             <CardHeader className="flex flex-row items-center justify-between pb-2">
               <CardTitle className="text-sm font-medium text-muted-foreground">
@@ -149,7 +158,10 @@ export default async function Dashboard() {
           </Card>
         </Link>
 
-        <Link href="/containers" aria-label={`Containers: ${storageCount.count} storage boxes. View all containers`}>
+        <Link
+          href="/containers"
+          aria-label={`Containers: ${storageCount.count} storage boxes. View all containers`}
+        >
           <Card className="hover:bg-accent/50 transition-colors cursor-pointer">
             <CardHeader className="flex flex-row items-center justify-between pb-2">
               <CardTitle className="text-sm font-medium text-muted-foreground">
@@ -171,7 +183,11 @@ export default async function Dashboard() {
           <CardTitle id="quick-actions-heading">Quick Actions</CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="flex flex-wrap gap-3" role="group" aria-labelledby="quick-actions-heading">
+          <div
+            className="flex flex-wrap gap-3"
+            role="group"
+            aria-labelledby="quick-actions-heading"
+          >
             <Button asChild className="min-h-[44px]">
               <Link href="/items/new">
                 <Plus className="mr-2 h-4 w-4" aria-hidden="true" />
@@ -297,11 +313,20 @@ export default async function Dashboard() {
               <CardTitle id="state-breakdown-heading">Items by State</CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="flex flex-wrap gap-2" role="list" aria-labelledby="state-breakdown-heading">
+              <div
+                className="flex flex-wrap gap-2"
+                role="list"
+                aria-labelledby="state-breakdown-heading"
+              >
                 {Object.entries(stateCounts)
                   .sort((a, b) => b[1] - a[1])
                   .map(([state, stateCount]) => (
-                    <Badge key={state} variant={getStateBadge(state)} className="text-sm py-1 px-3" role="listitem">
+                    <Badge
+                      key={state}
+                      variant={getStateBadge(state)}
+                      className="text-sm py-1 px-3"
+                      role="listitem"
+                    >
                       {state.replace('_', ' ').toLowerCase()}: {stateCount}
                     </Badge>
                   ))}
@@ -320,12 +345,17 @@ export default async function Dashboard() {
                   const categoryId = `category-${index}`;
                   return (
                     <div key={category} className="flex items-center gap-3">
-                      <div className="flex items-center justify-center w-6 h-6 rounded-full bg-primary/10 text-primary text-xs font-medium" aria-hidden="true">
+                      <div
+                        className="flex items-center justify-center w-6 h-6 rounded-full bg-primary/10 text-primary text-xs font-medium"
+                        aria-hidden="true"
+                      >
                         {index + 1}
                       </div>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center justify-between text-sm">
-                          <span id={categoryId} className="truncate">{category}</span>
+                          <span id={categoryId} className="truncate">
+                            {category}
+                          </span>
                           <span className="font-medium ml-2">{catCount}</span>
                         </div>
                         <div

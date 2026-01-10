@@ -35,7 +35,10 @@ const mockProperties = [
   { id: 'prop-3', name: 'Office', type: 'office' },
 ];
 
-const mockLocations: Record<string, { id: string; name: string; propertyId: string; floor?: string }[]> = {
+const mockLocations: Record<
+  string,
+  { id: string; name: string; propertyId: string; floor?: string }[]
+> = {
   'prop-1': [
     { id: 'loc-1', name: 'Living Room', propertyId: 'prop-1', floor: '1st Floor' },
     { id: 'loc-2', name: 'Kitchen', propertyId: 'prop-1', floor: '1st Floor' },
@@ -45,9 +48,7 @@ const mockLocations: Record<string, { id: string; name: string; propertyId: stri
     { id: 'loc-4', name: 'Shelf A', propertyId: 'prop-2' },
     { id: 'loc-5', name: 'Shelf B', propertyId: 'prop-2' },
   ],
-  'prop-3': [
-    { id: 'loc-6', name: 'Desk Area', propertyId: 'prop-3' },
-  ],
+  'prop-3': [{ id: 'loc-6', name: 'Desk Area', propertyId: 'prop-3' }],
 };
 
 // Helper to set up fetch mock
@@ -299,8 +300,8 @@ describe('LocationPicker', () => {
     await waitFor(() => {
       // Look for Living Room in the locations list (not the recent list)
       const locationOptions = screen.getAllByRole('option');
-      const livingRoomOption = locationOptions.find(
-        (opt) => opt.getAttribute('aria-label')?.includes('Living Room')
+      const livingRoomOption = locationOptions.find((opt) =>
+        opt.getAttribute('aria-label')?.includes('Living Room')
       );
       expect(livingRoomOption).toBeDefined();
       expect(livingRoomOption).toHaveAttribute('aria-selected', 'true');
@@ -470,7 +471,9 @@ describe('LocationPicker', () => {
 
     // Form should be hidden, add button should reappear
     expect(screen.queryByPlaceholderText('Enter location name...')).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Create new location in Home/i })).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: /Create new location in Home/i })
+    ).toBeInTheDocument();
   });
 
   it('saves selected location to recent list', async () => {
@@ -669,7 +672,9 @@ describe('LocationPicker', () => {
 
     // Property button (get by its aria label pattern)
     const homeButtons = screen.getAllByText('Home');
-    const propertyButton = homeButtons.find((el) => el.closest('button[aria-expanded]'))?.closest('button');
+    const propertyButton = homeButtons
+      .find((el) => el.closest('button[aria-expanded]'))
+      ?.closest('button');
     expect(propertyButton).toBeDefined();
     expect(propertyButton).toHaveClass('min-h-[44px]');
 
@@ -682,8 +687,8 @@ describe('LocationPicker', () => {
 
     // Get location buttons and check they have min-h-[44px]
     const locationOptions = screen.getAllByRole('option');
-    const locationButton = locationOptions.find(
-      (opt) => opt.getAttribute('aria-label')?.includes('Living Room')
+    const locationButton = locationOptions.find((opt) =>
+      opt.getAttribute('aria-label')?.includes('Living Room')
     );
     expect(locationButton).toBeDefined();
     expect(locationButton).toHaveClass('min-h-[44px]');
@@ -776,7 +781,9 @@ describe('LocationPicker', () => {
 
     // Get the Home property button with aria-expanded attribute
     const homeButtons = screen.getAllByText('Home');
-    const propertyButton = homeButtons.find((el) => el.closest('button[aria-expanded]'))?.closest('button');
+    const propertyButton = homeButtons
+      .find((el) => el.closest('button[aria-expanded]'))
+      ?.closest('button');
     expect(propertyButton).toBeDefined();
 
     // Expand Home
@@ -811,11 +818,7 @@ describe('LocationPickerTrigger', () => {
 
   it('renders with custom placeholder', () => {
     render(
-      <LocationPickerTrigger
-        value={null}
-        onClick={mockOnClick}
-        placeholder="Choose a room..."
-      />
+      <LocationPickerTrigger value={null} onClick={mockOnClick} placeholder="Choose a room..." />
     );
 
     expect(screen.getByText('Choose a room...')).toBeInTheDocument();
@@ -846,10 +849,7 @@ describe('LocationPickerTrigger', () => {
   it('has accessible label when no value selected', () => {
     render(<LocationPickerTrigger value={null} onClick={mockOnClick} />);
 
-    expect(screen.getByRole('button')).toHaveAttribute(
-      'aria-label',
-      'Select a location'
-    );
+    expect(screen.getByRole('button')).toHaveAttribute('aria-label', 'Select a location');
   });
 
   it('has accessible label when value is selected', () => {
@@ -879,13 +879,7 @@ describe('LocationPickerTrigger', () => {
   });
 
   it('applies custom className', () => {
-    render(
-      <LocationPickerTrigger
-        value={null}
-        onClick={mockOnClick}
-        className="custom-class"
-      />
-    );
+    render(<LocationPickerTrigger value={null} onClick={mockOnClick} className="custom-class" />);
 
     expect(screen.getByRole('button')).toHaveClass('custom-class');
   });

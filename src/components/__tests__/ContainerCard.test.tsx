@@ -22,7 +22,12 @@ jest.mock('next/link', () => ({
     'aria-describedby'?: string;
   }) {
     return (
-      <a href={href} className={className} aria-label={ariaLabel} aria-describedby={ariaDescribedby}>
+      <a
+        href={href}
+        className={className}
+        aria-label={ariaLabel}
+        aria-describedby={ariaDescribedby}
+      >
         {children}
       </a>
     );
@@ -185,7 +190,9 @@ describe('ContainerCard', () => {
 
     it('does not show expand button when container has no items', () => {
       render(<ContainerCard container={mockSealedContainer} />);
-      expect(screen.queryByRole('button', { name: /show contents preview/i })).not.toBeInTheDocument();
+      expect(
+        screen.queryByRole('button', { name: /show contents preview/i })
+      ).not.toBeInTheDocument();
     });
 
     it('expands to show contents on click', () => {
@@ -237,7 +244,10 @@ describe('ContainerCard', () => {
       expect(expandButton).toHaveAttribute('aria-expanded', 'false');
 
       fireEvent.click(expandButton);
-      expect(screen.getByRole('button', { name: /hide contents preview/i })).toHaveAttribute('aria-expanded', 'true');
+      expect(screen.getByRole('button', { name: /hide contents preview/i })).toHaveAttribute(
+        'aria-expanded',
+        'true'
+      );
     });
 
     it('has aria-controls pointing to contents region', () => {
@@ -305,7 +315,9 @@ describe('ContainerCard', () => {
 
     it('calls onClick when card is clicked and linkToDetail is false', () => {
       const handleClick = jest.fn();
-      render(<ContainerCard container={containerNoItems} linkToDetail={false} onClick={handleClick} />);
+      render(
+        <ContainerCard container={containerNoItems} linkToDetail={false} onClick={handleClick} />
+      );
       const card = screen.getByRole('button');
       fireEvent.click(card);
       expect(handleClick).toHaveBeenCalledWith(containerNoItems);
@@ -327,7 +339,9 @@ describe('ContainerCard', () => {
 
     it('supports keyboard activation with Enter when linkToDetail is false', () => {
       const handleClick = jest.fn();
-      render(<ContainerCard container={containerNoItems} linkToDetail={false} onClick={handleClick} />);
+      render(
+        <ContainerCard container={containerNoItems} linkToDetail={false} onClick={handleClick} />
+      );
       const card = screen.getByRole('button');
       fireEvent.keyDown(card, { key: 'Enter' });
       expect(handleClick).toHaveBeenCalledWith(containerNoItems);
@@ -335,7 +349,9 @@ describe('ContainerCard', () => {
 
     it('supports keyboard activation with Space when linkToDetail is false', () => {
       const handleClick = jest.fn();
-      render(<ContainerCard container={containerNoItems} linkToDetail={false} onClick={handleClick} />);
+      render(
+        <ContainerCard container={containerNoItems} linkToDetail={false} onClick={handleClick} />
+      );
       const card = screen.getByRole('button');
       fireEvent.keyDown(card, { key: ' ' });
       expect(handleClick).toHaveBeenCalledWith(containerNoItems);
@@ -396,7 +412,9 @@ describe('ContainerCard', () => {
     });
 
     it('accepts custom className', () => {
-      const { container } = render(<ContainerCard container={mockContainer} className="custom-class" />);
+      const { container } = render(
+        <ContainerCard container={mockContainer} className="custom-class" />
+      );
       const cardContent = container.querySelector('.custom-class');
       expect(cardContent).toBeInTheDocument();
     });

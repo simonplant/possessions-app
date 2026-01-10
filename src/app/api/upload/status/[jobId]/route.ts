@@ -17,10 +17,7 @@ export const GET = withAuth<{ jobId: string }>(async (request, context, params) 
   const job = await photoQueue.getJob(jobId);
 
   if (!job) {
-    return NextResponse.json(
-      { error: 'Job not found', code: 'JOB_NOT_FOUND' },
-      { status: 404 }
-    );
+    return NextResponse.json({ error: 'Job not found', code: 'JOB_NOT_FOUND' }, { status: 404 });
   }
 
   // Get job state

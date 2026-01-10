@@ -183,9 +183,7 @@ export function CategoryPicker({ value, onChange, open, onOpenChange }: Category
 
   // Get filtered recent categories (exclude current selection)
   const filteredRecent = recentCategories.filter(
-    (c) =>
-      c !== value &&
-      (searchQuery ? c.toLowerCase().includes(searchQuery.toLowerCase()) : true)
+    (c) => c !== value && (searchQuery ? c.toLowerCase().includes(searchQuery.toLowerCase()) : true)
   );
 
   return (
@@ -407,7 +405,7 @@ export function CategoryPickerTrigger({
   className,
   disabled,
 }: CategoryPickerTriggerProps) {
-  const Icon = value ? (CATEGORY_ICONS[value] || MoreHorizontal) : MoreHorizontal;
+  const Icon = value ? CATEGORY_ICONS[value] || MoreHorizontal : MoreHorizontal;
 
   return (
     <button

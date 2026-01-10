@@ -55,10 +55,7 @@ export const projects = pgTable(
     type: varchar('type', { length: 50 }).$type<ProjectType>().notNull(),
 
     // Status tracking
-    status: varchar('status', { length: 50 })
-      .$type<ProjectStatus>()
-      .notNull()
-      .default('active'),
+    status: varchar('status', { length: 50 }).$type<ProjectStatus>().notNull().default('active'),
 
     // Progress tracking
     totalItems: integer('total_items').default(0).notNull(),

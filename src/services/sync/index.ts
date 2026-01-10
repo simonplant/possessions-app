@@ -373,8 +373,7 @@ export class SyncService {
         await this.pushSingleChange(entry);
         processedIds.push(entry.id);
       } catch (error) {
-        const errorMessage =
-          error instanceof Error ? error.message : 'Unknown error';
+        const errorMessage = error instanceof Error ? error.message : 'Unknown error';
         errors.push(`${entry.entityType}/${entry.entityId}: ${errorMessage}`);
 
         // Update retry count
@@ -493,11 +492,12 @@ export class SyncService {
               // Check for conflicts using last-write-wins
               const cloudUpdatedAt = new Date(cloudItem.updatedAt);
               // Handle different timestamp fields for different entity types
-              const localUpdatedAt = 'updatedAt' in localItem
-                ? new Date(localItem.updatedAt)
-                : 'timestamp' in localItem
-                  ? new Date(localItem.timestamp)
-                  : new Date(0);
+              const localUpdatedAt =
+                'updatedAt' in localItem
+                  ? new Date(localItem.updatedAt)
+                  : 'timestamp' in localItem
+                    ? new Date(localItem.timestamp)
+                    : new Date(0);
 
               if (cloudUpdatedAt > localUpdatedAt) {
                 // Cloud is newer - update local
@@ -597,7 +597,9 @@ export class SyncService {
     db: ReturnType<typeof getLocalDB>,
     entityType: SyncEntityType,
     id: string
-  ): Promise<LocalItem | LocalProperty | LocalLocation | LocalContainer | LocalItemHistory | undefined> {
+  ): Promise<
+    LocalItem | LocalProperty | LocalLocation | LocalContainer | LocalItemHistory | undefined
+  > {
     if (!db) return undefined;
     switch (entityType) {
       case 'item':

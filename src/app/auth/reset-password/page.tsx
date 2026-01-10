@@ -34,14 +34,9 @@ function ResetPasswordForm() {
           </svg>
         </div>
         <h2 className="mt-6 text-3xl font-bold tracking-tight">Invalid link</h2>
-        <p className="mt-2 text-gray-600">
-          This password reset link is invalid or has expired.
-        </p>
+        <p className="mt-2 text-gray-600">This password reset link is invalid or has expired.</p>
         <div className="mt-6">
-          <Link
-            href="/auth/forgot-password"
-            className="text-blue-600 hover:text-blue-500"
-          >
+          <Link href="/auth/forgot-password" className="text-blue-600 hover:text-blue-500">
             Request a new reset link
           </Link>
         </div>
@@ -99,12 +94,7 @@ function ResetPasswordForm() {
             stroke="currentColor"
             aria-hidden="true"
           >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M5 13l4 4L19 7"
-            />
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
           </svg>
         </div>
         <h2 className="mt-6 text-3xl font-bold tracking-tight">Password reset</h2>

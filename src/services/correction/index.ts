@@ -56,9 +56,7 @@ export interface ValidationError {
 /**
  * Validation result
  */
-export type ValidationResult =
-  | { valid: true }
-  | { valid: false; errors: ValidationError[] };
+export type ValidationResult = { valid: true } | { valid: false; errors: ValidationError[] };
 
 /**
  * Fields that can be corrected (editable fields)
@@ -217,7 +215,8 @@ export class ItemCorrectionService {
 
     // Check quantity field if provided
     if ('quantity' in data && data.quantity !== null && data.quantity !== undefined) {
-      const quantity = typeof data.quantity === 'string' ? parseFloat(data.quantity) : data.quantity;
+      const quantity =
+        typeof data.quantity === 'string' ? parseFloat(data.quantity) : data.quantity;
       if (typeof quantity !== 'number' || isNaN(quantity)) {
         errors.push({ field: 'quantity', message: 'Quantity must be a valid number' });
       } else if (quantity < 0) {
@@ -226,9 +225,15 @@ export class ItemCorrectionService {
     }
 
     // Check purchasePrice field if provided
-    if ('purchasePrice' in data && data.purchasePrice !== null && data.purchasePrice !== undefined) {
+    if (
+      'purchasePrice' in data &&
+      data.purchasePrice !== null &&
+      data.purchasePrice !== undefined
+    ) {
       const price =
-        typeof data.purchasePrice === 'string' ? parseFloat(data.purchasePrice) : data.purchasePrice;
+        typeof data.purchasePrice === 'string'
+          ? parseFloat(data.purchasePrice)
+          : data.purchasePrice;
       if (typeof price !== 'number' || isNaN(price)) {
         errors.push({ field: 'purchasePrice', message: 'Purchase price must be a valid number' });
       } else if (price < 0) {

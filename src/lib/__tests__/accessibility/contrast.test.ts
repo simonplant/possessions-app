@@ -164,7 +164,10 @@ describe('App color pair compliance - Light mode', () => {
   const { light } = APP_COLOR_PAIRS;
 
   it('foreground on background passes normal text', () => {
-    const result = checkContrastHex(light.foregroundOnBackground.fg, light.foregroundOnBackground.bg);
+    const result = checkContrastHex(
+      light.foregroundOnBackground.fg,
+      light.foregroundOnBackground.bg
+    );
     expect(result?.passesNormalText).toBe(true);
     expect(result?.ratio).toBeGreaterThanOrEqual(WCAG_AA.NORMAL_TEXT);
   });

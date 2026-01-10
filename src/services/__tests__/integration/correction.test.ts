@@ -732,9 +732,7 @@ describe('ItemCorrectionService', () => {
 
   describe('Error Classes', () => {
     it('ItemCorrectionError should have name and errors', () => {
-      const error = new ItemCorrectionError('Test error', [
-        { field: 'name', message: 'Invalid' },
-      ]);
+      const error = new ItemCorrectionError('Test error', [{ field: 'name', message: 'Invalid' }]);
 
       expect(error.name).toBe('ItemCorrectionError');
       expect(error.message).toBe('Test error');

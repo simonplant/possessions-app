@@ -210,12 +210,9 @@ describe('useSync', () => {
         result.current.trackChange('item', 'item-123', 'create', { name: 'Test' });
       });
 
-      expect(mockSyncService.trackChange).toHaveBeenCalledWith(
-        'item',
-        'item-123',
-        'create',
-        { name: 'Test' }
-      );
+      expect(mockSyncService.trackChange).toHaveBeenCalledWith('item', 'item-123', 'create', {
+        name: 'Test',
+      });
     });
   });
 
@@ -355,9 +352,7 @@ describe('useSync', () => {
     });
 
     it('clears interval on unmount', () => {
-      const { unmount } = renderHook(() =>
-        useSync({ syncInterval: 5000, userId: 'user-123' })
-      );
+      const { unmount } = renderHook(() => useSync({ syncInterval: 5000, userId: 'user-123' }));
 
       unmount();
 

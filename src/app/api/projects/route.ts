@@ -15,7 +15,12 @@ export const GET = withAuth(async (request: NextRequest, { userId }) => {
   const { searchParams } = new URL(request.url);
   const includeArchived = searchParams.get('includeArchived') === 'true';
   const type = searchParams.get('type') as ProjectType | null;
-  const status = searchParams.get('status') as 'active' | 'paused' | 'completed' | 'cancelled' | null;
+  const status = searchParams.get('status') as
+    | 'active'
+    | 'paused'
+    | 'completed'
+    | 'cancelled'
+    | null;
 
   const result = await projectsService.getUserProjects(userId, {
     includeArchived,
@@ -49,14 +54,20 @@ export const POST = withAuth(async (request: NextRequest, { userId }) => {
 
   if (!body.name) {
     return NextResponse.json(
-      { error: 'Missing required field: name', validationErrors: [{ field: 'name', message: 'Name is required' }] },
+      {
+        error: 'Missing required field: name',
+        validationErrors: [{ field: 'name', message: 'Name is required' }],
+      },
       { status: 400 }
     );
   }
 
   if (!body.type) {
     return NextResponse.json(
-      { error: 'Missing required field: type', validationErrors: [{ field: 'type', message: 'Type is required' }] },
+      {
+        error: 'Missing required field: type',
+        validationErrors: [{ field: 'type', message: 'Type is required' }],
+      },
       { status: 400 }
     );
   }
@@ -64,7 +75,12 @@ export const POST = withAuth(async (request: NextRequest, { userId }) => {
   const validTypes = Object.values(ProjectType);
   if (!validTypes.includes(body.type as ProjectType)) {
     return NextResponse.json(
-      { error: `Invalid type. Must be one of: ${validTypes.join(', ')}`, validationErrors: [{ field: 'type', message: `Type must be one of: ${validTypes.join(', ')}` }] },
+      {
+        error: `Invalid type. Must be one of: ${validTypes.join(', ')}`,
+        validationErrors: [
+          { field: 'type', message: `Type must be one of: ${validTypes.join(', ')}` },
+        ],
+      },
       { status: 400 }
     );
   }
@@ -79,7 +95,10 @@ export const POST = withAuth(async (request: NextRequest, { userId }) => {
 
   if (!result.success) {
     if (result.validationErrors) {
-      return NextResponse.json({ error: result.error, validationErrors: result.validationErrors }, { status: 400 });
+      return NextResponse.json(
+        { error: result.error, validationErrors: result.validationErrors },
+        { status: 400 }
+      );
     }
     return ApiError.internal(result.error);
   }

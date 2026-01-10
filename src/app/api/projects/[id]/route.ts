@@ -69,7 +69,10 @@ export const PATCH = withAuth<RouteParams>(async (request: NextRequest, { userId
 
   if (!result.success) {
     if (result.validationErrors) {
-      return NextResponse.json({ error: result.error, validationErrors: result.validationErrors }, { status: 400 });
+      return NextResponse.json(
+        { error: result.error, validationErrors: result.validationErrors },
+        { status: 400 }
+      );
     }
     return ApiError.internal(result.error);
   }

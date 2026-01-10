@@ -4,7 +4,12 @@
  * Tests for category assignment and management operations
  */
 
-import { CategorizationService, CATEGORY_TAXONOMY, getPredefinedCategories, isPredefinedCategory } from '@/services/categorization';
+import {
+  CategorizationService,
+  CATEGORY_TAXONOMY,
+  getPredefinedCategories,
+  isPredefinedCategory,
+} from '@/services/categorization';
 import {
   getTestDb,
   cleanDatabase,
@@ -274,7 +279,10 @@ describe('CategorizationService', () => {
       const uncategorized = await service.getUncategorizedItems(testUserId);
 
       expect(uncategorized).toHaveLength(2);
-      expect(uncategorized.map((i) => i.name).sort()).toEqual(['Uncategorized 1', 'Uncategorized 2']);
+      expect(uncategorized.map((i) => i.name).sort()).toEqual([
+        'Uncategorized 1',
+        'Uncategorized 2',
+      ]);
     });
   });
 

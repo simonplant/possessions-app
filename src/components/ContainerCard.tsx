@@ -103,14 +103,11 @@ export const ContainerCard = React.memo(function ContainerCard({
   const previewItems = container.items?.slice(0, 5) || [];
   const hasMoreItems = itemCount > 5;
 
-  const handleExpandToggle = React.useCallback(
-    (e: React.MouseEvent | React.KeyboardEvent) => {
-      e.preventDefault();
-      e.stopPropagation();
-      setIsExpanded((prev) => !prev);
-    },
-    []
-  );
+  const handleExpandToggle = React.useCallback((e: React.MouseEvent | React.KeyboardEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsExpanded((prev) => !prev);
+  }, []);
 
   const handleCardClick = React.useCallback(() => {
     onClick?.(container);
@@ -162,9 +159,7 @@ export const ContainerCard = React.memo(function ContainerCard({
         )}
         aria-hidden="true"
       >
-        <Package
-          className={cn('text-primary', isListVariant ? 'h-6 w-6' : 'h-5 w-5')}
-        />
+        <Package className={cn('text-primary', isListVariant ? 'h-6 w-6' : 'h-5 w-5')} />
       </div>
 
       {/* Content */}
