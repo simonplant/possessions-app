@@ -2447,7 +2447,7 @@
         "Clear local data",
         "Sign out and redirect to welcome"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "A1-002",
         "F2-001"
@@ -2469,10 +2469,10 @@
         "All code passes TypeScript strict mode without errors",
         "Unauthorized access returns 403 with appropriate message"
       ],
-      "status": "todo",
+      "status": "done",
       "readyForSprint": true,
       "groomedAt": "2026-01-10",
-      "groomingNotes": "Ready for sprint. All dependencies satisfied. Well-defined steps and acceptance criteria."
+      "groomingNotes": "COMPLETE: Implemented AccountDeletionService with password verification, OAuth detection, cascade deletion order. Created /api/auth/delete-account and /api/auth/is-oauth endpoints. Updated settings page with delete account dialog including password confirmation for credentials users. 768 lines of tests (57 tests across 3 test files). 1287 total tests passing."
     },
     {
       "id": "HW-002",

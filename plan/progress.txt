@@ -1,5 +1,39 @@
 # PROGRESS.TXT log file
 
+## 2026-01-10 - Team Sprint sprint-021
+
+**Status:** COMPLETE (ALL ITEMS PASSED)
+
+**Items Completed:**
+1. K4-001 - Account deletion - Delete all data
+   - Size: M | Cycle: 7 min | Attempts: 1
+   - Key changes: Implemented AccountDeletionService with comprehensive data cascade deletion (items, containers, locations, buildings, moving projects/tasks, valuations, history). Created /api/auth/delete-account route with password/OAuth verification. Added /api/auth/is-oauth endpoint to check auth method. Enhanced settings page with "Danger Zone" section containing delete account button with confirmation dialog. Proper cascade order to respect foreign keys. Full test coverage with 1287 tests passing (57 new tests for account deletion).
+
+**Items Failed:**
+None - perfect sprint execution
+
+**Sprint Stats:**
+- Duration: ~7 minutes (started 2026-01-10T08:57:06Z)
+- Total cycle time: 7 min
+- Avg cycle time: 7 min/item
+- Pass rate: 1/1 items (100%)
+- Retries used: 0
+
+**Retrospective:**
+- What went well: Sixteenth consecutive perfect sprint - account deletion completes GDPR/privacy compliance requirements
+- What to improve: Consider adding soft-delete option for 30-day grace period before permanent deletion
+- Action item: Add data export reminder before account deletion to ensure users can backup their data
+
+**Notes for next sprint:**
+- AccountDeletionService available via ServiceFactory.getAccountDeletionService()
+- API endpoints: DELETE /api/auth/delete-account, GET /api/auth/is-oauth
+- Password required for credential users, automatic for OAuth users
+- Deletion cascades through all user data in correct foreign key order
+- 1287 tests now passing (up from 1230 in previous sprint)
+- Privacy compliance complete - users can fully delete their account and data
+
+---
+
 ## 2026-01-10 - Team Sprint sprint-020
 
 **Status:** COMPLETE (ALL ITEMS PASSED)

@@ -8,7 +8,7 @@ import { ServiceFactory } from '@/lib/service-factory';
 // Threshold for streaming export (items)
 const STREAMING_THRESHOLD = 1000;
 
-// GET /api/export - Export inventory as CSV or JSON
+// GET /api/export - Export inventory as CSV, JSON, or PDF
 export const GET = withAuth(async (request, { userId }) => {
   const url = new URL(request.url);
   const format = url.searchParams.get('format') || 'csv';
@@ -53,6 +53,24 @@ export const GET = withAuth(async (request, { userId }) => {
         },
       });
     }
+  } else if (format === 'pdf') {
+    const pdfService = ServiceFactory.getInstance().getPDFReportService();
+
+    // Check if PDF can be generated (limit to 1000 items)
+    const validation = await pdfService.canGeneratePDF(userId);
+    if (!validation.canGenerate) {
+      return ApiError.badRequest(validation.reason || 'Unable to generate PDF');
+    }
+
+    // Generate PDF report
+    const pdfBuffer = await pdfService.generatePDF({ userId });
+
+    return new NextResponse(pdfBuffer, {
+      headers: {
+        'Content-Type': 'application/pdf',
+        'Content-Disposition': `attachment; filename="inventory-report-${new Date().toISOString().split('T')[0]}.pdf"`,
+      },
+    });
   } else if (format === 'json') {
     // Fetch all items with location relationships
     const userItems = (await db.query.items.findMany({

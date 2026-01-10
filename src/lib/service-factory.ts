@@ -20,6 +20,7 @@ import { StripeService } from '@/services/stripe';
 import { UndoService } from '@/services/undo';
 import { ExportService } from '@/services/export';
 import { AccountDeletionService } from '@/services/account-deletion';
+import { PDFReportService } from '@/services/pdf-report';
 
 /**
  * Service Factory
@@ -131,5 +132,9 @@ export class ServiceFactory {
 
   getAccountDeletionService(): AccountDeletionService {
     return new AccountDeletionService(this.database);
+  }
+
+  getPDFReportService(): PDFReportService {
+    return new PDFReportService(this.database);
   }
 }
