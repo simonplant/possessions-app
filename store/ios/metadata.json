@@ -1,0 +1,99 @@
+{
+  "appId": "app.possessions.inventory",
+  "appName": "Possessions - Inventory Management",
+  "subtitle": "Track Your Belongings with AI",
+  "primaryCategory": "Utilities",
+  "secondaryCategory": "Lifestyle",
+  "contentRating": "4+",
+  "supportUrl": "https://possessions.app/support",
+  "privacyPolicyUrl": "https://possessions.app/privacy",
+  "marketingUrl": "https://possessions.app",
+  "description": {
+    "short": "AI-powered personal inventory management for your home",
+    "full": "Possessions helps you catalog, organize, and track everything you own. Whether you're preparing for a move, managing insurance documentation, or simply want to know where your belongings are, Possessions makes it effortless.\n\nKEY FEATURES:\n\n* AI-Powered Capture - Snap a photo and let AI automatically identify items, suggest categories, and estimate values. Add items in under 10 seconds.\n\n* Smart Organization - Organize items by location (rooms, storage units), containers (boxes, bins), and categories. Create a digital map of everything you own.\n\n* Moving Made Easy - Plan and execute moves with packing workflows, QR-coded boxes, and room-by-room checklists. Know exactly what's in every box.\n\n* Insurance Ready - Generate detailed inventory reports for insurance claims. Every item includes photos, values, and location history.\n\n* Find Anything Fast - Natural language search finds items instantly. Ask \"Where is my passport?\" and get the answer with photo proof.\n\n* Verification System - Keep your inventory accurate with periodic verification prompts. Know your data is current.\n\n* Storage Unit Management - Track what's in long-term storage with zone-based organization and retrieval workflows.\n\n* Data Ownership - Export your data anytime in CSV, PDF, or JSON formats. Your inventory belongs to you.\n\n* Offline First - Works without internet. Sync when you're back online.\n\n* Secure & Private - Face ID/Touch ID protection. Your data stays on your device until you choose to sync.\n\nPERFECT FOR:\n- Homeowners tracking belongings\n- Renters documenting possessions\n- People preparing for a move\n- Insurance documentation\n- Storage unit management\n- Estate planning\n\nGET STARTED FREE:\nCatalog up to 50 items free. Upgrade to Personal ($49.99/year) for unlimited items and one property, or Premium ($99.99/year) for multiple properties, AI chat, and priority support.\n\nStart organizing your possessions today!"
+  },
+  "keywords": [
+    "inventory",
+    "home inventory",
+    "possessions",
+    "belongings",
+    "moving",
+    "insurance",
+    "organization",
+    "storage",
+    "catalog",
+    "asset tracking"
+  ],
+  "whatsNew": {
+    "version": "1.0.0",
+    "releaseNotes": "Initial release of Possessions!\n\n- AI-powered item capture with photo recognition\n- Smart organization by location and container\n- Moving workflow with packing plans and QR labels\n- Insurance-ready reports with photos and values\n- Natural language search\n- Offline support with cloud sync\n- Face ID / Touch ID security\n- Export in CSV, PDF, or JSON"
+  },
+  "pricing": {
+    "model": "freemium",
+    "freeTier": {
+      "items": 50,
+      "properties": 1,
+      "features": ["Basic capture", "Search", "Export"]
+    },
+    "personalTier": {
+      "priceUSD": 49.99,
+      "period": "year",
+      "items": "unlimited",
+      "properties": 1,
+      "features": ["All free features", "Unlimited items", "Moving workflows", "Insurance reports"]
+    },
+    "premiumTier": {
+      "priceUSD": 99.99,
+      "period": "year",
+      "items": "unlimited",
+      "properties": "unlimited",
+      "features": ["All personal features", "Multiple properties", "AI chat assistant", "Priority support"]
+    }
+  },
+  "ageRating": {
+    "rating": "4+",
+    "descriptors": []
+  },
+  "appPrivacy": {
+    "dataTypes": [
+      {
+        "type": "Photos",
+        "purpose": "App Functionality",
+        "linkedToUser": true,
+        "tracking": false
+      },
+      {
+        "type": "User Content",
+        "purpose": "App Functionality",
+        "linkedToUser": true,
+        "tracking": false
+      },
+      {
+        "type": "Identifiers",
+        "purpose": "App Functionality",
+        "linkedToUser": true,
+        "tracking": false
+      },
+      {
+        "type": "Usage Data",
+        "purpose": "Analytics",
+        "linkedToUser": false,
+        "tracking": false
+      }
+    ],
+    "privacyPractices": {
+      "dataCollection": "minimal",
+      "thirdPartySharing": false,
+      "dataEncryption": true
+    }
+  },
+  "localizations": {
+    "en-US": {
+      "name": "Possessions - Inventory Management",
+      "subtitle": "Track Your Belongings with AI",
+      "description": "See full description above",
+      "keywords": "inventory,home inventory,possessions,belongings,moving,insurance,organization,storage,catalog,asset tracking",
+      "whatsNew": "See whatsNew above"
+    }
+  }
+}

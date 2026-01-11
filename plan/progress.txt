@@ -2114,3 +2114,31 @@ Explored the codebase and found that `moveItem` is already implemented in
   - E1-002 (Move item flow UI)
   - UI-004 (Location browser)
 - All are "must" priority Phase 1 items with satisfied dependencies
+
+---
+
+## 2026-01-11 - Sprint 043
+
+**Feature:** HW-001 - Network printer support - Print labels via browser
+
+**Status:** COMPLETE
+
+**Goal:** Enable users to print container labels directly from the app using network printers with fallback to PDF download
+
+**Implementation Summary:**
+Implemented browser-based printing for container labels with print-optimized CSS and PDF download fallback.
+
+**Item Completed:**
+- HW-001 - Network printer support - Print labels via browser
+  - Size: M | Cycle: 14 min | Attempts: 1
+
+**Metrics:**
+- Cycle time: 14 min
+- Pass rate: 100%
+- Attempts: 1
+
+**Retrospective:**
+- What went well: Fast implementation leveraging existing WF-004 label generation. Browser print API worked well across browsers.
+- What to improve: Could consider adding print preview modal in future enhancement.
+
+**Validation:** Type-check ✅ | Lint ✅ | Tests ✅ (2326 passed)

@@ -302,7 +302,7 @@
         "Handle print dialog and confirmation",
         "Fall back to PDF download if printing unavailable"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "WF-004"
       ],
@@ -321,7 +321,7 @@
         "All code passes TypeScript strict mode without errors",
         "Fallback behavior when hardware unavailable"
       ],
-      "status": "todo",
+      "status": "done",
       "readyForSprint": true,
       "groomedAt": "2026-01-10",
       "groomingNotes": "Ready for sprint. All dependencies satisfied."

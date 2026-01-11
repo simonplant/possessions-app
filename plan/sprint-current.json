@@ -1,28 +1,29 @@
 {
-  "sprintId": "sprint-043",
-  "startedAt": "2026-01-11T17:33:00Z",
+  "sprintId": "sprint-044",
+  "startedAt": "2026-01-11T17:55:00Z",
   "completedAt": null,
-  "status": "in_progress",
-  "goal": "Enable users to print container labels directly from the app using network printers with fallback to PDF download",
+  "status": "review",
+  "goal": "Submit the Possessions app to iOS App Store and Google Play Store for review and launch",
   "item": {
-    "id": "HW-001",
-    "title": "Network printer support - Print labels via browser",
-    "size": "M",
+    "id": "HW-008",
+    "title": "App store deployment - iOS and Android submission",
+    "size": "L",
     "status": "review",
     "attempts": 0,
     "maxAttempts": 2,
     "rejectionNotes": null,
-    "selectedAt": "2026-01-11T17:33:00Z",
-    "startedAt": "2026-01-11T10:33:19-07:00",
+    "selectedAt": "2026-01-11T17:55:00Z",
+    "startedAt": "2026-01-11T11:05:31-07:00",
     "completedAt": null,
     "cycleTimeMinutes": null
   },
   "flow": [
     "start",
+    "design",
     "implement",
     "review",
     "validate",
     "close"
   ],
-  "notes": "Implement browser print API integration for container labels. Existing WF-004 generates QR codes and label content. Add print button to container detail screen. Create print-optimized CSS for label sizes (4x6, 2x4). Use window.print() with @media print styles. Fall back to PDF download if print not supported. Test print preview across Chrome, Safari, Firefox, Edge."
+  "notes": "Final MVP item. Dependency HW-002 (Capacitor native wrapper) is complete. Primary deliverables: 1) App Store listing with descriptions, keywords, screenshots for iOS. 2) Play Store listing with feature graphics for Android. 3) Screenshots showing key features (dashboard, capture, search, containers, moving). 4) Preview video demonstrating core workflows. 5) Submit both for review. Note: This is a deployment task - most work is asset preparation and store configuration, not code. Consider using existing UI for screenshots. App icons already in place from HW-002."
 }
