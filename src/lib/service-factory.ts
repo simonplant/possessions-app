@@ -29,6 +29,7 @@ import { NfcService } from '@/services/nfc';
 import { BarcodeService, getBarcodeService } from '@/services/barcode';
 import { ProductLookupService, getProductLookupService } from '@/services/product-lookup';
 import { DeepLinkService } from '@/services/deep-link';
+import { PendingActionService } from '@/services/pending-action';
 
 /**
  * Service Factory
@@ -176,5 +177,9 @@ export class ServiceFactory {
 
   getDeepLinkService(): DeepLinkService {
     return new DeepLinkService(this.database);
+  }
+
+  getPendingActionService(): PendingActionService {
+    return new PendingActionService(this.database);
   }
 }

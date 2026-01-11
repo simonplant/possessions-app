@@ -2783,9 +2783,9 @@
         "Error handling for API failures with user-friendly messages"
       ],
       "status": "todo",
-      "readyForSprint": false,
-      "groomedAt": "2026-01-10",
-      "groomingNotes": "NOT READY - Blocked by INT-003 (MCP server)."
+      "readyForSprint": true,
+      "groomedAt": "2026-01-11",
+      "groomingNotes": "Ready for sprint. Dependency INT-003 (MCP server) is complete. PendingAction schema exists at src/db/schema/pending-actions.ts with types, status enum, and data structures. MCP server already creates pending actions via requestAdd/requestMove tools. Remaining work: PendingActionService for confirm/reject/expire/execute logic, API routes at /api/pending-actions, notification badge in app. Use existing schema - no DB changes needed."
     },
     {
       "id": "DATA-004",

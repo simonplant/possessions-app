@@ -18,6 +18,7 @@ import {
   Keyboard,
 } from 'lucide-react';
 import { SyncStatusIndicator } from '@/components/SyncStatusIndicator';
+import { PendingActionsBadge } from '@/components/PendingActionsBadge';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -99,6 +100,9 @@ export function Navbar({ user }: { user?: { name?: string | null; email?: string
           </div>
 
           <div className="flex items-center gap-4">
+            {/* Pending actions badge - shows when AI agents have requested actions (INT-004) */}
+            {user && <PendingActionsBadge className="hidden sm:flex" />}
+
             {/* Keyboard shortcuts button - visible on desktop */}
             <Button
               variant="ghost"

@@ -3,11 +3,13 @@ import { db } from '@/db/client';
 import { items, buildings } from '@/db/schema';
 import { eq, count, sql } from 'drizzle-orm';
 import { RecentItemsService } from '@/services/recent-items';
+import { PendingActionService } from '@/services/pending-action';
 import Link from 'next/link';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Package, DollarSign, Home, Archive, Plus, Camera, ArrowRight } from 'lucide-react';
+import { PendingActionsNotification } from '@/components/PendingActionsNotification';
 
 export default async function Dashboard() {
   const session = await auth();
@@ -84,6 +86,11 @@ export default async function Dashboard() {
     includeAdded: true,
   });
 
+  // Get pending actions from AI agents (INT-004)
+  const pendingActionService = new PendingActionService(db);
+  await pendingActionService.expirePendingActions(); // Expire any past-due actions
+  const pendingActions = await pendingActionService.getPending(userId);
+
   const getStateBadge = (state: string) => {
     const variants: Record<string, 'default' | 'secondary' | 'destructive' | 'outline'> = {
       ACTIVE: 'default',
@@ -105,6 +112,28 @@ export default async function Dashboard() {
           Welcome back, {session?.user?.name || session?.user?.email}
         </p>
       </div>
+
+      {/* Pending Actions from AI Agents (INT-004) */}
+      {pendingActions.length > 0 && (
+        <PendingActionsNotification
+          initialActions={pendingActions.map((a) => ({
+            id: a.id,
+            actionType: a.actionType as 'ADD_ITEM' | 'MOVE_ITEM',
+            status: a.status as 'PENDING' | 'CONFIRMED' | 'REJECTED' | 'EXPIRED',
+            data: a.data as {
+              name?: string;
+              itemName?: string;
+              category?: string;
+              toBuildingId?: string;
+              reason?: string;
+            },
+            agentMessage: a.agentMessage,
+            createdAt: a.createdAt.toISOString(),
+            expiresAt: a.expiresAt.toISOString(),
+          }))}
+          maxDisplay={3}
+        />
+      )}
 
       {/* Stats Grid */}
       <section
