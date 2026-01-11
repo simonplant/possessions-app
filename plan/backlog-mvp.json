@@ -3403,7 +3403,7 @@
         "Return JSON with status, timestamp, and individual check results",
         "Return appropriate HTTP status codes (200 OK, 503 Service Unavailable)"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [],
       "acceptanceCriteria": [
         "GET /api/health returns 200 when all services healthy",
@@ -3415,10 +3415,10 @@
         "Endpoint does not require authentication",
         "Health check does not create database load (simple connectivity test only)"
       ],
-      "status": "todo",
-      "readyForSprint": true,
+      "status": "done",
+      "readyForSprint": false,
       "groomedAt": "2026-01-11",
-      "groomingNotes": "Required by all cloud platforms for load balancer health checks. Keep simple - just connectivity, not deep health. Add version info from package.json for debugging."
+      "groomingNotes": "COMPLETE: Health check endpoint at /api/health with database (SELECT 1) and Redis (PING) connectivity checks. Returns 200/503 with JSON response including status, timestamp, version, uptime, and individual check results with latency. 5-second timeout on Redis. No auth required. 23 comprehensive unit tests."
     },
     {
       "id": "DEPLOY-003",

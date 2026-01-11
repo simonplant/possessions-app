@@ -1,18 +1,18 @@
 {
-  "sprintId": "sprint-052",
-  "startedAt": "2026-01-11T23:30:00Z",
-  "status": "review",
-  "goal": "Implement health check endpoint for load balancer integration and container orchestration",
+  "sprintId": "sprint-053",
+  "startedAt": "2026-01-12T06:30:00Z",
+  "status": "in_progress",
+  "goal": "Ensure consistent Node.js version across development and deployment environments",
   "item": {
-    "id": "DEPLOY-002",
-    "title": "Health check endpoint - Database and Redis connectivity check for load balancers",
-    "size": "S",
+    "id": "DEPLOY-009",
+    "title": "Node version enforcement - Ensure consistent Node.js version",
+    "size": "XS",
     "status": "review",
     "attempts": 0,
     "maxAttempts": 2,
     "rejectionNotes": null,
-    "selectedAt": "2026-01-11T23:30:00Z",
-    "startedAt": "2026-01-11T16:31:14-07:00",
+    "selectedAt": "2026-01-12T06:30:00Z",
+    "startedAt": "2026-01-11T16:38:07-07:00",
     "completedAt": null,
     "cycleTimeMinutes": null
   },
@@ -22,5 +22,5 @@
     "validate",
     "close"
   ],
-  "notes": "Health check endpoint required by Dockerfile (created in sprint-051). Check database with simple query, Redis with PING. Return 200/503 with JSON status. No auth required. Keep lightweight."
+  "notes": "XS item per grooming notes - 2 minute fix. Create .nvmrc with Node 20 LTS, add engines to package.json, document in README. Prevents deployment issues from Node version mismatch."
 }
