@@ -31,7 +31,17 @@ export const ApiError = {
   notFound: (resource = 'Resource') =>
     NextResponse.json({ error: `${resource} not found` }, { status: 404 }),
 
-  badRequest: (message = 'Bad request') => NextResponse.json({ error: message }, { status: 400 }),
+  badRequest: (message = 'Bad request', fields?: string[]) =>
+    NextResponse.json(
+      { error: message, ...(fields && { fields }) },
+      { status: 400 }
+    ),
+
+  conflict: (message = 'Resource already exists', existingId?: string) =>
+    NextResponse.json(
+      { error: message, code: 'CONFLICT', ...(existingId && { existingId }) },
+      { status: 409 }
+    ),
 
   internal: (message = 'Internal server error') =>
     NextResponse.json({ error: message }, { status: 500 }),

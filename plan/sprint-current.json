@@ -1,27 +1,28 @@
 {
-  "sprintId": "sprint-040",
-  "startedAt": "2026-01-11T18:00:00Z",
+  "sprintId": "sprint-041",
+  "startedAt": "2026-01-11T19:30:00Z",
   "completedAt": null,
   "status": "in_progress",
-  "goal": "Show users how confident the AI is in its suggestions so they can make better decisions about accepting or editing auto-detected item details",
+  "goal": "Enable users to add and manage storage units as a distinct property type with zones, so they can track items in external storage facilities",
   "item": {
-    "id": "AI-001",
-    "title": "AI confidence display - Show suggestion reliability",
-    "size": "S",
+    "id": "A3-001",
+    "title": "Storage unit location - Create and manage storage units",
+    "size": "M",
     "status": "review",
     "attempts": 0,
     "maxAttempts": 2,
     "rejectionNotes": null,
-    "selectedAt": "2026-01-11T18:00:00Z",
-    "startedAt": "2026-01-11T09:46:11-07:00",
+    "selectedAt": "2026-01-11T19:30:00Z",
+    "startedAt": "2026-01-11T10:07:32-07:00",
     "completedAt": null,
     "cycleTimeMinutes": null
   },
   "flow": [
     "start",
     "implement",
+    "review",
     "validate",
     "close"
   ],
-  "notes": "Parse confidence from Claude Vision response. Display high/medium/low indicator with distinct styling. Show 'AI guess' label for low confidence suggestions. Track acceptance rates by confidence level for analytics. Dependency B1-003 (Vision integration) is complete."
+  "notes": "Add 'Storage Unit' property type to buildings schema. Support optional facility name/address. Allow zones within unit (shelves, rows). Show storage-specific icon in UI. Dependency A2-001 (Property CRUD) is complete. Extend existing PropertyService/BuildingService. Check buildings schema for property type field."
 }

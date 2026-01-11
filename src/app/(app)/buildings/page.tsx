@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Home, Building2, Plus, MapPin } from 'lucide-react';
+import { Home, Building2, Plus, MapPin, Warehouse } from 'lucide-react';
 import { auth } from '@/lib/auth/config';
 import { ServiceFactory } from '@/lib/service-factory';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
@@ -20,7 +20,7 @@ export default async function BuildingsPage() {
 
   const buildingTypeIcons = {
     home: Home,
-    storage_unit: Building2,
+    storage_unit: Warehouse,
     office: Building2,
     other: MapPin,
   };

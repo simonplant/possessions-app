@@ -264,7 +264,7 @@
         "Show 'AI guess' label for low confidence",
         "Track acceptance rate by confidence level"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "B1-003"
       ],
@@ -283,7 +283,7 @@
         "All code passes TypeScript strict mode without errors",
         "Graceful degradation when AI service unavailable"
       ],
-      "status": "todo",
+      "status": "done",
       "readyForSprint": true,
       "groomedAt": "2026-01-10",
       "groomingNotes": "Ready for sprint. All dependencies satisfied."

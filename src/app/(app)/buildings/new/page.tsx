@@ -16,6 +16,10 @@ export default function NewBuildingPage() {
     notes: '',
     monthlyCost: '',
     costStartDate: '',
+    // Storage unit specific fields (A3-001)
+    facilityName: '',
+    unitNumber: '',
+    accessCode: '',
   });
 
   async function handleSubmit(e: React.FormEvent) {
@@ -32,6 +36,10 @@ export default function NewBuildingPage() {
           ...formData,
           monthlyCost: formData.monthlyCost ? formData.monthlyCost : undefined,
           costStartDate: formData.costStartDate || undefined,
+          // Only include storage-specific fields for storage units
+          facilityName: formData.type === 'storage_unit' && formData.facilityName ? formData.facilityName : undefined,
+          unitNumber: formData.type === 'storage_unit' && formData.unitNumber ? formData.unitNumber : undefined,
+          accessCode: formData.type === 'storage_unit' && formData.accessCode ? formData.accessCode : undefined,
         }),
       });
 
@@ -110,36 +118,82 @@ export default function NewBuildingPage() {
             />
           </div>
 
-          {/* Monthly Cost (for storage units) */}
+          {/* Storage Unit Specific Fields (A3-001) */}
           {formData.type === 'storage_unit' && (
-            <div className="mb-6 grid grid-cols-2 gap-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Monthly Cost</label>
-                <div className="relative">
-                  <span className="absolute left-3 top-2.5 text-gray-500">$</span>
+            <>
+              {/* Facility Info */}
+              <div className="mb-6 grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Facility Name
+                  </label>
                   <input
-                    type="number"
-                    step="0.01"
-                    value={formData.monthlyCost}
-                    onChange={(e) => setFormData({ ...formData, monthlyCost: e.target.value })}
-                    className="w-full pl-8 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                    placeholder="0.00"
+                    type="text"
+                    value={formData.facilityName}
+                    onChange={(e) => setFormData({ ...formData, facilityName: e.target.value })}
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    placeholder="e.g., Public Storage, Extra Space"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Unit Number
+                  </label>
+                  <input
+                    type="text"
+                    value={formData.unitNumber}
+                    onChange={(e) => setFormData({ ...formData, unitNumber: e.target.value })}
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    placeholder="e.g., A-123, Unit 45"
                   />
                 </div>
               </div>
 
-              <div>
+              {/* Access Code */}
+              <div className="mb-6">
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Cost Start Date
+                  Access Code
                 </label>
                 <input
-                  type="date"
-                  value={formData.costStartDate}
-                  onChange={(e) => setFormData({ ...formData, costStartDate: e.target.value })}
+                  type="text"
+                  value={formData.accessCode}
+                  onChange={(e) => setFormData({ ...formData, accessCode: e.target.value })}
                   className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  placeholder="Gate or door access code"
                 />
               </div>
-            </div>
+
+              {/* Cost Info */}
+              <div className="mb-6 grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">Monthly Cost</label>
+                  <div className="relative">
+                    <span className="absolute left-3 top-2.5 text-gray-500">$</span>
+                    <input
+                      type="number"
+                      step="0.01"
+                      value={formData.monthlyCost}
+                      onChange={(e) => setFormData({ ...formData, monthlyCost: e.target.value })}
+                      className="w-full pl-8 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                      placeholder="0.00"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Cost Start Date
+                  </label>
+                  <input
+                    type="date"
+                    value={formData.costStartDate}
+                    onChange={(e) => setFormData({ ...formData, costStartDate: e.target.value })}
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  />
+                </div>
+              </div>
+            </>
           )}
 
           {/* Notes */}

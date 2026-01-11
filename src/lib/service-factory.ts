@@ -31,6 +31,7 @@ import { ProductLookupService, getProductLookupService } from '@/services/produc
 import { DeepLinkService } from '@/services/deep-link';
 import { PendingActionService } from '@/services/pending-action';
 import { AiAnalyticsService } from '@/services/ai-analytics';
+import { StorageUnitService } from '@/services/storage-unit';
 
 /**
  * Service Factory
@@ -186,5 +187,9 @@ export class ServiceFactory {
 
   getAiAnalyticsService(): AiAnalyticsService {
     return new AiAnalyticsService(this.database);
+  }
+
+  getStorageUnitService(): StorageUnitService {
+    return new StorageUnitService(this.database);
   }
 }

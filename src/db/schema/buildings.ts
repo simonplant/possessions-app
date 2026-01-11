@@ -17,6 +17,11 @@ export const buildings = pgTable('buildings', {
   address: text('address'),
   notes: text('notes'),
 
+  // Storage unit specific fields (A3-001)
+  facilityName: varchar('facility_name', { length: 255 }), // Storage facility company name
+  unitNumber: varchar('unit_number', { length: 50 }), // Unit identifier within facility
+  accessCode: varchar('access_code', { length: 100 }), // Gate/door access code
+
   // Storage cost tracking (Phase 3)
   monthlyCost: numeric('monthly_cost', { precision: 10, scale: 2 }),
   costStartDate: date('cost_start_date'),

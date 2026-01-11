@@ -51,6 +51,10 @@ export const POST = withAuth(async (request, { userId }) => {
     notes: body.notes as string | undefined,
     monthlyCost: body.monthlyCost as string | undefined,
     costStartDate: body.costStartDate as string | undefined,
+    // Storage unit specific fields (A3-001)
+    facilityName: body.facilityName as string | undefined,
+    unitNumber: body.unitNumber as string | undefined,
+    accessCode: body.accessCode as string | undefined,
   });
 
   return NextResponse.json({ data: building }, { status: 201 });
