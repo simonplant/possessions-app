@@ -3623,7 +3623,7 @@
         "Add engines field to package.json",
         "Document Node version requirement in README"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [],
       "acceptanceCriteria": [
         ".nvmrc file specifies Node 20.x LTS version",
@@ -3631,10 +3631,10 @@
         "npm install warns if wrong Node version",
         "README documents Node version requirement"
       ],
-      "status": "todo",
-      "readyForSprint": true,
+      "status": "done",
+      "readyForSprint": false,
       "groomedAt": "2026-01-11",
-      "groomingNotes": "XS item - 2 minute fix. Prevents deployment issues from Node version mismatch."
+      "groomingNotes": "COMPLETE: Added .nvmrc with Node 20, package.json engines field with >=20.0.0, .npmrc with engine-strict=true for enforcement, README already has Node version badge and prerequisite docs."
     }
   ]
 }

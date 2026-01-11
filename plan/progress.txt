@@ -2434,3 +2434,38 @@ Added "Add [query]" quick-add option to the search results page when no items ma
 **Retrospective:**
 - What went well: Clean integration with existing search and capture flows. URL parameter pattern provides simple state passing between pages. Tests verify both the quick-add button behavior and the prefill functionality.
 - What to improve: Could add success toast confirmation when returning to search after item creation.
+
+---
+
+## 2026-01-11 - Sprint 053
+
+**Feature:** DEPLOY-009 - Node version enforcement - Ensure consistent Node.js version
+
+**Status:** COMPLETE
+
+**Goal:** Ensure consistent Node.js version across development and deployment environments
+
+**Implementation Summary:**
+Added .nvmrc file with Node 20 LTS version, engines field in package.json to enforce Node >=20.0.0, and documented Node version requirements in README.
+
+**Item Completed:**
+- DEPLOY-009 - Node version enforcement - Ensure consistent Node.js version
+  - Size: XS | Cycle: 3 min | Attempts: 1
+
+**Files Modified:**
+- `.nvmrc` - Created with Node 20 LTS version
+- `package.json` - Added engines field
+- `README.md` - Documented Node version requirements
+
+**Metrics:**
+- Cycle time: 3 min
+- Pass rate: 100%
+- Attempts: 1
+
+**Validation:** Type-check ✅ | Lint ✅ | Tests ✅ (2635 passed)
+
+**Retrospective:**
+- What went well: XS item completed quickly as expected. Simple config-only changes with no risk.
+- What to improve: Consider adding .node-version for additional tooling support in future.
+
+---

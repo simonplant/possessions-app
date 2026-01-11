@@ -3,25 +3,62 @@
  *
  * Validates required environment variables on server startup.
  * Fails fast with clear error messages if configuration is missing.
+ *
+ * Required variables cause startup failure if missing.
+ * Optional variables have fallbacks or graceful degradation.
  */
 
-interface EnvConfig {
+/**
+ * Required environment variables - server will not start without these
+ */
+const REQUIRED_SERVER_VARS = [
+  'DATABASE_URL',
+  'AUTH_SECRET',
+  'REDIS_URL',
+  'ANTHROPIC_API_KEY',
+] as const;
+
+/**
+ * Optional environment variables - app works without these
+ */
+const OPTIONAL_SERVER_VARS = [
+  'NEXT_PUBLIC_APP_URL',
+  'GOOGLE_CLIENT_ID',
+  'GOOGLE_CLIENT_SECRET',
+  'APPLE_CLIENT_ID',
+  'APPLE_CLIENT_SECRET',
+  'STRIPE_SECRET_KEY',
+  'STRIPE_WEBHOOK_SECRET',
+  'SENTRY_DSN',
+  // Feature flags
+  'NEXT_PUBLIC_ENABLE_HISTORY',
+  'NEXT_PUBLIC_ENABLE_MOVES',
+  'NEXT_PUBLIC_ENABLE_VIDEO',
+  'NEXT_PUBLIC_OFFLINE_MODE',
+] as const;
+
+type RequiredVar = (typeof REQUIRED_SERVER_VARS)[number];
+type OptionalVar = (typeof OPTIONAL_SERVER_VARS)[number];
+
+/**
+ * Validated environment configuration
+ */
+export interface EnvConfig {
   // Required - server will not start without these
   DATABASE_URL: string;
   AUTH_SECRET: string;
   REDIS_URL: string;
-
-  // Required for AI features
   ANTHROPIC_API_KEY: string;
 
   // Optional - app works without these
-  NEXT_PUBLIC_APP_URL?: string;
+  NEXT_PUBLIC_APP_URL: string;
   GOOGLE_CLIENT_ID?: string;
   GOOGLE_CLIENT_SECRET?: string;
   APPLE_CLIENT_ID?: string;
   APPLE_CLIENT_SECRET?: string;
   STRIPE_SECRET_KEY?: string;
   STRIPE_WEBHOOK_SECRET?: string;
+  SENTRY_DSN?: string;
 
   // Feature flags
   NEXT_PUBLIC_ENABLE_HISTORY?: string;
@@ -30,45 +67,55 @@ interface EnvConfig {
   NEXT_PUBLIC_OFFLINE_MODE?: string;
 }
 
-const requiredVars = [
-  'DATABASE_URL',
-  'AUTH_SECRET',
-  'REDIS_URL',
-  'ANTHROPIC_API_KEY',
-] as const;
+/**
+ * Error thrown when required environment variables are missing
+ */
+export class EnvValidationError extends Error {
+  public readonly missingVars: string[];
 
-const optionalVars = [
-  'NEXT_PUBLIC_APP_URL',
-  'GOOGLE_CLIENT_ID',
-  'GOOGLE_CLIENT_SECRET',
-  'APPLE_CLIENT_ID',
-  'APPLE_CLIENT_SECRET',
-  'STRIPE_SECRET_KEY',
-  'STRIPE_WEBHOOK_SECRET',
-  'NEXT_PUBLIC_ENABLE_HISTORY',
-  'NEXT_PUBLIC_ENABLE_MOVES',
-  'NEXT_PUBLIC_ENABLE_VIDEO',
-  'NEXT_PUBLIC_OFFLINE_MODE',
-] as const;
-
-class EnvValidationError extends Error {
   constructor(missing: string[]) {
-    super(
-      `Missing required environment variables:\n${missing.map((v) => `  - ${v}`).join('\n')}\n\nPlease set these in your .env.local file or deployment environment.`
-    );
+    const message = [
+      'Missing required environment variables:',
+      ...missing.map((v) => `  - ${v}`),
+      '',
+      'Please set these in your .env.local file or deployment environment.',
+      'See .env.example for reference.',
+    ].join('\n');
+
+    super(message);
     this.name = 'EnvValidationError';
+    this.missingVars = missing;
   }
 }
 
-function validateEnv(): EnvConfig {
+/**
+ * Check if we should skip validation (during build)
+ */
+function shouldSkipValidation(): boolean {
+  return process.env.SKIP_ENV_VALIDATION === 'true';
+}
+
+/**
+ * Validate that all required environment variables are present
+ * @throws EnvValidationError if required variables are missing
+ */
+export function validateEnv(): EnvConfig {
   // Skip validation during build if flag is set
-  if (process.env.SKIP_ENV_VALIDATION === 'true') {
-    return {} as EnvConfig;
+  if (shouldSkipValidation()) {
+    // Return a mock config during build - it won't actually be used
+    return {
+      DATABASE_URL: 'postgres://build:build@localhost:5432/build',
+      AUTH_SECRET: 'build-secret',
+      REDIS_URL: 'redis://localhost:6379',
+      ANTHROPIC_API_KEY: 'build-key',
+      NEXT_PUBLIC_APP_URL: 'http://localhost:3000',
+    };
   }
 
+  // Check for missing required variables
   const missing: string[] = [];
 
-  for (const key of requiredVars) {
+  for (const key of REQUIRED_SERVER_VARS) {
     if (!process.env[key]) {
       missing.push(key);
     }
@@ -78,36 +125,52 @@ function validateEnv(): EnvConfig {
     throw new EnvValidationError(missing);
   }
 
-  // Build validated config object
+  // Build validated config object with required variables
   const config: EnvConfig = {
     DATABASE_URL: process.env.DATABASE_URL!,
     AUTH_SECRET: process.env.AUTH_SECRET!,
     REDIS_URL: process.env.REDIS_URL!,
     ANTHROPIC_API_KEY: process.env.ANTHROPIC_API_KEY!,
+    NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000',
   };
 
-  // Add optional vars if present
-  for (const key of optionalVars) {
-    if (process.env[key]) {
-      (config as unknown as Record<string, string>)[key] = process.env[key]!;
+  // Add optional variables if present
+  for (const key of OPTIONAL_SERVER_VARS) {
+    const value = process.env[key];
+    if (value) {
+      (config as unknown as Record<string, string>)[key] = value;
     }
   }
 
   return config;
 }
 
-// Validate on module load (server startup)
-// This runs once when the module is first imported
-let _env: EnvConfig | null = null;
+// Singleton cache for validated environment
+let _validatedEnv: EnvConfig | null = null;
+let _hasValidated = false;
 
+/**
+ * Get the validated environment configuration
+ * Validates once on first call, then returns cached config
+ */
 export function getEnv(): EnvConfig {
-  if (!_env) {
-    _env = validateEnv();
+  if (!_validatedEnv) {
+    _validatedEnv = validateEnv();
+    _hasValidated = true;
   }
-  return _env;
+  return _validatedEnv;
 }
 
-// For cases where you want to check without throwing
+/**
+ * Check if environment has been validated
+ */
+export function hasValidatedEnv(): boolean {
+  return _hasValidated;
+}
+
+/**
+ * Check if environment is valid without throwing
+ */
 export function isEnvValid(): boolean {
   try {
     validateEnv();
@@ -117,7 +180,32 @@ export function isEnvValid(): boolean {
   }
 }
 
-// Export individual getters for convenience
+/**
+ * Get missing required variables (for diagnostics)
+ */
+export function getMissingRequiredVars(): string[] {
+  const missing: string[] = [];
+  for (const key of REQUIRED_SERVER_VARS) {
+    if (!process.env[key]) {
+      missing.push(key);
+    }
+  }
+  return missing;
+}
+
+/**
+ * Reset validation state (for testing only)
+ * @internal
+ */
+export function _resetEnvValidation(): void {
+  _validatedEnv = null;
+  _hasValidated = false;
+}
+
+/**
+ * Convenience accessors for commonly used environment variables
+ * Each access triggers validation if not already done
+ */
 export const env = {
   get DATABASE_URL() {
     return getEnv().DATABASE_URL;
@@ -132,6 +220,10 @@ export const env = {
     return getEnv().ANTHROPIC_API_KEY;
   },
   get NEXT_PUBLIC_APP_URL() {
-    return getEnv().NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000';
+    return getEnv().NEXT_PUBLIC_APP_URL;
   },
 };
+
+// Export lists for documentation and testing
+export { REQUIRED_SERVER_VARS, OPTIONAL_SERVER_VARS };
+export type { RequiredVar, OptionalVar };
