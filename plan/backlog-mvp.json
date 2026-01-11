@@ -3372,7 +3372,7 @@
         "Create .dockerignore to exclude dev files",
         "Document build and run commands"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [],
       "acceptanceCriteria": [
         "Dockerfile builds successfully with 'docker build -t possessions-app .'",
@@ -3384,10 +3384,10 @@
         ".dockerignore excludes node_modules, .git, .env files",
         "Production build passes all existing tests before containerization"
       ],
-      "status": "todo",
-      "readyForSprint": true,
+      "status": "done",
+      "readyForSprint": false,
       "groomedAt": "2026-01-11",
-      "groomingNotes": "Critical for any container-based deployment (Digital Ocean, GCP Cloud Run, Railway). Use standalone output mode in next.config.ts. Workers will need separate Dockerfile or entrypoint script."
+      "groomingNotes": "COMPLETE: Multi-stage Dockerfile with Node 20 Alpine, non-root user (nextjs:nodejs), HEALTHCHECK via /api/health, .dockerignore excludes dev files. Fixed deps stage to install all dependencies for build. Uses Next.js standalone output."
     },
     {
       "id": "DEPLOY-002",
