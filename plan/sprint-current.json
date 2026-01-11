@@ -1,26 +1,27 @@
 {
-  "sprintId": "sprint-047",
-  "startedAt": "2026-01-11T19:00:00Z",
-  "status": "in_progress",
-  "goal": "Enable detection of duplicate items to improve inventory data quality",
+  "sprintId": "sprint-048",
+  "startedAt": "2026-01-11T19:04:47Z",
+  "status": "review",
+  "goal": "Enable users to review and merge duplicate items to improve inventory data quality",
   "item": {
-    "id": "B7-001",
-    "title": "Duplicate detection service - Find potential duplicates",
-    "size": "S",
+    "id": "B7-002",
+    "title": "Merge duplicates UI - Review and merge",
+    "size": "M",
     "status": "review",
     "attempts": 0,
     "maxAttempts": 2,
     "rejectionNotes": null,
-    "selectedAt": "2026-01-11T19:00:00Z",
-    "startedAt": "2026-01-11T11:57:55-07:00",
+    "selectedAt": "2026-01-11T19:04:47Z",
+    "startedAt": "2026-01-11T12:16:04-07:00",
     "completedAt": null,
     "cycleTimeMinutes": null
   },
   "flow": [
     "start",
     "implement",
+    "review",
     "validate",
     "close"
   ],
-  "notes": "Service-layer item. Name similarity comparison with confidence scoring. Foundation for B7-002 merge duplicates UI. Grooming notes indicate photo similarity is placeholder for future."
+  "notes": "UI component for reviewing duplicate pairs detected by B7-001. Side-by-side comparison with field-level selection. Merge preserves history from both records. Supports 'Not duplicates' dismissal. Added merged preview card and screen reader announcements."
 }

@@ -629,7 +629,7 @@
         "Calculate confidence score",
         "Return pairs for user review"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "B1-004"
       ],
@@ -648,10 +648,10 @@
         "All code passes TypeScript strict mode without errors",
         "Invalid input returns appropriate error response"
       ],
-      "status": "todo",
-      "readyForSprint": true,
-      "groomedAt": "2026-01-10",
-      "groomingNotes": "Ready for sprint. All dependencies satisfied."
+      "status": "done",
+      "readyForSprint": false,
+      "groomedAt": "2026-01-11",
+      "groomingNotes": "COMPLETE: DuplicateDetectionService with Levenshtein name similarity, confidence scoring (0-100), category bonus, location penalty. 28 unit tests. Integrated with API route and Data Quality UI page."
     },
     {
       "id": "B7-002",
@@ -687,9 +687,9 @@
         "All code passes TypeScript strict mode without errors"
       ],
       "status": "todo",
-      "readyForSprint": false,
-      "groomedAt": "2026-01-10",
-      "groomingNotes": "NOT READY - Blocked by: B7-001"
+      "readyForSprint": true,
+      "groomedAt": "2026-01-11",
+      "groomingNotes": "Ready for sprint. B7-001 dependency now complete. UI component for reviewing/merging duplicate pairs. Use DuplicateDetectionService for data. Side-by-side comparison pattern."
     },
     {
       "id": "E5-001",

@@ -34,6 +34,7 @@ import { AiAnalyticsService } from '@/services/ai-analytics';
 import { StorageUnitService } from '@/services/storage-unit';
 import { ReconciliationService } from '@/services/reconciliation';
 import { DuplicateDetectionService } from '@/services/duplicate-detection';
+import { DuplicateMergeService } from '@/services/duplicate-merge';
 
 /**
  * Service Factory
@@ -201,5 +202,9 @@ export class ServiceFactory {
 
   getDuplicateDetectionService(): DuplicateDetectionService {
     return new DuplicateDetectionService(this.database);
+  }
+
+  getDuplicateMergeService(): DuplicateMergeService {
+    return new DuplicateMergeService(this.database);
   }
 }
