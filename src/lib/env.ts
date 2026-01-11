@@ -89,7 +89,7 @@ function validateEnv(): EnvConfig {
   // Add optional vars if present
   for (const key of optionalVars) {
     if (process.env[key]) {
-      (config as Record<string, string>)[key] = process.env[key]!;
+      (config as unknown as Record<string, string>)[key] = process.env[key]!;
     }
   }
 

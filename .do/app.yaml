@@ -1,0 +1,104 @@
+# Digital Ocean App Platform Specification
+# Deploy with: doctl apps create --spec .do/app.yaml
+# Update with: doctl apps update YOUR_APP_ID --spec .do/app.yaml
+#
+# Before deploying:
+# 1. Replace YOUR_GITHUB_USERNAME with your GitHub username
+# 2. Generate AUTH_SECRET: openssl rand -base64 32
+# 3. Get your ANTHROPIC_API_KEY from console.anthropic.com
+
+name: possessions-app
+region: nyc
+
+services:
+  # Next.js Web Application
+  - name: web
+    github:
+      repo: YOUR_GITHUB_USERNAME/possessions-app
+      branch: main
+      deploy_on_push: true
+    build_command: npm ci && npm run build
+    run_command: node .next/standalone/server.js
+    environment_slug: node-js
+    http_port: 3000
+    instance_count: 1
+    instance_size_slug: basic-xs
+    health_check:
+      http_path: /api/health
+      initial_delay_seconds: 30
+      period_seconds: 30
+      timeout_seconds: 10
+      success_threshold: 1
+      failure_threshold: 3
+    envs:
+      - key: NODE_ENV
+        value: production
+      - key: HOSTNAME
+        value: "0.0.0.0"
+      - key: PORT
+        value: "3000"
+      - key: DATABASE_URL
+        value: ${db.DATABASE_URL}
+      - key: REDIS_URL
+        value: ${redis.REDIS_URL}
+      - key: AUTH_SECRET
+        type: SECRET
+        value: CHANGE_ME_GENERATE_WITH_OPENSSL
+      - key: ANTHROPIC_API_KEY
+        type: SECRET
+        value: CHANGE_ME_YOUR_API_KEY
+      - key: NEXT_PUBLIC_APP_URL
+        value: ${APP_URL}
+
+workers:
+  # Background Job Workers (BullMQ)
+  - name: workers
+    github:
+      repo: YOUR_GITHUB_USERNAME/possessions-app
+      branch: main
+      deploy_on_push: true
+    build_command: npm ci
+    run_command: npx tsx src/workers.ts
+    environment_slug: node-js
+    instance_count: 1
+    instance_size_slug: basic-xxs
+    envs:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        value: ${db.DATABASE_URL}
+      - key: REDIS_URL
+        value: ${redis.REDIS_URL}
+      - key: ANTHROPIC_API_KEY
+        type: SECRET
+        value: CHANGE_ME_YOUR_API_KEY
+
+jobs:
+  # Database migrations - runs before each deployment
+  - name: migrate
+    kind: PRE_DEPLOY
+    github:
+      repo: YOUR_GITHUB_USERNAME/possessions-app
+      branch: main
+    build_command: npm ci
+    run_command: npm run db:push
+    environment_slug: node-js
+    instance_size_slug: basic-xxs
+    envs:
+      - key: DATABASE_URL
+        value: ${db.DATABASE_URL}
+
+databases:
+  # Managed PostgreSQL
+  - name: db
+    engine: PG
+    version: "16"
+    size: db-s-1vcpu-1gb
+    num_nodes: 1
+
+  # Managed Redis for BullMQ queues
+  - name: redis
+    engine: REDIS
+    version: "7"
+    size: db-s-1vcpu-1gb
+    num_nodes: 1

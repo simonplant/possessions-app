@@ -3578,7 +3578,7 @@
         "Rollback procedure documented in workflow file"
       ],
       "status": "todo",
-      "readyForSprint": false,
+      "readyForSprint": true,
       "groomedAt": "2026-01-11",
       "groomingNotes": "Depends on choosing deployment platform. Will need platform-specific configuration (doctl for Digital Ocean, gcloud for GCP). Can add staging environment later."
     },

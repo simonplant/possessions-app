@@ -2,6 +2,12 @@ import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@/lib/auth/config';
 import { Session } from 'next-auth';
 import { logError } from '@/lib/error-logger';
+import {
+  checkRateLimit,
+  getClientIdentifier,
+  getRateLimitHeaders,
+  type RateLimitConfig,
+} from '@/lib/rate-limit';
 
 /**
  * API Middleware Helpers
@@ -192,3 +198,70 @@ export async function getRouteParams<T extends Record<string, string>>(
   if (!params) return null;
   return params instanceof Promise ? await params : params;
 }
+
+/**
+ * Wraps an API handler with rate limiting.
+ * Returns 429 Too Many Requests when limit is exceeded.
+ *
+ * @example
+ * export const POST = withRateLimit(RATE_LIMITS.auth, async (request) => {
+ *   // Handle login attempt
+ * });
+ */
+export function withRateLimit<T = unknown>(
+  config: RateLimitConfig,
+  handler: (
+    request: NextRequest,
+    context?: { params?: Promise<T> }
+  ) => Promise<NextResponse>
+): (request: NextRequest, context?: { params?: Promise<T> }) => Promise<NextResponse> {
+  return async (request: NextRequest, context?: { params?: Promise<T> }) => {
+    const identifier = getClientIdentifier(request);
+    const result = await checkRateLimit(identifier, config);
+
+    // Add rate limit headers to all responses
+    const headers = getRateLimitHeaders(result);
+
+    if (!result.allowed) {
+      return NextResponse.json(
+        {
+          error: 'Too Many Requests',
+          retryAfter: result.resetIn,
+        },
+        {
+          status: 429,
+          headers,
+        }
+      );
+    }
+
+    // Call the actual handler
+    const response = await handler(request, context);
+
+    // Add rate limit headers to successful responses
+    Object.entries(headers).forEach(([key, value]) => {
+      response.headers.set(key, value);
+    });
+
+    return response;
+  };
+}
+
+/**
+ * Combines authentication and rate limiting.
+ * Checks rate limit first (before auth to prevent auth bypass attacks).
+ *
+ * @example
+ * export const POST = withAuthAndRateLimit(RATE_LIMITS.api, async (request, { userId }) => {
+ *   // Handle authenticated request
+ * });
+ */
+export function withAuthAndRateLimit<T = unknown>(
+  config: RateLimitConfig,
+  handler: AuthenticatedHandler<T>
+): (request: NextRequest, context?: { params?: Promise<T> }) => Promise<NextResponse> {
+  return withRateLimit(config, withAuth(handler));
+}
+
+// Re-export rate limit configs for convenience
+export { RATE_LIMITS } from '@/lib/rate-limit';
