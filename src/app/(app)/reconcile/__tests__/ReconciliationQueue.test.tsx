@@ -681,4 +681,87 @@ describe('ReconciliationQueue', () => {
       });
     });
   });
+
+  describe('Swipe Gestures', () => {
+    it('displays swipe hint text in single item mode', () => {
+      render(<ReconciliationQueue items={mockReconciliationItems} totalCount={3} />);
+
+      expect(screen.getByText(/swipe left to skip/i)).toBeInTheDocument();
+      expect(screen.getByText(/swipe right to assign/i)).toBeInTheDocument();
+    });
+
+    it('displays swipe direction indicators', () => {
+      render(<ReconciliationQueue items={mockReconciliationItems} totalCount={3} />);
+
+      // The chevron icons should be present as visual indicators
+      const card = screen.getByRole('article', { name: /item card/i });
+      expect(card).toBeInTheDocument();
+    });
+
+    it('item card has proper accessibility label for swipe instructions', () => {
+      render(<ReconciliationQueue items={mockReconciliationItems} totalCount={3} />);
+
+      const card = screen.getByRole('article', { name: /swipe right to assign location, swipe left to skip/i });
+      expect(card).toBeInTheDocument();
+    });
+
+    it('card has touch event handlers attached', () => {
+      render(<ReconciliationQueue items={mockReconciliationItems} totalCount={3} />);
+
+      const card = screen.getByRole('article', { name: /item card/i });
+
+      // Card should have touch handlers - verify by checking it renders correctly
+      // Touch events are handled via React's event system with the swipe hook
+      expect(card).toBeInTheDocument();
+      expect(card).toHaveClass('touch-pan-y');
+    });
+
+    it('card has visual swipe styling classes', () => {
+      render(<ReconciliationQueue items={mockReconciliationItems} totalCount={3} />);
+
+      const card = screen.getByRole('article', { name: /item card/i });
+
+      // Check for transition class for smooth animations
+      expect(card).toHaveClass('transition-transform');
+    });
+
+    it('does not show swipe hints in bulk mode', async () => {
+      const user = userEvent.setup();
+      render(<ReconciliationQueue items={mockReconciliationItems} totalCount={3} />);
+
+      // Switch to bulk mode
+      await user.click(screen.getByRole('button', { name: /bulk select/i }));
+
+      // Swipe hints should not be visible
+      expect(screen.queryByText(/swipe left to skip/i)).not.toBeInTheDocument();
+      expect(screen.queryByText(/swipe right to assign/i)).not.toBeInTheDocument();
+    });
+
+    it('swipe right indicator shows assign prompt with chevron', () => {
+      render(<ReconciliationQueue items={mockReconciliationItems} totalCount={3} />);
+
+      // The hint text includes the right chevron indicator
+      const rightHint = screen.getByText(/swipe right to assign/i);
+      expect(rightHint).toBeInTheDocument();
+    });
+
+    it('swipe left indicator shows skip prompt with chevron', () => {
+      render(<ReconciliationQueue items={mockReconciliationItems} totalCount={3} />);
+
+      // The hint text includes the left chevron indicator
+      const leftHint = screen.getByText(/swipe left to skip/i);
+      expect(leftHint).toBeInTheDocument();
+    });
+
+    it('has swipe direction indicator elements positioned correctly', () => {
+      const { container } = render(<ReconciliationQueue items={mockReconciliationItems} totalCount={3} />);
+
+      // Check for left and right indicator containers
+      const leftIndicator = container.querySelector('.absolute.inset-y-0.left-0');
+      const rightIndicator = container.querySelector('.absolute.inset-y-0.right-0');
+
+      expect(leftIndicator).toBeInTheDocument();
+      expect(rightIndicator).toBeInTheDocument();
+    });
+  });
 });

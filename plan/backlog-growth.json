@@ -552,7 +552,7 @@
         "Bulk assign for same-location items",
         "Track reconciliation progress"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "D1-001"
       ],
@@ -571,7 +571,7 @@
         "All code passes TypeScript strict mode without errors",
         "Invalid input returns appropriate error response"
       ],
-      "status": "todo",
+      "status": "done",
       "readyForSprint": true,
       "groomedAt": "2026-01-10",
       "groomingNotes": "Ready for sprint. All dependencies satisfied."
@@ -611,9 +611,9 @@
         "All code passes TypeScript strict mode without errors"
       ],
       "status": "todo",
-      "readyForSprint": false,
-      "groomedAt": "2026-01-10",
-      "groomingNotes": "NOT READY - Blocked by: D4-001"
+      "readyForSprint": true,
+      "groomedAt": "2026-01-11",
+      "groomingNotes": "Ready for sprint. Dependency D4-001 completed. Note: Most UI features already implemented in D4-001 ReconciliationQueue component. May only need swipe gestures."
     },
     {
       "id": "B7-001",

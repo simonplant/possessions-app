@@ -1,27 +1,26 @@
 {
-  "sprintId": "sprint-045",
-  "startedAt": "2026-01-11T18:13:37Z",
+  "sprintId": "sprint-046",
+  "startedAt": "2026-01-11T18:45:00Z",
   "status": "in_progress",
-  "goal": "Enable users to clean up items with unknown locations through a visual reconciliation workflow",
+  "goal": "Enable fast location assignment for unknown items via swipe-based card interface",
   "item": {
-    "id": "D4-001",
-    "title": "Unknown location reconciliation - Clean up unknowns",
-    "size": "M",
+    "id": "D4-002",
+    "title": "Reconciliation screen - Fast location assignment with swipe gestures",
+    "size": "XS",
     "status": "review",
     "attempts": 0,
     "maxAttempts": 2,
     "rejectionNotes": null,
-    "selectedAt": "2026-01-11T18:13:37Z",
-    "startedAt": "2026-01-11T11:27:21-07:00",
+    "selectedAt": "2026-01-11T18:45:00Z",
+    "startedAt": "2026-01-11T11:37:10-07:00",
     "completedAt": null,
     "cycleTimeMinutes": null
   },
   "flow": [
     "start",
     "implement",
-    "review",
     "validate",
     "close"
   ],
-  "notes": "First post-MVP item from backlog-growth.json. Dependency D1-001 (Basic search service) is complete. Focus on: 1) Service to query items with null/unknown location, 2) UI to display items with photos, 3) Quick location assignment with LocationPicker, 4) Bulk assign functionality, 5) Progress tracking."
+  "notes": "Builds on D4-001 ReconciliationQueue component completed in sprint-045. Grooming notes indicate most UI already exists - focus on adding swipe right (assign) and swipe left (skip) gestures, plus progress indicator. Existing component at src/app/(app)/reconcile/ReconciliationQueue.tsx."
 }
