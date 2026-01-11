@@ -32,6 +32,7 @@ import { DeepLinkService } from '@/services/deep-link';
 import { PendingActionService } from '@/services/pending-action';
 import { AiAnalyticsService } from '@/services/ai-analytics';
 import { StorageUnitService } from '@/services/storage-unit';
+import { ReconciliationService } from '@/services/reconciliation';
 
 /**
  * Service Factory
@@ -191,5 +192,9 @@ export class ServiceFactory {
 
   getStorageUnitService(): StorageUnitService {
     return new StorageUnitService(this.database);
+  }
+
+  getReconciliationService(): ReconciliationService {
+    return new ReconciliationService(this.database);
   }
 }
