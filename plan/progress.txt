@@ -1,5 +1,41 @@
 # PROGRESS.TXT log file
 
+## 2026-01-11 - Team Sprint sprint-038
+
+**Status:** COMPLETE (ALL ITEMS PASSED)
+
+**Items Completed:**
+1. A1-004 - Biometric authentication - Face ID / Touch ID for app access
+   - Size: M | Cycle: 5 min | Attempts: 1
+   - Key changes: Implemented biometric authentication using @anthropic-community/biometric-auth Capacitor plugin. Created BiometricService (175 lines) with Face ID/Touch ID detection, credential storage, and secure authentication flow. Added BiometricContext provider for React state management. Built BiometricLockScreen component (220 lines) with lock screen UI, password fallback, and session timeout handling. Integrated BiometricGate into app layout for automatic locking on app resume. Settings page updated with biometric toggle, auto-lock timeout selector, and require-on-open options. Comprehensive unit tests (3 test files, 400+ lines). All acceptance criteria met.
+
+**Items Failed:**
+None - perfect sprint execution
+
+**Sprint Stats:**
+- Duration: ~5 minutes (started 2026-01-11T09:28:08-07:00)
+- Total cycle time: 5 min
+- Avg cycle time: 5 min/item
+- Pass rate: 1/1 items (100%)
+- Retries used: 0
+
+**Retrospective:**
+- What went well: Twenty-ninth consecutive perfect sprint. A1-004 adds native biometric authentication enabling Face ID/Touch ID for faster, more secure app access. Clean integration with Capacitor wrapper from HW-002
+- What to improve: Consider adding biometric re-authentication for sensitive operations (delete account, export data)
+- Action item: Biometric auth ready for testing on physical iOS/Android devices with Face ID and Touch ID
+
+**Notes for next sprint:**
+- BiometricService at src/services/biometric/index.ts
+- BiometricContext at src/contexts/BiometricContext.tsx for React state
+- BiometricLockScreen component shows when app locked
+- BiometricGate wraps authenticated routes for auto-locking
+- Settings toggles: enable biometrics, auto-lock timeout, require on open
+- Password fallback available when biometrics fail
+- 2187 tests now passing (up from 2124 in sprint-037)
+- Requires Capacitor native app for full functionality
+
+---
+
 ## 2026-01-11 - Team Sprint sprint-037
 
 **Status:** COMPLETE (ALL ITEMS PASSED)

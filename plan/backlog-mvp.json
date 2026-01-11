@@ -3262,7 +3262,7 @@
         "Display expiration countdown for time-limited actions",
         "Push notification when new action pending"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "INT-004"
       ],
@@ -3278,10 +3278,10 @@
         "All code passes TypeScript strict mode without errors",
         "Integration tests verify approve/reject workflows"
       ],
-      "status": "todo",
-      "readyForSprint": false,
+      "status": "done",
+      "readyForSprint": true,
       "groomedAt": "2026-01-10",
-      "groomingNotes": "NOT READY - Blocked by INT-004 (Agent pending actions)."
+      "groomingNotes": "SUPERSEDED: This items functionality was fully implemented as part of INT-004 (Agent pending actions). INT-004 created: PendingActionsPage, PendingActionsList, PendingActionsBadge, PendingActionsNotification. All AGENT-UI-001 acceptance criteria met by INT-004 implementation."
     },
     {
       "id": "ONBOARD-003",

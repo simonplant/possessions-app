@@ -119,7 +119,7 @@
         "Provide fallback to password",
         "Add toggle in settings"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "A1-002"
       ],
@@ -140,10 +140,7 @@
         "All code passes TypeScript strict mode without errors",
         "Unauthorized access returns 403 with appropriate message"
       ],
-      "status": "todo",
-      "readyForSprint": true,
-      "groomedAt": "2026-01-10",
-      "groomingNotes": "Ready for sprint. All dependencies satisfied."
+      "status": "done"
     },
     {
       "id": "D1-004",
