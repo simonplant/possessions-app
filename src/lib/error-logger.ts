@@ -3,9 +3,48 @@
  *
  * Provides centralized error logging with context, severity levels,
  * and structured output for monitoring and debugging.
+ *
+ * In production, errors are sent to the configured error reporting service
+ * (Sentry, Datadog, etc.) via the reportError hook.
  */
 
 export type ErrorSeverity = 'warning' | 'error' | 'critical';
+
+/**
+ * Error reporting callback type
+ * Implement this to send errors to your error reporting service
+ */
+export type ErrorReporter = (error: LoggedError, originalError: Error) => void;
+
+// Configurable error reporter - set via setErrorReporter()
+let errorReporter: ErrorReporter | null = null;
+
+/**
+ * Set the error reporter for production error tracking
+ * Call this once at app startup with your error service integration
+ *
+ * @example
+ * // In your app initialization:
+ * import * as Sentry from '@sentry/nextjs';
+ * import { setErrorReporter } from '@/lib/error-logger';
+ *
+ * setErrorReporter((loggedError, originalError) => {
+ *   Sentry.withScope((scope) => {
+ *     scope.setLevel(loggedError.severity === 'warning' ? 'warning' : 'error');
+ *     scope.setUser({ id: loggedError.context.userId });
+ *     scope.setTags({
+ *       route: loggedError.context.route,
+ *       userAction: loggedError.context.userAction,
+ *       component: loggedError.context.componentName,
+ *     });
+ *     scope.setExtras(loggedError.context.metadata || {});
+ *     Sentry.captureException(originalError);
+ *   });
+ * });
+ */
+export function setErrorReporter(reporter: ErrorReporter): void {
+  errorReporter = reporter;
+}
 
 export interface ErrorContext {
   /** User ID if available from session */
@@ -171,11 +210,15 @@ export function logError(
       break;
   }
 
-  // In production, this is where we would send to an error reporting service
-  // e.g., Sentry, LogRocket, etc.
-  // if (process.env.NODE_ENV === 'production') {
-  //   sendToErrorService(loggedError);
-  // }
+  // Send to error reporting service if configured
+  if (errorReporter && process.env.NODE_ENV === 'production') {
+    try {
+      errorReporter(loggedError, normalizedError);
+    } catch (reporterError) {
+      // Don't let error reporter failures crash the app
+      console.error('Error reporter failed:', reporterError);
+    }
+  }
 
   return loggedError;
 }

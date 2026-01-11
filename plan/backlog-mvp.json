@@ -3355,6 +3355,286 @@
       "readyForSprint": true,
       "groomedAt": "2026-01-10",
       "groomingNotes": "Ready for sprint. Dependency B1-001 (Camera capture) is complete. M-sized item. Use @AZZ/barcode-detector or dynamsoft-javascript-barcode library - check browser support. Extend existing CameraCapture component with barcode detection mode. Create BarcodeService in src/services/barcode/index.ts. Use Open Food Facts API (free, no key required) as primary lookup, UPCitemdb as fallback. Product data should include name, category, brand, description. Cache successful lookups in localStorage to reduce API calls."
+    },
+    {
+      "id": "DEPLOY-001",
+      "category": "foundation",
+      "description": "Production Dockerfile - Multi-stage build for cloud deployment",
+      "phase": 8,
+      "useCase": null,
+      "priority": "must",
+      "steps": [
+        "Create multi-stage Dockerfile with Node 20 Alpine base",
+        "Stage 1: Install dependencies and build Next.js app",
+        "Stage 2: Create minimal production image with only runtime dependencies",
+        "Configure non-root user for security",
+        "Add HEALTHCHECK instruction",
+        "Create .dockerignore to exclude dev files",
+        "Document build and run commands"
+      ],
+      "passes": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "Dockerfile builds successfully with 'docker build -t possessions-app .'",
+        "Built image is under 500MB in size",
+        "Container runs as non-root user",
+        "HEALTHCHECK instruction validates app is running",
+        "Container starts and responds to requests within 30 seconds",
+        "Environment variables are properly passed to container",
+        ".dockerignore excludes node_modules, .git, .env files",
+        "Production build passes all existing tests before containerization"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-11",
+      "groomingNotes": "Critical for any container-based deployment (Digital Ocean, GCP Cloud Run, Railway). Use standalone output mode in next.config.ts. Workers will need separate Dockerfile or entrypoint script."
+    },
+    {
+      "id": "DEPLOY-002",
+      "category": "foundation",
+      "description": "Health check endpoint - Database and Redis connectivity check for load balancers",
+      "phase": 8,
+      "useCase": null,
+      "priority": "must",
+      "steps": [
+        "Create /api/health route",
+        "Check database connectivity with simple query",
+        "Check Redis connectivity with PING command",
+        "Return JSON with status, timestamp, and individual check results",
+        "Return appropriate HTTP status codes (200 OK, 503 Service Unavailable)"
+      ],
+      "passes": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "GET /api/health returns 200 when all services healthy",
+        "GET /api/health returns 503 when database unreachable",
+        "GET /api/health returns 503 when Redis unreachable",
+        "Response includes timestamp in ISO 8601 format",
+        "Response includes individual check results for database and redis",
+        "Endpoint responds within 5 seconds (includes timeout handling)",
+        "Endpoint does not require authentication",
+        "Health check does not create database load (simple connectivity test only)"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-11",
+      "groomingNotes": "Required by all cloud platforms for load balancer health checks. Keep simple - just connectivity, not deep health. Add version info from package.json for debugging."
+    },
+    {
+      "id": "DEPLOY-003",
+      "category": "foundation",
+      "description": "Security headers middleware - CSP, HSTS, and other security headers",
+      "phase": 8,
+      "useCase": null,
+      "priority": "must",
+      "steps": [
+        "Create Next.js middleware for security headers",
+        "Add Content-Security-Policy header with appropriate directives",
+        "Add X-Frame-Options: DENY",
+        "Add X-Content-Type-Options: nosniff",
+        "Add Referrer-Policy: strict-origin-when-cross-origin",
+        "Add Strict-Transport-Security for HTTPS enforcement",
+        "Add X-XSS-Protection header",
+        "Test headers with securityheaders.com"
+      ],
+      "passes": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "All responses include X-Frame-Options: DENY header",
+        "All responses include X-Content-Type-Options: nosniff header",
+        "All responses include Referrer-Policy header",
+        "HTTPS responses include Strict-Transport-Security header",
+        "Content-Security-Policy allows required resources (scripts, styles, images)",
+        "CSP does not break existing functionality (camera, QR scanner)",
+        "Security headers score B or higher on securityheaders.com",
+        "Headers apply to both page and API routes"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-11",
+      "groomingNotes": "Use next.config.ts headers or middleware.ts. CSP needs careful tuning for camera/QR features. Start restrictive and loosen as needed. Consider report-uri for CSP violations."
+    },
+    {
+      "id": "DEPLOY-004",
+      "category": "foundation",
+      "description": "Rate limiting middleware - Redis-backed API rate limiting",
+      "phase": 8,
+      "useCase": null,
+      "priority": "must",
+      "steps": [
+        "Install rate limiting library (e.g., @upstash/ratelimit or custom)",
+        "Create rate limiting middleware using Redis",
+        "Configure limits per endpoint type (auth: strict, API: moderate, health: none)",
+        "Add rate limit headers to responses (X-RateLimit-Limit, X-RateLimit-Remaining)",
+        "Return 429 Too Many Requests when limit exceeded",
+        "Add bypass for health check endpoint"
+      ],
+      "passes": false,
+      "dependencies": [
+        "DEPLOY-002"
+      ],
+      "acceptanceCriteria": [
+        "Auth endpoints limited to 5 requests per minute per IP",
+        "API endpoints limited to 100 requests per minute per user",
+        "Exceeded limits return 429 status with Retry-After header",
+        "Rate limit state persists in Redis (works across multiple instances)",
+        "Health check endpoint is exempt from rate limiting",
+        "Response headers include current limit and remaining requests",
+        "Rate limiting does not add more than 10ms latency to requests",
+        "Limits are configurable via environment variables"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-11",
+      "groomingNotes": "Use sliding window algorithm. Consider @upstash/ratelimit for simplicity or build custom with ioredis. Key by IP for unauthenticated, by userId for authenticated requests."
+    },
+    {
+      "id": "DEPLOY-005",
+      "category": "foundation",
+      "description": "Error reporting integration - Connect error-logger to Sentry",
+      "phase": 8,
+      "useCase": null,
+      "priority": "must",
+      "steps": [
+        "Install Sentry SDK (@sentry/nextjs)",
+        "Configure Sentry in sentry.client.config.ts and sentry.server.config.ts",
+        "Update error-logger.ts to send errors to Sentry in production",
+        "Add source maps upload to build process",
+        "Configure environment and release tracking",
+        "Test error capture with intentional error"
+      ],
+      "passes": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "Sentry SDK initialized on both client and server",
+        "Errors logged via logError() appear in Sentry dashboard",
+        "Critical errors trigger Sentry alerts",
+        "Source maps enable readable stack traces in Sentry",
+        "User context (userId) attached to error reports",
+        "Environment (production/staging) correctly identified",
+        "PII is scrubbed from error reports (no passwords, tokens)",
+        "Sentry does not capture errors in development mode"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomingNotes": "Sentry has generous free tier (5K errors/month). The error-logger.ts already has hook point for this. Consider also adding performance monitoring."
+    },
+    {
+      "id": "DEPLOY-006",
+      "category": "foundation",
+      "description": "Database backup strategy - Automated backup and restore procedures",
+      "phase": 8,
+      "useCase": null,
+      "priority": "must",
+      "steps": [
+        "Document backup strategy for managed database service",
+        "Create manual backup script using pg_dump",
+        "Document restore procedure with pg_restore",
+        "Set up backup retention policy (daily for 7 days, weekly for 4 weeks)",
+        "Test restore procedure on fresh database",
+        "Document point-in-time recovery if available"
+      ],
+      "passes": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "Backup procedure documented in DEPLOYMENT.md",
+        "Manual backup script works with 'npm run db:backup'",
+        "Restore procedure tested and verified on empty database",
+        "Backup files are compressed and under 100MB for typical dataset",
+        "Restore completes within 10 minutes for typical dataset",
+        "Backup retention policy documented",
+        "Backup verification checklist included"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomingNotes": "Managed databases (Digital Ocean, Cloud SQL) have automated backups. This item is mainly documentation and manual fallback. Critical for data safety."
+    },
+    {
+      "id": "DEPLOY-007",
+      "category": "foundation",
+      "description": "CI/CD deployment pipeline - GitHub Actions deploy to production",
+      "phase": 8,
+      "useCase": null,
+      "priority": "must",
+      "steps": [
+        "Extend .github/workflows/ci.yml with deployment job",
+        "Add deployment secrets to GitHub repository settings",
+        "Configure deployment only on main branch after tests pass",
+        "Add environment protection rules for production",
+        "Implement deployment notifications (Slack/Discord optional)",
+        "Add rollback instructions to workflow comments"
+      ],
+      "passes": false,
+      "dependencies": [
+        "DEPLOY-001"
+      ],
+      "acceptanceCriteria": [
+        "Push to main triggers deployment after successful CI",
+        "Deployment uses secrets stored in GitHub (not in code)",
+        "Failed deployments do not affect running production",
+        "Deployment status visible in GitHub Actions UI",
+        "Manual deployment trigger available via workflow_dispatch",
+        "Deployment completes within 10 minutes",
+        "Rollback procedure documented in workflow file"
+      ],
+      "status": "todo",
+      "readyForSprint": false,
+      "groomedAt": "2026-01-11",
+      "groomingNotes": "Depends on choosing deployment platform. Will need platform-specific configuration (doctl for Digital Ocean, gcloud for GCP). Can add staging environment later."
+    },
+    {
+      "id": "DEPLOY-008",
+      "category": "foundation",
+      "description": "Environment validation - Runtime check for required configuration",
+      "phase": 8,
+      "useCase": null,
+      "priority": "must",
+      "steps": [
+        "Create env validation schema with required variables",
+        "Validate environment on server startup",
+        "Provide clear error messages for missing variables",
+        "Distinguish between required and optional variables",
+        "Skip validation during build with SKIP_ENV_VALIDATION flag"
+      ],
+      "passes": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "Server fails to start if DATABASE_URL is missing",
+        "Server fails to start if AUTH_SECRET is missing",
+        "Error message clearly states which variable is missing",
+        "Optional variables (GOOGLE_CLIENT_ID) don't cause startup failure",
+        "Build process succeeds with SKIP_ENV_VALIDATION=true",
+        "Validation runs once at startup, not on every request"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-11",
+      "groomingNotes": "XS item. Use Zod or simple validation function. Prevents cryptic runtime errors from missing config. Check src/lib/env.ts if it exists."
+    },
+    {
+      "id": "DEPLOY-009",
+      "category": "foundation",
+      "description": "Node version enforcement - Ensure consistent Node.js version",
+      "phase": 8,
+      "useCase": null,
+      "priority": "must",
+      "steps": [
+        "Create .nvmrc file with Node 20 LTS version",
+        "Add engines field to package.json",
+        "Document Node version requirement in README"
+      ],
+      "passes": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        ".nvmrc file specifies Node 20.x LTS version",
+        "package.json engines field specifies node >=20.0.0",
+        "npm install warns if wrong Node version",
+        "README documents Node version requirement"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-11",
+      "groomingNotes": "XS item - 2 minute fix. Prevents deployment issues from Node version mismatch."
     }
   ]
 }

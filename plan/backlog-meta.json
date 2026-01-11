@@ -5,7 +5,7 @@
     "version": "1.5",
     "generatedFrom": "PRODUCT.md v1.4",
     "generatedAt": "2026-01-07",
-    "totalItems": 221,
+    "totalItems": 230,
     "byPhase": {
       "1": 29,
       "2": 40,
@@ -42,7 +42,12 @@
       "admin",
       "accessibility"
     ],
-    "priorities": ["must", "should", "could", "future"],
+    "priorities": [
+      "must",
+      "should",
+      "could",
+      "future"
+    ],
     "acceptanceCriteriaAdded": true,
     "acceptanceCriteriaEnhanced": true,
     "enhancedAt": "2026-01-07",
@@ -55,9 +60,9 @@
     "lastGroomedAt": "2026-01-10"
   },
   "summary": {
-    "total_items": 221,
+    "total_items": 230,
     "by_priority": {
-      "mvp_must": 91,
+      "mvp_must": 100,
       "growth_should": 89,
       "polish_could": 24,
       "future": 17
@@ -65,15 +70,15 @@
     "by_status": {
       "done": 83,
       "in_progress": 0,
-      "todo": 8
+      "todo": 17
     },
-    "completion_pct": 91,
+    "completion_pct": 83,
     "mvp": {
       "done": 83,
       "in_progress": 0,
-      "todo": 8,
-      "completion_pct": 91,
-      "ready_for_sprint": 4,
+      "todo": 17,
+      "completion_pct": 83,
+      "ready_for_sprint": 12,
       "blocked": 4
     },
     "growth_done": 15
@@ -109,6 +114,36 @@
         "description": "MCP server - Claude agent integration",
         "phase": 7,
         "priority": "P3 - enables INT-004"
+      },
+      {
+        "id": "DEPLOY-001",
+        "description": "Production Dockerfile - Multi-stage build",
+        "phase": 8,
+        "priority": "P0 - deployment critical"
+      },
+      {
+        "id": "DEPLOY-002",
+        "description": "Health check endpoint",
+        "phase": 8,
+        "priority": "P0 - deployment critical"
+      },
+      {
+        "id": "DEPLOY-003",
+        "description": "Security headers middleware",
+        "phase": 8,
+        "priority": "P0 - deployment critical"
+      },
+      {
+        "id": "DEPLOY-008",
+        "description": "Environment validation",
+        "phase": 8,
+        "priority": "P0 - deployment critical"
+      },
+      {
+        "id": "DEPLOY-009",
+        "description": "Node version enforcement",
+        "phase": 8,
+        "priority": "P0 - deployment critical"
       }
     ],
     "blocked": [
@@ -131,6 +166,16 @@
         "id": "AGENT-UI-001",
         "description": "Agent pending actions UI",
         "blocked_by": "INT-004"
+      },
+      {
+        "id": "DEPLOY-004",
+        "description": "Rate limiting middleware",
+        "blocked_by": "DEPLOY-002"
+      },
+      {
+        "id": "DEPLOY-007",
+        "description": "CI/CD deployment pipeline",
+        "blocked_by": "DEPLOY-001"
       }
     ]
   }

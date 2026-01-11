@@ -1,5 +1,33 @@
 # PROGRESS.TXT log file
 
+## 2026-01-11 - Sprint sprint-049
+
+**Status:** COMPLETE
+**Goal:** Enable users to record item departures through a guided dispose flow with type selection and confirmation
+
+**Item Completed:**
+- E6-002 - Dispose flow UI - Record item departure
+  - Size: S | Cycle: 10 min | Attempts: 1
+  - Key changes: Created DisposeFlow component (442 lines) as a 3-step guided dialog for recording item disposals. Step 1: Type selection with visual cards for Sold/Donated/Discarded/Other options. Step 2: Type-specific details form (sale price for sold, recipient for donated, reason for discarded/other). Step 3: Confirmation with summary of selected type and optional details before submitting. Integrated into item detail page via ItemActions component - added "Remove" button that opens the flow. Uses existing /api/items/[id]/dispose, /donate, /sold endpoints. Full test coverage with 548 lines of tests covering all flow steps, type selection, form validation, API calls, error handling, and accessibility. Refactored ItemActions to pass dispose handler to DisposeFlow. All acceptance criteria met.
+
+**Metrics:**
+- Cycle time: 10 min
+- Pass rate: 100%
+
+**Retrospective:**
+- What went well: Clean 3-step wizard pattern that can be applied to other item workflows. Visual type selection with icons makes it easy for users to choose. Each disposal type has appropriate context fields (price for sold, recipient for donated, reason for discarded)
+- What to improve: Could add undo support for disposals within 24h window
+- Action item: Consider linking to disposition analytics once this data accumulates
+
+**Notes for next sprint:**
+- DisposeFlow component at src/app/(app)/items/[id]/DisposeFlow.tsx
+- Test file at src/app/(app)/items/[id]/__tests__/DisposeFlow.test.tsx
+- 2584 tests now passing (up from 2497)
+- E6 workflow complete: E6-001 (dispose service) + E6-002 (dispose UI) both done
+- Item state changes to SOLD, DONATED, or DISPOSED based on type selection
+
+---
+
 ## 2026-01-11 - Team Sprint sprint-047
 
 **Status:** COMPLETE (ALL ITEMS PASSED)

@@ -1,0 +1,55 @@
+# Dependencies
+node_modules
+npm-debug.log*
+
+# Build outputs (we build inside container)
+.next
+out
+dist
+build
+
+# Development
+.env
+.env.*
+!.env.example
+.git
+.gitignore
+
+# IDE
+.vscode
+.idea
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Testing
+coverage
+.jest
+*.test.ts
+*.test.tsx
+*.spec.ts
+*.spec.tsx
+__tests__
+__mocks__
+
+# Documentation
+*.md
+!README.md
+docs
+
+# Native app builds
+ios
+android
+capacitor.config.ts
+
+# Planning/docs (not needed in container)
+plan
+scripts
+
+# Misc
+*.log
+*.tmp
+.turbo

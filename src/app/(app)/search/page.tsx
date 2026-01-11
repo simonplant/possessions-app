@@ -1,13 +1,15 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
-import { Search as SearchIcon, Clock, Package, Sparkles } from 'lucide-react';
+import { useState, useEffect, useCallback, Suspense } from 'react';
+import { Search as SearchIcon, Clock, Package, Sparkles, Plus } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import Image from 'next/image';
+import { useSearchParams } from 'next/navigation';
 import {
   SearchFilters,
   ActiveFilterBadges,
@@ -39,7 +41,12 @@ interface Building {
   name: string;
 }
 
-export default function SearchPage() {
+function SearchPageContent() {
+  const urlSearchParams = useSearchParams();
+
+  // WF-016: Handle highlighted item (just added from search)
+  const highlightedItemId = urlSearchParams.get('highlight') || '';
+
   const [searchQuery, setSearchQuery] = useState('');
   const [debouncedQuery, setDebouncedQuery] = useState('');
   const [searchResults, setSearchResults] = useState<SearchResult[]>([]);
@@ -52,6 +59,42 @@ export default function SearchPage() {
   const [filters, setFilters] = useState<SearchFilterState>({});
   const [activeFilterCount, setActiveFilterCount] = useState(0);
   const [buildings, setBuildings] = useState<Building[]>([]);
+
+  // WF-016: Newly added item from search
+  const [newlyAddedItem, setNewlyAddedItem] = useState<SearchResult | null>(null);
+
+  // WF-016: Fetch highlighted item (just added from search) and show it
+  useEffect(() => {
+    if (highlightedItemId) {
+      // Clear the highlight param from URL without triggering navigation
+      const newUrl = new URL(window.location.href);
+      newUrl.searchParams.delete('highlight');
+      window.history.replaceState({}, '', newUrl.toString());
+
+      // Fetch the highlighted item details
+      fetch(`/api/items/${highlightedItemId}`)
+        .then((res) => res.ok ? res.json() : null)
+        .then((data) => {
+          if (data?.data) {
+            const item = data.data;
+            setNewlyAddedItem({
+              id: item.id,
+              name: item.name,
+              category: item.category,
+              images: item.images || [],
+              state: item.state,
+              matchType: 'exact',
+              matchScore: 100,
+            });
+            // Clear the notification after 5 seconds
+            setTimeout(() => setNewlyAddedItem(null), 5000);
+          }
+        })
+        .catch(() => {
+          // Silently handle errors
+        });
+    }
+  }, [highlightedItemId]);
 
   // Debounce search query (300ms)
   useEffect(() => {
@@ -212,6 +255,48 @@ export default function SearchPage() {
         <SearchIcon className="h-8 w-8 text-muted-foreground" aria-hidden="true" />
         <h1 className="text-3xl font-bold tracking-tight">Search</h1>
       </div>
+
+      {/* WF-016: Success notification for newly added item */}
+      {newlyAddedItem && (
+        <Card className="border-green-500 bg-green-50 dark:bg-green-950/20" data-testid="newly-added-item-card">
+          <CardContent className="py-4">
+            <div className="flex items-center gap-3">
+              <div className="h-10 w-10 rounded bg-green-100 dark:bg-green-900/50 flex items-center justify-center flex-shrink-0 relative overflow-hidden">
+                {newlyAddedItem.images && newlyAddedItem.images.length > 0 ? (
+                  <Image
+                    src={newlyAddedItem.images[0]}
+                    alt=""
+                    fill
+                    sizes="40px"
+                    className="object-cover"
+                  />
+                ) : (
+                  <Package className="h-5 w-5 text-green-600" />
+                )}
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="font-medium text-green-800 dark:text-green-200">
+                  &ldquo;{newlyAddedItem.name}&rdquo; added successfully!
+                </p>
+                <p className="text-sm text-green-700 dark:text-green-300">
+                  <Link href={`/items/${newlyAddedItem.id}`} className="hover:underline">
+                    View item &rarr;
+                  </Link>
+                </p>
+              </div>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="text-green-700 hover:bg-green-100 dark:text-green-300 dark:hover:bg-green-900/50"
+                onClick={() => setNewlyAddedItem(null)}
+                aria-label="Dismiss notification"
+              >
+                &times;
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       <Card>
         <CardHeader>
@@ -382,7 +467,27 @@ export default function SearchPage() {
                     Clear all filters
                   </button>
                 )}
-                {!hasActiveFilters && (
+                {/* WF-016: Quick add from search - show "Add [query]" option when search has no results */}
+                {searchQuery.trim() && !hasActiveFilters && (
+                  <div className="mt-6">
+                    <Button
+                      asChild
+                      className="min-h-[44px]"
+                      data-testid="quick-add-from-search"
+                    >
+                      <Link
+                        href={`/items/new?name=${encodeURIComponent(searchQuery.trim())}&returnTo=search`}
+                      >
+                        <Plus className="h-4 w-4 mr-2" aria-hidden="true" />
+                        Add &ldquo;{searchQuery.trim()}&rdquo;
+                      </Link>
+                    </Button>
+                    <p className="text-xs text-muted-foreground mt-2">
+                      Create a new item with this name
+                    </p>
+                  </div>
+                )}
+                {!searchQuery.trim() && !hasActiveFilters && (
                   <Link
                     href="/items/new"
                     className="inline-block mt-4 text-sm text-primary hover:underline min-h-[44px] py-2"
@@ -478,5 +583,30 @@ export default function SearchPage() {
         </Card>
       )}
     </div>
+  );
+}
+
+export default function SearchPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="space-y-6">
+          <div className="flex items-center gap-3">
+            <SearchIcon className="h-8 w-8 text-muted-foreground" aria-hidden="true" />
+            <h1 className="text-3xl font-bold tracking-tight">Search</h1>
+          </div>
+          <Card>
+            <CardHeader>
+              <CardTitle>Search Your Inventory</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <Skeleton className="h-11 w-full" />
+            </CardContent>
+          </Card>
+        </div>
+      }
+    >
+      <SearchPageContent />
+    </Suspense>
   );
 }

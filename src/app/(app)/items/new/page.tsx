@@ -1,8 +1,8 @@
 'use client';
 import { logError } from '@/lib/error-logger';
 
-import { useState, useEffect, useRef } from 'react';
-import { useRouter } from 'next/navigation';
+import { useState, useEffect, useRef, Suspense } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -27,8 +27,15 @@ type Container = {
   currentLocationId?: string;
 };
 
-export default function NewItemPage() {
+function NewItemPageContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+
+  // Pre-filled name from search (WF-016)
+  const prefilledName = searchParams.get('name') || '';
+  // Return URL after save (WF-016)
+  const returnTo = searchParams.get('returnTo') || '';
+
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [uploadedImages, setUploadedImages] = useState<string[]>([]);
@@ -238,7 +245,17 @@ export default function NewItemPage() {
         throw new Error(error.error || 'Failed to create item');
       }
 
-      router.push('/items');
+      const result = await response.json();
+      const newItemId = result.data?.id;
+
+      // WF-016: Return to search with query to show newly created item
+      if (returnTo === 'search' && newItemId) {
+        router.push(`/search?highlight=${newItemId}`);
+      } else if (returnTo === 'search') {
+        router.push('/search');
+      } else {
+        router.push('/items');
+      }
       router.refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'An error occurred');
@@ -293,8 +310,14 @@ export default function NewItemPage() {
                 name="name"
                 id="name"
                 required
+                defaultValue={prefilledName}
                 placeholder="e.g., Living Room Couch"
               />
+              {prefilledName && !scannedProduct && (
+                <p className="text-xs text-muted-foreground">
+                  Pre-filled from search
+                </p>
+              )}
               {scannedProduct && (
                 <p className="text-xs text-muted-foreground">
                   Pre-filled from barcode scan ({scannedProduct.source})
@@ -530,7 +553,7 @@ export default function NewItemPage() {
             {/* Actions */}
             <div className="flex justify-end gap-3 pt-4">
               <Button variant="outline" asChild>
-                <Link href="/items">Cancel</Link>
+                <Link href={returnTo === 'search' ? '/search' : '/items'}>Cancel</Link>
               </Button>
               <Button type="submit" disabled={loading}>
                 {loading ? 'Creating...' : 'Create Item'}
@@ -540,5 +563,13 @@ export default function NewItemPage() {
         </CardContent>
       </Card>
     </div>
+  );
+}
+
+export default function NewItemPage() {
+  return (
+    <Suspense fallback={<div className="max-w-2xl mx-auto space-y-6"><Card><CardContent className="py-8 text-center text-muted-foreground">Loading...</CardContent></Card></div>}>
+      <NewItemPageContent />
+    </Suspense>
   );
 }

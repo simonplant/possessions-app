@@ -775,7 +775,7 @@
         "Confirm disposition",
         "Show in item history"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "E6-001",
         "UI-003"
@@ -794,7 +794,7 @@
         "Accessibility: ARIA labels present on interactive elements",
         "All code passes TypeScript strict mode without errors"
       ],
-      "status": "todo",
+      "status": "done",
       "readyForSprint": true,
       "groomedAt": "2026-01-10",
       "groomingNotes": "Ready for sprint. All dependencies satisfied."
