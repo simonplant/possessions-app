@@ -198,7 +198,7 @@ $extra_context"
         --permission-mode acceptEdits \
         --allowedTools "Bash(git:*),Edit,Write" \
         --output-format text \
-        -p "@plan/backlog-mvp.json @plan/sprint-current.json @plan/progress.txt @CLAUDE.md
+        -p "@plan/backlog-mvp.json @plan/backlog-growth.json @plan/backlog-polish.json @plan/backlog-future.json @plan/sprint-current.json @plan/progress.txt @CLAUDE.md
 $full_prompt" 2>&1 | tee "$LAST_AGENT_OUTPUT"
 
     local end_time=$(date +%s)

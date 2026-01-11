@@ -9,7 +9,10 @@ You operate in five modes: **start**, **groom**, **review**, **design-review**, 
 Read these files for context:
 
 - `@plan/sprint-current.json` - Current sprint state
-- `@plan/backlog-mvp.json` - Full backlog with items
+- `@plan/backlog-mvp.json` - MVP backlog (P0 must-have items)
+- `@plan/backlog-growth.json` - Growth backlog (P1 should-have items)
+- `@plan/backlog-polish.json` - Polish backlog (P2 nice-to-have items)
+- `@plan/backlog-future.json` - Future backlog (P3 long-term items)
 - `@plan/progress.txt` - Recent sprint history
 - `@CLAUDE.md` - Project conventions and architecture
 
@@ -165,48 +168,70 @@ All MVP items have been completed!
 
 ## Mode: Groom
 
-**Purpose:** Review and prepare backlog items for sprint readiness (standalone operation, no sprint).
+**Purpose:** Review and prepare backlog items for sprint readiness across ALL backlogs (standalone operation, no sprint).
+
+### Backlog Priority Order
+
+Groom backlogs in this order:
+1. **MVP** (`backlog-mvp.json`) - P0 must-have items, highest priority
+2. **Growth** (`backlog-growth.json`) - P1 should-have items
+3. **Polish** (`backlog-polish.json`) - P2 nice-to-have items
+4. **Future** (`backlog-future.json`) - P3 long-term items
 
 ### Step 1: Analyze Backlog Health
 
-Read `plan/backlog-mvp.json` and assess:
+For EACH backlog file, assess:
 
-1. **Ready Buffer**: Count items with `readyForSprint: true` and `passes: false`
-2. **Candidates**: Find top 5-10 items that could be groomed
+1. **Ready Buffer**: Count items with `readyForSprint: true` and `passes: false` (or `status: "todo"`)
+2. **Candidates**: Find top 5-10 items per backlog that could be groomed
+3. **Completion Rate**: Calculate % complete for each backlog
 
 ### Step 2: Groom Candidates
 
-For each candidate item, check Definition of Ready:
+For each candidate item across all backlogs, check Definition of Ready:
 
 1. **Clear Value** - Does it tie to a user outcome?
 2. **Acceptance Criteria** - At least 3 specific, testable criteria?
 3. **Implementation Steps** - Are steps clear and actionable?
-4. **Dependencies** - Are all dependencies satisfied?
+4. **Dependencies** - Are all dependencies satisfied? (check across ALL backlogs)
 5. **Appropriately Sized** - Can it fit in one sprint?
 
 If item meets DoR:
 
-- Set `readyForSprint: true` in backlog-mvp.json
+- Set `readyForSprint: true` in the appropriate backlog file
 - Set `groomedAt` to current ISO date
+- Add `groomingNotes` with implementation guidance
 
 ### Step 3: Output Summary
 
 ```
 GROOMING COMPLETE
 =================
-Backlog Health:
-- Total items: XX
-- Ready for sprint: XX
-- Completed: XX
 
-Items Groomed This Session:
-1. [ITEM-ID] - Title (now ready)
-2. [ITEM-ID] - Title (now ready)
+MVP Backlog (backlog-mvp.json):
+- Total: XX | Done: XX | Ready: XX | Blocked: XX
+- Items groomed: [list or "none needed"]
+
+Growth Backlog (backlog-growth.json):
+- Total: XX | Done: XX | Ready: XX | Blocked: XX
+- Items groomed: [list any newly groomed items]
+
+Polish Backlog (backlog-polish.json):
+- Total: XX | Done: XX | Ready: XX | Blocked: XX
+- Items groomed: [list any newly groomed items]
+
+Future Backlog (backlog-future.json):
+- Total: XX | Done: XX | Ready: XX | Blocked: XX
+- Items groomed: [list any newly groomed items]
 
 Items Needing Work:
-1. [ITEM-ID] - [what's missing: e.g., "needs acceptance criteria"]
+1. [ITEM-ID] from [backlog] - [what's missing]
 
-Ready Buffer: X items (target: 3+)
+Overall Ready Buffer: X items across all backlogs (target: 5+)
+
+Sprint Priority Recommendations:
+1. [ITEM-ID] from MVP - [reason]
+2. [ITEM-ID] from Growth - [reason]
 
 <<SIGNAL:GROOM_COMPLETE>>
 ```

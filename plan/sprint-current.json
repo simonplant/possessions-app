@@ -1,18 +1,18 @@
 {
-  "sprintId": "sprint-050",
-  "startedAt": "2026-01-11T19:41:30Z",
+  "sprintId": "sprint-051",
+  "startedAt": "2026-01-11T20:15:00Z",
   "status": "in_progress",
-  "goal": "Enable users to quickly add a new item when search yields no results by showing an 'Add [query]' option that pre-fills the capture form",
+  "goal": "Create production-ready Docker image with multi-stage build for cloud deployment",
   "item": {
-    "id": "WF-016",
-    "title": "Quick add from search - Add item when not found",
+    "id": "DEPLOY-001",
+    "title": "Production Dockerfile - Multi-stage build for cloud deployment",
     "size": "S",
-    "status": "pending",
+    "status": "review",
     "attempts": 0,
     "maxAttempts": 2,
     "rejectionNotes": null,
-    "selectedAt": "2026-01-11T19:41:30Z",
-    "startedAt": "2026-01-11T12:41:46-07:00",
+    "selectedAt": "2026-01-11T20:15:00Z",
+    "startedAt": "2026-01-11T16:16:35-07:00",
     "completedAt": null,
     "cycleTimeMinutes": null
   },
@@ -22,5 +22,5 @@
     "validate",
     "close"
   ],
-  "notes": "UI workflow enhancement. When search returns no results, show 'Add [query]' option that navigates to capture screen with name pre-filled. Build on existing D1-002 (search screen) and B1-005 (capture screen). After save, return to search showing the new item."
+  "notes": "Deployment infrastructure. Create multi-stage Dockerfile with Node 20 Alpine, non-root user, health check. Target <500MB image size. Include .dockerignore for clean builds."
 }

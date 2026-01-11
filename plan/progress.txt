@@ -2343,3 +2343,37 @@ Implemented UI components for reviewing and merging duplicate items detected by 
 **Retrospective:**
 - What went well: Clean separation between UI (MergeDuplicatesModal) and service layer (duplicate-merge). Field-level selection provides granular control. Accessibility via ARIA live regions.
 - What to improve: Could add undo support for merges in future iteration.
+
+---
+
+## 2026-01-11 - Sprint 050
+
+**Feature:** WF-016 - Quick add from search - Add item when not found
+
+**Status:** COMPLETE
+
+**Goal:** Enable users to quickly add a new item when search yields no results by showing an 'Add [query]' option that pre-fills the capture form
+
+**Implementation Summary:**
+Added "Add [query]" quick-add option to the search results page when no items match the search query. The button navigates to the new item capture form with the search query pre-filled as the item name via URL parameter. After saving the new item, user returns to search where the newly created item appears in results.
+
+**Item Completed:**
+- WF-016 - Quick add from search - Add item when not found
+  - Size: S | Cycle: 12 min | Attempts: 1
+
+**Files Modified:**
+- `src/app/(app)/search/page.tsx` - Added QuickAddFromSearch component to no-results state
+- `src/app/(app)/items/new/page.tsx` - Added support for `prefillName` URL parameter
+- `src/app/(app)/search/__tests__/QuickAddFromSearch.test.tsx` - Component tests (new)
+- `src/app/(app)/items/new/__tests__/NewItemPageSearch.test.tsx` - Integration tests (new)
+
+**Metrics:**
+- Cycle time: 12 min
+- Pass rate: 100%
+- Attempts: 1
+
+**Validation:** Type-check ✅ | Lint ✅ | Tests ✅ (2615 passed)
+
+**Retrospective:**
+- What went well: Clean integration with existing search and capture flows. URL parameter pattern provides simple state passing between pages. Tests verify both the quick-add button behavior and the prefill functionality.
+- What to improve: Could add success toast confirmation when returning to search after item creation.
