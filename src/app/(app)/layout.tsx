@@ -8,6 +8,7 @@ import { Toaster } from '@/components/ui/sonner';
 import { UndoToastProvider } from '@/contexts/UndoToastContext';
 import { KeyboardShortcutsProvider } from '@/contexts/KeyboardShortcutsContext';
 import { OfflineBannerProvider } from '@/components/OfflineBannerProvider';
+import { BiometricGate } from '@/components/BiometricGate';
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const session = await auth();
@@ -17,7 +18,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     <LocalModeGate hasSession={hasSession}>
       <UndoToastProvider>
         <KeyboardShortcutsProvider>
-          <div className="min-h-screen bg-background">
+          <BiometricGate userId={session?.user?.id}>
+            <div className="min-h-screen bg-background">
             {/* Skip link for keyboard/screen reader users - AC5 */}
             <SkipLink href="main-content">Skip to main content</SkipLink>
 
@@ -45,14 +47,15 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             </footer>
           </div>
 
-          {/* Toast notifications for undo and other actions */}
-          <Toaster
-            position="bottom-center"
-            expand={false}
-            richColors
-            closeButton
-            duration={10000}
-          />
+            {/* Toast notifications for undo and other actions */}
+            <Toaster
+              position="bottom-center"
+              expand={false}
+              richColors
+              closeButton
+              duration={10000}
+            />
+          </BiometricGate>
         </KeyboardShortcutsProvider>
       </UndoToastProvider>
     </LocalModeGate>

@@ -19,6 +19,9 @@ import {
   Loader2,
   Trash2,
   Key,
+  Fingerprint,
+  Clock,
+  Lock,
 } from 'lucide-react';
 import Link from 'next/link';
 import { useSession, signOut } from 'next-auth/react';
@@ -34,8 +37,16 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { useLocalMode } from '@/contexts/LocalModeContext';
 import { getSyncService, getSyncState, type SyncState } from '@/services/sync';
+import { useBiometric } from '@/contexts/BiometricContext';
 
 /**
  * Settings Page
@@ -347,6 +358,9 @@ export default function SettingsPage() {
           </div>
         </CardContent>
       </Card>
+
+      {/* Security Section - A1-004: Biometric Authentication */}
+      <SecuritySection userId={session?.user?.id} />
 
       {/* Backup / Sync Section */}
       <Card>
@@ -685,5 +699,332 @@ export default function SettingsPage() {
         </DialogContent>
       </Dialog>
     </div>
+  );
+}
+
+/**
+ * Security Section Component
+ *
+ * Handles biometric authentication settings:
+ * - Enable/disable Face ID / Touch ID
+ * - Session timeout configuration
+ * - Destructive operation protection
+ *
+ * A1-004: Biometric authentication - Face ID / Touch ID for app access
+ */
+function SecuritySection({ userId }: { userId?: string }) {
+  const {
+    isAvailable,
+    isEnrolled,
+    isEnabled,
+    settings,
+    isAuthenticating,
+    authError,
+    isLoading,
+    enableBiometric,
+    disableBiometric,
+    updateSessionTimeout,
+    updateDestructiveProtection,
+    getBiometryDisplayName,
+  } = useBiometric();
+
+  const [showEnableDialog, setShowEnableDialog] = useState(false);
+  const [showDisableDialog, setShowDisableDialog] = useState(false);
+  const [isUpdating, setIsUpdating] = useState(false);
+
+  const biometryName = getBiometryDisplayName();
+
+  // Handle enabling biometric
+  const handleEnable = async () => {
+    if (!userId) return;
+
+    const result = await enableBiometric(userId);
+    if (result.success) {
+      setShowEnableDialog(false);
+    }
+  };
+
+  // Handle disabling biometric
+  const handleDisable = async () => {
+    const success = await disableBiometric();
+    if (success) {
+      setShowDisableDialog(false);
+    }
+  };
+
+  // Handle session timeout change
+  const handleSessionTimeoutChange = async (value: string) => {
+    setIsUpdating(true);
+    await updateSessionTimeout(parseInt(value, 10));
+    setIsUpdating(false);
+  };
+
+  // Handle destructive protection toggle
+  const handleDestructiveToggle = async () => {
+    if (!settings) return;
+    setIsUpdating(true);
+    await updateDestructiveProtection(!settings.requireForDestructive);
+    setIsUpdating(false);
+  };
+
+  // Don't show section if biometric is not available
+  if (isLoading) {
+    return (
+      <Card>
+        <CardHeader>
+          <div className="flex items-center gap-3">
+            <Fingerprint className="h-5 w-5 text-primary" />
+            <div>
+              <CardTitle>Security</CardTitle>
+              <CardDescription>Loading security settings...</CardDescription>
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent>
+          <div className="flex items-center justify-center p-4">
+            <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+          </div>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  return (
+    <>
+      <Card>
+        <CardHeader>
+          <div className="flex items-center gap-3">
+            <Fingerprint className="h-5 w-5 text-primary" />
+            <div>
+              <CardTitle>Security</CardTitle>
+              <CardDescription>Protect your app with biometric authentication</CardDescription>
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          {/* Biometric availability */}
+          {!isAvailable ? (
+            <div className="flex items-start gap-3 p-3 bg-muted rounded-lg">
+              <Fingerprint className="h-5 w-5 text-muted-foreground shrink-0 mt-0.5" />
+              <div>
+                <p className="font-medium">Biometric not available</p>
+                <p className="text-sm text-muted-foreground mt-1">
+                  This device does not support Face ID, Touch ID, or fingerprint authentication.
+                  You can still use your password to access the app.
+                </p>
+              </div>
+            </div>
+          ) : !isEnrolled ? (
+            <div className="flex items-start gap-3 p-3 bg-amber-50 dark:bg-amber-950/30 rounded-lg border border-amber-200 dark:border-amber-900">
+              <AlertTriangle className="h-5 w-5 text-amber-500 shrink-0 mt-0.5" />
+              <div>
+                <p className="font-medium text-amber-800 dark:text-amber-200">
+                  {biometryName} not set up
+                </p>
+                <p className="text-sm text-amber-700 dark:text-amber-300 mt-1">
+                  Set up {biometryName} in your device settings to enable biometric login.
+                </p>
+              </div>
+            </div>
+          ) : (
+            <>
+              {/* Biometric toggle */}
+              <div className="flex items-center justify-between p-3 bg-muted rounded-lg">
+                <div className="flex items-center gap-3">
+                  <Fingerprint className="h-5 w-5 text-primary" />
+                  <div>
+                    <p className="font-medium">{biometryName}</p>
+                    <p className="text-sm text-muted-foreground">
+                      {isEnabled ? 'Enabled for app access' : 'Tap to enable'}
+                    </p>
+                  </div>
+                </div>
+                <Button
+                  variant={isEnabled ? 'outline' : 'default'}
+                  size="sm"
+                  onClick={() => (isEnabled ? setShowDisableDialog(true) : setShowEnableDialog(true))}
+                  disabled={isAuthenticating || !userId}
+                  className="min-h-[44px]"
+                  aria-label={isEnabled ? `Disable ${biometryName}` : `Enable ${biometryName}`}
+                >
+                  {isAuthenticating ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : isEnabled ? (
+                    'Disable'
+                  ) : (
+                    'Enable'
+                  )}
+                </Button>
+              </div>
+
+              {/* Additional settings when enabled */}
+              {isEnabled && settings && (
+                <>
+                  {/* Session timeout */}
+                  <div className="flex items-center justify-between p-3 bg-muted rounded-lg">
+                    <div className="flex items-center gap-3">
+                      <Clock className="h-5 w-5 text-primary" />
+                      <div>
+                        <p className="font-medium">Session timeout</p>
+                        <p className="text-sm text-muted-foreground">
+                          Re-authenticate after inactivity
+                        </p>
+                      </div>
+                    </div>
+                    <Select
+                      value={settings.sessionTimeoutMinutes.toString()}
+                      onValueChange={handleSessionTimeoutChange}
+                      disabled={isUpdating}
+                    >
+                      <SelectTrigger
+                        className="w-[130px] min-h-[44px]"
+                        aria-label="Session timeout duration"
+                      >
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="5">5 minutes</SelectItem>
+                        <SelectItem value="15">15 minutes</SelectItem>
+                        <SelectItem value="30">30 minutes</SelectItem>
+                        <SelectItem value="60">1 hour</SelectItem>
+                        <SelectItem value="1440">24 hours</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  {/* Destructive operations protection */}
+                  <div className="flex items-center justify-between p-3 bg-muted rounded-lg">
+                    <div className="flex items-center gap-3">
+                      <Lock className="h-5 w-5 text-primary" />
+                      <div>
+                        <p className="font-medium">Protect sensitive actions</p>
+                        <p className="text-sm text-muted-foreground">
+                          Require {biometryName} for delete and export
+                        </p>
+                      </div>
+                    </div>
+                    <Button
+                      variant={settings.requireForDestructive ? 'default' : 'outline'}
+                      size="sm"
+                      onClick={handleDestructiveToggle}
+                      disabled={isUpdating}
+                      className="min-h-[44px]"
+                      aria-label={
+                        settings.requireForDestructive
+                          ? 'Disable protection for sensitive actions'
+                          : 'Enable protection for sensitive actions'
+                      }
+                    >
+                      {isUpdating ? (
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                      ) : settings.requireForDestructive ? (
+                        <>
+                          <Check className="h-4 w-4 mr-2" />
+                          On
+                        </>
+                      ) : (
+                        'Off'
+                      )}
+                    </Button>
+                  </div>
+                </>
+              )}
+
+              {/* Error display */}
+              {authError && (
+                <div
+                  className="p-3 bg-destructive/10 text-destructive text-sm rounded-lg"
+                  role="alert"
+                  aria-live="polite"
+                >
+                  {authError}
+                </div>
+              )}
+            </>
+          )}
+        </CardContent>
+      </Card>
+
+      {/* Enable Biometric Dialog */}
+      <Dialog open={showEnableDialog} onOpenChange={setShowEnableDialog}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Enable {biometryName}</DialogTitle>
+            <DialogDescription>
+              Use {biometryName} to quickly and securely unlock the app. You can still use your
+              password if needed.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="py-4">
+            <div className="flex items-center gap-3 p-3 bg-muted rounded-lg">
+              <Fingerprint className="h-8 w-8 text-primary" />
+              <div>
+                <p className="font-medium">Verify your identity</p>
+                <p className="text-sm text-muted-foreground">
+                  You&apos;ll need to authenticate with {biometryName} to enable this feature.
+                </p>
+              </div>
+            </div>
+          </div>
+          <DialogFooter className="gap-2 sm:gap-0">
+            <Button
+              variant="outline"
+              onClick={() => setShowEnableDialog(false)}
+              className="min-h-[44px]"
+            >
+              Cancel
+            </Button>
+            <Button
+              onClick={handleEnable}
+              disabled={isAuthenticating}
+              className="min-h-[44px]"
+              aria-label={`Enable ${biometryName}`}
+            >
+              {isAuthenticating ? (
+                <>
+                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                  Verifying...
+                </>
+              ) : (
+                <>
+                  <Fingerprint className="h-4 w-4 mr-2" />
+                  Enable {biometryName}
+                </>
+              )}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Disable Biometric Dialog */}
+      <Dialog open={showDisableDialog} onOpenChange={setShowDisableDialog}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Disable {biometryName}?</DialogTitle>
+            <DialogDescription>
+              You&apos;ll no longer be able to unlock the app with {biometryName}. You can re-enable
+              it at any time.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="gap-2 sm:gap-0">
+            <Button
+              variant="outline"
+              onClick={() => setShowDisableDialog(false)}
+              className="min-h-[44px]"
+            >
+              Cancel
+            </Button>
+            <Button
+              variant="destructive"
+              onClick={handleDisable}
+              className="min-h-[44px]"
+              aria-label={`Disable ${biometryName}`}
+            >
+              Disable
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }

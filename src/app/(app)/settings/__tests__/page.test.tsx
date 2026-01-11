@@ -79,6 +79,29 @@ jest.mock('@/services/sync', () => ({
   getSyncService: () => mockSyncService,
 }));
 
+// Mock BiometricContext - A1-004
+jest.mock('@/contexts/BiometricContext', () => ({
+  useBiometric: () => ({
+    isAvailable: false,
+    isEnrolled: false,
+    biometryType: 'none',
+    isEnabled: false,
+    settings: null,
+    isLocked: false,
+    isAuthenticating: false,
+    authError: null,
+    isLoading: false,
+    authenticate: jest.fn().mockResolvedValue({ success: true }),
+    enableBiometric: jest.fn().mockResolvedValue({ success: true }),
+    disableBiometric: jest.fn().mockResolvedValue(true),
+    unlock: jest.fn().mockResolvedValue({ success: true }),
+    checkAvailability: jest.fn(),
+    updateSessionTimeout: jest.fn().mockResolvedValue(true),
+    updateDestructiveProtection: jest.fn().mockResolvedValue(true),
+    getBiometryDisplayName: () => 'Biometric',
+  }),
+}));
+
 // Mock localStorage
 const mockLocalStorage = (() => {
   let store: Record<string, string> = {};
