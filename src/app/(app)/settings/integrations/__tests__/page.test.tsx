@@ -32,7 +32,7 @@ describe('IntegrationSettingsPage', () => {
       .mockResolvedValueOnce({
         ok: true,
         json: async () => ({
-          partners: [
+          data: [
             {
               id: 'p1',
               name: 'Amazon',
@@ -57,7 +57,7 @@ describe('IntegrationSettingsPage', () => {
       .mockResolvedValueOnce({
         ok: true,
         json: async () => ({
-          preferences: [{ partnerId: 'p1', enabled: true }],
+          data: [{ partnerId: 'p1', enabled: true }],
         }),
       });
 
@@ -78,7 +78,7 @@ describe('IntegrationSettingsPage', () => {
       .mockResolvedValueOnce({
         ok: true,
         json: async () => ({
-          partners: [
+          data: [
             { id: 'p1', name: 'Partner', slug: 'partner', type: 'affiliate', status: 'active' },
           ],
         }),
@@ -86,7 +86,7 @@ describe('IntegrationSettingsPage', () => {
       .mockResolvedValueOnce({
         ok: true,
         json: async () => ({
-          preferences: [{ partnerId: 'p1', enabled: true }],
+          data: [{ partnerId: 'p1', enabled: true }],
         }),
       });
 
@@ -102,7 +102,7 @@ describe('IntegrationSettingsPage', () => {
       .mockResolvedValueOnce({
         ok: true,
         json: async () => ({
-          partners: [
+          data: [
             { id: 'p1', name: 'Partner', slug: 'partner', type: 'affiliate', status: 'active' },
           ],
         }),
@@ -110,7 +110,7 @@ describe('IntegrationSettingsPage', () => {
       .mockResolvedValueOnce({
         ok: true,
         json: async () => ({
-          preferences: [{ partnerId: 'p1', enabled: false }],
+          data: [{ partnerId: 'p1', enabled: false }],
         }),
       });
 
@@ -126,7 +126,7 @@ describe('IntegrationSettingsPage', () => {
       .mockResolvedValueOnce({
         ok: true,
         json: async () => ({
-          partners: [
+          data: [
             { id: 'p1', name: 'Test Partner', slug: 'test', type: 'affiliate', status: 'active' },
           ],
         }),
@@ -134,12 +134,12 @@ describe('IntegrationSettingsPage', () => {
       .mockResolvedValueOnce({
         ok: true,
         json: async () => ({
-          preferences: [{ partnerId: 'p1', enabled: true }],
+          data: [{ partnerId: 'p1', enabled: true }],
         }),
       })
       .mockResolvedValueOnce({
         ok: true,
-        json: async () => ({ preference: { partnerId: 'p1', enabled: false } }),
+        json: async () => ({ data: { partnerId: 'p1', enabled: false } }),
       });
 
     render(<IntegrationSettingsPage />);
@@ -164,7 +164,7 @@ describe('IntegrationSettingsPage', () => {
       .mockResolvedValueOnce({
         ok: true,
         json: async () => ({
-          partners: [
+          data: [
             {
               id: 'p1',
               name: 'Partner',
@@ -182,7 +182,7 @@ describe('IntegrationSettingsPage', () => {
       })
       .mockResolvedValueOnce({
         ok: true,
-        json: async () => ({ preferences: [] }),
+        json: async () => ({ data: [] }),
       });
 
     render(<IntegrationSettingsPage />);
@@ -214,11 +214,11 @@ describe('IntegrationSettingsPage', () => {
     mockFetch
       .mockResolvedValueOnce({
         ok: true,
-        json: async () => ({ partners: [] }),
+        json: async () => ({ data: [] }),
       })
       .mockResolvedValueOnce({
         ok: true,
-        json: async () => ({ preferences: [] }),
+        json: async () => ({ data: [] }),
       });
 
     render(<IntegrationSettingsPage />);
@@ -233,7 +233,7 @@ describe('IntegrationSettingsPage', () => {
       .mockResolvedValueOnce({
         ok: true,
         json: async () => ({
-          partners: [
+          data: [
             { id: 'p1', name: 'Test Partner', slug: 'test', type: 'affiliate', status: 'active' },
           ],
         }),
@@ -241,7 +241,7 @@ describe('IntegrationSettingsPage', () => {
       .mockResolvedValueOnce({
         ok: true,
         json: async () => ({
-          preferences: [{ partnerId: 'p1', enabled: true }],
+          data: [{ partnerId: 'p1', enabled: true }],
         }),
       });
 
@@ -258,11 +258,11 @@ describe('IntegrationSettingsPage', () => {
     mockFetch
       .mockResolvedValueOnce({
         ok: true,
-        json: async () => ({ partners: [] }),
+        json: async () => ({ data: [] }),
       })
       .mockResolvedValueOnce({
         ok: true,
-        json: async () => ({ preferences: [] }),
+        json: async () => ({ data: [] }),
       });
 
     render(<IntegrationSettingsPage />);
@@ -277,7 +277,7 @@ describe('IntegrationSettingsPage', () => {
       .mockResolvedValueOnce({
         ok: true,
         json: async () => ({
-          partners: [
+          data: [
             {
               id: 'p1',
               name: 'Partner',
@@ -291,7 +291,7 @@ describe('IntegrationSettingsPage', () => {
       })
       .mockResolvedValueOnce({
         ok: true,
-        json: async () => ({ preferences: [] }),
+        json: async () => ({ data: [] }),
       });
 
     render(<IntegrationSettingsPage />);
@@ -307,11 +307,11 @@ describe('IntegrationSettingsPage', () => {
     mockFetch
       .mockResolvedValueOnce({
         ok: true,
-        json: async () => ({ partners: [] }),
+        json: async () => ({ data: [] }),
       })
       .mockResolvedValueOnce({
         ok: true,
-        json: async () => ({ preferences: [] }),
+        json: async () => ({ data: [] }),
       });
 
     render(<IntegrationSettingsPage />);
@@ -329,7 +329,7 @@ describe('IntegrationSettingsPage', () => {
       .mockResolvedValueOnce({
         ok: true,
         json: async () => ({
-          partners: [
+          data: [
             { id: 'p1', name: 'P1', slug: 'p1', type: 'insurance', status: 'active' },
             { id: 'p2', name: 'P2', slug: 'p2', type: 'moving', status: 'active' },
           ],
@@ -337,7 +337,7 @@ describe('IntegrationSettingsPage', () => {
       })
       .mockResolvedValueOnce({
         ok: true,
-        json: async () => ({ preferences: [] }),
+        json: async () => ({ data: [] }),
       });
 
     render(<IntegrationSettingsPage />);
@@ -354,14 +354,14 @@ describe('IntegrationSettingsPage', () => {
       .mockResolvedValueOnce({
         ok: true,
         json: async () => ({
-          partners: [
+          data: [
             { id: 'p1', name: 'Partner', slug: 'partner', type: 'affiliate', status: 'active' },
           ],
         }),
       })
       .mockResolvedValueOnce({
         ok: true,
-        json: async () => ({ preferences: [] }),
+        json: async () => ({ data: [] }),
       });
 
     render(<IntegrationSettingsPage />);
@@ -377,14 +377,14 @@ describe('IntegrationSettingsPage', () => {
       .mockResolvedValueOnce({
         ok: true,
         json: async () => ({
-          partners: [
+          data: [
             { id: 'p1', name: 'Partner', slug: 'partner', type: 'affiliate', status: 'active' },
           ],
         }),
       })
       .mockResolvedValueOnce({
         ok: true,
-        json: async () => ({ preferences: [] }),
+        json: async () => ({ data: [] }),
       });
 
     render(<IntegrationSettingsPage />);

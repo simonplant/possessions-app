@@ -3111,7 +3111,7 @@
         "Enrich items with product specs",
         "Handle lookup failures gracefully"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "CAP-002"
       ],
@@ -3130,10 +3130,10 @@
         "All code passes TypeScript strict mode without errors",
         "Error handling for API failures with user-friendly messages"
       ],
-      "status": "todo",
+      "status": "done",
       "readyForSprint": true,
       "groomedAt": "2026-01-10",
-      "groomingNotes": "Ready for sprint. Dependency CAP-002 (Barcode scanning) now complete. Create ProductLookupService in src/services/product-lookup/. Use Open Food Facts API (free) as primary, UPCitemdb as secondary (may need API key). Cache in localStorage or database table. Enrich BarcodeService with product data. M-sized item - 6 steps with 3 API integrations."
+      "groomingNotes": "COMPLETE: Implemented ProductLookupService with 3 API integrations (Open Food Facts, UPCitemdb, Barcode Lookup). Database-backed caching with 30-day TTL in product_cache table. Exponential backoff rate limiting. 26 unit tests (658 lines). API routes at /api/products/lookup and /api/products/cache."
     },
     {
       "id": "A11-001",

@@ -93,11 +93,11 @@ export default function IntegrationSettingsPage() {
         }
         const prefsData = await prefsResponse.json();
 
-        setPartners(partnersData.partners || []);
+        setPartners(partnersData.data || []);
 
         // Build preferences map
         const prefsMap = new Map<string, boolean>();
-        (prefsData.preferences || []).forEach((pref: UserPreference) => {
+        (prefsData.data || []).forEach((pref: UserPreference) => {
           prefsMap.set(pref.partnerId, pref.enabled);
         });
         setPreferences(prefsMap);
