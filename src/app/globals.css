@@ -141,6 +141,72 @@
   }
 }
 
+/* Print Styles - optimized for container label printing */
+@media print {
+  /* Hide everything except the label */
+  body * {
+    visibility: hidden;
+  }
+
+  /* Show only the label preview and its contents */
+  .label-preview,
+  .label-preview * {
+    visibility: visible;
+  }
+
+  /* Position label at top-left of page */
+  .label-preview {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0.25in;
+    border: none !important;
+    background: white !important;
+    box-shadow: none !important;
+  }
+
+  /* 4x6 shipping label size */
+  .label-preview[data-label-size='4x6'] {
+    width: 4in;
+    height: 6in;
+  }
+
+  /* 2x4 standard label size */
+  .label-preview[data-label-size='2x4'] {
+    width: 2in;
+    height: 4in;
+  }
+
+  /* Ensure text is black for printing */
+  .label-preview h2,
+  .label-preview p {
+    color: black !important;
+  }
+
+  /* Hide print controls and dialog elements */
+  .print\\:hidden,
+  [data-radix-dialog-overlay],
+  [data-radix-dialog-close] {
+    display: none !important;
+  }
+
+  /* Remove background colors for printing */
+  .bg-muted,
+  .bg-card,
+  .bg-background {
+    background: white !important;
+  }
+
+  /* Page setup for label printing */
+  @page {
+    margin: 0;
+    size: auto;
+  }
+}
+
 /* High Contrast Mode - respects prefers-contrast: more */
 @media (prefers-contrast: more) {
   :root {

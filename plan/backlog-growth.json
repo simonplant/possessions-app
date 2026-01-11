@@ -410,7 +410,7 @@
         "Create 'Loans' view listing all active loans",
         "Mark returned from list or item detail"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "E4-001",
         "UI-003"
@@ -429,10 +429,7 @@
         "Accessibility: ARIA labels present on interactive elements",
         "All code passes TypeScript strict mode without errors"
       ],
-      "status": "todo",
-      "readyForSprint": true,
-      "groomedAt": "2026-01-10",
-      "groomingNotes": "Ready for sprint. All dependencies satisfied."
+      "status": "done"
     },
     {
       "id": "AI-003",

@@ -3,11 +3,22 @@
 import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Package, MapPin, ArrowLeft, Trash2, Lock, Unlock, Plus, AlertCircle } from 'lucide-react';
+import {
+  Package,
+  MapPin,
+  ArrowLeft,
+  Trash2,
+  Lock,
+  Unlock,
+  Plus,
+  AlertCircle,
+  Printer,
+} from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { logError } from '@/lib/error-logger';
+import { ContainerLabel, ContainerLabelData } from '@/components/ContainerLabel';
 
 type Container = {
   id: string;
@@ -34,6 +45,7 @@ export default function ContainerDetailPage() {
   const [container, setContainer] = useState<Container | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [showLabelDialog, setShowLabelDialog] = useState(false);
 
   async function loadContainer() {
     try {
@@ -229,7 +241,7 @@ export default function ContainerDetailPage() {
       </div>
 
       {/* Stats and Actions */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         <Card>
           <CardContent className="pt-6">
             <div className="text-sm text-muted-foreground">Items</div>
@@ -257,6 +269,20 @@ export default function ContainerDetailPage() {
                 Seal for Moving
               </Button>
             )}
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardContent className="pt-6 flex items-center">
+            <Button
+              onClick={() => setShowLabelDialog(true)}
+              className="w-full"
+              variant="outline"
+              aria-label="Print label for this container"
+            >
+              <Printer className="h-4 w-4 mr-2" />
+              Print Label
+            </Button>
           </CardContent>
         </Card>
       </div>
@@ -351,6 +377,22 @@ export default function ContainerDetailPage() {
           )}
         </CardContent>
       </Card>
+
+      {/* Print Label Dialog */}
+      <ContainerLabel
+        container={
+          {
+            id: container.id,
+            name: container.name,
+            location: container.currentLocation?.name,
+            property: container.currentProperty?.name,
+            itemCount: container.items?.length || 0,
+            description: container.description,
+          } as ContainerLabelData
+        }
+        isOpen={showLabelDialog}
+        onClose={() => setShowLabelDialog(false)}
+      />
     </div>
   );
 }

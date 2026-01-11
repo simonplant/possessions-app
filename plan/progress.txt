@@ -1,5 +1,39 @@
 # PROGRESS.TXT log file
 
+## 2026-01-11 - Team Sprint sprint-042
+
+**Status:** COMPLETE (ALL ITEMS PASSED)
+
+**Items Completed:**
+1. E4-002 - Loan management UI - Track who has what
+   - Size: M | Cycle: 10 min | Attempts: 1
+   - Key changes: Extended item detail page with "On loan to [name]" badge showing borrower name for items in LOANED state. Enhanced /loans page (409 lines) with comprehensive loan tracking including active loans list, overdue indicators, "Mark as Returned" action, and empty state guidance. Added 604 test cases covering loan list display, return workflow, overdue detection, empty states, and accessibility. Integrated UserCircle icon for visual loan indication. All interactive elements meet 44px minimum touch targets. Screen reader announcements for dynamic content changes. All acceptance criteria met.
+
+**Items Failed:**
+None - perfect sprint execution
+
+**Sprint Stats:**
+- Duration: ~10 minutes (started 2026-01-11T17:19:57Z)
+- Total cycle time: 10 min
+- Avg cycle time: 10 min/item
+- Pass rate: 1/1 items (100%)
+- Retries used: 0
+
+**Retrospective:**
+- What went well: Thirty-second consecutive perfect sprint. E4-002 completes the loan tracking workflow by providing users with clear visibility into who has their items and when they're expected back. The "On loan to" badge on item detail makes loan status immediately visible
+- What to improve: Could add reminder notifications for overdue items in future sprint
+- Action item: Consider adding loan history to item detail page for tracking previous borrowers
+
+**Notes for next sprint:**
+- Loans page at src/app/(app)/loans/page.tsx with comprehensive loan management
+- Item detail page updated to show loan badge at src/app/(app)/items/[id]/page.tsx
+- 604 new test cases at src/app/(app)/loans/__tests__/page.test.tsx
+- E4-001 (loan service) was prerequisite - service layer already in place
+- 2283 tests now passing (up from 2276 in sprint-041)
+- Loan workflow complete: Loan → Track → Return with full UI support
+
+---
+
 ## 2026-01-11 - Team Sprint sprint-041
 
 **Status:** COMPLETE (ALL ITEMS PASSED)

@@ -1,19 +1,19 @@
 {
-  "sprintId": "sprint-042",
-  "startedAt": "2026-01-11T17:19:35Z",
+  "sprintId": "sprint-043",
+  "startedAt": "2026-01-11T17:33:00Z",
   "completedAt": null,
   "status": "in_progress",
-  "goal": "Enable users to track loaned items with a dedicated UI for lending, monitoring, and returning borrowed possessions",
+  "goal": "Enable users to print container labels directly from the app using network printers with fallback to PDF download",
   "item": {
-    "id": "E4-002",
-    "title": "Loan management UI - Track who has what",
+    "id": "HW-001",
+    "title": "Network printer support - Print labels via browser",
     "size": "M",
     "status": "review",
     "attempts": 0,
     "maxAttempts": 2,
     "rejectionNotes": null,
-    "selectedAt": "2026-01-11T17:19:35Z",
-    "startedAt": "2026-01-11T10:19:57-07:00",
+    "selectedAt": "2026-01-11T17:33:00Z",
+    "startedAt": "2026-01-11T10:33:19-07:00",
     "completedAt": null,
     "cycleTimeMinutes": null
   },
@@ -24,5 +24,5 @@
     "validate",
     "close"
   ],
-  "notes": "Add 'Loan' action to item detail screen. Create loan form with borrower name and optional return date. Show 'On loan to [name]' badge on item. Create /loans page listing active loans. Add 'Return' action. Dependencies E4-001 (loan service) and UI-003 (item detail) are complete. Extend existing item detail page with loan/return actions. Check if loans page already exists at src/app/(app)/loans/."
+  "notes": "Implement browser print API integration for container labels. Existing WF-004 generates QR codes and label content. Add print button to container detail screen. Create print-optimized CSS for label sizes (4x6, 2x4). Use window.print() with @media print styles. Fall back to PDF download if print not supported. Test print preview across Chrome, Safari, Firefox, Edge."
 }
