@@ -28,6 +28,7 @@ import { IntegrationService } from '@/services/integration';
 import { NfcService } from '@/services/nfc';
 import { BarcodeService, getBarcodeService } from '@/services/barcode';
 import { ProductLookupService, getProductLookupService } from '@/services/product-lookup';
+import { DeepLinkService } from '@/services/deep-link';
 
 /**
  * Service Factory
@@ -171,5 +172,9 @@ export class ServiceFactory {
 
   getProductLookupService(): ProductLookupService {
     return getProductLookupService(this.database);
+  }
+
+  getDeepLinkService(): DeepLinkService {
+    return new DeepLinkService(this.database);
   }
 }

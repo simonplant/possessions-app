@@ -1,29 +1,10 @@
 {
-  "sprintId": "sprint-036",
-  "startedAt": "2026-01-11T00:30:00Z",
+  "sprintId": null,
+  "startedAt": null,
   "completedAt": null,
-  "status": "in_progress",
-  "goal": "Establish foundation for partner integrations with tracking and user controls",
-  "item": {
-    "id": "INTEG-001",
-    "title": "Integration framework - Base architecture for partner connections",
-    "size": "L",
-    "status": "review",
-    "attempts": 1,
-    "maxAttempts": 2,
-    "rejectionNotes": null,
-    "selectedAt": "2026-01-11T00:30:00Z",
-    "startedAt": "2026-01-10T16:52:33-07:00",
-    "completedAt": null,
-    "cycleTimeMinutes": null
-  },
-  "flow": [
-    "start",
-    "design",
-    "implement",
-    "review",
-    "validate",
-    "close"
-  ],
-  "notes": "INTEG-001 previously failed in sprint-029. Fresh approach: simpler scope focusing on core framework. PAY-001 dependency satisfied. Schema needed: integrations, integration_clicks tables. Service: IntegrationService. UI: /settings/integrations."
+  "status": "idle",
+  "goal": null,
+  "item": null,
+  "flow": [],
+  "notes": null
 }

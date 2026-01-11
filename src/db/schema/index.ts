@@ -43,4 +43,7 @@ export * from './pending-actions';
 // Product Cache (PROD-INT-001)
 export * from './product-cache';
 
+// Deep Links (INTEG-002)
+export * from './deep-links';
+
 export * from './relations';
