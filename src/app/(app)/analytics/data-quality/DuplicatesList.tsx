@@ -1,43 +1,32 @@
 'use client';
 
 import Link from 'next/link';
-
-interface DuplicateGroup {
-  items: Array<{
-    id: string;
-    name: string;
-    category: string | null;
-    value: string | null;
-    currentBuildingId: string | null;
-    currentLocationId: string | null;
-    images: string[] | null;
-  }>;
-  similarity: number;
-  reason: string;
-}
+import type { DuplicatePair } from '@/services/duplicate-detection';
 
 interface DuplicatesListProps {
-  duplicates: DuplicateGroup[];
+  duplicatePairs: DuplicatePair[];
 }
 
-export function DuplicatesList({ duplicates }: DuplicatesListProps) {
-  if (duplicates.length === 0) {
+export function DuplicatesList({ duplicatePairs }: DuplicatesListProps) {
+  if (duplicatePairs.length === 0) {
     return null;
   }
 
   return (
     <div className="space-y-4">
-      {duplicates.map((group, index) => (
+      {duplicatePairs.map((pair, index) => (
         <div key={index} className="border border-orange-200 rounded-lg p-4 bg-orange-50">
           <div className="flex items-center justify-between mb-3">
             <span className="text-sm font-medium text-orange-800">
-              {Math.round(group.similarity * 100)}% similar
+              {pair.confidence}% confidence
             </span>
-            <span className="text-xs text-orange-600">{group.reason}</span>
+            <span className="text-xs text-orange-600">
+              {pair.reasons[0]?.description || 'Similar items'}
+            </span>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            {group.items.map((item) => (
+            {[pair.item1, pair.item2].map((item) => (
               <Link
                 key={item.id}
                 href={`/items/${item.id}`}

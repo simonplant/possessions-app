@@ -1,6 +1,7 @@
 import { auth } from '@/lib/auth/config';
 import { db } from '@/db/client';
 import { DataCurrencyService } from '@/services/data-currency';
+import { DuplicateDetectionService } from '@/services/duplicate-detection';
 import Link from 'next/link';
 import { DuplicatesList } from './DuplicatesList';
 
@@ -11,9 +12,11 @@ export default async function DataQualityPage() {
   }
 
   const dataCurrencyService = new DataCurrencyService(db);
+  const duplicateDetectionService = new DuplicateDetectionService(db);
 
   const qualityScore = await dataCurrencyService.getDataQualityScore(session.user.id);
-  const duplicates = await dataCurrencyService.detectDuplicates(session.user.id);
+  const duplicateResult = await duplicateDetectionService.detectDuplicates(session.user.id);
+  const duplicatePairs = duplicateResult.pairs;
 
   // Determine score color
   const getScoreColor = (score: number) => {
@@ -181,7 +184,7 @@ export default async function DataQualityPage() {
             </Link>
           )}
 
-          {duplicates.length > 0 && (
+          {duplicatePairs.length > 0 && (
             <button
               onClick={() =>
                 document
@@ -195,7 +198,7 @@ export default async function DataQualityPage() {
               </div>
               <div className="ml-4">
                 <div className="font-medium text-gray-900">Review Duplicates</div>
-                <div className="text-sm text-gray-500">{duplicates.length} potential groups</div>
+                <div className="text-sm text-gray-500">{duplicatePairs.length} potential pairs</div>
               </div>
             </button>
           )}
@@ -203,13 +206,13 @@ export default async function DataQualityPage() {
       </div>
 
       {/* Duplicates Section */}
-      {duplicates.length > 0 && (
+      {duplicatePairs.length > 0 && (
         <div id="duplicates-section" className="bg-white shadow rounded-lg p-6">
           <h2 className="text-lg font-medium text-gray-900 mb-4">Potential Duplicates</h2>
           <p className="text-sm text-gray-500 mb-4">
             These items have similar names and might be duplicates.
           </p>
-          <DuplicatesList duplicates={duplicates} />
+          <DuplicatesList duplicatePairs={duplicatePairs} />
         </div>
       )}
     </div>

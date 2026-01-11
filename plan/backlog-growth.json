@@ -590,7 +590,7 @@
         "Progress indicator (X of Y resolved)",
         "Target: re-home 50 items in few minutes"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "D4-001"
       ],
@@ -610,10 +610,10 @@
         "Accessibility: ARIA labels present on interactive elements",
         "All code passes TypeScript strict mode without errors"
       ],
-      "status": "todo",
-      "readyForSprint": true,
+      "status": "done",
+      "readyForSprint": false,
       "groomedAt": "2026-01-11",
-      "groomingNotes": "Ready for sprint. Dependency D4-001 completed. Note: Most UI features already implemented in D4-001 ReconciliationQueue component. May only need swipe gestures."
+      "groomingNotes": "COMPLETE: Added useSwipeGesture hook with full touch gesture support. Swipe right opens location picker to assign, swipe left skips. Visual feedback with directional indicators. 83 tests for ReconciliationQueue (81.65% coverage), 24 tests for useSwipeGesture."
     },
     {
       "id": "B7-001",

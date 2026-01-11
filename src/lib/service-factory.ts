@@ -33,6 +33,7 @@ import { PendingActionService } from '@/services/pending-action';
 import { AiAnalyticsService } from '@/services/ai-analytics';
 import { StorageUnitService } from '@/services/storage-unit';
 import { ReconciliationService } from '@/services/reconciliation';
+import { DuplicateDetectionService } from '@/services/duplicate-detection';
 
 /**
  * Service Factory
@@ -196,5 +197,9 @@ export class ServiceFactory {
 
   getReconciliationService(): ReconciliationService {
     return new ReconciliationService(this.database);
+  }
+
+  getDuplicateDetectionService(): DuplicateDetectionService {
+    return new DuplicateDetectionService(this.database);
   }
 }
