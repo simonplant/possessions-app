@@ -5,7 +5,7 @@ import { useState, useCallback, useMemo } from 'react';
 import { Check, Edit2, MapPin, Package, X, Trash2, CheckCircle2, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Badge } from '@/components/ui/badge';
+import { ConfidenceIndicator } from '@/components/ConfidenceIndicator';
 import {
   Dialog,
   DialogContent,
@@ -462,14 +462,11 @@ const BatchReviewCard = React.memo(function BatchReviewCard({
           </div>
         )}
 
-        {/* Low confidence badge */}
-        {item.confidence !== undefined && item.confidence < 0.7 && (
-          <Badge
-            variant="secondary"
-            className="absolute top-2 left-2 text-xs bg-yellow-100 text-yellow-800"
-          >
-            Low confidence
-          </Badge>
+        {/* Confidence indicator - shows for all confidence levels */}
+        {item.confidence !== undefined && (
+          <div className="absolute top-2 left-2">
+            <ConfidenceIndicator confidence={item.confidence} size="sm" />
+          </div>
         )}
 
         {/* Delete button */}

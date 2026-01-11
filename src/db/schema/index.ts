@@ -46,4 +46,7 @@ export * from './product-cache';
 // Deep Links (INTEG-002)
 export * from './deep-links';
 
+// AI Analytics (AI-001)
+export * from './ai-analytics';
+
 export * from './relations';

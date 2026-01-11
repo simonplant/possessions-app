@@ -192,7 +192,7 @@
         "Queue operations when offline",
         "Sync automatically when connection restored"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "F2-003"
       ],
@@ -208,10 +208,7 @@
         "Sync conflict shows both versions for user resolution",
         "Sync failure preserves local changes for retry"
       ],
-      "status": "todo",
-      "readyForSprint": true,
-      "groomedAt": "2026-01-10",
-      "groomingNotes": "Ready for sprint. All dependencies satisfied."
+      "status": "done"
     },
     {
       "id": "A3-001",

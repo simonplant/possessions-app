@@ -30,6 +30,7 @@ import { BarcodeService, getBarcodeService } from '@/services/barcode';
 import { ProductLookupService, getProductLookupService } from '@/services/product-lookup';
 import { DeepLinkService } from '@/services/deep-link';
 import { PendingActionService } from '@/services/pending-action';
+import { AiAnalyticsService } from '@/services/ai-analytics';
 
 /**
  * Service Factory
@@ -181,5 +182,9 @@ export class ServiceFactory {
 
   getPendingActionService(): PendingActionService {
     return new PendingActionService(this.database);
+  }
+
+  getAiAnalyticsService(): AiAnalyticsService {
+    return new AiAnalyticsService(this.database);
   }
 }

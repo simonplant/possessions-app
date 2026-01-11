@@ -30,7 +30,7 @@ const mockItems: BatchReviewItem[] = [
     photoData: 'base64ImageData2',
     name: 'Test Lamp',
     category: 'Home Decor',
-    confidence: 0.5, // Low confidence
+    confidence: 0.3, // Low confidence (< 0.5)
     aiProcessing: 'complete',
   },
   {
@@ -131,10 +131,13 @@ describe('BatchReviewScreen', () => {
       expect(screen.getByText('$500')).toBeInTheDocument();
     });
 
-    it('shows low confidence badge for items with confidence < 0.7', () => {
+    it('shows confidence indicator for items with confidence data', () => {
       render(<BatchReviewScreen items={mockItems} onSave={mockOnSave} onCancel={mockOnCancel} />);
 
-      expect(screen.getByText('Low confidence')).toBeInTheDocument();
+      // High confidence item shows "High confidence"
+      expect(screen.getByText('High confidence')).toBeInTheDocument();
+      // Low confidence item shows "AI guess"
+      expect(screen.getByText('AI guess')).toBeInTheDocument();
     });
   });
 

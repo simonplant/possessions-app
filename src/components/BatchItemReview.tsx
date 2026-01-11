@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { Trash2, Edit2, Check, X } from 'lucide-react';
+import { ConfidenceIndicator } from '@/components/ConfidenceIndicator';
 
 export interface ReviewableItem {
   name: string;
@@ -218,11 +219,10 @@ export function BatchItemReview({
                       </div>
                     )}
 
-                    {item.confidence !== undefined && item.confidence < 0.7 && (
+                    {/* Confidence indicator - shows for all confidence levels */}
+                    {item.confidence !== undefined && (
                       <div className="mt-2">
-                        <span className="inline-block px-2 py-1 bg-yellow-100 text-yellow-800 text-xs rounded">
-                          Low confidence - please verify
-                        </span>
+                        <ConfidenceIndicator confidence={item.confidence} size="sm" />
                       </div>
                     )}
                   </div>
