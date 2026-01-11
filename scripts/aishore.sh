@@ -584,8 +584,8 @@ EOF
 }
 
 show_help() {
-    echo "aiShore v0.1 - AI Engineering Team Orchestrator"
-    echo "Your onshore AI development team"
+    echo "aiShore v0.1 - Agentic AI Engineering Orchestrator"
+    echo "Your agentic AI development team"
     echo ""
     echo "Usage: $0 [options]"
     echo ""
