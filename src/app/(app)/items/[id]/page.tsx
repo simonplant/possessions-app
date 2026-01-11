@@ -110,9 +110,60 @@ export default async function ItemDetailPage({ params }: { params: Promise<{ id:
             <div>
               <dt className="text-sm font-medium text-muted-foreground">State</dt>
               <dd className="mt-1">
-                <Badge variant="secondary">{(item.state || 'UNKNOWN').replace('_', ' ')}</Badge>
+                <Badge
+                  variant="secondary"
+                  className={
+                    item.state === 'SOLD'
+                      ? 'bg-green-100 text-green-800'
+                      : item.state === 'DONATED'
+                        ? 'bg-pink-100 text-pink-800'
+                        : item.state === 'DISPOSED'
+                          ? 'bg-gray-200 text-gray-800'
+                          : ''
+                  }
+                >
+                  {(item.state || 'UNKNOWN').replace('_', ' ')}
+                </Badge>
               </dd>
             </div>
+
+            {/* Disposal Details - shown for terminal states */}
+            {['SOLD', 'DONATED', 'DISPOSED'].includes(item.state || '') && (
+              <div className="sm:col-span-2 bg-muted/50 rounded-lg p-4">
+                <dt className="text-sm font-medium text-muted-foreground mb-2">Removal Details</dt>
+                <dd className="text-sm space-y-1">
+                  {item.state === 'SOLD' && item.soldPrice && (
+                    <p>
+                      <span className="font-medium">Sold for:</span> $
+                      {parseFloat(item.soldPrice).toLocaleString()}
+                    </p>
+                  )}
+                  {item.state === 'SOLD' && item.soldAt && (
+                    <p>
+                      <span className="font-medium">Sold on:</span>{' '}
+                      {new Date(item.soldAt).toLocaleDateString()}
+                    </p>
+                  )}
+                  {item.disposalMethod && (
+                    <p>
+                      <span className="font-medium">Method:</span>{' '}
+                      {item.disposalMethod.charAt(0).toUpperCase() + item.disposalMethod.slice(1)}
+                    </p>
+                  )}
+                  {item.disposedAt && (
+                    <p>
+                      <span className="font-medium">Date:</span>{' '}
+                      {new Date(item.disposedAt).toLocaleDateString()}
+                    </p>
+                  )}
+                  {item.disposalNotes && (
+                    <p>
+                      <span className="font-medium">Notes:</span> {item.disposalNotes}
+                    </p>
+                  )}
+                </dd>
+              </div>
+            )}
 
             {item.quantity && (
               <div>
@@ -232,6 +283,7 @@ export default async function ItemDetailPage({ params }: { params: Promise<{ id:
       {/* Item Actions */}
       <ItemActions
         itemId={item.id}
+        itemName={item.name}
         itemState={item.state || 'UNKNOWN'}
         loanedTo={item.loanedTo}
         listingPlatform={item.listingPlatform}

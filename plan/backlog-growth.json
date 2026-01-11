@@ -668,7 +668,7 @@
         "Execute merge with history preservation",
         "Support 'Not duplicates' dismissal"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "B7-001"
       ],
@@ -686,10 +686,10 @@
         "Accessibility: ARIA labels present on interactive elements",
         "All code passes TypeScript strict mode without errors"
       ],
-      "status": "todo",
-      "readyForSprint": true,
+      "status": "done",
+      "readyForSprint": false,
       "groomedAt": "2026-01-11",
-      "groomingNotes": "Ready for sprint. B7-001 dependency now complete. UI component for reviewing/merging duplicate pairs. Use DuplicateDetectionService for data. Side-by-side comparison pattern."
+      "groomingNotes": "COMPLETE: MergeDuplicatesModal with side-by-side comparison, field-level selection, merged preview, history preservation, dismiss functionality. DuplicateMergeService with merge logic. API routes for merge/dismiss. 50+ unit tests across modal, list, and service."
     },
     {
       "id": "E5-001",

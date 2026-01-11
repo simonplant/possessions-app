@@ -3,6 +3,7 @@ import { logError } from '@/lib/error-logger';
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import { DisposeFlow } from './DisposeFlow';
 
 interface Building {
   id: string;
@@ -25,6 +26,7 @@ interface Container {
 
 interface ItemActionsProps {
   itemId: string;
+  itemName: string;
   itemState: string;
   loanedTo?: string | null;
   listingPlatform?: string | null;
@@ -36,6 +38,7 @@ interface ItemActionsProps {
 
 export function ItemActions({
   itemId,
+  itemName,
   itemState,
   loanedTo,
   listingPlatform,
@@ -49,8 +52,7 @@ export function ItemActions({
   const [showLoanDialog, setShowLoanDialog] = useState(false);
   const [showListDialog, setShowListDialog] = useState(false);
   const [showSoldDialog, setShowSoldDialog] = useState(false);
-  const [showDonateDialog, setShowDonateDialog] = useState(false);
-  const [showDisposeDialog, setShowDisposeDialog] = useState(false);
+  const [showRemoveFlow, setShowRemoveFlow] = useState(false);
   const [showMoveDialog, setShowMoveDialog] = useState(false);
   const [moveSuccess, setMoveSuccess] = useState(false);
 
@@ -61,8 +63,6 @@ export function ItemActions({
   const [price, setPrice] = useState('');
   const [listingUrl, setListingUrl] = useState('');
   const [soldPrice, setSoldPrice] = useState('');
-  const [recipient, setRecipient] = useState('');
-  const [reason, setReason] = useState('');
 
   // Move dialog state
   const [buildings, setBuildings] = useState<Building[]>([]);
@@ -185,8 +185,6 @@ export function ItemActions({
       setShowLoanDialog(false);
       setShowListDialog(false);
       setShowSoldDialog(false);
-      setShowDonateDialog(false);
-      setShowDisposeDialog(false);
     }
   };
 
@@ -321,24 +319,16 @@ export function ItemActions({
           </button>
         ) : null}
 
-        {/* Donate / Dispose */}
+        {/* Remove - unified disposal flow */}
         {['ACTIVE', 'STORED'].includes(itemState) && (
-          <>
-            <button
-              onClick={() => setShowDonateDialog(true)}
-              disabled={isLoading}
-              className="px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50 disabled:opacity-50"
-            >
-              Donate
-            </button>
-            <button
-              onClick={() => setShowDisposeDialog(true)}
-              disabled={isLoading}
-              className="px-4 py-2 border border-red-300 rounded-md text-red-700 hover:bg-red-50 disabled:opacity-50"
-            >
-              Dispose
-            </button>
-          </>
+          <button
+            onClick={() => setShowRemoveFlow(true)}
+            disabled={isLoading}
+            className="min-h-[44px] min-w-[44px] px-4 py-2 border border-red-300 rounded-md text-red-700 hover:bg-red-50 disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2"
+            aria-label="Remove item from inventory"
+          >
+            Remove
+          </button>
         )}
       </div>
 
@@ -541,92 +531,14 @@ export function ItemActions({
         </div>
       )}
 
-      {/* Donate Dialog */}
-      {showDonateDialog && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg p-6 max-w-md w-full mx-4">
-            <h3 className="text-lg font-medium mb-4">Donate Item</h3>
-            <div className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Recipient (optional)
-                </label>
-                <input
-                  type="text"
-                  value={recipient}
-                  onChange={(e) => setRecipient(e.target.value)}
-                  placeholder="Charity, person, etc."
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md"
-                />
-              </div>
-            </div>
-            <div className="mt-6 flex justify-end space-x-3">
-              <button
-                onClick={() => setShowDonateDialog(false)}
-                className="px-4 py-2 border border-gray-300 rounded-md text-gray-700"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={() =>
-                  handleAction('donate', {
-                    recipient: recipient || undefined,
-                  })
-                }
-                disabled={isLoading}
-                className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:opacity-50"
-              >
-                {isLoading ? 'Saving...' : 'Confirm Donation'}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Dispose Dialog */}
-      {showDisposeDialog && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg p-6 max-w-md w-full mx-4">
-            <h3 className="text-lg font-medium mb-4">Dispose of Item</h3>
-            <p className="text-sm text-gray-600 mb-4">
-              This will mark the item as disposed. This action cannot be undone.
-            </p>
-            <div className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Reason (optional)
-                </label>
-                <input
-                  type="text"
-                  value={reason}
-                  onChange={(e) => setReason(e.target.value)}
-                  placeholder="Broken, expired, etc."
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md"
-                />
-              </div>
-            </div>
-            <div className="mt-6 flex justify-end space-x-3">
-              <button
-                onClick={() => setShowDisposeDialog(false)}
-                className="px-4 py-2 border border-gray-300 rounded-md text-gray-700"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={() =>
-                  handleAction('dispose', {
-                    reason: reason || undefined,
-                  })
-                }
-                disabled={isLoading}
-                className="px-4 py-2 bg-red-600 text-white rounded-md hover:bg-red-700 disabled:opacity-50"
-              >
-                {isLoading ? 'Saving...' : 'Confirm Disposal'}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      {/* Remove Item Flow */}
+      <DisposeFlow
+        itemId={itemId}
+        itemName={itemName}
+        isOpen={showRemoveFlow}
+        onClose={() => setShowRemoveFlow(false)}
+        initialListingPrice={listingPrice}
+      />
 
       {/* Move Dialog */}
       {showMoveDialog && (

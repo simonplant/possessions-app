@@ -2278,3 +2278,40 @@ Implemented browser-based printing for container labels with print-optimized CSS
 - What to improve: Could consider adding print preview modal in future enhancement.
 
 **Validation:** Type-check ✅ | Lint ✅ | Tests ✅ (2326 passed)
+
+---
+
+## 2026-01-11 - Sprint 048
+
+**Feature:** B7-002 - Merge duplicates UI - Review and merge
+
+**Status:** COMPLETE
+
+**Goal:** Enable users to review and merge duplicate items to improve inventory data quality
+
+**Implementation Summary:**
+Implemented UI components for reviewing and merging duplicate items detected by B7-001. Side-by-side comparison interface with field-level selection allows users to choose which values to keep. Merged records preserve history from both items. "Not duplicates" dismissal prevents re-surfacing. Added merged preview card and screen reader announcements for accessibility.
+
+**Item Completed:**
+- B7-002 - Merge duplicates UI - Review and merge
+  - Size: M | Cycle: 8 min | Attempts: 1
+
+**Files Added:**
+- `src/app/(app)/analytics/data-quality/MergeDuplicatesModal.tsx` - Modal for side-by-side merge
+- `src/app/(app)/analytics/data-quality/__tests__/MergeDuplicatesModal.test.tsx` - Component tests
+- `src/app/(app)/analytics/data-quality/__tests__/DuplicatesList.test.tsx` - Updated tests
+- `src/app/api/data-quality/duplicates/merge/route.ts` - Merge API endpoint
+- `src/app/api/data-quality/duplicates/dismiss/route.ts` - Dismiss API endpoint
+- `src/services/duplicate-merge/index.ts` - Merge service
+- `src/services/duplicate-merge/__tests__/index.test.ts` - Service tests
+
+**Metrics:**
+- Cycle time: 8 min
+- Pass rate: 100%
+- Attempts: 1
+
+**Validation:** Type-check ✅ | Lint ✅ | Tests ✅ (2542 passed)
+
+**Retrospective:**
+- What went well: Clean separation between UI (MergeDuplicatesModal) and service layer (duplicate-merge). Field-level selection provides granular control. Accessibility via ARIA live regions.
+- What to improve: Could add undo support for merges in future iteration.

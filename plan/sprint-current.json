@@ -1,27 +1,26 @@
 {
-  "sprintId": "sprint-048",
-  "startedAt": "2026-01-11T19:04:47Z",
-  "status": "review",
-  "goal": "Enable users to review and merge duplicate items to improve inventory data quality",
+  "sprintId": "sprint-049",
+  "startedAt": "2026-01-11T19:28:26Z",
+  "status": "in_progress",
+  "goal": "Enable users to record item departures through a guided dispose flow with type selection and confirmation",
   "item": {
-    "id": "B7-002",
-    "title": "Merge duplicates UI - Review and merge",
-    "size": "M",
+    "id": "E6-002",
+    "title": "Dispose flow UI - Record item departure",
+    "size": "S",
     "status": "review",
     "attempts": 0,
     "maxAttempts": 2,
     "rejectionNotes": null,
-    "selectedAt": "2026-01-11T19:04:47Z",
-    "startedAt": "2026-01-11T12:16:04-07:00",
+    "selectedAt": "2026-01-11T19:28:26Z",
+    "startedAt": "2026-01-11T12:28:45-07:00",
     "completedAt": null,
     "cycleTimeMinutes": null
   },
   "flow": [
     "start",
     "implement",
-    "review",
     "validate",
     "close"
   ],
-  "notes": "UI component for reviewing duplicate pairs detected by B7-001. Side-by-side comparison with field-level selection. Merge preserves history from both records. Supports 'Not duplicates' dismissal. Added merged preview card and screen reader announcements."
+  "notes": "UI component for disposing items. Depends on E6-001 (dispose service - done). Add 'Remove' action to item detail, type selection (Sold/Donated/Discarded/Other), optional details, confirmation, and history display. Builds on existing item detail page patterns."
 }
