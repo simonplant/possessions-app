@@ -1,19 +1,19 @@
 {
-  "sprintId": "sprint-041",
-  "startedAt": "2026-01-11T19:30:00Z",
+  "sprintId": "sprint-042",
+  "startedAt": "2026-01-11T17:19:35Z",
   "completedAt": null,
   "status": "in_progress",
-  "goal": "Enable users to add and manage storage units as a distinct property type with zones, so they can track items in external storage facilities",
+  "goal": "Enable users to track loaned items with a dedicated UI for lending, monitoring, and returning borrowed possessions",
   "item": {
-    "id": "A3-001",
-    "title": "Storage unit location - Create and manage storage units",
+    "id": "E4-002",
+    "title": "Loan management UI - Track who has what",
     "size": "M",
     "status": "review",
     "attempts": 0,
     "maxAttempts": 2,
     "rejectionNotes": null,
-    "selectedAt": "2026-01-11T19:30:00Z",
-    "startedAt": "2026-01-11T10:07:32-07:00",
+    "selectedAt": "2026-01-11T17:19:35Z",
+    "startedAt": "2026-01-11T10:19:57-07:00",
     "completedAt": null,
     "cycleTimeMinutes": null
   },
@@ -24,5 +24,5 @@
     "validate",
     "close"
   ],
-  "notes": "Add 'Storage Unit' property type to buildings schema. Support optional facility name/address. Allow zones within unit (shelves, rows). Show storage-specific icon in UI. Dependency A2-001 (Property CRUD) is complete. Extend existing PropertyService/BuildingService. Check buildings schema for property type field."
+  "notes": "Add 'Loan' action to item detail screen. Create loan form with borrower name and optional return date. Show 'On loan to [name]' badge on item. Create /loans page listing active loans. Add 'Return' action. Dependencies E4-001 (loan service) and UI-003 (item detail) are complete. Extend existing item detail page with loan/return actions. Check if loans page already exists at src/app/(app)/loans/."
 }

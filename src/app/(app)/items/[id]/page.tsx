@@ -12,7 +12,7 @@ import { ItemActions } from './ItemActions';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { ArrowLeft, MapPin, Package, Edit } from 'lucide-react';
+import { ArrowLeft, MapPin, Package, Edit, UserCircle } from 'lucide-react';
 
 export default async function ItemDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const session = await auth();
@@ -55,7 +55,19 @@ export default async function ItemDetailPage({ params }: { params: Promise<{ id:
       <Card>
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-4">
           <div>
-            <CardTitle className="text-2xl">{item.name}</CardTitle>
+            <div className="flex items-center gap-3 flex-wrap">
+              <CardTitle className="text-2xl">{item.name}</CardTitle>
+              {item.state === 'LOANED' && item.loanedTo && (
+                <Badge
+                  variant="secondary"
+                  className="bg-amber-100 text-amber-800 hover:bg-amber-100 border-amber-200"
+                  aria-label={`Item is on loan to ${item.loanedTo}`}
+                >
+                  <UserCircle className="h-3.5 w-3.5 mr-1" aria-hidden="true" />
+                  On loan to {item.loanedTo}
+                </Badge>
+              )}
+            </div>
             <p className="mt-1 text-sm text-muted-foreground">
               Added {new Date(item.createdAt).toLocaleDateString()}
             </p>

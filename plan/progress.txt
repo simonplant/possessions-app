@@ -1,5 +1,40 @@
 # PROGRESS.TXT log file
 
+## 2026-01-11 - Team Sprint sprint-041
+
+**Status:** COMPLETE (ALL ITEMS PASSED)
+
+**Items Completed:**
+1. A3-001 - Storage unit location - Create and manage storage units
+   - Size: M | Cycle: 8 min | Attempts: 1
+   - Key changes: Extended buildings schema with storage_unit type enum and facility_name/facility_address fields. Created StorageUnitService (215 lines) for storage unit CRUD with zone management, deposit/retrieve workflows, and dashboard data. Added 6 new API endpoints: /api/storage-units (list/create), /api/storage-units/[id] (CRUD), /api/storage-units/[id]/zones, /api/storage-units/[id]/deposit, /api/storage-units/[id]/retrieve, /api/storage-units/[id]/dashboard. Created storage unit list page with warehouse icon and storage-specific layout. Created storage unit detail page showing zones, item counts, and quick actions. Extended ServiceFactory with getStorageUnitService(). Added building type icons in building list UI. 25 new test cases for service layer. All acceptance criteria met.
+
+**Items Failed:**
+None - perfect sprint execution
+
+**Sprint Stats:**
+- Duration: ~10 minutes (started 2026-01-11T19:30:00Z)
+- Total cycle time: 8 min
+- Avg cycle time: 8 min/item
+- Pass rate: 1/1 items (100%)
+- Retries used: 0
+
+**Retrospective:**
+- What went well: Thirty-second consecutive perfect sprint. A3-001 extends the building type system cleanly by adding storage_unit type with facility metadata. Zone management allows organizing storage units into sections (shelves, rows). Deposit/retrieve workflows track item movement in and out of storage
+- What to improve: Could add QR code support for storage zones similar to containers
+- Action item: Consider integrating storage unit zones with existing location hierarchy for consistent navigation
+
+**Notes for next sprint:**
+- StorageUnitService at src/services/storage-unit/index.ts
+- API endpoints under src/app/api/storage-units/
+- UI pages at src/app/(app)/storage-units/
+- Buildings schema extended with storage_unit type at src/db/schema/buildings.ts
+- ServiceFactory updated to provide StorageUnitService
+- 2276 tests now passing (up from 2251 in sprint-040)
+- Foundation for WF-009 (G1: Storage structure setup) which depends on A3-001
+
+---
+
 ## 2026-01-11 - Team Sprint sprint-040
 
 **Status:** COMPLETE (ALL ITEMS PASSED)
