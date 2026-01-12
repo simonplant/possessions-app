@@ -19,6 +19,8 @@ import { containers } from './containers';
 
 // Item state enum
 export const ItemState = {
+  // Draft state (incomplete items)
+  DRAFT: 'DRAFT', // Item saved with minimal data, needs completion
   // Active states
   ACTIVE: 'ACTIVE', // Item is accessible in known location
   PACKED: 'PACKED', // Item is inside a closed container

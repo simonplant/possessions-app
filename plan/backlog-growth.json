@@ -3015,7 +3015,7 @@
         "Track draft creation date for cleanup prompts",
         "Exclude drafts from main item counts (show separately)"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "B1-004"
       ],
@@ -3031,8 +3031,8 @@
         "All code passes TypeScript strict mode without errors",
         "Unit tests verify draft state transitions"
       ],
-      "status": "todo",
-      "readyForSprint": true,
+      "status": "done",
+      "readyForSprint": false,
       "groomedAt": "2026-01-10",
       "groomingNotes": "Ready for sprint. All dependencies satisfied."
     },

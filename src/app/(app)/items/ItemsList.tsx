@@ -244,8 +244,10 @@ export function ItemsList({
                 <span className="ml-3 text-sm font-medium text-gray-700">Select all</span>
               </div>
             </li>
-            {items.map((item) => (
-              <li key={item.id} className="hover:bg-gray-50">
+            {items.map((item) => {
+              const isDraft = item.state === 'DRAFT';
+              return (
+              <li key={item.id} className={`hover:bg-gray-50 ${isDraft ? 'border-l-4 border-dashed border-l-amber-400 bg-amber-50/30' : ''}`}>
                 <div className="flex items-center px-6 py-4">
                   <input
                     type="checkbox"
@@ -272,7 +274,14 @@ export function ItemsList({
                           )}
                         </div>
                         <div className="flex-1 min-w-0">
-                          <p className="text-sm font-medium text-gray-900 truncate">{item.name}</p>
+                          <div className="flex items-center gap-2">
+                            <p className="text-sm font-medium text-gray-900 truncate">{item.name}</p>
+                            {isDraft && (
+                              <span className="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium bg-amber-100 text-amber-800 border border-dashed border-amber-400">
+                                Draft
+                              </span>
+                            )}
+                          </div>
                           <div className="flex items-center space-x-2 mt-1">
                             <p className="text-sm text-gray-500 truncate">
                               {item.category || 'Uncategorized'}
@@ -330,7 +339,8 @@ export function ItemsList({
                   </p>
                 )}
               </li>
-            ))}
+              );
+            })}
           </ul>
         </div>
       ) : null}

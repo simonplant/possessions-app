@@ -18,9 +18,15 @@ export const POST = withAuth(async (request, { userId }) => {
   if (!parsed.success) return parsed.response;
 
   const body = parsed.data;
-  if (!body.name || typeof body.name !== 'string') {
+  const isDraft = body.state === 'DRAFT';
+
+  // Name is required for non-draft items, defaults to 'Unlabeled item' for drafts
+  if (!isDraft && (!body.name || typeof body.name !== 'string')) {
     return ApiError.badRequest('name is required');
   }
+
+  // Draft items get a default name if not provided
+  const itemName = body.name && typeof body.name === 'string' ? body.name : 'Unlabeled item';
 
   // PAY-003: Check tier limit before creating item
   const currentItemCount = await inventoryService.getUserItemCount(userId);
@@ -48,7 +54,7 @@ export const POST = withAuth(async (request, { userId }) => {
 
   const item = await inventoryService.createItem({
     ...body,
-    name: body.name,
+    name: itemName,
     userId,
   } as Parameters<typeof inventoryService.createItem>[0]);
 

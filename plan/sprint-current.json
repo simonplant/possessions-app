@@ -1,21 +1,21 @@
 {
-  "sprintId": "sprint-059",
-  "startedAt": "2026-01-12T17:51:03Z",
-  "completedAt": "2026-01-12T18:15:00Z",
-  "status": "completed",
-  "goal": "Enable database seeding with realistic demo data for testing and demos, including multiple properties, locations, containers, and items across various states",
+  "sprintId": "sprint-060",
+  "startedAt": "2026-01-12T18:12:22Z",
+  "completedAt": "2026-01-12T19:25:32Z",
+  "status": "complete",
+  "goal": "Enable saving items with minimal data (photo only) via DRAFT state, improving capture flow flexibility",
   "item": {
-    "id": "F2-006",
-    "title": "Database seeding - Demo data for testing",
+    "id": "DRAFT-001",
+    "title": "Draft item state - Support incomplete items saved with minimal data",
     "size": "M",
-    "status": "completed",
+    "status": "passed",
     "attempts": 1,
     "maxAttempts": 2,
     "rejectionNotes": null,
-    "selectedAt": "2026-01-12T17:51:03Z",
-    "startedAt": "2026-01-12T11:00:45-07:00",
-    "completedAt": "2026-01-12T18:15:00Z",
-    "cycleTimeMinutes": 24
+    "selectedAt": "2026-01-12T18:12:22Z",
+    "startedAt": "2026-01-12T11:55:08-07:00",
+    "completedAt": "2026-01-12T12:25:32-07:00",
+    "cycleTimeMinutes": 30
   },
   "flow": [
     "start",
@@ -24,5 +24,5 @@
     "validate",
     "close"
   ],
-  "notes": "Size M - 6 steps, 8 AC. Foundation item for testing infrastructure. Creates realistic seed data with properties, locations, containers, and items. Completed with manual intervention due to missing signal."
+  "notes": "Size M - 5 steps, 10 AC. Growth backlog item (P1). Adds DRAFT state to item enum, enables photo-only creation, separate draft display section."
 }

@@ -1,7 +1,7 @@
 import { auth } from '@/lib/auth/config';
 import { db } from '@/db/client';
 import { items, buildings, containers, ItemState } from '@/db/schema';
-import { eq, ilike, and, or, notInArray } from 'drizzle-orm';
+import { eq, ilike, and, or, notInArray, sql } from 'drizzle-orm';
 import Link from 'next/link';
 import { ExportButton } from './ExportButton';
 import { ItemsList } from './ItemsList';
@@ -9,10 +9,12 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Package, Plus, Search, Filter, X } from 'lucide-react';
+import { Package, Plus, Search, Filter, X, FileEdit } from 'lucide-react';
 
 // Terminal states that should be hidden by default
 const TERMINAL_STATES: ItemState[] = ['SOLD', 'DONATED', 'DISPOSED'];
+// Draft state is special - shown in separate section
+const DRAFT_STATE: ItemState = 'DRAFT';
 
 export default async function ItemsPage({
   searchParams,
@@ -40,15 +42,24 @@ export default async function ItemsPage({
   const conditions = [eq(items.userId, userId)];
 
   if (params.search) {
+    // Search name, description, and AI-extracted data (for draft items)
     conditions.push(
-      or(ilike(items.name, `%${params.search}%`), ilike(items.description, `%${params.search}%`))!
+      or(
+        ilike(items.name, `%${params.search}%`),
+        ilike(items.description, `%${params.search}%`),
+        // Search in AI-extracted data JSON cast to text
+        sql`${items.aiExtractedData}::text ILIKE ${'%' + params.search + '%'}`
+      )!
     );
   }
 
+  // Handle state filtering
+  const showDrafts = params.state === 'DRAFT';
   if (params.state) {
     conditions.push(eq(items.state, params.state as ItemState));
   } else if (!showArchived) {
-    conditions.push(notInArray(items.state, TERMINAL_STATES));
+    // Exclude both terminal states and drafts from main list (drafts shown separately)
+    conditions.push(notInArray(items.state, [...TERMINAL_STATES, DRAFT_STATE]));
   }
 
   if (params.category) {
@@ -94,6 +105,20 @@ export default async function ItemsPage({
   });
 
   const archivedCount = allUserItems.filter((i) => TERMINAL_STATES.includes(i.state || '')).length;
+  const draftCount = allUserItems.filter((i) => i.state === DRAFT_STATE).length;
+
+  // Get drafts for the dedicated section (only when not filtering by state)
+  const draftItems = !params.state
+    ? await db.query.items.findMany({
+        where: and(eq(items.userId, userId), eq(items.state, DRAFT_STATE)),
+        orderBy: (items, { desc }) => [desc(items.createdAt)],
+        with: {
+          currentBuilding: true,
+          currentLocation: true,
+          currentContainer: true,
+        },
+      })
+    : [];
 
   return (
     <div className="space-y-6">
@@ -102,7 +127,16 @@ export default async function ItemsPage({
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Items</h1>
           <p className="text-muted-foreground mt-1">
-            {allItems.length} items found
+            {showDrafts ? (
+              <>{allItems.length} drafts</>
+            ) : (
+              <>
+                {allItems.length} items
+                {draftCount > 0 && !params.state && (
+                  <span className="text-amber-600 ml-1">+ {draftCount} drafts</span>
+                )}
+              </>
+            )}
             {!showArchived && archivedCount > 0 && (
               <span className="text-muted-foreground/60 ml-2">
                 ({archivedCount} archived hidden)
@@ -263,6 +297,24 @@ export default async function ItemsPage({
           </form>
         </CardContent>
       </Card>
+
+      {/* Drafts Section - only shown when not filtering by state */}
+      {draftItems.length > 0 && !params.state && (
+        <Card className="border-dashed border-amber-400 bg-amber-50/30">
+          <CardHeader className="pb-3">
+            <CardTitle className="text-base flex items-center gap-2 text-amber-800">
+              <FileEdit className="h-4 w-4" />
+              Drafts ({draftItems.length})
+            </CardTitle>
+            <p className="text-sm text-amber-700">
+              Items saved with photo only. Click to add details and complete them.
+            </p>
+          </CardHeader>
+          <CardContent className="pt-0">
+            <ItemsList items={draftItems} buildings={userBuildings} containers={userContainers} />
+          </CardContent>
+        </Card>
+      )}
 
       {/* Items List */}
       <ItemsList items={allItems} buildings={userBuildings} containers={userContainers} />

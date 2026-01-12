@@ -9,10 +9,11 @@ import { DeleteItemButton } from './DeleteItemButton';
 import { AnalyzeButton } from './AnalyzeButton';
 import { ValuationHistory } from './ValuationHistory';
 import { ItemActions } from './ItemActions';
+import { CompleteDraftButton } from './CompleteDraftButton';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { ArrowLeft, MapPin, Package, Edit, UserCircle } from 'lucide-react';
+import { ArrowLeft, MapPin, Package, Edit, UserCircle, FileEdit } from 'lucide-react';
 
 export default async function ItemDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const session = await auth();
@@ -57,6 +58,16 @@ export default async function ItemDetailPage({ params }: { params: Promise<{ id:
           <div>
             <div className="flex items-center gap-3 flex-wrap">
               <CardTitle className="text-2xl">{item.name}</CardTitle>
+              {item.state === 'DRAFT' && (
+                <Badge
+                  variant="secondary"
+                  className="bg-amber-100 text-amber-800 hover:bg-amber-100 border border-dashed border-amber-400"
+                  aria-label="Draft item - needs completion"
+                >
+                  <FileEdit className="h-3.5 w-3.5 mr-1" aria-hidden="true" />
+                  Draft
+                </Badge>
+              )}
               {item.state === 'LOANED' && item.loanedTo && (
                 <Badge
                   variant="secondary"
@@ -73,6 +84,9 @@ export default async function ItemDetailPage({ params }: { params: Promise<{ id:
             </p>
           </div>
           <div className="flex items-center gap-2">
+            {item.state === 'DRAFT' && (
+              <CompleteDraftButton itemId={item.id} itemName={item.name} />
+            )}
             <AnalyzeButton itemId={item.id} hasImages={hasImages} />
             <Button variant="outline" size="sm" asChild>
               <Link href={`/items/${item.id}/edit`}>

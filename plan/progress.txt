@@ -1,5 +1,31 @@
 # PROGRESS.TXT log file
 
+## 2026-01-12 - Sprint sprint-060
+
+**Status:** COMPLETE
+**Goal:** Enable saving items with minimal data (photo only) via DRAFT state, improving capture flow flexibility
+
+**Item Completed:**
+- DRAFT-001 - Draft item state - Support incomplete items saved with minimal data
+  - Size: M | Cycle: 30 min | Attempts: 1
+  - Key changes: Added DRAFT state to ItemState enum. API allows photo-only creation with default name "Unlabeled item". Items page shows separate draft count and dedicated Drafts section with amber styling. ItemsList displays drafts with dashed amber border. Item detail page shows Draft badge and CompleteDraftButton. New /api/items/[id]/complete-draft endpoint transitions DRAFT → ACTIVE when item has proper name. Comprehensive tests for state transitions and validation rules.
+
+**Metrics:**
+- Cycle time: 30 min
+- Pass rate: 100%
+
+**Retrospective:**
+- What went well: Clean implementation following existing patterns. Good visual distinction for drafts. Validation prevents incomplete drafts from being "completed".
+- What to improve: Sprint was interrupted mid-implementation but all AC were met
+- Action item: Consider adding draft cleanup prompts (DRAFT-002 in backlog)
+
+**Notes for next sprint:**
+- Draft feature enables faster capture flow
+- 2837 tests now passing
+- Growth backlog: 30/89 done
+
+---
+
 ## 2026-01-12 - Sprint sprint-059
 
 **Status:** COMPLETE
