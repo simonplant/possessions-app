@@ -3703,7 +3703,7 @@
         "Log warnings when Redis unavailable",
         "Test behavior when Redis connection fails"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [],
       "acceptanceCriteria": [
         "Rate limiting denies requests when Redis unavailable (fail-closed)",
@@ -3712,10 +3712,11 @@
         "Configuration allows fail-open in development only",
         "Brute force protection maintained during Redis outages"
       ],
-      "status": "todo",
+      "status": "done",
       "readyForSprint": true,
       "groomedAt": "2026-01-12",
-      "groomingNotes": "CRITICAL SECURITY: Prevents brute force during Redis outages. M item - requires testing."
+      "groomingNotes": "CRITICAL SECURITY: Prevents brute force during Redis outages. M item - requires testing.",
+      "completedAt": "2026-01-12"
     },
     {
       "id": "SEC-004",

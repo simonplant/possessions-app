@@ -14,9 +14,15 @@
  * - RATE_LIMIT_AI_LIMIT: Max AI requests per window (default: 30)
  * - RATE_LIMIT_AI_WINDOW: AI window in seconds (default: 60)
  * - RATE_LIMIT_ENABLED: Set to "false" to disable rate limiting (default: true)
+ * - RATE_LIMIT_FAIL_MODE: "closed" or "open" (default: "closed" in production, "open" in development)
+ *   - closed: Deny requests when Redis is unavailable (secure, protects against brute force)
+ *   - open: Allow requests when Redis is unavailable (less secure, maintains availability)
  */
 
 import Redis from 'ioredis';
+import { logWarning } from '@/lib/error-logger';
+
+export type RateLimitFailMode = 'open' | 'closed';
 
 export interface RateLimitConfig {
   /** Maximum requests allowed in the window */
@@ -27,6 +33,8 @@ export interface RateLimitConfig {
   keyPrefix?: string;
 }
 
+export type RateLimitDenyReason = 'rate_limit_exceeded' | 'redis_unavailable' | null;
+
 export interface RateLimitResult {
   /** Whether the request is allowed */
   allowed: boolean;
@@ -36,6 +44,8 @@ export interface RateLimitResult {
   resetIn: number;
   /** Total limit for this window */
   limit: number;
+  /** Reason for denial (null if allowed) */
+  reason: RateLimitDenyReason;
 }
 
 /**
@@ -55,6 +65,23 @@ export function isRateLimitEnabled(): boolean {
   const value = process.env.RATE_LIMIT_ENABLED;
   // Enabled by default, only disabled if explicitly set to "false"
   return value?.toLowerCase() !== 'false';
+}
+
+/**
+ * Get the fail mode for rate limiting when Redis is unavailable
+ * - "closed": Deny requests (secure, default in production)
+ * - "open": Allow requests (maintains availability, default in development)
+ */
+export function getFailMode(): RateLimitFailMode {
+  const envValue = process.env.RATE_LIMIT_FAIL_MODE?.toLowerCase();
+
+  // If explicitly set, use that value
+  if (envValue === 'open') return 'open';
+  if (envValue === 'closed') return 'closed';
+
+  // Default based on environment: closed in production, open in development
+  const isProduction = process.env.NODE_ENV === 'production';
+  return isProduction ? 'closed' : 'open';
 }
 
 /**
@@ -136,18 +163,38 @@ export async function checkRateLimit(
       remaining: config.limit,
       resetIn: config.windowSeconds,
       limit: config.limit,
+      reason: null,
     };
   }
 
   const client = getRedis();
 
-  // If Redis is not available, allow the request (fail open)
+  // If Redis is not available, check fail mode
   if (!client) {
+    const failMode = getFailMode();
+
+    logWarning('Rate limiter Redis unavailable - no REDIS_URL configured', {
+      componentName: 'RateLimiter',
+      metadata: { identifier, failMode, keyPrefix: config.keyPrefix },
+    });
+
+    if (failMode === 'closed') {
+      return {
+        allowed: false,
+        remaining: 0,
+        resetIn: config.windowSeconds,
+        limit: config.limit,
+        reason: 'redis_unavailable',
+      };
+    }
+
+    // Fail open - allow request
     return {
       allowed: true,
       remaining: config.limit,
       resetIn: config.windowSeconds,
       limit: config.limit,
+      reason: null,
     };
   }
 
@@ -182,15 +229,39 @@ export async function checkRateLimit(
       remaining: Math.max(0, config.limit - count),
       resetIn: config.windowSeconds,
       limit: config.limit,
+      reason: allowed ? null : 'rate_limit_exceeded',
     };
-  } catch {
-    // On Redis error, fail open (allow the request)
-    // Note: We intentionally don't log here to avoid import cycles with error-logger
+  } catch (error) {
+    // On Redis error, check fail mode
+    const failMode = getFailMode();
+
+    logWarning('Rate limiter Redis error', {
+      componentName: 'RateLimiter',
+      metadata: {
+        identifier,
+        failMode,
+        keyPrefix: config.keyPrefix,
+        error: error instanceof Error ? error.message : String(error),
+      },
+    });
+
+    if (failMode === 'closed') {
+      return {
+        allowed: false,
+        remaining: 0,
+        resetIn: config.windowSeconds,
+        limit: config.limit,
+        reason: 'redis_unavailable',
+      };
+    }
+
+    // Fail open - allow request
     return {
       allowed: true,
       remaining: config.limit,
       resetIn: config.windowSeconds,
       limit: config.limit,
+      reason: null,
     };
   }
 }
