@@ -3,6 +3,17 @@
  *
  * Redis-backed sliding window rate limiter for API protection.
  * Prevents brute force attacks and API abuse.
+ *
+ * Configuration via environment variables:
+ * - RATE_LIMIT_AUTH_LIMIT: Max auth requests per window (default: 5)
+ * - RATE_LIMIT_AUTH_WINDOW: Auth window in seconds (default: 60)
+ * - RATE_LIMIT_API_LIMIT: Max API requests per window (default: 100)
+ * - RATE_LIMIT_API_WINDOW: API window in seconds (default: 60)
+ * - RATE_LIMIT_UPLOAD_LIMIT: Max upload requests per window (default: 20)
+ * - RATE_LIMIT_UPLOAD_WINDOW: Upload window in seconds (default: 60)
+ * - RATE_LIMIT_AI_LIMIT: Max AI requests per window (default: 30)
+ * - RATE_LIMIT_AI_WINDOW: AI window in seconds (default: 60)
+ * - RATE_LIMIT_ENABLED: Set to "false" to disable rate limiting (default: true)
  */
 
 import Redis from 'ioredis';
@@ -27,35 +38,60 @@ export interface RateLimitResult {
   limit: number;
 }
 
-// Default rate limit configurations
+/**
+ * Parse an environment variable as an integer with a default value
+ */
+export function parseEnvInt(name: string, defaultValue: number): number {
+  const value = process.env[name];
+  if (!value) return defaultValue;
+  const parsed = parseInt(value, 10);
+  return isNaN(parsed) ? defaultValue : parsed;
+}
+
+/**
+ * Check if rate limiting is enabled
+ */
+export function isRateLimitEnabled(): boolean {
+  const value = process.env.RATE_LIMIT_ENABLED;
+  // Enabled by default, only disabled if explicitly set to "false"
+  return value?.toLowerCase() !== 'false';
+}
+
+/**
+ * Get rate limit configuration with env var overrides
+ */
+function getRateLimitConfig(
+  envPrefix: string,
+  defaults: { limit: number; windowSeconds: number; keyPrefix: string }
+): RateLimitConfig {
+  return {
+    limit: parseEnvInt(`RATE_LIMIT_${envPrefix}_LIMIT`, defaults.limit),
+    windowSeconds: parseEnvInt(`RATE_LIMIT_${envPrefix}_WINDOW`, defaults.windowSeconds),
+    keyPrefix: defaults.keyPrefix,
+  };
+}
+
+// Default rate limit configurations (configurable via env vars)
 export const RATE_LIMITS = {
   // Auth endpoints - strict limits to prevent brute force
-  auth: {
-    limit: 5,
-    windowSeconds: 60,
-    keyPrefix: 'rl:auth',
-  } as RateLimitConfig,
+  get auth(): RateLimitConfig {
+    return getRateLimitConfig('AUTH', { limit: 5, windowSeconds: 60, keyPrefix: 'rl:auth' });
+  },
 
   // General API endpoints - moderate limits
-  api: {
-    limit: 100,
-    windowSeconds: 60,
-    keyPrefix: 'rl:api',
-  } as RateLimitConfig,
+  get api(): RateLimitConfig {
+    return getRateLimitConfig('API', { limit: 100, windowSeconds: 60, keyPrefix: 'rl:api' });
+  },
 
   // Upload endpoints - lower limits due to resource usage
-  upload: {
-    limit: 20,
-    windowSeconds: 60,
-    keyPrefix: 'rl:upload',
-  } as RateLimitConfig,
+  get upload(): RateLimitConfig {
+    return getRateLimitConfig('UPLOAD', { limit: 20, windowSeconds: 60, keyPrefix: 'rl:upload' });
+  },
 
   // AI endpoints - strict due to cost
-  ai: {
-    limit: 30,
-    windowSeconds: 60,
-    keyPrefix: 'rl:ai',
-  } as RateLimitConfig,
+  get ai(): RateLimitConfig {
+    return getRateLimitConfig('AI', { limit: 30, windowSeconds: 60, keyPrefix: 'rl:ai' });
+  },
 } as const;
 
 // Lazy-loaded Redis client
@@ -93,6 +129,16 @@ export async function checkRateLimit(
   identifier: string,
   config: RateLimitConfig
 ): Promise<RateLimitResult> {
+  // If rate limiting is disabled, allow all requests
+  if (!isRateLimitEnabled()) {
+    return {
+      allowed: true,
+      remaining: config.limit,
+      resetIn: config.windowSeconds,
+      limit: config.limit,
+    };
+  }
+
   const client = getRedis();
 
   // If Redis is not available, allow the request (fail open)

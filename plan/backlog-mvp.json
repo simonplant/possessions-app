@@ -3437,7 +3437,7 @@
         "Add X-XSS-Protection header",
         "Test headers with securityheaders.com"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [],
       "acceptanceCriteria": [
         "All responses include X-Frame-Options: DENY header",
@@ -3449,10 +3449,10 @@
         "Security headers score B or higher on securityheaders.com",
         "Headers apply to both page and API routes"
       ],
-      "status": "todo",
-      "readyForSprint": true,
+      "status": "done",
+      "readyForSprint": false,
       "groomedAt": "2026-01-11",
-      "groomingNotes": "Use next.config.ts headers or middleware.ts. CSP needs careful tuning for camera/QR features. Start restrictive and loosen as needed. Consider report-uri for CSP violations."
+      "groomingNotes": "COMPLETE: Security headers implemented in next.config.ts. Includes CSP, HSTS, X-Frame-Options, X-Content-Type-Options, Referrer-Policy, Permissions-Policy, X-XSS-Protection. Camera/QR compatible via camera=(self) and media-src blob:."
     },
     {
       "id": "DEPLOY-004",

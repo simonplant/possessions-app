@@ -1,18 +1,18 @@
 {
-  "sprintId": "sprint-055",
+  "sprintId": "sprint-056",
   "startedAt": "2026-01-12T08:00:00Z",
-  "status": "in_progress",
-  "goal": "Add security headers to all responses to protect against common web vulnerabilities (clickjacking, XSS, MIME sniffing)",
+  "status": "review",
+  "goal": "Protect API from abuse with Redis-backed rate limiting, returning 429 with proper headers when limits exceeded",
   "item": {
-    "id": "DEPLOY-003",
-    "title": "Security headers middleware - CSP, HSTS, and other security headers",
+    "id": "DEPLOY-004",
+    "title": "Rate limiting middleware - Redis-backed API rate limiting",
     "size": "S",
     "status": "review",
-    "attempts": 1,
+    "attempts": 0,
     "maxAttempts": 2,
     "rejectionNotes": null,
     "selectedAt": "2026-01-12T08:00:00Z",
-    "startedAt": "2026-01-11T17:01:09-07:00",
+    "startedAt": "2026-01-11T17:25:30-07:00",
     "completedAt": null,
     "cycleTimeMinutes": null
   },
@@ -22,5 +22,5 @@
     "validate",
     "close"
   ],
-  "notes": "S item - security headers via Next.js middleware. Key considerations: CSP must allow camera/QR scanner to work (media sources). HSTS only in production. Test with securityheaders.com. Applies to all routes (pages + API)."
+  "notes": "S item - rate limiting middleware. RECOVERED: Implementation exists and 56 tests pass. Ready for validation. Key features: sliding window algorithm with Redis sorted sets, auth 5/min per IP, API 100/min per user, health check exempt, X-RateLimit-* headers, 429 with Retry-After, env var configuration."
 }
