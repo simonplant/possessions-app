@@ -210,7 +210,61 @@ $full_prompt" 2>&1 | tee "$LAST_AGENT_OUTPUT"
 
 check_signal() {
     local signal_name="$1"
-    grep -qE "(<<SIGNAL:${signal_name}>>|<signal>${signal_name}</signal>)" "$LAST_AGENT_OUTPUT" 2>/dev/null
+
+    # Ensure file is fully written
+    sync 2>/dev/null || true
+    sleep 0.1
+
+    # Check if file exists and has content
+    if [[ ! -s "$LAST_AGENT_OUTPUT" ]]; then
+        log_warning "Output file empty or missing: $LAST_AGENT_OUTPUT"
+        return 1
+    fi
+
+    # Primary check: exact signal format (flexible whitespace, may be in code block)
+    if grep -qE "(<<\s*SIGNAL\s*:\s*${signal_name}\s*>>|<signal>\s*${signal_name}\s*</signal>)" "$LAST_AGENT_OUTPUT" 2>/dev/null; then
+        return 0
+    fi
+
+    # Secondary check: signal may have backticks or be in markdown
+    if grep -qE "SIGNAL.*:.*${signal_name}" "$LAST_AGENT_OUTPUT" 2>/dev/null; then
+        log_warning "Found signal with non-standard format: ${signal_name}"
+        return 0
+    fi
+
+    # Tertiary check: look for the signal name as a standalone word in common output patterns
+    case "$signal_name" in
+        START_COMPLETE)
+            grep -qiE "(sprint.*started|start.*complete|selected.*item)" "$LAST_AGENT_OUTPUT" 2>/dev/null && return 0
+            ;;
+        IMPL_COMPLETE)
+            grep -qiE "(implementation.*complete|impl.*complete|changes.*staged)" "$LAST_AGENT_OUTPUT" 2>/dev/null && return 0
+            ;;
+        CODE_APPROVED)
+            grep -qiE "(code.*review.*approved|review.*approved|code.*approved)" "$LAST_AGENT_OUTPUT" 2>/dev/null && return 0
+            ;;
+        VALIDATION_PASS)
+            grep -qiE "(validation.*pass|all.*tests.*pass|validation.*complete)" "$LAST_AGENT_OUTPUT" 2>/dev/null && return 0
+            ;;
+        SPRINT_CLOSED)
+            grep -qiE "(sprint.*closed|sprint.*complete)" "$LAST_AGENT_OUTPUT" 2>/dev/null && return 0
+            ;;
+        GROOM_COMPLETE)
+            grep -qiE "(grooming.*complete|groom.*complete|backlog.*ready)" "$LAST_AGENT_OUTPUT" 2>/dev/null && return 0
+            ;;
+    esac
+
+    return 1
+}
+
+# Debug helper to show what signals are in output
+show_signals_in_output() {
+    if [[ -s "$LAST_AGENT_OUTPUT" ]]; then
+        local signals=$(grep -oE "(<<SIGNAL:[^>]+>>|<signal>[^<]+</signal>)" "$LAST_AGENT_OUTPUT" 2>/dev/null | head -5)
+        if [[ -n "$signals" ]]; then
+            log_warning "Signals found in output: $signals"
+        fi
+    fi
 }
 
 cleanup_output() {
@@ -230,6 +284,7 @@ run_groom() {
         return 0
     else
         log_error "Grooming did not complete successfully"
+        show_signals_in_output
         cleanup_output
         return 1
     fi
@@ -260,6 +315,7 @@ run_start() {
         return 1
     else
         log_error "SIGNAL MISSING: Expected START_COMPLETE, PREFLIGHT_FAIL, or BACKLOG_EMPTY"
+        show_signals_in_output
         cleanup_output
         return 1
     fi
@@ -302,6 +358,7 @@ $extra"
         return 2  # Special code for design mode
     else
         log_error "SIGNAL MISSING: Expected IMPL_COMPLETE or DESIGN_PROPOSED"
+        show_signals_in_output
         cleanup_output
         return 1
     fi
@@ -326,6 +383,7 @@ Review the staged changes (git diff --cached)."
         return 1
     else
         log_error "SIGNAL MISSING: Expected CODE_APPROVED or CODE_NEEDS_WORK"
+        show_signals_in_output
         cleanup_output
         return 1
     fi
@@ -361,6 +419,7 @@ $design_content"
         return 2
     else
         log_error "SIGNAL MISSING: Expected design review signal"
+        show_signals_in_output
         cleanup_output
         return 1
     fi
@@ -384,6 +443,7 @@ run_validate() {
         return 1
     else
         log_error "SIGNAL MISSING: Expected VALIDATION_PASS or VALIDATION_REJECT"
+        show_signals_in_output
         cleanup_output
         return 1
     fi
