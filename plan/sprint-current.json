@@ -1,10 +1,28 @@
 {
-  "sprintId": null,
-  "startedAt": null,
+  "sprintId": "sprint-057",
+  "startedAt": "2026-01-12T09:00:00Z",
   "completedAt": null,
-  "status": "idle",
-  "goal": null,
-  "item": null,
-  "flow": [],
-  "notes": null
+  "status": "in_progress",
+  "goal": "Enable reliable database backup and restore with documented procedures and tested scripts",
+  "item": {
+    "id": "DEPLOY-006",
+    "title": "Database backup strategy - Automated backup and restore procedures",
+    "size": "M",
+    "status": "review",
+    "attempts": 0,
+    "maxAttempts": 2,
+    "rejectionNotes": null,
+    "selectedAt": "2026-01-12T09:00:00Z",
+    "startedAt": "2026-01-12T07:40:13-07:00",
+    "completedAt": null,
+    "cycleTimeMinutes": null
+  },
+  "flow": [
+    "start",
+    "implement",
+    "review",
+    "validate",
+    "close"
+  ],
+  "notes": "Size M due to 6 steps including documentation, script creation, and restore testing"
 }

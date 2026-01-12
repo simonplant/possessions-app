@@ -22,6 +22,8 @@
     "test:watch": "jest --watch",
     "test:ci": "jest --ci --maxWorkers=2",
     "db:seed": "tsx --env-file=.env.local scripts/seed-data.ts",
+    "db:backup": "./scripts/db-backup.sh",
+    "db:restore": "./scripts/db-restore.sh",
     "validate": "npm run type-check && npm run lint",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",

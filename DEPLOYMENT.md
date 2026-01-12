@@ -322,16 +322,177 @@ doctl apps logs YOUR_APP_ID --type=run
 
 ## Backup Strategy
 
-### Database Backups
-- Digital Ocean automatically backs up managed databases daily
-- Retention: 7 days
-- Point-in-time recovery available on higher tiers
+This section documents the complete backup and restore procedures for the Possessions App database.
 
-### Manual Backup
+### Managed Database Backups (Digital Ocean)
+
+Digital Ocean Managed PostgreSQL provides automatic backups:
+
+| Feature | Standard | Higher Tiers |
+|---------|----------|--------------|
+| Automatic daily backups | ✅ | ✅ |
+| Retention period | 7 days | 7 days |
+| Point-in-time recovery (PITR) | ❌ | ✅ |
+| Backup window | Configurable | Configurable |
+
+**To restore from DO automatic backup:**
+1. Go to Digital Ocean Control Panel → Databases → Your Database
+2. Click "Backups" tab
+3. Select the backup point to restore
+4. Click "Restore" (creates a new database cluster)
+
+### Manual Backup Script
+
+For additional backup control, use the manual backup script:
+
 ```bash
-# Export database
-pg_dump $DATABASE_URL > backup-$(date +%Y%m%d).sql
+# Run backup (requires DATABASE_URL environment variable)
+npm run db:backup
 
-# Restore
-psql $DATABASE_URL < backup-20260111.sql
+# Or specify output directory
+./scripts/db-backup.sh --output-dir /mnt/external-backups
+
+# View help
+./scripts/db-backup.sh --help
 ```
+
+**Backup features:**
+- Compressed with gzip (typically 10-20x compression)
+- Named with timestamp: `possessions_YYYYMMDD_HHMMSS.sql.gz`
+- Includes automatic verification
+- Reports compressed and original sizes
+
+**Environment variables:**
+- `DATABASE_URL` (required) - PostgreSQL connection string
+- `BACKUP_OUTPUT_DIR` (optional) - Default output directory
+
+### Restore Procedure
+
+To restore from a manual backup:
+
+```bash
+# Basic restore
+npm run db:restore -- --file ./backups/possessions_20260112_093000.sql.gz
+
+# Dry run (shows what would happen without executing)
+./scripts/db-restore.sh --file ./backups/possessions_20260112_093000.sql.gz --dry-run
+
+# Skip confirmation prompt (for automated scripts)
+./scripts/db-restore.sh --file ./backups/possessions_20260112_093000.sql.gz --yes
+```
+
+**⚠️ WARNING: Restore will DROP and recreate all tables. All existing data will be lost.**
+
+**Restore process:**
+1. Verifies backup file exists and is valid
+2. Prompts for confirmation (unless `--yes` flag)
+3. Decompresses and applies SQL to database
+4. Runs post-restore verification (checks key tables exist)
+
+### Backup Retention Policy
+
+| Backup Type | Retention | Storage Location |
+|-------------|-----------|------------------|
+| Daily backups | 7 days | `./backups/` or `BACKUP_OUTPUT_DIR` |
+| Weekly backups | 4 weeks | Offsite storage recommended |
+| Monthly backups | 12 months | Offsite storage recommended |
+
+**Recommended schedule:**
+- **Daily**: Run `npm run db:backup` via cron job
+- **Weekly**: Copy Sunday's backup to offsite storage
+- **Monthly**: Archive first-of-month backup to long-term storage
+
+**Example cron job (daily at 2 AM):**
+```bash
+0 2 * * * cd /path/to/possessions-app && DATABASE_URL="$DATABASE_URL" npm run db:backup >> /var/log/possessions-backup.log 2>&1
+```
+
+### Pre-Migration Backup Checklist
+
+Before running database migrations or major updates:
+
+- [ ] Run manual backup: `npm run db:backup`
+- [ ] Verify backup file exists and has reasonable size
+- [ ] Copy backup to offsite location (different machine/cloud)
+- [ ] Document the backup filename and timestamp
+- [ ] Test restore on a separate database (if possible)
+
+### Disaster Recovery Procedure
+
+In case of data loss or corruption:
+
+1. **Assess the situation**
+   - Identify when the issue occurred
+   - Determine which data is affected
+
+2. **Stop the application** (if needed)
+   ```bash
+   # On Digital Ocean App Platform, use the control panel to pause the app
+   ```
+
+3. **Choose recovery method**
+   - **Recent corruption (< 7 days)**: Use DO automatic backup
+   - **Specific point-in-time**: Use PITR (if available on your tier)
+   - **Manual backup available**: Use restore script
+
+4. **Restore from manual backup**
+   ```bash
+   # Set DATABASE_URL to target database
+   export DATABASE_URL="postgresql://..."
+
+   # Restore from most recent good backup
+   npm run db:restore -- --file ./backups/possessions_YYYYMMDD_HHMMSS.sql.gz
+   ```
+
+5. **Verify restoration**
+   - Check key tables have data
+   - Verify recent user data exists
+   - Test application functionality
+
+6. **Document the incident**
+   - Record what happened and when
+   - Note which backup was used
+   - Document any data loss
+
+### Backup Verification Checklist
+
+After creating a backup, verify:
+
+- [ ] Backup file exists at expected location
+- [ ] File size is reasonable (not 0 bytes, not unexpectedly small)
+- [ ] File can be decompressed: `gzip -t backup.sql.gz`
+- [ ] Contains PostgreSQL dump header: `gzip -dc backup.sql.gz | head -20 | grep "PostgreSQL database dump"`
+- [ ] (Periodic) Test restore on separate database
+
+### Offsite Backup Recommendations
+
+For production deployments, store backups offsite:
+
+**Option 1: S3-compatible storage**
+```bash
+# After backup, upload to S3
+aws s3 cp ./backups/possessions_*.sql.gz s3://your-bucket/possessions-backups/
+```
+
+**Option 2: Digital Ocean Spaces**
+```bash
+# Using s3cmd configured for DO Spaces
+s3cmd put ./backups/possessions_*.sql.gz s3://your-space/possessions-backups/
+```
+
+**Option 3: rsync to remote server**
+```bash
+rsync -avz ./backups/ user@backup-server:/backups/possessions/
+```
+
+### Typical Backup Sizes
+
+For reference, expected backup sizes:
+
+| Dataset Size | Items Count | Compressed Size | Restore Time |
+|--------------|-------------|-----------------|--------------|
+| Small | < 1,000 | < 1 MB | < 1 min |
+| Medium | 1,000 - 10,000 | 1-10 MB | 1-3 min |
+| Large | 10,000 - 100,000 | 10-50 MB | 3-10 min |
+
+Target: Backups should be < 100MB for typical datasets, restore < 10 minutes.
