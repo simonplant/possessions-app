@@ -33,9 +33,9 @@ const securityHeaders = [
     value: 'max-age=31536000; includeSubDomains',
   },
   {
-    // Permissions policy - disable unnecessary browser features
+    // Permissions policy - allow camera for QR scanning/photo capture, disable unnecessary features
     key: 'Permissions-Policy',
-    value: 'geolocation=(), microphone=(), interest-cohort=()',
+    value: 'camera=(self), geolocation=(), microphone=(), interest-cohort=()',
   },
   {
     // Content Security Policy
@@ -49,6 +49,7 @@ const securityHeaders = [
       "font-src 'self'",
       "connect-src 'self' https://api.anthropic.com", // Claude API
       "media-src 'self' blob:",
+      "worker-src 'self'", // Service worker for PWA
       "frame-ancestors 'none'",
       "base-uri 'self'",
       "form-action 'self'",

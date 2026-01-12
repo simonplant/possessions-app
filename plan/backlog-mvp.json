@@ -3596,7 +3596,7 @@
         "Distinguish between required and optional variables",
         "Skip validation during build with SKIP_ENV_VALIDATION flag"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [],
       "acceptanceCriteria": [
         "Server fails to start if DATABASE_URL is missing",
@@ -3606,8 +3606,8 @@
         "Build process succeeds with SKIP_ENV_VALIDATION=true",
         "Validation runs once at startup, not on every request"
       ],
-      "status": "todo",
-      "readyForSprint": true,
+      "status": "done",
+      "readyForSprint": false,
       "groomedAt": "2026-01-11",
       "groomingNotes": "XS item. Use Zod or simple validation function. Prevents cryptic runtime errors from missing config. Check src/lib/env.ts if it exists."
     },

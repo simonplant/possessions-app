@@ -2469,3 +2469,37 @@ Added .nvmrc file with Node 20 LTS version, engines field in package.json to enf
 - What to improve: Consider adding .node-version for additional tooling support in future.
 
 ---
+
+## 2026-01-11 - Sprint 054
+
+**Feature:** DEPLOY-008 - Environment validation - Runtime check for required configuration
+
+**Status:** COMPLETE
+
+**Goal:** Validate required environment variables at startup to prevent cryptic runtime errors from missing configuration
+
+**Implementation Summary:**
+Created comprehensive environment validation using src/lib/env.ts with typed validation for required (DATABASE_URL, AUTH_SECRET, REDIS_URL, ANTHROPIC_API_KEY) and optional variables. Uses Next.js instrumentation hook (src/instrumentation.ts) to validate at server startup, failing fast with clear error messages. Supports SKIP_ENV_VALIDATION for build phase.
+
+**Item Completed:**
+- DEPLOY-008 - Environment validation - Runtime check for required configuration
+  - Size: XS | Cycle: 3 min | Attempts: 1
+
+**Files Modified:**
+- `src/lib/env.ts` - Extended with full validation logic, EnvValidationError class, typed config
+- `src/instrumentation.ts` - Created - Next.js startup hook for early validation
+- `src/lib/__tests__/env.test.ts` - Created - 17 test cases for validation
+- `src/lib/__tests__/instrumentation.test.ts` - Created - Tests for startup hook
+
+**Metrics:**
+- Cycle time: 3 min
+- Pass rate: 100%
+- Attempts: 1
+
+**Validation:** Type-check ✅ | Lint ✅ | Tests ✅ (2673 passed)
+
+**Retrospective:**
+- What went well: XS item completed efficiently as expected. Clean pattern using Next.js native instrumentation hook. EnvValidationError provides excellent developer experience with clear error messages.
+- What to improve: Consider adding runtime monitoring to track when optional services (Stripe, Sentry) are unavailable.
+
+---
