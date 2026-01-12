@@ -75,9 +75,9 @@
         "Edge cases (empty data, invalid state) handled gracefully"
       ],
       "status": "todo",
-      "readyForSprint": false,
-      "groomedAt": "2026-01-10",
-      "groomingNotes": "NOT READY - Blocked by: E4-002"
+      "readyForSprint": true,
+      "groomedAt": "2026-01-12",
+      "groomingNotes": "Ready for sprint. E4-002 now complete."
     },
     {
       "id": "HW-007",
@@ -115,9 +115,9 @@
         "Fallback behavior when hardware unavailable"
       ],
       "status": "todo",
-      "readyForSprint": false,
-      "groomedAt": "2026-01-10",
-      "groomingNotes": "NOT READY - Blocked by: HW-002"
+      "readyForSprint": true,
+      "groomedAt": "2026-01-12",
+      "groomingNotes": "Ready for sprint. HW-002 and WF-009 now complete."
     },
     {
       "id": "G5-001",
@@ -273,9 +273,9 @@
         "Error handling for API failures with user-friendly messages"
       ],
       "status": "todo",
-      "readyForSprint": false,
-      "groomedAt": "2026-01-10",
-      "groomingNotes": "NOT READY - Blocked by: INT-001"
+      "readyForSprint": true,
+      "groomedAt": "2026-01-12",
+      "groomingNotes": "Ready for sprint. INT-001 now complete."
     },
     {
       "id": "WF-017",
@@ -352,9 +352,9 @@
         "Error handling for API failures with user-friendly messages"
       ],
       "status": "todo",
-      "readyForSprint": false,
-      "groomedAt": "2026-01-10",
-      "groomingNotes": "NOT READY - Blocked by: INTEG-002"
+      "readyForSprint": true,
+      "groomedAt": "2026-01-12",
+      "groomingNotes": "Ready for sprint. INTEG-002 and WF-002 now complete."
     },
     {
       "id": "MOV-INT-006",
@@ -431,9 +431,9 @@
         "Error handling for API failures with user-friendly messages"
       ],
       "status": "todo",
-      "readyForSprint": false,
-      "groomedAt": "2026-01-10",
-      "groomingNotes": "NOT READY - Blocked by: INTEG-002"
+      "readyForSprint": true,
+      "groomedAt": "2026-01-12",
+      "groomingNotes": "Ready for sprint. INTEG-002 and WF-001 now complete."
     },
     {
       "id": "STOR-INT-002",
@@ -471,9 +471,9 @@
         "Error handling for API failures with user-friendly messages"
       ],
       "status": "todo",
-      "readyForSprint": false,
-      "groomedAt": "2026-01-10",
-      "groomingNotes": "NOT READY - Blocked by: INTEG-002"
+      "readyForSprint": true,
+      "groomedAt": "2026-01-12",
+      "groomingNotes": "Ready for sprint. INTEG-002 and WF-009 now complete."
     },
     {
       "id": "STOR-INT-003",
@@ -510,9 +510,9 @@
         "Error handling for API failures with user-friendly messages"
       ],
       "status": "todo",
-      "readyForSprint": false,
-      "groomedAt": "2026-01-10",
-      "groomingNotes": "NOT READY - Blocked by: INTEG-002"
+      "readyForSprint": true,
+      "groomedAt": "2026-01-12",
+      "groomingNotes": "Ready for sprint. INTEG-002 now complete."
     },
     {
       "id": "INS-INT-002",
@@ -791,9 +791,9 @@
         "Error handling for API failures with user-friendly messages"
       ],
       "status": "todo",
-      "readyForSprint": false,
-      "groomedAt": "2026-01-10",
-      "groomingNotes": "NOT READY - Blocked by: PROD-INT-001"
+      "readyForSprint": true,
+      "groomedAt": "2026-01-12",
+      "groomingNotes": "Ready for sprint. PROD-INT-001 now complete."
     },
     {
       "id": "PROD-INT-005",
@@ -831,9 +831,9 @@
         "Error handling for API failures with user-friendly messages"
       ],
       "status": "todo",
-      "readyForSprint": false,
-      "groomedAt": "2026-01-10",
-      "groomingNotes": "NOT READY - Blocked by: INTEG-002, PROD-INT-001"
+      "readyForSprint": true,
+      "groomedAt": "2026-01-12",
+      "groomingNotes": "Ready for sprint. INTEG-002 and PROD-INT-001 now complete."
     },
     {
       "id": "PROMPT-003",
@@ -941,6 +941,140 @@
       "readyForSprint": true,
       "groomedAt": "2026-01-10",
       "groomingNotes": "Ready for sprint. All dependencies satisfied."
+    },
+    {
+      "id": "SEC-013",
+      "category": "security",
+      "description": "Remove version info from unauthenticated /api/health",
+      "phase": 8,
+      "useCase": null,
+      "priority": "could",
+      "steps": [
+        "Remove npm_package_version from health endpoint response",
+        "Or require authentication for detailed health info",
+        "Keep basic health status public for monitoring",
+        "Move detailed info to authenticated /api/admin/health"
+      ],
+      "passes": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "Public /api/health returns only status and timestamp",
+        "Version info not exposed to unauthenticated requests",
+        "Monitoring systems can still check health",
+        "Detailed info available to authenticated admins"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-12",
+      "groomingNotes": "LOW SECURITY: Reduces information disclosure. XS item."
+    },
+    {
+      "id": "SEC-014",
+      "category": "security",
+      "description": "Implement session token blacklist for logout",
+      "phase": 8,
+      "useCase": null,
+      "priority": "could",
+      "steps": [
+        "Create revoked_tokens table or Redis set",
+        "Add token JTI to blacklist on logout",
+        "Check blacklist on each authenticated request",
+        "Clean up expired tokens from blacklist periodically",
+        "Consider Redis with TTL for automatic cleanup"
+      ],
+      "passes": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "Logout immediately invalidates session token",
+        "Revoked tokens cannot be used even before expiry",
+        "Blacklist check adds minimal latency (<10ms)",
+        "Expired tokens automatically cleaned up",
+        "Password change revokes all existing tokens"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-12",
+      "groomingNotes": "LOW SECURITY: Enables immediate session revocation. M item."
+    },
+    {
+      "id": "SEC-015",
+      "category": "security",
+      "description": "Add UUID validation on query parameters",
+      "phase": 8,
+      "useCase": null,
+      "priority": "could",
+      "steps": [
+        "Create UUID validation utility function",
+        "Apply to highlight parameter in /search page",
+        "Apply to other ID parameters across API",
+        "Return 400 for invalid UUID format"
+      ],
+      "passes": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "UUID parameters validated before use in queries",
+        "Invalid UUIDs return 400 error",
+        "Valid UUID formats: standard UUID v4",
+        "No database queries attempted with invalid IDs"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-12",
+      "groomingNotes": "LOW SECURITY: Prevents unnecessary database queries. XS item."
+    },
+    {
+      "id": "SEC-016",
+      "category": "security",
+      "description": "Validate password reset URL environment variable",
+      "phase": 8,
+      "useCase": null,
+      "priority": "could",
+      "steps": [
+        "Remove localhost fallback from forgot-password route",
+        "Require NEXTAUTH_URL in production",
+        "Throw error if NEXTAUTH_URL not set when generating reset links",
+        "Allow localhost in development only"
+      ],
+      "passes": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "Password reset fails gracefully if NEXTAUTH_URL not set",
+        "No localhost URLs in production reset emails",
+        "Clear error logged when NEXTAUTH_URL missing",
+        "Development allows localhost fallback"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-12",
+      "groomingNotes": "LOW SECURITY: Prevents broken reset links. XS item."
+    },
+    {
+      "id": "SEC-017",
+      "category": "security",
+      "description": "Verify integration API key encryption",
+      "phase": 8,
+      "useCase": null,
+      "priority": "could",
+      "steps": [
+        "Review integration service for API key storage",
+        "Implement encryption if apiKeyEncrypted field not actually encrypted",
+        "Use AES-256-GCM for encryption at rest",
+        "Store encryption key in environment variable",
+        "Add unit tests for encryption/decryption"
+      ],
+      "passes": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "Integration API keys encrypted before database storage",
+        "Encryption uses AES-256-GCM or equivalent",
+        "Decryption happens server-side only",
+        "Encrypted keys never logged",
+        "Unit tests verify encryption round-trip"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-12",
+      "groomingNotes": "LOW SECURITY: Ensures API keys encrypted at rest. M item."
     }
   ]
 }

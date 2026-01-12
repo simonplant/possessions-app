@@ -3635,6 +3635,326 @@
       "readyForSprint": false,
       "groomedAt": "2026-01-11",
       "groomingNotes": "COMPLETE: Added .nvmrc with Node 20, package.json engines field with >=20.0.0, .npmrc with engine-strict=true for enforcement, README already has Node version badge and prerequisite docs."
+    },
+    {
+      "id": "SEC-001",
+      "category": "security",
+      "description": "CRITICAL: Remove dangerous email account linking setting",
+      "phase": 8,
+      "useCase": null,
+      "priority": "must",
+      "steps": [
+        "Remove allowDangerousEmailAccountLinking: true from src/lib/auth/config.ts:29",
+        "Test OAuth login still works without the setting",
+        "Test credential login still works",
+        "Verify accounts with same email cannot be auto-linked"
+      ],
+      "passes": true,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "allowDangerousEmailAccountLinking setting removed from auth config",
+        "OAuth logins (Google, Apple) work correctly",
+        "Credential logins work correctly",
+        "Attempt to create account with existing OAuth email fails gracefully",
+        "No automatic account linking without user consent"
+      ],
+      "status": "done",
+      "readyForSprint": false,
+      "groomedAt": "2026-01-12",
+      "groomingNotes": "COMPLETE: Removed allowDangerousEmailAccountLinking from Google OAuth config. Prevents account takeover via email collision."
+    },
+    {
+      "id": "SEC-002",
+      "category": "security",
+      "description": "CRITICAL: Fix timing attack on password reset endpoint",
+      "phase": 8,
+      "useCase": null,
+      "priority": "must",
+      "steps": [
+        "Increase timing delay in forgot-password route from 100ms to 500-1000ms",
+        "Or refactor to always generate/store token regardless of user existence",
+        "Add jitter to delay (random variation) to prevent statistical analysis",
+        "Test that response times are consistent for existing vs non-existing users"
+      ],
+      "passes": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "Password reset endpoint responds in constant time regardless of user existence",
+        "Timing delay increased to minimum 500ms with jitter",
+        "Response message identical for existing and non-existing users",
+        "Email enumeration not possible through timing analysis"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-12",
+      "groomingNotes": "CRITICAL SECURITY: Prevents email enumeration via timing attacks. S item."
+    },
+    {
+      "id": "SEC-003",
+      "category": "security",
+      "description": "CRITICAL: Implement fail-closed rate limiting",
+      "phase": 8,
+      "useCase": null,
+      "priority": "must",
+      "steps": [
+        "Modify rate-limit.ts to deny requests when Redis unavailable",
+        "Add configuration option for fail-open vs fail-closed behavior",
+        "Default to fail-closed in production",
+        "Log warnings when Redis unavailable",
+        "Test behavior when Redis connection fails"
+      ],
+      "passes": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "Rate limiting denies requests when Redis unavailable (fail-closed)",
+        "Clear error message returned when rate limiting unavailable",
+        "Warning logged when Redis connection fails",
+        "Configuration allows fail-open in development only",
+        "Brute force protection maintained during Redis outages"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-12",
+      "groomingNotes": "CRITICAL SECURITY: Prevents brute force during Redis outages. M item - requires testing."
+    },
+    {
+      "id": "SEC-004",
+      "category": "security",
+      "description": "Add AUTH_SECRET validation at startup",
+      "phase": 8,
+      "useCase": null,
+      "priority": "should",
+      "steps": [
+        "Add validation in auth config that AUTH_SECRET is not default value",
+        "Require minimum 32 character length for AUTH_SECRET",
+        "Throw clear error on startup if validation fails",
+        "Skip validation during build with SKIP_ENV_VALIDATION"
+      ],
+      "passes": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "Server fails to start if AUTH_SECRET equals 'your_secret_key_here'",
+        "Server fails to start if AUTH_SECRET is less than 32 characters",
+        "Error message clearly states the AUTH_SECRET requirement",
+        "Build process still succeeds with SKIP_ENV_VALIDATION=true"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-12",
+      "groomingNotes": "MEDIUM SECURITY: Prevents weak JWT signing keys. XS item."
+    },
+    {
+      "id": "SEC-005",
+      "category": "security",
+      "description": "Strengthen password requirements",
+      "phase": 8,
+      "useCase": null,
+      "priority": "should",
+      "steps": [
+        "Increase minimum password length to 12 characters",
+        "Or require 8 chars + uppercase + lowercase + number + symbol",
+        "Add password strength indicator to signup form",
+        "Optionally integrate zxcvbn for strength scoring",
+        "Update signup API validation to enforce new rules"
+      ],
+      "passes": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "Password minimum length increased to 12 characters (or 8 with complexity)",
+        "Signup form shows password strength indicator",
+        "Weak passwords like 'password123' are rejected",
+        "Clear error messages explain password requirements",
+        "Existing users not affected (only new signups)"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-12",
+      "groomingNotes": "MEDIUM SECURITY: Prevents credential stuffing/dictionary attacks. S item."
+    },
+    {
+      "id": "SEC-006",
+      "category": "security",
+      "description": "Add bulk operation array size limits",
+      "phase": 8,
+      "useCase": null,
+      "priority": "should",
+      "steps": [
+        "Add validation in /api/items/bulk to limit itemIds array to 1000",
+        "Return 400 error with clear message if limit exceeded",
+        "Add similar limits to other bulk endpoints",
+        "Document limits in API documentation"
+      ],
+      "passes": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "Bulk operations limited to maximum 1000 items per request",
+        "Clear 400 error returned when limit exceeded",
+        "Error message states the limit",
+        "All bulk endpoints have consistent limits"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-12",
+      "groomingNotes": "MEDIUM SECURITY: Prevents DoS via memory exhaustion. XS item."
+    },
+    {
+      "id": "SEC-007",
+      "category": "security",
+      "description": "Implement URL domain whitelist for external redirects",
+      "phase": 8,
+      "useCase": null,
+      "priority": "should",
+      "steps": [
+        "Create URL validation utility with domain whitelist",
+        "Apply to /api/integrations/track targetUrl parameter",
+        "Apply to affiliate link generation",
+        "Apply to short link redirect validation",
+        "Whitelist: stripe.com, known partner domains"
+      ],
+      "passes": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "External redirects only allowed to whitelisted domains",
+        "Stripe redirects validated against checkout.stripe.com, billing.stripe.com",
+        "Partner URLs validated against known partner domains",
+        "Unknown domains rejected with 400 error",
+        "Whitelist configurable via environment variable"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-12",
+      "groomingNotes": "MEDIUM SECURITY: Prevents open redirect attacks. M item."
+    },
+    {
+      "id": "SEC-008",
+      "category": "security",
+      "description": "Remove unsafe-eval from CSP in production",
+      "phase": 8,
+      "useCase": null,
+      "priority": "should",
+      "steps": [
+        "Create separate CSP configuration for development and production",
+        "Remove 'unsafe-eval' from production CSP",
+        "Test that app functions correctly without unsafe-eval",
+        "Document any libraries requiring unsafe-eval",
+        "Consider nonce-based CSP for inline scripts"
+      ],
+      "passes": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "Production CSP does not include 'unsafe-eval'",
+        "Development CSP allows unsafe-eval for hot reload",
+        "Application functions correctly in production without unsafe-eval",
+        "CSP violations logged for monitoring"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-12",
+      "groomingNotes": "MEDIUM SECURITY: Strengthens XSS protection. S item - may require testing."
+    },
+    {
+      "id": "SEC-009",
+      "category": "security",
+      "description": "Sanitize error messages - don't echo user input",
+      "phase": 8,
+      "useCase": null,
+      "priority": "should",
+      "steps": [
+        "Review all ApiError.badRequest calls that include user input",
+        "Replace echoed user input with generic error codes",
+        "Use enum validation for action parameters before error handling",
+        "Audit all API routes for similar patterns"
+      ],
+      "passes": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "Error messages do not echo raw user input",
+        "Action parameters validated against enum before error",
+        "Error responses use error codes instead of interpolated strings",
+        "No potential for response header injection"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-12",
+      "groomingNotes": "MEDIUM SECURITY: Prevents potential injection via error messages. S item."
+    },
+    {
+      "id": "SEC-010",
+      "category": "security",
+      "description": "Validate date string formats in API",
+      "phase": 8,
+      "useCase": null,
+      "priority": "should",
+      "steps": [
+        "Add ISO 8601 date validation to /api/export dateFrom/dateTo params",
+        "Return 400 error for invalid date formats",
+        "Apply same validation to other date parameters",
+        "Create reusable date validation utility"
+      ],
+      "passes": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "Date parameters validated as ISO 8601 format",
+        "Invalid dates return 400 with clear error message",
+        "Valid dates: 2024-01-15, 2024-01-15T10:30:00Z",
+        "Invalid dates handled gracefully without server errors"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-12",
+      "groomingNotes": "MEDIUM SECURITY: Prevents unexpected behavior from invalid dates. XS item."
+    },
+    {
+      "id": "SEC-011",
+      "category": "security",
+      "description": "Validate external URLs in listing inputs",
+      "phase": 8,
+      "useCase": null,
+      "priority": "should",
+      "steps": [
+        "Add URL format validation on item listing URL input",
+        "Validate protocol is https://",
+        "Consider domain whitelist for known platforms (eBay, Facebook, Craigslist)",
+        "Apply validation both client and server side"
+      ],
+      "passes": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "Listing URLs validated for proper format",
+        "Only https:// URLs accepted",
+        "Clear error message for invalid URLs",
+        "Server-side validation prevents bypass"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-12",
+      "groomingNotes": "MEDIUM SECURITY: Prevents malicious URL storage. S item."
+    },
+    {
+      "id": "SEC-012",
+      "category": "security",
+      "description": "Add URL validation to client-side redirects",
+      "phase": 8,
+      "useCase": null,
+      "priority": "should",
+      "steps": [
+        "Create client-side URL validation utility",
+        "Apply to window.location.href assignments in short link handler",
+        "Apply to Stripe checkout/portal redirects",
+        "Validate domain against expected targets before redirect"
+      ],
+      "passes": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "Client redirects validate URL before navigation",
+        "Short link redirects only to internal or whitelisted domains",
+        "Stripe redirects only to stripe.com domains",
+        "Unknown redirect targets show warning or are blocked"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-12",
+      "groomingNotes": "MEDIUM SECURITY: Prevents open redirect via compromised API. S item."
     }
   ]
 }

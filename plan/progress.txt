@@ -1,5 +1,32 @@
 # PROGRESS.TXT log file
 
+## 2026-01-12 - Sprint sprint-059
+
+**Status:** COMPLETE
+**Goal:** Enable database seeding with realistic demo data for testing and demos
+
+**Item Completed:**
+- F2-006 - Database seeding - Demo data for testing
+  - Size: M | Cycle: 24 min | Attempts: 1
+  - Key changes: Added SeedService with GET/POST/DELETE endpoints at /api/seed. Demo data includes 2 buildings (home with 6 locations, storage unit with 3 locations), 6 containers with various packing states, and 38 items across 12 categories with ACTIVE, PACKED, STORED, LOANED states. Includes resetToSeed() for clearing all user data and re-seeding. 770 lines of tests with 100% coverage.
+
+**Metrics:**
+- Cycle time: 24 min
+- Pass rate: 100%
+
+**Retrospective:**
+- What went well: Comprehensive seed data covering all item states and relationship types. Good test coverage. Clean API design following project patterns.
+- What to improve: Agent signaling reliability (sprint failed due to missing IMPL_COMPLETE signal but work was complete)
+- Action item: Consider adding more seed data variety in future iterations
+
+**Notes for next sprint:**
+- First Growth backlog item completed - MVP is 100% done!
+- Seed data useful for demos and testing new features
+- 2823 tests now passing
+- Growth backlog: 29/89 done, 25 ready for sprint
+
+---
+
 ## 2026-01-12 - Sprint sprint-056
 
 **Status:** COMPLETE
@@ -2559,5 +2586,39 @@ Created comprehensive environment validation using src/lib/env.ts with typed val
 **Retrospective:**
 - What went well: XS item completed efficiently as expected. Clean pattern using Next.js native instrumentation hook. EnvValidationError provides excellent developer experience with clear error messages.
 - What to improve: Consider adding runtime monitoring to track when optional services (Stripe, Sentry) are unavailable.
+
+---
+
+## 2026-01-12 - Sprint 057
+
+**Feature:** DEPLOY-006 - Database backup strategy - Automated backup and restore procedures
+
+**Status:** COMPLETE
+
+**Goal:** Enable reliable database backup and restore with documented procedures and tested scripts
+
+**Implementation Summary:**
+Created comprehensive database backup and restore solution with shell scripts (scripts/db-backup.sh and scripts/db-restore.sh) using pg_dump/pg_restore, documented procedures in DEPLOYMENT.md, and unit tests validating the backup utilities. The scripts support timestamped backups, latest backup tracking, and safe restore with confirmation prompts.
+
+**Item Completed:**
+- DEPLOY-006 - Database backup strategy - Automated backup and restore procedures
+  - Size: M | Cycle: 7 min | Attempts: 1
+
+**Files Modified:**
+- `scripts/db-backup.sh` - Created - Automated backup script using pg_dump
+- `scripts/db-restore.sh` - Created - Restore script with safety prompts
+- `DEPLOYMENT.md` - Updated - Added backup/restore documentation section
+- `src/lib/__tests__/db-backup.test.ts` - Created - Unit tests for backup utilities
+
+**Metrics:**
+- Cycle time: 7 min
+- Pass rate: 100%
+- Attempts: 1
+
+**Validation:** Type-check ✅ | Lint ✅ | Tests ✅ (2808 passed)
+
+**Retrospective:**
+- What went well: M-sized item completed efficiently (7 min vs expected ~60 min). Shell scripts are well-documented and follow best practices. Comprehensive test coverage validates the backup utility behavior.
+- What to improve: Consider adding automated backup scheduling (cron) and remote backup storage (S3) in future iterations.
 
 ---

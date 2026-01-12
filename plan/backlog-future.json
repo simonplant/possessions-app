@@ -36,9 +36,9 @@
         "Invalid input returns appropriate error response"
       ],
       "status": "todo",
-      "readyForSprint": false,
-      "groomedAt": "2026-01-10",
-      "groomingNotes": "NOT READY - Blocked by: DATA-004"
+      "readyForSprint": true,
+      "groomedAt": "2026-01-12",
+      "groomingNotes": "Ready for sprint. DATA-004 now complete."
     },
     {
       "id": "H2-001",
@@ -311,9 +311,9 @@
         "Edge cases (empty data, invalid state) handled gracefully"
       ],
       "status": "todo",
-      "readyForSprint": false,
-      "groomedAt": "2026-01-10",
-      "groomingNotes": "NOT READY - Blocked by: CAP-002"
+      "readyForSprint": true,
+      "groomedAt": "2026-01-12",
+      "groomingNotes": "Ready for sprint. E6-001 and CAP-002 now complete."
     },
     {
       "id": "HEIR-002",
