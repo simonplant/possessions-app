@@ -1972,7 +1972,7 @@
         "Support resetting to seed state",
         "Use for demos and testing"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "F2-001"
       ],
@@ -1986,10 +1986,11 @@
         "All code passes TypeScript strict mode without errors",
         "Unit test coverage meets minimum 80% for new code"
       ],
-      "status": "todo",
+      "status": "done",
       "readyForSprint": true,
       "groomedAt": "2026-01-10",
-      "groomingNotes": "Ready for sprint. All dependencies satisfied."
+      "groomingNotes": "Ready for sprint. All dependencies satisfied.",
+      "completedAt": "2026-01-12"
     },
     {
       "id": "WF-016",

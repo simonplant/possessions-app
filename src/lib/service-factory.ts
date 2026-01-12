@@ -35,6 +35,7 @@ import { StorageUnitService } from '@/services/storage-unit';
 import { ReconciliationService } from '@/services/reconciliation';
 import { DuplicateDetectionService } from '@/services/duplicate-detection';
 import { DuplicateMergeService } from '@/services/duplicate-merge';
+import { SeedService } from '@/services/seed';
 
 /**
  * Service Factory
@@ -206,5 +207,9 @@ export class ServiceFactory {
 
   getDuplicateMergeService(): DuplicateMergeService {
     return new DuplicateMergeService(this.database);
+  }
+
+  getSeedService(): SeedService {
+    return new SeedService(this.database);
   }
 }
