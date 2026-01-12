@@ -3534,7 +3534,7 @@
         "Test restore procedure on fresh database",
         "Document point-in-time recovery if available"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [],
       "acceptanceCriteria": [
         "Backup procedure documented in DEPLOYMENT.md",
@@ -3545,7 +3545,7 @@
         "Backup retention policy documented",
         "Backup verification checklist included"
       ],
-      "status": "todo",
+      "status": "done",
       "readyForSprint": true,
       "groomingNotes": "Managed databases (Digital Ocean, Cloud SQL) have automated backups. This item is mainly documentation and manual fallback. Critical for data safety."
     },
@@ -3564,7 +3564,7 @@
         "Implement deployment notifications (Slack/Discord optional)",
         "Add rollback instructions to workflow comments"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "DEPLOY-001"
       ],
@@ -3577,8 +3577,8 @@
         "Deployment completes within 10 minutes",
         "Rollback procedure documented in workflow file"
       ],
-      "status": "todo",
-      "readyForSprint": true,
+      "status": "done",
+      "readyForSprint": false,
       "groomedAt": "2026-01-11",
       "groomingNotes": "Depends on choosing deployment platform. Will need platform-specific configuration (doctl for Digital Ocean, gcloud for GCP). Can add staging environment later."
     },

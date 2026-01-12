@@ -1,5 +1,5 @@
 /**
- * Tests for Next.js Rate Limiting Middleware
+ * Tests for Next.js Rate Limiting Proxy
  *
  * Verifies:
  * - Auth endpoints limited to 5 req/min per IP
@@ -12,17 +12,21 @@
 
 import { NextRequest } from 'next/server';
 
-// Mock next-auth/jwt before importing middleware
+// Mock next-auth modules before importing proxy
 jest.mock('next-auth/jwt', () => ({
   getToken: jest.fn(),
 }));
 
-import { middleware, config } from '@/middleware';
+jest.mock('@/lib/auth/config', () => ({
+  auth: jest.fn().mockResolvedValue({ user: { id: 'test-user' } }),
+}));
+
+import { proxy, config } from '@/proxy';
 import { getToken } from 'next-auth/jwt';
 
 const mockGetToken = getToken as jest.MockedFunction<typeof getToken>;
 
-describe('Rate Limiting Middleware', () => {
+describe('Rate Limiting Proxy', () => {
   const originalEnv = process.env;
 
   beforeEach(() => {
@@ -60,8 +64,10 @@ describe('Rate Limiting Middleware', () => {
   }
 
   describe('config matcher', () => {
-    it('matches only /api/* routes', () => {
-      expect(config.matcher).toBe('/api/:path*');
+    it('matches all routes except static assets', () => {
+      expect(config.matcher).toEqual([
+        '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
+      ]);
     });
   });
 
@@ -69,7 +75,7 @@ describe('Rate Limiting Middleware', () => {
     it('exempts /api/health from rate limiting', async () => {
       const request = createMockRequest('/api/health');
 
-      const response = await middleware(request);
+      const response = await proxy(request);
 
       // Should pass through without rate limit headers
       expect(response.status).not.toBe(429);
@@ -85,12 +91,12 @@ describe('Rate Limiting Middleware', () => {
 
       // Make 5 requests - should all be allowed
       for (let i = 0; i < 5; i++) {
-        const response = await middleware(request);
+        const response = await proxy(request);
         expect(response.status).not.toBe(429);
       }
 
       // 6th request should be rate limited
-      const response = await middleware(request);
+      const response = await proxy(request);
       expect(response.status).toBe(429);
     });
 
@@ -101,10 +107,10 @@ describe('Rate Limiting Middleware', () => {
 
       // Exhaust rate limit
       for (let i = 0; i < 6; i++) {
-        await middleware(request);
+        await proxy(request);
       }
 
-      const response = await middleware(request);
+      const response = await proxy(request);
       expect(response.status).toBe(429);
 
       // Check response body
@@ -120,10 +126,10 @@ describe('Rate Limiting Middleware', () => {
 
       // Exhaust rate limit
       for (let i = 0; i < 6; i++) {
-        await middleware(request);
+        await proxy(request);
       }
 
-      const response = await middleware(request);
+      const response = await proxy(request);
       expect(response.headers.get('Retry-After')).toBeTruthy();
     });
 
@@ -140,11 +146,11 @@ describe('Rate Limiting Middleware', () => {
 
       // Exhaust limit for IP1
       for (let i = 0; i < 6; i++) {
-        await middleware(request1);
+        await proxy(request1);
       }
 
       // IP2 should still be allowed
-      const response = await middleware(request2);
+      const response = await proxy(request2);
       expect(response.status).not.toBe(429);
     });
   });
@@ -154,7 +160,7 @@ describe('Rate Limiting Middleware', () => {
       // Set a lower limit for testing and re-import
       process.env.RATE_LIMIT_API_LIMIT = '10';
       jest.resetModules();
-      const { middleware: freshMiddleware } = await import('@/middleware');
+      const { proxy: freshMiddleware } = await import('@/proxy');
       const { getToken: freshGetToken } = await import('next-auth/jwt');
       (freshGetToken as jest.Mock).mockResolvedValue({ sub: 'user-api-test-1' });
 
@@ -182,12 +188,12 @@ describe('Rate Limiting Middleware', () => {
       // User 1 exhausts limit (default 100)
       mockGetToken.mockResolvedValue({ sub: 'user-separate-1' });
       for (let i = 0; i < 101; i++) {
-        await middleware(request);
+        await proxy(request);
       }
 
       // User 2 should still be allowed
       mockGetToken.mockResolvedValue({ sub: 'user-separate-2' });
-      const response = await middleware(request);
+      const response = await proxy(request);
       expect(response.status).not.toBe(429);
     });
 
@@ -203,11 +209,11 @@ describe('Rate Limiting Middleware', () => {
 
       // Exhaust limit for IP1 (default 100)
       for (let i = 0; i < 101; i++) {
-        await middleware(request1);
+        await proxy(request1);
       }
 
       // IP2 should still be allowed
-      const response = await middleware(request2);
+      const response = await proxy(request2);
       expect(response.status).not.toBe(429);
     });
   });
@@ -220,7 +226,7 @@ describe('Rate Limiting Middleware', () => {
         headers: { 'x-forwarded-for': '50.0.0.1' },
       });
 
-      const response = await middleware(request);
+      const response = await proxy(request);
       // Default API limit is 100
       expect(response.headers.get('X-RateLimit-Limit')).toBe('100');
     });
@@ -232,7 +238,7 @@ describe('Rate Limiting Middleware', () => {
         headers: { 'x-forwarded-for': '50.0.0.2' },
       });
 
-      const response = await middleware(request);
+      const response = await proxy(request);
       const remaining = response.headers.get('X-RateLimit-Remaining');
       expect(remaining).toBeTruthy();
       expect(parseInt(remaining!)).toBeGreaterThanOrEqual(0);
@@ -246,7 +252,7 @@ describe('Rate Limiting Middleware', () => {
       });
 
       const before = Math.ceil(Date.now() / 1000);
-      const response = await middleware(request);
+      const response = await proxy(request);
       const after = Math.ceil(Date.now() / 1000);
 
       const reset = parseInt(response.headers.get('X-RateLimit-Reset')!, 10);
@@ -261,10 +267,10 @@ describe('Rate Limiting Middleware', () => {
         headers: { 'x-forwarded-for': '50.0.0.4' },
       });
 
-      const response1 = await middleware(request);
+      const response1 = await proxy(request);
       const remaining1 = parseInt(response1.headers.get('X-RateLimit-Remaining')!, 10);
 
-      const response2 = await middleware(request);
+      const response2 = await proxy(request);
       const remaining2 = parseInt(response2.headers.get('X-RateLimit-Remaining')!, 10);
 
       expect(remaining2).toBe(remaining1 - 1);
@@ -281,7 +287,7 @@ describe('Rate Limiting Middleware', () => {
 
       // Make many requests - should all be allowed
       for (let i = 0; i < 100; i++) {
-        const response = await middleware(request);
+        const response = await proxy(request);
         expect(response.status).not.toBe(429);
       }
     });
@@ -293,7 +299,7 @@ describe('Rate Limiting Middleware', () => {
         headers: { 'x-forwarded-for': '30.0.0.2' },
       });
 
-      const response = await middleware(request);
+      const response = await proxy(request);
       expect(response.headers.get('X-RateLimit-Limit')).toBeNull();
     });
   });
@@ -304,7 +310,7 @@ describe('Rate Limiting Middleware', () => {
 
       // Need to re-import to pick up new env vars
       jest.resetModules();
-      const { middleware: freshMiddleware } = await import('@/middleware');
+      const { proxy: freshMiddleware } = await import('@/proxy');
 
       const request = createMockRequest('/api/auth/signup', {
         headers: { 'x-forwarded-for': '40.0.0.1' },
@@ -325,7 +331,7 @@ describe('Rate Limiting Middleware', () => {
       process.env.RATE_LIMIT_API_LIMIT = '5';
 
       jest.resetModules();
-      const { middleware: freshMiddleware } = await import('@/middleware');
+      const { proxy: freshMiddleware } = await import('@/proxy');
       const { getToken: freshGetToken } = await import('next-auth/jwt');
       (freshGetToken as jest.Mock).mockResolvedValue({ sub: 'user-config-1' });
 
@@ -356,11 +362,11 @@ describe('Rate Limiting Middleware', () => {
 
       // Exhaust limit for first IP
       for (let i = 0; i < 6; i++) {
-        await middleware(request1);
+        await proxy(request1);
       }
 
       // Second IP should be unaffected
-      const response = await middleware(request2);
+      const response = await proxy(request2);
       expect(response.status).not.toBe(429);
     });
 
@@ -374,11 +380,11 @@ describe('Rate Limiting Middleware', () => {
 
       // Exhaust limit for first IP
       for (let i = 0; i < 6; i++) {
-        await middleware(request1);
+        await proxy(request1);
       }
 
       // Second IP should be unaffected
-      const response = await middleware(request2);
+      const response = await proxy(request2);
       expect(response.status).not.toBe(429);
     });
 
@@ -392,7 +398,7 @@ describe('Rate Limiting Middleware', () => {
 
       // Exhaust limit for x-forwarded-for IP
       for (let i = 0; i < 5; i++) {
-        await middleware(request);
+        await proxy(request);
       }
 
       // Request with different x-forwarded-for should work
@@ -403,7 +409,7 @@ describe('Rate Limiting Middleware', () => {
         },
       });
 
-      const response = await middleware(differentRequest);
+      const response = await proxy(differentRequest);
       expect(response.status).not.toBe(429);
     });
   });
@@ -416,7 +422,7 @@ describe('Rate Limiting Middleware', () => {
 
       // Should pass through (config.matcher would prevent this from running,
       // but the function itself also handles it)
-      const response = await middleware(request);
+      const response = await proxy(request);
       expect(response.status).not.toBe(429);
       expect(response.headers.get('X-RateLimit-Limit')).toBeNull();
     });
@@ -434,7 +440,7 @@ describe('Rate Limiting Middleware', () => {
       const latencies: number[] = [];
       for (let i = 0; i < 10; i++) {
         const start = performance.now();
-        await middleware(request);
+        await proxy(request);
         const end = performance.now();
         latencies.push(end - start);
       }
