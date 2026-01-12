@@ -1075,6 +1075,182 @@
       "readyForSprint": true,
       "groomedAt": "2026-01-12",
       "groomingNotes": "LOW SECURITY: Ensures API keys encrypted at rest. M item."
+    },
+    {
+      "id": "TEST-OPT-001",
+      "category": "testing",
+      "description": "Delete trivial constant tests that verify enum values",
+      "phase": 8,
+      "useCase": null,
+      "priority": "could",
+      "steps": [
+        "Remove 'Role Constants' describe block from household.test.ts (lines 9-25)",
+        "Remove 'Invitation Status Constants' describe block from household.test.ts (lines 27-47)",
+        "Search for similar constant test patterns across codebase",
+        "Delete any tests that just verify enum/const string values",
+        "Run test suite to verify no regressions"
+      ],
+      "passes": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "No tests that verify constant string values remain",
+        "TypeScript type system continues to enforce enum values",
+        "Test count reduced by ~40 tests",
+        "All remaining tests still pass"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-12",
+      "groomingNotes": "Quick win. 30 min effort. Tests verify nothing - TypeScript enforces these values."
+    },
+    {
+      "id": "TEST-OPT-002",
+      "category": "testing",
+      "description": "Create centralized mock factories for service tests",
+      "phase": 8,
+      "useCase": null,
+      "priority": "should",
+      "steps": [
+        "Create src/lib/test-utils/mocks/service-mocks.ts",
+        "Implement createMockDb() factory with common db mock structure",
+        "Implement createMockServiceFactory() for ServiceFactory mocks",
+        "Implement createMockAuth() for auth session mocks",
+        "Refactor household.test.ts to use new factories",
+        "Refactor deep-link.test.ts to use new factories",
+        "Refactor export.test.ts to use new factories",
+        "Refactor duplicate-detection.test.ts to use new factories",
+        "Update remaining 8+ service test files"
+      ],
+      "passes": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "createMockDb() factory exists and is documented",
+        "At least 12 test files use centralized mock factories",
+        "~500 lines of duplicate mock code eliminated",
+        "All tests still pass after refactor",
+        "New test files can easily import and use factories"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-12",
+      "groomingNotes": "High impact. 2h effort. Eliminates ~500 lines of copy-paste mock setup."
+    },
+    {
+      "id": "TEST-OPT-003",
+      "category": "testing",
+      "description": "Fix beforeEach to beforeAll for static mock setup",
+      "phase": 8,
+      "useCase": null,
+      "priority": "could",
+      "steps": [
+        "Identify test files rebuilding mocks in beforeEach unnecessarily",
+        "Change static mock setup to beforeAll",
+        "Keep beforeEach only for jest.clearAllMocks()",
+        "Update household.test.ts as reference implementation",
+        "Apply pattern to remaining 100+ test files",
+        "Verify test isolation still maintained"
+      ],
+      "passes": false,
+      "dependencies": [
+        "TEST-OPT-002"
+      ],
+      "acceptanceCriteria": [
+        "Static mock objects created once per describe block (beforeAll)",
+        "Mock state reset between tests (beforeEach with clearAllMocks)",
+        "No test pollution between test cases",
+        "Test execution ~100ms faster",
+        "All tests still pass"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-12",
+      "groomingNotes": "Medium impact. 1h effort. Depends on TEST-OPT-002 for mock factories."
+    },
+    {
+      "id": "TEST-OPT-004",
+      "category": "testing",
+      "description": "Consolidate redundant permission tests with parameterization",
+      "phase": 8,
+      "useCase": null,
+      "priority": "could",
+      "steps": [
+        "Identify repeated permission test patterns in household.test.ts",
+        "Convert to describe.each parameterized tests",
+        "Apply same pattern to other services with role-based logic",
+        "Remove duplicate test setup between describe blocks",
+        "Verify all permission scenarios still covered"
+      ],
+      "passes": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "Permission tests use describe.each or it.each patterns",
+        "household.test.ts reduced from 1052 to ~650 lines",
+        "All permission scenarios still tested",
+        "Test output clearly shows which role/scenario failed",
+        "Pattern documented for future tests"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-12",
+      "groomingNotes": "Medium impact. 2h effort. Reduces ~400 lines of redundant test code."
+    },
+    {
+      "id": "TEST-OPT-005",
+      "category": "testing",
+      "description": "Extract component test fixtures to shared modules",
+      "phase": 8,
+      "useCase": null,
+      "priority": "could",
+      "steps": [
+        "Create src/lib/test-utils/fixtures/ directory",
+        "Extract LocationPicker fixtures (91 lines of setup)",
+        "Extract common mockFetch patterns",
+        "Extract mockLocalStorage utility",
+        "Create fixtures for other large component tests",
+        "Update component tests to import from fixtures"
+      ],
+      "passes": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "Fixtures directory exists with documented exports",
+        "LocationPicker.test.tsx reduced by ~90 lines",
+        "At least 5 component tests use shared fixtures",
+        "Fixture data consistent across tests",
+        "All component tests still pass"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-12",
+      "groomingNotes": "Medium impact. 3h effort. Reduces ~500 lines across component tests."
+    },
+    {
+      "id": "TEST-OPT-006",
+      "category": "testing",
+      "description": "Unify test directory structure",
+      "phase": 8,
+      "useCase": null,
+      "priority": "could",
+      "steps": [
+        "Document standard test directory conventions",
+        "Move src/services/duplicate-merge/__tests__ to standard location",
+        "Move src/app/api/*/__tests__ to consolidated location",
+        "Update jest.config.js testMatch patterns",
+        "Update any import paths affected by moves",
+        "Verify CI still finds and runs all tests"
+      ],
+      "passes": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "All unit tests in consistent locations",
+        "jest.config.js patterns simplified",
+        "No orphaned test files",
+        "CI runs all tests successfully",
+        "Convention documented in CONTRIBUTING.md"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-12",
+      "groomingNotes": "Low impact on speed, high impact on maintainability. 1h effort."
     }
   ]
 }
