@@ -2,14 +2,26 @@
  * Next.js Instrumentation
  *
  * This file runs once at server startup before any routes are processed.
- * Used to validate environment configuration early, preventing cryptic
- * runtime errors from missing configuration.
+ * Used to:
+ * 1. Initialize Sentry for error tracking
+ * 2. Validate environment configuration early
  *
  * @see https://nextjs.org/docs/app/building-your-application/optimizing/instrumentation
  */
 
 export async function register() {
-  // Only run on server (not in edge runtime or client)
+  // Register Sentry for server-side error tracking
+  if (process.env.NEXT_RUNTIME === 'nodejs') {
+    // Import server-side Sentry config
+    await import('../sentry.server.config');
+  }
+
+  // Register Sentry for edge runtime
+  if (process.env.NEXT_RUNTIME === 'edge') {
+    await import('../sentry.edge.config');
+  }
+
+  // Only run environment validation on server (not in edge runtime or client)
   if (process.env.NEXT_RUNTIME === 'nodejs') {
     // Dynamically import to avoid issues with client-side bundling
     const { getEnv, EnvValidationError } = await import('@/lib/env');
@@ -38,3 +50,30 @@ export async function register() {
     }
   }
 }
+
+/**
+ * Called when errors occur in the Node.js instrumentation.
+ * This enables Sentry to capture errors that occur during instrumentation.
+ */
+export const onRequestError = process.env.NEXT_PUBLIC_SENTRY_DSN
+  ? async (
+      error: Error,
+      request: { method: string; url: string; headers: Record<string, string> },
+      context: { routerKind: string; routeType: string; routePath: string; revalidateReason?: string }
+    ) => {
+      const Sentry = await import('@sentry/nextjs');
+
+      Sentry.captureException(error, {
+        tags: {
+          routerKind: context.routerKind,
+          routeType: context.routeType,
+          routePath: context.routePath,
+        },
+        extra: {
+          method: request.method,
+          url: request.url,
+          revalidateReason: context.revalidateReason,
+        },
+      });
+    }
+  : undefined;

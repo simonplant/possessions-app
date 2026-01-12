@@ -1,132 +1,96 @@
 /**
  * Sentry Error Reporting Integration
  *
- * To enable Sentry error reporting:
+ * This module connects the error-logger to Sentry.
+ * Sentry SDK is initialized in the config files:
+ * - sentry.client.config.ts (browser)
+ * - sentry.server.config.ts (Node.js server)
+ * - sentry.edge.config.ts (edge runtime)
  *
- * 1. Install Sentry:
- *    npm install @sentry/nextjs
+ * This file registers the error reporter that forwards logError() calls to Sentry.
  *
- * 2. Add your Sentry DSN to environment:
- *    NEXT_PUBLIC_SENTRY_DSN=https://xxx@xxx.ingest.sentry.io/xxx
- *    SENTRY_AUTH_TOKEN=xxx (for source maps)
- *
- * 3. Run Sentry wizard to generate config files:
- *    npx @sentry/wizard@latest -i nextjs
- *
- * 4. Import this file in your app initialization (e.g., layout.tsx):
- *    import '@/lib/sentry';
- *
- * The integration will automatically:
- * - Capture all errors logged via logError()
- * - Include user context, route, and metadata
- * - Upload source maps for readable stack traces
+ * @see https://docs.sentry.io/platforms/javascript/guides/nextjs/
  */
 
+import * as Sentry from '@sentry/nextjs';
 import { setErrorReporter, type LoggedError } from './error-logger';
 
-// Sentry SDK types (minimal interface for our needs)
-interface SentryScope {
-  setLevel(level: 'fatal' | 'error' | 'warning' | 'info' | 'debug'): void;
-  setUser(user: { id?: string }): void;
-  setTags(tags: Record<string, string>): void;
-  setExtras(extras: Record<string, unknown>): void;
-  setFingerprint(fingerprint: string[]): void;
-}
-
-interface SentrySDK {
-  init(options: Record<string, unknown>): void;
-  withScope(callback: (scope: SentryScope) => void): void;
-  captureException(error: Error): void;
+/**
+ * Map error severity to Sentry severity level
+ */
+function mapSeverityToSentryLevel(
+  severity: LoggedError['severity']
+): 'fatal' | 'error' | 'warning' {
+  switch (severity) {
+    case 'critical':
+      return 'fatal';
+    case 'warning':
+      return 'warning';
+    case 'error':
+    default:
+      return 'error';
+  }
 }
 
 /**
- * Initialize Sentry if DSN is configured
+ * Register the Sentry error reporter
+ * This connects logError() calls to Sentry.captureException()
  */
-async function initSentry(): Promise<void> {
-  // Only initialize if Sentry DSN is configured
+export function registerSentryErrorReporter(): void {
+  // Only register if Sentry DSN is configured
   if (!process.env.NEXT_PUBLIC_SENTRY_DSN) {
     return;
   }
 
-  try {
-    // Dynamic import to avoid loading Sentry if not installed
-    const sentryModule = '@sentry/nextjs';
-    const Sentry = (await import(/* webpackIgnore: true */ sentryModule)) as unknown as SentrySDK;
+  setErrorReporter((loggedError: LoggedError, originalError: Error) => {
+    Sentry.withScope((scope) => {
+      // Set severity level
+      scope.setLevel(mapSeverityToSentryLevel(loggedError.severity));
 
-    Sentry.init({
-      dsn: process.env.NEXT_PUBLIC_SENTRY_DSN,
-      environment: process.env.NODE_ENV,
-      enabled: process.env.NODE_ENV === 'production',
+      // Set user context (AC #5: User context attached to error reports)
+      if (loggedError.context.userId) {
+        scope.setUser({ id: loggedError.context.userId });
+      }
 
-      // Performance monitoring sample rate (0-1)
-      tracesSampleRate: 0.1,
+      // Set tags for filtering and grouping
+      const tags: Record<string, string> = {};
+      if (loggedError.context.route) {
+        tags.route = loggedError.context.route;
+      }
+      if (loggedError.context.userAction) {
+        tags.userAction = loggedError.context.userAction;
+      }
+      if (loggedError.context.componentName) {
+        tags.component = loggedError.context.componentName;
+      }
+      if (loggedError.context.environment) {
+        tags.errorEnvironment = loggedError.context.environment;
+      }
+      if (Object.keys(tags).length > 0) {
+        scope.setTags(tags);
+      }
 
-      // Session replay for debugging (optional)
-      replaysSessionSampleRate: 0.1,
-      replaysOnErrorSampleRate: 1.0,
+      // Set extra context data
+      if (loggedError.context.metadata) {
+        scope.setExtras(loggedError.context.metadata);
+      }
 
-      // Don't send PII
-      beforeSend(event: { request?: { cookies?: Record<string, string> } }) {
-        // Scrub sensitive data
-        if (event.request?.cookies) {
-          event.request.cookies = {};
-        }
-        return event;
-      },
+      // Set error digest as fingerprint for deduplication
+      if (loggedError.digest) {
+        scope.setFingerprint([loggedError.digest]);
+      }
+
+      // Capture the exception
+      Sentry.captureException(originalError);
     });
-
-    // Connect to error-logger
-    setErrorReporter((loggedError: LoggedError, originalError: Error) => {
-      Sentry.withScope((scope: SentryScope) => {
-        // Set severity level
-        scope.setLevel(
-          loggedError.severity === 'critical'
-            ? 'fatal'
-            : loggedError.severity === 'warning'
-              ? 'warning'
-              : 'error'
-        );
-
-        // Set user context
-        if (loggedError.context.userId) {
-          scope.setUser({ id: loggedError.context.userId });
-        }
-
-        // Set tags for filtering
-        scope.setTags({
-          route: loggedError.context.route ?? 'unknown',
-          userAction: loggedError.context.userAction ?? 'unknown',
-          component: loggedError.context.componentName ?? 'unknown',
-          environment: loggedError.context.environment ?? 'unknown',
-        });
-
-        // Set extra context
-        if (loggedError.context.metadata) {
-          scope.setExtras(loggedError.context.metadata);
-        }
-
-        // Set error digest as fingerprint for deduplication
-        if (loggedError.digest) {
-          scope.setFingerprint([loggedError.digest]);
-        }
-
-        Sentry.captureException(originalError);
-      });
-    });
-
-    console.log('Sentry error reporting initialized');
-  } catch {
-    // Sentry not installed - this is fine, just skip initialization
-    if (process.env.NEXT_PUBLIC_SENTRY_DSN) {
-      console.warn(
-        'NEXT_PUBLIC_SENTRY_DSN is set but @sentry/nextjs is not installed.',
-        'Run: npm install @sentry/nextjs'
-      );
-    }
-  }
+  });
 }
 
-// Initialize on module load
-initSentry();
-
-export {};
+/**
+ * Initialize Sentry error reporter
+ * Call this from sentry.client.config.ts and sentry.server.config.ts
+ * after Sentry.init() to connect error-logger to Sentry
+ */
+export function initSentryErrorReporter(): void {
+  registerSentryErrorReporter();
+}

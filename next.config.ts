@@ -1,4 +1,5 @@
 import type { NextConfig } from 'next';
+import { withSentryConfig } from '@sentry/nextjs';
 
 // Security headers for production
 const securityHeaders = [
@@ -47,7 +48,7 @@ const securityHeaders = [
       "style-src 'self' 'unsafe-inline'", // Tailwind uses inline styles
       "img-src 'self' data: blob: https:",
       "font-src 'self'",
-      "connect-src 'self' https://api.anthropic.com", // Claude API
+      "connect-src 'self' https://api.anthropic.com https://*.ingest.sentry.io", // Claude API + Sentry
       "media-src 'self' blob:",
       "worker-src 'self'", // Service worker for PWA
       "frame-ancestors 'none'",
@@ -85,4 +86,37 @@ const nextConfig: NextConfig = {
   }),
 };
 
-export default nextConfig;
+// Wrap with Sentry for source maps and error tracking
+// Only applies if NEXT_PUBLIC_SENTRY_DSN is set
+export default withSentryConfig(nextConfig, {
+  // For all available options, see:
+  // https://github.com/getsentry/sentry-webpack-plugin#options
+
+  org: process.env.SENTRY_ORG,
+  project: process.env.SENTRY_PROJECT,
+
+  // Only upload source maps in production builds
+  silent: !process.env.CI,
+
+  // Upload source maps to Sentry for readable stack traces
+  // Requires SENTRY_AUTH_TOKEN environment variable
+  sourcemaps: {
+    deleteSourcemapsAfterUpload: true,
+  },
+
+  // Disable Sentry telemetry
+  telemetry: false,
+
+  // Route handler and middleware options
+  widenClientFileUpload: true,
+
+  // Automatically tree-shake Sentry debug statements for smaller bundles
+  bundleSizeOptimizations: {
+    excludeDebugStatements: true,
+    excludeReplayIframe: true,
+    excludeReplayShadowDom: true,
+  },
+
+  // Tunneling for ad blockers (optional - disabled by default)
+  // tunnelRoute: '/monitoring',
+});

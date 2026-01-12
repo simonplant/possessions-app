@@ -3469,7 +3469,7 @@
         "Return 429 Too Many Requests when limit exceeded",
         "Add bypass for health check endpoint"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "DEPLOY-002"
       ],
@@ -3483,7 +3483,7 @@
         "Rate limiting does not add more than 10ms latency to requests",
         "Limits are configurable via environment variables"
       ],
-      "status": "todo",
+      "status": "done",
       "readyForSprint": true,
       "groomedAt": "2026-01-11",
       "groomingNotes": "Use sliding window algorithm. Consider @upstash/ratelimit for simplicity or build custom with ioredis. Key by IP for unauthenticated, by userId for authenticated requests."
@@ -3503,7 +3503,7 @@
         "Configure environment and release tracking",
         "Test error capture with intentional error"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [],
       "acceptanceCriteria": [
         "Sentry SDK initialized on both client and server",
@@ -3515,7 +3515,7 @@
         "PII is scrubbed from error reports (no passwords, tokens)",
         "Sentry does not capture errors in development mode"
       ],
-      "status": "todo",
+      "status": "done",
       "readyForSprint": true,
       "groomingNotes": "Sentry has generous free tier (5K errors/month). The error-logger.ts already has hook point for this. Consider also adding performance monitoring."
     },

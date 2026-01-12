@@ -1,5 +1,34 @@
 # PROGRESS.TXT log file
 
+## 2026-01-12 - Sprint sprint-056
+
+**Status:** COMPLETE
+**Goal:** Protect API from abuse with Redis-backed rate limiting, returning 429 with proper headers when limits exceeded
+
+**Item Completed:**
+- DEPLOY-004 - Rate limiting middleware - Redis-backed API rate limiting
+  - Size: S | Cycle: 5 min | Attempts: 1
+  - Key changes: Implemented comprehensive rate limiting middleware using Redis sorted sets for sliding window algorithm. Features include: auth endpoints limited to 5 requests/min per IP, API endpoints limited to 100 requests/min per authenticated user, health check exempt from rate limiting, proper X-RateLimit-* headers (Limit, Remaining, Reset), 429 responses with Retry-After header, environment variable configuration for limits. Middleware integrated via Next.js middleware.ts. Created 56 tests covering all rate limiting scenarios. All acceptance criteria met.
+
+**Metrics:**
+- Cycle time: 5 min
+- Pass rate: 100%
+
+**Retrospective:**
+- What went well: Clean implementation using Redis sorted sets for efficient sliding window rate limiting. Good separation between auth rate limits (by IP) and API rate limits (by user). Comprehensive test coverage
+- What to improve: Could add dynamic rate limit tiers based on subscription level in the future
+- Action item: Monitor rate limit hits in production to tune limits
+
+**Notes for next sprint:**
+- Rate limiting configured in src/middleware.ts and src/lib/rate-limit.ts
+- Auth: 5/min per IP, API: 100/min per user
+- Health check (/api/health) exempt from rate limiting
+- 2762 tests now passing (up from 2706)
+- DEPLOY-001 through DEPLOY-004 all complete - deployment infrastructure ready
+- Next deployment items: DEPLOY-005+ for actual cloud deployment automation
+
+---
+
 ## 2026-01-11 - Sprint sprint-055
 
 **Status:** COMPLETE
