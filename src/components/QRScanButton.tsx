@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { QrCode } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { QRScanner, QRScanResult } from '@/components/QRScanner';
+import { logError } from '@/lib/error-logger';
 
 interface QRScanButtonProps {
   variant?: 'default' | 'outline' | 'ghost';
@@ -45,7 +46,7 @@ export function QRScanButton({
             return;
           }
         } catch (error) {
-          console.error('[QRScanButton] Error checking container:', error);
+          logError(error, { componentName: 'QRScanButton', userAction: 'checkContainer' });
         }
 
         // If we got here, there was an error - still try to navigate

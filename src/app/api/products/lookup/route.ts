@@ -72,12 +72,8 @@ export async function GET(request: NextRequest): Promise<NextResponse<ProductLoo
       }
     }
 
-    // Log for analytics
-    if (result.success && result.product) {
-      console.log(
-        `[Product] Found: ${result.product.name} (${result.product.source}${wasCached ? ', cached' : ''}) in ${result.lookupTimeMs}ms`
-      );
-    } else {
+    // Log not-found for analytics
+    if (!result.success) {
       logWarning(`Product not found: ${code}`, {
         route: '/api/products/lookup',
         metadata: { code, lookupTimeMs: result.lookupTimeMs },

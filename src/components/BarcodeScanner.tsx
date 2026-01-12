@@ -10,6 +10,7 @@ import {
   type BarcodeFormat,
   detectBarcodeFormat,
 } from '@/services/barcode';
+import { logError } from '@/lib/error-logger';
 
 export interface BarcodeScanResult {
   /** The raw barcode string */
@@ -73,9 +74,8 @@ export function BarcodeScanner({
         if (state === 2) {
           await scannerRef.current.stop();
         }
-      } catch (error) {
+      } catch {
         // Ignore stop errors - scanner may already be stopped
-        console.debug('[BarcodeScanner] Stop error (ignored):', error);
       }
       scannerRef.current = null;
     }
@@ -259,7 +259,7 @@ export function BarcodeScanner({
       }
 
       setStatus('error');
-      console.error('[BarcodeScanner] Start error:', error);
+      logError(error, { componentName: 'BarcodeScanner', userAction: 'startScanner' });
     }
   }, [handleScanSuccess]);
 

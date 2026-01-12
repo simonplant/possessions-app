@@ -4,6 +4,7 @@ import { users } from '@/db/schema';
 import { eq } from 'drizzle-orm';
 import crypto from 'crypto';
 import { logError } from '@/lib/error-logger';
+import { sendPasswordResetEmail } from '@/lib/email';
 
 // Password reset token expires in 1 hour
 const RESET_TOKEN_EXPIRY = 60 * 60 * 1000;
@@ -54,17 +55,9 @@ export async function POST(request: NextRequest) {
       })
       .where(eq(users.id, user.id));
 
-    // In a real app, send email with reset link
-    // For now, log the reset URL (remove in production)
+    // Send password reset email
     const resetUrl = `${process.env.NEXTAUTH_URL || 'http://localhost:3000'}/auth/reset-password?token=${resetToken}`;
-
-    // TODO: Send email using email service (e.g., Resend, SendGrid)
-    // await sendPasswordResetEmail(user.email, resetUrl);
-
-    // Log for development (remove in production)
-    if (process.env.NODE_ENV === 'development') {
-      console.log('Password reset URL:', resetUrl);
-    }
+    await sendPasswordResetEmail(user.email, resetUrl);
 
     return NextResponse.json({
       message: 'If an account exists, a reset link has been sent',

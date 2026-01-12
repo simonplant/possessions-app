@@ -23,6 +23,7 @@ import {
   FolderOpen,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { logError } from '@/lib/error-logger';
 
 // Map property types to icons
 const PROPERTY_TYPE_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
@@ -94,7 +95,7 @@ export function LocationPicker({ value, onChange, open, onOpenChange }: Location
             setProperties(data.data || []);
           }
         } catch (error) {
-          console.error('Failed to load properties:', error);
+          logError(error, { componentName: 'LocationPicker', userAction: 'loadProperties' });
         } finally {
           setLoading(false);
         }
@@ -134,7 +135,7 @@ export function LocationPicker({ value, onChange, open, onOpenChange }: Location
         }));
       }
     } catch (error) {
-      console.error('Failed to load locations:', error);
+      logError(error, { componentName: 'LocationPicker', userAction: 'loadLocations' });
     } finally {
       setLoadingLocations(null);
     }
@@ -311,7 +312,7 @@ export function LocationPicker({ value, onChange, open, onOpenChange }: Location
         alert(error.error || 'Failed to create location');
       }
     } catch (error) {
-      console.error('Failed to create location:', error);
+      logError(error, { componentName: 'LocationPicker', userAction: 'createLocation' });
       alert('Failed to create location');
     } finally {
       setCreatingLocation(false);

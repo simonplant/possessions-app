@@ -12,6 +12,7 @@ import {
   AlertTriangle,
 } from 'lucide-react';
 import { compressImage } from '@/lib/capture-performance';
+import { logWarning, logError } from '@/lib/error-logger';
 
 /**
  * Captured photo with metadata for batch processing
@@ -82,8 +83,8 @@ function saveBatchState(photos: CapturedPhoto[], location: BatchLocation): void 
       savedAt: Date.now(),
     };
     localStorage.setItem(BATCH_STATE_KEY, JSON.stringify(stateToSave));
-  } catch (err) {
-    console.warn('[BatchCapture] Failed to save state:', err);
+  } catch {
+    // Ignore localStorage errors - state save is best-effort
   }
 }
 
@@ -113,8 +114,8 @@ function loadBatchState(): {
     }));
 
     return { photos, location: parsed.location || {} };
-  } catch (err) {
-    console.warn('[BatchCapture] Failed to load state:', err);
+  } catch {
+    // Ignore localStorage errors - state load is best-effort
     return null;
   }
 }
@@ -314,7 +315,7 @@ export function BatchCaptureMode({
           )
         );
       } catch (err) {
-        console.error('[BatchCapture] AI processing error:', err);
+        logError(err, { componentName: 'BatchCaptureMode', userAction: 'processAI' });
         setPhotos((prev) =>
           prev.map((p) =>
             p.id === photoId
@@ -367,7 +368,10 @@ export function BatchCaptureMode({
           const result = await compressImage(imageData, targetSizeKB);
           imageData = result.data;
         } catch (err) {
-          console.warn('[BatchCapture] Compression failed, using original:', err);
+          logWarning('Image compression failed, using original', {
+            componentName: 'BatchCaptureMode',
+            metadata: { error: err instanceof Error ? err.message : String(err) },
+          });
         }
         setIsCompressing(false);
 
@@ -396,7 +400,7 @@ export function BatchCaptureMode({
           fileInputRef.current.value = '';
         }
       } catch (err) {
-        console.error('[BatchCapture] Capture error:', err);
+        logError(err, { componentName: 'BatchCaptureMode', userAction: 'capture' });
         setCameraError('Failed to capture photo. Please try again.');
       } finally {
         setIsCapturing(false);

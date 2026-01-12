@@ -100,9 +100,8 @@ export function useBluetoothTracker(): UseBluetoothTrackerState {
           // Check if we already have permission by trying a quick scan check
           setHasPermission(true); // Will be updated if permission denied during scan
         }
-      } catch (err) {
-        // Bluetooth not available
-        console.debug('[useBluetoothTracker] BLE not available:', err);
+      } catch {
+        // Bluetooth not available - this is expected on devices without BLE
         setIsAvailable(false);
       }
 

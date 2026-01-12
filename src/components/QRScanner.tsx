@@ -4,6 +4,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { Html5Qrcode } from 'html5-qrcode';
 import { QrCode, X, Camera, AlertCircle, CheckCircle2, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { logError } from '@/lib/error-logger';
 
 export interface QRScanResult {
   /** The raw text content of the QR code */
@@ -86,9 +87,8 @@ export function QRScanner({ onScan, onClose, autoClose = true }: QRScannerProps)
         if (state === 2) {
           await scannerRef.current.stop();
         }
-      } catch (error) {
+      } catch {
         // Ignore stop errors - scanner may already be stopped
-        console.debug('[QRScanner] Stop error (ignored):', error);
       }
       scannerRef.current = null;
     }
@@ -184,7 +184,7 @@ export function QRScanner({ onScan, onClose, autoClose = true }: QRScannerProps)
       }
 
       setStatus('error');
-      console.error('[QRScanner] Start error:', error);
+      logError(error, { componentName: 'QRScanner', userAction: 'startScanner' });
     }
   }, [handleScanSuccess]);
 

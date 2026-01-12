@@ -17,6 +17,7 @@ import {
   AlertCircle,
 } from 'lucide-react';
 import { toast } from 'sonner';
+import { logError } from '@/lib/error-logger';
 
 interface PendingAction {
   id: string;
@@ -65,7 +66,7 @@ export function PendingActionsNotification({
         setActions(data);
       }
     } catch (error) {
-      console.error('Failed to fetch pending actions:', error);
+      logError(error, { componentName: 'PendingActionsNotification', userAction: 'fetchPendingActions' });
     } finally {
       setLoading(false);
     }

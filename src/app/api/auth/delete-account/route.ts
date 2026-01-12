@@ -10,7 +10,7 @@
 import { NextResponse } from 'next/server';
 import { withAuth, parseJsonBody, ApiError } from '@/lib/api/middleware';
 import { ServiceFactory } from '@/lib/service-factory';
-import { logError } from '@/lib/error-logger';
+import { logError, logWarning } from '@/lib/error-logger';
 
 interface DeleteAccountRequest {
   password?: string;
@@ -49,10 +49,11 @@ export const DELETE = withAuth(async (request, { userId, session }) => {
     }
 
     // Log the deletion action with actor and timestamp
-    console.log('[AccountDeletion] Deletion initiated', {
-      actor: session.user?.email || userId,
-      timestamp: new Date().toISOString(),
-      action: 'deleteAccount',
+    logWarning('Account deletion initiated', {
+      userId,
+      userAction: 'deleteAccount',
+      route: '/api/auth/delete-account',
+      metadata: { actor: session.user?.email || userId },
     });
 
     // Delete all user data
@@ -70,11 +71,16 @@ export const DELETE = withAuth(async (request, { userId, session }) => {
     }
 
     // Log successful deletion
-    console.log('[AccountDeletion] Account deleted successfully', {
-      actor: session.user?.email || userId,
-      timestamp: result.deletedAt.toISOString(),
-      tablesCleared: result.tablesCleared,
-      stripeCustomerDeleted: result.stripeCustomerDeleted,
+    logWarning('Account deleted successfully', {
+      userId,
+      userAction: 'deleteAccount',
+      route: '/api/auth/delete-account',
+      metadata: {
+        actor: session.user?.email || userId,
+        deletedAt: result.deletedAt.toISOString(),
+        tablesCleared: result.tablesCleared,
+        stripeCustomerDeleted: result.stripeCustomerDeleted,
+      },
     });
 
     return NextResponse.json({

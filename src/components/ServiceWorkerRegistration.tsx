@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
+import { logError, logWarning } from '@/lib/error-logger';
 
 /**
  * Component that registers the service worker for PWA functionality.
@@ -17,8 +18,6 @@ export function ServiceWorkerRegistration() {
       navigator.serviceWorker
         .register('/sw.js')
         .then((registration) => {
-          console.log('[PWA] Service worker registered:', registration.scope);
-
           // Check for updates periodically
           setInterval(
             () => {
@@ -34,14 +33,19 @@ export function ServiceWorkerRegistration() {
               newWorker.addEventListener('statechange', () => {
                 if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
                   // New service worker is ready, notify user
-                  console.log('[PWA] New content available, refresh to update');
+                  logWarning('New content available, refresh to update', {
+                    componentName: 'ServiceWorkerRegistration',
+                  });
                 }
               });
             }
           });
         })
         .catch((error) => {
-          console.error('[PWA] Service worker registration failed:', error);
+          logError(error, {
+            componentName: 'ServiceWorkerRegistration',
+            userAction: 'register',
+          });
         });
     }
   }, []);

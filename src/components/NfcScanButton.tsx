@@ -6,6 +6,7 @@ import { Nfc } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { NfcScanner, type NfcScannerResult } from '@/components/NfcScanner';
 import { getNfcScanner } from '@/services/nfc';
+import { logError } from '@/lib/error-logger';
 
 interface NfcScanButtonProps {
   variant?: 'default' | 'outline' | 'ghost';
@@ -71,7 +72,7 @@ export function NfcScanButton({
             return;
           }
         } catch (error) {
-          console.error('[NfcScanButton] Error looking up container:', error);
+          logError(error, { componentName: 'NfcScanButton', userAction: 'lookupContainer' });
         }
 
         // Fallback: try navigating directly using containerId from tag payload

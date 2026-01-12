@@ -16,6 +16,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { SyncPromptBanner } from './SyncPromptBanner';
 import { Package, DollarSign, Home, Archive, Plus, Camera, ArrowRight } from 'lucide-react';
+import { logError } from '@/lib/error-logger';
 
 interface DashboardStats {
   itemCount: number;
@@ -120,7 +121,7 @@ export function LocalDashboard() {
         // Refresh context stats
         await refreshStats();
       } catch (error) {
-        console.error('Error loading local dashboard stats:', error);
+        logError(error, { componentName: 'LocalDashboard', userAction: 'loadStats' });
       } finally {
         setLoading(false);
       }

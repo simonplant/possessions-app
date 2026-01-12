@@ -3,6 +3,7 @@
 import { useState, useRef, useCallback } from 'react';
 import { Camera, X, CheckCircle, Loader2 } from 'lucide-react';
 import { compressImage } from '@/lib/capture-performance';
+import { logWarning } from '@/lib/error-logger';
 
 interface CameraCaptureProps {
   onCapture: (imageData: string, file: File) => void;
@@ -68,14 +69,12 @@ export function CameraCapture({
           const result = await compressImage(base64Data, targetSizeKB);
           finalData = result.data;
 
-          // Log compression results for monitoring
-          if (result.compressedSize < result.originalSize) {
-            console.log(
-              `[CameraCapture] Compressed: ${Math.round(result.originalSize / 1024)}KB → ${Math.round(result.compressedSize / 1024)}KB (${Math.round((result.compressedSize / result.originalSize) * 100)}%)`
-            );
-          }
         } catch (error) {
-          console.warn('[CameraCapture] Compression failed, using original:', error);
+          logWarning('Image compression failed, using original', {
+            componentName: 'CameraCapture',
+            userAction: 'compressImage',
+            metadata: { error: error instanceof Error ? error.message : String(error) },
+          });
           // Fall back to original data if compression fails
         } finally {
           setIsCompressing(false);

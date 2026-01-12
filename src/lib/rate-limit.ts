@@ -183,9 +183,9 @@ export async function checkRateLimit(
       resetIn: config.windowSeconds,
       limit: config.limit,
     };
-  } catch (error) {
+  } catch {
     // On Redis error, fail open (allow the request)
-    console.warn('Rate limit check failed:', error);
+    // Note: We intentionally don't log here to avoid import cycles with error-logger
     return {
       allowed: true,
       remaining: config.limit,

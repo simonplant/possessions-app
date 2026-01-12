@@ -36,10 +36,8 @@ export async function GET(request: NextRequest): Promise<NextResponse<BarcodeRes
     const barcodeService = getBarcodeService();
     const result = await barcodeService.lookupProduct(code);
 
-    // Log successful lookups for analytics
-    if (result.success && result.product) {
-      console.log(`[Barcode] Found: ${result.product.name} (${result.product.source}) in ${result.lookupTimeMs}ms`);
-    } else {
+    // Log lookups for analytics
+    if (!result.success) {
       logWarning(`Barcode not found: ${code}`, {
         route: '/api/barcode/lookup',
         metadata: { code, lookupTimeMs: result.lookupTimeMs },

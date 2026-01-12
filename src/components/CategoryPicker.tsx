@@ -38,6 +38,7 @@ import {
   Check,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { logError } from '@/lib/error-logger';
 
 // Map category names to icons
 const CATEGORY_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
@@ -101,7 +102,7 @@ export function CategoryPicker({ value, onChange, open, onOpenChange }: Category
             setCategories(data);
           }
         } catch (error) {
-          console.error('Failed to load categories:', error);
+          logError(error, { componentName: 'CategoryPicker', userAction: 'loadCategories' });
         } finally {
           setLoading(false);
         }
