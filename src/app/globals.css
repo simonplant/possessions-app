@@ -187,7 +187,7 @@
   }
 
   /* Hide print controls and dialog elements */
-  .print\\:hidden,
+  .print\:hidden,
   [data-radix-dialog-overlay],
   [data-radix-dialog-close] {
     display: none !important;
