@@ -89,6 +89,34 @@ export class EnvValidationError extends Error {
 }
 
 /**
+ * Error thrown when AUTH_SECRET is too weak for secure JWT signing
+ */
+export class WeakAuthSecretError extends Error {
+  public readonly reason: 'default_value' | 'too_short';
+
+  constructor(reason: 'default_value' | 'too_short') {
+    const message =
+      reason === 'default_value'
+        ? [
+            'AUTH_SECRET is set to a default placeholder value.',
+            '',
+            'AUTH_SECRET must be a unique, cryptographically secure string.',
+            'Generate a secure value with: openssl rand -base64 32',
+          ].join('\n')
+        : [
+            'AUTH_SECRET is too short for secure JWT signing.',
+            '',
+            'AUTH_SECRET must be at least 32 characters long.',
+            'Generate a secure value with: openssl rand -base64 32',
+          ].join('\n');
+
+    super(message);
+    this.name = 'WeakAuthSecretError';
+    this.reason = reason;
+  }
+}
+
+/**
  * Check if we should skip validation (during build)
  */
 function shouldSkipValidation(): boolean {
@@ -123,6 +151,19 @@ export function validateEnv(): EnvConfig {
 
   if (missing.length > 0) {
     throw new EnvValidationError(missing);
+  }
+
+  // Validate AUTH_SECRET is not a weak/default value
+  const authSecret = process.env.AUTH_SECRET!;
+  const DEFAULT_AUTH_SECRET = 'your_secret_key_here';
+  const MIN_AUTH_SECRET_LENGTH = 32;
+
+  if (authSecret === DEFAULT_AUTH_SECRET) {
+    throw new WeakAuthSecretError('default_value');
+  }
+
+  if (authSecret.length < MIN_AUTH_SECRET_LENGTH) {
+    throw new WeakAuthSecretError('too_short');
   }
 
   // Build validated config object with required variables

@@ -3731,7 +3731,7 @@
         "Throw clear error on startup if validation fails",
         "Skip validation during build with SKIP_ENV_VALIDATION"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [],
       "acceptanceCriteria": [
         "Server fails to start if AUTH_SECRET equals 'your_secret_key_here'",
@@ -3739,8 +3739,8 @@
         "Error message clearly states the AUTH_SECRET requirement",
         "Build process still succeeds with SKIP_ENV_VALIDATION=true"
       ],
-      "status": "todo",
-      "readyForSprint": true,
+      "status": "done",
+      "readyForSprint": false,
       "groomedAt": "2026-01-12",
       "groomingNotes": "MEDIUM SECURITY: Prevents weak JWT signing keys. XS item."
     },

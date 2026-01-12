@@ -1,19 +1,19 @@
 {
-  "sprintId": "sprint-061",
-  "startedAt": "2026-01-12T20:42:18Z",
+  "sprintId": "sprint-063",
+  "startedAt": "2026-01-12T23:45:00Z",
   "completedAt": null,
-  "status": "review",
-  "goal": "Implement fail-closed rate limiting to prevent brute force attacks during Redis outages",
+  "status": "in_progress",
+  "goal": "Add comprehensive tests for password reset API endpoints to ensure security-sensitive flows are properly validated",
   "item": {
-    "id": "SEC-003",
-    "title": "CRITICAL: Implement fail-closed rate limiting",
+    "id": "TEST-002",
+    "title": "Add tests for password reset API endpoints",
     "size": "M",
-    "status": "failed",
+    "status": "review",
     "attempts": 0,
     "maxAttempts": 2,
     "rejectionNotes": null,
-    "selectedAt": "2026-01-12T20:42:18Z",
-    "startedAt": "2026-01-12T13:48:06-07:00",
+    "selectedAt": "2026-01-12T23:45:00Z",
+    "startedAt": "2026-01-12T16:35:16-07:00",
     "completedAt": null,
     "cycleTimeMinutes": null
   },
@@ -24,5 +24,5 @@
     "validate",
     "close"
   ],
-  "notes": "Size M - 5 steps, 5 AC. MVP backlog security item (P0). Modify rate-limit.ts to fail-closed when Redis unavailable."
+  "notes": "Size M - 8 steps, 8 AC. Critical security testing. Test forgot-password and reset-password endpoints including token handling, expiration, timing attacks, and race conditions."
 }

@@ -1,5 +1,32 @@
 # PROGRESS.TXT log file
 
+## 2026-01-12 - Sprint sprint-062
+
+**Status:** COMPLETE
+**Goal:** Prevent server startup with weak AUTH_SECRET to secure JWT signing
+
+**Item Completed:**
+- SEC-004 - Add AUTH_SECRET validation at startup
+  - Size: XS | Cycle: 5 min | Attempts: 1
+  - Key changes: Added WeakAuthSecretError class with reasons 'default_value' and 'too_short'. validateEnv() now checks AUTH_SECRET is not the default placeholder 'your_secret_key_here' and is at least 32 characters long. Error messages include clear guidance with `openssl rand -base64 32` command. SKIP_ENV_VALIDATION=true allows build process to bypass validation. Comprehensive test coverage with 57 tests covering all validation scenarios.
+
+**Metrics:**
+- Cycle time: 5 min
+- Pass rate: 100%
+
+**Retrospective:**
+- What went well: Clean implementation extending existing env validation pattern. Good error messages with actionable fix command. Build process properly handled with skip flag
+- What to improve: Nothing significant - XS item completed efficiently
+- Action item: None - security validation complete
+
+**Notes for next sprint:**
+- AUTH_SECRET validation ensures JWT signing security
+- Minimum 32 chars matches NIST recommendations for HMAC keys
+- 2860 tests now passing
+- SEC-003 and SEC-004 complete - core security hardening done
+
+---
+
 ## 2026-01-12 - Sprint sprint-060
 
 **Status:** COMPLETE

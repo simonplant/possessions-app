@@ -17,6 +17,7 @@ import {
   hasValidatedEnv,
   getMissingRequiredVars,
   EnvValidationError,
+  WeakAuthSecretError,
   REQUIRED_SERVER_VARS,
   OPTIONAL_SERVER_VARS,
   _resetEnvValidation,
@@ -124,6 +125,116 @@ describe('env validation', () => {
       expect(REQUIRED_SERVER_VARS).toContain('AUTH_SECRET');
       expect(REQUIRED_SERVER_VARS).toContain('REDIS_URL');
       expect(REQUIRED_SERVER_VARS).toContain('ANTHROPIC_API_KEY');
+    });
+  });
+
+  describe('AUTH_SECRET validation', () => {
+    it('fails if AUTH_SECRET equals default placeholder value', () => {
+      clearRequiredEnv();
+      process.env.DATABASE_URL = 'postgres://test@localhost:5432/test';
+      process.env.AUTH_SECRET = 'your_secret_key_here';
+      process.env.REDIS_URL = 'redis://localhost:6379';
+      process.env.ANTHROPIC_API_KEY = 'sk-ant-test';
+
+      expect(() => validateEnv()).toThrow(WeakAuthSecretError);
+      expect(() => validateEnv()).toThrow('default placeholder value');
+    });
+
+    it('fails if AUTH_SECRET is less than 32 characters', () => {
+      clearRequiredEnv();
+      process.env.DATABASE_URL = 'postgres://test@localhost:5432/test';
+      process.env.AUTH_SECRET = 'short-secret'; // 12 characters
+      process.env.REDIS_URL = 'redis://localhost:6379';
+      process.env.ANTHROPIC_API_KEY = 'sk-ant-test';
+
+      expect(() => validateEnv()).toThrow(WeakAuthSecretError);
+      expect(() => validateEnv()).toThrow('at least 32 characters');
+    });
+
+    it('fails if AUTH_SECRET is exactly 31 characters', () => {
+      clearRequiredEnv();
+      process.env.DATABASE_URL = 'postgres://test@localhost:5432/test';
+      process.env.AUTH_SECRET = 'a'.repeat(31); // 31 characters
+      process.env.REDIS_URL = 'redis://localhost:6379';
+      process.env.ANTHROPIC_API_KEY = 'sk-ant-test';
+
+      expect(() => validateEnv()).toThrow(WeakAuthSecretError);
+    });
+
+    it('succeeds if AUTH_SECRET is exactly 32 characters', () => {
+      clearRequiredEnv();
+      process.env.DATABASE_URL = 'postgres://test@localhost:5432/test';
+      process.env.AUTH_SECRET = 'a'.repeat(32); // 32 characters
+      process.env.REDIS_URL = 'redis://localhost:6379';
+      process.env.ANTHROPIC_API_KEY = 'sk-ant-test';
+
+      expect(() => validateEnv()).not.toThrow();
+    });
+
+    it('succeeds if AUTH_SECRET is longer than 32 characters', () => {
+      clearRequiredEnv();
+      process.env.DATABASE_URL = 'postgres://test@localhost:5432/test';
+      process.env.AUTH_SECRET = 'this-is-a-very-long-secret-that-is-definitely-more-than-32-characters';
+      process.env.REDIS_URL = 'redis://localhost:6379';
+      process.env.ANTHROPIC_API_KEY = 'sk-ant-test';
+
+      expect(() => validateEnv()).not.toThrow();
+    });
+
+    it('error message includes generation instructions', () => {
+      clearRequiredEnv();
+      process.env.DATABASE_URL = 'postgres://test@localhost:5432/test';
+      process.env.AUTH_SECRET = 'short';
+      process.env.REDIS_URL = 'redis://localhost:6379';
+      process.env.ANTHROPIC_API_KEY = 'sk-ant-test';
+
+      try {
+        validateEnv();
+        fail('Expected WeakAuthSecretError');
+      } catch (error) {
+        expect(error).toBeInstanceOf(WeakAuthSecretError);
+        expect((error as Error).message).toContain('openssl rand -base64 32');
+      }
+    });
+
+    it('WeakAuthSecretError has reason property for default_value', () => {
+      clearRequiredEnv();
+      process.env.DATABASE_URL = 'postgres://test@localhost:5432/test';
+      process.env.AUTH_SECRET = 'your_secret_key_here';
+      process.env.REDIS_URL = 'redis://localhost:6379';
+      process.env.ANTHROPIC_API_KEY = 'sk-ant-test';
+
+      try {
+        validateEnv();
+        fail('Expected WeakAuthSecretError');
+      } catch (error) {
+        expect(error).toBeInstanceOf(WeakAuthSecretError);
+        expect((error as WeakAuthSecretError).reason).toBe('default_value');
+      }
+    });
+
+    it('WeakAuthSecretError has reason property for too_short', () => {
+      clearRequiredEnv();
+      process.env.DATABASE_URL = 'postgres://test@localhost:5432/test';
+      process.env.AUTH_SECRET = 'short-secret';
+      process.env.REDIS_URL = 'redis://localhost:6379';
+      process.env.ANTHROPIC_API_KEY = 'sk-ant-test';
+
+      try {
+        validateEnv();
+        fail('Expected WeakAuthSecretError');
+      } catch (error) {
+        expect(error).toBeInstanceOf(WeakAuthSecretError);
+        expect((error as WeakAuthSecretError).reason).toBe('too_short');
+      }
+    });
+
+    it('skips AUTH_SECRET validation when SKIP_ENV_VALIDATION=true', () => {
+      clearRequiredEnv();
+      process.env.SKIP_ENV_VALIDATION = 'true';
+
+      // Even with weak secret, validation is skipped during build
+      expect(() => validateEnv()).not.toThrow();
     });
   });
 
