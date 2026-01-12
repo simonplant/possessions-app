@@ -103,15 +103,19 @@ Tests run in ~2 seconds without database dependencies.
 
 ### Writing Tests
 
-Tests are located in `src/services/__tests__/`:
+Tests are co-located with their source files in `__tests__/` directories:
 
-- `unit/` - Service-level unit tests
-- `integration/` - API integration tests
+- `src/app/(app)/__tests__/` - Page component tests
+- `src/app/api/**/__tests__/` - API route tests
+- `src/components/__tests__/` - Component tests
+- `src/services/**/__tests__/` - Service tests
+- `src/lib/__tests__/` - Library/utility tests
 
 **Test file naming:**
 
-- Unit: `src/services/__tests__/unit/service-name.test.ts`
-- Integration: `src/services/__tests__/integration/api-resource.test.ts`
+- Component: `src/components/__tests__/ComponentName.test.tsx`
+- Service: `src/services/service-name/__tests__/index.test.ts`
+- API: `src/app/api/resource/__tests__/route.test.ts`
 
 **Example test structure:**
 

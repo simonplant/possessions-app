@@ -50,22 +50,26 @@ See [docs/PRODUCT.md](./docs/PRODUCT.md) for the full product specification and 
 ### Implemented
 
 - **Smart Capture** — Photo upload with AI-powered item detection and categorization
+- **Draft Items** — Quick photo-only capture for batch processing later
 - **Location Hierarchy** — Properties, rooms, containers (boxes, bins), and items
-- **Container Management** — QR code scanning, seal/unseal workflows, batch packing
+- **Container Management** — QR/Barcode/NFC scanning, seal/unseal workflows, batch packing
 - **Search** — Natural language queries ("Where's my winter coat?")
 - **Moving Workflow** — Projects, tasks, and checklists for relocations
-- **Analytics** — Cost tracking, storage duration, value analysis
+- **Storage Units** — Dedicated storage facility tracking with zones
+- **Analytics** — Cost tracking, storage duration, value analysis, data quality scoring
 - **Insurance Documentation** — Policy management and coverage reports
-- **PWA Support** — Installable, works offline
+- **Multi-user Households** — Family sharing with invitations and activity tracking
+- **Subscriptions** — Stripe-powered subscription tiers
+- **API Keys** — User-facing API authentication for integrations
+- **Public API (v1)** — RESTful API with OpenAPI specification
+- **PWA Support** — Installable, works offline with sync
+- **Native Apps** — iOS/Android via Capacitor
 
 ### Planned
 
 - Bluetooth tracker integration (AirTag, Tile)
-- NFC container tags
 - Label printer support
 - Estate planning workflows
-- Multi-user households and family sharing
-- API and AI agent integrations (MCP)
 
 ---
 
@@ -146,10 +150,10 @@ Default values for local development are provided in `.env.example`.
 
 ```
 src/
-├── app/           # Next.js pages and API routes (55 endpoints)
-├── components/    # React components (shadcn/ui + custom)
-├── services/      # Business logic layer (12 services)
-├── db/            # Database schema (Drizzle ORM)
+├── app/           # Next.js pages (37) and API routes (131 endpoints)
+├── components/    # React components (16 shadcn/ui + 34 custom)
+├── services/      # Business logic layer (37 services)
+├── db/            # Database schema (23 tables, Drizzle ORM)
 └── lib/           # Utilities, middleware, queues
 
 plan/              # Backlog and sprint management

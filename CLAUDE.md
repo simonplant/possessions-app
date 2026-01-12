@@ -13,15 +13,21 @@
 
 ✅ **Core Schema**: buildings → locations → containers → items with history tracking
 ✅ **Moving Workflow**: Project and task management for moves
-✅ **API Layer**: 55 RESTful endpoints with authentication
-✅ **UI Pages**: 28 pages covering inventory, analytics, insurance, and workflows
-✅ **Components**: CameraCapture, BatchItemReview, QRScanner, QRScanButton
-✅ **QR Scanning**: Container identification via QR codes
-✅ **PWA Support**: Service worker, manifest, install prompts
+✅ **API Layer**: 131 RESTful endpoints with authentication
+✅ **UI Pages**: 37 pages covering inventory, analytics, insurance, and workflows
+✅ **Components**: 34 custom components including scanning, capture, and workflow UIs
+✅ **QR/Barcode/NFC Scanning**: Multiple identification methods for containers and items
+✅ **PWA Support**: Service worker, manifest, install prompts, offline mode
 ✅ **Error Handling**: Centralized logging with error boundaries
 ✅ **Analytics**: Cost tracking, value analysis, data quality scoring
 ✅ **Insurance**: Policy management and coverage analysis
-✅ **Item Workflows**: Verification, loans, selling, disposal, donations
+✅ **Item Workflows**: Verification, loans, selling, disposal, donations, draft items
+✅ **Household Management**: Multi-user households with invitations
+✅ **Storage Units**: Dedicated storage unit tracking with zones
+✅ **Payments**: Stripe subscription and checkout integration
+✅ **API Keys**: User-facing API authentication for integrations
+✅ **Native Apps**: iOS/Android via Capacitor
+✅ **Biometric Security**: Biometric authentication gates
 
 ### Tech Stack
 
@@ -31,7 +37,11 @@
 - **AI**: Anthropic Claude API (Vision and Messages)
 - **Styling**: Tailwind CSS 4 + shadcn/ui components
 - **Icons**: Lucide React
-- **QR Scanning**: html5-qrcode library
+- **Scanning**: html5-qrcode, NFC Web API
+- **Payments**: Stripe
+- **Native**: Capacitor (iOS/Android)
+- **Offline**: Dexie (IndexedDB)
+- **PDF**: jsPDF + jspdf-autotable
 
 ---
 
@@ -51,24 +61,59 @@ InsurancePolicy → PolicyItem
 Item → Valuation (history)
 ```
 
-### Tables (12 schema files)
+### Tables (23 schema files)
 
-- **users** - User accounts and authentication
+**Core Inventory:**
+- **users** - User accounts, authentication, and subscription info
 - **buildings** - Homes, storage units, offices (unified)
 - **locations** - Fixed areas within buildings (rooms, zones, shelves)
 - **containers** - Movable storage units (boxes, bins, suitcases)
 - **items** - Possessions with state tracking
 - **item_history** - Immutable event log (append-only)
+
+**Workflows:**
 - **moving_projects** - Moving workflow tracking
-- **moving_tasks** - Checklist items for moves
+- **projects** - Capture projects workflow
+- **pending_actions** - Action queue/workflow system
+- **undo_operations** - Reversible operations (24h window)
+
+**Financial & Insurance:**
 - **valuations** - Item value history and depreciation tracking
 - **insurance** - Insurance policies and coverage
+
+**Multi-user:**
+- **households** - Household management for shared inventory
+- **auth** - Authentication tables (NextAuth accounts, sessions, tokens)
+
+**Integrations:**
+- **api_keys** - User-facing API key management
+- **integrations** - Partner/analytics integration settings
+- **deep_links** - Deep linking with analytics
+- **trackers** - Bluetooth/GPS tracker management
+- **product_cache** - Product database cache
+
+**Search & Analytics:**
+- **search_index** - Full-text search indexing
+- **ai_analytics** - AI-powered analytics data
+
+**ORM:**
 - **relations** - Drizzle ORM relation definitions
-- **auth** - Authentication tables (NextAuth)
 
 ### Item States
 
-`ACTIVE` | `PACKED` | `IN_TRANSIT` | `STORED` | `LOANED` | `LISTED` | `SOLD` | `DONATED` | `DISPOSED` | `UNKNOWN`
+`DRAFT` | `ACTIVE` | `PACKED` | `IN_TRANSIT` | `STORED` | `LOANED` | `LISTED` | `SOLD` | `DONATED` | `DISPOSED` | `UNKNOWN`
+
+- **DRAFT** - Item saved with minimal data, needs completion (photo-only capture)
+- **ACTIVE** - Item is accessible in known location
+- **PACKED** - Item is inside a closed container
+- **IN_TRANSIT** - Item is moving between buildings
+- **STORED** - Item is in long-term storage
+- **LOANED** - Item is temporarily assigned to a person
+- **LISTED** - Item is listed for sale
+- **UNKNOWN** - User flagged "I can't find this"
+- **SOLD** - Item was sold
+- **DONATED** - Item was donated
+- **DISPOSED** - Item was discarded/thrown away
 
 ---
 
@@ -76,25 +121,62 @@ Item → Valuation (history)
 
 ### Service Layer (`src/services/`)
 
-Services handle all business logic:
+Services handle all business logic (37 services):
 
+**Core Inventory:**
 - **InventoryService** - Buildings, locations, containers, items CRUD
 - **HistoryService** - Immutable event logging ("Truth Over Time")
 - **MovingService** - Moving projects and tasks
-- **VisionService** - Image analysis with Claude Vision API
-- **ChatService** - Natural language queries with Claude
-- **AnalyticsService** - Cost tracking, storage duration, value analytics
-- **ValuationService** - Item value history and depreciation
-- **InsuranceService** - Policy management and coverage analysis
-- **DataCurrencyService** - Data quality and staleness scoring
-- **SearchService** - Full-text and semantic search
-- **SyncService** - Offline/online data synchronization
 - **PhotoService** - Photo upload and management
 - **ProjectsService** - Capture projects workflow
-- **CorrectionService** - Item correction and undo
-- **CategorizationService** - AI-powered categorization
 - **RecentItemsService** - Recently accessed items
+
+**AI & Vision:**
+- **VisionService** - Image analysis with Claude Vision API
+- **ChatService** - Natural language queries with Claude
+- **CategorizationService** - AI-powered categorization
+- **AiAnalyticsService** - AI-powered analytics
+
+**Search & Data Quality:**
+- **SearchService** - Full-text and semantic search
+- **SearchIndexService** - Search index management
+- **DataCurrencyService** - Data quality and staleness scoring
+- **DuplicateDetectionService** - Find duplicate items
+- **DuplicateMergeService** - Merge duplicate items
+- **ReconciliationService** - Item reconciliation workflow
+
+**Financial:**
+- **ValuationService** - Item value history and depreciation
+- **InsuranceService** - Policy management and coverage analysis
+- **StripeService** - Payment and subscription management
+
+**Multi-user:**
+- **HouseholdService** - Household management and sharing
+- **AccountDeletionService** - GDPR-compliant account deletion
+
+**Scanning & Identification:**
+- **BarcodeService** - Barcode lookup and product identification
+- **NfcService** - NFC tag management
+- **BluetoothService** - Bluetooth tracker integration
+- **ProductLookupService** - Product database lookups
+- **DeepLinkService** - Deep link handling and analytics
+
+**Sync & Offline:**
+- **SyncService** - Offline/online data synchronization
+- **PendingActionService** - Pending action queue management
+
+**Operations:**
+- **CorrectionService** - Item correction and undo
 - **UndoService** - Reversible operations (24h window)
+- **AnalyticsService** - Cost tracking, storage duration, value analytics
+- **ExportService** - Data export and reports
+- **PdfReportService** - PDF report generation
+
+**Integrations:**
+- **ApiKeyService** - API key management
+- **IntegrationService** - Third-party integrations
+- **StorageUnitService** - Storage unit facility management
+- **SeedService** - Database seeding for development
 
 **Access via ServiceFactory**:
 
@@ -105,7 +187,7 @@ const service = factory.getInventoryService();
 
 ### Service Statistics
 
-- **17 services** in `src/services/`
+- **37 services** in `src/services/`
 - **Largest**: SyncService, InventoryService, CorrectionService
 - Services accessed via ServiceFactory
 
@@ -117,7 +199,7 @@ const service = factory.getInventoryService();
 
 ### API Routes (`src/app/api/`)
 
-Next.js API routes act as API Gateway with 55 endpoints:
+Next.js API routes act as API Gateway with 131 endpoints:
 
 - Authentication via NextAuth
 - Request validation via middleware
@@ -129,6 +211,7 @@ Next.js API routes act as API Gateway with 55 endpoints:
 - `/api/locations/[id]` - Location management
 - `/api/containers` - Container CRUD, batch-create, seal/unseal, move
 - `/api/items` - Item CRUD, bulk operations
+- `/api/categories` - Category management
 
 **Item Workflows:**
 
@@ -139,6 +222,7 @@ Next.js API routes act as API Gateway with 55 endpoints:
 - `/api/items/[id]/list`, `/unlist`, `/sold` - Selling workflow
 - `/api/items/[id]/dispose`, `/donate` - Disposal tracking
 - `/api/items/needs-verification` - Items needing verification
+- `/api/pending-actions` - Pending action queue management
 
 **Moving:**
 
@@ -155,13 +239,59 @@ Next.js API routes act as API Gateway with 55 endpoints:
 
 - `/api/analytics/costs`, `/storage-duration`, `/total-value`
 - `/api/insurance/policies`, `/coverage-gaps`, `/report`
-- `/api/data-quality/score`, `/duplicates`
+- `/api/data-quality/score`, `/duplicates` - Data quality and duplicate detection
 - `/api/valuations/trends`
+
+**Scanning & Identification:**
+
+- `/api/barcode` - Barcode lookup
+- `/api/nfc/lookup`, `/link`, `/unlink` - NFC tag management
+- `/api/products/lookup`, `/cache` - Product database integration
+- `/api/trackers` - Bluetooth/GPS tracker management
+
+**Multi-user & Households:**
+
+- `/api/households` - Household CRUD
+- `/api/households/[id]/members`, `/invitations`, `/activity` - Household management
+- `/api/invitations/accept` - Accept household invitations
+
+**Payments & Subscriptions:**
+
+- `/api/stripe/checkout`, `/portal`, `/subscription`, `/webhook` - Stripe integration
+- `/api/tier/limits` - Subscription tier limits
+
+**Authentication:**
+
+- `/api/auth/signup`, `/forgot-password`, `/reset-password` - Auth flows
+- `/api/auth/is-oauth`, `/delete-account` - Account management
+- `/api/api-keys` - API key management for integrations
+
+**Storage Units:**
+
+- `/api/storage-units` - Storage unit CRUD
+- `/api/storage-units/[id]/zones`, `/deposit`, `/retrieve`, `/dashboard` - Unit operations
+
+**Integrations:**
+
+- `/api/integrations/analytics`, `/partners`, `/preferences` - Third-party integrations
+- `/api/deep-links`, `/analytics`, `/templates` - Deep linking system
+
+**Search:**
+
+- `/api/search` - Full-text search
+- `/api/search/index`, `/stats` - Search index management
+
+**Public API (v1):**
+
+- `/api/v1/buildings`, `/containers`, `/items`, `/locations` - External API
+- `/api/v1/openapi` - OpenAPI specification
 
 **Utilities:**
 
-- `/api/upload` - File uploads
+- `/api/upload` - File uploads with job status
 - `/api/export` - Report generation
+- `/api/seed` - Database seeding (dev)
+- `/api/health` - Health check
 
 ### Queue System (`src/lib/queue/`)
 
@@ -510,12 +640,12 @@ scripts/
 
 src/
 ├── app/
-│   ├── (app)/              # Authenticated pages (28 pages)
+│   ├── (app)/              # Authenticated pages (37 pages)
 │   │   ├── buildings/      # Buildings UI
 │   │   ├── containers/     # Containers UI (including quick-create)
 │   │   ├── items/          # Items UI
 │   │   ├── search/         # Search page
-│   │   ├── settings/       # Settings page
+│   │   ├── settings/       # Settings (general, api-tokens, integrations, subscription)
 │   │   ├── moves/          # Moving projects UI
 │   │   ├── analytics/      # Cost, value, data quality dashboards
 │   │   ├── insurance/      # Policy management and reports
@@ -523,9 +653,12 @@ src/
 │   │   ├── loans/          # Loaned items tracking
 │   │   ├── selling/        # Items for sale
 │   │   ├── verify/         # Verification workflow
+│   │   ├── pending-actions/ # Pending actions workflow
+│   │   ├── reconcile/      # Item reconciliation
+│   │   ├── storage-units/  # Storage unit management
 │   │   ├── error.tsx       # Page-level error boundary
 │   │   └── __tests__/      # Page tests
-│   ├── api/                # API routes (55 endpoints)
+│   ├── api/                # API routes (131 endpoints)
 │   │   ├── buildings/      # Buildings endpoints
 │   │   ├── containers/     # Containers (CRUD, batch, seal/unseal)
 │   │   ├── locations/      # Locations endpoints
@@ -537,42 +670,92 @@ src/
 │   │   ├── vision/         # AI vision endpoints
 │   │   ├── chat/           # Chat endpoint
 │   │   ├── data-quality/   # Data quality endpoints
-│   │   └── valuations/     # Valuation endpoints
+│   │   ├── valuations/     # Valuation endpoints
+│   │   ├── households/     # Household management
+│   │   ├── stripe/         # Payment endpoints
+│   │   ├── storage-units/  # Storage unit endpoints
+│   │   ├── api-keys/       # API key management
+│   │   ├── barcode/        # Barcode lookup
+│   │   ├── nfc/            # NFC tag endpoints
+│   │   ├── trackers/       # Tracker endpoints
+│   │   └── v1/             # Public API (versioned)
 │   ├── global-error.tsx    # Global error boundary
 │   └── __tests__/          # App-level tests
 ├── components/
-│   ├── ui/                 # shadcn/ui (14 components)
+│   ├── ui/                 # shadcn/ui (16 components)
 │   ├── Navbar.tsx          # Top navigation bar
 │   ├── BottomNav.tsx       # Mobile bottom navigation
 │   ├── CameraCapture.tsx   # Photo capture component
 │   ├── BatchItemReview.tsx # Batch item review
+│   ├── BatchCaptureMode.tsx # Batch capture workflow
+│   ├── BatchReviewScreen.tsx # Batch review UI
 │   ├── QRScanner.tsx       # QR code scanning
 │   ├── QRScanButton.tsx    # QR scan trigger button
-│   ├── ServiceWorkerRegistration.tsx  # PWA registration
+│   ├── BarcodeScanner.tsx  # Barcode scanning
+│   ├── NfcScanner.tsx      # NFC tag scanning
+│   ├── NfcScanButton.tsx   # NFC scan trigger button
+│   ├── BiometricGate.tsx   # Biometric auth gate
+│   ├── BiometricLockScreen.tsx # Biometric lock UI
+│   ├── CategoryPicker.tsx  # Category selection
+│   ├── LocationPicker.tsx  # Location selection
+│   ├── ContainerCard.tsx   # Container display card
+│   ├── ContainerLabel.tsx  # Container label printing
+│   ├── ItemCard.tsx        # Item display card
+│   ├── SearchFilters.tsx   # Search filter controls
+│   ├── ConfidenceIndicator.tsx # AI confidence display
+│   ├── SyncStatusIndicator.tsx # Sync status display
+│   ├── SyncPromptBanner.tsx # Sync prompt banner
+│   ├── OfflineBanner.tsx   # Offline mode banner
+│   ├── PendingActionsBadge.tsx # Pending actions count
+│   ├── TrackerProximity.tsx # Tracker proximity display
+│   ├── UpgradePrompt.tsx   # Subscription upgrade prompt
+│   ├── KeyboardShortcutsHelp.tsx # Keyboard shortcuts help
+│   ├── SkipLink.tsx        # Accessibility skip link
+│   ├── ServiceWorkerRegistration.tsx # PWA registration
 │   └── __tests__/          # Component tests
 ├── hooks/
 │   └── usePWAInstall.ts    # PWA install prompt hook
 ├── db/
-│   ├── schema/             # Drizzle schema (12 files)
+│   ├── schema/             # Drizzle schema (23 files)
 │   └── client.ts           # Database client
-├── services/               # Business logic (17 services)
+├── services/               # Business logic (37 services)
 │   ├── inventory/          # Core CRUD operations
 │   ├── history/            # Event logging
 │   ├── moving/             # Moving workflow
 │   ├── vision/             # AI image analysis
 │   ├── search/             # Search functionality
+│   ├── search-index/       # Search index management
 │   ├── chat/               # Natural language queries
 │   ├── analytics/          # Cost and storage analytics
+│   ├── ai-analytics/       # AI-powered analytics
 │   ├── valuation/          # Value tracking
 │   ├── insurance/          # Insurance management
 │   ├── data-currency/      # Data quality scoring
+│   ├── duplicate-detection/ # Duplicate detection
+│   ├── duplicate-merge/    # Duplicate merging
+│   ├── reconciliation/     # Item reconciliation
 │   ├── sync/               # Offline/online sync
 │   ├── photo/              # Photo management
 │   ├── projects/           # Capture projects
 │   ├── correction/         # Item correction
 │   ├── categorization/     # AI categorization
 │   ├── recent-items/       # Recent items tracking
-│   └── undo/               # Reversible operations
+│   ├── undo/               # Reversible operations
+│   ├── pending-action/     # Pending actions
+│   ├── household/          # Household management
+│   ├── account-deletion/   # Account deletion
+│   ├── stripe/             # Payment processing
+│   ├── api-key/            # API key management
+│   ├── barcode/            # Barcode lookup
+│   ├── nfc/                # NFC management
+│   ├── bluetooth/          # Bluetooth trackers
+│   ├── product-lookup/     # Product database
+│   ├── deep-link/          # Deep linking
+│   ├── storage-unit/       # Storage units
+│   ├── integration/        # Third-party integrations
+│   ├── export/             # Data export
+│   ├── pdf-report/         # PDF generation
+│   └── seed/               # Database seeding
 └── lib/
     ├── queue/              # BullMQ infrastructure
     ├── api/                # API middleware (withAuth, verifyOwnership)
@@ -582,6 +765,7 @@ src/
     ├── feature-flags.ts    # Feature toggles
     ├── error-logger.ts     # Centralized error logging
     ├── capture-performance.ts  # Performance monitoring
+    ├── dexie/              # IndexedDB/offline storage
     └── test-utils/         # Testing utilities
 ```
 
@@ -626,7 +810,7 @@ find src/app/\(app\) -name "page.tsx"
 
 ### Component Library (shadcn/ui)
 
-Located in `src/components/ui/` (14 components):
+Located in `src/components/ui/` (16 components):
 
 - **Avatar** - User avatars
 - **Badge** - Status indicators and tags
@@ -635,6 +819,7 @@ Located in `src/components/ui/` (14 components):
 - **Dialog** - Modal dialogs
 - **DropdownMenu** - Navigation and action menus
 - **Input** - Form text inputs
+- **Kbd** - Keyboard shortcut display
 - **Label** - Form field labels
 - **Select** - Dropdown selects
 - **Sheet** - Slide-out panels
@@ -687,25 +872,34 @@ if (isLoading) {
 
 ---
 
-## 📱 QR Code Scanning
+## 📱 Scanning & Identification
 
-### QR Format
+### QR Code Scanning
 
 Containers use QR codes with format: `possessions://container/{containerId}`
-
-### Components
 
 - **QRScanner** (`src/components/QRScanner.tsx`) - Camera-based QR scanner using html5-qrcode
 - **QRScanButton** (`src/components/QRScanButton.tsx`) - Button to trigger scanner modal
 
-### Usage
-
 ```typescript
 import { QRScanButton } from '@/components/QRScanButton';
-
-// In your component
 <QRScanButton onScan={(containerId) => router.push(`/containers/${containerId}`)} />
 ```
+
+### Barcode Scanning
+
+Items can be identified via product barcodes (UPC, EAN, etc.):
+
+- **BarcodeScanner** (`src/components/BarcodeScanner.tsx`) - Barcode scanning component
+- Product lookup via `/api/barcode` endpoint
+
+### NFC Tag Scanning
+
+Containers and items can be linked to NFC tags:
+
+- **NfcScanner** (`src/components/NfcScanner.tsx`) - NFC tag reader
+- **NfcScanButton** (`src/components/NfcScanButton.tsx`) - NFC scan trigger
+- Tag management via `/api/nfc/link`, `/unlink` endpoints
 
 ---
 
