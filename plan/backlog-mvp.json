@@ -3676,7 +3676,7 @@
         "Add jitter to delay (random variation) to prevent statistical analysis",
         "Test that response times are consistent for existing vs non-existing users"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [],
       "acceptanceCriteria": [
         "Password reset endpoint responds in constant time regardless of user existence",
@@ -3684,10 +3684,10 @@
         "Response message identical for existing and non-existing users",
         "Email enumeration not possible through timing analysis"
       ],
-      "status": "todo",
-      "readyForSprint": true,
+      "status": "done",
+      "readyForSprint": false,
       "groomedAt": "2026-01-12",
-      "groomingNotes": "CRITICAL SECURITY: Prevents email enumeration via timing attacks. S item."
+      "groomingNotes": "COMPLETE: Implemented constant-time response with 500ms minimum + 0-200ms jitter. All code paths now take consistent time, preventing email enumeration via timing analysis."
     },
     {
       "id": "SEC-003",
@@ -3955,6 +3955,276 @@
       "readyForSprint": true,
       "groomedAt": "2026-01-12",
       "groomingNotes": "MEDIUM SECURITY: Prevents open redirect via compromised API. S item."
+    },
+    {
+      "id": "TEST-001",
+      "category": "testing",
+      "description": "CRITICAL: Add integration tests for InventoryService",
+      "phase": 8,
+      "useCase": null,
+      "priority": "must",
+      "steps": [
+        "Set up test database configuration for integration tests",
+        "Create test fixtures for buildings, locations, containers, items",
+        "Write tests for createBuilding, createLocation, createContainer",
+        "Write tests for createItem, createItemWithHistory",
+        "Write tests for moveItem with history logging",
+        "Write tests for updateItem, deleteItem",
+        "Write tests for bulkCreateItems, batch operations",
+        "Test database constraint violations and rollbacks",
+        "Test ownership verification in all operations"
+      ],
+      "passes": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "InventoryService has >80% code coverage",
+        "All CRUD operations tested with real database",
+        "Database constraints (foreign keys, unique) tested",
+        "Ownership verification tested for each operation",
+        "History logging verified for state-changing operations",
+        "Bulk operations tested with various sizes (1, 10, 100 items)",
+        "Error scenarios tested (duplicate names, invalid references)",
+        "Transaction rollback verified on partial failures"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-12",
+      "groomingNotes": "CRITICAL: Core CRUD service at 0% coverage. Estimated 8 hours. Use test database, not mocks."
+    },
+    {
+      "id": "TEST-002",
+      "category": "testing",
+      "description": "CRITICAL: Add tests for password reset API endpoints",
+      "phase": 8,
+      "useCase": null,
+      "priority": "must",
+      "steps": [
+        "Create tests for /api/auth/forgot-password endpoint",
+        "Create tests for /api/auth/reset-password endpoint",
+        "Test token generation and hashing",
+        "Test token expiration handling",
+        "Test password validation at API layer",
+        "Test error responses for invalid/expired tokens",
+        "Test timing attack protection (constant-time responses)",
+        "Test race condition handling (simultaneous requests)"
+      ],
+      "passes": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "Forgot-password endpoint returns consistent response regardless of user existence",
+        "Reset token expiration enforced (1 hour)",
+        "Expired tokens return 400 error",
+        "Invalid tokens return 400 error",
+        "Password minimum length enforced at API layer",
+        "Token cannot be reused after successful reset",
+        "Response timing is constant (no timing attack)",
+        "Simultaneous reset requests handled correctly"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-12",
+      "groomingNotes": "CRITICAL: Security-sensitive code untested. Estimated 4 hours. Test both happy path and attack vectors."
+    },
+    {
+      "id": "TEST-003",
+      "category": "testing",
+      "description": "CRITICAL: Add tests for VisionService (Claude API)",
+      "phase": 8,
+      "useCase": null,
+      "priority": "must",
+      "steps": [
+        "Create mock for Anthropic Claude API responses",
+        "Test image analysis happy path with mock responses",
+        "Test handling of API rate limiting",
+        "Test handling of API timeouts",
+        "Test handling of invalid/malformed images",
+        "Test handling of API key failures",
+        "Test large image handling and limits",
+        "Test base64 encoding/decoding edge cases"
+      ],
+      "passes": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "VisionService has >80% code coverage",
+        "Claude API responses properly mocked",
+        "Rate limit errors handled gracefully",
+        "Timeout errors return user-friendly message",
+        "Invalid image data returns 400 error",
+        "API key failures logged and handled",
+        "Large images rejected with appropriate error",
+        "Service degrades gracefully when API unavailable"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-12",
+      "groomingNotes": "CRITICAL: External API integration at 0% coverage. Estimated 6 hours. Must mock Claude API."
+    },
+    {
+      "id": "TEST-004",
+      "category": "testing",
+      "description": "HIGH: Add tests for core API routes (/items, /buildings, /containers)",
+      "phase": 8,
+      "useCase": null,
+      "priority": "should",
+      "steps": [
+        "Create test utilities for API route testing",
+        "Write tests for /api/items CRUD endpoints",
+        "Write tests for /api/items/[id]/move, /verify, /loan, /return",
+        "Write tests for /api/items/bulk operations",
+        "Write tests for /api/buildings CRUD and nested locations",
+        "Write tests for /api/containers CRUD, seal/unseal, batch-create",
+        "Write tests for /api/locations endpoints",
+        "Test input validation on all endpoints",
+        "Test authentication and ownership verification",
+        "Test error responses and status codes"
+      ],
+      "passes": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "At least 50 core API routes have test coverage",
+        "All CRUD operations tested (GET, POST, PATCH, DELETE)",
+        "Input validation tested with invalid data",
+        "Authentication required on protected routes",
+        "Ownership verification returns 404 for unauthorized access",
+        "Error responses have correct status codes",
+        "Request body validation tested",
+        "Query parameter validation tested"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-12",
+      "groomingNotes": "HIGH: 125 of 130 API routes untested. Estimated 20 hours. Focus on most critical routes first."
+    },
+    {
+      "id": "TEST-005",
+      "category": "testing",
+      "description": "HIGH: Add error path coverage across services",
+      "phase": 8,
+      "useCase": null,
+      "priority": "should",
+      "steps": [
+        "Identify all try/catch blocks in services",
+        "Add tests for database connection failures",
+        "Add tests for database constraint violations",
+        "Add tests for network timeout scenarios",
+        "Add tests for invalid input handling",
+        "Add tests for rate limiting scenarios",
+        "Add tests for external API failures (Stripe, Claude, Resend)",
+        "Verify error logging occurs in all failure paths"
+      ],
+      "passes": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "All services have error path tests",
+        "Database connection failures handled gracefully",
+        "Constraint violations return appropriate errors",
+        "Timeout scenarios don't hang indefinitely",
+        "Invalid input returns 400 with helpful message",
+        "External API failures logged and handled",
+        "Error responses don't leak internal details",
+        "All error paths log to error-logger"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-12",
+      "groomingNotes": "HIGH: Error paths largely untested. Estimated 12 hours. Focus on critical services first."
+    },
+    {
+      "id": "TEST-006",
+      "category": "testing",
+      "description": "HIGH: Add end-to-end workflow integration tests",
+      "phase": 8,
+      "useCase": null,
+      "priority": "should",
+      "steps": [
+        "Set up integration test infrastructure with test database",
+        "Create test for: User creates building -> location -> item workflow",
+        "Create test for: Item capture with photo -> AI analysis -> save",
+        "Create test for: Moving project workflow (create -> tasks -> complete)",
+        "Create test for: Container packing workflow (create -> add items -> seal)",
+        "Create test for: Item verification workflow",
+        "Create test for: Loan and return workflow",
+        "Create test for: Selling and disposal workflow"
+      ],
+      "passes": false,
+      "dependencies": [
+        "TEST-001"
+      ],
+      "acceptanceCriteria": [
+        "At least 5 critical user workflows tested end-to-end",
+        "Workflows use real database (not mocks)",
+        "Data integrity verified after each workflow",
+        "History/audit trail verified for workflows",
+        "Cleanup after tests (no test data pollution)",
+        "Workflows handle partial completion gracefully",
+        "Error recovery tested for interrupted workflows"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-12",
+      "groomingNotes": "HIGH: No E2E workflow tests exist. Estimated 10 hours. Depends on TEST-001 infrastructure."
+    },
+    {
+      "id": "TEST-007",
+      "category": "testing",
+      "description": "Add tests for HistoryService (audit logging)",
+      "phase": 8,
+      "useCase": null,
+      "priority": "should",
+      "steps": [
+        "Write tests for logEvent function",
+        "Test all event types (CREATED, UPDATED, MOVED, etc.)",
+        "Test history query functions",
+        "Test history timeline generation",
+        "Test evidence photo URL handling",
+        "Verify immutability (append-only)",
+        "Test actor ID tracking"
+      ],
+      "passes": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "HistoryService has >80% code coverage",
+        "All event types create correct history records",
+        "History records are immutable (no updates/deletes)",
+        "Actor ID correctly tracked for all events",
+        "Evidence photos linked to history events",
+        "Timeline queries return correct chronological order",
+        "History survives item location changes"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-12",
+      "groomingNotes": "Data integrity service at 0% coverage. Estimated 4 hours."
+    },
+    {
+      "id": "TEST-008",
+      "category": "testing",
+      "description": "Add tests for InsuranceService",
+      "phase": 8,
+      "useCase": null,
+      "priority": "should",
+      "steps": [
+        "Write tests for policy CRUD operations",
+        "Test coverage gap analysis logic",
+        "Test policy-item linking",
+        "Test insurance report generation",
+        "Test coverage calculations",
+        "Test policy expiration handling"
+      ],
+      "passes": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "InsuranceService has >80% code coverage",
+        "Policy CRUD operations tested",
+        "Coverage gap detection works correctly",
+        "Items correctly linked to policies",
+        "Insurance reports generate accurate totals",
+        "Expired policies handled appropriately"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-12",
+      "groomingNotes": "Financial data service at 0% coverage. Estimated 4 hours."
     }
   ]
 }

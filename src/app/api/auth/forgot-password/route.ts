@@ -9,18 +9,42 @@ import { sendPasswordResetEmail } from '@/lib/email';
 // Password reset token expires in 1 hour
 const RESET_TOKEN_EXPIRY = 60 * 60 * 1000;
 
+// Minimum response time to prevent timing attacks (ms)
+// Adding jitter (random 0-200ms) makes statistical analysis harder
+const MIN_RESPONSE_TIME_MS = 500;
+const JITTER_MS = 200;
+
+/**
+ * Ensures consistent response timing to prevent email enumeration via timing attacks.
+ * Waits until at least MIN_RESPONSE_TIME_MS + random jitter has elapsed since startTime.
+ */
+async function ensureConstantTime(startTime: number): Promise<void> {
+  const elapsed = Date.now() - startTime;
+  const jitter = Math.random() * JITTER_MS;
+  const targetTime = MIN_RESPONSE_TIME_MS + jitter;
+  const remaining = targetTime - elapsed;
+
+  if (remaining > 0) {
+    await new Promise((resolve) => setTimeout(resolve, remaining));
+  }
+}
+
 export async function POST(request: NextRequest) {
+  const startTime = Date.now();
+
   try {
     const body = await request.json();
     const { email } = body;
 
     if (!email) {
+      await ensureConstantTime(startTime);
       return NextResponse.json({ error: 'Email is required' }, { status: 400 });
     }
 
     // Validate email format
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(email)) {
+      await ensureConstantTime(startTime);
       return NextResponse.json({ error: 'Invalid email format' }, { status: 400 });
     }
 
@@ -32,8 +56,7 @@ export async function POST(request: NextRequest) {
     // Always return success to prevent email enumeration
     // Even if user doesn't exist, we don't want to reveal that
     if (!user) {
-      // Simulate processing time to prevent timing attacks
-      await new Promise((resolve) => setTimeout(resolve, 100));
+      await ensureConstantTime(startTime);
       return NextResponse.json({
         message: 'If an account exists, a reset link has been sent',
       });
@@ -59,11 +82,13 @@ export async function POST(request: NextRequest) {
     const resetUrl = `${process.env.NEXTAUTH_URL || 'http://localhost:3000'}/auth/reset-password?token=${resetToken}`;
     await sendPasswordResetEmail(user.email, resetUrl);
 
+    await ensureConstantTime(startTime);
     return NextResponse.json({
       message: 'If an account exists, a reset link has been sent',
     });
   } catch (error) {
     logError(error, { route: '/api/auth/forgot-password', userAction: 'requestPasswordReset' });
+    await ensureConstantTime(startTime);
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
   }
 }
