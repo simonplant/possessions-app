@@ -322,6 +322,28 @@ export function ItemActions({
           </button>
         ) : null}
 
+        {/* Update Condition - scrolls to condition section */}
+        {['ACTIVE', 'STORED', 'PACKED', 'IN_TRANSIT'].includes(itemState) && (
+          <button
+            onClick={() => {
+              const conditionSection = document.getElementById('condition-section');
+              if (conditionSection) {
+                conditionSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                // Focus the update button for accessibility
+                const updateBtn = conditionSection.querySelector('[aria-label="Update item condition"]');
+                if (updateBtn instanceof HTMLElement) {
+                  setTimeout(() => updateBtn.focus(), 500);
+                }
+              }
+            }}
+            disabled={isLoading}
+            className="min-h-[44px] min-w-[44px] px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50 disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2"
+            aria-label="Update item condition"
+          >
+            Update Condition
+          </button>
+        )}
+
         {/* Remove - unified disposal flow */}
         {['ACTIVE', 'STORED'].includes(itemState) && (
           <button

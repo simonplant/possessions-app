@@ -321,7 +321,7 @@ export default async function ItemDetailPage({ params }: { params: Promise<{ id:
       <DocumentsSection itemId={item.id} initialDocuments={itemDocuments} />
 
       {/* Condition Tracking */}
-      <ConditionSection itemId={item.id} currentCondition={item.condition as ItemCondition | null} />
+      <ConditionSection itemId={item.id} itemName={item.name} currentCondition={item.condition as ItemCondition | null} />
 
       {/* Valuation History */}
       <ValuationHistory itemId={item.id} currentValue={item.currentValue} />

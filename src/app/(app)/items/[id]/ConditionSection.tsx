@@ -1,13 +1,13 @@
 'use client';
 import { logError } from '@/lib/error-logger';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import Image from 'next/image';
 import {
   TrendingUp,
   TrendingDown,
   Minus,
-  Plus,
+  RefreshCw,
   Sparkles,
   ThumbsUp,
   Meh,
@@ -18,6 +18,7 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { ConditionUpdateModal } from './ConditionUpdateModal';
 
 type ItemCondition = 'new' | 'excellent' | 'good' | 'fair' | 'poor';
 
@@ -52,6 +53,7 @@ interface ConditionData {
 
 interface ConditionSectionProps {
   itemId: string;
+  itemName?: string;
   currentCondition: ItemCondition | null;
 }
 
@@ -71,16 +73,13 @@ const CONDITION_COLORS: Record<ItemCondition, string> = {
   poor: 'bg-red-100 text-red-800 border-red-200',
 };
 
-export function ConditionSection({ itemId, currentCondition }: ConditionSectionProps) {
+export function ConditionSection({ itemId, itemName = 'Item', currentCondition }: ConditionSectionProps) {
   const [conditionData, setConditionData] = useState<ConditionData | null>(null);
   const [timeline, setTimeline] = useState<ConditionEvent[]>([]);
   const [loading, setLoading] = useState(true);
-  const [showUpdateForm, setShowUpdateForm] = useState(false);
-  const [submitting, setSubmitting] = useState(false);
-  const [selectedCondition, setSelectedCondition] = useState<ItemCondition | ''>('');
-  const [notes, setNotes] = useState('');
+  const [showUpdateModal, setShowUpdateModal] = useState(false);
 
-  async function fetchConditionData() {
+  const fetchConditionData = useCallback(async () => {
     try {
       const [conditionRes, timelineRes] = await Promise.all([
         fetch(`/api/items/${itemId}/condition`),
@@ -101,40 +100,20 @@ export function ConditionSection({ itemId, currentCondition }: ConditionSectionP
     } finally {
       setLoading(false);
     }
-  }
+  }, [itemId]);
 
   useEffect(() => {
     fetchConditionData();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [itemId]);
+  }, [fetchConditionData]);
 
-  const handleUpdateCondition = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!selectedCondition) return;
+  const handleUpdateSuccess = useCallback(() => {
+    fetchConditionData();
+  }, [fetchConditionData]);
 
-    setSubmitting(true);
-    try {
-      const res = await fetch(`/api/items/${itemId}/condition`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          condition: selectedCondition,
-          notes: notes || undefined,
-        }),
-      });
-
-      if (res.ok) {
-        await fetchConditionData();
-        setShowUpdateForm(false);
-        setSelectedCondition('');
-        setNotes('');
-      }
-    } catch (error) {
-      logError(error, { componentName: 'ConditionSection', userAction: 'updateCondition' });
-    } finally {
-      setSubmitting(false);
-    }
-  };
+  // Get the most recent photo for side-by-side comparison
+  const previousPhoto = conditionData?.photos && conditionData.photos.length > 0
+    ? conditionData.photos[conditionData.photos.length - 1]
+    : null;
 
   const getTrendIcon = () => {
     if (!conditionData) return <Minus className="h-5 w-5 text-gray-400" />;
@@ -183,14 +162,20 @@ export function ConditionSection({ itemId, currentCondition }: ConditionSectionP
   const displayCondition = conditionData?.condition || currentCondition;
 
   return (
-    <Card>
+    <Card id="condition-section">
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-4">
         <div className="flex items-center space-x-3">
           <Sparkles className="h-5 w-5 text-muted-foreground" />
           <CardTitle className="text-lg">Condition Tracking</CardTitle>
         </div>
-        <Button variant="outline" size="sm" onClick={() => setShowUpdateForm(!showUpdateForm)}>
-          <Plus className="h-4 w-4 mr-1" />
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => setShowUpdateModal(true)}
+          className="min-h-[44px] min-w-[44px]"
+          aria-label="Update item condition"
+        >
+          <RefreshCw className="h-4 w-4 mr-1" aria-hidden="true" />
           Update Condition
         </Button>
       </CardHeader>
@@ -227,51 +212,16 @@ export function ConditionSection({ itemId, currentCondition }: ConditionSectionP
           </div>
         </div>
 
-        {/* Update Condition Form */}
-        {showUpdateForm && (
-          <form onSubmit={handleUpdateCondition} className="p-4 border rounded-lg space-y-4">
-            <div>
-              <label className="block text-sm font-medium mb-2">New Condition</label>
-              <div className="grid grid-cols-5 gap-2">
-                {CONDITION_OPTIONS.map((option) => (
-                  <button
-                    key={option.value}
-                    type="button"
-                    onClick={() => setSelectedCondition(option.value)}
-                    className={`flex flex-col items-center p-3 rounded-lg border transition-colors ${
-                      selectedCondition === option.value
-                        ? CONDITION_COLORS[option.value]
-                        : 'border-gray-200 hover:border-gray-300'
-                    }`}
-                  >
-                    {option.icon}
-                    <span className="text-xs mt-1">{option.label}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium mb-1">Notes (optional)</label>
-              <textarea
-                value={notes}
-                onChange={(e) => setNotes(e.target.value)}
-                className="w-full px-3 py-2 border rounded-md text-sm"
-                placeholder="Describe the condition change..."
-                rows={2}
-              />
-            </div>
-
-            <div className="flex justify-end space-x-3">
-              <Button type="button" variant="outline" onClick={() => setShowUpdateForm(false)}>
-                Cancel
-              </Button>
-              <Button type="submit" disabled={!selectedCondition || submitting}>
-                {submitting ? 'Saving...' : 'Update Condition'}
-              </Button>
-            </div>
-          </form>
-        )}
+        {/* Condition Update Modal */}
+        <ConditionUpdateModal
+          itemId={itemId}
+          itemName={itemName}
+          isOpen={showUpdateModal}
+          onClose={() => setShowUpdateModal(false)}
+          onSuccess={handleUpdateSuccess}
+          currentCondition={displayCondition}
+          previousPhoto={previousPhoto}
+        />
 
         {/* Condition Photos */}
         {conditionData?.photos && conditionData.photos.length > 0 && (
