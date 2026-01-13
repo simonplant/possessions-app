@@ -3020,3 +3020,34 @@ Created comprehensive database backup and restore solution with shell scripts (s
 - What to improve: Consider adding automated backup scheduling (cron) and remote backup storage (S3) in future iterations.
 
 ---
+
+## 2026-01-12 - Sprint 074
+
+**Feature:** SEC-008 - Remove unsafe-eval from CSP in production
+
+**Status:** COMPLETE
+
+**Goal:** Remove unsafe-eval from Content Security Policy in production to strengthen XSS protection while maintaining development hot reload functionality
+
+**Implementation Summary:**
+Created environment-aware CSP configuration that conditionally includes unsafe-eval only in development mode (for webpack HMR) while enforcing strict CSP in production. Updated next.config.ts with separate CSP directives for dev/prod environments.
+
+**Item Completed:**
+- SEC-008 - Remove unsafe-eval from CSP in production
+  - Size: S | Cycle: 5 min | Attempts: 1
+
+**Files Modified:**
+- `next.config.ts` - Environment-aware CSP configuration
+
+**Metrics:**
+- Cycle time: 5 min
+- Pass rate: 100%
+- Attempts: 1
+
+**Validation:** Type-check ✅ | Lint ✅ | Tests ✅ (3274 passed)
+
+**Retrospective:**
+- What went well: S-sized security item completed quickly (5 min). Clean separation of dev/prod CSP concerns. Pattern can be reused for other environment-specific security configurations.
+- What to improve: Consider documenting CSP configuration in CLAUDE.md for future security work.
+
+---

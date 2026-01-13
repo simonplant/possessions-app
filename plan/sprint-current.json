@@ -1,27 +1,28 @@
 {
-  "sprintId": "sprint-074",
-  "startedAt": "2026-01-13T03:30:00Z",
+  "sprintId": "sprint-075",
+  "startedAt": "2026-01-13T04:00:00Z",
   "completedAt": null,
-  "status": "review",
-  "goal": "Remove unsafe-eval from Content Security Policy in production to strengthen XSS protection while maintaining development hot reload functionality",
+  "status": "in_progress",
+  "goal": "Add comprehensive test coverage for HistoryService to ensure audit logging integrity and immutability",
   "item": {
-    "id": "SEC-008",
-    "title": "Remove unsafe-eval from CSP in production",
-    "size": "S",
+    "id": "TEST-007",
+    "title": "Add tests for HistoryService (audit logging)",
+    "size": "M",
     "status": "review",
     "attempts": 0,
     "maxAttempts": 2,
     "rejectionNotes": null,
-    "selectedAt": "2026-01-13T03:30:00Z",
-    "startedAt": "2026-01-12T19:02:56-07:00",
+    "selectedAt": "2026-01-13T04:00:00Z",
+    "startedAt": "2026-01-12T19:11:27-07:00",
     "completedAt": null,
     "cycleTimeMinutes": null
   },
   "flow": [
     "start",
     "implement",
+    "review",
     "validate",
     "close"
   ],
-  "notes": "Size S - 5 steps, 4 AC. P1/should security item. Create separate CSP for dev/prod, remove unsafe-eval from production, test app functionality, document any issues."
+  "notes": "Size M - 7 steps, 7 AC. MVP/should testing item. HistoryService is critical data integrity service at 0% coverage. Test logEvent, event types, timeline queries, immutability, and actor tracking."
 }

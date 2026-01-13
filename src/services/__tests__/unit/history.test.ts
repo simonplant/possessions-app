@@ -544,6 +544,192 @@ describe('HistoryService', () => {
           })
         );
       });
+
+      it('uses empty metadata when status not provided', async () => {
+        await service.recordVerified({
+          itemId: 'item-1',
+          actorId: 'user-1',
+          buildingId: 'building-1',
+        });
+
+        expect(mockDb.values).toHaveBeenCalledWith(
+          expect.objectContaining({
+            eventType: 'verified',
+            metadata: {},
+          })
+        );
+      });
+    });
+
+    describe('recordDonated', () => {
+      it('uses empty metadata when recipient not provided', async () => {
+        await service.recordDonated({
+          itemId: 'item-1',
+          actorId: 'user-1',
+          previousState: 'ACTIVE',
+        });
+
+        expect(mockDb.values).toHaveBeenCalledWith(
+          expect.objectContaining({
+            eventType: 'donated',
+            newState: 'DONATED',
+            metadata: {},
+          })
+        );
+      });
+    });
+
+    describe('recordDisposed', () => {
+      it('uses empty metadata when reason not provided', async () => {
+        await service.recordDisposed({
+          itemId: 'item-1',
+          actorId: 'user-1',
+          previousState: 'ACTIVE',
+        });
+
+        expect(mockDb.values).toHaveBeenCalledWith(
+          expect.objectContaining({
+            eventType: 'disposed',
+            newState: 'DISPOSED',
+            metadata: {},
+          })
+        );
+      });
+    });
+  });
+
+  describe('immutability verification', () => {
+    it('service does not expose update methods', () => {
+      expect((service as unknown as Record<string, unknown>)['updateEvent']).toBeUndefined();
+      expect((service as unknown as Record<string, unknown>)['update']).toBeUndefined();
+      expect((service as unknown as Record<string, unknown>)['modify']).toBeUndefined();
+    });
+
+    it('service does not expose delete methods', () => {
+      expect((service as unknown as Record<string, unknown>)['deleteEvent']).toBeUndefined();
+      expect((service as unknown as Record<string, unknown>)['delete']).toBeUndefined();
+      expect((service as unknown as Record<string, unknown>)['remove']).toBeUndefined();
+    });
+
+    it('recordEvent only uses insert operation', async () => {
+      mockDb.returning.mockResolvedValue([{ id: 'event-1' }]);
+
+      await service.recordEvent({
+        itemId: 'item-1',
+        eventType: 'created',
+        actorId: 'user-1',
+      });
+
+      expect(mockDb.insert).toHaveBeenCalled();
+      // Verify mockDb has no update/delete methods (append-only pattern)
+      expect('update' in mockDb).toBe(false);
+      expect('delete' in mockDb).toBe(false);
+    });
+  });
+
+  describe('history survives item changes', () => {
+    it('maintains history when item location changes', async () => {
+      const moveEvents = [
+        { id: 'event-3', eventType: 'moved', toBuildingId: 'building-3', createdAt: new Date('2024-01-03') },
+        { id: 'event-2', eventType: 'moved', toBuildingId: 'building-2', createdAt: new Date('2024-01-02') },
+        { id: 'event-1', eventType: 'created', toBuildingId: 'building-1', createdAt: new Date('2024-01-01') },
+      ];
+
+      mockDb.orderBy.mockResolvedValue(moveEvents);
+
+      const history = await service.getItemHistory('item-1');
+
+      expect(history).toHaveLength(3);
+      expect(history[0].eventType).toBe('moved');
+      expect(history[2].eventType).toBe('created');
+    });
+
+    it('records complete from/to location for moves', async () => {
+      mockDb.returning.mockResolvedValue([{ id: 'event-1' }]);
+
+      await service.recordMoved({
+        itemId: 'item-1',
+        actorId: 'user-1',
+        fromBuildingId: 'building-1',
+        fromLocationId: 'loc-1',
+        toBuildingId: 'building-2',
+        toLocationId: 'loc-2',
+      });
+
+      expect(mockDb.values).toHaveBeenCalledWith(
+        expect.objectContaining({
+          fromBuildingId: 'building-1',
+          fromLocationId: 'loc-1',
+          toBuildingId: 'building-2',
+          toLocationId: 'loc-2',
+        })
+      );
+    });
+
+    it('tracks container changes separately from location', async () => {
+      mockDb.returning.mockResolvedValue([{ id: 'event-1' }]);
+
+      await service.recordPacked({
+        itemId: 'item-1',
+        actorId: 'user-1',
+        containerId: 'container-1',
+        previousState: 'ACTIVE',
+      });
+
+      expect(mockDb.values).toHaveBeenCalledWith(
+        expect.objectContaining({
+          toContainerId: 'container-1',
+          newState: 'PACKED',
+        })
+      );
+
+      mockDb.returning.mockResolvedValue([{ id: 'event-2' }]);
+
+      await service.recordUnpacked({
+        itemId: 'item-1',
+        actorId: 'user-1',
+        containerId: 'container-1',
+        toBuildingId: 'building-2',
+        toLocationId: 'loc-2',
+      });
+
+      expect(mockDb.values).toHaveBeenCalledWith(
+        expect.objectContaining({
+          fromContainerId: 'container-1',
+          toBuildingId: 'building-2',
+          toLocationId: 'loc-2',
+          newState: 'ACTIVE',
+        })
+      );
+    });
+  });
+
+  describe('edge cases', () => {
+    it('handles empty count result gracefully', async () => {
+      mockDb.select.mockReturnThis();
+      mockDb.from.mockReturnThis();
+      mockDb.where.mockResolvedValueOnce([{}]); // count is undefined
+      mockDb.orderBy.mockReturnThis();
+      mockDb.limit.mockReturnThis();
+      mockDb.offset.mockResolvedValueOnce([]);
+
+      const result = await service.getItemHistoryPaginated('item-1');
+
+      expect(result.total).toBe(0);
+      expect(result.hasMore).toBe(false);
+    });
+
+    it('handles null count result gracefully', async () => {
+      mockDb.select.mockReturnThis();
+      mockDb.from.mockReturnThis();
+      mockDb.where.mockResolvedValueOnce([{ count: null }]);
+      mockDb.orderBy.mockReturnThis();
+      mockDb.limit.mockReturnThis();
+      mockDb.offset.mockResolvedValueOnce([]);
+
+      const result = await service.getItemHistoryPaginated('item-1');
+
+      expect(result.total).toBe(0);
     });
   });
 });

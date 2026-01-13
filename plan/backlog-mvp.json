@@ -3840,7 +3840,7 @@
         "Document any libraries requiring unsafe-eval",
         "Consider nonce-based CSP for inline scripts"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [],
       "acceptanceCriteria": [
         "Production CSP does not include 'unsafe-eval'",
@@ -3848,7 +3848,7 @@
         "Application functions correctly in production without unsafe-eval",
         "CSP violations logged for monitoring"
       ],
-      "status": "todo",
+      "status": "done",
       "readyForSprint": true,
       "groomedAt": "2026-01-12",
       "groomingNotes": "MEDIUM SECURITY: Strengthens XSS protection. S item - may require testing."
