@@ -1,27 +1,29 @@
 {
-  "sprintId": "sprint-065",
-  "startedAt": "2026-01-12T23:54:47Z",
+  "sprintId": "sprint-069",
+  "startedAt": "2026-01-12T18:00:00Z",
   "completedAt": null,
-  "status": "in_progress",
-  "goal": "Strengthen password security by requiring stronger passwords and providing visual feedback on password strength",
+  "status": "review",
+  "goal": "Add comprehensive integration tests for InventoryService to achieve >80% coverage with real database operations",
   "item": {
-    "id": "SEC-005",
-    "title": "Strengthen password requirements",
-    "size": "S",
-    "status": "complete",
-    "attempts": 1,
+    "id": "TEST-001",
+    "title": "CRITICAL: Add integration tests for InventoryService",
+    "size": "L",
+    "status": "in_progress",
+    "attempts": 0,
     "maxAttempts": 2,
     "rejectionNotes": null,
-    "selectedAt": "2026-01-12T23:54:47Z",
-    "startedAt": "2026-01-12T16:59:39-07:00",
-    "completedAt": "2026-01-13T00:15:00Z",
+    "selectedAt": "2026-01-12T18:00:00Z",
+    "startedAt": "2026-01-12T17:47:41-07:00",
+    "completedAt": null,
     "cycleTimeMinutes": null
   },
   "flow": [
     "start",
+    "design",
     "implement",
+    "code_review",
     "validate",
     "close"
   ],
-  "notes": "Size S - 5 steps, 5 AC. Medium security priority. Increase password length to 12 chars or require complexity. Add strength indicator to signup form."
+  "notes": "Size L - 9 steps, 8 AC. CRITICAL P0/must item. InventoryService has 0% coverage. Must use test database with real operations, not mocks. Full ceremony required for L-sized item. DESIGN REVIEW: Revision required - remove bulk operations tests section (no bulk methods exist in InventoryService)."
 }

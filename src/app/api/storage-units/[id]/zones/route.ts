@@ -47,8 +47,9 @@ export const POST = withAuth<RouteParams>(async (request, { userId }, params) =>
       (zone) => zone.name.toLowerCase() === name.toLowerCase()
     );
     if (duplicate) {
+      // SEC-009: Don't echo user input in error message
       return ApiError.conflict(
-        `A zone named "${name}" already exists in this storage unit`,
+        'A zone with this name already exists in this storage unit',
         duplicate.id
       );
     }

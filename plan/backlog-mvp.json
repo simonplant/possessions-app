@@ -3812,7 +3812,7 @@
         "Apply to short link redirect validation",
         "Whitelist: stripe.com, known partner domains"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [],
       "acceptanceCriteria": [
         "External redirects only allowed to whitelisted domains",
@@ -3821,8 +3821,8 @@
         "Unknown domains rejected with 400 error",
         "Whitelist configurable via environment variable"
       ],
-      "status": "todo",
-      "readyForSprint": true,
+      "status": "done",
+      "readyForSprint": false,
       "groomedAt": "2026-01-12",
       "groomingNotes": "MEDIUM SECURITY: Prevents open redirect attacks. M item."
     },
@@ -3866,7 +3866,7 @@
         "Use enum validation for action parameters before error handling",
         "Audit all API routes for similar patterns"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [],
       "acceptanceCriteria": [
         "Error messages do not echo raw user input",
@@ -3874,7 +3874,7 @@
         "Error responses use error codes instead of interpolated strings",
         "No potential for response header injection"
       ],
-      "status": "todo",
+      "status": "done",
       "readyForSprint": true,
       "groomedAt": "2026-01-12",
       "groomingNotes": "MEDIUM SECURITY: Prevents potential injection via error messages. S item."
@@ -4043,7 +4043,7 @@
         "Test large image handling and limits",
         "Test base64 encoding/decoding edge cases"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [],
       "acceptanceCriteria": [
         "VisionService has >80% code coverage",
@@ -4055,7 +4055,7 @@
         "Large images rejected with appropriate error",
         "Service degrades gracefully when API unavailable"
       ],
-      "status": "todo",
+      "status": "done",
       "readyForSprint": true,
       "groomedAt": "2026-01-12",
       "groomingNotes": "CRITICAL: External API integration at 0% coverage. Estimated 6 hours. Must mock Claude API."

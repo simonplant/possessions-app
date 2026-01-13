@@ -39,8 +39,9 @@ export const POST = withAuth(async (request, { userId }) => {
     (unit) => unit.name.toLowerCase() === name.toLowerCase()
   );
   if (duplicate) {
+    // SEC-009: Don't echo user input in error message
     return ApiError.conflict(
-      `A storage unit named "${name}" already exists`,
+      'A storage unit with this name already exists',
       duplicate.id
     );
   }

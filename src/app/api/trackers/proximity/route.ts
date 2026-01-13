@@ -4,6 +4,9 @@ import { withAuth, parseJsonBody, ApiError } from '@/lib/api';
 
 const factory = ServiceFactory.getInstance();
 
+// Maximum items allowed per bulk operation (prevents memory exhaustion DoS)
+const BULK_OPERATION_LIMIT = 1000;
+
 /**
  * GET /api/trackers/proximity
  * Get nearby trackers (recently detected)
@@ -39,6 +42,12 @@ export const POST = withAuth(async (request, { userId }) => {
   // Validate devices array
   if (!Array.isArray(body.devices)) {
     return ApiError.badRequest('devices must be an array');
+  }
+
+  if (body.devices.length > BULK_OPERATION_LIMIT) {
+    return ApiError.badRequest(
+      `Bulk operations are limited to ${BULK_OPERATION_LIMIT} items per request`
+    );
   }
 
   const devices = body.devices as Array<{ bleDeviceId?: string; rssi?: number }>;

@@ -8,6 +8,13 @@ import { ServiceFactory } from '@/lib/service-factory';
 const factory = ServiceFactory.getInstance();
 const inventoryService = factory.getInventoryService();
 
+// Maximum items allowed per bulk operation (prevents memory exhaustion DoS)
+const BULK_OPERATION_LIMIT = 1000;
+
+// Valid bulk actions - validated before processing to prevent input echoing in errors
+const VALID_BULK_ACTIONS = ['delete', 'updateState', 'moveToLocation', 'assignCategory'] as const;
+type BulkAction = (typeof VALID_BULK_ACTIONS)[number];
+
 // POST /api/items/bulk - Bulk operations on items
 export const POST = withAuth(async (request, { userId }) => {
   const parsed = await parseJsonBody<Record<string, unknown>>(request);
@@ -17,6 +24,17 @@ export const POST = withAuth(async (request, { userId }) => {
 
   if (!action || !itemIds || !Array.isArray(itemIds) || itemIds.length === 0) {
     return ApiError.badRequest('Action and itemIds are required');
+  }
+
+  // Validate action against allowed values before processing (SEC-009: prevents input echoing)
+  if (!VALID_BULK_ACTIONS.includes(action as BulkAction)) {
+    return ApiError.badRequest('Invalid action. Use: delete, updateState, moveToLocation, or assignCategory');
+  }
+
+  if (itemIds.length > BULK_OPERATION_LIMIT) {
+    return ApiError.badRequest(
+      `Bulk operations are limited to ${BULK_OPERATION_LIMIT} items per request`
+    );
   }
 
   // Verify all items belong to the user
@@ -122,7 +140,8 @@ export const POST = withAuth(async (request, { userId }) => {
     }
 
     default:
-      return ApiError.badRequest(`Unknown action: ${action}`);
+      // This should never be reached due to validation above, but TypeScript needs it
+      return ApiError.badRequest('Invalid action');
   }
 
   return NextResponse.json(result);

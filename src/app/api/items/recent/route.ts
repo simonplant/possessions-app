@@ -5,6 +5,9 @@ import { withAuth, ApiError } from '@/lib/api';
 
 const recentItemsService = new RecentItemsService(db);
 
+// Maximum items allowed per bulk operation (prevents memory exhaustion DoS)
+const BULK_OPERATION_LIMIT = 1000;
+
 /**
  * GET /api/items/recent
  * Get recently accessed items for the authenticated user
@@ -63,6 +66,11 @@ export const DELETE = withAuth(async (request: NextRequest, { userId }) => {
 
   let clearedCount: number;
   if (itemIds && itemIds.length > 0) {
+    if (itemIds.length > BULK_OPERATION_LIMIT) {
+      return ApiError.badRequest(
+        `Bulk operations are limited to ${BULK_OPERATION_LIMIT} items per request`
+      );
+    }
     clearedCount = await recentItemsService.clearRecentHistoryForItems(itemIds);
   } else {
     clearedCount = await recentItemsService.clearRecentHistory(userId);

@@ -4,6 +4,9 @@ import { ServiceFactory } from '@/lib/service-factory';
 
 const factory = ServiceFactory.getInstance();
 
+// Maximum items allowed per bulk operation (prevents memory exhaustion DoS)
+const BULK_OPERATION_LIMIT = 1000;
+
 /**
  * GET /api/items/reconcile
  * Get items with unknown/null location for reconciliation
@@ -66,6 +69,12 @@ export const POST = withAuth(async (request, { userId }) => {
   // Validate required fields
   if (!itemIds || !Array.isArray(itemIds) || itemIds.length === 0) {
     return ApiError.badRequest('itemIds must be a non-empty array of item IDs');
+  }
+
+  if (itemIds.length > BULK_OPERATION_LIMIT) {
+    return ApiError.badRequest(
+      `Bulk operations are limited to ${BULK_OPERATION_LIMIT} items per request`
+    );
   }
   if (!buildingId || typeof buildingId !== 'string') {
     return ApiError.badRequest('buildingId is required');

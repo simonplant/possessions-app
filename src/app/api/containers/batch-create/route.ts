@@ -2,6 +2,9 @@ import { NextResponse } from 'next/server';
 import { ServiceFactory } from '@/lib/service-factory';
 import { withAuth, parseJsonBody, ApiError } from '@/lib/api';
 
+// Maximum items allowed per bulk operation (prevents memory exhaustion DoS)
+const BULK_OPERATION_LIMIT = 1000;
+
 interface BatchCreateRequest {
   imageData?: string;
   containerName?: string;
@@ -48,6 +51,12 @@ export const POST = withAuth(async (request, { userId }) => {
 
   if (!detectedItems || detectedItems.length === 0) {
     return ApiError.badRequest('No items detected. Please provide items or a clearer photo.');
+  }
+
+  if (detectedItems.length > BULK_OPERATION_LIMIT) {
+    return ApiError.badRequest(
+      `Bulk operations are limited to ${BULK_OPERATION_LIMIT} items per request`
+    );
   }
 
   // Step 2: Create container

@@ -2,6 +2,9 @@ import { NextRequest, NextResponse } from 'next/server';
 import { ServiceFactory } from '@/lib/service-factory';
 import { withAuth, ApiError } from '@/lib/api';
 
+// Maximum items allowed per bulk operation (prevents memory exhaustion DoS)
+const BULK_OPERATION_LIMIT = 1000;
+
 /**
  * GET /api/search/index
  * Query the search index for autocomplete
@@ -89,6 +92,12 @@ export const POST = withAuth(async (request: NextRequest, { userId }) => {
       // Index specific items
       if (itemIds.some((id) => typeof id !== 'string')) {
         return ApiError.badRequest('All itemIds must be strings');
+      }
+
+      if (itemIds.length > BULK_OPERATION_LIMIT) {
+        return ApiError.badRequest(
+          `Bulk operations are limited to ${BULK_OPERATION_LIMIT} items per request`
+        );
       }
 
       const result = await searchIndexService.indexItems(itemIds);

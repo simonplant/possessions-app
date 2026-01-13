@@ -33,11 +33,11 @@ export const POST = withAuth(async (request, { userId }) => {
     return ApiError.badRequest('No file provided');
   }
 
-  // Validate file type
+  // Validate file type (SEC-009: don't echo user-controlled file.type in error)
   if (!ALLOWED_TYPES.includes(file.type)) {
     return NextResponse.json(
       {
-        error: `Invalid file type "${file.type}". Allowed types: ${ALLOWED_TYPES.join(', ')}`,
+        error: 'Invalid file type',
         code: 'INVALID_FILE_TYPE',
         allowedTypes: ALLOWED_TYPES,
       },

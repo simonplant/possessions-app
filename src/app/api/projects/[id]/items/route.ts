@@ -4,6 +4,9 @@ import { ServiceFactory } from '@/lib/service-factory';
 
 const factory = ServiceFactory.getInstance();
 
+// Maximum items allowed per bulk operation (prevents memory exhaustion DoS)
+const BULK_OPERATION_LIMIT = 1000;
+
 type RouteParams = { id: string };
 
 /**
@@ -36,6 +39,11 @@ export const POST = withAuth<RouteParams>(async (request: NextRequest, { userId 
 
   // Support both single item and bulk add
   if (Array.isArray(body.itemIds)) {
+    if (body.itemIds.length > BULK_OPERATION_LIMIT) {
+      return ApiError.badRequest(
+        `Bulk operations are limited to ${BULK_OPERATION_LIMIT} items per request`
+      );
+    }
     // Bulk add
     const result = await projectsService.addItemsToProject(params!.id, body.itemIds, userId);
     if (!result.success) {

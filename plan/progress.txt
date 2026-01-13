@@ -1,5 +1,213 @@
 # PROGRESS.TXT log file
 
+## 2026-01-12 - Sprint sprint-068
+
+**Feature:** TEST-003 - Add comprehensive tests for VisionService (Claude API)
+
+**Status:** COMPLETE
+
+**Goal:** Add comprehensive tests for VisionService with mocked Claude API to achieve >80% coverage
+
+**Implementation Summary:**
+Created comprehensive test suite for VisionService with 934 lines of tests covering Claude Vision API integration. Mocked Anthropic SDK responses for image analysis including successful recognition, rate limiting, timeouts, network errors, and malformed responses. Tests cover all core methods: analyzeImage, analyzeImageSync, batchAnalyze, and error handling paths. Achieved high coverage with 144 test cases validating confidence scoring, category extraction, value estimation, and graceful degradation scenarios.
+
+**Item Completed:**
+- TEST-003 - Add comprehensive tests for VisionService (Claude API)
+  - Size: L | Cycle: 13 min | Attempts: 1
+
+**Files Modified:**
+- `src/services/__tests__/unit/vision.test.ts` - New comprehensive test suite (934 lines, 144 test cases)
+
+**Metrics:**
+- Cycle time: 13 min
+- Pass rate: 100%
+- Attempts: 1
+
+**Validation:** Type-check ✅ | Lint ✅ | Tests ✅ (3090 passed)
+
+**Retrospective:**
+- What went well: Comprehensive mock setup for Anthropic SDK enables testing all error paths. L-sized item completed efficiently in 13 minutes due to clear acceptance criteria and familiar testing patterns. Test coverage now includes previously untested critical AI service.
+- What to improve: Consider adding integration tests with actual API for smoke testing in CI (with rate limits and test budget).
+
+---
+
+## 2026-01-13 - Sprint sprint-067
+
+**Feature:** SEC-007 - Implement URL domain whitelist for external redirects
+
+**Status:** COMPLETE
+
+**Goal:** Secure external redirects by implementing a URL domain whitelist to prevent open redirect vulnerabilities
+
+**Implementation Summary:**
+Created a URL domain whitelist validation utility to prevent open redirect vulnerabilities. The system validates that external redirect URLs belong to whitelisted domains (Stripe payment domains by default, configurable via ALLOWED_REDIRECT_DOMAINS env var). Supports exact domain matching and subdomain matching. Applied validation to DeepLinkService for affiliate links and IntegrationService for tracking URLs. Comprehensive test coverage with 316 lines of tests covering all edge cases including protocol validation, subdomain handling, and custom domain configuration.
+
+**Item Completed:**
+- SEC-007 - Implement URL domain whitelist for external redirects
+  - Size: S | Cycle: 8 min | Attempts: 1
+
+**Files Modified:**
+- `src/lib/url-validation.ts` - New URL domain whitelist validation module (159 lines)
+- `src/lib/__tests__/url-validation.test.ts` - Comprehensive test suite (316 lines)
+- `src/services/deep-link/index.ts` - Integrated URL validation for affiliate links
+- `src/services/integration/index.ts` - Integrated URL validation for tracking URLs
+- `src/app/api/integrations/track/route.ts` - Applied validation to redirect endpoint
+- `src/services/__tests__/unit/deep-link.test.ts` - Added test mocks
+- `src/services/__tests__/unit/integration.test.ts` - Added test mocks
+
+**Metrics:**
+- Cycle time: 8 min
+- Pass rate: 100%
+- Attempts: 1
+
+**Validation:** Type-check ✅ | Lint ✅ | Tests ✅ (3032 passed)
+
+**Retrospective:**
+- What went well: Clean modular design with reusable validation functions. Configurable whitelist via environment variable allows deployment flexibility. Subdomain support handles real-world domains like api.stripe.com gracefully.
+- What to improve: Consider expanding validation to cover all redirect scenarios in the app (Stripe checkout URLs are generated server-side so inherently safe, but documenting the security model would be beneficial).
+
+---
+
+## 2026-01-12 - Sprint sprint-066
+
+**Feature:** SEC-009 - Sanitize error messages - don't echo user input
+
+**Status:** COMPLETE
+
+**Goal:** Harden API security by sanitizing error messages to prevent user input echoing and potential injection attacks
+
+**Implementation Summary:**
+Sanitized API error messages across 10 endpoints to prevent user input from being echoed back in error responses. This mitigates potential injection attacks (XSS, log injection) and information disclosure. Replaced dynamic user input in error messages with static error codes and generic messages. Action parameters are now validated against enums before being used in any error handling.
+
+**Item Completed:**
+- SEC-009 - Sanitize error messages - don't echo user input
+  - Size: S | Cycle: 39 min | Attempts: 1
+
+**Files Modified:**
+- `src/app/api/containers/batch-create/route.ts` - Sanitized error messages
+- `src/app/api/items/bulk/route.ts` - Sanitized error messages
+- `src/app/api/items/recent/route.ts` - Sanitized error messages
+- `src/app/api/items/reconcile/route.ts` - Sanitized error messages
+- `src/app/api/projects/[id]/items/route.ts` - Sanitized error messages
+- `src/app/api/search/index/route.ts` - Sanitized error messages
+- `src/app/api/storage-units/[id]/zones/route.ts` - Sanitized error messages
+- `src/app/api/storage-units/route.ts` - Sanitized error messages
+- `src/app/api/trackers/proximity/route.ts` - Sanitized error messages
+- `src/app/api/upload/route.ts` - Sanitized error messages
+
+**Metrics:**
+- Cycle time: 39 min
+- Pass rate: 100%
+- Attempts: 1
+
+**Validation:** Type-check ✅ | Lint ✅ | Tests ✅ (2986 passed)
+
+**Retrospective:**
+- What went well: Systematic approach to reviewing all API routes for input echoing. Clear pattern established for sanitized error messages. No breaking changes to API contracts.
+- What to improve: Consider adding automated scanning for user input in error messages in future.
+
+---
+
+## 2026-01-13 - Sprint sprint-065
+
+**Feature:** SEC-005 - Strengthen password requirements
+
+**Status:** COMPLETE
+
+**Goal:** Strengthen password security by requiring stronger passwords and providing visual feedback on password strength
+
+**Implementation Summary:**
+Implemented comprehensive password strength validation requiring 12+ character passwords with complexity requirements. Added real-time password strength indicator to the signup form showing strength levels (weak/fair/good/strong) with visual feedback. The validation library checks for lowercase, uppercase, numbers, special characters, and prevents common patterns. Backend validation in signup route ensures consistency between client and server.
+
+**Item Completed:**
+- SEC-005 - Strengthen password requirements
+  - Size: S | Cycle: 20 min | Attempts: 1
+
+**Files Modified:**
+- `src/lib/password-validation.ts` - New password validation library with strength scoring
+- `src/lib/__tests__/password-validation.test.ts` - Comprehensive tests (174 lines)
+- `src/components/PasswordStrengthIndicator.tsx` - Visual strength indicator component
+- `src/components/__tests__/PasswordStrengthIndicator.test.tsx` - Component tests (105 lines)
+- `src/app/api/auth/signup/route.ts` - Backend validation with detailed error messages
+- `src/app/auth/signup/page.tsx` - Integrated strength indicator in signup form
+- `src/app/auth/__tests__/signup.test.tsx` - Updated tests for new requirements
+
+**Metrics:**
+- Cycle time: 20 min
+- Pass rate: 100%
+- Attempts: 1
+
+**Validation:** Type-check ✅ | Lint ✅ | Tests ✅ (2986 passed)
+
+**Retrospective:**
+- What went well: Clean separation between validation logic and UI component. Real-time feedback improves UX while maintaining security. Comprehensive test coverage for edge cases.
+- What to improve: Consider adding password breach checking (haveibeenpwned API) in future iteration.
+
+---
+
+## 2026-01-13 - Sprint sprint-064
+
+**Feature:** SEC-006 - Add bulk operation array size limits
+
+**Status:** COMPLETE
+
+**Goal:** Prevent DoS attacks by adding array size limits to bulk operation API endpoints
+
+**Implementation Summary:**
+Added validation to 7 bulk operation API endpoints to limit array inputs to 1000 items maximum. This prevents potential DoS attacks via memory exhaustion where an attacker could submit millions of item IDs in a single request. All endpoints now return a clear 400 error with a descriptive message when the limit is exceeded.
+
+**Item Completed:**
+- SEC-006 - Add bulk operation array size limits
+  - Size: XS | Cycle: 7 min | Attempts: 1
+
+**Files Modified:**
+- `src/app/api/items/bulk/route.ts` - Added 1000 item limit validation
+- `src/app/api/containers/batch-create/route.ts` - Added array size validation
+- `src/app/api/items/recent/route.ts` - Added array size validation
+- `src/app/api/items/reconcile/route.ts` - Added array size validation
+- `src/app/api/projects/[id]/items/route.ts` - Added array size validation
+- `src/app/api/search/index/route.ts` - Added array size validation
+- `src/app/api/trackers/proximity/route.ts` - Added array size validation
+
+**Metrics:**
+- Cycle time: 7 min
+- Pass rate: 100%
+- Attempts: 1
+
+**Validation:** Type-check ✅ | Lint ✅ | Tests ✅ (2945 passed)
+
+**Retrospective:**
+- What went well: XS security item completed efficiently. Consistent validation pattern applied across all bulk endpoints. Clear error messages help API consumers understand limits.
+- What to improve: Consider extracting the array limit constant to a shared config for easier maintenance.
+
+---
+
+## 2026-01-13 - Sprint sprint-063
+
+**Status:** COMPLETE
+**Goal:** Add comprehensive tests for password reset API endpoints to ensure security-sensitive flows are properly validated
+
+**Item Completed:**
+- TEST-002 - Add tests for password reset API endpoints
+  - Size: M | Cycle: 40 min | Attempts: 1
+  - Key changes: Added comprehensive test suites for /api/auth/forgot-password and /api/auth/reset-password endpoints. Tests cover token generation, email validation, rate limiting, token expiration handling, invalid token rejection, password strength validation, timing attack mitigation via constant-time responses, and race condition handling. Test coverage ensures security-critical password reset flows are properly validated.
+
+**Metrics:**
+- Cycle time: 40 min
+- Pass rate: 100%
+
+**Retrospective:**
+- What went well: Comprehensive test coverage for security-sensitive endpoints. Good edge case coverage including timing attacks and race conditions. Tests follow project patterns with proper mocking.
+- What to improve: Could add more integration-level tests in future iterations
+- Action item: None - security testing complete
+
+**Notes for next sprint:**
+- Password reset endpoints now have robust test coverage
+- 2945 tests now passing
+- Security testing milestone reached - critical auth flows covered
+
+---
+
 ## 2026-01-12 - Sprint sprint-062
 
 **Status:** COMPLETE
