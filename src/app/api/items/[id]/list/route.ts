@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { db } from '@/db/client';
 import { InventoryService } from '@/services/inventory';
 import { withAuth, verifyOwnership, parseJsonBody, ApiError } from '@/lib/api';
+import { validateListingUrl } from '@/lib/url-validation';
 
 const inventoryService = new InventoryService(db);
 
@@ -21,6 +22,17 @@ export const POST = withAuth<RouteParams>(async (request, { userId }, params) =>
 
   if (price === undefined || typeof price !== 'number' || price < 0) {
     return ApiError.badRequest('price must be a non-negative number');
+  }
+
+  // Validate listing URL if provided
+  if (listingUrl !== undefined && listingUrl !== null && listingUrl !== '') {
+    if (typeof listingUrl !== 'string') {
+      return ApiError.badRequest('listingUrl must be a string');
+    }
+    const urlValidation = validateListingUrl(listingUrl);
+    if (!urlValidation.valid) {
+      return ApiError.badRequest(urlValidation.error!);
+    }
   }
 
   const item = await inventoryService.getItem(params!.id);

@@ -1,7 +1,20 @@
 import type { NextConfig } from 'next';
 import { withSentryConfig } from '@sentry/nextjs';
 
-// Security headers for production
+// Determine if we're in development mode
+const isDevelopment = process.env.NODE_ENV === 'development';
+
+// CSP directives that differ between dev and prod
+// Development needs 'unsafe-eval' for Next.js hot reload and Fast Refresh
+// Production removes it for stronger XSS protection
+const scriptSrcDirective = isDevelopment
+  ? "script-src 'self' 'unsafe-inline' 'unsafe-eval'" // Dev: needed for hot reload
+  : "script-src 'self' 'unsafe-inline'"; // Prod: no unsafe-eval for XSS protection
+
+// Production CSP includes report-uri for violation monitoring
+const cspReportDirective = isDevelopment ? '' : '; report-uri /api/csp-report';
+
+// Security headers for all environments
 const securityHeaders = [
   {
     // Prevent clickjacking attacks
@@ -41,20 +54,22 @@ const securityHeaders = [
   {
     // Content Security Policy
     // camera and mediaDevices needed for QR scanning and photo capture
+    // Development allows unsafe-eval for hot reload, production does not
     key: 'Content-Security-Policy',
-    value: [
-      "default-src 'self'",
-      "script-src 'self' 'unsafe-inline' 'unsafe-eval'", // Next.js requires unsafe-inline/eval in dev
-      "style-src 'self' 'unsafe-inline'", // Tailwind uses inline styles
-      "img-src 'self' data: blob: https:",
-      "font-src 'self'",
-      "connect-src 'self' https://api.anthropic.com https://*.ingest.sentry.io", // Claude API + Sentry
-      "media-src 'self' blob:",
-      "worker-src 'self'", // Service worker for PWA
-      "frame-ancestors 'none'",
-      "base-uri 'self'",
-      "form-action 'self'",
-    ].join('; '),
+    value:
+      [
+        "default-src 'self'",
+        scriptSrcDirective,
+        "style-src 'self' 'unsafe-inline'", // Tailwind uses inline styles
+        "img-src 'self' data: blob: https:",
+        "font-src 'self'",
+        "connect-src 'self' https://api.anthropic.com https://*.ingest.sentry.io", // Claude API + Sentry
+        "media-src 'self' blob:",
+        "worker-src 'self'", // Service worker for PWA
+        "frame-ancestors 'none'",
+        "base-uri 'self'",
+        "form-action 'self'",
+      ].join('; ') + cspReportDirective,
   },
 ];
 

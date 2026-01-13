@@ -4,6 +4,7 @@ import { items } from '@/db/schema';
 import { eq, and, gte, lte, SQL } from 'drizzle-orm';
 import { withAuth, ApiError } from '@/lib/api';
 import { ServiceFactory } from '@/lib/service-factory';
+import { safeParseISO8601DateOptional } from '@/lib/validation';
 
 // Threshold for streaming export (items)
 const STREAMING_THRESHOLD = 1000;
@@ -16,8 +17,8 @@ function buildFilterConditions(
   scope: string | null,
   buildingId: string | null,
   category: string | null,
-  dateFrom: string | null,
-  dateTo: string | null
+  dateFrom: Date | null,
+  dateTo: Date | null
 ): SQL[] {
   const conditions: SQL[] = [eq(items.userId, userId)];
 
@@ -30,7 +31,7 @@ function buildFilterConditions(
   }
 
   if (dateFrom) {
-    conditions.push(gte(items.createdAt, new Date(dateFrom)));
+    conditions.push(gte(items.createdAt, dateFrom));
   }
 
   if (dateTo) {
@@ -50,8 +51,24 @@ export const GET = withAuth(async (request, { userId }) => {
   const scope = url.searchParams.get('scope') || 'all';
   const buildingId = url.searchParams.get('buildingId');
   const category = url.searchParams.get('category');
-  const dateFrom = url.searchParams.get('dateFrom');
-  const dateTo = url.searchParams.get('dateTo');
+  const dateFromParam = url.searchParams.get('dateFrom');
+  const dateToParam = url.searchParams.get('dateTo');
+
+  // Validate date parameters (SEC-010: ISO 8601 format validation)
+  const dateFromResult = safeParseISO8601DateOptional(dateFromParam, { fieldName: 'dateFrom' });
+  if (dateFromResult && !dateFromResult.success) {
+    return ApiError.badRequest(dateFromResult.error);
+  }
+
+  const dateToResult = safeParseISO8601DateOptional(dateToParam, { fieldName: 'dateTo' });
+  if (dateToResult && !dateToResult.success) {
+    return ApiError.badRequest(dateToResult.error);
+  }
+
+  const dateFrom = dateFromResult?.value ?? null;
+  const dateTo = dateToResult?.value ?? null;
+  const dateFromStr = dateFromParam ?? undefined;
+  const dateToStr = dateToParam ?? undefined;
 
   // Build filter conditions
   const conditions = buildFilterConditions(userId, scope, buildingId, category, dateFrom, dateTo);
@@ -98,8 +115,8 @@ export const GET = withAuth(async (request, { userId }) => {
       scope: scope as 'all' | 'building' | 'category',
       buildingId: buildingId || undefined,
       category: category || undefined,
-      dateFrom: dateFrom || undefined,
-      dateTo: dateTo || undefined,
+      dateFrom: dateFromStr,
+      dateTo: dateToStr,
     });
 
     return new NextResponse(csv, {
@@ -116,8 +133,8 @@ export const GET = withAuth(async (request, { userId }) => {
       scope: scope as 'all' | 'building' | 'category',
       buildingId: buildingId || undefined,
       category: category || undefined,
-      dateFrom: dateFrom || undefined,
-      dateTo: dateTo || undefined,
+      dateFrom: dateFromStr,
+      dateTo: dateToStr,
     });
     if (!validation.canGenerate) {
       return ApiError.badRequest(validation.reason || 'Unable to generate PDF');
@@ -129,8 +146,8 @@ export const GET = withAuth(async (request, { userId }) => {
       scope: scope as 'all' | 'building' | 'category',
       buildingId: buildingId || undefined,
       category: category || undefined,
-      dateFrom: dateFrom || undefined,
-      dateTo: dateTo || undefined,
+      dateFrom: dateFromStr,
+      dateTo: dateToStr,
     });
 
     return new NextResponse(pdfBuffer, {
@@ -162,8 +179,8 @@ export const GET = withAuth(async (request, { userId }) => {
         scope,
         buildingId: buildingId || null,
         category: category || null,
-        dateFrom: dateFrom || null,
-        dateTo: dateTo || null,
+        dateFrom: dateFromStr || null,
+        dateTo: dateToStr || null,
       },
       totalItems: userItems.length,
       items: userItems.map((item) => ({

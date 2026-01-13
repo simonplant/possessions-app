@@ -1,5 +1,6 @@
 'use client';
 import { logError } from '@/lib/error-logger';
+import { validateListingUrl } from '@/lib/url-validation';
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
@@ -62,6 +63,7 @@ export function ItemActions({
   const [platform, setPlatform] = useState('');
   const [price, setPrice] = useState('');
   const [listingUrl, setListingUrl] = useState('');
+  const [listingUrlError, setListingUrlError] = useState('');
   const [soldPrice, setSoldPrice] = useState('');
 
   // Move dialog state
@@ -185,6 +187,7 @@ export function ItemActions({
       setShowLoanDialog(false);
       setShowListDialog(false);
       setShowSoldDialog(false);
+      setListingUrlError('');
     }
   };
 
@@ -450,28 +453,67 @@ export function ItemActions({
                 <input
                   type="url"
                   value={listingUrl}
-                  onChange={(e) => setListingUrl(e.target.value)}
-                  placeholder="https://..."
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md"
+                  onChange={(e) => {
+                    const url = e.target.value;
+                    setListingUrl(url);
+                    // Clear error when user starts typing
+                    if (listingUrlError) {
+                      setListingUrlError('');
+                    }
+                  }}
+                  onBlur={() => {
+                    // Validate on blur if URL is provided
+                    if (listingUrl.trim()) {
+                      const result = validateListingUrl(listingUrl.trim());
+                      if (!result.valid) {
+                        setListingUrlError(result.error || 'Invalid URL');
+                      }
+                    }
+                  }}
+                  placeholder="https://www.ebay.com/itm/..."
+                  className={`w-full px-3 py-2 border rounded-md ${
+                    listingUrlError ? 'border-red-500' : 'border-gray-300'
+                  }`}
+                  aria-invalid={!!listingUrlError}
+                  aria-describedby={listingUrlError ? 'listing-url-error' : undefined}
                 />
+                {listingUrlError && (
+                  <p id="listing-url-error" className="mt-1 text-sm text-red-600">
+                    {listingUrlError}
+                  </p>
+                )}
+                <p className="mt-1 text-xs text-gray-500">
+                  Must be https:// from a known marketplace (eBay, Facebook, etc.)
+                </p>
               </div>
             </div>
             <div className="mt-6 flex justify-end space-x-3">
               <button
-                onClick={() => setShowListDialog(false)}
+                onClick={() => {
+                  setShowListDialog(false);
+                  setListingUrlError('');
+                }}
                 className="px-4 py-2 border border-gray-300 rounded-md text-gray-700"
               >
                 Cancel
               </button>
               <button
-                onClick={() =>
+                onClick={() => {
+                  // Validate URL before submitting if provided
+                  if (listingUrl.trim()) {
+                    const result = validateListingUrl(listingUrl.trim());
+                    if (!result.valid) {
+                      setListingUrlError(result.error || 'Invalid URL');
+                      return;
+                    }
+                  }
                   handleAction('list', {
                     platform,
                     price: parseFloat(price),
-                    listingUrl: listingUrl || undefined,
-                  })
-                }
-                disabled={!platform || !price || isLoading}
+                    listingUrl: listingUrl.trim() || undefined,
+                  });
+                }}
+                disabled={!platform || !price || isLoading || !!listingUrlError}
                 className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:opacity-50"
               >
                 {isLoading ? 'Saving...' : 'Create Listing'}

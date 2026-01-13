@@ -2,7 +2,8 @@ import { NextResponse, NextRequest } from 'next/server';
 import { db } from '@/db/client';
 import { items } from '@/db/schema';
 import { eq, and, gte, lte, count } from 'drizzle-orm';
-import { withAuth } from '@/lib/api';
+import { withAuth, ApiError } from '@/lib/api';
+import { safeParseISO8601DateOptional } from '@/lib/validation';
 
 /**
  * GET /api/export/estimate
@@ -13,8 +14,19 @@ export const GET = withAuth(async (request: NextRequest, { userId }) => {
   const scope = url.searchParams.get('scope') || 'all';
   const buildingId = url.searchParams.get('buildingId');
   const category = url.searchParams.get('category');
-  const dateFrom = url.searchParams.get('dateFrom');
-  const dateTo = url.searchParams.get('dateTo');
+  const dateFromParam = url.searchParams.get('dateFrom');
+  const dateToParam = url.searchParams.get('dateTo');
+
+  // Validate date parameters (SEC-010: ISO 8601 format validation)
+  const dateFromResult = safeParseISO8601DateOptional(dateFromParam, { fieldName: 'dateFrom' });
+  if (dateFromResult && !dateFromResult.success) {
+    return ApiError.badRequest(dateFromResult.error);
+  }
+
+  const dateToResult = safeParseISO8601DateOptional(dateToParam, { fieldName: 'dateTo' });
+  if (dateToResult && !dateToResult.success) {
+    return ApiError.badRequest(dateToResult.error);
+  }
 
   // Build where conditions
   const conditions = [eq(items.userId, userId)];
@@ -27,13 +39,13 @@ export const GET = withAuth(async (request: NextRequest, { userId }) => {
     conditions.push(eq(items.category, category));
   }
 
-  if (dateFrom) {
-    conditions.push(gte(items.createdAt, new Date(dateFrom)));
+  if (dateFromResult?.value) {
+    conditions.push(gte(items.createdAt, dateFromResult.value));
   }
 
-  if (dateTo) {
+  if (dateToResult?.value) {
     // Add one day to include the end date fully
-    const endDate = new Date(dateTo);
+    const endDate = new Date(dateToResult.value);
     endDate.setDate(endDate.getDate() + 1);
     conditions.push(lte(items.createdAt, endDate));
   }

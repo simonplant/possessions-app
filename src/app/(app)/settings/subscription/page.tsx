@@ -1,5 +1,6 @@
 'use client';
-import { logError } from '@/lib/error-logger';
+import { logError, logWarning } from '@/lib/error-logger';
+import { validateStripeRedirectUrl } from '@/lib/client-url-validation';
 
 import { useState, useEffect, useCallback } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -126,6 +127,17 @@ export default function SubscriptionPage() {
 
       const { url } = await response.json();
 
+      // Validate URL before redirect to prevent open redirect attacks
+      const validation = validateStripeRedirectUrl(url);
+      if (!validation.valid) {
+        logWarning('Blocked invalid Stripe checkout redirect', {
+          route: '/settings/subscription',
+          userAction: 'checkout',
+          metadata: { url, error: validation.error },
+        });
+        throw new Error('Invalid checkout URL received from server');
+      }
+
       // Redirect to Stripe Checkout
       window.location.href = url;
     } catch (err) {
@@ -155,6 +167,18 @@ export default function SubscriptionPage() {
       }
 
       const { url } = await response.json();
+
+      // Validate URL before redirect to prevent open redirect attacks
+      const validation = validateStripeRedirectUrl(url);
+      if (!validation.valid) {
+        logWarning('Blocked invalid Stripe portal redirect', {
+          route: '/settings/subscription',
+          userAction: 'openPortal',
+          metadata: { url, error: validation.error },
+        });
+        throw new Error('Invalid billing portal URL received from server');
+      }
+
       window.location.href = url;
     } catch (err) {
       logError(err, { route: '/settings/subscription', userAction: 'openPortal' });

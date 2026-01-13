@@ -1,5 +1,142 @@
 # PROGRESS.TXT log file
 
+## 2026-01-13 - Sprint sprint-072
+
+**Feature:** SEC-011 - Validate external URLs in listing inputs
+
+**Status:** COMPLETE
+
+**Goal:** Add URL validation to item listing inputs to ensure only valid https:// URLs from known marketplace domains are accepted
+
+**Implementation Summary:**
+Implemented marketplace URL validation for item listing inputs. Extended `src/lib/url-validation.ts` with marketplace-specific validation including: `MARKETPLACE_DOMAINS` whitelist (eBay, Facebook, Craigslist, OfferUp, Poshmark, Mercari, Etsy, Amazon, Depop, Grailed, Reverb, Discogs), `validateListingUrl()` function requiring https:// protocol and known domain, `isListingUrlValid()` helper, and `getMarketplaceDomains()` for runtime domain list. Applied server-side validation to `/api/items/[id]/list` endpoint. Added client-side validation in `ItemActions.tsx` with real-time feedback on blur and before submit. Includes 266-line comprehensive test suite covering valid URLs, protocol requirements, domain matching, subdomain handling, and error messages.
+
+**Item Completed:**
+- SEC-011 - Validate external URLs in listing inputs
+  - Size: S | Cycle: 7 min | Attempts: 1
+
+**Files Modified:**
+- `src/lib/url-validation.ts` - Added marketplace URL validation (lines 183-295)
+- `src/lib/__tests__/url-validation.test.ts` - Comprehensive test suite (266 lines, 42+ tests)
+- `src/app/api/items/[id]/list/route.ts` - Server-side validation before processing
+- `src/app/(app)/items/[id]/ItemActions.tsx` - Client-side validation with UI feedback
+
+**Metrics:**
+- Cycle time: 7 min
+- Pass rate: 100%
+- Attempts: 1
+
+**Validation:** Type-check ✅ | Lint ✅ | Tests ✅ (3209 passed)
+
+**Retrospective:**
+- What went well: Built on existing url-validation.ts patterns for consistency. Clean separation between redirect URL validation and marketplace URL validation. Both client and server validation ensure security defense in depth.
+- What to improve: Consider adding configuration UI for administrators to add custom marketplace domains without code changes.
+
+---
+
+## 2026-01-12 - Sprint sprint-071
+
+**Feature:** SEC-010 - Validate date string formats in API
+
+**Status:** COMPLETE
+
+**Goal:** Add ISO 8601 date validation to API endpoints to prevent unexpected behavior from invalid date inputs
+
+**Implementation Summary:**
+Created reusable ISO 8601 date validation utilities in `src/lib/validation.ts` with three functions: `isISO8601DateString` (format checker), `safeParseISO8601Date` (strict parser with Result type), and `safeParseISO8601DateOptional` (for optional parameters). Applied validation to 4 API routes that accept date parameters: `/api/export`, `/api/export/estimate`, `/api/deep-links/analytics`, and `/api/integrations/analytics`. All endpoints now return 400 with clear error messages for invalid date formats like "01/15/2024" instead of silently accepting or producing unexpected behavior. Includes comprehensive test suite with 34 test cases covering valid ISO 8601 formats, invalid formats (US, European, natural language), edge cases, and API integration patterns.
+
+**Item Completed:**
+- SEC-010 - Validate date string formats in API
+  - Size: XS | Cycle: 10 min | Attempts: 1
+
+**Files Modified:**
+- `src/lib/validation.ts` - New date validation utilities (138 lines)
+- `src/lib/__tests__/date-validation.test.ts` - Comprehensive test suite (315 lines, 34 tests)
+- `src/app/api/export/route.ts` - Added date validation to dateFrom/dateTo params
+- `src/app/api/export/estimate/route.ts` - Added date validation to dateFrom/dateTo params
+- `src/app/api/deep-links/analytics/route.ts` - Added date validation to startDate/endDate params
+- `src/app/api/integrations/analytics/route.ts` - Added date validation to startDate/endDate params
+
+**Metrics:**
+- Cycle time: 10 min
+- Pass rate: 100%
+- Attempts: 1
+
+**Validation:** Type-check ✅ | Lint ✅ | Tests ✅ (3167 passed)
+
+**Retrospective:**
+- What went well: Clean reusable utility pattern makes it easy to apply date validation consistently across endpoints. Result type pattern provides type-safe error handling. XS item completed efficiently.
+- What to improve: Consider adding date validation to remaining endpoints that accept date parameters (review all API routes for consistency).
+
+---
+
+## 2026-01-12 - Sprint sprint-070
+
+**Feature:** DATA-006 - Item history timeline - Visual audit trail
+
+**Status:** COMPLETE
+
+**Goal:** Add visual item history timeline to display audit trail with chronological events, filtering, and pagination
+
+**Implementation Summary:**
+Implemented visual item history timeline displaying the complete audit trail for items. Created ItemHistoryTimeline React component showing chronological events with human-readable descriptions, expandable details for actor and evidence, event type filtering, and infinite scroll pagination. Enhanced the HistoryService with getItemHistory method supporting filtering by event type and pagination. Extended the /api/items/[id]/history endpoint with query parameters for eventType filter and pagination (limit/offset). Timeline displays events with appropriate icons and colors for each event type (CREATED, MOVED, VERIFIED, etc.). All 13 acceptance criteria verified.
+
+**Item Completed:**
+- DATA-006 - Item history timeline - Visual audit trail
+  - Size: M | Cycle: 13 min | Attempts: 1
+
+**Files Modified:**
+- `src/app/(app)/items/[id]/ItemHistoryTimeline.tsx` - New timeline component with filtering and pagination
+- `src/app/(app)/items/[id]/__tests__/ItemHistoryTimeline.test.tsx` - Comprehensive test suite (41 tests)
+- `src/app/(app)/items/[id]/page.tsx` - Integrated timeline component into item detail page
+- `src/services/history/index.ts` - Added getItemHistory method with filtering and pagination
+- `src/services/__tests__/unit/history.test.ts` - Added unit tests for getItemHistory
+- `src/app/api/items/[id]/history/route.ts` - Enhanced endpoint with query parameters
+
+**Metrics:**
+- Cycle time: 13 min
+- Pass rate: 100%
+- Attempts: 1
+
+**Validation:** Type-check ✅ | Lint ✅ | Tests ✅ (3133 passed)
+
+**Retrospective:**
+- What went well: Clear acceptance criteria made implementation straightforward. Reused existing HistoryService foundation effectively. Timeline component provides good UX with filtering, expandable details, and infinite scroll.
+- What to improve: Consider adding date range filtering in future iteration for large history sets.
+
+---
+
+## 2026-01-12 - Sprint sprint-069
+
+**Feature:** TEST-001 - Add comprehensive integration tests for InventoryService
+
+**Status:** COMPLETE
+
+**Goal:** Add comprehensive integration tests for InventoryService to achieve >80% coverage with real database operations
+
+**Implementation Summary:**
+Created comprehensive integration test suite for InventoryService with 100+ tests covering real database operations. Tests validate CRUD operations for buildings, locations, containers, and items; ownership/authorization enforcement; referential integrity constraints; transaction behavior; error handling; and history tracking integration. Uses test database with real PostgreSQL operations (not mocks). Achieved thorough coverage of all core inventory operations including edge cases like cascade behaviors, foreign key constraints, and concurrent access patterns.
+
+**Item Completed:**
+- TEST-001 - Add comprehensive integration tests for InventoryService
+  - Size: L | Cycle: 88 min | Attempts: 1
+
+**Files Modified:**
+- `src/services/__tests__/integration/inventory.test.ts` - Comprehensive integration test suite
+
+**Metrics:**
+- Cycle time: 88 min
+- Pass rate: 100%
+- Attempts: 1
+
+**Validation:** Type-check ✅ | Lint ✅ | Tests ✅ (3090 passed)
+
+**Retrospective:**
+- What went well: Real database testing uncovered actual integration behavior vs mocked assumptions. L-sized critical item completed with full ceremony (design review + code review). All 7 applicable acceptance criteria verified (bulk ops AC N/A since InventoryService has no bulk methods).
+- What to improve: Integration tests require Docker running; consider documenting test database setup requirements for CI/CD.
+
+---
+
 ## 2026-01-12 - Sprint sprint-068
 
 **Feature:** TEST-003 - Add comprehensive tests for VisionService (Claude API)

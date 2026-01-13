@@ -3892,7 +3892,7 @@
         "Apply same validation to other date parameters",
         "Create reusable date validation utility"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [],
       "acceptanceCriteria": [
         "Date parameters validated as ISO 8601 format",
@@ -3900,7 +3900,7 @@
         "Valid dates: 2024-01-15, 2024-01-15T10:30:00Z",
         "Invalid dates handled gracefully without server errors"
       ],
-      "status": "todo",
+      "status": "done",
       "readyForSprint": true,
       "groomedAt": "2026-01-12",
       "groomingNotes": "MEDIUM SECURITY: Prevents unexpected behavior from invalid dates. XS item."
@@ -3918,7 +3918,7 @@
         "Consider domain whitelist for known platforms (eBay, Facebook, Craigslist)",
         "Apply validation both client and server side"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [],
       "acceptanceCriteria": [
         "Listing URLs validated for proper format",
@@ -3926,7 +3926,7 @@
         "Clear error message for invalid URLs",
         "Server-side validation prevents bypass"
       ],
-      "status": "todo",
+      "status": "done",
       "readyForSprint": true,
       "groomedAt": "2026-01-12",
       "groomingNotes": "MEDIUM SECURITY: Prevents malicious URL storage. S item."
@@ -3944,7 +3944,7 @@
         "Apply to Stripe checkout/portal redirects",
         "Validate domain against expected targets before redirect"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [],
       "acceptanceCriteria": [
         "Client redirects validate URL before navigation",
@@ -3952,7 +3952,7 @@
         "Stripe redirects only to stripe.com domains",
         "Unknown redirect targets show warning or are blocked"
       ],
-      "status": "todo",
+      "status": "done",
       "readyForSprint": true,
       "groomedAt": "2026-01-12",
       "groomingNotes": "MEDIUM SECURITY: Prevents open redirect via compromised API. S item."
@@ -3975,7 +3975,7 @@
         "Test database constraint violations and rollbacks",
         "Test ownership verification in all operations"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [],
       "acceptanceCriteria": [
         "InventoryService has >80% code coverage",
@@ -3987,7 +3987,7 @@
         "Error scenarios tested (duplicate names, invalid references)",
         "Transaction rollback verified on partial failures"
       ],
-      "status": "todo",
+      "status": "done",
       "readyForSprint": true,
       "groomedAt": "2026-01-12",
       "groomingNotes": "CRITICAL: Core CRUD service at 0% coverage. Estimated 8 hours. Use test database, not mocks."

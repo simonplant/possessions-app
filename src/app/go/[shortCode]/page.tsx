@@ -5,7 +5,8 @@ import { useParams, useRouter } from 'next/navigation';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-import { ExternalLink, AlertCircle, RefreshCw } from 'lucide-react';
+import { ExternalLink, AlertCircle, RefreshCw, ShieldAlert } from 'lucide-react';
+import { validateShortLinkRedirectUrl } from '@/lib/client-url-validation';
 
 /**
  * Short Link Redirect Page
@@ -31,6 +32,7 @@ export default function ShortLinkRedirectPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [redirectUrl, setRedirectUrl] = useState<string | null>(null);
+  const [blockedUrl, setBlockedUrl] = useState<string | null>(null);
 
   useEffect(() => {
     async function resolveAndRedirect() {
@@ -47,10 +49,20 @@ export default function ShortLinkRedirectPage() {
         }
 
         if (result.data?.url) {
-          setRedirectUrl(result.data.url);
+          const targetUrl = result.data.url;
+
+          // Validate URL before redirect to prevent open redirect attacks
+          const validation = validateShortLinkRedirectUrl(targetUrl);
+          if (!validation.valid) {
+            setBlockedUrl(targetUrl);
+            setLoading(false);
+            return;
+          }
+
+          setRedirectUrl(targetUrl);
           // Auto-redirect after a brief delay (for tracking to complete)
           setTimeout(() => {
-            window.location.href = result.data!.url;
+            window.location.href = targetUrl;
           }, 500);
         } else {
           setError('Unable to resolve link');
@@ -120,6 +132,36 @@ export default function ShortLinkRedirectPage() {
                 Try Again
               </Button>
             </div>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
+  // Blocked URL state - security warning
+  if (blockedUrl) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background p-4">
+        <Card className="w-full max-w-md border-amber-500">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-amber-600">
+              <ShieldAlert className="h-5 w-5" />
+              Redirect Blocked
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <p className="text-muted-foreground">
+              This link points to an untrusted destination and has been blocked for your security.
+            </p>
+            <p className="text-xs text-muted-foreground font-mono break-all bg-muted p-2 rounded">
+              {blockedUrl}
+            </p>
+            <p className="text-sm text-muted-foreground">
+              If you believe this is a mistake, please contact support.
+            </p>
+            <Button variant="outline" onClick={() => router.push('/')}>
+              Go Home
+            </Button>
           </CardContent>
         </Card>
       </div>

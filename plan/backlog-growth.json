@@ -1832,7 +1832,7 @@
         "Support filtering by event type",
         "Paginate for long histories"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "F1-004"
       ],
@@ -1851,8 +1851,8 @@
         "All code passes TypeScript strict mode without errors",
         "Invalid input returns appropriate error response"
       ],
-      "status": "todo",
-      "readyForSprint": true,
+      "status": "done",
+      "readyForSprint": false,
       "groomedAt": "2026-01-10",
       "groomingNotes": "Ready for sprint. All dependencies satisfied."
     },

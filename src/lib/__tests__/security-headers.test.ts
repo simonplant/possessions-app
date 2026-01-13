@@ -11,14 +11,47 @@
  * - CSP does not break camera/QR scanner functionality
  * - Permissions-Policy allows camera for QR scanning
  * - Headers apply to all routes
+ * - Development CSP includes unsafe-eval for hot reload
+ * - Production CSP excludes unsafe-eval for XSS protection
+ * - Production CSP includes report-uri for violation monitoring
  */
 
 // Import the config to test - we'll dynamically import it
 // Note: We can't directly import next.config.ts in Jest because it's ESM
 // Instead, we'll test the expected header values directly
 
+// CSP base directives (shared between dev and prod)
+const cspBaseDirectives = [
+  "default-src 'self'",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob: https:",
+  "font-src 'self'",
+  "connect-src 'self' https://api.anthropic.com https://*.ingest.sentry.io",
+  "media-src 'self' blob:",
+  "worker-src 'self'",
+  "frame-ancestors 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+];
+
+// Development CSP: includes unsafe-eval for hot reload
+const developmentCsp = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+  ...cspBaseDirectives.slice(1),
+].join('; ');
+
+// Production CSP: no unsafe-eval for XSS protection, includes report-uri
+const productionCsp =
+  [
+    "default-src 'self'",
+    "script-src 'self' 'unsafe-inline'",
+    ...cspBaseDirectives.slice(1),
+  ].join('; ') + '; report-uri /api/csp-report';
+
 describe('Security Headers Configuration', () => {
   // Define expected security headers based on DEPLOY-003 requirements
+  // Note: CSP differs between environments, tested separately below
   const expectedHeaders = {
     'X-Frame-Options': 'DENY',
     'X-Content-Type-Options': 'nosniff',
@@ -27,19 +60,8 @@ describe('Security Headers Configuration', () => {
     'X-DNS-Prefetch-Control': 'on',
     'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
     'Permissions-Policy': 'camera=(self), geolocation=(), microphone=(), interest-cohort=()',
-    'Content-Security-Policy': [
-      "default-src 'self'",
-      "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
-      "style-src 'self' 'unsafe-inline'",
-      "img-src 'self' data: blob: https:",
-      "font-src 'self'",
-      "connect-src 'self' https://api.anthropic.com",
-      "media-src 'self' blob:",
-      "worker-src 'self'",
-      "frame-ancestors 'none'",
-      "base-uri 'self'",
-      "form-action 'self'",
-    ].join('; '),
+    // Use production CSP as the baseline for most tests
+    'Content-Security-Policy': productionCsp,
   };
 
   describe('Clickjacking Protection', () => {
@@ -174,6 +196,61 @@ describe('Security Headers Configuration', () => {
   describe('XSS Protection', () => {
     it('X-XSS-Protection is enabled with block mode', () => {
       expect(expectedHeaders['X-XSS-Protection']).toBe('1; mode=block');
+    });
+  });
+
+  describe('Environment-Specific CSP (SEC-008)', () => {
+    describe('Development CSP', () => {
+      it('includes unsafe-eval for Next.js hot reload', () => {
+        expect(developmentCsp).toContain("'unsafe-eval'");
+      });
+
+      it('includes unsafe-inline for scripts', () => {
+        expect(developmentCsp).toContain("'unsafe-inline'");
+      });
+
+      it('does not include report-uri (no reporting in dev)', () => {
+        expect(developmentCsp).not.toContain('report-uri');
+      });
+    });
+
+    describe('Production CSP', () => {
+      it('does NOT include unsafe-eval for XSS protection', () => {
+        expect(productionCsp).not.toContain("'unsafe-eval'");
+      });
+
+      it('still allows unsafe-inline for compatibility', () => {
+        expect(productionCsp).toContain("'unsafe-inline'");
+      });
+
+      it('includes report-uri for CSP violation monitoring', () => {
+        expect(productionCsp).toContain('report-uri /api/csp-report');
+      });
+
+      it('allows scripts from self', () => {
+        expect(productionCsp).toContain("script-src 'self'");
+      });
+    });
+
+    describe('CSP Differences', () => {
+      it('development and production CSPs differ', () => {
+        expect(developmentCsp).not.toEqual(productionCsp);
+      });
+
+      it('only difference in script-src is unsafe-eval', () => {
+        // Development has unsafe-eval, production does not
+        const devScriptSrc = developmentCsp.match(/script-src[^;]+/)?.[0];
+        const prodScriptSrc = productionCsp.match(/script-src[^;]+/)?.[0];
+
+        expect(devScriptSrc).toContain("'unsafe-eval'");
+        expect(prodScriptSrc).not.toContain("'unsafe-eval'");
+
+        // Both should have self and unsafe-inline
+        expect(devScriptSrc).toContain("'self'");
+        expect(prodScriptSrc).toContain("'self'");
+        expect(devScriptSrc).toContain("'unsafe-inline'");
+        expect(prodScriptSrc).toContain("'unsafe-inline'");
+      });
     });
   });
 

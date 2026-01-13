@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { ServiceFactory } from '@/lib/service-factory';
 import { withAuth, ApiError } from '@/lib/api/middleware';
+import { safeParseISO8601DateOptional } from '@/lib/validation';
 import type { PartnerType } from '@/db/schema';
 
 /**
@@ -28,8 +29,8 @@ export const GET = withAuth(async (request: NextRequest) => {
   const { searchParams } = new URL(request.url);
   const partnerId = searchParams.get('partnerId');
   const type = searchParams.get('type') as PartnerType | null;
-  const startDate = searchParams.get('startDate');
-  const endDate = searchParams.get('endDate');
+  const startDateParam = searchParams.get('startDate');
+  const endDateParam = searchParams.get('endDate');
 
   // Validate type if provided
   if (type && !validPartnerTypes.includes(type)) {
@@ -38,21 +39,23 @@ export const GET = withAuth(async (request: NextRequest) => {
     );
   }
 
-  // Parse dates if provided
-  const dateOptions: { startDate?: Date; endDate?: Date } = {};
-  if (startDate) {
-    const parsed = new Date(startDate);
-    if (isNaN(parsed.getTime())) {
-      return ApiError.badRequest('Invalid startDate format. Use ISO 8601 format.');
-    }
-    dateOptions.startDate = parsed;
+  // Validate date parameters (SEC-010: ISO 8601 format validation)
+  const startDateResult = safeParseISO8601DateOptional(startDateParam, { fieldName: 'startDate' });
+  if (startDateResult && !startDateResult.success) {
+    return ApiError.badRequest(startDateResult.error);
   }
-  if (endDate) {
-    const parsed = new Date(endDate);
-    if (isNaN(parsed.getTime())) {
-      return ApiError.badRequest('Invalid endDate format. Use ISO 8601 format.');
-    }
-    dateOptions.endDate = parsed;
+
+  const endDateResult = safeParseISO8601DateOptional(endDateParam, { fieldName: 'endDate' });
+  if (endDateResult && !endDateResult.success) {
+    return ApiError.badRequest(endDateResult.error);
+  }
+
+  const dateOptions: { startDate?: Date; endDate?: Date } = {};
+  if (startDateResult?.value) {
+    dateOptions.startDate = startDateResult.value;
+  }
+  if (endDateResult?.value) {
+    dateOptions.endDate = endDateResult.value;
   }
 
   // Get analytics by partner ID or by type
