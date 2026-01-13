@@ -87,6 +87,54 @@ describe('Containers API Integration', () => {
       expect(unsealed.isSealed).toBe(false);
     });
 
+    it('should seal container with external photo URL for visual identification', async () => {
+      const building = await createTestBuilding(testUserId);
+      const container = await createTestContainer(testUserId, building.id, {
+        name: 'Box #15 - Photographed',
+        isSealed: false,
+      });
+
+      const externalPhotoUrl = '/uploads/container-exterior-123.jpg';
+      const sealed = await service.sealContainer(container.id, externalPhotoUrl);
+
+      expect(sealed.isSealed).toBe(true);
+      expect(sealed.isPacked).toBe(true);
+      expect(sealed.externalPhotoUrl).toBe(externalPhotoUrl);
+    });
+
+    it('should preserve external photo URL when container is unsealed', async () => {
+      const building = await createTestBuilding(testUserId);
+      const container = await createTestContainer(testUserId, building.id, {
+        name: 'Box #16',
+        isSealed: false,
+      });
+
+      // Seal with photo
+      const externalPhotoUrl = '/uploads/box-16-exterior.jpg';
+      await service.sealContainer(container.id, externalPhotoUrl);
+
+      // Unseal container
+      const unsealed = await service.unsealContainer(container.id);
+
+      // Photo should be preserved for future reference
+      expect(unsealed.isSealed).toBe(false);
+      expect(unsealed.externalPhotoUrl).toBe(externalPhotoUrl);
+    });
+
+    it('should allow sealing without external photo (optional)', async () => {
+      const building = await createTestBuilding(testUserId);
+      const container = await createTestContainer(testUserId, building.id, {
+        name: 'Box #17 - No Photo',
+        isSealed: false,
+      });
+
+      const sealed = await service.sealContainer(container.id);
+
+      expect(sealed.isSealed).toBe(true);
+      expect(sealed.isPacked).toBe(true);
+      expect(sealed.externalPhotoUrl).toBeNull();
+    });
+
     it('should move multiple boxes from old home to new home', async () => {
       const oldHome = await createTestBuilding(testUserId, { name: 'Old Home' });
       const newHome = await createTestBuilding(testUserId, { name: 'New Home' });
@@ -343,6 +391,47 @@ describe('Containers API Integration', () => {
       // 4. Unseal at destination
       const unsealed = await service.unsealContainer(box.id);
       expect(unsealed.isSealed).toBe(false);
+    });
+
+    it('should preserve external photo throughout seal -> move -> unseal workflow', async () => {
+      // Setup
+      const oldHome = await createTestBuilding(testUserId, { name: 'Old Home' });
+      const oldKitchen = await createTestLocation(oldHome.id, { name: 'Kitchen' });
+      const newHome = await createTestBuilding(testUserId, { name: 'New Home' });
+      const newKitchen = await createTestLocation(newHome.id, { name: 'Kitchen' });
+
+      // 1. Create box
+      const box = await service.createContainer({
+        userId: testUserId,
+        name: 'Kitchen Appliances',
+        type: 'box',
+        currentBuildingId: oldHome.id,
+        currentLocationId: oldKitchen.id,
+        isSealed: false,
+        isPacked: false,
+      });
+
+      // 2. Seal with external photo (showing QR code/label for identification)
+      const externalPhotoUrl = '/uploads/kitchen-box-exterior.jpg';
+      const sealed = await service.sealContainer(box.id, externalPhotoUrl);
+      expect(sealed.externalPhotoUrl).toBe(externalPhotoUrl);
+
+      // 3. Move to new home - photo should persist
+      const moved = await service.moveContainer({
+        containerId: box.id,
+        toBuildingId: newHome.id,
+        toLocationId: newKitchen.id,
+        actorId: testUserId,
+      });
+      expect(moved.externalPhotoUrl).toBe(externalPhotoUrl);
+
+      // 4. Unseal at destination - photo should still be available
+      const unsealed = await service.unsealContainer(box.id);
+      expect(unsealed.externalPhotoUrl).toBe(externalPhotoUrl);
+
+      // 5. Verify photo is accessible via getContainer
+      const retrieved = await service.getContainer(box.id);
+      expect(retrieved?.externalPhotoUrl).toBe(externalPhotoUrl);
     });
   });
 });

@@ -217,10 +217,11 @@ export class InventoryService {
   /**
    * Seal a container (prevents modifications during move)
    */
-  async sealContainer(containerId: string) {
+  async sealContainer(containerId: string, externalPhotoUrl?: string) {
     return await this.updateContainer(containerId, {
       isSealed: true,
       isPacked: true,
+      ...(externalPhotoUrl && { externalPhotoUrl }),
     });
   }
 

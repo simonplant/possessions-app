@@ -47,6 +47,9 @@ export const containers = pgTable(
     isSealed: boolean('is_sealed').default(false).notNull(), // Packed and sealed for moving
     isPacked: boolean('is_packed').default(false).notNull(), // Contains packed items
 
+    // External photo (captured when sealing, shows exterior/label for identification)
+    externalPhotoUrl: text('external_photo_url'),
+
     // Timestamps
     createdAt: timestamp('created_at').defaultNow().notNull(),
     updatedAt: timestamp('updated_at').defaultNow().notNull(),

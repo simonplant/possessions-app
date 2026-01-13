@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { Package, MapPin, Lock, Unlock, ChevronDown, ChevronUp, QrCode } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
@@ -26,6 +27,7 @@ export interface ContainerCardData {
   label?: string | null;
   isSealed: boolean;
   isPacked: boolean;
+  externalPhotoUrl?: string | null;
   currentProperty?: { id: string; name: string } | null;
   currentLocation?: { id: string; name: string } | null;
   items?: ContainerItemPreview[];
@@ -150,17 +152,34 @@ export const ContainerCard = React.memo(function ContainerCard({
         </div>
       )}
 
-      {/* Icon */}
-      <div
-        className={cn(
-          'flex items-center justify-center rounded-lg shrink-0',
-          'bg-primary/10',
-          isListVariant ? 'h-12 w-12' : 'h-10 w-10 mb-3'
-        )}
-        aria-hidden="true"
-      >
-        <Package className={cn('text-primary', isListVariant ? 'h-6 w-6' : 'h-5 w-5')} />
-      </div>
+      {/* Icon or External Photo Thumbnail */}
+      {container.externalPhotoUrl ? (
+        <div
+          className={cn(
+            'relative rounded-lg shrink-0 overflow-hidden',
+            isListVariant ? 'h-12 w-12' : 'h-10 w-10 mb-3'
+          )}
+        >
+          <Image
+            src={container.externalPhotoUrl}
+            alt={`${container.name} exterior`}
+            fill
+            className="object-cover"
+            sizes={isListVariant ? '48px' : '40px'}
+          />
+        </div>
+      ) : (
+        <div
+          className={cn(
+            'flex items-center justify-center rounded-lg shrink-0',
+            'bg-primary/10',
+            isListVariant ? 'h-12 w-12' : 'h-10 w-10 mb-3'
+          )}
+          aria-hidden="true"
+        >
+          <Package className={cn('text-primary', isListVariant ? 'h-6 w-6' : 'h-5 w-5')} />
+        </div>
+      )}
 
       {/* Content */}
       <div className={cn('flex-1 min-w-0', container.label && !isListVariant && 'pr-10')}>

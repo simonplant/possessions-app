@@ -34,6 +34,34 @@ jest.mock('next/link', () => ({
   },
 }));
 
+// Mock next/image
+jest.mock('next/image', () => ({
+  __esModule: true,
+  default: function MockImage({
+    src,
+    alt,
+    className,
+    fill,
+    sizes,
+  }: {
+    src: string;
+    alt: string;
+    className?: string;
+    fill?: boolean;
+    sizes?: string;
+  }) {
+    return (
+      <img
+        src={src}
+        alt={alt}
+        className={className}
+        data-fill={fill?.toString()}
+        data-sizes={sizes}
+      />
+    );
+  },
+}));
+
 const mockContainer: ContainerCardData = {
   id: 'cont-1',
   name: 'Kitchen Box 1',
@@ -99,6 +127,17 @@ const mockMinimalContainer: ContainerCardData = {
   isPacked: false,
 };
 
+const mockContainerWithPhoto: ContainerCardData = {
+  id: 'cont-6',
+  name: 'Photographed Box',
+  isSealed: true,
+  isPacked: true,
+  externalPhotoUrl: '/uploads/container-photo-123.jpg',
+  currentProperty: { id: 'prop-1', name: 'Home' },
+  items: [],
+  itemCount: 3,
+};
+
 describe('ContainerCard', () => {
   describe('Basic rendering', () => {
     it('renders without errors', () => {
@@ -155,6 +194,48 @@ describe('ContainerCard', () => {
     it('does not show QR code icon when container has no label', () => {
       render(<ContainerCard container={mockMinimalContainer} />);
       expect(screen.queryByLabelText('QR code available')).not.toBeInTheDocument();
+    });
+  });
+
+  describe('External photo thumbnail', () => {
+    it('shows external photo thumbnail when externalPhotoUrl is present', () => {
+      render(<ContainerCard container={mockContainerWithPhoto} />);
+      const photo = screen.getByAltText('Photographed Box exterior');
+      expect(photo).toBeInTheDocument();
+      expect(photo).toHaveAttribute('src', '/uploads/container-photo-123.jpg');
+    });
+
+    it('shows Package icon when no external photo URL', () => {
+      const { container } = render(<ContainerCard container={mockMinimalContainer} />);
+      // Package icon should be visible (inside bg-primary/10 container)
+      const iconContainer = container.querySelector('.bg-primary\\/10');
+      expect(iconContainer).toBeInTheDocument();
+    });
+
+    it('does not show Package icon when external photo is present', () => {
+      const { container } = render(<ContainerCard container={mockContainerWithPhoto} />);
+      // bg-primary/10 is only used for the icon placeholder, not the photo
+      const iconContainer = container.querySelector('.bg-primary\\/10');
+      expect(iconContainer).not.toBeInTheDocument();
+    });
+
+    it('renders photo with correct alt text for accessibility', () => {
+      render(<ContainerCard container={mockContainerWithPhoto} />);
+      const photo = screen.getByRole('img', { name: 'Photographed Box exterior' });
+      expect(photo).toBeInTheDocument();
+    });
+
+    it('renders photo thumbnail in list variant', () => {
+      render(<ContainerCard container={mockContainerWithPhoto} variant="list" />);
+      const photo = screen.getByAltText('Photographed Box exterior');
+      expect(photo).toBeInTheDocument();
+      expect(photo).toHaveAttribute('data-sizes', '48px');
+    });
+
+    it('renders photo thumbnail in default variant', () => {
+      render(<ContainerCard container={mockContainerWithPhoto} />);
+      const photo = screen.getByAltText('Photographed Box exterior');
+      expect(photo).toHaveAttribute('data-sizes', '40px');
     });
   });
 

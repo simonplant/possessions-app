@@ -1,8 +1,9 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
+import Image from 'next/image';
 import {
   Package,
   MapPin,
@@ -13,12 +14,21 @@ import {
   Plus,
   AlertCircle,
   Printer,
+  Camera,
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 import { logError } from '@/lib/error-logger';
 import { ContainerLabel, ContainerLabelData } from '@/components/ContainerLabel';
+import { CameraCapture } from '@/components/CameraCapture';
 
 type Container = {
   id: string;
@@ -28,6 +38,7 @@ type Container = {
   label?: string;
   isSealed: boolean;
   isPacked: boolean;
+  externalPhotoUrl?: string;
   currentProperty?: {
     id: string;
     name: string;
@@ -46,6 +57,8 @@ export default function ContainerDetailPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [showLabelDialog, setShowLabelDialog] = useState(false);
+  const [showSealPhotoDialog, setShowSealPhotoDialog] = useState(false);
+  const [isSealing, setIsSealing] = useState(false);
 
   async function loadContainer() {
     try {
@@ -89,7 +102,56 @@ export default function ContainerDetailPage() {
     }
   }
 
-  async function handleSeal() {
+  function handleSeal() {
+    setShowSealPhotoDialog(true);
+  }
+
+  const handleSealWithPhoto = useCallback(
+    async (imageData: string, file: File) => {
+      setIsSealing(true);
+      try {
+        // Upload the photo first
+        const formData = new FormData();
+        formData.append('file', file);
+
+        const uploadResponse = await fetch('/api/upload', {
+          method: 'POST',
+          body: formData,
+        });
+
+        if (!uploadResponse.ok) {
+          throw new Error('Failed to upload photo');
+        }
+
+        const uploadData = await uploadResponse.json();
+        const externalPhotoUrl = uploadData.data.url;
+
+        // Now seal the container with the photo URL
+        const response = await fetch(`/api/containers/${params.id}/seal`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ externalPhotoUrl }),
+        });
+
+        if (!response.ok) {
+          throw new Error('Failed to seal container');
+        }
+
+        setShowSealPhotoDialog(false);
+        await loadContainer();
+      } catch (err) {
+        alert('Failed to seal container');
+        logError(err, { route: '/containers/[id]', userAction: 'sealWithPhoto' });
+      } finally {
+        setIsSealing(false);
+      }
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [params.id]
+  );
+
+  const handleSealWithoutPhoto = useCallback(async () => {
+    setIsSealing(true);
     try {
       const response = await fetch(`/api/containers/${params.id}/seal`, {
         method: 'POST',
@@ -99,12 +161,16 @@ export default function ContainerDetailPage() {
         throw new Error('Failed to seal container');
       }
 
+      setShowSealPhotoDialog(false);
       await loadContainer();
     } catch (err) {
       alert('Failed to seal container');
-      logError(err, { route: '/containers/[id]' });
+      logError(err, { route: '/containers/[id]', userAction: 'sealWithoutPhoto' });
+    } finally {
+      setIsSealing(false);
     }
-  }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [params.id]);
 
   async function handleUnseal() {
     try {
@@ -323,6 +389,32 @@ export default function ContainerDetailPage() {
         </Card>
       )}
 
+      {/* External Photo */}
+      {container.externalPhotoUrl && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Camera className="h-5 w-5" />
+              Container Photo
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="relative aspect-video w-full max-w-md rounded-lg overflow-hidden">
+              <Image
+                src={container.externalPhotoUrl}
+                alt={`${container.name} exterior`}
+                fill
+                className="object-contain"
+                sizes="(max-width: 768px) 100vw, 448px"
+              />
+            </div>
+            <p className="text-sm text-muted-foreground mt-2">
+              Exterior photo captured when container was sealed
+            </p>
+          </CardContent>
+        </Card>
+      )}
+
       {/* Items Section */}
       <Card>
         <CardHeader className="flex flex-row items-center justify-between space-y-0">
@@ -393,6 +485,36 @@ export default function ContainerDetailPage() {
         isOpen={showLabelDialog}
         onClose={() => setShowLabelDialog(false)}
       />
+
+      {/* Seal Photo Capture Dialog */}
+      <Dialog open={showSealPhotoDialog} onOpenChange={setShowSealPhotoDialog}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Take photo of sealed container</DialogTitle>
+            <DialogDescription>
+              Capture the exterior of the container showing any labels or QR codes. This helps
+              identify the container during moves and retrieval.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <CameraCapture
+              onCapture={handleSealWithPhoto}
+              onCancel={() => setShowSealPhotoDialog(false)}
+              label="Container exterior photo"
+            />
+            <div className="flex justify-center">
+              <Button
+                variant="ghost"
+                onClick={handleSealWithoutPhoto}
+                disabled={isSealing}
+                className="text-muted-foreground"
+              >
+                Skip photo and seal anyway
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
