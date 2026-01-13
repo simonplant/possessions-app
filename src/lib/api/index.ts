@@ -5,8 +5,13 @@ export {
   verifyOwnershipExplicit,
   parseJsonBody,
   getRouteParams,
+  validateUUIDParam,
+  isValidUUID,
+  validateUUID,
   ApiError,
   type AuthenticatedContext,
   type AuthenticatedHandler,
   type OwnershipResult,
+  type UUIDParamResult,
+  type UUIDValidationResult,
 } from './middleware';

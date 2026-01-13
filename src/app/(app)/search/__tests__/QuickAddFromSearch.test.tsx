@@ -77,7 +77,7 @@ describe('Quick Add from Search (WF-016)', () => {
           ok: true,
           json: () => Promise.resolve({
             data: {
-              id: 'item-123',
+              id: '550e8400-e29b-41d4-a716-446655440000',
               name: 'Test Item',
               category: 'Electronics',
               images: [],
@@ -372,13 +372,13 @@ describe('Quick Add from Search (WF-016)', () => {
   describe('AC4: After save, user returns to search showing new item', () => {
     it('shows success notification when returning with highlight param', async () => {
       // Set highlight param before render
-      mockHighlightParam = 'item-123';
+      mockHighlightParam = '550e8400-e29b-41d4-a716-446655440000';
 
       render(<SearchPage />);
 
       // Wait for the fetch to be called with the item ID
       await waitFor(() => {
-        expect(mockFetch).toHaveBeenCalledWith('/api/items/item-123');
+        expect(mockFetch).toHaveBeenCalledWith('/api/items/550e8400-e29b-41d4-a716-446655440000');
       });
 
       await waitFor(() => {
@@ -390,7 +390,7 @@ describe('Quick Add from Search (WF-016)', () => {
     });
 
     it('clears highlight from URL after showing notification', async () => {
-      mockHighlightParam = 'item-123';
+      mockHighlightParam = '550e8400-e29b-41d4-a716-446655440000';
 
       render(<SearchPage />);
 
@@ -400,13 +400,13 @@ describe('Quick Add from Search (WF-016)', () => {
     });
 
     it('auto-dismisses notification after 5 seconds', async () => {
-      mockHighlightParam = 'item-123';
+      mockHighlightParam = '550e8400-e29b-41d4-a716-446655440000';
 
       render(<SearchPage />);
 
       // Wait for the item to be fetched
       await waitFor(() => {
-        expect(mockFetch).toHaveBeenCalledWith('/api/items/item-123');
+        expect(mockFetch).toHaveBeenCalledWith('/api/items/550e8400-e29b-41d4-a716-446655440000');
       });
 
       await waitFor(() => {
@@ -425,13 +425,13 @@ describe('Quick Add from Search (WF-016)', () => {
 
     it('allows manual dismissal of notification', async () => {
       const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
-      mockHighlightParam = 'item-123';
+      mockHighlightParam = '550e8400-e29b-41d4-a716-446655440000';
 
       render(<SearchPage />);
 
       // Wait for the item to be fetched
       await waitFor(() => {
-        expect(mockFetch).toHaveBeenCalledWith('/api/items/item-123');
+        expect(mockFetch).toHaveBeenCalledWith('/api/items/550e8400-e29b-41d4-a716-446655440000');
       });
 
       await waitFor(() => {
@@ -447,18 +447,18 @@ describe('Quick Add from Search (WF-016)', () => {
     });
 
     it('provides link to view newly added item', async () => {
-      mockHighlightParam = 'item-123';
+      mockHighlightParam = '550e8400-e29b-41d4-a716-446655440000';
 
       render(<SearchPage />);
 
       // Wait for the item to be fetched
       await waitFor(() => {
-        expect(mockFetch).toHaveBeenCalledWith('/api/items/item-123');
+        expect(mockFetch).toHaveBeenCalledWith('/api/items/550e8400-e29b-41d4-a716-446655440000');
       });
 
       await waitFor(() => {
         const notification = screen.getByTestId('newly-added-item-card');
-        const viewLink = notification.querySelector('a[href="/items/item-123"]');
+        const viewLink = notification.querySelector('a[href="/items/550e8400-e29b-41d4-a716-446655440000"]');
         expect(viewLink).toBeInTheDocument();
         expect(viewLink).toHaveTextContent('View item');
       }, { timeout: 3000 });
@@ -490,7 +490,7 @@ describe('Quick Add from Search (WF-016)', () => {
     });
 
     it('dismiss button has accessible label', async () => {
-      mockHighlightParam = 'item-123';
+      mockHighlightParam = '550e8400-e29b-41d4-a716-446655440000';
 
       render(<SearchPage />);
 

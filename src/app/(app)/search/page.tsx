@@ -19,6 +19,7 @@ import {
   SearchConfidenceIndicator,
   isHighSearchConfidence,
 } from '@/components/SearchConfidenceIndicator';
+import { isValidUUID } from '@/lib/uuid-validation';
 
 interface SearchResult {
   id: string;
@@ -115,7 +116,8 @@ function SearchPageContent() {
 
   // WF-016: Fetch highlighted item (just added from search) and show it
   useEffect(() => {
-    if (highlightedItemId) {
+    // SEC-015: Validate UUID before making API request
+    if (highlightedItemId && isValidUUID(highlightedItemId)) {
       // Clear the highlight param from URL without triggering navigation
       const newUrl = new URL(window.location.href);
       newUrl.searchParams.delete('highlight');

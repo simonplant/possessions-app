@@ -8,6 +8,7 @@ import {
   getRateLimitHeaders,
   type RateLimitConfig,
 } from '@/lib/rate-limit';
+import { validateUUID } from '@/lib/uuid-validation';
 
 /**
  * API Middleware Helpers
@@ -271,3 +272,35 @@ export function withAuthAndRateLimit<T = unknown>(
 
 // Re-export rate limit configs for convenience
 export { RATE_LIMITS } from '@/lib/rate-limit';
+
+/**
+ * UUID validation result for API routes
+ */
+export type UUIDParamResult =
+  | { success: true; id: string }
+  | { success: false; response: NextResponse };
+
+/**
+ * Validates a UUID route parameter.
+ * Returns 400 Bad Request for invalid UUIDs, preventing unnecessary database queries.
+ *
+ * SEC-015: Add UUID validation on query parameters
+ *
+ * @example
+ * const result = validateUUIDParam(params?.id, 'id');
+ * if (!result.success) return result.response;
+ * const item = await inventoryService.getItem(result.id);
+ */
+export function validateUUIDParam(
+  value: unknown,
+  paramName = 'id'
+): UUIDParamResult {
+  const validation = validateUUID(value, paramName);
+  if (!validation.valid) {
+    return { success: false, response: ApiError.badRequest(validation.error) };
+  }
+  return { success: true, id: validation.value };
+}
+
+// Re-export UUID validation utilities for convenience
+export { isValidUUID, validateUUID, type UUIDValidationResult } from '@/lib/uuid-validation';

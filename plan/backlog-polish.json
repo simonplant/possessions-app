@@ -955,7 +955,7 @@
         "Keep basic health status public for monitoring",
         "Move detailed info to authenticated /api/admin/health"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [],
       "acceptanceCriteria": [
         "Public /api/health returns only status and timestamp",
@@ -963,7 +963,7 @@
         "Monitoring systems can still check health",
         "Detailed info available to authenticated admins"
       ],
-      "status": "todo",
+      "status": "done",
       "readyForSprint": true,
       "groomedAt": "2026-01-12",
       "groomingNotes": "LOW SECURITY: Reduces information disclosure. XS item."

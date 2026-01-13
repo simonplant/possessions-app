@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { ServiceFactory } from '@/lib/service-factory';
-import { withAuth, parseJsonBody, ApiError } from '@/lib/api';
+import { withAuth, parseJsonBody, ApiError, validateUUIDParam } from '@/lib/api';
 
 const factory = ServiceFactory.getInstance();
 const inventoryService = factory.getInventoryService();
@@ -23,7 +23,11 @@ function verifyLocationOwnership<T extends { building?: { userId: string } | nul
 
 // GET /api/locations/[id] - Get a specific location
 export const GET = withAuth<RouteParams>(async (_request, { userId }, params) => {
-  const location = await inventoryService.getLocation(params!.id);
+  // SEC-015: Validate UUID before database query
+  const idResult = validateUUIDParam(params?.id, 'id');
+  if (!idResult.success) return idResult.response;
+
+  const location = await inventoryService.getLocation(idResult.id);
 
   const ownership = verifyLocationOwnership(location, userId);
   if (!ownership.success) return ownership.response;
@@ -33,7 +37,11 @@ export const GET = withAuth<RouteParams>(async (_request, { userId }, params) =>
 
 // PUT /api/locations/[id] - Update a location
 export const PUT = withAuth<RouteParams>(async (request, { userId }, params) => {
-  const location = await inventoryService.getLocation(params!.id);
+  // SEC-015: Validate UUID before database query
+  const idResult = validateUUIDParam(params?.id, 'id');
+  if (!idResult.success) return idResult.response;
+
+  const location = await inventoryService.getLocation(idResult.id);
 
   const ownership = verifyLocationOwnership(location, userId);
   if (!ownership.success) return ownership.response;
@@ -42,7 +50,7 @@ export const PUT = withAuth<RouteParams>(async (request, { userId }, params) => 
   if (!parsed.success) return parsed.response;
 
   const body = parsed.data;
-  const updated = await inventoryService.updateLocation(params!.id, {
+  const updated = await inventoryService.updateLocation(idResult.id, {
     name: body.name as string | undefined,
     type: body.type as string | undefined,
     description: body.description as string | undefined,
@@ -54,11 +62,15 @@ export const PUT = withAuth<RouteParams>(async (request, { userId }, params) => 
 
 // DELETE /api/locations/[id] - Delete a location
 export const DELETE = withAuth<RouteParams>(async (_request, { userId }, params) => {
-  const location = await inventoryService.getLocation(params!.id);
+  // SEC-015: Validate UUID before database query
+  const idResult = validateUUIDParam(params?.id, 'id');
+  if (!idResult.success) return idResult.response;
+
+  const location = await inventoryService.getLocation(idResult.id);
 
   const ownership = verifyLocationOwnership(location, userId);
   if (!ownership.success) return ownership.response;
 
-  await inventoryService.deleteLocation(params!.id);
+  await inventoryService.deleteLocation(idResult.id);
   return NextResponse.json({ message: 'Location deleted successfully' });
 });

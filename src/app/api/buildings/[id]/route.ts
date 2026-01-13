@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { ServiceFactory } from '@/lib/service-factory';
-import { withAuth, verifyOwnershipExplicit, parseJsonBody, ApiError } from '@/lib/api';
+import { withAuth, verifyOwnershipExplicit, parseJsonBody, ApiError, validateUUIDParam } from '@/lib/api';
 
 const factory = ServiceFactory.getInstance();
 const inventoryService = factory.getInventoryService();
@@ -9,7 +9,11 @@ type RouteParams = { id: string };
 
 // GET /api/buildings/[id] - Get a specific building
 export const GET = withAuth<RouteParams>(async (_request, { userId }, params) => {
-  const building = await inventoryService.getBuilding(params!.id);
+  // SEC-015: Validate UUID before database query
+  const idResult = validateUUIDParam(params?.id, 'id');
+  if (!idResult.success) return idResult.response;
+
+  const building = await inventoryService.getBuilding(idResult.id);
 
   const ownership = verifyOwnershipExplicit(building, building?.userId, userId, 'Building');
   if (!ownership.success) return ownership.response;
@@ -19,7 +23,11 @@ export const GET = withAuth<RouteParams>(async (_request, { userId }, params) =>
 
 // PUT /api/buildings/[id] - Update a building
 export const PUT = withAuth<RouteParams>(async (request, { userId }, params) => {
-  const building = await inventoryService.getBuilding(params!.id);
+  // SEC-015: Validate UUID before database query
+  const idResult = validateUUIDParam(params?.id, 'id');
+  if (!idResult.success) return idResult.response;
+
+  const building = await inventoryService.getBuilding(idResult.id);
 
   const ownership = verifyOwnershipExplicit(building, building?.userId, userId, 'Building');
   if (!ownership.success) return ownership.response;
@@ -28,7 +36,7 @@ export const PUT = withAuth<RouteParams>(async (request, { userId }, params) => 
   if (!parsed.success) return parsed.response;
 
   const body = parsed.data;
-  const updated = await inventoryService.updateBuilding(params!.id, {
+  const updated = await inventoryService.updateBuilding(idResult.id, {
     name: body.name as string | undefined,
     type: body.type as string | undefined,
     address: body.address as string | undefined,
@@ -46,7 +54,11 @@ export const PUT = withAuth<RouteParams>(async (request, { userId }, params) => 
 
 // DELETE /api/buildings/[id] - Delete a building
 export const DELETE = withAuth<RouteParams>(async (_request, { userId }, params) => {
-  const building = await inventoryService.getBuilding(params!.id);
+  // SEC-015: Validate UUID before database query
+  const idResult = validateUUIDParam(params?.id, 'id');
+  if (!idResult.success) return idResult.response;
+
+  const building = await inventoryService.getBuilding(idResult.id);
 
   const ownership = verifyOwnershipExplicit(building, building?.userId, userId, 'Building');
   if (!ownership.success) return ownership.response;
@@ -67,6 +79,6 @@ export const DELETE = withAuth<RouteParams>(async (_request, { userId }, params)
     );
   }
 
-  await inventoryService.deleteBuilding(params!.id);
+  await inventoryService.deleteBuilding(idResult.id);
   return NextResponse.json({ message: 'Building deleted successfully' });
 });

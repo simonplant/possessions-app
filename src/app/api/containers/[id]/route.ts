@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { ServiceFactory } from '@/lib/service-factory';
-import { withAuth, verifyOwnershipExplicit, parseJsonBody, ApiError } from '@/lib/api';
+import { withAuth, verifyOwnershipExplicit, parseJsonBody, ApiError, validateUUIDParam } from '@/lib/api';
 
 const factory = ServiceFactory.getInstance();
 const inventoryService = factory.getInventoryService();
@@ -9,7 +9,11 @@ type RouteParams = { id: string };
 
 // GET /api/containers/[id] - Get a specific container
 export const GET = withAuth<RouteParams>(async (_request, { userId }, params) => {
-  const container = await inventoryService.getContainer(params!.id);
+  // SEC-015: Validate UUID before database query
+  const idResult = validateUUIDParam(params?.id, 'id');
+  if (!idResult.success) return idResult.response;
+
+  const container = await inventoryService.getContainer(idResult.id);
 
   const ownership = verifyOwnershipExplicit(container, container?.userId, userId, 'Container');
   if (!ownership.success) return ownership.response;
@@ -19,7 +23,11 @@ export const GET = withAuth<RouteParams>(async (_request, { userId }, params) =>
 
 // PUT /api/containers/[id] - Update a container
 export const PUT = withAuth<RouteParams>(async (request, { userId }, params) => {
-  const container = await inventoryService.getContainer(params!.id);
+  // SEC-015: Validate UUID before database query
+  const idResult = validateUUIDParam(params?.id, 'id');
+  if (!idResult.success) return idResult.response;
+
+  const container = await inventoryService.getContainer(idResult.id);
 
   const ownership = verifyOwnershipExplicit(container, container?.userId, userId, 'Container');
   if (!ownership.success) return ownership.response;
@@ -28,7 +36,7 @@ export const PUT = withAuth<RouteParams>(async (request, { userId }, params) => 
   if (!parsed.success) return parsed.response;
 
   const body = parsed.data;
-  const updated = await inventoryService.updateContainer(params!.id, {
+  const updated = await inventoryService.updateContainer(idResult.id, {
     name: body.name as string | undefined,
     type: body.type as string | undefined,
     description: body.description as string | undefined,
@@ -45,7 +53,11 @@ export const PUT = withAuth<RouteParams>(async (request, { userId }, params) => 
 
 // DELETE /api/containers/[id] - Delete a container
 export const DELETE = withAuth<RouteParams>(async (_request, { userId }, params) => {
-  const container = await inventoryService.getContainer(params!.id);
+  // SEC-015: Validate UUID before database query
+  const idResult = validateUUIDParam(params?.id, 'id');
+  if (!idResult.success) return idResult.response;
+
+  const container = await inventoryService.getContainer(idResult.id);
 
   const ownership = verifyOwnershipExplicit(container, container?.userId, userId, 'Container');
   if (!ownership.success) return ownership.response;
@@ -59,6 +71,6 @@ export const DELETE = withAuth<RouteParams>(async (_request, { userId }, params)
     );
   }
 
-  await inventoryService.deleteContainer(params!.id);
+  await inventoryService.deleteContainer(idResult.id);
   return NextResponse.json({ message: 'Container deleted successfully' });
 });

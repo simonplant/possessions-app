@@ -1,5 +1,37 @@
 # PROGRESS.TXT log file
 
+## 2026-01-13 - Sprint sprint-084
+
+**Feature:** SEC-013 - Remove version info from unauthenticated /api/health
+
+**Status:** COMPLETE
+
+**Goal:** Reduce information disclosure by removing version info from the public health endpoint, keeping only essential status data for monitoring
+
+**Implementation Summary:**
+Implemented security hardening for the health endpoint by removing npm_package_version from the public response. The /api/health endpoint now returns only essential data: status, timestamp, and environment. This follows security best practices to avoid exposing version information to unauthenticated requests which could aid attackers in identifying vulnerable versions. The change is minimal - only removing one field from the response - while maintaining full monitoring capability. Updated tests to reflect the new response structure.
+
+**Item Completed:**
+- SEC-013 - Remove version info from unauthenticated /api/health
+  - Size: XS | Cycle: 7 min | Attempts: 1
+
+**Files Modified:**
+- `src/app/api/health/route.ts` - Removed version from response, kept status/timestamp/environment
+- `src/app/api/health/__tests__/route.test.ts` - Updated tests to not expect version field
+
+**Metrics:**
+- Cycle time: 7 min
+- Pass rate: 100%
+- Attempts: 1
+
+**Validation:** Type-check ✅ | Lint ✅ | Tests ✅ (3491 passed)
+
+**Retrospective:**
+- What went well: Clean minimal change with no regressions. Tests updated appropriately. Security hardening achieved with zero impact on monitoring capability.
+- What to improve: Could consider adding an authenticated admin health endpoint for detailed info including version in a future sprint.
+
+---
+
 ## 2026-01-13 - Sprint sprint-083
 
 **Feature:** SEARCH-001 - Search confidence display - Show match quality in results
