@@ -152,7 +152,7 @@ describe('SignUpPage', () => {
     it('shows password requirements hint', () => {
       goToSignupForm();
 
-      expect(screen.getByText(/must be at least 8 characters/i)).toBeInTheDocument();
+      expect(screen.getByText(/must be at least 12 characters/i)).toBeInTheDocument();
     });
 
     it('shows error when passwords do not match', async () => {
@@ -162,7 +162,7 @@ describe('SignUpPage', () => {
         target: { value: 'test@example.com' },
       });
       fireEvent.change(screen.getByLabelText(/^password$/i), {
-        target: { value: 'password123' },
+        target: { value: 'StrongP@ss123!' },
       });
       fireEvent.change(screen.getByLabelText(/confirm password/i), {
         target: { value: 'password456' },
@@ -186,10 +186,10 @@ describe('SignUpPage', () => {
         target: { value: 'test@example.com' },
       });
       fireEvent.change(screen.getByLabelText(/^password$/i), {
-        target: { value: 'password123' },
+        target: { value: 'StrongP@ss123!' },
       });
       fireEvent.change(screen.getByLabelText(/confirm password/i), {
-        target: { value: 'password123' },
+        target: { value: 'StrongP@ss123!' },
       });
       fireEvent.click(screen.getByRole('button', { name: /create account/i }));
 
@@ -199,7 +199,7 @@ describe('SignUpPage', () => {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             email: 'test@example.com',
-            password: 'password123',
+            password: 'StrongP@ss123!',
             name: 'Test User',
           }),
         });
@@ -208,7 +208,7 @@ describe('SignUpPage', () => {
       await waitFor(() => {
         expect(signIn).toHaveBeenCalledWith('credentials', {
           email: 'test@example.com',
-          password: 'password123',
+          password: 'StrongP@ss123!',
           redirect: false,
         });
       });
@@ -230,10 +230,10 @@ describe('SignUpPage', () => {
         target: { value: 'existing@example.com' },
       });
       fireEvent.change(screen.getByLabelText(/^password$/i), {
-        target: { value: 'password123' },
+        target: { value: 'StrongP@ss123!' },
       });
       fireEvent.change(screen.getByLabelText(/confirm password/i), {
-        target: { value: 'password123' },
+        target: { value: 'StrongP@ss123!' },
       });
       fireEvent.click(screen.getByRole('button', { name: /create account/i }));
 
@@ -298,10 +298,10 @@ describe('SignUpPage', () => {
         target: { value: 'test@example.com' },
       });
       fireEvent.change(screen.getByLabelText(/^password$/i), {
-        target: { value: 'password123' },
+        target: { value: 'StrongP@ss123!' },
       });
       fireEvent.change(screen.getByLabelText(/confirm password/i), {
-        target: { value: 'password123' },
+        target: { value: 'StrongP@ss123!' },
       });
       fireEvent.click(screen.getByRole('button', { name: /create account/i }));
 

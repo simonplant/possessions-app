@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createUser } from '@/lib/auth/utils';
 import { logError } from '@/lib/error-logger';
+import { validatePassword } from '@/lib/password-validation';
 
 export async function POST(request: NextRequest) {
   try {
@@ -17,10 +18,15 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Invalid email format' }, { status: 400 });
     }
 
-    // Validate password strength
-    if (password.length < 8) {
+    // Validate password strength using zxcvbn
+    const passwordValidation = validatePassword(password);
+    if (!passwordValidation.isValid) {
       return NextResponse.json(
-        { error: 'Password must be at least 8 characters' },
+        {
+          error: passwordValidation.errors[0] || 'Password does not meet requirements',
+          errors: passwordValidation.errors,
+          suggestions: passwordValidation.suggestions,
+        },
         { status: 400 }
       );
     }

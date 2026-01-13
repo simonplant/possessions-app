@@ -3758,7 +3758,7 @@
         "Optionally integrate zxcvbn for strength scoring",
         "Update signup API validation to enforce new rules"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [],
       "acceptanceCriteria": [
         "Password minimum length increased to 12 characters (or 8 with complexity)",
@@ -3767,7 +3767,7 @@
         "Clear error messages explain password requirements",
         "Existing users not affected (only new signups)"
       ],
-      "status": "todo",
+      "status": "done",
       "readyForSprint": true,
       "groomedAt": "2026-01-12",
       "groomingNotes": "MEDIUM SECURITY: Prevents credential stuffing/dictionary attacks. S item."
@@ -3785,7 +3785,7 @@
         "Add similar limits to other bulk endpoints",
         "Document limits in API documentation"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [],
       "acceptanceCriteria": [
         "Bulk operations limited to maximum 1000 items per request",
@@ -3793,8 +3793,8 @@
         "Error message states the limit",
         "All bulk endpoints have consistent limits"
       ],
-      "status": "todo",
-      "readyForSprint": true,
+      "status": "done",
+      "readyForSprint": false,
       "groomedAt": "2026-01-12",
       "groomingNotes": "MEDIUM SECURITY: Prevents DoS via memory exhaustion. XS item."
     },
@@ -4009,7 +4009,7 @@
         "Test timing attack protection (constant-time responses)",
         "Test race condition handling (simultaneous requests)"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [],
       "acceptanceCriteria": [
         "Forgot-password endpoint returns consistent response regardless of user existence",
@@ -4021,7 +4021,7 @@
         "Response timing is constant (no timing attack)",
         "Simultaneous reset requests handled correctly"
       ],
-      "status": "todo",
+      "status": "done",
       "readyForSprint": true,
       "groomedAt": "2026-01-12",
       "groomingNotes": "CRITICAL: Security-sensitive code untested. Estimated 4 hours. Test both happy path and attack vectors."

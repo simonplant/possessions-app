@@ -1,10 +1,12 @@
 'use client';
 
 import { signIn } from 'next-auth/react';
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { PrivacyScreen } from '@/components/PrivacyScreen';
+import { PasswordStrengthIndicator } from '@/components/PasswordStrengthIndicator';
+import { validatePassword } from '@/lib/password-validation';
 
 type SignupStep = 'privacy' | 'form';
 
@@ -22,6 +24,12 @@ export default function SignUpPage() {
   const [loading, setLoading] = useState(false);
   const [ssoLoading, setSsoLoading] = useState<'google' | 'apple' | null>(null);
 
+  // Validate password client-side for submit button state
+  const passwordValidation = useMemo(() => {
+    if (!password) return { isValid: false };
+    return validatePassword(password);
+  }, [password]);
+
   const handlePrivacyAccept = () => {
     setStep('form');
   };
@@ -37,6 +45,12 @@ export default function SignUpPage() {
     // Validate password confirmation
     if (password !== confirmPassword) {
       setError('Passwords do not match');
+      return;
+    }
+
+    // Validate password strength client-side
+    if (!passwordValidation.isValid) {
+      setError('Please choose a stronger password');
       return;
     }
 
@@ -224,7 +238,7 @@ export default function SignUpPage() {
                       onChange={(e) => setPassword(e.target.value)}
                       className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm text-gray-900 focus:outline-none focus:ring-blue-500 focus:border-blue-500 min-h-[44px]"
                     />
-                    <p className="mt-1 text-sm text-gray-500">Must be at least 8 characters</p>
+                    <PasswordStrengthIndicator password={password} />
                   </div>
 
                   <div>
