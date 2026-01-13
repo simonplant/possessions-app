@@ -4181,7 +4181,7 @@
         "Verify immutability (append-only)",
         "Test actor ID tracking"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [],
       "acceptanceCriteria": [
         "HistoryService has >80% code coverage",
@@ -4192,7 +4192,7 @@
         "Timeline queries return correct chronological order",
         "History survives item location changes"
       ],
-      "status": "todo",
+      "status": "done",
       "readyForSprint": true,
       "groomedAt": "2026-01-12",
       "groomingNotes": "Data integrity service at 0% coverage. Estimated 4 hours."
@@ -4212,7 +4212,7 @@
         "Test coverage calculations",
         "Test policy expiration handling"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [],
       "acceptanceCriteria": [
         "InsuranceService has >80% code coverage",
@@ -4222,7 +4222,7 @@
         "Insurance reports generate accurate totals",
         "Expired policies handled appropriately"
       ],
-      "status": "todo",
+      "status": "done",
       "readyForSprint": true,
       "groomedAt": "2026-01-12",
       "groomingNotes": "Financial data service at 0% coverage. Estimated 4 hours."

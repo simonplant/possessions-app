@@ -1,21 +1,21 @@
 {
-  "sprintId": "sprint-075",
-  "startedAt": "2026-01-13T04:00:00Z",
-  "completedAt": null,
-  "status": "in_progress",
-  "goal": "Add comprehensive test coverage for HistoryService to ensure audit logging integrity and immutability",
+  "sprintId": "sprint-076",
+  "startedAt": "2026-01-13T10:30:00Z",
+  "completedAt": "2026-01-13T16:50:49Z",
+  "status": "completed",
+  "goal": "Add comprehensive test coverage for InsuranceService to ensure policy management, coverage analysis, and report generation work correctly",
   "item": {
-    "id": "TEST-007",
-    "title": "Add tests for HistoryService (audit logging)",
+    "id": "TEST-008",
+    "title": "Add tests for InsuranceService",
     "size": "M",
-    "status": "review",
-    "attempts": 0,
+    "status": "completed",
+    "attempts": 1,
     "maxAttempts": 2,
     "rejectionNotes": null,
-    "selectedAt": "2026-01-13T04:00:00Z",
-    "startedAt": "2026-01-12T19:11:27-07:00",
-    "completedAt": null,
-    "cycleTimeMinutes": null
+    "selectedAt": "2026-01-13T10:30:00Z",
+    "startedAt": "2026-01-12T19:29:51-07:00",
+    "completedAt": "2026-01-13T16:50:49Z",
+    "cycleTimeMinutes": 381
   },
   "flow": [
     "start",
@@ -24,5 +24,5 @@
     "validate",
     "close"
   ],
-  "notes": "Size M - 7 steps, 7 AC. MVP/should testing item. HistoryService is critical data integrity service at 0% coverage. Test logEvent, event types, timeline queries, immutability, and actor tracking."
+  "notes": "Size M - 6 steps, 6 AC. MVP testing item. InsuranceService handles policy CRUD, coverage gaps, policy-item linking, and report generation. Follow existing test patterns from HistoryService tests."
 }

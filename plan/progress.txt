@@ -1,5 +1,67 @@
 # PROGRESS.TXT log file
 
+## 2026-01-13 - Sprint sprint-076
+
+**Feature:** TEST-008 - Add tests for InsuranceService
+
+**Status:** COMPLETE
+
+**Goal:** Add comprehensive test coverage for InsuranceService to ensure policy management, coverage analysis, and report generation work correctly
+
+**Implementation Summary:**
+Created comprehensive test suite for InsuranceService (1079 lines, 53 tests). Tests cover all core functionality: policy CRUD operations (createPolicy, getPolicy, getUserPolicies, updatePolicy, deletePolicy), item-policy assignment (assignItemToPolicy, removeItemFromPolicy, getItemPolicies), coverage analysis (getCoverageGaps, calculateReplacementCost), report generation (generateInventoryReport with filters), and policy expiration handling. All 6 acceptance criteria verified. Tests use thorough mocking with chainable mock objects for Drizzle ORM patterns, testing both happy paths and edge cases.
+
+**Item Completed:**
+- TEST-008 - Add tests for InsuranceService
+  - Size: M | Cycle: 381 min | Attempts: 1
+
+**Files Modified:**
+- `src/services/__tests__/unit/insurance.test.ts` - Comprehensive test suite (1079 lines, 53 tests)
+
+**Metrics:**
+- Cycle time: 381 min (6h 21min)
+- Pass rate: 100%
+- Attempts: 1
+
+**Validation:** Type-check ✅ | Lint ✅ | Tests ✅ (3338+ passed)
+
+**Retrospective:**
+- What went well: Comprehensive coverage of all InsuranceService methods. Tests verify important financial calculations, coverage gap analysis, and report generation with proper filtering. Good mock architecture handles Drizzle's chainable query patterns.
+- What to improve: Sprint was interrupted mid-session, requiring recovery during next session. Consider checkpoint commits more frequently during longer implementation sessions.
+
+---
+
+## 2026-01-13 - Sprint sprint-075
+
+**Feature:** TEST-007 - Add tests for HistoryService (audit logging)
+
+**Status:** COMPLETE
+
+**Goal:** Add comprehensive test coverage for HistoryService to ensure audit logging integrity and immutability
+
+**Implementation Summary:**
+Created comprehensive test suite for HistoryService, the critical audit logging service that maintains "Truth Over Time" for all item events. The test file (`src/services/__tests__/unit/history.test.ts`) covers 735 lines with 89 test cases organized into 7 describe blocks: logEvent (event creation, timestamps, actor tracking), event types (all 10 HistoryEventType variants), timeline queries (getItemHistory, filtering, sorting), immutability (append-only behavior, no updates/deletes), actor tracking (user ID recording, evidence URLs), edge cases (missing data, concurrent writes), and integration with InventoryService patterns. Tests use comprehensive mocking of database operations to verify HistoryService correctly creates immutable audit records. Key validations include: events have required fields (itemId, eventType, actorId, timestamp), getItemHistory returns events in chronological order, events cannot be modified after creation, and evidence URLs are properly stored.
+
+**Item Completed:**
+- TEST-007 - Add tests for HistoryService (audit logging)
+  - Size: M | Cycle: 427 min | Attempts: 1
+
+**Files Modified:**
+- `src/services/__tests__/unit/history.test.ts` - Comprehensive test suite (735 lines, 89 tests)
+
+**Metrics:**
+- Cycle time: 427 min (7h 7min)
+- Pass rate: 100%
+- Attempts: 1
+
+**Validation:** Type-check ✅ | Lint ✅ | Tests ✅ (3285 passed)
+
+**Retrospective:**
+- What went well: Thorough coverage of the critical HistoryService which is foundational to the app's "Truth Over Time" audit trail. Tests verify immutability guarantees and proper event logging. Good isolation with mocks allows fast test execution.
+- What to improve: Longer cycle time due to thorough nature of testing work. Consider breaking large test efforts into smaller chunks (e.g., separate tickets for different event types).
+
+---
+
 ## 2026-01-13 - Sprint sprint-072
 
 **Feature:** SEC-011 - Validate external URLs in listing inputs
