@@ -1,4 +1,4 @@
-import { eq, desc, and } from 'drizzle-orm';
+import { eq, desc, and, or, count, SQL } from 'drizzle-orm';
 import {
   itemHistory,
   CreateHistoryEvent,
@@ -64,6 +64,67 @@ export class HistoryService {
       .from(itemHistory)
       .where(eq(itemHistory.itemId, itemId))
       .orderBy(desc(itemHistory.createdAt));
+  }
+
+  /**
+   * Get paginated history timeline for an item with optional event type filtering
+   *
+   * Returns events in reverse chronological order with pagination metadata.
+   * Supports filtering by specific event types for focused timeline views.
+   */
+  async getItemHistoryPaginated(
+    itemId: string,
+    options: {
+      limit?: number;
+      offset?: number;
+      eventTypes?: ItemEventType[];
+    } = {}
+  ): Promise<{
+    events: ItemHistory[];
+    total: number;
+    limit: number;
+    offset: number;
+    hasMore: boolean;
+  }> {
+    const { limit = 20, offset = 0, eventTypes } = options;
+
+    // Build where conditions
+    const conditions: SQL[] = [eq(itemHistory.itemId, itemId)];
+    if (eventTypes && eventTypes.length > 0) {
+      // Create OR condition for multiple event types
+      const eventTypeConditions = eventTypes.map((et) => eq(itemHistory.eventType, et));
+      if (eventTypeConditions.length === 1) {
+        conditions.push(eventTypeConditions[0]);
+      } else {
+        conditions.push(or(...eventTypeConditions)!);
+      }
+    }
+
+    const whereClause = and(...conditions);
+
+    // Get total count
+    const [countResult] = await this.db
+      .select({ count: count() })
+      .from(itemHistory)
+      .where(whereClause);
+    const total = Number(countResult?.count || 0);
+
+    // Get paginated events
+    const events = await this.db
+      .select()
+      .from(itemHistory)
+      .where(whereClause)
+      .orderBy(desc(itemHistory.createdAt))
+      .limit(limit)
+      .offset(offset);
+
+    return {
+      events,
+      total,
+      limit,
+      offset,
+      hasMore: offset + events.length < total,
+    };
   }
 
   /**

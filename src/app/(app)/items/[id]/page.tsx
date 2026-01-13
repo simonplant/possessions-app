@@ -8,6 +8,7 @@ import Image from 'next/image';
 import { DeleteItemButton } from './DeleteItemButton';
 import { AnalyzeButton } from './AnalyzeButton';
 import { ValuationHistory } from './ValuationHistory';
+import { ItemHistoryTimeline } from './ItemHistoryTimeline';
 import { ItemActions } from './ItemActions';
 import { CompleteDraftButton } from './CompleteDraftButton';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -309,6 +310,9 @@ export default async function ItemDetailPage({ params }: { params: Promise<{ id:
 
       {/* Valuation History */}
       <ValuationHistory itemId={item.id} currentValue={item.currentValue} />
+
+      {/* Item History Timeline */}
+      <ItemHistoryTimeline itemId={item.id} />
     </div>
   );
 }

@@ -339,6 +339,23 @@ export class InventoryService {
     return await this.historyService.getItemHistory(itemId);
   }
 
+  /**
+   * Get paginated item history with optional event type filtering
+   */
+  async getItemHistoryPaginated(
+    itemId: string,
+    options: {
+      limit?: number;
+      offset?: number;
+      eventTypes?: string[];
+    } = {}
+  ) {
+    return await this.historyService.getItemHistoryPaginated(itemId, {
+      ...options,
+      eventTypes: options.eventTypes as import('@/db/schema/item-history').ItemEventType[],
+    });
+  }
+
   // ========================================
   // Lifecycle Workflows
   // ========================================
