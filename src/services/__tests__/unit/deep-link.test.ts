@@ -5,6 +5,9 @@ import { DeepLinkService } from '../../deep-link';
  * INTEG-002: Deep linking service - Generate tracked links to partners
  */
 
+// Configure allowed redirect domains for tests
+process.env.ALLOWED_REDIRECT_DOMAINS = 'partner.example.com';
+
 // Mock database
 const mockDb = {
   query: {

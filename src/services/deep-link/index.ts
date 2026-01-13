@@ -17,6 +17,7 @@ import {
 } from '@/db/schema';
 import { eq, and, desc, sql, gte, lt } from 'drizzle-orm';
 import { logError, logWarning } from '@/lib/error-logger';
+import { validateRedirectUrl } from '@/lib/url-validation';
 
 /**
  * Deep Linking Service
@@ -386,6 +387,17 @@ export class DeepLinkService {
         .update(generatedDeepLinks)
         .set({ status: 'exhausted', updatedAt: new Date() })
         .where(eq(generatedDeepLinks.id, deepLink.id));
+      return null;
+    }
+
+    // Validate stored URLs are still allowed (defense-in-depth)
+    const webValidation = validateRedirectUrl(deepLink.webUrl);
+    if (!webValidation.valid) {
+      logWarning('Stored deep link URL failed domain validation', {
+        componentName: 'DeepLinkService',
+        userAction: 'resolveShortCode',
+        metadata: { shortCode, webUrl: deepLink.webUrl, error: webValidation.error },
+      });
       return null;
     }
 
@@ -869,16 +881,40 @@ export class DeepLinkService {
     let webUrl = template?.webUrlTemplate || partner.websiteUrl || '';
     webUrl = this.substituteTemplate(webUrl, paramValues);
 
+    // Validate web URL domain is whitelisted
+    if (webUrl) {
+      const webValidation = validateRedirectUrl(webUrl);
+      if (!webValidation.valid) {
+        throw new Error(`Web URL validation failed: ${webValidation.error}`);
+      }
+    }
+
     // Build iOS URL
     let iosUrl: string | undefined;
     if (template?.iosUrlTemplate) {
       iosUrl = this.substituteTemplate(template.iosUrlTemplate, paramValues);
+      // Validate iOS URL domain is whitelisted (only for http/https URLs)
+      // Native app schemes (e.g., partnerapp://) don't need web redirect validation
+      if (iosUrl.startsWith('http://') || iosUrl.startsWith('https://')) {
+        const iosValidation = validateRedirectUrl(iosUrl);
+        if (!iosValidation.valid) {
+          throw new Error(`iOS URL validation failed: ${iosValidation.error}`);
+        }
+      }
     }
 
     // Build Android URL
     let androidUrl: string | undefined;
     if (template?.androidUrlTemplate) {
       androidUrl = this.substituteTemplate(template.androidUrlTemplate, paramValues);
+      // Validate Android URL domain is whitelisted (only for http/https URLs)
+      // Intent URLs (e.g., intent://) and native schemes don't need web redirect validation
+      if (androidUrl.startsWith('http://') || androidUrl.startsWith('https://')) {
+        const androidValidation = validateRedirectUrl(androidUrl);
+        if (!androidValidation.valid) {
+          throw new Error(`Android URL validation failed: ${androidValidation.error}`);
+        }
+      }
     }
 
     return { web: webUrl, ios: iosUrl, android: androidUrl };

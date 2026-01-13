@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { ServiceFactory } from '@/lib/service-factory';
 import { withAuth, parseJsonBody, ApiError } from '@/lib/api/middleware';
 import { IntegrationContext } from '@/services/integration';
+import { validateRedirectUrl } from '@/lib/url-validation';
 
 /**
  * Integration Click Tracking API
@@ -43,11 +44,10 @@ export const POST = withAuth(async (request, { userId }) => {
     return ApiError.badRequest('sourceType is required');
   }
 
-  // Validate targetUrl is a valid URL
-  try {
-    new URL(body.targetUrl);
-  } catch {
-    return ApiError.badRequest('targetUrl must be a valid URL');
+  // Validate targetUrl is a valid URL and domain is whitelisted
+  const urlValidation = validateRedirectUrl(body.targetUrl);
+  if (!urlValidation.valid) {
+    return ApiError.badRequest(urlValidation.error || 'Invalid targetUrl');
   }
 
   // Verify partner exists and is active

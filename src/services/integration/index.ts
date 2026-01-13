@@ -18,6 +18,7 @@ import {
   PartnerStatus,
 } from '@/db/schema';
 import { eq, and, desc, sql, gte, lte } from 'drizzle-orm';
+import { assertRedirectUrlAllowed } from '@/lib/url-validation';
 
 /**
  * Integration Service
@@ -236,6 +237,9 @@ export class IntegrationService {
     if (!partner || partner.status !== 'active') {
       throw new Error(`Partner not found or inactive: ${params.partnerId}`);
     }
+
+    // Validate target URL domain is whitelisted (defense-in-depth)
+    assertRedirectUrlAllowed(params.targetUrl);
 
     // Build affiliate parameters
     const affiliateParams: Record<string, string> = {};

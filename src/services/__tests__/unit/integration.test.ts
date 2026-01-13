@@ -11,6 +11,9 @@
  * - Rate limiting and retry with backoff
  */
 
+// Configure allowed redirect domains for tests (SEC-007)
+process.env.ALLOWED_REDIRECT_DOMAINS = 'amazon.com,example.com';
+
 import { IntegrationService } from '@/services/integration';
 import type { Partner, AbVariant, PartnerType } from '@/db/schema';
 
