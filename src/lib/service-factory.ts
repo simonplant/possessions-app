@@ -36,6 +36,7 @@ import { ReconciliationService } from '@/services/reconciliation';
 import { DuplicateDetectionService } from '@/services/duplicate-detection';
 import { DuplicateMergeService } from '@/services/duplicate-merge';
 import { SeedService } from '@/services/seed';
+import { BulkEditService } from '@/services/bulk-edit';
 
 /**
  * Service Factory
@@ -211,5 +212,9 @@ export class ServiceFactory {
 
   getSeedService(): SeedService {
     return new SeedService(this.database);
+  }
+
+  getBulkEditService(): BulkEditService {
+    return new BulkEditService(this.database);
   }
 }

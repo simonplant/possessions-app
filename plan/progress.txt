@@ -3113,3 +3113,40 @@ Created environment-aware CSP configuration that conditionally includes unsafe-e
 - What to improve: Consider documenting CSP configuration in CLAUDE.md for future security work.
 
 ---
+
+## 2026-01-13 - Sprint 077
+
+**Feature:** CONTAINER-002 - Container external photo - Capture sealed container appearance
+
+**Status:** COMPLETE
+
+**Goal:** Add container external photo capture during seal flow to improve visual identification during moves and retrieval
+
+**Implementation Summary:**
+Added externalPhotoUrl field to container schema to store photos of sealed containers. Updated the seal API endpoint to accept optional photo URL parameter. Enhanced ContainerCard component to display external photo prominently when available. Updated container detail page to show the external photo in hero section. This feature helps users visually identify sealed containers during moves and storage retrieval.
+
+**Item Completed:**
+- CONTAINER-002 - Container external photo - Capture sealed container appearance
+  - Size: S | Cycle: 6 min | Attempts: 1
+
+**Files Modified:**
+- `src/db/schema/containers.ts` - Added externalPhotoUrl field
+- `src/app/api/containers/[id]/seal/route.ts` - Accept photo URL during seal operation
+- `src/components/ContainerCard.tsx` - Display external photo prominently
+- `src/components/__tests__/ContainerCard.test.tsx` - Tests for external photo display
+- `src/app/(app)/containers/[id]/page.tsx` - Show external photo on detail page
+- `src/services/inventory/index.ts` - Handle external photo in seal operation
+- `src/services/__tests__/integration/api-containers.test.ts` - Integration tests
+
+**Metrics:**
+- Cycle time: 6 min
+- Pass rate: 100%
+- Attempts: 1
+
+**Validation:** Type-check ✅ | Lint ✅ | Tests ✅ (3344 passed)
+
+**Retrospective:**
+- What went well: S-sized item completed efficiently (6 min). Clean integration with existing seal flow - photo capture is optional so no breaking changes. Photo displays prominently on both card and detail page for better UX during moves.
+- What to improve: Consider adding a dedicated capture prompt in the UI when sealing (currently relies on API parameter). Could also support multiple external photos for different angles.
+
+---

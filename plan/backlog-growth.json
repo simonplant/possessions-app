@@ -835,7 +835,7 @@
         "All code passes TypeScript strict mode without errors",
         "Invalid input returns appropriate error response"
       ],
-      "status": "todo",
+      "status": "in_progress",
       "readyForSprint": true,
       "groomedAt": "2026-01-10",
       "groomingNotes": "Ready for sprint. All dependencies satisfied."
@@ -3333,7 +3333,7 @@
         "Display container photo on container card",
         "Use for visual identification during moves"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "B3-001",
         "B1-001"
@@ -3349,7 +3349,7 @@
         "All code passes TypeScript strict mode without errors",
         "Integration tests verify photo capture in seal flow"
       ],
-      "status": "todo",
+      "status": "done",
       "readyForSprint": true,
       "groomedAt": "2026-01-10",
       "groomingNotes": "Ready for sprint. All dependencies satisfied."
