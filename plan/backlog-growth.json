@@ -3155,7 +3155,7 @@
         "Sort results by confidence by default",
         "Allow filtering to high-confidence only"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "D1-003",
         "D2-001"
@@ -3172,7 +3172,7 @@
         "All code passes TypeScript strict mode without errors",
         "Unit tests verify confidence calculation"
       ],
-      "status": "todo",
+      "status": "done",
       "readyForSprint": true,
       "groomedAt": "2026-01-10",
       "groomingNotes": "Ready for sprint. All dependencies satisfied."

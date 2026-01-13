@@ -1,15 +1,16 @@
 /**
  * Health Check API Route Tests
  * DEPLOY-002: Health check endpoint - Database and Redis connectivity check
+ * SEC-013: Remove version info from unauthenticated /api/health
  *
  * Tests cover:
  * - Returns 200 when all services healthy
  * - Returns 503 when database unreachable
  * - Returns 503 when Redis unreachable
  * - Response includes timestamp in ISO 8601 format
- * - Response includes individual check results
+ * - Unauthenticated: returns only status and timestamp (public)
+ * - Authenticated: returns detailed info (version, uptime, checks)
  * - Endpoint responds within 5 seconds (timeout handling)
- * - Endpoint does not require authentication
  * - Health check does not create database load
  */
 
@@ -29,10 +30,16 @@ jest.mock('ioredis', () => {
   }));
 });
 
+// Mock auth
+jest.mock('@/lib/auth/config', () => ({
+  auth: jest.fn(),
+}));
+
 describe('/api/health', () => {
   let GET: () => Promise<Response>;
   let mockDbExecute: jest.Mock;
   let mockRedis: jest.Mock;
+  let mockAuth: jest.Mock;
 
   beforeEach(async () => {
     jest.resetModules();
@@ -54,6 +61,11 @@ describe('/api/health', () => {
       quit: jest.fn().mockResolvedValue(undefined),
     }));
 
+    // Get auth mock - default to unauthenticated
+    const authConfig = await import('@/lib/auth/config');
+    mockAuth = authConfig.auth as jest.Mock;
+    mockAuth.mockResolvedValue(null);
+
     // Import the route handler fresh for each test
     const route = await import('../route');
     GET = route.GET;
@@ -63,7 +75,11 @@ describe('/api/health', () => {
     delete process.env.REDIS_URL;
   });
 
-  describe('Healthy state', () => {
+  describe('Unauthenticated (public) response', () => {
+    beforeEach(() => {
+      mockAuth.mockResolvedValue(null);
+    });
+
     it('returns 200 when all services are healthy', async () => {
       const response = await GET();
 
@@ -79,6 +95,58 @@ describe('/api/health', () => {
 
       expect(data.timestamp).toBeDefined();
       // ISO 8601 format: YYYY-MM-DDTHH:mm:ss.sssZ
+      expect(new Date(data.timestamp).toISOString()).toBe(data.timestamp);
+    });
+
+    it('returns only status and timestamp (no version, uptime, or checks)', async () => {
+      const response = await GET();
+      const data = await response.json();
+
+      // Should have status and timestamp
+      expect(data.status).toBeDefined();
+      expect(data.timestamp).toBeDefined();
+
+      // Should NOT have detailed info
+      expect(data.version).toBeUndefined();
+      expect(data.uptime).toBeUndefined();
+      expect(data.checks).toBeUndefined();
+    });
+
+    it('returns 503 when database is unreachable', async () => {
+      mockDbExecute.mockRejectedValue(new Error('Connection refused'));
+
+      const response = await GET();
+
+      expect(response.status).toBe(503);
+
+      const data = await response.json();
+      expect(data.status).toBe('degraded');
+      // No detailed error info exposed
+      expect(data.checks).toBeUndefined();
+    });
+  });
+
+  describe('Authenticated (detailed) response', () => {
+    beforeEach(() => {
+      mockAuth.mockResolvedValue({
+        user: { id: 'user-123', email: 'test@example.com' },
+      });
+    });
+
+    it('returns 200 when all services are healthy', async () => {
+      const response = await GET();
+
+      expect(response.status).toBe(200);
+
+      const data = await response.json();
+      expect(data.status).toBe('healthy');
+    });
+
+    it('includes timestamp in ISO 8601 format', async () => {
+      const response = await GET();
+      const data = await response.json();
+
+      expect(data.timestamp).toBeDefined();
       expect(new Date(data.timestamp).toISOString()).toBe(data.timestamp);
     });
 
@@ -125,19 +193,6 @@ describe('/api/health', () => {
       expect(typeof data.uptime).toBe('number');
       expect(data.uptime).toBeGreaterThanOrEqual(0);
     });
-  });
-
-  describe('Database unhealthy state', () => {
-    it('returns 503 when database is unreachable', async () => {
-      mockDbExecute.mockRejectedValue(new Error('Connection refused'));
-
-      const response = await GET();
-
-      expect(response.status).toBe(503);
-
-      const data = await response.json();
-      expect(data.status).toBe('degraded');
-    });
 
     it('includes error message for database failure', async () => {
       mockDbExecute.mockRejectedValue(new Error('Connection refused'));
@@ -163,6 +218,37 @@ describe('/api/health', () => {
       );
       expect(typeof dbCheck.latencyMs).toBe('number');
     });
+
+    it('has correct detailed response structure', async () => {
+      const response = await GET();
+      const data = await response.json();
+
+      expect(data).toHaveProperty('status');
+      expect(data).toHaveProperty('timestamp');
+      expect(data).toHaveProperty('version');
+      expect(data).toHaveProperty('uptime');
+      expect(data).toHaveProperty('checks');
+    });
+  });
+
+  describe('Database unhealthy state', () => {
+    beforeEach(() => {
+      // Use authenticated to see detailed errors
+      mockAuth.mockResolvedValue({
+        user: { id: 'user-123', email: 'test@example.com' },
+      });
+    });
+
+    it('returns 503 when database is unreachable', async () => {
+      mockDbExecute.mockRejectedValue(new Error('Connection refused'));
+
+      const response = await GET();
+
+      expect(response.status).toBe(503);
+
+      const data = await response.json();
+      expect(data.status).toBe('degraded');
+    });
   });
 
   describe('Redis unhealthy state', () => {
@@ -185,6 +271,10 @@ describe('/api/health', () => {
         }));
       });
 
+      jest.mock('@/lib/auth/config', () => ({
+        auth: jest.fn().mockResolvedValue(null),
+      }));
+
       const route = await import('../route');
       const response = await route.GET();
 
@@ -194,11 +284,16 @@ describe('/api/health', () => {
       expect(data.status).toBe('degraded');
     });
 
-    it('reports unhealthy when REDIS_URL not configured', async () => {
+    it('reports unhealthy when REDIS_URL not configured (authenticated view)', async () => {
       delete process.env.REDIS_URL;
 
       // Re-import route to get fresh environment
       jest.resetModules();
+      jest.mock('@/lib/auth/config', () => ({
+        auth: jest.fn().mockResolvedValue({
+          user: { id: 'user-123', email: 'test@example.com' },
+        }),
+      }));
       const dbClient = await import('@/db/client');
       (dbClient.db.execute as jest.Mock).mockResolvedValue([{ '?column?': 1 }]);
       const route = await import('../route');
@@ -232,6 +327,10 @@ describe('/api/health', () => {
         }));
       });
 
+      jest.mock('@/lib/auth/config', () => ({
+        auth: jest.fn().mockResolvedValue(null),
+      }));
+
       const route = await import('../route');
       const response = await route.GET();
 
@@ -249,25 +348,32 @@ describe('/api/health', () => {
       expect(response.headers.get('content-type')).toContain('application/json');
     });
 
-    it('has correct response structure', async () => {
+    it('public response has minimal structure', async () => {
+      mockAuth.mockResolvedValue(null);
       const response = await GET();
       const data = await response.json();
 
-      expect(data).toHaveProperty('status');
-      expect(data).toHaveProperty('timestamp');
-      expect(data).toHaveProperty('version');
-      expect(data).toHaveProperty('uptime');
-      expect(data).toHaveProperty('checks');
+      // Only status and timestamp for public
+      expect(Object.keys(data).sort()).toEqual(['status', 'timestamp']);
     });
   });
 
-  describe('No authentication required', () => {
-    it('responds without authentication headers', async () => {
-      // Request without any auth headers - GET takes no arguments
+  describe('Public monitoring access', () => {
+    it('responds without authentication (for load balancers)', async () => {
+      mockAuth.mockResolvedValue(null);
       const response = await GET();
 
-      // Should still respond (not 401 or 403)
+      // Should respond with 200 or 503 (not 401 or 403)
       expect([200, 503]).toContain(response.status);
+    });
+
+    it('returns status for monitoring even when unauthenticated', async () => {
+      mockAuth.mockResolvedValue(null);
+      const response = await GET();
+      const data = await response.json();
+
+      expect(data.status).toBeDefined();
+      expect(['healthy', 'degraded', 'unhealthy']).toContain(data.status);
     });
   });
 
@@ -302,6 +408,10 @@ describe('/api/health', () => {
         }));
       });
 
+      jest.mock('@/lib/auth/config', () => ({
+        auth: jest.fn().mockResolvedValue(null),
+      }));
+
       const route = await import('../route');
       await route.GET();
 
@@ -333,6 +443,9 @@ describe('/api/health', () => {
       delete process.env.REDIS_URL;
 
       jest.resetModules();
+      jest.mock('@/lib/auth/config', () => ({
+        auth: jest.fn().mockResolvedValue(null),
+      }));
       const dbClient = await import('@/db/client');
       (dbClient.db.execute as jest.Mock).mockRejectedValue(
         new Error('DB error')
