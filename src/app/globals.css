@@ -262,3 +262,112 @@
     outline-offset: 3px !important;
   }
 }
+
+/* Reduced Motion Mode - respects prefers-reduced-motion: reduce */
+@media (prefers-reduced-motion: reduce) {
+  /* Disable all CSS animations */
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  /* Replace spinning loaders with static opacity pulse */
+  .animate-spin {
+    animation: none !important;
+  }
+
+  /* Replace bouncing animations with static state */
+  .animate-bounce {
+    animation: none !important;
+  }
+
+  /* Replace ping animations (used for notifications) */
+  .animate-ping {
+    animation: none !important;
+    opacity: 0.75;
+  }
+
+  /* Skeleton loaders: use subtle opacity pulse instead of shimmer */
+  .animate-pulse {
+    animation: reduced-motion-pulse 2s ease-in-out infinite !important;
+  }
+
+  @keyframes reduced-motion-pulse {
+    0%,
+    100% {
+      opacity: 0.6;
+    }
+    50% {
+      opacity: 1;
+    }
+  }
+
+  /* Ensure dialog/sheet animations are instant */
+  [data-state='open'],
+  [data-state='closed'] {
+    animation-duration: 0.01ms !important;
+  }
+
+  /* Remove zoom animations from dialogs */
+  .data-\[state\=open\]\:animate-in,
+  .data-\[state\=closed\]\:animate-out {
+    animation: none !important;
+  }
+
+  /* Ensure transitions are near-instant (<100ms as per AC) */
+  .transition,
+  .transition-all,
+  .transition-colors,
+  .transition-opacity,
+  .transition-shadow,
+  .transition-transform {
+    transition-duration: 50ms !important;
+  }
+}
+
+/* Manual reduced motion override via data attribute */
+[data-reduce-motion='true'] *,
+[data-reduce-motion='true'] *::before,
+[data-reduce-motion='true'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+[data-reduce-motion='true'] .animate-spin,
+[data-reduce-motion='true'] .animate-bounce,
+[data-reduce-motion='true'] .animate-ping {
+  animation: none !important;
+}
+
+[data-reduce-motion='true'] .animate-ping {
+  opacity: 0.75;
+}
+
+[data-reduce-motion='true'] .animate-pulse {
+  animation: reduced-motion-pulse 2s ease-in-out infinite !important;
+}
+
+[data-reduce-motion='true'] [data-state='open'],
+[data-reduce-motion='true'] [data-state='closed'] {
+  animation-duration: 0.01ms !important;
+}
+
+[data-reduce-motion='true'] .data-\[state\=open\]\:animate-in,
+[data-reduce-motion='true'] .data-\[state\=closed\]\:animate-out {
+  animation: none !important;
+}
+
+[data-reduce-motion='true'] .transition,
+[data-reduce-motion='true'] .transition-all,
+[data-reduce-motion='true'] .transition-colors,
+[data-reduce-motion='true'] .transition-opacity,
+[data-reduce-motion='true'] .transition-shadow,
+[data-reduce-motion='true'] .transition-transform {
+  transition-duration: 50ms !important;
+}

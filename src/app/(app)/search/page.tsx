@@ -15,6 +15,10 @@ import {
   ActiveFilterBadges,
   SearchFilterState,
 } from '@/components/SearchFilters';
+import {
+  SearchConfidenceIndicator,
+  isHighSearchConfidence,
+} from '@/components/SearchConfidenceIndicator';
 
 interface SearchResult {
   id: string;
@@ -41,6 +45,46 @@ interface Building {
   name: string;
 }
 
+/**
+ * SEARCH-001: Highlight matched search terms in text
+ * Returns JSX with matched portions wrapped in <mark> tags
+ */
+function highlightMatchedTerms(text: string, query: string): React.ReactNode {
+  if (!query.trim() || !text) {
+    return text;
+  }
+
+  // Split query into terms and escape regex special chars
+  const terms = query.trim().split(/\s+/).filter(Boolean);
+  if (terms.length === 0) return text;
+
+  // Create regex pattern for all terms (case-insensitive)
+  const escapedTerms = terms.map(term =>
+    term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  );
+  const pattern = new RegExp(`(${escapedTerms.join('|')})`, 'gi');
+
+  // Split text by matches and map to React elements
+  const parts = text.split(pattern);
+
+  return parts.map((part, index) => {
+    const isMatch = terms.some(
+      term => part.toLowerCase() === term.toLowerCase()
+    );
+    if (isMatch) {
+      return (
+        <mark
+          key={index}
+          className="bg-yellow-200 dark:bg-yellow-800/50 rounded px-0.5"
+        >
+          {part}
+        </mark>
+      );
+    }
+    return part;
+  });
+}
+
 function SearchPageContent() {
   const urlSearchParams = useSearchParams();
 
@@ -59,6 +103,12 @@ function SearchPageContent() {
   const [filters, setFilters] = useState<SearchFilterState>({});
   const [activeFilterCount, setActiveFilterCount] = useState(0);
   const [buildings, setBuildings] = useState<Building[]>([]);
+
+  // SEARCH-001: High confidence only filter
+  const [highConfidenceOnly, setHighConfidenceOnly] = useState(false);
+
+  // SEARCH-001: "Did you mean..." suggestions for zero results
+  const [suggestions, setSuggestions] = useState<string[]>([]);
 
   // WF-016: Newly added item from search
   const [newlyAddedItem, setNewlyAddedItem] = useState<SearchResult | null>(null);
@@ -164,6 +214,7 @@ function SearchPageContent() {
         setSearchResults([]);
         setSearchTime(null);
         setActiveFilterCount(0);
+        setSuggestions([]);
         return;
       }
 
@@ -172,13 +223,22 @@ function SearchPageContent() {
         const response = await fetch(buildSearchUrl(debouncedQuery));
         if (response.ok) {
           const data = await response.json();
-          setSearchResults(data.results || []);
+          const results = data.results || [];
+          setSearchResults(results);
           setSearchTime(data.searchTimeMs);
           setActiveFilterCount(data.activeFilterCount || 0);
+
+          // SEARCH-001: Generate suggestions for zero results
+          if (results.length === 0 && debouncedQuery.trim()) {
+            setSuggestions(data.suggestions || []);
+          } else {
+            setSuggestions([]);
+          }
         }
       } catch {
         // Silently handle errors
         setSearchResults([]);
+        setSuggestions([]);
       } finally {
         setIsSearching(false);
       }
@@ -209,21 +269,6 @@ function SearchPageContent() {
     }
   };
 
-  const getMatchTypeBadge = (matchType: string) => {
-    switch (matchType) {
-      case 'exact':
-        return { label: 'Exact', variant: 'default' as const };
-      case 'prefix':
-        return { label: 'Partial', variant: 'secondary' as const };
-      case 'synonym':
-        return { label: 'Similar', variant: 'outline' as const };
-      case 'fuzzy':
-        return { label: 'Fuzzy', variant: 'outline' as const };
-      default:
-        return { label: 'Match', variant: 'outline' as const };
-    }
-  };
-
   // Filter handlers (D1-004)
   const handleFiltersChange = (newFilters: SearchFilterState) => {
     setFilters(newFilters);
@@ -248,6 +293,11 @@ function SearchPageContent() {
     filters.minValue !== undefined ||
     filters.maxValue !== undefined;
   const showSearchResults = searchQuery.trim().length > 0 || hasActiveFilters;
+
+  // SEARCH-001: Filter results by high confidence if toggle is active
+  const filteredResults = highConfidenceOnly
+    ? searchResults.filter(r => isHighSearchConfidence(r.matchScore))
+    : searchResults;
 
   return (
     <div className="space-y-6">
@@ -337,6 +387,27 @@ function SearchPageContent() {
               buildings={buildings}
             />
           )}
+
+          {/* SEARCH-001: High confidence only toggle */}
+          {showSearchResults && searchResults.length > 0 && (
+            <div className="flex items-center gap-2">
+              <Button
+                variant={highConfidenceOnly ? 'default' : 'outline'}
+                size="sm"
+                onClick={() => setHighConfidenceOnly(!highConfidenceOnly)}
+                className="min-h-[36px]"
+                aria-pressed={highConfidenceOnly}
+                data-testid="high-confidence-toggle"
+              >
+                High confidence only
+                {highConfidenceOnly && searchResults.length !== filteredResults.length && (
+                  <Badge variant="secondary" className="ml-2 text-xs">
+                    {filteredResults.length}/{searchResults.length}
+                  </Badge>
+                )}
+              </Button>
+            </div>
+          )}
           {/* Status region for screen readers - AC3 */}
           <div
             id="search-status"
@@ -388,16 +459,15 @@ function SearchPageContent() {
                   </div>
                 ))}
               </div>
-            ) : searchResults.length > 0 ? (
+            ) : filteredResults.length > 0 ? (
               <ul className="space-y-2" role="list" aria-labelledby="search-results-heading">
-                {searchResults.map((result) => {
-                  const matchBadge = getMatchTypeBadge(result.matchType);
+                {filteredResults.map((result) => {
                   return (
                     <li key={result.id} role="listitem">
                       <Link
                         href={`/items/${result.id}`}
                         className="flex items-center justify-between p-3 rounded-lg hover:bg-accent/50 transition-colors min-h-[44px]"
-                        aria-label={`View ${result.name}, ${result.category || 'Uncategorized'}, ${(result.state || 'unknown').toLowerCase()}`}
+                        aria-label={`View ${result.name}, ${result.category || 'Uncategorized'}, ${(result.state || 'unknown').toLowerCase()}, confidence ${Math.round(result.matchScore)}%`}
                       >
                         <div className="flex items-center gap-3 flex-1 min-w-0">
                           <div
@@ -417,7 +487,10 @@ function SearchPageContent() {
                             )}
                           </div>
                           <div className="flex-1 min-w-0">
-                            <p className="font-medium truncate">{result.name}</p>
+                            {/* SEARCH-001: Highlight matched terms in result name */}
+                            <p className="font-medium truncate">
+                              {highlightMatchedTerms(result.name, debouncedQuery)}
+                            </p>
                             <p className="text-sm text-muted-foreground truncate">
                               {result.category || 'Uncategorized'}
                               {result.matchType === 'synonym' && (
@@ -429,11 +502,12 @@ function SearchPageContent() {
                           </div>
                         </div>
                         <div className="flex items-center gap-2 ml-2 flex-shrink-0">
-                          {result.matchType !== 'exact' && (
-                            <Badge variant={matchBadge.variant} className="text-xs">
-                              {matchBadge.label}
-                            </Badge>
-                          )}
+                          {/* SEARCH-001: Confidence indicator */}
+                          <SearchConfidenceIndicator
+                            matchScore={result.matchScore}
+                            showPercentage={true}
+                            size="sm"
+                          />
                           <Badge variant={getStateBadge(result.state)}>
                             {(result.state || 'unknown').toLowerCase()}
                           </Badge>
@@ -443,6 +517,28 @@ function SearchPageContent() {
                   );
                 })}
               </ul>
+            ) : searchResults.length > 0 && highConfidenceOnly ? (
+              // SEARCH-001: When filtering hides all results
+              <div className="text-center py-8" role="status">
+                <SearchIcon
+                  className="h-12 w-12 mx-auto text-muted-foreground mb-3"
+                  aria-hidden="true"
+                />
+                <p className="text-muted-foreground">
+                  No high-confidence matches found
+                </p>
+                <p className="text-sm text-muted-foreground mt-1">
+                  {searchResults.length} lower-confidence result{searchResults.length !== 1 ? 's' : ''} hidden
+                </p>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setHighConfidenceOnly(false)}
+                  className="mt-4 min-h-[44px]"
+                >
+                  Show all results
+                </Button>
+              </div>
             ) : (
               <div className="text-center py-8" role="status">
                 <SearchIcon
@@ -459,6 +555,27 @@ function SearchPageContent() {
                     ? 'Try adjusting your filters or clearing them'
                     : 'Try a different search term or check the spelling'}
                 </p>
+
+                {/* SEARCH-001: "Did you mean..." suggestions */}
+                {suggestions.length > 0 && (
+                  <div className="mt-4" data-testid="search-suggestions">
+                    <p className="text-sm text-muted-foreground mb-2">Did you mean:</p>
+                    <div className="flex flex-wrap justify-center gap-2">
+                      {suggestions.map((suggestion) => (
+                        <Button
+                          key={suggestion}
+                          variant="outline"
+                          size="sm"
+                          onClick={() => setSearchQuery(suggestion)}
+                          className="min-h-[36px]"
+                        >
+                          {suggestion}
+                        </Button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
                 {hasActiveFilters && (
                   <button
                     onClick={clearAllFilters}

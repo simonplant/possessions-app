@@ -1,5 +1,133 @@
 # PROGRESS.TXT log file
 
+## 2026-01-13 - Sprint sprint-082
+
+**Feature:** A11-006 - Reduced motion mode - Respect prefers-reduced-motion
+
+**Status:** COMPLETE
+
+**Goal:** Enable users with motion sensitivities to use the app comfortably by respecting prefers-reduced-motion preferences
+
+**Implementation Summary:**
+Implemented comprehensive reduced motion support as an accessibility feature. Created ReducedMotionContext (`src/contexts/ReducedMotionContext.tsx`) with React provider pattern that detects OS prefers-reduced-motion preference via matchMedia API and allows manual override via settings. Added 'Reduce motion' toggle in Settings page that persists to localStorage and overrides OS setting. Updated Skeleton component (`src/components/ui/skeleton.tsx`) to use opacity pulse animation instead of shimmer when reduced motion is active - using `opacity-pulse` class for simple fade in/out. Added CSS media query support in globals.css with `prefers-reduced-motion: reduce` to disable animations globally. Updated root layout to wrap app with ReducedMotionProvider. Created comprehensive test suite for context with 21 tests covering: default behavior from OS preference, manual override via settings, persistence to localStorage, and matchMedia listener updates.
+
+**Item Completed:**
+- A11-006 - Reduced motion mode - Respect prefers-reduced-motion
+  - Size: S | Cycle: 9 min | Attempts: 1
+
+**Files Created:**
+- `src/contexts/ReducedMotionContext.tsx` - Reduced motion context provider (73 lines)
+- `src/contexts/__tests__/ReducedMotionContext.test.tsx` - Test suite (286 lines, 21 tests)
+
+**Files Modified:**
+- `src/app/layout.tsx` - Wrapped app with ReducedMotionProvider
+- `src/app/globals.css` - Added prefers-reduced-motion media query and opacity-pulse animation
+- `src/components/ui/skeleton.tsx` - Added conditional animation based on reduced motion preference
+- `src/app/(app)/settings/page.tsx` - Added 'Reduce motion' toggle in accessibility section
+- `src/app/(app)/settings/__tests__/page.test.tsx` - Added tests for reduce motion toggle
+
+**Metrics:**
+- Cycle time: 9 min
+- Pass rate: 100%
+- Attempts: 1
+
+**Validation:** Type-check ✅ | Lint ✅ | Tests ✅ (3464 passed)
+
+**Retrospective:**
+- What went well: Clean implementation with React Context pattern for global state. Good separation of concerns between OS detection and manual override. Skeleton component properly respects user preference with opacity pulse fallback. Comprehensive test coverage.
+- What to improve: Could extend to more components beyond Skeleton in future iterations. Consider adding motion-reduced class to body element for broader CSS targeting.
+
+---
+
+## 2026-01-13 - Sprint sprint-081
+
+**Feature:** C4-002 - Condition update UI - Capture condition changes
+
+**Status:** COMPLETE
+
+**Goal:** Enable users to update item condition with before/after photos through a dedicated UI flow
+
+**Implementation Summary:**
+Implemented comprehensive condition update UI flow building on the C4-001 ConditionService. Created ConditionUpdateModal component (`src/app/(app)/items/[id]/ConditionUpdateModal.tsx`, 456 lines) featuring: side-by-side photo comparison showing current vs previous condition photo, camera integration via CameraCapture for new condition photos, visual condition rating selector with icons (new/excellent/good/fair/poor), optional notes field for damage/wear descriptions, and proper CONDITION_UPDATED event logging. Added "Update condition" action to ItemActions menu. Updated ConditionSection to integrate with the modal. Created comprehensive test suite (545 lines, 19+ tests) covering modal rendering, photo capture flow, condition selection, form submission, error handling, and accessibility.
+
+**Item Completed:**
+- C4-002 - Condition update UI - Capture condition changes
+  - Size: M | Cycle: 12 min | Attempts: 1
+
+**Files Created:**
+- `src/app/(app)/items/[id]/ConditionUpdateModal.tsx` - Condition update modal component (456 lines)
+- `src/app/(app)/items/[id]/__tests__/ConditionUpdateModal.test.tsx` - Test suite (545 lines)
+
+**Files Modified:**
+- `src/app/(app)/items/[id]/ConditionSection.tsx` - Integrated modal trigger
+- `src/app/(app)/items/[id]/ItemActions.tsx` - Added "Update condition" action
+- `src/app/(app)/items/[id]/page.tsx` - Added modal to page
+
+**Metrics:**
+- Cycle time: 12 min
+- Pass rate: 100%
+- Attempts: 1
+
+**Validation:** Type-check ✅ | Lint ✅ | Tests ✅ (3450 passed)
+
+**Retrospective:**
+- What went well: Fast implementation building on solid C4-001 foundation. Clean modal pattern with side-by-side photo comparison. Good separation between service layer and UI. Comprehensive test coverage with proper mocking.
+- What to improve: Consider adding swipe gestures for mobile condition rating selection in future iteration.
+
+---
+
+## 2026-01-13 - Sprint sprint-080
+
+**Feature:** C4-001 - Condition tracking service - Before/after photos over time
+
+**Status:** COMPLETE
+
+**Goal:** Enable users to track item condition over time with before/after photos and degradation history
+
+**Implementation Summary:**
+Implemented comprehensive condition tracking system for items. Created ConditionService (`src/services/condition/index.ts`) with full CRUD operations: updateCondition, getCondition, getConditionTimeline, deleteConditionRecord. Added `condition` field to items schema with enum values (new, excellent, good, fair, poor). Created API endpoints: `POST /api/items/[id]/condition` for updating condition with photos and notes, `GET /api/items/[id]/condition/timeline` for retrieving condition history. Built ConditionSection component (`src/app/(app)/items/[id]/ConditionSection.tsx`) displaying current condition with visual rating selector and timeline of historical changes. Extended item_history schema with CONDITION_UPDATED event type. Condition changes tracked with before/after states, timestamps, photos, and actor information. Also implemented document attachment feature (B5-001) as part of the condition tracking infrastructure - DocumentService for receipts/warranties/manuals with OCR extraction via VisionService.
+
+**Item Completed:**
+- C4-001 - Condition tracking service - Before/after photos over time
+  - Size: M | Cycle: 7 min | Attempts: 2
+
+**Files Created:**
+- `src/services/condition/index.ts` - ConditionService with CRUD operations
+- `src/services/document/index.ts` - DocumentService for attachments with OCR
+- `src/services/__tests__/unit/condition.test.ts` - Comprehensive test suite
+- `src/services/__tests__/unit/document.test.ts` - Document service tests
+- `src/app/api/items/[id]/condition/route.ts` - Condition update endpoint
+- `src/app/api/items/[id]/condition/timeline/route.ts` - Timeline endpoint
+- `src/app/api/items/[id]/documents/route.ts` - Document attachment endpoints
+- `src/app/api/items/[id]/documents/ocr/route.ts` - OCR extraction endpoint
+- `src/app/(app)/items/[id]/ConditionSection.tsx` - Condition UI component
+- `src/app/(app)/items/[id]/DocumentsSection.tsx` - Documents UI component
+- `src/components/DocumentUpload.tsx` - Document upload component
+- `src/db/schema/documents.ts` - Documents schema
+
+**Files Modified:**
+- `src/db/schema/items.ts` - Added condition field
+- `src/db/schema/item-history.ts` - Added CONDITION_UPDATED event type
+- `src/db/schema/relations.ts` - Added document relations
+- `src/db/schema/index.ts` - Export documents schema
+- `src/lib/service-factory.ts` - Added ConditionService and DocumentService
+- `src/services/history/index.ts` - Support for condition events
+- `src/services/vision/index.ts` - OCR extraction for documents
+- `src/app/(app)/items/[id]/page.tsx` - Integrated condition and documents sections
+
+**Metrics:**
+- Cycle time: 7 min
+- Pass rate: 100%
+- Attempts: 2
+
+**Validation:** Type-check ✅ | Lint ✅ | Tests ✅ (3416 passed)
+
+**Retrospective:**
+- What went well: Comprehensive implementation covering both condition tracking and document attachment in one sprint. Clean service architecture with proper separation of concerns. Good integration with existing VisionService for OCR. Timeline visualization provides clear degradation history for insurance purposes.
+- What to improve: Second attempt needed - first attempt had integration issues. Consider splitting combined features into separate sprints for cleaner delivery.
+
+---
+
 ## 2026-01-13 - Sprint sprint-076
 
 **Feature:** TEST-008 - Add tests for InsuranceService

@@ -1390,7 +1390,7 @@
         "Store condition history in item events",
         "Show condition timeline on item detail"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "B1-004"
       ],
@@ -1409,7 +1409,7 @@
         "All code passes TypeScript strict mode without errors",
         "Invalid input returns appropriate error response"
       ],
-      "status": "todo",
+      "status": "done",
       "readyForSprint": true,
       "groomedAt": "2026-01-10",
       "groomingNotes": "Ready for sprint. All dependencies satisfied."
@@ -1429,7 +1429,7 @@
         "Add optional notes about changes",
         "Log CONDITION_UPDATED event"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "C4-001",
         "UI-003"
@@ -1450,10 +1450,10 @@
         "Accessibility: ARIA labels present on interactive elements",
         "All code passes TypeScript strict mode without errors"
       ],
-      "status": "todo",
-      "readyForSprint": false,
-      "groomedAt": "2026-01-10",
-      "groomingNotes": "NOT READY - Blocked by: C4-001"
+      "status": "done",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-13",
+      "groomingNotes": "Ready for sprint. C4-001 and UI-003 dependencies satisfied. Builds on ConditionService to add UI flow for updating item conditions with before/after photos."
     },
     {
       "id": "H3-001",
@@ -2838,7 +2838,7 @@
         "Add manual toggle in accessibility settings",
         "Ensure loading indicators work without animation"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "F1-001"
       ],
@@ -2852,7 +2852,7 @@
         "All code passes TypeScript strict mode without errors",
         "Unit tests verify reduced motion classes are applied"
       ],
-      "status": "todo",
+      "status": "done",
       "readyForSprint": true,
       "groomedAt": "2026-01-10",
       "groomingNotes": "Ready for sprint. All dependencies satisfied."

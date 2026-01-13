@@ -464,4 +464,58 @@ export class SearchService {
   getSynonymsForTerm(term: string): string[] {
     return getSynonyms(term);
   }
+
+  /**
+   * SEARCH-001: Get search suggestions for zero results ("Did you mean...")
+   * Returns alternative search terms based on:
+   * 1. Similar item names from user's inventory
+   * 2. Synonyms from the dictionary
+   */
+  async getSuggestions(userId: string, query: string): Promise<string[]> {
+    const suggestions: string[] = [];
+    const queryLower = query.toLowerCase().trim();
+    const terms = queryLower.split(/\s+/).filter(Boolean);
+
+    // Check for synonyms first
+    for (const term of terms) {
+      const synonyms = getSynonyms(term);
+      // Only add if there are synonyms different from the original term
+      const otherSynonyms = synonyms.filter(s => s !== term);
+      if (otherSynonyms.length > 0) {
+        // Replace the term with a synonym in the query
+        suggestions.push(...otherSynonyms.slice(0, 2));
+      }
+    }
+
+    // Fetch a sample of item names from user's inventory for fuzzy matching
+    const userItems = await this.db
+      .select({ name: items.name })
+      .from(items)
+      .where(eq(items.userId, userId))
+      .limit(100);
+
+    if (userItems.length > 0) {
+      // Use Fuse.js for fuzzy matching against item names
+      const fuse = new Fuse(userItems, {
+        keys: ['name'],
+        threshold: 0.6, // More lenient for suggestions
+        includeScore: true,
+      });
+
+      const fuzzyResults = fuse.search(query);
+      // Add top fuzzy matches as suggestions (if not too similar to query)
+      for (const result of fuzzyResults.slice(0, 3)) {
+        const name = result.item.name;
+        const nameLower = name.toLowerCase();
+        // Only suggest if sufficiently different from original query
+        if (nameLower !== queryLower && !suggestions.includes(nameLower)) {
+          suggestions.push(name);
+        }
+      }
+    }
+
+    // Deduplicate and limit to 4 suggestions
+    const uniqueSuggestions = [...new Set(suggestions)].slice(0, 4);
+    return uniqueSuggestions;
+  }
 }

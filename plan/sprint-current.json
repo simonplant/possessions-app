@@ -1,28 +1,27 @@
 {
-  "sprintId": "sprint-081",
-  "startedAt": "2026-01-13T20:00:00Z",
+  "sprintId": "sprint-083",
+  "startedAt": "2026-01-13T22:00:00Z",
   "completedAt": null,
-  "status": "in_progress",
-  "goal": "Enable users to update item condition with before/after photos through a dedicated UI flow",
+  "status": "review",
+  "goal": "Improve search UX by showing users how confident the system is about each result, helping them quickly identify exact matches vs best guesses",
   "item": {
-    "id": "C4-002",
-    "title": "Condition update UI - Capture condition changes",
-    "size": "M",
+    "id": "SEARCH-001",
+    "title": "Search confidence display - Show match quality in results",
+    "size": "S",
     "status": "review",
     "attempts": 1,
     "maxAttempts": 2,
     "rejectionNotes": null,
-    "selectedAt": "2026-01-13T20:00:00Z",
-    "startedAt": "2026-01-13T11:50:07-07:00",
+    "selectedAt": "2026-01-13T22:00:00Z",
+    "startedAt": "2026-01-13T12:18:41-07:00",
     "completedAt": null,
     "cycleTimeMinutes": null
   },
   "flow": [
     "start",
     "implement",
-    "review",
     "validate",
     "close"
   ],
-  "notes": "Size M - 6 steps, 14 AC. Growth backlog item. Builds on C4-001 (just completed). Add 'Update condition' action to item detail. Show current vs previous photo side-by-side. Camera for new condition photo. Condition rating selector. Optional notes. Log CONDITION_UPDATED event."
+  "notes": "Size S - 5 steps, 10 AC. UI feature. Add confidence indicator to search results, highlight matched terms, enable filtering by confidence level."
 }

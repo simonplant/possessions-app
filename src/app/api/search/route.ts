@@ -143,7 +143,19 @@ export const GET = withAuth(async (request: NextRequest, { userId }) => {
   });
   const searchTime = performance.now() - startTime;
 
+  // SEARCH-001: Generate suggestions for zero results
+  let suggestions: string[] = [];
+  if (results.length === 0 && query.trim()) {
+    suggestions = await searchService.getSuggestions(userId, query);
+  }
+
+  // Return in format expected by frontend
   return NextResponse.json({
+    results,
+    searchTimeMs: Math.round(searchTime * 100) / 100,
+    activeFilterCount,
+    suggestions,
+    // Also include structured format for consistency
     data: results,
     meta: {
       query: query || null,

@@ -102,6 +102,16 @@ jest.mock('@/contexts/BiometricContext', () => ({
   }),
 }));
 
+// Mock ReducedMotionContext - A11-006
+jest.mock('@/contexts/ReducedMotionContext', () => ({
+  useReducedMotion: () => ({
+    prefersReducedMotion: false,
+    preference: 'system',
+    systemPrefersReducedMotion: false,
+    setPreference: jest.fn(),
+  }),
+}));
+
 // Mock localStorage
 const mockLocalStorage = (() => {
   let store: Record<string, string> = {};

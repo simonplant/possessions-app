@@ -5,12 +5,19 @@ import { cn } from '@/lib/utils';
 /**
  * Base skeleton component with pulse animation
  * Use to create loading placeholders that match your content structure
+ *
+ * When prefers-reduced-motion is enabled (via OS setting or manual override),
+ * the animation is reduced to a subtle opacity pulse defined in globals.css.
+ *
+ * @see A11-006: Reduced motion mode
  */
 function Skeleton({ className, ...props }: React.ComponentProps<'div'>) {
   return (
     <div
       data-slot="skeleton"
+      data-testid="skeleton"
       className={cn('animate-pulse rounded-md bg-muted', className)}
+      aria-hidden="true"
       {...props}
     />
   );

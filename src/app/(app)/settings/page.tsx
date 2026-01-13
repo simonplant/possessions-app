@@ -22,6 +22,8 @@ import {
   Fingerprint,
   Clock,
   Lock,
+  Accessibility,
+  Monitor,
 } from 'lucide-react';
 import Link from 'next/link';
 import { useSession, signOut } from 'next-auth/react';
@@ -47,6 +49,7 @@ import {
 import { useLocalMode } from '@/contexts/LocalModeContext';
 import { getSyncService, getSyncState, type SyncState } from '@/services/sync';
 import { useBiometric } from '@/contexts/BiometricContext';
+import { useReducedMotion } from '@/contexts/ReducedMotionContext';
 
 /**
  * Settings Page
@@ -361,6 +364,9 @@ export default function SettingsPage() {
 
       {/* Security Section - A1-004: Biometric Authentication */}
       <SecuritySection userId={session?.user?.id} />
+
+      {/* Accessibility Section - A11-006: Reduced Motion Mode */}
+      <AccessibilitySection />
 
       {/* Backup / Sync Section */}
       <Card>
@@ -1026,5 +1032,76 @@ function SecuritySection({ userId }: { userId?: string }) {
         </DialogContent>
       </Dialog>
     </>
+  );
+}
+
+/**
+ * Accessibility Section Component
+ *
+ * Provides accessibility settings including:
+ * - Reduced motion toggle (respects OS preference with manual override)
+ *
+ * A11-006: Reduced motion mode - Respect prefers-reduced-motion
+ */
+function AccessibilitySection() {
+  const { preference, systemPrefersReducedMotion, setPreference } = useReducedMotion();
+
+  return (
+    <Card>
+      <CardHeader>
+        <div className="flex items-center gap-3">
+          <Accessibility className="h-5 w-5 text-primary" />
+          <div>
+            <CardTitle>Accessibility</CardTitle>
+            <CardDescription>Customize your experience for comfort and usability</CardDescription>
+          </div>
+        </div>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        {/* Reduced Motion Setting */}
+        <div className="flex items-center justify-between p-3 bg-muted rounded-lg">
+          <div className="flex items-center gap-3">
+            <Monitor className="h-5 w-5 text-primary" />
+            <div>
+              <p className="font-medium">Reduce motion</p>
+              <p className="text-sm text-muted-foreground">
+                Minimize animations and transitions
+              </p>
+            </div>
+          </div>
+          <Select
+            value={preference}
+            onValueChange={(value) =>
+              setPreference(value as 'system' | 'reduce' | 'no-preference')
+            }
+          >
+            <SelectTrigger
+              className="w-[140px] min-h-[44px]"
+              aria-label="Reduced motion preference"
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="system">
+                System{systemPrefersReducedMotion ? ' (On)' : ' (Off)'}
+              </SelectItem>
+              <SelectItem value="reduce">Always on</SelectItem>
+              <SelectItem value="no-preference">Always off</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+
+        {/* Info about the current state */}
+        <p className="text-xs text-muted-foreground">
+          {preference === 'system'
+            ? systemPrefersReducedMotion
+              ? 'Animations are reduced based on your system preference.'
+              : 'Animations are enabled based on your system preference.'
+            : preference === 'reduce'
+              ? 'Animations are always reduced, regardless of system settings.'
+              : 'Animations are always enabled, regardless of system settings.'}
+        </p>
+      </CardContent>
+    </Card>
   );
 }
