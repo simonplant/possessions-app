@@ -37,6 +37,8 @@ import { DuplicateDetectionService } from '@/services/duplicate-detection';
 import { DuplicateMergeService } from '@/services/duplicate-merge';
 import { SeedService } from '@/services/seed';
 import { BulkEditService } from '@/services/bulk-edit';
+import { DocumentService } from '@/services/document';
+import { ConditionService } from '@/services/condition';
 
 /**
  * Service Factory
@@ -216,5 +218,13 @@ export class ServiceFactory {
 
   getBulkEditService(): BulkEditService {
     return new BulkEditService(this.database);
+  }
+
+  getDocumentService(): DocumentService {
+    return new DocumentService(this.database);
+  }
+
+  getConditionService(): ConditionService {
+    return new ConditionService(this.database);
   }
 }

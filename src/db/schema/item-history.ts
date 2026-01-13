@@ -105,6 +105,8 @@ export const ItemEventType = {
   UNLISTED: 'unlisted', // Item removed from sale
   DONATED: 'donated', // Item donated (terminal)
   DISPOSED: 'disposed', // Item disposed/discarded (terminal)
+  // Condition tracking events (C4-001)
+  CONDITION_UPDATED: 'condition_updated', // Item condition changed
 } as const;
 
 export type ItemEventType = (typeof ItemEventType)[keyof typeof ItemEventType];

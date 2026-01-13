@@ -37,6 +37,25 @@ export const ItemState = {
 
 export type ItemState = (typeof ItemState)[keyof typeof ItemState];
 
+// Item condition enum (C4-001)
+export const ItemCondition = {
+  NEW: 'new',
+  EXCELLENT: 'excellent',
+  GOOD: 'good',
+  FAIR: 'fair',
+  POOR: 'poor',
+} as const;
+
+export type ItemCondition = (typeof ItemCondition)[keyof typeof ItemCondition];
+
+// Condition photo with timestamp (C4-001)
+export interface ConditionPhoto {
+  url: string;
+  takenAt: string; // ISO timestamp
+  condition: ItemCondition;
+  notes?: string;
+}
+
 export const items = pgTable(
   'items',
   {
@@ -68,6 +87,10 @@ export const items = pgTable(
     // Item details
     quantity: numeric('quantity').default('1'),
     value: numeric('value', { precision: 10, scale: 2 }),
+
+    // Condition tracking (C4-001)
+    condition: varchar('condition', { length: 20 }).$type<ItemCondition>(),
+    conditionPhotos: jsonb('condition_photos').$type<ConditionPhoto[]>().default([]),
 
     // Physical attributes
     dimensions: jsonb('dimensions').$type<{
@@ -135,3 +158,9 @@ export const items = pgTable(
     userStateIdx: index('items_user_state_idx').on(table.userId, table.state),
   })
 );
+
+/**
+ * TypeScript types inferred from Drizzle schema
+ */
+export type Item = typeof items.$inferSelect;
+export type NewItem = typeof items.$inferInsert;

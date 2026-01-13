@@ -1,6 +1,8 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { logWarning, logError } from '@/lib/error-logger';
 
+import { OcrExtractedData } from '@/db/schema';
+
 /**
  * Detected item from vision analysis
  */
@@ -241,5 +243,107 @@ Return ONLY a JSON object (no markdown):
 
     const items = this.extractStructuredData(response);
     return items[0] || null;
+  }
+
+  /**
+   * Extract OCR data from receipt, warranty, or invoice images
+   * Returns purchase date, store name, amount, and other relevant data
+   */
+  async extractReceiptData(
+    imageData: string,
+    mediaType: 'image/jpeg' | 'image/png' | 'image/webp' | 'image/gif' = 'image/jpeg',
+    documentType?: string
+  ): Promise<OcrExtractedData> {
+    const typeHint =
+      documentType === 'warranty'
+        ? 'This is a warranty document. Look for warranty period, expiration date, and coverage details.'
+        : documentType === 'manual'
+          ? 'This is a product manual. Look for product name, model number, and key specifications.'
+          : 'This is a receipt or invoice. Look for purchase information.';
+
+    const prompt = `Analyze this document and extract relevant purchase/warranty information.
+
+${typeHint}
+
+Extract the following information if present:
+- purchaseDate: Date of purchase (ISO 8601 format: YYYY-MM-DD)
+- storeName: Name of the store/retailer/vendor
+- amount: Total amount paid (number only, no currency symbol)
+- currency: Currency code (e.g., USD, EUR, GBP)
+- warrantyExpiry: Warranty expiration date if mentioned (ISO 8601 format: YYYY-MM-DD)
+- rawText: Key text from the document (summary, max 500 chars)
+
+Return ONLY a valid JSON object with the fields you can extract. Use null for fields you cannot determine.
+Example:
+{
+  "purchaseDate": "2024-01-15",
+  "storeName": "Best Buy",
+  "amount": 299.99,
+  "currency": "USD",
+  "warrantyExpiry": "2026-01-15",
+  "rawText": "Order #12345...",
+  "confidence": 0.85
+}`;
+
+    try {
+      const response = await this.client.messages.create({
+        model: 'claude-3-5-sonnet-20241022',
+        max_tokens: 1024,
+        messages: [
+          {
+            role: 'user',
+            content: [
+              {
+                type: 'image',
+                source: {
+                  type: 'base64',
+                  media_type: mediaType,
+                  data: imageData,
+                },
+              },
+              {
+                type: 'text',
+                text: prompt,
+              },
+            ],
+          },
+        ],
+      });
+
+      const firstBlock = response.content[0];
+      if (firstBlock.type !== 'text') {
+        return { confidence: 0 };
+      }
+
+      const content = firstBlock.text;
+
+      // Try to extract JSON from response
+      const jsonMatch = content.match(/\{[\s\S]*\}/);
+      if (!jsonMatch) {
+        logWarning('No JSON object found in OCR response', {
+          componentName: 'VisionService',
+          metadata: { contentLength: content.length },
+        });
+        return { confidence: 0 };
+      }
+
+      const parsed = JSON.parse(jsonMatch[0]);
+
+      return {
+        purchaseDate: parsed.purchaseDate || undefined,
+        storeName: parsed.storeName || undefined,
+        amount: typeof parsed.amount === 'number' ? parsed.amount : undefined,
+        currency: parsed.currency || undefined,
+        warrantyExpiry: parsed.warrantyExpiry || undefined,
+        rawText: parsed.rawText || undefined,
+        confidence: parsed.confidence || 0.5,
+      };
+    } catch (error) {
+      logError(error, {
+        componentName: 'VisionService',
+        userAction: 'extractReceiptData',
+      });
+      return { confidence: 0 };
+    }
   }
 }

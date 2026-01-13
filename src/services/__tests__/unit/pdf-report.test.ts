@@ -49,6 +49,7 @@ jest.mock('jspdf-autotable', () => ({}));
 
 // Mock the database
 const mockFindMany = jest.fn();
+const mockDocumentsFindMany = jest.fn();
 const mockSelect = jest.fn();
 const mockFrom = jest.fn();
 const mockWhere = jest.fn();
@@ -57,6 +58,9 @@ const mockDb = {
   query: {
     items: {
       findMany: mockFindMany,
+    },
+    documents: {
+      findMany: mockDocumentsFindMany,
     },
   },
   select: mockSelect,
@@ -76,8 +80,11 @@ describe('PDFReportService', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockFindMany.mockReset();
+    mockDocumentsFindMany.mockReset();
     mockWhere.mockReset();
     mockOutput.mockReturnValue(new ArrayBuffer(100));
+    // Default mock for documents - return empty array
+    mockDocumentsFindMany.mockResolvedValue([]);
     mockGetCurrentPageInfo.mockReturnValue({ pageNumber: 1 });
     service = new PDFReportService(mockDb);
   });

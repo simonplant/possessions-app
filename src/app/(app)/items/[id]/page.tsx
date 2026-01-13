@@ -1,7 +1,7 @@
 import { auth } from '@/lib/auth/config';
 import { db } from '@/db/client';
-import { items } from '@/db/schema';
-import { eq, and } from 'drizzle-orm';
+import { items, documents } from '@/db/schema';
+import { eq, and, desc } from 'drizzle-orm';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -11,6 +11,9 @@ import { ValuationHistory } from './ValuationHistory';
 import { ItemHistoryTimeline } from './ItemHistoryTimeline';
 import { ItemActions } from './ItemActions';
 import { CompleteDraftButton } from './CompleteDraftButton';
+import { DocumentsSection } from './DocumentsSection';
+import { ConditionSection } from './ConditionSection';
+import type { ItemCondition } from '@/db/schema/items';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -44,6 +47,12 @@ export default async function ItemDetailPage({ params }: { params: Promise<{ id:
   }
 
   const hasImages = Boolean(item.images && (item.images as string[]).length > 0);
+
+  // Fetch documents for this item
+  const itemDocuments = await db.query.documents.findMany({
+    where: and(eq(documents.itemId, id), eq(documents.userId, userId)),
+    orderBy: desc(documents.createdAt),
+  });
 
   return (
     <div className="max-w-4xl mx-auto space-y-6">
@@ -307,6 +316,12 @@ export default async function ItemDetailPage({ params }: { params: Promise<{ id:
         currentLocationId={item.currentLocationId}
         currentContainerId={item.currentContainerId}
       />
+
+      {/* Documents Section */}
+      <DocumentsSection itemId={item.id} initialDocuments={itemDocuments} />
+
+      {/* Condition Tracking */}
+      <ConditionSection itemId={item.id} currentCondition={item.condition as ItemCondition | null} />
 
       {/* Valuation History */}
       <ValuationHistory itemId={item.id} currentValue={item.currentValue} />

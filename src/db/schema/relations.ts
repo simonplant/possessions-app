@@ -15,6 +15,7 @@ import {
   householdInvitations,
   householdActivity,
 } from './households';
+import { documents } from './documents';
 
 // User relations
 export const usersRelations = relations(users, ({ many }) => ({
@@ -51,6 +52,7 @@ export const itemsRelations = relations(items, ({ one, many }) => ({
   valuations: many(valuations),
   insurance: many(itemInsurance),
   projectItems: many(projectItems),
+  documents: many(documents),
 }));
 
 // Building relations

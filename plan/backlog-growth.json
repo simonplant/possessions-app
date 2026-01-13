@@ -813,7 +813,7 @@
         "Return success/failure count",
         "Support undo for bulk operations"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "B8-001",
         "L1-001"
@@ -835,7 +835,7 @@
         "All code passes TypeScript strict mode without errors",
         "Invalid input returns appropriate error response"
       ],
-      "status": "in_progress",
+      "status": "done",
       "readyForSprint": true,
       "groomedAt": "2026-01-10",
       "groomingNotes": "Ready for sprint. All dependencies satisfied."
@@ -1000,7 +1000,7 @@
         "Display documents on item detail",
         "Include in exports"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "B1-004",
         "F2-004"
@@ -1020,7 +1020,7 @@
         "All code passes TypeScript strict mode without errors",
         "Error states (camera denied, upload failed) handled with user feedback"
       ],
-      "status": "todo",
+      "status": "done",
       "readyForSprint": true,
       "groomedAt": "2026-01-10",
       "groomingNotes": "Ready for sprint. All dependencies satisfied."

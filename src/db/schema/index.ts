@@ -49,4 +49,7 @@ export * from './deep-links';
 // AI Analytics (AI-001)
 export * from './ai-analytics';
 
+// Documents (B5-001)
+export * from './documents';
+
 export * from './relations';

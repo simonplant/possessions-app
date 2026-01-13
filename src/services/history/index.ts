@@ -460,4 +460,26 @@ export class HistoryService {
       notes: params.notes,
     });
   }
+
+  /**
+   * Helper: Record item condition updated (C4-001)
+   */
+  async recordConditionUpdated(params: {
+    itemId: string;
+    actorId?: string;
+    previousCondition?: string;
+    newCondition: string;
+    evidencePhotoUrl?: string;
+    notes?: string;
+  }): Promise<ItemHistory> {
+    return this.recordEvent({
+      itemId: params.itemId,
+      eventType: 'condition_updated',
+      actorId: params.actorId,
+      previousState: params.previousCondition,
+      newState: params.newCondition,
+      evidencePhotoUrl: params.evidencePhotoUrl,
+      notes: params.notes,
+    });
+  }
 }

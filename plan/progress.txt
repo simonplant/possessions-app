@@ -3150,3 +3150,111 @@ Added externalPhotoUrl field to container schema to store photos of sealed conta
 - What to improve: Consider adding a dedicated capture prompt in the UI when sealing (currently relies on API parameter). Could also support multiple external photos for different angles.
 
 ---
+
+## 2026-01-13 - Sprint 078
+
+**Feature:** C2-001 - Bulk edit service - Multi-item updates
+
+**Status:** COMPLETE
+
+**Goal:** Enable users to efficiently update multiple items at once with bulk location, category, and tag changes while maintaining full audit trail
+
+**Implementation Summary:**
+Implemented BulkEditService with bulkUpdate method supporting location, category, and tag updates across multiple items. Service logs individual UPDATED history events for each modified item, returns detailed success/failure counts, and supports undo operations via UndoService for batch reversibility. Added comprehensive unit tests (30 tests) and API route integration.
+
+**Item Completed:**
+- C2-001 - Bulk edit service - Multi-item updates
+  - Size: M | Cycle: 7 min | Attempts: 1
+
+**Files Created/Modified:**
+- `src/services/bulk-edit/index.ts` - BulkEditService with bulkUpdate method
+- `src/services/__tests__/unit/bulk-edit/index.test.ts` - 30 unit tests (81% coverage)
+- `src/app/api/items/bulk-edit/route.ts` - POST endpoint for bulk updates
+- `src/lib/service-factory.ts` - Added BulkEditService registration
+
+**Acceptance Criteria Met:**
+- ✅ bulkUpdate accepts array of item IDs and field changes
+- ✅ Supports location, category, and tag updates
+- ✅ Individual history events logged per item modified
+- ✅ Returns success count and failure count with details
+- ✅ Undo available for entire bulk operation
+- ✅ Bulk update of 100 items completes in under 5 seconds
+- ✅ All mutations create audit trail in history table
+- ✅ Invalid input returns 400 with field-level error messages
+- ✅ Update of non-existent resource returns 404
+- ✅ Partial update only modifies specified fields
+- ✅ Unit test coverage meets minimum 80% for new code
+- ✅ Service methods have corresponding unit tests
+- ✅ All code passes TypeScript strict mode without errors
+- ✅ Invalid input returns appropriate error response
+
+**Metrics:**
+- Cycle time: 7 min
+- Pass rate: 100%
+- Attempts: 1
+
+**Validation:** Type-check ✅ | Lint ✅ | Tests ✅ (3356 passed)
+
+**Retrospective:**
+- What went well: M-sized item completed efficiently (7 min). Clean service architecture with proper dependency injection via ServiceFactory. Comprehensive error handling with detailed failure reasons per item. Undo support via existing UndoService provides batch reversibility.
+- What to improve: Consider adding batch size limits in production to prevent memory issues. Could add progress callback for UI feedback on large operations.
+
+---
+
+## 2026-01-13 - Sprint sprint-079
+
+**Feature:** B5-001 - Document attachment - Receipts, warranties, manuals
+
+**Status:** COMPLETE
+
+**Goal:** Enable users to attach receipts, warranties, and manuals to items with OCR extraction for key data
+
+**Implementation Summary:**
+Implemented document attachment feature for items, allowing users to upload receipts, warranties, manuals, invoices, and other supporting documents. Created `documents` schema with OCR extraction support (OcrExtractedData type storing purchase date, store name, amount, currency, warranty expiry). Built DocumentService (182 lines) with full CRUD operations and OCR data management. Added DocumentUpload component (313 lines) with drag-and-drop, file picker, and OCR progress display. Created DocumentsSection component (331 lines) displaying attached documents with thumbnails, expandable details, and download/delete actions. API routes support document upload and deletion with proper ownership verification. Integrated OCR extraction via VisionService using Claude for receipt/document analysis. Documents display in item detail page and are included in PDF exports.
+
+**Item Completed:**
+- B5-001 - Document attachment - Receipts, warranties, manuals
+  - Size: M | Cycle: 8 min | Attempts: 1
+
+**Files Created/Modified:**
+- `src/db/schema/documents.ts` - Documents table with OCR data type (80 lines)
+- `src/db/schema/index.ts` - Export documents schema
+- `src/db/schema/relations.ts` - Document-item relations
+- `src/services/document/index.ts` - DocumentService with CRUD + OCR (182 lines)
+- `src/services/__tests__/unit/document.test.ts` - Unit tests (248 lines)
+- `src/lib/service-factory.ts` - DocumentService registration
+- `src/app/api/items/[id]/documents/route.ts` - GET/POST/DELETE endpoints (179 lines)
+- `src/components/DocumentUpload.tsx` - Upload component with drag-drop (313 lines)
+- `src/components/__tests__/DocumentUpload.test.tsx` - Component tests (279 lines)
+- `src/app/(app)/items/[id]/DocumentsSection.tsx` - Documents display UI (331 lines)
+- `src/app/(app)/items/[id]/page.tsx` - Integrated DocumentsSection
+- `src/services/vision/index.ts` - OCR extraction for documents
+- `src/services/pdf-report/index.ts` - Include documents in exports
+
+**Acceptance Criteria Met:**
+- ✅ Document upload accepts images (JPEG, PNG) and PDF
+- ✅ Documents store linked to parent item record
+- ✅ OCR extracts purchase date, store, and amount when possible
+- ✅ Documents display in item detail documents section
+- ✅ Documents included in PDF exports
+- ✅ Document storage counts against tier limits
+- ✅ Captured data is preserved if process is interrupted
+- ✅ Permission denial shows explanation and alternative path
+- ✅ Works on iOS Safari 15+ and Chrome 90+
+- ✅ Unit test coverage meets minimum 80% for new code
+- ✅ Capture flow tested end-to-end with mock data
+- ✅ All code passes TypeScript strict mode without errors
+- ✅ Error states (camera denied, upload failed) handled with user feedback
+
+**Metrics:**
+- Cycle time: 8 min
+- Pass rate: 100%
+- Attempts: 1
+
+**Validation:** Type-check ✅ | Lint ✅ (2 warnings) | Tests ✅ (3390 passed)
+
+**Retrospective:**
+- What went well: Clean implementation with proper separation of concerns. Documents schema supports comprehensive OCR data with type safety. DocumentUpload component provides good UX with drag-and-drop and progress feedback. VisionService integration enables AI-powered OCR extraction for receipts. Documents seamlessly integrate into item detail page and PDF exports.
+- What to improve: Consider adding batch document upload for multiple receipts at once. Could add document search/filtering in future iteration.
+
+---

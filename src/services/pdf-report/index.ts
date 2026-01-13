@@ -1,6 +1,6 @@
 import { Database } from '@/db/client';
-import { items } from '@/db/schema';
-import { eq, count, and, gte, lte, SQL } from 'drizzle-orm';
+import { items, documents, type OcrExtractedData } from '@/db/schema';
+import { eq, count, and, gte, lte, SQL, desc } from 'drizzle-orm';
 import { jsPDF } from 'jspdf';
 import 'jspdf-autotable';
 
@@ -35,6 +35,7 @@ export interface PDFReportOptions {
   dateFrom?: string;
   dateTo?: string;
   includePhotos?: boolean;
+  includeDocuments?: boolean;
 }
 
 /**
@@ -43,8 +44,10 @@ export interface PDFReportOptions {
 export interface PDFReportSummary {
   totalItems: number;
   totalValue: number;
+  totalDocuments: number;
   itemsByCategory: Record<string, number>;
   itemsByBuilding: Record<string, number>;
+  documentsByType: Record<string, number>;
   generatedAt: Date;
 }
 
@@ -63,6 +66,19 @@ interface ReportItem {
   containerName: string | null;
   notes: string | null;
   lastVerifiedAt: Date | null;
+}
+
+/**
+ * Document data for PDF report
+ */
+interface ReportDocument {
+  id: string;
+  itemId: string;
+  itemName: string;
+  documentType: string;
+  fileName: string | null;
+  ocrData: OcrExtractedData | null;
+  createdAt: Date;
 }
 
 /**
@@ -152,7 +168,12 @@ export class PDFReportService {
       },
     });
 
-    return this.calculateSummary(userItems);
+    // Get documents for this user
+    const userDocs = await this.db.query.documents.findMany({
+      where: eq(documents.userId, userId),
+    });
+
+    return this.calculateSummary(userItems, userDocs);
   }
 
   /**
@@ -169,7 +190,21 @@ export class PDFReportService {
       },
     });
 
-    return this.calculateSummary(userItems);
+    // Get item IDs for filtered documents
+    const itemIds = userItems.map((item) => item.id);
+
+    // Get documents for filtered items
+    const userDocs =
+      itemIds.length > 0
+        ? await this.db.query.documents.findMany({
+            where: eq(documents.userId, options.userId),
+          })
+        : [];
+
+    // Filter documents to only include those for the filtered items
+    const filteredDocs = userDocs.filter((doc) => itemIds.includes(doc.itemId));
+
+    return this.calculateSummary(userItems, filteredDocs);
   }
 
   /**
@@ -180,11 +215,13 @@ export class PDFReportService {
       category: string | null;
       value: string | null;
       currentBuilding: { name: string } | null;
-    }>
+    }>,
+    userDocs: Array<{ documentType: string }> = []
   ): PDFReportSummary {
     // Calculate statistics
     const itemsByCategory: Record<string, number> = {};
     const itemsByBuilding: Record<string, number> = {};
+    const documentsByType: Record<string, number> = {};
     let totalValue = 0;
 
     for (const item of userItems) {
@@ -202,11 +239,19 @@ export class PDFReportService {
       }
     }
 
+    // Document type breakdown
+    for (const doc of userDocs) {
+      const docType = doc.documentType || 'other';
+      documentsByType[docType] = (documentsByType[docType] || 0) + 1;
+    }
+
     return {
       totalItems: userItems.length,
       totalValue,
+      totalDocuments: userDocs.length,
       itemsByCategory,
       itemsByBuilding,
+      documentsByType,
       generatedAt: new Date(),
     };
   }
@@ -404,10 +449,119 @@ export class PDFReportService {
       doc.text('No items in inventory.', pageWidth / 2, pageHeight / 2, { align: 'center' });
     }
 
+    // === DOCUMENTS SECTION (optional) ===
+    if (options.includeDocuments && summary.totalDocuments > 0) {
+      const itemIds = userItems.map((item) => item.id);
+
+      // Get documents for these items
+      const allDocs = await this.db.query.documents.findMany({
+        where: eq(documents.userId, options.userId),
+        with: {
+          item: {
+            columns: { name: true },
+          },
+        },
+        orderBy: desc(documents.createdAt),
+      });
+
+      // Filter to only include documents for the selected items
+      const filteredDocs = allDocs
+        .filter((doc) => itemIds.includes(doc.itemId))
+        .map((doc) => ({
+          id: doc.id,
+          itemId: doc.itemId,
+          itemName: (doc.item as { name?: string })?.name || 'Unknown Item',
+          documentType: doc.documentType,
+          fileName: doc.fileName,
+          ocrData: doc.ocrData as OcrExtractedData | null,
+          createdAt: doc.createdAt,
+        }));
+
+      if (filteredDocs.length > 0) {
+        doc.addPage();
+        this.generateDocumentsPage(doc, filteredDocs, margin, pageWidth, pageHeight);
+      }
+    }
+
     onProgress?.({ current: 100, total: 100, phase: 'complete' });
 
     // Return PDF as ArrayBuffer
     return doc.output('arraybuffer');
+  }
+
+  /**
+   * Generate documents page
+   */
+  private generateDocumentsPage(
+    doc: jsPDF,
+    reportDocs: ReportDocument[],
+    margin: number,
+    pageWidth: number,
+    pageHeight: number
+  ): void {
+    let currentY = margin;
+
+    // Title
+    doc.setFontSize(18);
+    doc.setFont('helvetica', 'bold');
+    doc.text('Attached Documents', margin, currentY);
+    currentY += 15;
+
+    // Documents table
+    const tableHead = [['Item', 'Type', 'File', 'Purchase Date', 'Store', 'Amount']];
+    const tableBody = reportDocs.map((doc) => {
+      const ocrData = doc.ocrData || {};
+      return [
+        doc.itemName,
+        this.formatDocType(doc.documentType),
+        doc.fileName || '-',
+        ocrData.purchaseDate ? this.formatDate(new Date(ocrData.purchaseDate)) : '-',
+        ocrData.storeName || '-',
+        ocrData.amount ? this.formatCurrency(ocrData.amount) : '-',
+      ];
+    });
+
+    doc.autoTable({
+      head: tableHead,
+      body: tableBody,
+      startY: currentY,
+      margin: { left: margin, right: margin },
+      styles: {
+        fontSize: 8,
+        cellPadding: 2,
+      },
+      headStyles: {
+        fillColor: [59, 130, 246],
+        textColor: [255, 255, 255],
+        fontStyle: 'bold',
+      },
+      columnStyles: {
+        0: { cellWidth: 40 },
+        1: { cellWidth: 22 },
+        2: { cellWidth: 40 },
+        3: { cellWidth: 28 },
+        4: { cellWidth: 25 },
+        5: { cellWidth: 20, halign: 'right' },
+      },
+      theme: 'striped',
+      didDrawPage: () => {
+        this.addPageFooter(doc, pageWidth, pageHeight, margin);
+      },
+    });
+  }
+
+  /**
+   * Format document type for display
+   */
+  private formatDocType(docType: string): string {
+    const labels: Record<string, string> = {
+      receipt: 'Receipt',
+      warranty: 'Warranty',
+      manual: 'Manual',
+      invoice: 'Invoice',
+      other: 'Other',
+    };
+    return labels[docType] || docType;
   }
 
   /**
@@ -442,9 +596,11 @@ export class PDFReportService {
     doc.setFillColor(249, 250, 251);
     doc.roundedRect(margin, boxY, pageWidth - margin * 2, boxHeight, 3, 3, 'FD');
 
-    // Summary stats
+    // Summary stats - 3 columns if we have documents, 2 otherwise
     const statsY = boxY + 20;
-    const statWidth = (pageWidth - margin * 2) / 2;
+    const hasDocuments = summary.totalDocuments > 0;
+    const numColumns = hasDocuments ? 3 : 2;
+    const statWidth = (pageWidth - margin * 2) / numColumns;
 
     // Total Items
     doc.setFontSize(24);
@@ -467,6 +623,25 @@ export class PDFReportService {
     doc.setTextColor(100, 100, 100);
     doc.text('Total Value', margin + statWidth + statWidth / 2, statsY + 10, { align: 'center' });
     doc.setTextColor(0, 0, 0);
+
+    // Documents (if any)
+    if (hasDocuments) {
+      doc.setFontSize(24);
+      doc.setFont('helvetica', 'bold');
+      doc.text(
+        summary.totalDocuments.toString(),
+        margin + statWidth * 2 + statWidth / 2,
+        statsY,
+        { align: 'center' }
+      );
+      doc.setFontSize(10);
+      doc.setFont('helvetica', 'normal');
+      doc.setTextColor(100, 100, 100);
+      doc.text('Documents', margin + statWidth * 2 + statWidth / 2, statsY + 10, {
+        align: 'center',
+      });
+      doc.setTextColor(0, 0, 0);
+    }
 
     // Location summary
     const locationY = boxY + boxHeight + 30;
