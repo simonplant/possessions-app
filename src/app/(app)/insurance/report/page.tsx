@@ -46,18 +46,18 @@ export default function InsuranceReportPage() {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    fetchProperties();
+    fetchBuildings();
   }, []);
 
-  const fetchProperties = async () => {
+  const fetchBuildings = async () => {
     try {
-      const res = await fetch('/api/properties');
+      const res = await fetch('/api/buildings');
       if (res.ok) {
         const data = await res.json();
         setProperties(data.properties || []);
       }
     } catch (error) {
-      logError(error, { route: '/insurance/report', userAction: 'fetchProperties' });
+      logError(error, { route: '/insurance/report', userAction: 'fetchBuildings' });
     }
   };
 

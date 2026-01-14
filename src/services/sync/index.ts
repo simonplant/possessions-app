@@ -543,7 +543,7 @@ export class SyncService {
       case 'item':
         return `${base}/items/${entityId}`;
       case 'property':
-        return `${base}/properties/${entityId}`;
+        return `${base}/buildings/${entityId}`;
       case 'location':
         return `${base}/locations/${entityId}`;
       case 'container':
@@ -564,7 +564,7 @@ export class SyncService {
       case 'item':
         return `${base}/items`;
       case 'property':
-        return `${base}/properties`;
+        return `${base}/buildings`;
       case 'location':
         return `${base}/locations`;
       case 'container':

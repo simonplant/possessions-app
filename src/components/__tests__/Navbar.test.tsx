@@ -87,11 +87,11 @@ describe('Navbar', () => {
       expect(itemsLink).toHaveAttribute('aria-current', 'page');
     });
 
-    it('sets aria-current="page" on active Properties link', () => {
-      mockUsePathname.mockReturnValue('/properties');
+    it('sets aria-current="page" on active Buildings link', () => {
+      mockUsePathname.mockReturnValue('/buildings');
       renderWithContext(<Navbar user={mockUser} />);
-      const propertiesLink = screen.getByRole('menuitem', { name: /Properties/i });
-      expect(propertiesLink).toHaveAttribute('aria-current', 'page');
+      const buildingsLink = screen.getByRole('menuitem', { name: /Buildings/i });
+      expect(buildingsLink).toHaveAttribute('aria-current', 'page');
     });
 
     it('does not set aria-current on inactive links', () => {
@@ -189,7 +189,7 @@ describe('Navbar', () => {
       const expectedItems = [
         'Dashboard',
         'Items',
-        'Properties',
+        'Buildings',
         'Containers',
         'Moves',
         'Insurance',

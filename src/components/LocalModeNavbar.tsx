@@ -41,7 +41,7 @@ export function LocalModeNavbar() {
   const navItems = [
     { href: '/', label: 'Dashboard', icon: Home },
     { href: '/items', label: 'Items', icon: Package },
-    { href: '/properties', label: 'Properties', icon: Building2 },
+    { href: '/buildings', label: 'Buildings', icon: Building2 },
     { href: '/containers', label: 'Containers', icon: Archive },
     { href: '/moves', label: 'Moves', icon: Truck },
     { href: '/insurance', label: 'Insurance', icon: Shield },

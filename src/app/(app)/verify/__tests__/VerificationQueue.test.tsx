@@ -93,7 +93,7 @@ const mockLocations: Record<string, { id: string; name: string; propertyId: stri
 const setupFetchMock = () => {
   mockFetch.mockImplementation((url: string, options?: RequestInit) => {
     // Properties endpoint
-    if (url === '/api/properties') {
+    if (url === '/api/buildings') {
       return Promise.resolve({
         ok: true,
         json: () => Promise.resolve({ data: mockProperties }),
@@ -101,7 +101,7 @@ const setupFetchMock = () => {
     }
 
     // Locations endpoint
-    const locationMatch = url.match(/\/api\/properties\/([^/]+)\/locations/);
+    const locationMatch = url.match(/\/api\/buildings\/([^/]+)\/locations/);
     if (locationMatch) {
       const propertyId = locationMatch[1];
       return Promise.resolve({

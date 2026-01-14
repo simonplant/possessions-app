@@ -54,7 +54,7 @@ export default function EditItemPage({ params }: { params: Promise<{ id: string 
   useEffect(() => {
     Promise.all([
       fetch(`/api/items/${id}`).then((r) => r.json()),
-      fetch('/api/properties').then((r) => r.json()),
+      fetch('/api/buildings').then((r) => r.json()),
       fetch('/api/containers').then((r) => r.json()),
     ])
       .then(([itemData, propsData, containersData]) => {

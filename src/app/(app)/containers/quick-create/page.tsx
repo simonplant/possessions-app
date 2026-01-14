@@ -73,9 +73,9 @@ export default function QuickCreateContainerPage() {
 
   // Pre-fetch properties/locations on mount for faster capture flow
   useEffect(() => {
-    const fetchProperties = async () => {
+    const fetchBuildings = async () => {
       try {
-        const response = await fetch('/api/properties');
+        const response = await fetch('/api/buildings');
         if (response.ok) {
           const data = await response.json();
           setProperties(data.data || []);
@@ -87,7 +87,7 @@ export default function QuickCreateContainerPage() {
       }
     };
 
-    fetchProperties();
+    fetchBuildings();
   }, []);
 
   const handlePhotoCapture = async (base64Data: string) => {

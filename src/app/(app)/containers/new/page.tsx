@@ -27,13 +27,13 @@ export default function NewContainerPage() {
 
   // Load properties on mount
   useEffect(() => {
-    fetch('/api/properties')
+    fetch('/api/buildings')
       .then((r) => r.json())
       .then((data) => {
         setProperties(data.data || data || []);
       })
       .catch((err) => {
-        logError(err, { route: '/containers/new', userAction: 'loadProperties' });
+        logError(err, { route: '/containers/new', userAction: 'loadBuildings' });
         setError('Failed to load properties');
       });
   }, []);

@@ -59,7 +59,7 @@ function NewItemPageContent() {
   // Load properties and containers on mount
   useEffect(() => {
     Promise.all([
-      fetch('/api/properties').then((r) => r.json()),
+      fetch('/api/buildings').then((r) => r.json()),
       fetch('/api/containers').then((r) => r.json()),
     ])
       .then(([propsData, containersData]) => {
@@ -67,7 +67,7 @@ function NewItemPageContent() {
         setContainers(containersData.data || containersData || []);
       })
       .catch((err) => {
-        logError(err, { route: '/items/new', userAction: 'loadPropertiesContainers' });
+        logError(err, { route: '/items/new', userAction: 'loadBuildingsContainers' });
       });
   }, []);
 

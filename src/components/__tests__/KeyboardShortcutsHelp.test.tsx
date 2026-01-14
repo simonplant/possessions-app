@@ -47,7 +47,7 @@ describe('KeyboardShortcutsHelp', () => {
       expect(screen.getByText('Focus search')).toBeInTheDocument();
       expect(screen.getByText('Go to Home')).toBeInTheDocument();
       expect(screen.getByText('Go to Items')).toBeInTheDocument();
-      expect(screen.getByText('Go to Properties')).toBeInTheDocument();
+      expect(screen.getByText('Go to Buildings')).toBeInTheDocument();
       expect(screen.getByText('Go to Containers')).toBeInTheDocument();
       expect(screen.getByText('Go to Settings')).toBeInTheDocument();
     });

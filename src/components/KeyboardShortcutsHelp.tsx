@@ -39,7 +39,7 @@ export function KeyboardShortcutsHelp({ open, onOpenChange }: KeyboardShortcutsH
         { keys: [modKey, 'K'], description: 'Focus search' },
         { keys: ['g', 'h'], description: 'Go to Home' },
         { keys: ['g', 'i'], description: 'Go to Items' },
-        { keys: ['g', 'p'], description: 'Go to Properties' },
+        { keys: ['g', 'p'], description: 'Go to Buildings' },
         { keys: ['g', 'c'], description: 'Go to Containers' },
         { keys: ['g', 's'], description: 'Go to Settings' },
       ],

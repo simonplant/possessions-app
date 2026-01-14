@@ -86,21 +86,21 @@ export function LocationPicker({ value, onChange, open, onOpenChange }: Location
   // Load properties from API when dialog opens
   useEffect(() => {
     if (open && properties.length === 0) {
-      const loadProperties = async () => {
+      const loadBuildings = async () => {
         setLoading(true);
         try {
-          const res = await fetch('/api/properties');
+          const res = await fetch('/api/buildings');
           if (res.ok) {
             const data = await res.json();
             setProperties(data.data || []);
           }
         } catch (error) {
-          logError(error, { componentName: 'LocationPicker', userAction: 'loadProperties' });
+          logError(error, { componentName: 'LocationPicker', userAction: 'loadBuildings' });
         } finally {
           setLoading(false);
         }
       };
-      loadProperties();
+      loadBuildings();
     }
   }, [open, properties.length]);
 
@@ -126,7 +126,7 @@ export function LocationPicker({ value, onChange, open, onOpenChange }: Location
 
     setLoadingLocations(propertyId);
     try {
-      const res = await fetch(`/api/properties/${propertyId}/locations`);
+      const res = await fetch(`/api/buildings/${propertyId}/locations`);
       if (res.ok) {
         const data = await res.json();
         setLocations((prev) => ({
@@ -286,7 +286,7 @@ export function LocationPicker({ value, onChange, open, onOpenChange }: Location
 
     setCreatingLocation(true);
     try {
-      const res = await fetch(`/api/properties/${expandedPropertyId}/locations`, {
+      const res = await fetch(`/api/buildings/${expandedPropertyId}/locations`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ name: newLocationName.trim() }),

@@ -27,17 +27,17 @@ export default function NewMovePage() {
   });
 
   useEffect(() => {
-    loadProperties();
+    loadBuildings();
   }, []);
 
-  async function loadProperties() {
+  async function loadBuildings() {
     try {
-      const response = await fetch('/api/properties');
+      const response = await fetch('/api/buildings');
       if (!response.ok) throw new Error('Failed to load properties');
       const data = await response.json();
       setProperties(data.data || []);
     } catch (err) {
-      logError(err, { route: '/moves/new', userAction: 'loadProperties' });
+      logError(err, { route: '/moves/new', userAction: 'loadBuildings' });
     }
   }
 

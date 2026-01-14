@@ -196,7 +196,7 @@ describe('useKeyboardShortcuts', () => {
         );
       });
 
-      expect(mockPush).toHaveBeenCalledWith('/properties');
+      expect(mockPush).toHaveBeenCalledWith('/buildings');
     });
 
     it('should navigate to containers with g then c', () => {

@@ -54,14 +54,14 @@ const mockLocations: Record<
 // Helper to set up fetch mock
 const setupFetchMock = () => {
   mockFetch.mockImplementation((url: string, options?: RequestInit) => {
-    if (url === '/api/properties') {
+    if (url === '/api/buildings') {
       return Promise.resolve({
         ok: true,
         json: () => Promise.resolve({ data: mockProperties }),
       });
     }
 
-    const locationMatch = url.match(/\/api\/properties\/([^/]+)\/locations/);
+    const locationMatch = url.match(/\/api\/buildings\/([^/]+)\/locations/);
     if (locationMatch) {
       const propertyId = locationMatch[1];
 
@@ -138,7 +138,7 @@ describe('LocationPicker', () => {
     );
 
     await waitFor(() => {
-      expect(mockFetch).toHaveBeenCalledWith('/api/properties');
+      expect(mockFetch).toHaveBeenCalledWith('/api/buildings');
     });
 
     await waitFor(() => {
@@ -205,7 +205,7 @@ describe('LocationPicker', () => {
 
     // Wait for locations to load
     await waitFor(() => {
-      expect(mockFetch).toHaveBeenCalledWith('/api/properties/prop-1/locations');
+      expect(mockFetch).toHaveBeenCalledWith('/api/buildings/prop-1/locations');
     });
 
     await waitFor(() => {
@@ -426,7 +426,7 @@ describe('LocationPicker', () => {
     // Should call the API to create location
     await waitFor(() => {
       expect(mockFetch).toHaveBeenCalledWith(
-        '/api/properties/prop-1/locations',
+        '/api/buildings/prop-1/locations',
         expect.objectContaining({
           method: 'POST',
           body: JSON.stringify({ name: 'Garage' }),

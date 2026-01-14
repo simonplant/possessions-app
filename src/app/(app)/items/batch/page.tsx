@@ -58,9 +58,9 @@ export default function BatchCapturePage() {
 
   // Pre-fetch properties on mount
   useEffect(() => {
-    const fetchProperties = async () => {
+    const fetchBuildings = async () => {
       try {
-        const response = await fetch('/api/properties');
+        const response = await fetch('/api/buildings');
         if (response.ok) {
           const data = await response.json();
           setProperties(data.data || []);
@@ -72,7 +72,7 @@ export default function BatchCapturePage() {
       }
     };
 
-    fetchProperties();
+    fetchBuildings();
   }, []);
 
   // Convert captured photos to review items

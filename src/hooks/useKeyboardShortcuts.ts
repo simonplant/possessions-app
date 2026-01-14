@@ -65,7 +65,7 @@ export function useKeyboardShortcuts(options: UseKeyboardShortcutsOptions = {}) 
   // Navigation shortcuts
   const goToHome = useCallback(() => router.push('/'), [router]);
   const goToItems = useCallback(() => router.push('/items'), [router]);
-  const goToProperties = useCallback(() => router.push('/properties'), [router]);
+  const goToBuildings = useCallback(() => router.push('/buildings'), [router]);
   const goToContainers = useCallback(() => router.push('/containers'), [router]);
   const goToSettings = useCallback(() => router.push('/settings'), [router]);
   const goToNewItem = useCallback(() => router.push('/items/new'), [router]);
@@ -165,7 +165,7 @@ export function useKeyboardShortcuts(options: UseKeyboardShortcutsOptions = {}) 
             return;
           case 'p':
             event.preventDefault();
-            goToProperties();
+            goToBuildings();
             return;
           case 'c':
             event.preventDefault();
@@ -212,7 +212,7 @@ export function useKeyboardShortcuts(options: UseKeyboardShortcutsOptions = {}) 
       isEditableElementFocused,
       goToHome,
       goToItems,
-      goToProperties,
+      goToBuildings,
       goToContainers,
       goToSettings,
     ]
@@ -243,7 +243,7 @@ export function useKeyboardShortcuts(options: UseKeyboardShortcutsOptions = {}) 
   const navigationShortcuts: Array<{ keys: string[]; description: string }> = [
     { keys: ['g', 'h'], description: 'Go to Home' },
     { keys: ['g', 'i'], description: 'Go to Items' },
-    { keys: ['g', 'p'], description: 'Go to Properties' },
+    { keys: ['g', 'p'], description: 'Go to Buildings' },
     { keys: ['g', 'c'], description: 'Go to Containers' },
     { keys: ['g', 's'], description: 'Go to Settings' },
   ];

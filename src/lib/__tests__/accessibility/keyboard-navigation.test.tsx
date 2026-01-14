@@ -328,7 +328,7 @@ describe('Keyboard Navigation Integration Tests', () => {
       const destinations = result.current.navigationShortcuts.map((s) => s.description);
       expect(destinations).toContain('Go to Home');
       expect(destinations).toContain('Go to Items');
-      expect(destinations).toContain('Go to Properties');
+      expect(destinations).toContain('Go to Buildings');
       expect(destinations).toContain('Go to Containers');
       expect(destinations).toContain('Go to Settings');
     });

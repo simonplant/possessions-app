@@ -208,7 +208,7 @@ export function LocalDashboard() {
           </CardContent>
         </Card>
 
-        <Link href="/properties">
+        <Link href="/buildings">
           <Card className="hover:bg-accent/50 transition-colors cursor-pointer">
             <CardHeader className="flex flex-row items-center justify-between pb-2">
               <CardTitle className="text-sm font-medium text-muted-foreground">
@@ -253,7 +253,7 @@ export function LocalDashboard() {
               </Link>
             </Button>
             <Button variant="outline" asChild>
-              <Link href="/properties/new?type=home">
+              <Link href="/buildings/new?type=home">
                 <Home className="mr-2 h-4 w-4" />
                 Add Property
               </Link>
