@@ -1,21 +1,21 @@
 {
   "sprintId": "sprint-085",
   "startedAt": "2026-01-13T20:05:00Z",
-  "completedAt": null,
-  "status": "validation_passed",
+  "completedAt": "2026-01-13T20:52:00Z",
+  "status": "done",
   "goal": "Improve API security by validating UUID parameters before database queries, preventing unnecessary queries and potential injection vectors",
   "item": {
     "id": "SEC-015",
     "title": "Add UUID validation on query parameters",
     "size": "XS",
-    "status": "review",
+    "status": "done",
     "attempts": 1,
     "maxAttempts": 2,
     "rejectionNotes": null,
     "selectedAt": "2026-01-13T20:05:00Z",
     "startedAt": "2026-01-13T12:52:29-07:00",
-    "completedAt": null,
-    "cycleTimeMinutes": null
+    "completedAt": "2026-01-13T20:52:00Z",
+    "cycleTimeMinutes": 47
   },
   "flow": [
     "start",

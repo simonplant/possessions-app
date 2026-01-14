@@ -1,5 +1,46 @@
 # PROGRESS.TXT log file
 
+## 2026-01-13 - Sprint sprint-085
+
+**Feature:** SEC-015 - Add UUID validation on query parameters
+
+**Status:** COMPLETE
+
+**Goal:** Improve API security by validating UUID parameters before database queries, preventing unnecessary queries and potential injection vectors
+
+**Implementation Summary:**
+Implemented UUID validation utility and applied it across API endpoints. Created `src/lib/uuid-validation.ts` with `isValidUUID()` function using standard UUID v4 regex pattern. Applied validation to the search page's `highlight` query parameter in `src/app/(app)/search/page.tsx`, ensuring invalid UUIDs are ignored rather than causing database errors. Applied validation to item, container, location, and building API routes (PATCH/DELETE handlers) in `src/app/api/*/[id]/route.ts` files, returning 400 error with clear message for invalid UUID format. Created comprehensive test suite with 23 tests covering valid UUIDs, invalid formats, edge cases (null, empty, wrong length), and component export verification.
+
+**Item Completed:**
+- SEC-015 - Add UUID validation on query parameters
+  - Size: XS | Cycle: 47 min | Attempts: 1
+
+**Files Created:**
+- `src/lib/uuid-validation.ts` - UUID validation utility (15 lines)
+- `src/lib/__tests__/uuid-validation.test.ts` - Test suite (97 lines, 23 tests)
+
+**Files Modified:**
+- `src/app/(app)/search/page.tsx` - Added UUID validation for highlight parameter
+- `src/app/api/items/[id]/route.ts` - Added UUID validation in PATCH/DELETE handlers
+- `src/app/api/containers/[id]/route.ts` - Added UUID validation in PATCH/DELETE handlers
+- `src/app/api/locations/[id]/route.ts` - Added UUID validation in PATCH/DELETE handlers
+- `src/app/api/buildings/[id]/route.ts` - Added UUID validation in PATCH/DELETE handlers
+- `src/lib/api/middleware.ts` - Added ApiError import for structured error responses
+- `src/lib/api/index.ts` - Re-exported isValidUUID utility
+
+**Metrics:**
+- Cycle time: 47 min
+- Pass rate: 100%
+- Attempts: 1
+
+**Validation:** Type-check ✅ | Lint ✅ | Tests ✅ (3533 passed)
+
+**Retrospective:**
+- What went well: Clean utility-first approach with simple regex validation. Applied consistently across resource endpoints. Good error messages for invalid UUIDs. Tests comprehensive with edge cases.
+- What to improve: Could extend to validate other ID parameters (e.g., query params on list endpoints) in future sprints.
+
+---
+
 ## 2026-01-13 - Sprint sprint-084
 
 **Feature:** SEC-013 - Remove version info from unauthenticated /api/health

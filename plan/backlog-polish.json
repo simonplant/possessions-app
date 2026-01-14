@@ -1009,7 +1009,7 @@
         "Apply to other ID parameters across API",
         "Return 400 for invalid UUID format"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [],
       "acceptanceCriteria": [
         "UUID parameters validated before use in queries",
@@ -1017,7 +1017,7 @@
         "Valid UUID formats: standard UUID v4",
         "No database queries attempted with invalid IDs"
       ],
-      "status": "todo",
+      "status": "done",
       "readyForSprint": true,
       "groomedAt": "2026-01-12",
       "groomingNotes": "LOW SECURITY: Prevents unnecessary database queries. XS item."
