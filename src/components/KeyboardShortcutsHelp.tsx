@@ -97,7 +97,7 @@ export function KeyboardShortcutsHelp({ open, onOpenChange }: KeyboardShortcutsH
               <ul className="space-y-2" role="list">
                 {group.shortcuts.map((shortcut) => (
                   <li
-                    key={shortcut.description}
+                    key={`${shortcut.keys.join('-')}-${shortcut.description}`}
                     className="flex items-center justify-between py-1"
                     role="listitem"
                   >
