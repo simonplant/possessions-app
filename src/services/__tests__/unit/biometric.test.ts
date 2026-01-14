@@ -127,6 +127,11 @@ describe('BiometricScanner', () => {
   });
 
   describe('isSessionValid', () => {
+    beforeEach(() => {
+      // Enable native platform for Preferences tests
+      mockCapacitor.Capacitor.isNativePlatform.mockReturnValue(true);
+    });
+
     it('should return true when biometric is not enabled', async () => {
       mockPreferences.get.mockResolvedValue({ value: null });
 
@@ -212,6 +217,11 @@ describe('BiometricScanner', () => {
   });
 
   describe('getSettings', () => {
+    beforeEach(() => {
+      // Enable native platform for Preferences tests
+      mockCapacitor.Capacitor.isNativePlatform.mockReturnValue(true);
+    });
+
     it('should return null when no settings exist', async () => {
       mockPreferences.get.mockResolvedValue({ value: null });
 
@@ -238,6 +248,11 @@ describe('BiometricScanner', () => {
   });
 
   describe('saveSettings', () => {
+    beforeEach(() => {
+      // Enable native platform for Preferences tests
+      mockCapacitor.Capacitor.isNativePlatform.mockReturnValue(true);
+    });
+
     it('should save settings with updated timestamp', async () => {
       mockPreferences.set.mockResolvedValue(undefined);
 
@@ -260,6 +275,11 @@ describe('BiometricScanner', () => {
   });
 
   describe('disableBiometric', () => {
+    beforeEach(() => {
+      // Enable native platform for Preferences tests
+      mockCapacitor.Capacitor.isNativePlatform.mockReturnValue(true);
+    });
+
     it('should remove settings and last auth', async () => {
       mockPreferences.remove.mockResolvedValue(undefined);
 
@@ -273,6 +293,11 @@ describe('BiometricScanner', () => {
   });
 
   describe('updateSessionTimeout', () => {
+    beforeEach(() => {
+      // Enable native platform for Preferences tests
+      mockCapacitor.Capacitor.isNativePlatform.mockReturnValue(true);
+    });
+
     it('should update timeout in settings', async () => {
       const settings: BiometricSettings = {
         enabled: true,
@@ -304,6 +329,11 @@ describe('BiometricScanner', () => {
   });
 
   describe('updateDestructiveProtection', () => {
+    beforeEach(() => {
+      // Enable native platform for Preferences tests
+      mockCapacitor.Capacitor.isNativePlatform.mockReturnValue(true);
+    });
+
     it('should update destructive protection in settings', async () => {
       const settings: BiometricSettings = {
         enabled: true,
@@ -352,11 +382,15 @@ describe('BiometricScanner', () => {
 describe('Error handling', () => {
   let scanner: BiometricScanner;
 
-  beforeEach(() => {
+  beforeEach(async () => {
     jest.clearAllMocks();
     // @ts-expect-error - Accessing private static for testing
     BiometricScanner.instance = null;
     scanner = getBiometricScanner();
+
+    // Enable native platform for Preferences tests
+    const capacitorModule = await import('@capacitor/core');
+    (capacitorModule.Capacitor.isNativePlatform as jest.Mock).mockReturnValue(true);
   });
 
   it('should handle getSettings errors gracefully', async () => {

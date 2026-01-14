@@ -429,23 +429,41 @@ export class BiometricScanner {
   private async getPreferencesPlugin(): Promise<PreferencesPluginInterface | null> {
     if (this.preferencesPlugin) return this.preferencesPlugin;
 
+    // Create localStorage fallback for web
+    const localStorageFallback: PreferencesPluginInterface = {
+      get: async ({ key }: { key: string }) => ({
+        value: typeof window !== 'undefined' ? localStorage.getItem(key) : null,
+      }),
+      set: async ({ key, value }: { key: string; value: string }) => {
+        if (typeof window !== 'undefined') {
+          localStorage.setItem(key, value);
+        }
+      },
+      remove: async ({ key }: { key: string }) => {
+        if (typeof window !== 'undefined') {
+          localStorage.removeItem(key);
+        }
+      },
+    };
+
     try {
+      // Check if we're on a native platform first
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const capacitor = await import('@capacitor/core') as any;
+      if (!capacitor.Capacitor?.isNativePlatform()) {
+        // Use localStorage fallback for web
+        this.preferencesPlugin = localStorageFallback;
+        return this.preferencesPlugin;
+      }
+
+      // On native platform, use Capacitor Preferences
       const { Preferences } = await import('@capacitor/preferences');
       this.preferencesPlugin = Preferences as PreferencesPluginInterface;
       return this.preferencesPlugin;
     } catch {
-      // Fallback to localStorage for web
-      return {
-        get: async ({ key }: { key: string }) => ({
-          value: localStorage.getItem(key),
-        }),
-        set: async ({ key, value }: { key: string; value: string }) => {
-          localStorage.setItem(key, value);
-        },
-        remove: async ({ key }: { key: string }) => {
-          localStorage.removeItem(key);
-        },
-      };
+      // Fallback to localStorage if anything fails
+      this.preferencesPlugin = localStorageFallback;
+      return this.preferencesPlugin;
     }
   }
 
