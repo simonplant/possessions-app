@@ -13,6 +13,7 @@ import {
   Circle,
   Plus,
   Clock,
+  ClipboardList,
 } from 'lucide-react';
 
 type MovingProject = {
@@ -144,6 +145,13 @@ export default function MoveDetailPage() {
             </div>
 
             <div className="flex gap-2">
+              <Link
+                href={`/moves/${params.id}/move-day`}
+                className="flex items-center gap-2 px-4 py-2 bg-amber-100 text-amber-800 rounded-lg hover:bg-amber-200 transition-colors text-sm font-medium"
+              >
+                <ClipboardList className="w-4 h-4" />
+                Move Day Checklist
+              </Link>
               <button
                 onClick={handleDelete}
                 className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"

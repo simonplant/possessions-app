@@ -39,6 +39,7 @@ import { SeedService } from '@/services/seed';
 import { BulkEditService } from '@/services/bulk-edit';
 import { DocumentService } from '@/services/document';
 import { ConditionService } from '@/services/condition';
+import { MoveDayChecklistService } from '@/services/move-day-checklist';
 
 /**
  * Service Factory
@@ -226,5 +227,9 @@ export class ServiceFactory {
 
   getConditionService(): ConditionService {
     return new ConditionService(this.database);
+  }
+
+  getMoveDayChecklistService(): MoveDayChecklistService {
+    return new MoveDayChecklistService(this.database);
   }
 }
