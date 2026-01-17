@@ -1,6 +1,6 @@
 {
   "description": "Possessions App Backlog - Split by Priority",
-  "generated": "2026-01-10",
+  "generated": "2026-01-17",
   "meta": {
     "version": "1.5",
     "generatedFrom": "PRODUCT.md v1.4",
@@ -57,31 +57,48 @@
     "testCriteriaEnhancedAt": "2026-01-08",
     "mergedAt": "2026-01-08",
     "additionsCount": 25,
-    "lastGroomedAt": "2026-01-10"
+    "lastGroomedAt": "2026-01-17"
   },
   "summary": {
-    "total_items": 230,
+    "total_items": 261,
     "by_priority": {
-      "mvp_must": 100,
+      "mvp_must": 120,
       "growth_should": 89,
-      "polish_could": 24,
+      "polish_could": 35,
       "future": 17
     },
     "by_status": {
-      "done": 83,
+      "done": 157,
       "in_progress": 0,
-      "todo": 17
+      "todo": 104
     },
-    "completion_pct": 83,
+    "completion_pct": 60,
     "mvp": {
-      "done": 83,
+      "done": 117,
       "in_progress": 0,
-      "todo": 17,
-      "completion_pct": 83,
-      "ready_for_sprint": 12,
-      "blocked": 4
+      "todo": 3,
+      "completion_pct": 97,
+      "ready_for_sprint": 51,
+      "blocked": 14
     },
-    "growth_done": 15
+    "growth": {
+      "done": 38,
+      "todo": 51,
+      "ready_for_sprint": 44,
+      "blocked": 26
+    },
+    "polish": {
+      "done": 2,
+      "todo": 33,
+      "ready_for_sprint": 28,
+      "blocked": 7
+    },
+    "future": {
+      "done": 0,
+      "todo": 17,
+      "ready_for_sprint": 6,
+      "blocked": 11
+    }
   },
   "files": {
     "mvp": "backlog-mvp.json (must priority - 91 items)",

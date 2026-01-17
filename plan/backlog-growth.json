@@ -854,7 +854,7 @@
         "Show selection count",
         "Bulk action bar (Move, Categorize, Delete)"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "C2-001",
         "D1-002"
@@ -873,10 +873,10 @@
         "Accessibility: ARIA labels present on interactive elements",
         "All code passes TypeScript strict mode without errors"
       ],
-      "status": "todo",
+      "status": "done",
       "readyForSprint": false,
-      "groomedAt": "2026-01-10",
-      "groomingNotes": "NOT READY - Blocked by: C2-001"
+      "groomedAt": "2026-01-17",
+      "groomingNotes": "Completed sprint-087. Implemented useMultiSelect hook, useLongPress hook, BulkActionBar component, integrated into search page."
     },
     {
       "id": "UI-006",
@@ -1136,9 +1136,9 @@
         "Fallback behavior when hardware unavailable"
       ],
       "status": "todo",
-      "readyForSprint": false,
-      "groomedAt": "2026-01-10",
-      "groomingNotes": "NOT READY - Blocked by: HW-004"
+      "readyForSprint": true,
+      "groomedAt": "2026-01-17",
+      "groomingNotes": "Ready for sprint. HW-004 now complete."
     },
     {
       "id": "HW-006",
@@ -1175,9 +1175,9 @@
         "Fallback behavior when hardware unavailable"
       ],
       "status": "todo",
-      "readyForSprint": false,
-      "groomedAt": "2026-01-10",
-      "groomingNotes": "NOT READY - Blocked by: HW-003"
+      "readyForSprint": true,
+      "groomedAt": "2026-01-17",
+      "groomingNotes": "Ready for sprint. HW-003 now complete."
     },
     {
       "id": "K3-001",
@@ -1813,9 +1813,9 @@
         "Error handling for API failures with user-friendly messages"
       ],
       "status": "todo",
-      "readyForSprint": false,
-      "groomedAt": "2026-01-10",
-      "groomingNotes": "NOT READY - Blocked by: INT-001, INT-002"
+      "readyForSprint": true,
+      "groomedAt": "2026-01-17",
+      "groomingNotes": "Ready for sprint. INT-001 and INT-002 now complete."
     },
     {
       "id": "DATA-006",
@@ -1871,7 +1871,7 @@
         "Highlight current location",
         "Link to verification events"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "DATA-006"
       ],
@@ -1890,10 +1890,10 @@
         "All code passes TypeScript strict mode without errors",
         "Invalid input returns appropriate error response"
       ],
-      "status": "todo",
+      "status": "done",
       "readyForSprint": false,
-      "groomedAt": "2026-01-10",
-      "groomingNotes": "NOT READY - Blocked by: DATA-006"
+      "groomedAt": "2026-01-17",
+      "groomingNotes": "Ready for sprint. DATA-006 now complete."
     },
     {
       "id": "F1-006",
@@ -2146,9 +2146,9 @@
         "Error handling for API failures with user-friendly messages"
       ],
       "status": "todo",
-      "readyForSprint": false,
-      "groomedAt": "2026-01-10",
-      "groomingNotes": "NOT READY - Blocked by: INTEG-002"
+      "readyForSprint": true,
+      "groomedAt": "2026-01-17",
+      "groomingNotes": "Ready for sprint. INTEG-002 now complete."
     },
     {
       "id": "MOV-INT-002",
@@ -2186,9 +2186,9 @@
         "Error handling for API failures with user-friendly messages"
       ],
       "status": "todo",
-      "readyForSprint": false,
-      "groomedAt": "2026-01-10",
-      "groomingNotes": "NOT READY - Blocked by: INTEG-002"
+      "readyForSprint": true,
+      "groomedAt": "2026-01-17",
+      "groomingNotes": "Ready for sprint. INTEG-002 now complete."
     },
     {
       "id": "MOV-INT-003",
@@ -2307,9 +2307,9 @@
         "Error handling for API failures with user-friendly messages"
       ],
       "status": "todo",
-      "readyForSprint": false,
-      "groomedAt": "2026-01-10",
-      "groomingNotes": "NOT READY - Blocked by: INTEG-002"
+      "readyForSprint": true,
+      "groomedAt": "2026-01-17",
+      "groomingNotes": "Ready for sprint. INTEG-002 now complete."
     },
     {
       "id": "STOR-INT-001",
@@ -2347,9 +2347,9 @@
         "Error handling for API failures with user-friendly messages"
       ],
       "status": "todo",
-      "readyForSprint": false,
-      "groomedAt": "2026-01-10",
-      "groomingNotes": "NOT READY - Blocked by: INTEG-002"
+      "readyForSprint": true,
+      "groomedAt": "2026-01-17",
+      "groomingNotes": "Ready for sprint. INTEG-002 now complete."
     },
     {
       "id": "INS-INT-001",
@@ -2388,9 +2388,9 @@
         "Error handling for API failures with user-friendly messages"
       ],
       "status": "todo",
-      "readyForSprint": false,
-      "groomedAt": "2026-01-10",
-      "groomingNotes": "NOT READY - Blocked by: INTEG-002"
+      "readyForSprint": true,
+      "groomedAt": "2026-01-17",
+      "groomingNotes": "Ready for sprint. INTEG-002 now complete."
     },
     {
       "id": "SELL-INT-001",
@@ -2550,9 +2550,9 @@
         "Error handling for API failures with user-friendly messages"
       ],
       "status": "todo",
-      "readyForSprint": false,
-      "groomedAt": "2026-01-10",
-      "groomingNotes": "NOT READY - Blocked by: INTEG-002, CAP-002"
+      "readyForSprint": true,
+      "groomedAt": "2026-01-17",
+      "groomingNotes": "Ready for sprint. INTEG-002 and CAP-002 now complete."
     },
     {
       "id": "PROD-INT-002",
@@ -2630,9 +2630,9 @@
         "Fallback behavior when hardware unavailable"
       ],
       "status": "todo",
-      "readyForSprint": false,
-      "groomedAt": "2026-01-10",
-      "groomingNotes": "NOT READY - Blocked by: INTEG-002"
+      "readyForSprint": true,
+      "groomedAt": "2026-01-17",
+      "groomingNotes": "Ready for sprint. INTEG-002 now complete."
     },
     {
       "id": "HW-INT-002",
@@ -2785,9 +2785,9 @@
         "Unit tests verify speech recognition integration points"
       ],
       "status": "todo",
-      "readyForSprint": false,
-      "groomedAt": "2026-01-10",
-      "groomingNotes": "NOT READY - Blocked by: A11-003"
+      "readyForSprint": true,
+      "groomedAt": "2026-01-17",
+      "groomingNotes": "Ready for sprint. A11-003 now complete."
     },
     {
       "id": "A11-005",
@@ -3067,9 +3067,9 @@
         "Integration tests verify draft-to-active workflow"
       ],
       "status": "todo",
-      "readyForSprint": false,
-      "groomedAt": "2026-01-10",
-      "groomingNotes": "NOT READY - Blocked by: DRAFT-001"
+      "readyForSprint": true,
+      "groomedAt": "2026-01-17",
+      "groomingNotes": "Ready for sprint. DRAFT-001 now complete."
     },
     {
       "id": "CURRENCY-001",

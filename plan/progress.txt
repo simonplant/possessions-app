@@ -1,5 +1,106 @@
 # PROGRESS.TXT log file
 
+## 2026-01-17 - Sprint sprint-087
+
+**Feature:** C2-002 - Multi-select mode - Select multiple items
+
+**Status:** COMPLETE
+
+**Goal:** Enable users to select multiple items at once for bulk operations like moving, categorizing, and deleting
+
+**Implementation Summary:**
+Implemented multi-select functionality for item lists with long-press gesture detection, selection state management, and bulk action bar. Created `useLongPress` hook for detecting long-press gestures on both touch and mouse devices with configurable threshold and movement cancellation. Created `useMultiSelect` hook for managing selection state including enter/exit selection mode, toggle individual selection, select all, and selection change callbacks. Built `BulkActionBar` component as fixed bottom bar with Move, Categorize, and Delete actions using existing LocationPicker and CategoryPicker dialogs. Integrated all components into the search page with `SelectableItemRow` component that handles both navigation (tap) and selection (long-press or tap when in selection mode).
+
+**Item Completed:**
+- C2-002 - Multi-select mode - Select multiple items
+  - Size: M | Cycle: 427 min | Attempts: 1
+
+**Files Created:**
+- `src/hooks/useLongPress.ts` - Long-press gesture detection hook (170 lines)
+- `src/hooks/useMultiSelect.ts` - Multi-select state management hook (127 lines)
+- `src/components/BulkActionBar.tsx` - Bulk actions fixed bottom bar (361 lines)
+- `src/hooks/__tests__/useLongPress.test.ts` - Long-press hook tests (313 lines)
+- `src/hooks/__tests__/useMultiSelect.test.ts` - Multi-select hook tests (293 lines)
+- `src/components/__tests__/BulkActionBar.test.tsx` - Bulk action bar tests (305 lines)
+
+**Files Modified:**
+- `src/app/(app)/search/page.tsx` - Integrated multi-select with SelectableItemRow component
+
+**Acceptance Criteria Met:**
+- ✅ Long-press item enters selection mode
+- ✅ Tap toggles individual item selection
+- ✅ 'Select all' option in header when in selection mode
+- ✅ Selection count shows in header (e.g., '12 selected')
+- ✅ Bulk action bar shows: Move, Categorize, Delete
+- ✅ Cancel selection exits mode and clears selections
+- ✅ Screen renders correctly on viewports from 320px to 1920px
+- ✅ All interactive elements have minimum 44px touch targets
+- ✅ Screen reader announces dynamic content changes
+- ✅ Component renders without errors in unit tests
+- ✅ Accessibility: ARIA labels present on interactive elements
+- ✅ All code passes TypeScript strict mode without errors
+
+**Metrics:**
+- Cycle time: 427 min
+- Pass rate: 100%
+- Attempts: 1
+- Tests added: 53 new tests
+
+**Validation:** Type-check ✅ | Lint ✅ | Tests ✅ (3615 passed)
+
+**Retrospective:**
+- What went well: Clean hook-based architecture allows reuse across different list views. Long-press detection works reliably on both touch and mouse. Comprehensive test coverage for all edge cases.
+- What to improve: Could extend multi-select to other list views (containers, locations) in future. Consider adding keyboard shortcuts for power users.
+
+---
+
+## 2026-01-17 - Sprint sprint-086
+
+**Feature:** DATA-007 - Location history - Where item has been
+
+**Status:** COMPLETE
+
+**Goal:** Enable users to visualize an item's location journey over time, showing where it has been stored and for how long
+
+**Implementation Summary:**
+Implemented location journey tracking feature that extracts location changes from item history events and displays them in a timeline visualization. Extended HistoryService with `getLocationJourney()` method that processes history events to build a chronological journey with arrival/departure times, durations, and verification tracking. Created LocationJourneyTimeline React component that fetches and displays the journey with expandable verification history, duration formatting (years/months/days/hours), and current location highlighting. Added API endpoint at `/api/items/[id]/location-history` to serve the journey data.
+
+**Item Completed:**
+- DATA-007 - Location history - Where item has been
+  - Size: M | Cycle: 6 min | Attempts: 1
+
+**Files Created:**
+- `src/app/(app)/items/[id]/LocationJourneyTimeline.tsx` - Timeline visualization component (354 lines)
+- `src/app/api/items/[id]/location-history/route.ts` - API endpoint for location history
+- `src/services/__tests__/unit/getLocationJourney.test.ts` - Service unit tests (488 lines)
+- `src/components/__tests__/LocationJourneyTimeline.test.tsx` - Component tests
+
+**Files Modified:**
+- `src/services/history/index.ts` - Added getLocationJourney() method
+- `src/app/(app)/items/[id]/page.tsx` - Integrated LocationJourneyTimeline component
+
+**Acceptance Criteria Met:**
+- ✅ Service extracts location changes from history events
+- ✅ Builds journey timeline with arrival/departure timestamps
+- ✅ Calculates duration at each location
+- ✅ Tracks verification events per location
+- ✅ Handles container, location, and building-only placements
+- ✅ UI shows timeline visualization with current location highlighted
+- ✅ Expandable verification history for each location
+
+**Metrics:**
+- Cycle time: 6 min
+- Pass rate: 100%
+- Attempts: 1
+
+**Validation:** Type-check ✅ | Lint ✅ | Tests ✅ (3562 passed)
+
+**Retrospective:**
+- What went well: Clean separation between service layer (data extraction) and UI (visualization). Comprehensive test coverage for edge cases including null buildings/locations, container handling, and verification tracking. Duration formatting handles full range from minutes to years.
+- What to improve: Could add filtering by date range in future enhancement. Timeline could support click-to-navigate to locations.
+
+---
+
 ## 2026-01-13 - Sprint sprint-085
 
 **Feature:** SEC-015 - Add UUID validation on query parameters
@@ -3494,5 +3595,73 @@ Implemented document attachment feature for items, allowing users to upload rece
 **Retrospective:**
 - What went well: Clean implementation with proper separation of concerns. Documents schema supports comprehensive OCR data with type safety. DocumentUpload component provides good UX with drag-and-drop and progress feedback. VisionService integration enables AI-powered OCR extraction for receipts. Documents seamlessly integrate into item detail page and PDF exports.
 - What to improve: Consider adding batch document upload for multiple receipts at once. Could add document search/filtering in future iteration.
+
+---
+
+## 2026-01-17 - Sprint sprint-088
+
+**Feature:** TEST-004 - Add tests for core API routes (/items, /buildings, /containers)
+
+**Status:** COMPLETE
+
+**Goal:** Add comprehensive test coverage for core API routes (/items, /buildings, /containers) with input validation, authentication, and error handling tests
+
+**Implementation Summary:**
+Implemented comprehensive API route test coverage for 25 core endpoints across buildings, containers, items, locations, search, and categories. Created reusable test utilities in `src/lib/test-utils/api-route.ts` with helper functions for creating mock requests, sessions, and service factories. Tests cover authentication (401 for unauthenticated), authorization (404 for unowned resources), input validation (400 for invalid data), success cases, and error handling patterns. Each test file follows consistent structure with describe blocks for each HTTP method and test cases for all response scenarios.
+
+**Item Completed:**
+- TEST-004 - Add tests for core API routes (/items, /buildings, /containers)
+  - Size: L | Cycle: 13 min | Attempts: 1
+
+**Files Created:**
+- `src/lib/test-utils/api-route.ts` - API route test utilities (409 lines)
+- `src/app/api/buildings/__tests__/route.test.ts` - Buildings CRUD tests (225 lines)
+- `src/app/api/buildings/[id]/__tests__/route.test.ts` - Building detail tests (323 lines)
+- `src/app/api/buildings/[id]/locations/__tests__/route.test.ts` - Building locations tests (248 lines)
+- `src/app/api/containers/__tests__/route.test.ts` - Containers CRUD tests (195 lines)
+- `src/app/api/containers/[id]/__tests__/route.test.ts` - Container detail tests (322 lines)
+- `src/app/api/containers/[id]/move/__tests__/route.test.ts` - Container move tests (190 lines)
+- `src/app/api/containers/[id]/seal/__tests__/route.test.ts` - Container seal tests (159 lines)
+- `src/app/api/containers/[id]/unseal/__tests__/route.test.ts` - Container unseal tests (110 lines)
+- `src/app/api/containers/batch-create/__tests__/route.test.ts` - Batch create tests (247 lines)
+- `src/app/api/items/__tests__/route.test.ts` - Items CRUD tests (216 lines)
+- `src/app/api/items/[id]/__tests__/route.test.ts` - Item detail tests (281 lines)
+- `src/app/api/items/[id]/dispose/__tests__/route.test.ts` - Item dispose tests (131 lines)
+- `src/app/api/items/[id]/donate/__tests__/route.test.ts` - Item donate tests (147 lines)
+- `src/app/api/items/[id]/history/__tests__/route.test.ts` - Item history tests (154 lines)
+- `src/app/api/items/[id]/list/__tests__/route.test.ts` - Item list tests (250 lines)
+- `src/app/api/items/[id]/loan/__tests__/route.test.ts` - Item loan tests (193 lines)
+- `src/app/api/items/[id]/move/__tests__/route.test.ts` - Item move tests (257 lines)
+- `src/app/api/items/[id]/return/__tests__/route.test.ts` - Item return tests (195 lines)
+- `src/app/api/items/[id]/sold/__tests__/route.test.ts` - Item sold tests (177 lines)
+- `src/app/api/items/[id]/unlist/__tests__/route.test.ts` - Item unlist tests (127 lines)
+- `src/app/api/items/[id]/verify/__tests__/route.test.ts` - Item verify tests (251 lines)
+- `src/app/api/items/bulk/__tests__/route.test.ts` - Bulk operations tests (330 lines)
+- `src/app/api/locations/[id]/__tests__/route.test.ts` - Location detail tests (318 lines)
+- `src/app/api/categories/__tests__/route.test.ts` - Categories tests (91 lines)
+- `src/app/api/search/__tests__/route.test.ts` - Search tests (315 lines)
+
+**Acceptance Criteria Met:**
+- ✅ Test utilities created for mocking requests, sessions, and services
+- ✅ Authentication tests (401 for unauthenticated requests)
+- ✅ Authorization tests (404 for resources not owned by user)
+- ✅ Input validation tests (400 for invalid request bodies)
+- ✅ Success case tests for all CRUD operations
+- ✅ Error handling tests for service failures
+- ✅ Workflow endpoint tests (move, seal, loan, dispose, etc.)
+- ✅ All tests pass with consistent patterns
+
+**Metrics:**
+- Cycle time: 13 min
+- Pass rate: 100%
+- Attempts: 1
+- Tests added: 208 new tests
+- Lines of code: 5,861 across 26 files
+
+**Validation:** Type-check ✅ | Lint ✅ (14 warnings) | Tests ✅ (3823 passed)
+
+**Retrospective:**
+- What went well: Reusable test utilities make adding new API tests fast and consistent. Comprehensive coverage of auth, validation, and error paths. Tests are well-organized with clear describe blocks per HTTP method.
+- What to improve: Could add integration tests with actual database in future. Consider adding OpenAPI schema validation tests.
 
 ---

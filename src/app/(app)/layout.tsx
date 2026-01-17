@@ -9,6 +9,8 @@ import { UndoToastProvider } from '@/contexts/UndoToastContext';
 import { KeyboardShortcutsProvider } from '@/contexts/KeyboardShortcutsContext';
 import { OfflineBannerProvider } from '@/components/OfflineBannerProvider';
 import { BiometricGate } from '@/components/BiometricGate';
+import { OnboardingProvider } from '@/contexts/OnboardingContext';
+import { OnboardingTimingOverlay } from '@/components/OnboardingTimingOverlay';
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const session = await auth();
@@ -18,7 +20,10 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     <LocalModeGate hasSession={hasSession}>
       <UndoToastProvider>
         <KeyboardShortcutsProvider>
+          <OnboardingProvider>
           <BiometricGate userId={session?.user?.id}>
+            {/* ONBOARD-001: Development mode timing overlay */}
+            <OnboardingTimingOverlay />
             <div className="min-h-screen bg-background">
             {/* Skip link for keyboard/screen reader users - AC5 */}
             <SkipLink href="main-content">Skip to main content</SkipLink>
@@ -56,6 +61,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
               duration={10000}
             />
           </BiometricGate>
+          </OnboardingProvider>
         </KeyboardShortcutsProvider>
       </UndoToastProvider>
     </LocalModeGate>

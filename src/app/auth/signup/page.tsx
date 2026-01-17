@@ -1,12 +1,20 @@
 'use client';
 
 import { signIn } from 'next-auth/react';
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { PrivacyScreen } from '@/components/PrivacyScreen';
 import { PasswordStrengthIndicator } from '@/components/PasswordStrengthIndicator';
 import { validatePassword } from '@/lib/password-validation';
+import {
+  startOnboardingSession,
+  markStepStart,
+  markStepComplete,
+  logDropOff,
+  hasCompletedOnboarding,
+} from '@/lib/onboarding-performance';
+import { OnboardingTimingOverlay } from '@/components/OnboardingTimingOverlay';
 
 type SignupStep = 'privacy' | 'form';
 
@@ -15,6 +23,17 @@ export default function SignUpPage() {
 
   // Multi-step state
   const [step, setStep] = useState<SignupStep>('privacy');
+  const [isTracking, setIsTracking] = useState(false);
+
+  // ONBOARD-001: Start onboarding session on mount
+  useEffect(() => {
+    // Only track if user hasn't completed onboarding before
+    if (!hasCompletedOnboarding()) {
+      startOnboardingSession();
+      markStepStart('privacy_screen');
+      setIsTracking(true);
+    }
+  }, []);
 
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -31,10 +50,15 @@ export default function SignUpPage() {
   }, [password]);
 
   const handlePrivacyAccept = () => {
+    // ONBOARD-001: Track step transition
+    markStepComplete('privacy_screen');
+    markStepStart('signup_form');
     setStep('form');
   };
 
   const handlePrivacyDecline = () => {
+    // ONBOARD-001: Log drop-off
+    logDropOff('privacy_declined');
     router.push('/auth/signin');
   };
 
@@ -82,6 +106,9 @@ export default function SignUpPage() {
       if (result?.error) {
         setError('Account created but failed to sign in. Please try signing in.');
       } else {
+        // ONBOARD-001: Mark signup complete
+        markStepComplete('signup_form');
+        markStepStart('account_created');
         router.push('/');
         router.refresh();
       }
@@ -114,6 +141,8 @@ export default function SignUpPage() {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4">
+      {/* ONBOARD-001: Development mode timing overlay */}
+      {isTracking && <OnboardingTimingOverlay />}
       <div className="max-w-md w-full space-y-8 p-8 bg-white rounded-lg shadow">
         {step === 'privacy' ? (
           <PrivacyScreen

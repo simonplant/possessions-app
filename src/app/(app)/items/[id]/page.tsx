@@ -9,6 +9,7 @@ import { DeleteItemButton } from './DeleteItemButton';
 import { AnalyzeButton } from './AnalyzeButton';
 import { ValuationHistory } from './ValuationHistory';
 import { ItemHistoryTimeline } from './ItemHistoryTimeline';
+import { LocationJourneyTimeline } from './LocationJourneyTimeline';
 import { ItemActions } from './ItemActions';
 import { CompleteDraftButton } from './CompleteDraftButton';
 import { DocumentsSection } from './DocumentsSection';
@@ -325,6 +326,9 @@ export default async function ItemDetailPage({ params }: { params: Promise<{ id:
 
       {/* Valuation History */}
       <ValuationHistory itemId={item.id} currentValue={item.currentValue} />
+
+      {/* Location Journey Timeline */}
+      <LocationJourneyTimeline itemId={item.id} />
 
       {/* Item History Timeline */}
       <ItemHistoryTimeline itemId={item.id} />

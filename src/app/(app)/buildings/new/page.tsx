@@ -1,14 +1,43 @@
 'use client';
 import { logError } from '@/lib/error-logger';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
+import {
+  getActiveSession,
+  markStepStart,
+  markStepComplete,
+  logDropOff,
+} from '@/lib/onboarding-performance';
 
 export default function NewBuildingPage() {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
+  const [isOnboarding, setIsOnboarding] = useState(false);
+
+  // ONBOARD-001: Track building creation step
+  useEffect(() => {
+    const session = getActiveSession();
+    if (session) {
+      setIsOnboarding(true);
+      markStepStart('building_started');
+    }
+
+    // Track if user navigates away during onboarding
+    const handleBeforeUnload = () => {
+      if (getActiveSession()) {
+        logDropOff('building_abandoned');
+      }
+    };
+
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => {
+      window.removeEventListener('beforeunload', handleBeforeUnload);
+    };
+  }, []);
+
   const [formData, setFormData] = useState({
     name: '',
     type: 'home',
@@ -48,6 +77,14 @@ export default function NewBuildingPage() {
       }
 
       const { data } = await response.json();
+
+      // ONBOARD-001: Mark building creation complete
+      if (isOnboarding) {
+        markStepComplete('building_started');
+        markStepStart('building_created');
+        markStepComplete('building_created');
+      }
+
       router.push(`/buildings/${data.id}`);
     } catch (err) {
       alert('Failed to create building');

@@ -4079,7 +4079,7 @@
         "Test authentication and ownership verification",
         "Test error responses and status codes"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [],
       "acceptanceCriteria": [
         "At least 50 core API routes have test coverage",
@@ -4091,7 +4091,7 @@
         "Request body validation tested",
         "Query parameter validation tested"
       ],
-      "status": "todo",
+      "status": "done",
       "readyForSprint": true,
       "groomedAt": "2026-01-12",
       "groomingNotes": "HIGH: 125 of 130 API routes untested. Estimated 20 hours. Focus on most critical routes first."

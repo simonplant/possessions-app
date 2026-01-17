@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback, Suspense } from 'react';
-import { Search as SearchIcon, Clock, Package, Sparkles, Plus } from 'lucide-react';
+import { Search as SearchIcon, Clock, Package, Sparkles, Plus, CheckSquare, Square, X } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -9,7 +9,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import Image from 'next/image';
-import { useSearchParams } from 'next/navigation';
+import { useSearchParams, useRouter } from 'next/navigation';
 import {
   SearchFilters,
   ActiveFilterBadges,
@@ -20,6 +20,10 @@ import {
   isHighSearchConfidence,
 } from '@/components/SearchConfidenceIndicator';
 import { isValidUUID } from '@/lib/uuid-validation';
+import { useMultiSelect } from '@/hooks/useMultiSelect';
+import { useLongPress } from '@/hooks/useLongPress';
+import { BulkActionBar } from '@/components/BulkActionBar';
+import { cn } from '@/lib/utils';
 
 interface SearchResult {
   id: string;
@@ -44,6 +48,77 @@ interface RecentItem {
 interface Building {
   id: string;
   name: string;
+}
+
+/**
+ * C2-002: SelectableItemRow - Item row with long-press selection support
+ * Handles both navigation (tap) and selection mode (long-press or tap when in selection mode)
+ */
+interface SelectableItemRowProps {
+  isSelectionMode: boolean;
+  isSelected: boolean;
+  onLongPress: () => void;
+  onToggleSelection: () => void;
+  onNavigate: () => void;
+  children: React.ReactNode;
+  ariaLabel: string;
+}
+
+function SelectableItemRow({
+  isSelectionMode,
+  isSelected,
+  onLongPress,
+  onToggleSelection,
+  onNavigate,
+  children,
+  ariaLabel,
+}: SelectableItemRowProps) {
+  const longPressHandlers = useLongPress({
+    onLongPress,
+    onClick: isSelectionMode ? onToggleSelection : onNavigate,
+    threshold: 500,
+    enabled: true,
+  });
+
+  return (
+    <div
+      role="button"
+      tabIndex={0}
+      className={cn(
+        'flex items-center justify-between p-3 rounded-lg transition-colors min-h-[44px] cursor-pointer',
+        'hover:bg-accent/50 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2',
+        isSelected && 'bg-primary/10 border border-primary'
+      )}
+      aria-label={ariaLabel}
+      aria-pressed={isSelectionMode ? isSelected : undefined}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          if (isSelectionMode) {
+            onToggleSelection();
+          } else {
+            onNavigate();
+          }
+        }
+      }}
+      {...longPressHandlers}
+    >
+      {/* Selection checkbox (visible in selection mode) */}
+      {isSelectionMode && (
+        <div
+          className="mr-3 flex-shrink-0"
+          aria-hidden="true"
+        >
+          {isSelected ? (
+            <CheckSquare className="h-5 w-5 text-primary" />
+          ) : (
+            <Square className="h-5 w-5 text-muted-foreground" />
+          )}
+        </div>
+      )}
+      {children}
+    </div>
+  );
 }
 
 /**
@@ -88,6 +163,7 @@ function highlightMatchedTerms(text: string, query: string): React.ReactNode {
 
 function SearchPageContent() {
   const urlSearchParams = useSearchParams();
+  const router = useRouter();
 
   // WF-016: Handle highlighted item (just added from search)
   const highlightedItemId = urlSearchParams.get('highlight') || '';
@@ -301,6 +377,42 @@ function SearchPageContent() {
     ? searchResults.filter(r => isHighSearchConfidence(r.matchScore))
     : searchResults;
 
+  // C2-002: Multi-select mode state
+  // Combine search results and recent items for selection
+  const allItems = showSearchResults
+    ? filteredResults.map((r) => ({ id: r.id }))
+    : recentItems.map((r) => ({ id: r.id }));
+
+  const {
+    isSelectionMode,
+    selectedIds,
+    selectedCount,
+    enterSelectionMode,
+    exitSelectionMode,
+    toggleSelection,
+    selectAll,
+    allSelected,
+  } = useMultiSelect({ items: allItems });
+
+  // Refresh data after bulk action
+  const handleBulkActionComplete = useCallback(() => {
+    // Re-fetch search results or recent items
+    if (debouncedQuery.trim() || hasActiveFilters) {
+      // Trigger search refresh by re-setting the debounced query
+      setDebouncedQuery((prev) => prev + ' ');
+      setTimeout(() => setDebouncedQuery(debouncedQuery), 0);
+    } else {
+      // Refresh recent items
+      fetch('/api/items/recent?limit=10')
+        .then((res) => res.ok ? res.json() : null)
+        .then((data) => {
+          if (data?.items) {
+            setRecentItems(data.items);
+          }
+        });
+    }
+  }, [debouncedQuery, hasActiveFilters]);
+
   return (
     <div className="space-y-6">
       <div className="flex items-center gap-3">
@@ -439,9 +551,56 @@ function SearchPageContent() {
       {/* Search Results */}
       {showSearchResults && (
         <Card>
-          <CardHeader className="flex flex-row items-center gap-2">
-            <SearchIcon className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
-            <CardTitle id="search-results-heading">Search Results</CardTitle>
+          <CardHeader className="flex flex-row items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <SearchIcon className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
+              <CardTitle id="search-results-heading">
+                {isSelectionMode ? `${selectedCount} selected` : 'Search Results'}
+              </CardTitle>
+            </div>
+            {/* C2-002: Selection mode controls */}
+            {isSelectionMode ? (
+              <div className="flex items-center gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={allSelected ? exitSelectionMode : selectAll}
+                  className="min-h-[44px]"
+                  aria-label={allSelected ? 'Deselect all items' : 'Select all items'}
+                >
+                  {allSelected ? (
+                    <>
+                      <X className="h-4 w-4 mr-1" />
+                      Deselect All
+                    </>
+                  ) : (
+                    <>
+                      <CheckSquare className="h-4 w-4 mr-1" />
+                      Select All
+                    </>
+                  )}
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={exitSelectionMode}
+                  className="min-h-[44px]"
+                  aria-label="Cancel selection"
+                >
+                  Cancel
+                </Button>
+              </div>
+            ) : filteredResults.length > 0 ? (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={enterSelectionMode}
+                className="min-h-[44px] text-muted-foreground"
+                aria-label="Enter selection mode"
+              >
+                Select
+              </Button>
+            ) : null}
           </CardHeader>
           <CardContent>
             {isSearching ? (
@@ -464,12 +623,23 @@ function SearchPageContent() {
             ) : filteredResults.length > 0 ? (
               <ul className="space-y-2" role="list" aria-labelledby="search-results-heading">
                 {filteredResults.map((result) => {
+                  const isItemSelected = selectedIds.has(result.id);
                   return (
                     <li key={result.id} role="listitem">
-                      <Link
-                        href={`/items/${result.id}`}
-                        className="flex items-center justify-between p-3 rounded-lg hover:bg-accent/50 transition-colors min-h-[44px]"
-                        aria-label={`View ${result.name}, ${result.category || 'Uncategorized'}, ${(result.state || 'unknown').toLowerCase()}, confidence ${Math.round(result.matchScore)}%`}
+                      <SelectableItemRow
+                        isSelectionMode={isSelectionMode}
+                        isSelected={isItemSelected}
+                        onLongPress={() => {
+                          enterSelectionMode();
+                          toggleSelection(result.id);
+                        }}
+                        onToggleSelection={() => toggleSelection(result.id)}
+                        onNavigate={() => router.push(`/items/${result.id}`)}
+                        ariaLabel={
+                          isSelectionMode
+                            ? `${isItemSelected ? 'Deselect' : 'Select'} ${result.name}`
+                            : `View ${result.name}, ${result.category || 'Uncategorized'}, ${(result.state || 'unknown').toLowerCase()}, confidence ${Math.round(result.matchScore)}%`
+                        }
                       >
                         <div className="flex items-center gap-3 flex-1 min-w-0">
                           <div
@@ -514,7 +684,7 @@ function SearchPageContent() {
                             {(result.state || 'unknown').toLowerCase()}
                           </Badge>
                         </div>
-                      </Link>
+                      </SelectableItemRow>
                     </li>
                   );
                 })}
@@ -623,9 +793,56 @@ function SearchPageContent() {
       {/* Recent Items - shown when search is empty (DATA-009) */}
       {!showSearchResults && (
         <Card>
-          <CardHeader className="flex flex-row items-center gap-2">
-            <Clock className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
-            <CardTitle id="recent-items-heading">Recent Items</CardTitle>
+          <CardHeader className="flex flex-row items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <Clock className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
+              <CardTitle id="recent-items-heading">
+                {isSelectionMode ? `${selectedCount} selected` : 'Recent Items'}
+              </CardTitle>
+            </div>
+            {/* C2-002: Selection mode controls for recent items */}
+            {isSelectionMode ? (
+              <div className="flex items-center gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={allSelected ? exitSelectionMode : selectAll}
+                  className="min-h-[44px]"
+                  aria-label={allSelected ? 'Deselect all items' : 'Select all items'}
+                >
+                  {allSelected ? (
+                    <>
+                      <X className="h-4 w-4 mr-1" />
+                      Deselect All
+                    </>
+                  ) : (
+                    <>
+                      <CheckSquare className="h-4 w-4 mr-1" />
+                      Select All
+                    </>
+                  )}
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={exitSelectionMode}
+                  className="min-h-[44px]"
+                  aria-label="Cancel selection"
+                >
+                  Cancel
+                </Button>
+              </div>
+            ) : recentItems.length > 0 ? (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={enterSelectionMode}
+                className="min-h-[44px] text-muted-foreground"
+                aria-label="Enter selection mode"
+              >
+                Select
+              </Button>
+            ) : null}
           </CardHeader>
           <CardContent>
             {isLoading ? (
@@ -647,44 +864,57 @@ function SearchPageContent() {
               </div>
             ) : recentItems.length > 0 ? (
               <ul className="space-y-2" role="list" aria-labelledby="recent-items-heading">
-                {recentItems.map((item) => (
-                  <li key={item.id} role="listitem">
-                    <Link
-                      href={`/items/${item.id}`}
-                      className="flex items-center justify-between p-3 rounded-lg hover:bg-accent/50 transition-colors min-h-[44px]"
-                      aria-label={`View ${item.name}, ${item.category || 'Uncategorized'}, ${getAccessTypeLabel(item.accessType)}`}
-                    >
-                      <div className="flex items-center gap-3 flex-1 min-w-0">
-                        <div
-                          className="h-10 w-10 rounded bg-muted flex items-center justify-center flex-shrink-0 relative overflow-hidden"
-                          aria-hidden="true"
-                        >
-                          {item.images && item.images.length > 0 ? (
-                            <Image
-                              src={item.images[0]}
-                              alt=""
-                              fill
-                              sizes="40px"
-                              className="object-cover"
-                            />
-                          ) : (
-                            <Package className="h-5 w-5 text-muted-foreground" />
-                          )}
+                {recentItems.map((item) => {
+                  const isItemSelected = selectedIds.has(item.id);
+                  return (
+                    <li key={item.id} role="listitem">
+                      <SelectableItemRow
+                        isSelectionMode={isSelectionMode}
+                        isSelected={isItemSelected}
+                        onLongPress={() => {
+                          enterSelectionMode();
+                          toggleSelection(item.id);
+                        }}
+                        onToggleSelection={() => toggleSelection(item.id)}
+                        onNavigate={() => router.push(`/items/${item.id}`)}
+                        ariaLabel={
+                          isSelectionMode
+                            ? `${isItemSelected ? 'Deselect' : 'Select'} ${item.name}`
+                            : `View ${item.name}, ${item.category || 'Uncategorized'}, ${getAccessTypeLabel(item.accessType)}`
+                        }
+                      >
+                        <div className="flex items-center gap-3 flex-1 min-w-0">
+                          <div
+                            className="h-10 w-10 rounded bg-muted flex items-center justify-center flex-shrink-0 relative overflow-hidden"
+                            aria-hidden="true"
+                          >
+                            {item.images && item.images.length > 0 ? (
+                              <Image
+                                src={item.images[0]}
+                                alt=""
+                                fill
+                                sizes="40px"
+                                className="object-cover"
+                              />
+                            ) : (
+                              <Package className="h-5 w-5 text-muted-foreground" />
+                            )}
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <p className="font-medium truncate">{item.name}</p>
+                            <p className="text-sm text-muted-foreground truncate">
+                              {item.category || 'Uncategorized'} •{' '}
+                              {getAccessTypeLabel(item.accessType)}
+                            </p>
+                          </div>
                         </div>
-                        <div className="flex-1 min-w-0">
-                          <p className="font-medium truncate">{item.name}</p>
-                          <p className="text-sm text-muted-foreground truncate">
-                            {item.category || 'Uncategorized'} •{' '}
-                            {getAccessTypeLabel(item.accessType)}
-                          </p>
-                        </div>
-                      </div>
-                      <Badge variant={getStateBadge(item.state)} className="ml-2 flex-shrink-0">
-                        {(item.state || 'unknown').toLowerCase()}
-                      </Badge>
-                    </Link>
-                  </li>
-                ))}
+                        <Badge variant={getStateBadge(item.state)} className="ml-2 flex-shrink-0">
+                          {(item.state || 'unknown').toLowerCase()}
+                        </Badge>
+                      </SelectableItemRow>
+                    </li>
+                  );
+                })}
               </ul>
             ) : (
               <div className="text-center py-8" role="status">
@@ -701,6 +931,19 @@ function SearchPageContent() {
           </CardContent>
         </Card>
       )}
+
+      {/* C2-002: Bulk action bar - shown when in selection mode */}
+      {isSelectionMode && (
+        <BulkActionBar
+          selectedCount={selectedCount}
+          selectedIds={selectedIds}
+          onCancel={exitSelectionMode}
+          onActionComplete={handleBulkActionComplete}
+        />
+      )}
+
+      {/* Add bottom padding when bulk action bar is visible to prevent content overlap */}
+      {isSelectionMode && <div className="h-20" aria-hidden="true" />}
     </div>
   );
 }

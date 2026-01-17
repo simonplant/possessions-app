@@ -12,6 +12,13 @@ import { Label } from '@/components/ui/label';
 import { ArrowLeft, Upload, X, AlertCircle, ScanBarcode } from 'lucide-react';
 import { BarcodeScanner, type BarcodeScanResult } from '@/components/BarcodeScanner';
 import type { ProductInfo } from '@/services/barcode';
+import {
+  getActiveSession,
+  markStepStart,
+  markStepComplete,
+  logDropOff,
+  markOnboardingCompleted,
+} from '@/lib/onboarding-performance';
 
 type Property = {
   id: string;
@@ -37,6 +44,28 @@ function NewItemPageContent() {
   const returnTo = searchParams.get('returnTo') || '';
 
   const [loading, setLoading] = useState(false);
+  const [isOnboarding, setIsOnboarding] = useState(false);
+
+  // ONBOARD-001: Track item creation step
+  useEffect(() => {
+    const session = getActiveSession();
+    if (session) {
+      setIsOnboarding(true);
+      markStepStart('item_started');
+    }
+
+    // Track if user navigates away during onboarding
+    const handleBeforeUnload = () => {
+      if (getActiveSession()) {
+        logDropOff('item_abandoned');
+      }
+    };
+
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => {
+      window.removeEventListener('beforeunload', handleBeforeUnload);
+    };
+  }, []);
   const [error, setError] = useState('');
   const [uploadedImages, setUploadedImages] = useState<string[]>([]);
   const [uploading, setUploading] = useState(false);
@@ -247,6 +276,14 @@ function NewItemPageContent() {
 
       const result = await response.json();
       const newItemId = result.data?.id;
+
+      // ONBOARD-001: Mark first item saved (completes onboarding)
+      if (isOnboarding) {
+        markStepComplete('item_started');
+        markStepStart('item_saved');
+        markStepComplete('item_saved');
+        markOnboardingCompleted();
+      }
 
       // WF-016: Return to search with query to show newly created item
       if (returnTo === 'search' && newItemId) {

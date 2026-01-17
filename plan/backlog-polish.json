@@ -155,9 +155,9 @@
         "Edge cases (empty data, invalid state) handled gracefully"
       ],
       "status": "todo",
-      "readyForSprint": false,
-      "groomedAt": "2026-01-10",
-      "groomingNotes": "NOT READY - Blocked by: C2-001"
+      "readyForSprint": true,
+      "groomedAt": "2026-01-17",
+      "groomingNotes": "Ready for sprint. C2-001 now complete."
     },
     {
       "id": "H4-001",
@@ -194,9 +194,9 @@
         "Invalid input returns appropriate error response"
       ],
       "status": "todo",
-      "readyForSprint": false,
-      "groomedAt": "2026-01-10",
-      "groomingNotes": "NOT READY - Blocked by: B5-001"
+      "readyForSprint": true,
+      "groomedAt": "2026-01-17",
+      "groomingNotes": "Ready for sprint. B5-001 now complete."
     },
     {
       "id": "AI-005",

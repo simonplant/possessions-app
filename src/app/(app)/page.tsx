@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Package, DollarSign, Home, Archive, Plus, Camera, ArrowRight } from 'lucide-react';
 import { PendingActionsNotification } from '@/components/PendingActionsNotification';
+import { OnboardingDashboardTracker } from '@/components/OnboardingDashboardTracker';
 
 export default async function Dashboard() {
   const session = await auth();
@@ -103,8 +104,14 @@ export default async function Dashboard() {
     return variants[state] || 'outline';
   };
 
+  // ONBOARD-001: Track if this is a new user (no items = likely onboarding)
+  const isNewUser = itemsCount.count === 0;
+
   return (
     <div className="space-y-8">
+      {/* ONBOARD-001: Track dashboard load for onboarding timing */}
+      <OnboardingDashboardTracker isNewUser={isNewUser} />
+
       {/* Header */}
       <div>
         <h1 className="text-3xl font-bold tracking-tight">Dashboard</h1>

@@ -482,4 +482,171 @@ export class HistoryService {
       notes: params.notes,
     });
   }
+
+  /**
+   * Get location journey for an item (DATA-007)
+   *
+   * Extracts location changes from history events and builds a journey timeline
+   * showing where the item has been stored and for how long.
+   *
+   * Relevant event types: CREATED, MOVED, UNPACKED, VERIFIED
+   */
+  async getLocationJourney(itemId: string): Promise<LocationJourneyEntry[]> {
+    // Query history events with location data, in chronological order
+    const events = await this.db.query.itemHistory.findMany({
+      where: eq(itemHistory.itemId, itemId),
+      with: {
+        toBuilding: true,
+        toLocation: true,
+        toContainer: true,
+        fromBuilding: true,
+        fromLocation: true,
+        fromContainer: true,
+      },
+      orderBy: [itemHistory.createdAt],
+    });
+
+    // Filter to location-relevant events
+    const locationEventTypes = new Set(['created', 'moved', 'unpacked', 'verified', 'returned']);
+    const locationEvents = events.filter(
+      (e) =>
+        locationEventTypes.has(e.eventType) &&
+        (e.toBuildingId || e.toLocationId || e.toContainerId)
+    );
+
+    if (locationEvents.length === 0) {
+      return [];
+    }
+
+    const journey: LocationJourneyEntry[] = [];
+    let currentEntry: LocationJourneyEntry | null = null;
+
+    for (let i = 0; i < locationEvents.length; i++) {
+      const event = locationEvents[i];
+      const nextEvent = locationEvents[i + 1];
+
+      // Build location key to detect changes
+      const locationKey = buildLocationKey(
+        event.toBuildingId,
+        event.toLocationId,
+        event.toContainerId
+      );
+
+      // Build current entry location info
+      const locationInfo = buildLocationInfo(event);
+
+      if (!currentEntry || buildLocationKey(
+        currentEntry.buildingId,
+        currentEntry.locationId,
+        currentEntry.containerId
+      ) !== locationKey) {
+        // Close previous entry
+        if (currentEntry) {
+          currentEntry.departedAt = new Date(event.createdAt).toISOString();
+          currentEntry.durationMs = calculateDuration(currentEntry.arrivedAt, currentEntry.departedAt);
+          journey.push(currentEntry);
+        }
+
+        // Start new entry
+        currentEntry = {
+          buildingId: event.toBuildingId,
+          buildingName: locationInfo.buildingName,
+          locationId: event.toLocationId,
+          locationName: locationInfo.locationName,
+          containerId: event.toContainerId,
+          containerName: locationInfo.containerName,
+          arrivedAt: new Date(event.createdAt).toISOString(),
+          departedAt: null,
+          durationMs: null,
+          isCurrent: false,
+          arrivalEventType: event.eventType,
+          verifications: [],
+        };
+      }
+
+      // Track verification events at this location
+      if (event.eventType === 'verified' && currentEntry) {
+        currentEntry.verifications.push({
+          verifiedAt: new Date(event.createdAt).toISOString(),
+          status: (event.metadata as Record<string, unknown>)?.verificationStatus as string | undefined,
+          evidencePhotoUrl: event.evidencePhotoUrl,
+          notes: event.notes,
+        });
+      }
+
+      // If this is the last event, mark as current
+      if (!nextEvent && currentEntry) {
+        currentEntry.isCurrent = true;
+        currentEntry.durationMs = calculateDuration(currentEntry.arrivedAt, new Date().toISOString());
+        journey.push(currentEntry);
+      }
+    }
+
+    return journey;
+  }
+}
+
+/**
+ * Location journey entry representing a stay at a location
+ */
+export interface LocationJourneyEntry {
+  buildingId: string | null;
+  buildingName: string | null;
+  locationId: string | null;
+  locationName: string | null;
+  containerId: string | null;
+  containerName: string | null;
+  arrivedAt: string;
+  departedAt: string | null;
+  durationMs: number | null;
+  isCurrent: boolean;
+  arrivalEventType: string;
+  verifications: VerificationEvent[];
+}
+
+/**
+ * Verification event during a location stay
+ */
+export interface VerificationEvent {
+  verifiedAt: string;
+  status?: string;
+  evidencePhotoUrl: string | null;
+  notes: string | null;
+}
+
+/**
+ * Build a unique key for a location combination
+ */
+function buildLocationKey(
+  buildingId: string | null | undefined,
+  locationId: string | null | undefined,
+  containerId: string | null | undefined
+): string {
+  return `${buildingId || ''}-${locationId || ''}-${containerId || ''}`;
+}
+
+/**
+ * Extract location names from event with relations
+ */
+function buildLocationInfo(event: ItemHistory & {
+  toBuilding?: { name: string } | null;
+  toLocation?: { name: string } | null;
+  toContainer?: { name: string } | null;
+}): {
+  buildingName: string | null;
+  locationName: string | null;
+  containerName: string | null;
+} {
+  return {
+    buildingName: event.toBuilding?.name ?? null,
+    locationName: event.toLocation?.name ?? null,
+    containerName: event.toContainer?.name ?? null,
+  };
+}
+
+/**
+ * Calculate duration between two ISO timestamps
+ */
+function calculateDuration(start: string, end: string): number {
+  return new Date(end).getTime() - new Date(start).getTime();
 }
