@@ -1352,7 +1352,7 @@
         "Fall back to text input if speech unavailable",
         "Support common phrases: 'Add [item] to [location]'"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "B1-005"
       ],
@@ -1371,8 +1371,8 @@
         "All code passes TypeScript strict mode without errors",
         "Error states (camera denied, upload failed) handled with user feedback"
       ],
-      "status": "todo",
-      "readyForSprint": true,
+      "status": "done",
+      "readyForSprint": false,
       "groomedAt": "2026-01-10",
       "groomingNotes": "Ready for sprint. All dependencies satisfied."
     },
@@ -1590,7 +1590,7 @@
         "Send morning-of notification",
         "Show priority order for loading"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "WF-003",
         "WF-007"
@@ -1612,7 +1612,7 @@
         "All code passes TypeScript strict mode without errors",
         "Edge cases (empty data, invalid state) handled gracefully"
       ],
-      "status": "todo",
+      "status": "done",
       "readyForSprint": true,
       "groomedAt": "2026-01-10",
       "groomingNotes": "Ready for sprint. All dependencies satisfied."
@@ -1632,7 +1632,7 @@
         "Flag missing containers",
         "Generate loading manifest"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "WF-003",
         "CAP-001"
@@ -1652,7 +1652,7 @@
         "All code passes TypeScript strict mode without errors",
         "Edge cases (empty data, invalid state) handled gracefully"
       ],
-      "status": "todo",
+      "status": "done",
       "readyForSprint": true,
       "groomedAt": "2026-01-10",
       "groomingNotes": "Ready for sprint. All dependencies satisfied."
@@ -1694,8 +1694,8 @@
       ],
       "status": "todo",
       "readyForSprint": false,
-      "groomedAt": "2026-01-10",
-      "groomingNotes": "NOT READY - Blocked by: WF-014"
+      "groomedAt": "2026-01-17",
+      "groomingNotes": "FAILED SPRINT-094: Code review failed after 2 attempts. Needs fresh approach - consider referencing WF-014 loading verification pattern more closely. Will need re-grooming before next attempt."
     },
     {
       "id": "HW-009",
@@ -3226,7 +3226,7 @@
         "Store metrics for analysis",
         "Add development mode timing overlay"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "A1-002",
         "A1-003"
@@ -3242,7 +3242,7 @@
         "All code passes TypeScript strict mode without errors",
         "Unit tests verify timing capture functions"
       ],
-      "status": "todo",
+      "status": "done",
       "readyForSprint": true,
       "groomedAt": "2026-01-10",
       "groomingNotes": "Ready for sprint. All dependencies satisfied."

@@ -41,6 +41,8 @@ import { DocumentService } from '@/services/document';
 import { ConditionService } from '@/services/condition';
 import { MoveDayChecklistService } from '@/services/move-day-checklist';
 import { LoadingVerificationService } from '@/services/loading-verification';
+import { CSVImportService } from '@/services/csv-import';
+import { ArrivalVerificationService } from '@/services/arrival-verification';
 
 /**
  * Service Factory
@@ -236,5 +238,13 @@ export class ServiceFactory {
 
   getLoadingVerificationService(): LoadingVerificationService {
     return new LoadingVerificationService(this.database);
+  }
+
+  getCSVImportService(): CSVImportService {
+    return new CSVImportService(this.database);
+  }
+
+  getArrivalVerificationService(): ArrivalVerificationService {
+    return new ArrivalVerificationService(this.database);
   }
 }
