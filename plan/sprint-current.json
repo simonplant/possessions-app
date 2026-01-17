@@ -1,19 +1,19 @@
 {
-  "sprintId": "sprint-095",
-  "startedAt": "2026-01-17T22:15:00Z",
+  "sprintId": "sprint-096",
+  "startedAt": "2026-01-17T22:30:00Z",
   "completedAt": null,
-  "status": "in_progress",
-  "goal": "Implement CSV import feature enabling users to bulk import existing inventory data with column mapping, preview, and error handling",
+  "status": "active",
+  "goal": "Implement natural language chat interface enabling users to query their inventory conversationally with Claude AI integration",
   "item": {
-    "id": "B6-001",
-    "title": "B6: CSV import - Bulk import existing inventory",
+    "id": "AI-004",
+    "title": "Natural language chat interface - Conversational inventory queries",
     "size": "M",
     "status": "review",
-    "attempts": 2,
+    "attempts": 1,
     "maxAttempts": 2,
-    "rejectionNotes": "Code review failed",
-    "selectedAt": "2026-01-17T22:15:00Z",
-    "startedAt": "2026-01-17T14:46:00-07:00",
+    "rejectionNotes": null,
+    "selectedAt": "2026-01-17T22:30:00Z",
+    "startedAt": "2026-01-17T15:00:44-07:00",
     "completedAt": null,
     "cycleTimeMinutes": null
   },
@@ -24,5 +24,5 @@
     "validate",
     "close"
   ],
-  "notes": "Size M - 6 steps, 13 AC. CSV import with file picker, column mapping UI, preview, missing field handling, and import summary. Dependency B1-004 (item creation service) complete. Growth backlog, Phase 5, capture category. Retry 2: Fixed setHeaders bug (undefined state setter) and added missing ArrivalVerificationService to ServiceFactory."
+  "notes": "Size M - 6 steps, 13 AC. AI-powered chat interface with Claude integration, inventory-aware system prompt, intent parsing, conversation context, and graceful error handling. Dependencies D2-001 (VisionService) and B1-003 (API routes) complete. Growth backlog, Phase 3, ai category."
 }

@@ -27,6 +27,8 @@ export const POST = withAuth(async (request, { userId }) => {
     data: {
       message: result.response,
       toolsUsed: result.toolsUsed,
+      itemLinks: result.itemLinks,
+      tokenUsage: result.tokenUsage,
     },
   });
 });

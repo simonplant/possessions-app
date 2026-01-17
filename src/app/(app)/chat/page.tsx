@@ -1,13 +1,21 @@
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
-import { Send, Search, Package, MapPin, DollarSign, BarChart3 } from 'lucide-react';
+import Link from 'next/link';
+import { Send, Search, Package, MapPin, DollarSign, BarChart3, ExternalLink } from 'lucide-react';
 import { logError } from '@/lib/error-logger';
+
+interface ItemLink {
+  itemId: string;
+  itemName: string;
+  url: string;
+}
 
 type Message = {
   role: 'user' | 'assistant';
   content: string;
   toolsUsed?: string[];
+  itemLinks?: ItemLink[];
 };
 
 export default function ChatPage() {
@@ -62,15 +70,16 @@ export default function ChatPage() {
         throw new Error('Failed to get response');
       }
 
-      const data = await response.json();
+      const { data } = await response.json();
 
-      // Add assistant response with tools used
+      // Add assistant response with tools used and item links
       setMessages([
         ...newMessages,
         {
           role: 'assistant',
           content: data.message,
           toolsUsed: data.toolsUsed,
+          itemLinks: data.itemLinks,
         },
       ]);
     } catch (error) {
@@ -159,6 +168,31 @@ export default function ChatPage() {
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="text-sm whitespace-pre-wrap">{message.content}</p>
+
+                    {/* Item Links for Navigation */}
+                    {message.itemLinks && message.itemLinks.length > 0 && (
+                      <div className="mt-3 pt-3 border-t border-gray-200">
+                        <p className="text-xs text-gray-500 mb-2">View items:</p>
+                        <div className="flex flex-wrap gap-2">
+                          {message.itemLinks.slice(0, 5).map((link) => (
+                            <Link
+                              key={link.itemId}
+                              href={link.url}
+                              className="inline-flex items-center px-3 py-1.5 bg-blue-50 hover:bg-blue-100 rounded-lg text-xs text-blue-700 border border-blue-200 transition-colors"
+                            >
+                              <Package className="w-3 h-3 mr-1.5" />
+                              {link.itemName}
+                              <ExternalLink className="w-3 h-3 ml-1.5 opacity-50" />
+                            </Link>
+                          ))}
+                          {message.itemLinks.length > 5 && (
+                            <span className="inline-flex items-center px-2 py-1 text-xs text-gray-500">
+                              +{message.itemLinks.length - 5} more
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    )}
 
                     {/* Tools Used Indicator */}
                     {message.toolsUsed && message.toolsUsed.length > 0 && (

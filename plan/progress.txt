@@ -1,5 +1,59 @@
 # PROGRESS.TXT log file
 
+## 2026-01-17 - Sprint sprint-095
+
+**Feature:** B6-001 - CSV import - Bulk import existing inventory
+
+**Status:** COMPLETE
+
+**Goal:** Implement CSV import feature enabling users to bulk import existing inventory data with column mapping, preview, and error handling
+
+**Implementation Summary:**
+Implemented comprehensive CSV import feature for bulk inventory data migration. Created `CSVImportService` with full CSV parsing (handling quoted values, escaped quotes, commas within fields), auto-suggested column mappings based on header name patterns, preview generation with error detection, and batch import execution with history tracking. Built multi-step import wizard at `/settings/import` with 5 stages: file upload, column mapping, preview with error highlighting, import progress, and completion summary. Added API routes for CSV parsing and import execution. Items with unmapped locations are assigned to auto-created "Unknown" building/location. Retry 2 fixed setHeaders bug (undefined state setter) and added missing ArrivalVerificationService to ServiceFactory.
+
+**Item Completed:**
+- B6-001 - CSV import - Bulk import existing inventory
+  - Size: M | Cycle: 8 min | Attempts: 2
+
+**Files Created:**
+- `src/services/csv-import/index.ts` - CSV import service (571 lines)
+- `src/app/(app)/settings/import/page.tsx` - Multi-step import wizard (741 lines)
+- `src/app/api/import/csv/route.ts` - CSV parsing endpoint (108 lines)
+- `src/app/api/import/csv/execute/route.ts` - Import execution endpoint (118 lines)
+- `src/services/__tests__/unit/csv-import.test.ts` - Unit tests (726 lines, 151 tests)
+
+**Files Modified:**
+- `src/lib/service-factory.ts` - Added CSVImportService and ArrivalVerificationService registration
+
+**Acceptance Criteria Met:**
+- ✅ File picker accepts .csv and .txt files
+- ✅ Parser handles quoted values, escaped quotes, commas within fields
+- ✅ Column mapping UI shows CSV columns with dropdown for each field
+- ✅ Auto-suggest mappings based on common header names
+- ✅ Preview shows first 10 rows with mapped values
+- ✅ Missing required fields highlighted in preview
+- ✅ Import creates items with mapped values
+- ✅ Items assigned to 'Unknown' location when building/location not mapped
+- ✅ Summary shows success count, error count, and details
+- ✅ Import can be cancelled mid-process
+- ✅ Large files (1000+ rows) handled without timeout
+- ✅ Duplicate detection warns about potential duplicates
+- ✅ History records creation for each imported item
+
+**Metrics:**
+- Cycle time: 8 min
+- Pass rate: 100%
+- Attempts: 2 (first attempt failed code review - setHeaders bug)
+- Tests added: 151 new tests (726 lines)
+
+**Validation:** Type-check ✅ | Lint ✅ | Tests ✅ (4120 passed)
+
+**Retrospective:**
+- What went well: Robust CSV parsing handles edge cases like quoted commas and escaped quotes. Multi-step wizard provides clear UX for complex data migration task. Auto-suggested mappings reduce user effort for common CSV formats.
+- What to improve: First attempt had a setHeaders bug (calling undefined state setter) - caught in code review. Also needed to register ArrivalVerificationService from previous sprint in ServiceFactory.
+
+---
+
 ## 2026-01-17 - Sprint sprint-093
 
 **Feature:** WF-014 - Loading verification - Confirm containers loaded

@@ -9,6 +9,27 @@ interface ChatMessage {
   content: string;
 }
 
+interface TokenUsage {
+  inputTokens: number;
+  outputTokens: number;
+  totalTokens: number;
+}
+
+interface ChatResponse {
+  response: string;
+  toolsUsed: string[];
+  tokenUsage: TokenUsage;
+  itemLinks: ItemLink[];
+}
+
+interface ItemLink {
+  itemId: string;
+  itemName: string;
+  url: string;
+}
+
+const API_TIMEOUT_MS = 30000; // 30 second timeout
+
 /**
  * Chat Service
  * Handles natural language queries about items using Claude API with tool use
@@ -502,19 +523,79 @@ Guidelines:
   }
 
   /**
+   * Create a promise that rejects after a timeout
+   */
+  private createTimeout(ms: number): Promise<never> {
+    return new Promise((_, reject) => {
+      setTimeout(() => reject(new Error('API_TIMEOUT')), ms);
+    });
+  }
+
+  /**
+   * Make API call with timeout
+   */
+  private async callWithTimeout<T>(apiCall: Promise<T>): Promise<T> {
+    return Promise.race([apiCall, this.createTimeout(API_TIMEOUT_MS)]);
+  }
+
+  /**
+   * Extract item IDs and names from tool results to create links
+   */
+  private extractItemLinks(toolResults: string[]): ItemLink[] {
+    const itemLinks: ItemLink[] = [];
+    const seenIds = new Set<string>();
+
+    for (const result of toolResults) {
+      try {
+        const parsed = JSON.parse(result);
+
+        // Handle single item result
+        if (parsed.id && parsed.name) {
+          if (!seenIds.has(parsed.id)) {
+            seenIds.add(parsed.id);
+            itemLinks.push({
+              itemId: parsed.id,
+              itemName: parsed.name,
+              url: `/items/${parsed.id}`,
+            });
+          }
+        }
+
+        // Handle items array
+        if (Array.isArray(parsed.items)) {
+          for (const item of parsed.items) {
+            if (item.id && item.name && !seenIds.has(item.id)) {
+              seenIds.add(item.id);
+              itemLinks.push({
+                itemId: item.id,
+                itemName: item.name,
+                url: `/items/${item.id}`,
+              });
+            }
+          }
+        }
+      } catch {
+        // Skip non-JSON results
+      }
+    }
+
+    return itemLinks;
+  }
+
+  /**
    * Main query method with tool use loop
    */
   async query(
     userId: string,
     message: string,
     conversationHistory?: ChatMessage[]
-  ): Promise<{
-    response: string;
-    toolsUsed: string[];
-  }> {
+  ): Promise<ChatResponse> {
     const systemPrompt = await this.buildSystemPrompt(userId);
     const tools = this.getTools();
     const toolsUsed: string[] = [];
+    const toolResultStrings: string[] = [];
+    let totalInputTokens = 0;
+    let totalOutputTokens = 0;
 
     // Build messages array
     const messages: Anthropic.MessageParam[] = [
@@ -528,65 +609,125 @@ Guidelines:
       },
     ];
 
-    // Initial request
-    let response = await this.client.messages.create({
-      model: 'claude-3-5-sonnet-20241022',
-      max_tokens: 2048,
-      system: systemPrompt,
-      tools,
-      messages,
-    });
-
-    // Tool use loop - keep processing until we get a final response
-    while (response.stop_reason === 'tool_use') {
-      const assistantMessage = response.content;
-      const toolUseBlocks = assistantMessage.filter(
-        (block): block is Anthropic.ToolUseBlock => block.type === 'tool_use'
+    try {
+      // Initial request with timeout
+      let response = await this.callWithTimeout(
+        this.client.messages.create({
+          model: 'claude-3-5-sonnet-20241022',
+          max_tokens: 2048,
+          system: systemPrompt,
+          tools,
+          messages,
+        })
       );
 
-      // Execute all tool calls
-      const toolResults: Anthropic.ToolResultBlockParam[] = [];
-      for (const toolUse of toolUseBlocks) {
-        toolsUsed.push(toolUse.name);
-        const result = await this.executeTool(
-          userId,
-          toolUse.name,
-          toolUse.input as Record<string, unknown>
+      // Track token usage
+      totalInputTokens += response.usage.input_tokens;
+      totalOutputTokens += response.usage.output_tokens;
+
+      // Tool use loop - keep processing until we get a final response
+      while (response.stop_reason === 'tool_use') {
+        const assistantMessage = response.content;
+        const toolUseBlocks = assistantMessage.filter(
+          (block): block is Anthropic.ToolUseBlock => block.type === 'tool_use'
         );
-        toolResults.push({
-          type: 'tool_result',
-          tool_use_id: toolUse.id,
-          content: result,
+
+        // Execute all tool calls
+        const toolResults: Anthropic.ToolResultBlockParam[] = [];
+        for (const toolUse of toolUseBlocks) {
+          toolsUsed.push(toolUse.name);
+          const result = await this.executeTool(
+            userId,
+            toolUse.name,
+            toolUse.input as Record<string, unknown>
+          );
+          toolResultStrings.push(result);
+          toolResults.push({
+            type: 'tool_result',
+            tool_use_id: toolUse.id,
+            content: result,
+          });
+        }
+
+        // Continue conversation with tool results
+        messages.push({
+          role: 'assistant',
+          content: assistantMessage,
         });
+        messages.push({
+          role: 'user',
+          content: toolResults,
+        });
+
+        response = await this.callWithTimeout(
+          this.client.messages.create({
+            model: 'claude-3-5-sonnet-20241022',
+            max_tokens: 2048,
+            system: systemPrompt,
+            tools,
+            messages,
+          })
+        );
+
+        // Track token usage from each iteration
+        totalInputTokens += response.usage.input_tokens;
+        totalOutputTokens += response.usage.output_tokens;
       }
 
-      // Continue conversation with tool results
-      messages.push({
-        role: 'assistant',
-        content: assistantMessage,
-      });
-      messages.push({
-        role: 'user',
-        content: toolResults,
+      // Extract text response
+      const textContent = response.content.find(
+        (block): block is Anthropic.TextBlock => block.type === 'text'
+      );
+
+      // Extract item links from tool results
+      const itemLinks = this.extractItemLinks(toolResultStrings);
+
+      return {
+        response: textContent?.text || 'I was unable to generate a response.',
+        toolsUsed,
+        tokenUsage: {
+          inputTokens: totalInputTokens,
+          outputTokens: totalOutputTokens,
+          totalTokens: totalInputTokens + totalOutputTokens,
+        },
+        itemLinks,
+      };
+    } catch (error) {
+      // Handle timeout and other API errors gracefully
+      const isTimeout = error instanceof Error && error.message === 'API_TIMEOUT';
+
+      logError(error, {
+        componentName: 'ChatService',
+        userAction: 'query',
+        metadata: { isTimeout, message: message.substring(0, 100) },
       });
 
-      response = await this.client.messages.create({
-        model: 'claude-3-5-sonnet-20241022',
-        max_tokens: 2048,
-        system: systemPrompt,
-        tools,
-        messages,
-      });
+      if (isTimeout) {
+        return {
+          response:
+            "I'm sorry, the request took too long to process. You can try again with a simpler question, or use the search feature to find items directly.",
+          toolsUsed,
+          tokenUsage: {
+            inputTokens: totalInputTokens,
+            outputTokens: totalOutputTokens,
+            totalTokens: totalInputTokens + totalOutputTokens,
+          },
+          itemLinks: [],
+        };
+      }
+
+      // Generic error fallback
+      return {
+        response:
+          "I'm having trouble connecting to the AI service right now. You can still search for items using the search page, or browse your buildings and locations directly.",
+        toolsUsed,
+        tokenUsage: {
+          inputTokens: totalInputTokens,
+          outputTokens: totalOutputTokens,
+          totalTokens: totalInputTokens + totalOutputTokens,
+        },
+        itemLinks: [],
+      };
     }
-
-    // Extract text response
-    const textContent = response.content.find(
-      (block): block is Anthropic.TextBlock => block.type === 'text'
-    );
-
-    return {
-      response: textContent?.text || 'I was unable to generate a response.',
-      toolsUsed,
-    };
   }
 }
