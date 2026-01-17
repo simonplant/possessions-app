@@ -1,7 +1,7 @@
 'use client';
 import { logError } from '@/lib/error-logger';
 
-import { useState, useEffect, useRef, Suspense } from 'react';
+import { useState, useEffect, useRef, useCallback, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -11,7 +11,11 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ArrowLeft, Upload, X, AlertCircle, ScanBarcode } from 'lucide-react';
 import { BarcodeScanner, type BarcodeScanResult } from '@/components/BarcodeScanner';
+import { VoiceCaptureButton } from '@/components/VoiceCaptureButton';
+import { VoiceConfirmationDialog } from '@/components/VoiceConfirmationDialog';
+import { parseVoiceInput, findMatchingLocation, type ParsedVoiceInput } from '@/lib/voice-input-parser';
 import type { ProductInfo } from '@/services/barcode';
+import type { SpeechRecognitionErrorType } from '@/hooks/useSpeechRecognition';
 import {
   getActiveSession,
   markStepStart,
@@ -78,6 +82,12 @@ function NewItemPageContent() {
   // Barcode scanner state
   const [showBarcodeScanner, setShowBarcodeScanner] = useState(false);
   const [scannedProduct, setScannedProduct] = useState<ProductInfo | null>(null);
+
+  // Voice capture state (CAP-003)
+  const [showVoiceConfirmation, setShowVoiceConfirmation] = useState(false);
+  const [parsedVoiceInput, setParsedVoiceInput] = useState<ParsedVoiceInput | null>(null);
+  const [voiceMatchedLocation, setVoiceMatchedLocation] = useState<{ id: string; name: string } | null>(null);
+  const [voiceError, setVoiceError] = useState<string | null>(null);
 
   // Form refs for pre-filling from barcode scan
   const nameRef = useRef<HTMLInputElement>(null);
@@ -201,6 +211,97 @@ function NewItemPageContent() {
     }
   };
 
+  // Get all available locations from all properties (CAP-003)
+  const allLocations = properties.flatMap((property) =>
+    (property.locations || []).map((loc) => ({
+      id: loc.id,
+      name: loc.name,
+      propertyId: property.id,
+      propertyName: property.name,
+    }))
+  );
+
+  // Handle voice capture result (CAP-003)
+  const handleVoiceCapture = useCallback(
+    (transcript: string) => {
+      setVoiceError(null);
+      const parsed = parseVoiceInput(transcript);
+      setParsedVoiceInput(parsed);
+
+      // Try to match location
+      if (parsed.hasLocation && parsed.locationName) {
+        const matchedLoc = findMatchingLocation(parsed.locationName, allLocations);
+        setVoiceMatchedLocation(matchedLoc);
+      } else {
+        setVoiceMatchedLocation(null);
+      }
+
+      setShowVoiceConfirmation(true);
+    },
+    [allLocations]
+  );
+
+  // Handle voice capture error (CAP-003)
+  const handleVoiceError = useCallback(
+    (errorType: SpeechRecognitionErrorType, message: string) => {
+      logError(new Error(message), {
+        route: '/items/new',
+        userAction: 'voiceCapture',
+        metadata: { errorType },
+      });
+      setVoiceError(message);
+    },
+    []
+  );
+
+  // Handle voice confirmation (CAP-003)
+  const handleVoiceConfirm = useCallback(
+    (itemName: string, locationId: string | null) => {
+      // Pre-fill form with voice input
+      if (nameRef.current) {
+        nameRef.current.value = itemName;
+      }
+
+      // Set location if matched
+      if (locationId) {
+        const matchedLocation = allLocations.find((loc) => loc.id === locationId);
+        if (matchedLocation) {
+          setSelectedProperty(matchedLocation.propertyId);
+          // Need to wait for the location select to populate
+          setTimeout(() => {
+            const locationSelect = document.getElementById('locationId') as HTMLSelectElement;
+            if (locationSelect) {
+              locationSelect.value = locationId;
+            }
+          }, 100);
+        }
+      }
+
+      setShowVoiceConfirmation(false);
+      setParsedVoiceInput(null);
+      setVoiceMatchedLocation(null);
+    },
+    [allLocations]
+  );
+
+  // Handle voice cancel (CAP-003)
+  const handleVoiceCancel = useCallback(() => {
+    setShowVoiceConfirmation(false);
+    setParsedVoiceInput(null);
+    setVoiceMatchedLocation(null);
+  }, []);
+
+  // Handle edit manually from voice dialog (CAP-003)
+  const handleVoiceEditManually = useCallback(() => {
+    // Pre-fill the name field with parsed item name
+    if (parsedVoiceInput && nameRef.current) {
+      nameRef.current.value = parsedVoiceInput.itemName;
+    }
+    setShowVoiceConfirmation(false);
+    setParsedVoiceInput(null);
+    setVoiceMatchedLocation(null);
+  }, [parsedVoiceInput]);
+
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
     if (!files || files.length === 0) return;
@@ -304,7 +405,7 @@ function NewItemPageContent() {
 
   return (
     <div className="max-w-2xl mx-auto space-y-6">
-{/* Barcode Scanner Modal */}
+      {/* Barcode Scanner Modal */}
       {showBarcodeScanner && (
         <BarcodeScanner
           onScan={handleBarcodeScan}
@@ -313,6 +414,18 @@ function NewItemPageContent() {
           autoClose={true}
         />
       )}
+
+      {/* Voice Confirmation Dialog (CAP-003) */}
+      <VoiceConfirmationDialog
+        open={showVoiceConfirmation}
+        onOpenChange={setShowVoiceConfirmation}
+        parsedInput={parsedVoiceInput}
+        availableLocations={allLocations}
+        matchedLocation={voiceMatchedLocation}
+        onConfirm={handleVoiceConfirm}
+        onCancel={handleVoiceCancel}
+        onEditManually={handleVoiceEditManually}
+      />
 
       <Button variant="ghost" size="sm" asChild>
         <Link href="/items" className="gap-2">
@@ -402,10 +515,23 @@ function NewItemPageContent() {
                   <ScanBarcode className="h-4 w-4 mr-2" />
                   Scan Barcode
                 </Button>
+                <VoiceCaptureButton
+                  onCapture={handleVoiceCapture}
+                  onError={handleVoiceError}
+                  size="default"
+                  showTranscript={true}
+                />
               </div>
               <p className="text-sm text-muted-foreground">
-                JPEG, PNG, WebP, or HEIC. Max 10MB per image. Scan a product barcode to auto-fill details.
+                JPEG, PNG, WebP, or HEIC. Max 10MB per image. Scan a barcode or use voice: &ldquo;Add toaster to kitchen&rdquo;.
               </p>
+              {/* Voice error message (CAP-003) */}
+              {voiceError && (
+                <div className="text-sm text-destructive flex items-center gap-2" role="alert">
+                  <AlertCircle className="h-4 w-4" />
+                  {voiceError}
+                </div>
+              )}
 
               {uploadedImages.length > 0 && (
                 <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
