@@ -1,19 +1,19 @@
 {
-  "sprintId": "sprint-092",
-  "startedAt": "2026-01-17T20:45:00Z",
+  "sprintId": "sprint-093",
+  "startedAt": "2026-01-17T21:30:00Z",
   "completedAt": null,
   "status": "review",
-  "goal": "Implement move day checklist feature with day-of reminders, essentials tracking, and loading priority for move projects",
+  "goal": "Implement loading verification workflow to track containers loaded onto moving truck with QR scanning and progress tracking",
   "item": {
-    "id": "WF-013",
-    "title": "Move day checklist - Critical day-of reminders",
+    "id": "WF-014",
+    "title": "Loading verification - Confirm containers loaded",
     "size": "M",
     "status": "review",
     "attempts": 0,
     "maxAttempts": 2,
     "rejectionNotes": null,
-    "selectedAt": "2026-01-17T20:45:00Z",
-    "startedAt": "2026-01-17T13:27:33-07:00",
+    "selectedAt": "2026-01-17T21:30:00Z",
+    "startedAt": "2026-01-17T13:59:57-07:00",
     "completedAt": null,
     "cycleTimeMinutes": null
   },
@@ -24,5 +24,5 @@
     "validate",
     "close"
   ],
-  "notes": "Size M - 6 steps, 15 AC. Move day checklist with essentials box, utility reminders, loading order. Dependencies: WF-003, WF-007 (both done). Growth backlog, Phase 3."
+  "notes": "Size M - 6 steps, 13 AC. Loading verification with QR scanning, IN_TRANSIT state updates, progress tracking, loading manifest generation. Dependencies: WF-003, CAP-001 (both done). Growth backlog, Phase 3."
 }

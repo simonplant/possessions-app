@@ -40,6 +40,7 @@ import { BulkEditService } from '@/services/bulk-edit';
 import { DocumentService } from '@/services/document';
 import { ConditionService } from '@/services/condition';
 import { MoveDayChecklistService } from '@/services/move-day-checklist';
+import { LoadingVerificationService } from '@/services/loading-verification';
 
 /**
  * Service Factory
@@ -231,5 +232,9 @@ export class ServiceFactory {
 
   getMoveDayChecklistService(): MoveDayChecklistService {
     return new MoveDayChecklistService(this.database);
+  }
+
+  getLoadingVerificationService(): LoadingVerificationService {
+    return new LoadingVerificationService(this.database);
   }
 }
