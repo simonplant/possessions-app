@@ -479,6 +479,31 @@ export default function SettingsPage() {
                   </p>
                 </div>
               </div>
+
+              {/* Sync Conflicts Link */}
+              {(syncState?.conflictCount ?? 0) > 0 && (
+                <div className="flex items-center justify-between p-3 bg-amber-50 dark:bg-amber-950/30 rounded-lg border border-amber-200 dark:border-amber-900">
+                  <div className="flex items-center gap-3">
+                    <AlertTriangle className="h-5 w-5 text-amber-500" />
+                    <div>
+                      <p className="text-sm font-medium text-amber-800 dark:text-amber-200">
+                        Sync conflicts detected
+                      </p>
+                      <p className="text-xs text-amber-700 dark:text-amber-300">
+                        {syncState?.conflictCount} item{syncState?.conflictCount !== 1 ? 's' : ''} need your attention
+                      </p>
+                    </div>
+                  </div>
+                  <Button variant="outline" size="sm" asChild className="min-h-[44px]">
+                    <Link href="/settings/conflicts">
+                      Resolve
+                      <Badge variant="destructive" className="ml-2">
+                        {syncState?.conflictCount}
+                      </Badge>
+                    </Link>
+                  </Button>
+                </div>
+              )}
             </>
           )}
         </CardContent>

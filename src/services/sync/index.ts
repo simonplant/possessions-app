@@ -763,6 +763,33 @@ export class SyncService {
         }
       }
 
+      // Record the resolution on the server (creates audit trail)
+      if (getSyncState().isOnline) {
+        try {
+          const response = await fetch('/api/sync/conflicts', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              entityType: conflict.entityType,
+              entityId: conflict.entityId,
+              resolution,
+              localVersion: conflict.localVersion,
+              cloudVersion: conflict.cloudVersion,
+              localTimestamp: conflict.localTimestamp.toISOString(),
+              cloudTimestamp: conflict.cloudTimestamp.toISOString(),
+            }),
+          });
+
+          if (!response.ok) {
+            // Log but don't fail - local resolution still succeeded
+            console.warn('Failed to record conflict resolution on server');
+          }
+        } catch {
+          // Log but don't fail - local resolution still succeeded
+          console.warn('Failed to record conflict resolution on server');
+        }
+      }
+
       resolveSyncConflict(conflictId, resolution);
       this.notifyStatusChange();
       return { success: true };
