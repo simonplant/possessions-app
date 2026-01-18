@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback, Suspense } from 'react';
-import { Search as SearchIcon, Clock, Package, Sparkles, Plus, CheckSquare, Square, X } from 'lucide-react';
+import { Search as SearchIcon, Clock, Package, Sparkles, Plus, CheckSquare, Square, X, MapPin } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -24,6 +24,8 @@ import { useMultiSelect } from '@/hooks/useMultiSelect';
 import { useLongPress } from '@/hooks/useLongPress';
 import { BulkActionBar } from '@/components/BulkActionBar';
 import { cn } from '@/lib/utils';
+import { LocationPicker, LocationPath } from '@/components/LocationPicker';
+import { toast } from 'sonner';
 
 interface SearchResult {
   id: string;
@@ -189,6 +191,12 @@ function SearchPageContent() {
 
   // WF-016: Newly added item from search
   const [newlyAddedItem, setNewlyAddedItem] = useState<SearchResult | null>(null);
+
+  // SEARCH-002: Location correction state
+  const [correctionItemId, setCorrectionItemId] = useState<string | null>(null);
+  const [correctionCurrentLocation, setCorrectionCurrentLocation] = useState<LocationPath | null>(null);
+  const [isLocationPickerOpen, setIsLocationPickerOpen] = useState(false);
+  const [isUpdatingLocation, setIsUpdatingLocation] = useState(false);
 
   // WF-016: Fetch highlighted item (just added from search) and show it
   useEffect(() => {
@@ -363,6 +371,87 @@ function SearchPageContent() {
   const clearAllFilters = () => {
     setFilters({});
   };
+
+  // SEARCH-002: Handle opening location correction picker
+  const handleCorrectLocation = useCallback(async (itemId: string) => {
+    setCorrectionItemId(itemId);
+    // Fetch current item location to pre-select in picker
+    try {
+      const res = await fetch(`/api/items/${itemId}`);
+      if (res.ok) {
+        const data = await res.json();
+        const item = data.data;
+        if (item.currentBuildingId && item.currentLocationId) {
+          // Fetch building and location details for pre-selection
+          const [buildingRes, locationRes] = await Promise.all([
+            fetch(`/api/buildings/${item.currentBuildingId}`),
+            fetch(`/api/locations/${item.currentLocationId}`),
+          ]);
+          if (buildingRes.ok && locationRes.ok) {
+            const buildingData = await buildingRes.json();
+            const locationData = await locationRes.json();
+            setCorrectionCurrentLocation({
+              property: {
+                id: buildingData.data.id,
+                name: buildingData.data.name,
+                type: buildingData.data.type || 'home',
+              },
+              location: {
+                id: locationData.data.id,
+                name: locationData.data.name,
+                propertyId: buildingData.data.id,
+              },
+            });
+          }
+        } else {
+          setCorrectionCurrentLocation(null);
+        }
+      }
+    } catch {
+      // Continue without pre-selection
+      setCorrectionCurrentLocation(null);
+    }
+    setIsLocationPickerOpen(true);
+  }, []);
+
+  // SEARCH-002: Handle location update from picker
+  const handleLocationChange = useCallback(async (newLocation: LocationPath) => {
+    if (!correctionItemId) return;
+
+    setIsUpdatingLocation(true);
+    try {
+      const res = await fetch(`/api/items/${correctionItemId}/move`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          toBuildingId: newLocation.property.id,
+          toLocationId: newLocation.location.id,
+          notes: 'search correction',
+        }),
+      });
+
+      if (res.ok) {
+        // Show success toast
+        toast.success('Location updated');
+
+        // Update the search result in-place (no full refresh needed)
+        // The item's location has changed but we don't show location in search results
+        // so no visual update is needed beyond the toast confirmation
+
+        // Close the picker
+        setIsLocationPickerOpen(false);
+        setCorrectionItemId(null);
+        setCorrectionCurrentLocation(null);
+      } else {
+        const error = await res.json();
+        toast.error(error.error || 'Failed to update location');
+      }
+    } catch {
+      toast.error('Failed to update location');
+    } finally {
+      setIsUpdatingLocation(false);
+    }
+  }, [correctionItemId]);
 
   // Show search results if there's a query OR if filters are active
   const hasActiveFilters =
@@ -625,7 +714,7 @@ function SearchPageContent() {
                 {filteredResults.map((result) => {
                   const isItemSelected = selectedIds.has(result.id);
                   return (
-                    <li key={result.id} role="listitem">
+                    <li key={result.id} role="listitem" className="space-y-1">
                       <SelectableItemRow
                         isSelectionMode={isSelectionMode}
                         isSelected={isItemSelected}
@@ -685,6 +774,21 @@ function SearchPageContent() {
                           </Badge>
                         </div>
                       </SelectableItemRow>
+                      {/* SEARCH-002: Location correction link */}
+                      {!isSelectionMode && (
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleCorrectLocation(result.id);
+                          }}
+                          className="ml-[52px] text-xs text-muted-foreground hover:text-primary flex items-center gap-1 py-1 min-h-[28px]"
+                          aria-label={`Update location for ${result.name}`}
+                          data-testid={`correct-location-${result.id}`}
+                        >
+                          <MapPin className="h-3 w-3" aria-hidden="true" />
+                          Not here? Update
+                        </button>
+                      )}
                     </li>
                   );
                 })}
@@ -944,6 +1048,34 @@ function SearchPageContent() {
 
       {/* Add bottom padding when bulk action bar is visible to prevent content overlap */}
       {isSelectionMode && <div className="h-20" aria-hidden="true" />}
+
+      {/* SEARCH-002: Location correction picker */}
+      <LocationPicker
+        value={correctionCurrentLocation}
+        onChange={handleLocationChange}
+        open={isLocationPickerOpen}
+        onOpenChange={(open) => {
+          setIsLocationPickerOpen(open);
+          if (!open) {
+            setCorrectionItemId(null);
+            setCorrectionCurrentLocation(null);
+          }
+        }}
+      />
+
+      {/* Loading overlay when updating location */}
+      {isUpdatingLocation && (
+        <div
+          className="fixed inset-0 bg-background/50 flex items-center justify-center z-50"
+          role="status"
+          aria-label="Updating location"
+        >
+          <div className="bg-background border rounded-lg p-4 shadow-lg flex items-center gap-3">
+            <div className="h-4 w-4 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+            <span className="text-sm">Updating location...</span>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
