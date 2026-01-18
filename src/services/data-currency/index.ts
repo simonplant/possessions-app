@@ -522,6 +522,76 @@ export class DataCurrencyService {
   }
 
   /**
+   * Get data quality score for a specific location (CURRENCY-001)
+   * Returns score 0-100 based on item freshness within the location
+   */
+  async getLocationDataQualityScore(
+    userId: string,
+    locationId: string
+  ): Promise<{
+    score: number;
+    totalItems: number;
+    verifiedRecently: number;
+    staleItems: number;
+    unknownItems: number;
+  }> {
+    const locationItems = await this.db.query.items.findMany({
+      where: and(eq(items.userId, userId), eq(items.currentLocationId, locationId)),
+    });
+
+    if (locationItems.length === 0) {
+      return {
+        score: 100,
+        totalItems: 0,
+        verifiedRecently: 0,
+        staleItems: 0,
+        unknownItems: 0,
+      };
+    }
+
+    const now = Date.now();
+    const thirtyDaysAgo = now - 30 * 24 * 60 * 60 * 1000;
+    const ninetyDaysAgo = now - 90 * 24 * 60 * 60 * 1000;
+
+    let verifiedRecently = 0;
+    let staleItems = 0;
+    let unknownItems = 0;
+    let totalWeightedScore = 0;
+    let totalWeight = 0;
+
+    for (const item of locationItems) {
+      const lastVerified = item.lastVerifiedAt || item.createdAt;
+      const verifiedAt = new Date(lastVerified).getTime();
+
+      // Weight high-value items 2x (AC requirement)
+      const value = parseFloat(item.value?.toString() || '0');
+      const weight = value > 500 ? 2 : 1;
+
+      if (verifiedAt > thirtyDaysAgo) verifiedRecently++;
+      if (verifiedAt < ninetyDaysAgo) staleItems++;
+      if (item.state === 'UNKNOWN') unknownItems++;
+
+      // Calculate item freshness: 100 = verified today, -10 per month stale (AC requirement)
+      const daysSinceVerification = Math.floor((now - verifiedAt) / (1000 * 60 * 60 * 24));
+      const monthsStale = daysSinceVerification / 30;
+      const itemScore = Math.max(0, Math.min(100, 100 - monthsStale * 10));
+
+      totalWeightedScore += itemScore * weight;
+      totalWeight += weight;
+    }
+
+    const score = totalWeight > 0 ? Math.round(totalWeightedScore / totalWeight) : 100;
+
+    return {
+      score: Math.max(0, Math.min(100, score)),
+      totalItems: locationItems.length,
+      verifiedRecently,
+      staleItems,
+      unknownItems,
+    };
+  }
+
+  /**
    * Batch update staleness scores for all user items
    * Should be run periodically (e.g., daily cron job)
    * Optimized to use batch queries instead of N+1

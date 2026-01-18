@@ -4,7 +4,8 @@ import { logError } from '@/lib/error-logger';
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
-import { Package, Box, ArrowLeft, ChevronRight, Home } from 'lucide-react';
+import { Package, Box, ArrowLeft, ChevronRight, Home, Activity } from 'lucide-react';
+import { getScoreColor, getScoreLabel } from '@/components/DataCurrencyScoreCard';
 
 type Item = {
   id: string;
@@ -36,6 +37,14 @@ type Location = {
   containers?: Container[];
 };
 
+type DataQualityScore = {
+  score: number;
+  totalItems: number;
+  verifiedRecently: number;
+  staleItems: number;
+  unknownItems: number;
+};
+
 const ITEMS_PER_PAGE = 20;
 
 export default function LocationDetailPage() {
@@ -43,6 +52,7 @@ export default function LocationDetailPage() {
   const [location, setLocation] = useState<Location | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [dataQualityScore, setDataQualityScore] = useState<DataQualityScore | null>(null);
 
   // Infinite scroll state
   const [displayedItems, setDisplayedItems] = useState<Item[]>([]);
@@ -80,9 +90,24 @@ export default function LocationDetailPage() {
     }
   }, [params.locationId]);
 
+  // Load data quality score for this location (CURRENCY-001)
+  const loadDataQualityScore = useCallback(async () => {
+    try {
+      const response = await fetch(`/api/locations/${params.locationId}/data-quality`);
+      if (response.ok) {
+        const data = await response.json();
+        setDataQualityScore(data.data);
+      }
+    } catch (err) {
+      // Non-critical - silently fail if data quality score cannot be loaded
+      logError(err, { route: '/buildings/[id]/locations/[locationId]/data-quality' });
+    }
+  }, [params.locationId]);
+
   useEffect(() => {
     loadLocation();
-  }, [loadLocation]);
+    loadDataQualityScore();
+  }, [loadLocation, loadDataQualityScore]);
 
   // Infinite scroll - load more items
   const loadMore = useCallback(() => {
@@ -224,7 +249,7 @@ export default function LocationDetailPage() {
           </div>
 
           {/* Stats */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 mt-6">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-6">
             <div className="bg-gray-50 rounded-lg p-4">
               <div className="flex items-center gap-2 text-sm text-gray-600">
                 <Package className="w-4 h-4" aria-hidden="true" />
@@ -239,7 +264,7 @@ export default function LocationDetailPage() {
               </div>
               <div className="text-2xl font-bold text-gray-900 mt-1">{containerCount}</div>
             </div>
-            <div className="bg-gray-50 rounded-lg p-4 col-span-2 sm:col-span-1">
+            <div className="bg-gray-50 rounded-lg p-4">
               <div className="flex items-center gap-2 text-sm text-gray-600">
                 <Package className="w-4 h-4" aria-hidden="true" />
                 <span>Total items</span>
@@ -248,6 +273,25 @@ export default function LocationDetailPage() {
                 {itemCount + totalItemsInContainers}
               </div>
             </div>
+            {/* Data Currency Score (CURRENCY-001) */}
+            {dataQualityScore && dataQualityScore.totalItems > 0 && (
+              <Link
+                href="/analytics/data-quality"
+                className="bg-gray-50 rounded-lg p-4 hover:bg-gray-100 transition-colors"
+                aria-label={`Data freshness score: ${dataQualityScore.score}. ${getScoreLabel(dataQualityScore.score)}. View data quality details`}
+              >
+                <div className="flex items-center gap-2 text-sm text-gray-600">
+                  <Activity className="w-4 h-4" aria-hidden="true" />
+                  <span>Freshness</span>
+                </div>
+                <div className={`text-2xl font-bold mt-1 ${getScoreColor(dataQualityScore.score)}`}>
+                  {dataQualityScore.score}
+                </div>
+                <div className={`text-xs mt-1 ${getScoreColor(dataQualityScore.score)}`}>
+                  {getScoreLabel(dataQualityScore.score)}
+                </div>
+              </Link>
+            )}
           </div>
         </div>
       </div>

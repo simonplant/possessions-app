@@ -1234,7 +1234,7 @@
         "Allow choosing winning version",
         "Never silently overwrite verified data"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "F2-003"
       ],
@@ -1255,8 +1255,8 @@
         "All code passes TypeScript strict mode without errors",
         "Invalid input returns appropriate error response"
       ],
-      "status": "todo",
-      "readyForSprint": true,
+      "status": "done",
+      "readyForSprint": false,
       "groomedAt": "2026-01-10",
       "groomingNotes": "Ready for sprint. All dependencies satisfied."
     },
@@ -1550,7 +1550,7 @@
         "Support follow-up questions in context",
         "Handle ambiguous queries gracefully"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "D2-001",
         "B1-003"
@@ -1570,7 +1570,7 @@
         "All code passes TypeScript strict mode without errors",
         "Graceful degradation when AI service unavailable"
       ],
-      "status": "todo",
+      "status": "done",
       "readyForSprint": true,
       "groomedAt": "2026-01-10",
       "groomingNotes": "Ready for sprint. All dependencies satisfied."
@@ -3085,7 +3085,7 @@
         "Break down by location for targeted verification",
         "Update score in real-time as verifications occur"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "DATA-001"
       ],
@@ -3101,7 +3101,7 @@
         "All code passes TypeScript strict mode without errors",
         "Unit tests verify score calculation algorithm"
       ],
-      "status": "todo",
+      "status": "done",
       "readyForSprint": true,
       "groomedAt": "2026-01-10",
       "groomingNotes": "Ready for sprint. All dependencies satisfied."

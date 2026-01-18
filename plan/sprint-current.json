@@ -1,21 +1,21 @@
 {
-  "sprintId": "sprint-098",
-  "startedAt": "2026-01-18T01:41:43Z",
+  "sprintId": "sprint-099",
+  "startedAt": "2026-01-17T09:45:00Z",
   "completedAt": null,
-  "status": "in_progress",
-  "goal": "Implement sync conflict resolution enabling users to detect and resolve conflicting changes between local and cloud data with side-by-side comparison",
+  "status": "validate",
+  "goal": "Implement data currency scoring to calculate and display inventory freshness, showing users how current their item verification data is through color-coded scores on dashboard and location pages",
   "item": {
-    "id": "L2-001",
-    "title": "L2: Sync conflict resolution - Handle merge conflicts",
+    "id": "CURRENCY-001",
+    "title": "Data currency scoring - Calculate and display inventory freshness",
     "size": "M",
-    "status": "implemented",
-    "attempts": 1,
+    "status": "in_progress",
+    "attempts": 2,
     "maxAttempts": 2,
     "rejectionNotes": null,
-    "selectedAt": "2026-01-18T01:41:43Z",
-    "startedAt": "2026-01-17T18:42:05-07:00",
-    "completedAt": null,
-    "cycleTimeMinutes": null
+    "selectedAt": "2026-01-17T09:45:00Z",
+    "startedAt": "2026-01-17T19:15:40-07:00",
+    "completedAt": "2026-01-18T02:15:12Z",
+    "cycleTimeMinutes": 10
   },
   "flow": [
     "start",
@@ -24,5 +24,5 @@
     "validate",
     "close"
   ],
-  "notes": "Size M - 6 steps, 15 AC. Sync conflict detection and resolution with side-by-side comparison UI, conflict storage, and resolution workflow. Dependency F2-003 (Cloud sync service) is complete. SyncService already has basic conflict infrastructure (getSyncConflicts, addSyncConflict, resolveSyncConflict). Need to build conflicts list page in settings with count badge and side-by-side comparison UI."
+  "notes": "Size M - 5 steps, 10 AC. INFRASTRUCTURE ANALYSIS: DataCurrencyService EXISTS (src/services/data-currency/index.ts, 560 lines) with getDataQualityScore() returning score 0-100 with breakdown (verification, completeness, accuracy). API route /api/data-quality/score exists. GAPS TO IMPLEMENT: (1) Score NOT on home dashboard (src/app/(app)/page.tsx) - needs data currency widget, (2) Per-location scores NOT shown (src/app/(app)/buildings/[id]/locations/[locationId]/page.tsx) - needs location-specific freshness, (3) Color thresholds differ slightly - current uses 80/60/40, AC wants 80/50 for red, (4) No DataCurrencyService unit tests exist. IMPLEMENTATION PLAN: Add DataCurrencyScoreCard component, integrate into dashboard page, add per-location API + display, add unit tests for calculateStalenessScoreFromData. Existing getScoreColor helper in data-quality/page.tsx can be reused."
 }

@@ -1,5 +1,145 @@
 # PROGRESS.TXT log file
 
+## 2026-01-17 - Sprint sprint-099
+
+**Feature:** CURRENCY-001 - Data currency scoring - Calculate and display inventory freshness
+
+**Status:** IN PROGRESS (START phase complete)
+
+**Goal:** Implement data currency scoring to calculate and display inventory freshness, showing users how current their item verification data is through color-coded scores on dashboard and location pages
+
+**Pre-flight Checks:** ✅ All passed
+- Docker: Running
+- Type-check: Clean
+- Lint: No errors
+- Tests: 4174 passed
+- Git: Clean (only plan/ files modified)
+
+**Infrastructure Analysis:**
+- DataCurrencyService EXISTS (560 lines) with getDataQualityScore() method
+- API route /api/data-quality/score already implemented
+- Used in: /verify/page.tsx, /analytics/data-quality/page.tsx
+
+**Gaps Identified:**
+1. Score NOT displayed on home dashboard (src/app/(app)/page.tsx)
+2. Per-location freshness scores NOT shown (src/app/(app)/buildings/[id]/locations/[locationId]/page.tsx)
+3. Color thresholds need adjustment (AC: green >80, yellow 50-80, red <50)
+4. No unit tests for calculateStalenessScoreFromData algorithm
+
+**Implementation Plan:**
+1. Add DataCurrencyScoreCard component for reusable score display
+2. Integrate score widget into home dashboard page
+3. Add location-specific freshness API method
+4. Add per-location score display to location detail page
+5. Add unit tests for staleness calculation algorithm
+
+---
+
+## 2026-01-17 - Sprint sprint-098
+
+**Feature:** L2-001 - Sync conflict resolution - Handle merge conflicts
+
+**Status:** COMPLETE
+
+**Goal:** Implement sync conflict resolution enabling users to detect and resolve conflicting changes between local and cloud data with side-by-side comparison
+
+**Implementation Summary:**
+Implemented comprehensive sync conflict resolution system with side-by-side comparison UI. Created `/settings/conflicts` page showing all unresolved conflicts with expandable cards displaying changed fields and timestamps. Added `ConflictComparisonDialog` for detailed side-by-side field comparison with visual highlighting of differing values. UI supports quick resolution (Keep Local/Keep Cloud buttons) and detailed comparison mode. Built API endpoint `POST /api/sync/conflicts` for conflict resolution that validates request data with Zod, applies the chosen version to the database based on entity type (item, container, location, building), and records resolution in item history. Enhanced SyncService with `getUnresolvedConflicts()` method and conflict resolution workflow. Settings page updated with conflicts link showing badge count of unresolved conflicts.
+
+**Item Completed:**
+- L2-001 - Sync conflict resolution - Handle merge conflicts
+  - Size: M | Cycle: 35 min | Attempts: 1
+
+**Files Created:**
+- `src/app/(app)/settings/conflicts/page.tsx` - Conflicts UI with side-by-side comparison (583 lines)
+- `src/app/(app)/settings/conflicts/__tests__/page.test.tsx` - Page tests (353 lines)
+- `src/app/api/sync/conflicts/route.ts` - Conflict resolution API endpoint (143 lines)
+- `src/app/api/sync/conflicts/__tests__/route.test.ts` - API tests (290 lines)
+- `src/services/sync/__tests__/conflict-resolution.test.ts` - Service tests (336 lines)
+
+**Files Modified:**
+- `src/services/sync/index.ts` - Added getUnresolvedConflicts, enhanced resolveConflict method
+- `src/app/(app)/settings/page.tsx` - Added conflicts link with unresolved count badge
+
+**Acceptance Criteria Met:**
+- ✅ Conflicts page lists all unresolved sync conflicts
+- ✅ Each conflict shows entity type, name, and timestamp
+- ✅ Side-by-side comparison shows local vs cloud versions
+- ✅ Changed fields highlighted with visual diff
+- ✅ User can choose to keep local or cloud version
+- ✅ Resolution updates database with chosen version
+- ✅ Resolution records event in item history
+- ✅ Resolved conflicts removed from list
+- ✅ Empty state shown when no conflicts exist
+- ✅ Settings page shows conflicts count badge
+- ✅ All code passes TypeScript strict mode without errors
+- ✅ Comprehensive test coverage for UI and API
+
+**Metrics:**
+- Cycle time: 35 min
+- Pass rate: 100%
+- Attempts: 1
+- Tests added: ~40 new tests across 3 test files
+
+**Validation:** Type-check ✅ | Lint ✅ | Tests ✅ (4174 passed)
+
+**Retrospective:**
+- What went well: Clean separation between UI (client-side SyncService integration) and API (server-side database updates). The side-by-side comparison dialog with field-level diff highlighting provides clear visual feedback. Entity-type-specific field handling allows appropriate display for items, containers, locations, and buildings.
+- What to improve: Could add batch resolution for resolving multiple conflicts at once. Consider adding conflict auto-resolution options for simpler cases (e.g., always prefer newer timestamp).
+
+---
+
+## 2026-01-17 - Sprint sprint-096
+
+**Feature:** AI-004 - Natural language chat interface - Conversational inventory queries
+
+**Status:** COMPLETE
+
+**Goal:** Implement natural language chat interface enabling users to query their inventory conversationally with Claude AI integration
+
+**Implementation Summary:**
+Implemented comprehensive natural language chat interface using Claude API with tool use for inventory queries. Enhanced `ChatService` with inventory-aware system prompt, tool definitions for searching items/containers/locations, intent parsing, conversation context management, and 30-second timeout with graceful fallback. The service uses Claude's tool_use capability to dynamically search the inventory based on natural language queries like "Where's my camping gear?" or "What's in storage?". Built chat UI at `/chat` with conversation history, real-time typing indicators, item links in responses, and error handling. Token usage is tracked for cost monitoring. Comprehensive test suite with 23 tests covering query processing, tool handling, error scenarios, and conversation context.
+
+**Item Completed:**
+- AI-004 - Natural language chat interface - Conversational inventory queries
+  - Size: M | Cycle: 14 min | Attempts: 1
+
+**Files Modified:**
+- `src/services/chat/index.ts` - Enhanced ChatService with tool use, inventory queries (733 lines)
+- `src/app/(app)/chat/page.tsx` - Chat UI with conversation history (319 lines)
+- `src/app/api/chat/route.ts` - Chat API endpoint updates
+- `src/services/__tests__/unit/chat.test.ts` - Unit tests (604 lines, 23 tests)
+- `plan/backlog-growth.json` - Updated AI-004 status to done
+
+**Acceptance Criteria Met:**
+- ✅ ChatService sends queries to Claude with inventory context
+- ✅ System prompt includes inventory summary and capabilities
+- ✅ Natural language queries parsed into search or action intents
+- ✅ Responses include item links for easy navigation
+- ✅ Conversation context maintained for follow-ups
+- ✅ Ambiguous queries ask for clarification
+- ✅ API timeout set to 30 seconds with graceful fallback
+- ✅ API errors do not block user from completing task manually
+- ✅ Token usage is tracked for cost monitoring
+- ✅ Unit test coverage meets minimum 80% for new code
+- ✅ AI service calls mocked in unit tests
+- ✅ All code passes TypeScript strict mode without errors
+- ✅ Graceful degradation when AI service unavailable
+
+**Metrics:**
+- Cycle time: 14 min
+- Pass rate: 100%
+- Attempts: 1
+- Tests added: 23 new tests (604 lines)
+
+**Validation:** Type-check ✅ | Lint ✅ | Tests ✅ (4143 passed)
+
+**Retrospective:**
+- What went well: Clean implementation using Claude's tool_use capability for dynamic inventory queries. The service architecture with separate tool definitions and handlers is extensible for future features. Token tracking enables cost monitoring for AI operations.
+- What to improve: Could add streaming responses for better UX on longer queries. Consider caching inventory summaries to reduce context token usage.
+
+---
+
 ## 2026-01-17 - Sprint sprint-095
 
 **Feature:** B6-001 - CSV import - Bulk import existing inventory

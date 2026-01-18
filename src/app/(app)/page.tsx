@@ -4,6 +4,7 @@ import { items, buildings } from '@/db/schema';
 import { eq, count, sql } from 'drizzle-orm';
 import { RecentItemsService } from '@/services/recent-items';
 import { PendingActionService } from '@/services/pending-action';
+import { DataCurrencyService } from '@/services/data-currency';
 import Link from 'next/link';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -11,6 +12,7 @@ import { Badge } from '@/components/ui/badge';
 import { Package, DollarSign, Home, Archive, Plus, Camera, ArrowRight } from 'lucide-react';
 import { PendingActionsNotification } from '@/components/PendingActionsNotification';
 import { OnboardingDashboardTracker } from '@/components/OnboardingDashboardTracker';
+import { DataCurrencyScoreCard } from '@/components/DataCurrencyScoreCard';
 
 export default async function Dashboard() {
   const session = await auth();
@@ -92,6 +94,10 @@ export default async function Dashboard() {
   await pendingActionService.expirePendingActions(); // Expire any past-due actions
   const pendingActions = await pendingActionService.getPending(userId);
 
+  // Get data currency score (CURRENCY-001)
+  const dataCurrencyService = new DataCurrencyService(db);
+  const dataCurrencyScore = await dataCurrencyService.getDataQualityScore(userId);
+
   const getStateBadge = (state: string) => {
     const variants: Record<string, 'default' | 'secondary' | 'destructive' | 'outline'> = {
       ACTIVE: 'default',
@@ -145,7 +151,7 @@ export default async function Dashboard() {
       {/* Stats Grid */}
       <section
         aria-label="Inventory statistics"
-        className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4"
+        className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5"
       >
         <Link
           href="/items"
@@ -211,6 +217,14 @@ export default async function Dashboard() {
             </CardContent>
           </Card>
         </Link>
+
+        {/* Data Currency Score (CURRENCY-001) */}
+        <DataCurrencyScoreCard
+          score={dataCurrencyScore.score}
+          totalItems={dataCurrencyScore.totalItems}
+          staleItems={dataCurrencyScore.staleItems}
+          verifiedRecently={dataCurrencyScore.verifiedRecently}
+        />
       </section>
 
       {/* Quick Actions */}
