@@ -7,6 +7,7 @@ import {
   integer,
   jsonb,
   uuid,
+  foreignKey,
 } from 'drizzle-orm/pg-core';
 import { users } from './users';
 import { partners } from './integrations';
@@ -114,9 +115,7 @@ export const generatedDeepLinks = pgTable('generated_deep_links', {
     .notNull()
     .references(() => partners.id, { onDelete: 'cascade' }),
 
-  templateId: text('template_id').references(() => partnerDeepLinkTemplates.id, {
-    onDelete: 'set null',
-  }),
+  templateId: text('template_id'),
 
   // The resolved URLs for each platform
   webUrl: text('web_url').notNull(),
@@ -160,7 +159,13 @@ export const generatedDeepLinks = pgTable('generated_deep_links', {
 
   createdAt: timestamp('created_at').defaultNow().notNull(),
   updatedAt: timestamp('updated_at').defaultNow().notNull(),
-});
+}, (table) => [
+  foreignKey({
+    name: 'deep_links_template_fk',
+    columns: [table.templateId],
+    foreignColumns: [partnerDeepLinkTemplates.id],
+  }).onDelete('set null'),
+]);
 
 /**
  * Deep Link Clicks
