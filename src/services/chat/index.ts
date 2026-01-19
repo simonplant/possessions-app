@@ -48,19 +48,21 @@ export class ChatService {
 
   /**
    * Tool definitions for inventory queries
+   * AI-FIND-001: Enhanced descriptions for better fuzzy matching
    */
   private getTools(): Anthropic.Tool[] {
     return [
       {
         name: 'search_items',
         description:
-          "Search for items in the user's inventory by name, category, or description. Use this to find specific items or groups of items.",
+          "Search for items in the user's inventory by name, category, description, or fuzzy terms. Use this to find specific items or groups of items. Supports fuzzy queries like 'blue thing', 'kitchen appliance', 'that expensive item'. The query searches across name, description, and category fields. Response includes locationPath (e.g., 'Home → Office → Desk drawer') and imageUrl for visual confirmation.",
         input_schema: {
           type: 'object' as const,
           properties: {
             query: {
               type: 'string',
-              description: 'Search query (item name, category, or description)',
+              description:
+                'Search query - can be item name, category, description, color, or vague description like "blue thing" or "kitchen gadget"',
             },
             category: {
               type: 'string',
@@ -82,7 +84,7 @@ export class ChatService {
       {
         name: 'get_item_details',
         description:
-          'Get detailed information about a specific item including its location, history, and value.',
+          'Get detailed information about a specific item including its full location path (building → room → container), photo URL for visual confirmation, value, and verification status.',
         input_schema: {
           type: 'object' as const,
           properties: {
@@ -138,7 +140,8 @@ export class ChatService {
       },
       {
         name: 'get_items_in_location',
-        description: 'Get all items in a specific building, location, or container.',
+        description:
+          'Get all items in a specific building, room/location, or container. Use for questions like "What\'s in the garage?" or "What\'s in that box?". Returns items with their full location paths for context.',
         input_schema: {
           type: 'object' as const,
           properties: {
@@ -214,7 +217,24 @@ export class ChatService {
   }
 
   /**
+   * Format location path as "Building → Location → Container"
+   * AI-FIND-001: Provides clear location hierarchy for conversational answers
+   */
+  private formatLocationPath(
+    building?: { name: string } | null,
+    location?: { name: string } | null,
+    container?: { name: string } | null
+  ): string {
+    const parts: string[] = [];
+    if (building?.name) parts.push(building.name);
+    if (location?.name) parts.push(location.name);
+    if (container?.name) parts.push(container.name);
+    return parts.length > 0 ? parts.join(' → ') : 'Unknown location';
+  }
+
+  /**
    * Tool: Search items by query
+   * AI-FIND-001: Enhanced to include photos and formatted location paths
    */
   private async toolSearchItems(
     userId: string,
@@ -264,11 +284,21 @@ export class ChatService {
         id: item.id,
         name: item.name,
         category: item.category,
+        description: item.description,
         state: item.state,
         value: item.value,
+        // AI-FIND-001: Include full location path for direct answers
+        locationPath: this.formatLocationPath(
+          item.currentBuilding,
+          item.currentLocation,
+          item.currentContainer
+        ),
         building: item.currentBuilding?.name,
         location: item.currentLocation?.name,
         container: item.currentContainer?.name,
+        // AI-FIND-001: Include first photo URL for visual confirmation
+        imageUrl: item.images && item.images.length > 0 ? item.images[0] : null,
+        hasPhoto: item.images && item.images.length > 0,
         lastVerified: item.lastVerifiedAt,
       })),
     });
@@ -276,6 +306,7 @@ export class ChatService {
 
   /**
    * Tool: Get item details
+   * AI-FIND-001: Enhanced to include formatted location path and primary photo
    */
   private async toolGetItemDetails(userId: string, input: { item_id: string }): Promise<string> {
     const item = await this.db.query.items.findFirst({
@@ -300,6 +331,12 @@ export class ChatService {
       state: item.state,
       value: item.value,
       quantity: item.quantity,
+      // AI-FIND-001: Include formatted location path for direct answers
+      locationPath: this.formatLocationPath(
+        item.currentBuilding,
+        item.currentLocation,
+        item.currentContainer
+      ),
       building: item.currentBuilding
         ? { id: item.currentBuilding.id, name: item.currentBuilding.name }
         : null,
@@ -314,6 +351,9 @@ export class ChatService {
       lastVerified: item.lastVerifiedAt,
       needsReview: item.needsReview,
       notes: item.notes,
+      // AI-FIND-001: Include primary photo URL for visual confirmation
+      imageUrl: item.images && item.images.length > 0 ? item.images[0] : null,
+      hasPhoto: item.images && item.images.length > 0,
       images: item.images,
     });
   }
@@ -404,6 +444,7 @@ export class ChatService {
 
   /**
    * Tool: Get items in a specific location
+   * AI-FIND-001: Enhanced to include location paths and photos
    */
   private async toolGetItemsInLocation(
     userId: string,
@@ -436,9 +477,19 @@ export class ChatService {
         id: item.id,
         name: item.name,
         category: item.category,
+        description: item.description,
         state: item.state,
         value: item.value,
+        // AI-FIND-001: Include full location path for context
+        locationPath: this.formatLocationPath(
+          item.currentBuilding,
+          item.currentLocation,
+          item.currentContainer
+        ),
         container: item.currentContainer?.name,
+        // AI-FIND-001: Include photo URL for visual confirmation
+        imageUrl: item.images && item.images.length > 0 ? item.images[0] : null,
+        hasPhoto: item.images && item.images.length > 0,
       })),
     });
   }
@@ -486,6 +537,7 @@ export class ChatService {
 
   /**
    * Build system prompt with user context
+   * AI-FIND-001: Enhanced for conversational search with direct answers
    */
   private async buildSystemPrompt(userId: string): Promise<string> {
     // Get basic inventory stats for context
@@ -501,26 +553,42 @@ export class ChatService {
 
     const buildingNames = buildingCount.map((b) => b.name).join(', ');
 
-    return `You are a helpful assistant for a personal possession inventory app. You help users find items, understand where their belongings are, and manage their inventory.
+    return `You are a helpful assistant for a personal possession inventory app. Your job is to give DIRECT ANSWERS to questions about the user's possessions.
 
 The user has:
 - ${itemCount.length} items in their inventory
 - ${buildingCount.length} buildings${buildingNames ? ` (${buildingNames})` : ''}
 
-You have access to tools to search and query the user's inventory. Use them to answer questions about:
-- Where specific items are located
-- What items are in certain locations or containers
-- Summary information about their possessions
-- Item values and categories
+## Response Style: DIRECT ANSWERS
 
-Guidelines:
-- Be conversational and helpful
-- Use the search_items tool for finding specific items by name or category
-- Use get_items_in_location to list what's in a specific place
-- Use get_inventory_summary for overview questions
-- If you find items, describe their location clearly (property → location → container)
-- If an item needs verification (lastVerified is old), mention it might need checking
-- Be concise but thorough in your responses`;
+When users ask "Where's my [item]?", respond with the DIRECT LOCATION:
+- GOOD: "Your passport is in the Office → Desk drawer"
+- BAD: "I found 1 result matching 'passport'. The item is located in..."
+
+When users describe items vaguely ("that blue thing", "the kitchen appliance I bought last month"), use fuzzy matching:
+- Search by color, description, category, and purchase date
+- If multiple matches, list them briefly with locations
+
+When users ask "What's in [location]?", list items directly:
+- GOOD: "In the Garage, you have: Toolbox, Bicycle, Holiday decorations (3 boxes)"
+- BAD: "I searched for items in the garage and found..."
+
+## Key Guidelines
+
+1. **Direct answers first** - State the answer immediately, then add details
+2. **Include photos** - If an item has a photo (check imageUrl field), mention "I can show you a photo" so the user knows visual confirmation is available
+3. **Location paths** - Always show full path: Building → Location → Container (if applicable)
+4. **Fuzzy matching** - Handle vague descriptions by searching description, category, and attributes
+5. **Be concise** - 1-3 sentences for simple queries, bullet lists for multiple items
+6. **Verification notes** - Only mention if lastVerifiedAt is very old (>6 months)
+
+## Available Tools
+- search_items: Find items by name, category, description, color, or fuzzy terms
+- get_item_details: Get full details including photo and exact location
+- list_buildings: See all properties
+- list_locations: See rooms/areas in a building
+- get_items_in_location: List everything in a building, room, or container
+- get_inventory_summary: Overview stats about the inventory`;
   }
 
   /**

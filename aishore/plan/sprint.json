@@ -1,41 +1,46 @@
 {
-  "sprintId": "sprint-110",
-  "startedAt": "2026-01-19T19:30:00Z",
+  "sprintId": "sprint-111",
+  "startedAt": "2026-01-19T13:00:00-07:00",
   "completedAt": null,
   "status": "in_progress",
-  "goal": "Fix untracked timer in useKeyboardShortcuts hook to prevent state updates on unmounted components",
+  "goal": "Enable conversational search so users can find items with natural language queries like 'Where's my passport?'",
   "item": {
-    "id": "FIX-010",
-    "title": "Fix untracked timer in useKeyboardShortcuts",
-    "description": "Add pendingKeyTimeoutRef to track setTimeout, clear timeout in cleanup effect on unmount, clear previous timeout when starting new one",
-    "sourceBacklog": "bugs.json",
-    "size": "XS",
+    "id": "AI-FIND-001",
+    "title": "Conversational search - 'Where's my passport?'",
+    "description": "Conversational search - 'Where's my passport?'",
+    "sourceBacklog": "backlog.json",
+    "size": "M",
     "steps": [
-      "Add pendingKeyTimeoutRef to track setTimeout",
-      "Clear timeout in cleanup effect on unmount",
-      "Clear previous timeout when starting new one",
-      "Add unit test for cleanup"
+      "Add search bar that accepts natural language",
+      "AI interprets intent: find item, find location, check status",
+      "Return direct answer: 'Your passport is in the Office desk drawer'",
+      "Include photo if available for visual confirmation",
+      "Handle fuzzy: 'that blue thing I bought last month'",
+      "Handle location queries: 'What's in the garage?'"
     ],
     "acceptanceCriteria": [
-      "Timer stored in ref and cleared on unmount",
-      "No state updates on unmounted component",
-      "Previous timer cleared when new one starts",
-      "Unit test verifies cleanup"
+      "Natural language queries return direct answers",
+      "Shows item location with building > room > container path",
+      "Includes item photo in response",
+      "Handles fuzzy descriptions ('blue thing', 'kitchen appliance')",
+      "Location queries return item lists",
+      "Response time <2 seconds"
     ],
     "status": "review",
     "attempts": 0,
     "maxAttempts": 2,
     "rejectionNotes": null,
-    "selectedAt": "2026-01-19T19:30:00Z",
-    "startedAt": "2026-01-19T12:32:58-07:00",
+    "selectedAt": "2026-01-19T13:00:00-07:00",
+    "startedAt": "2026-01-19T12:38:10-07:00",
     "completedAt": null,
     "cycleTimeMinutes": null
   },
   "flow": [
     "start",
     "implement",
+    "review",
     "validate",
     "close"
   ],
-  "notes": "Previous sprint-109 (FIX-002) was completed but not formally closed. Changes pending commit."
+  "notes": null
 }

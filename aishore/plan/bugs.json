@@ -1465,7 +1465,7 @@
         "Clear previous timeout when starting new one",
         "Add unit test for cleanup"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [],
       "acceptanceCriteria": [
         "Timer stored in ref and cleared on unmount",
@@ -1473,10 +1473,11 @@
         "Previous timer cleared when new one starts",
         "Unit test verifies cleanup"
       ],
-      "status": "todo",
+      "status": "done",
       "readyForSprint": true,
       "groomedAt": "2026-01-18",
-      "groomingNotes": "High priority. XS item. Can cause state updates on unmounted component."
+      "groomingNotes": "High priority. XS item. Can cause state updates on unmounted component.",
+      "completedAt": "2026-01-19T12:35:50-07:00"
     },
     {
       "id": "FIX-011",

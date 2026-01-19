@@ -38,6 +38,9 @@ MODEL_PO="$MODEL_OPUS"
 # Mode (default: groom)
 MODE="groom"
 
+# Global: last agent output file for signal detection
+LAST_AGENT_OUTPUT=""
+
 log_header() {
     echo ""
     echo -e "${CYAN}========================================${NC}"
@@ -47,15 +50,19 @@ log_header() {
 }
 
 log_success() {
-    echo -e "${GREEN}$1${NC}"
+    echo -e "${GREEN}✓ $1${NC}"
 }
 
 log_warning() {
-    echo -e "${YELLOW}$1${NC}"
+    echo -e "${YELLOW}⚠ $1${NC}"
 }
 
 log_error() {
-    echo -e "${RED}$1${NC}"
+    echo -e "${RED}✗ $1${NC}"
+}
+
+log_agent() {
+    echo -e "${MAGENTA}[product-owner]${NC} $1"
 }
 
 # Check dependencies
@@ -68,6 +75,58 @@ check_deps() {
         log_error "Error: claude CLI is required but not installed."
         exit 1
     fi
+}
+
+# STRICT SIGNAL DETECTION (matches aishore.sh pattern)
+# Only accept the canonical <<SIGNAL:NAME>> format
+# Agents MUST output signals in this exact format:
+#   <<SIGNAL:GROOMING_COMPLETE>>
+#   <<SIGNAL:REVIEW_COMPLETE>>
+#   <<SIGNAL:EVOLUTION_COMPLETE>>
+check_signal() {
+    local signal_name="$1"
+
+    # Check if file exists and has content
+    if [[ ! -s "$LAST_AGENT_OUTPUT" ]]; then
+        log_warning "Output file empty or missing: $LAST_AGENT_OUTPUT"
+        return 1
+    fi
+
+    # Check raw output first (signal might be outside code blocks)
+    if grep -qE "<<\s*SIGNAL\s*:\s*${signal_name}\s*>>" "$LAST_AGENT_OUTPUT" 2>/dev/null; then
+        return 0
+    fi
+
+    # Also check with markdown stripped (signal might be in formatted text)
+    local clean_output
+    clean_output=$(sed 's/`//g; s/```[a-z]*//g; s/```//g' "$LAST_AGENT_OUTPUT" 2>/dev/null)
+
+    if grep -qE "<<\s*SIGNAL\s*:\s*${signal_name}\s*>>" <<< "$clean_output" 2>/dev/null; then
+        return 0
+    fi
+
+    # No semantic fallbacks - agents must use the signal format
+    return 1
+}
+
+# Debug helper to show what signals are in output
+show_signals_in_output() {
+    if [[ -s "$LAST_AGENT_OUTPUT" ]]; then
+        local signals
+        signals=$(grep -oiE "(<<\s*SIGNAL\s*:\s*[A-Z_]+\s*>>)" "$LAST_AGENT_OUTPUT" 2>/dev/null | head -5)
+        if [[ -n "$signals" ]]; then
+            log_warning "Signals found in output: $signals"
+        else
+            log_warning "No <<SIGNAL:...>> patterns found in output"
+            # Show last 10 lines as debug context
+            echo "Last 10 lines of output:"
+            tail -10 "$LAST_AGENT_OUTPUT" 2>/dev/null | head -10
+        fi
+    fi
+}
+
+cleanup_output() {
+    rm -f "$LAST_AGENT_OUTPUT" 2>/dev/null || true
 }
 
 # Count recent sprints for review context
@@ -96,8 +155,7 @@ run_groom() {
     echo "Backlog items: $(count_backlog_items)"
     echo ""
 
-    local output_file
-    output_file=$(mktemp)
+    LAST_AGENT_OUTPUT=$(mktemp)
     local start_time=$(date +%s)
 
     local prompt_file="$AGENTS_DIR/product-owner.md"
@@ -122,9 +180,10 @@ You MAY modify backlog.json to:
 - Add groomingNotes fields
 - Set readyForSprint flags
 
-Output the grooming report and end with <<SIGNAL:GROOMING_COMPLETE>>"
+IMPORTANT: You MUST end your output with exactly this signal on its own line:
+<<SIGNAL:GROOMING_COMPLETE>>"
 
-    echo -e "${MAGENTA}[product-owner]${NC} Starting backlog grooming..."
+    log_agent "Starting backlog grooming..."
 
     env -u CLAUDECODE -u CLAUDE_CODE_ENTRYPOINT \
         claude --model "$MODEL_PO" \
@@ -132,23 +191,27 @@ Output the grooming report and end with <<SIGNAL:GROOMING_COMPLETE>>"
         --allowedTools "Edit,Read,Glob,Grep" \
         --output-format text \
         -p "@docs/PRODUCT.md @aishore/plan/backlog.json @aishore/plan/bugs.json @aishore/plan/archive/sprints.jsonl @CLAUDE.md
-$full_prompt" 2>&1 | tee "$output_file"
+$full_prompt" 2>&1 | tee "$LAST_AGENT_OUTPUT"
+
+    # Capture claude exit code
+    local claude_exit="${PIPESTATUS[0]}"
 
     local end_time=$(date +%s)
     local duration=$((end_time - start_time))
 
-    echo "$(date -Iseconds) | groom | ${duration}s" >> "$LOG_DIR/product-owner.log"
+    echo "$(date -Iseconds) | groom | ${duration}s | exit:$claude_exit" >> "$LOG_DIR/product-owner.log"
 
     echo ""
-    echo -e "${MAGENTA}[product-owner]${NC} Grooming completed in ${duration}s"
+    log_agent "Grooming completed in ${duration}s (exit: $claude_exit)"
 
-    if grep -q "<<SIGNAL:GROOMING_COMPLETE>>" "$output_file" 2>/dev/null; then
+    if check_signal "GROOMING_COMPLETE"; then
         log_success "Backlog grooming complete"
     else
         log_warning "Grooming may be incomplete (no completion signal found)"
+        show_signals_in_output
     fi
 
-    rm -f "$output_file"
+    cleanup_output
 }
 
 # Run Product Owner in review mode
@@ -159,8 +222,7 @@ run_review() {
     echo "Completed sprints: $(count_recent_sprints)"
     echo ""
 
-    local output_file
-    output_file=$(mktemp)
+    LAST_AGENT_OUTPUT=$(mktemp)
     local start_time=$(date +%s)
 
     local prompt_file="$AGENTS_DIR/product-owner.md"
@@ -182,9 +244,11 @@ Run in review mode. Focus on:
 Review the last 5-10 sprints in archive/sprints.jsonl.
 
 Do NOT modify any files. This is a read-only review.
-Output the review report and end with <<SIGNAL:REVIEW_COMPLETE>>"
 
-    echo -e "${MAGENTA}[product-owner]${NC} Starting sprint review..."
+IMPORTANT: You MUST end your output with exactly this signal on its own line:
+<<SIGNAL:REVIEW_COMPLETE>>"
+
+    log_agent "Starting sprint review..."
 
     env -u CLAUDECODE -u CLAUDE_CODE_ENTRYPOINT \
         claude --model "$MODEL_PO" \
@@ -192,23 +256,27 @@ Output the review report and end with <<SIGNAL:REVIEW_COMPLETE>>"
         --allowedTools "Read,Glob,Grep" \
         --output-format text \
         -p "@docs/PRODUCT.md @aishore/plan/backlog.json @aishore/plan/archive/sprints.jsonl @aishore/plan/archive/done.jsonl @CLAUDE.md
-$full_prompt" 2>&1 | tee "$output_file"
+$full_prompt" 2>&1 | tee "$LAST_AGENT_OUTPUT"
+
+    # Capture claude exit code
+    local claude_exit="${PIPESTATUS[0]}"
 
     local end_time=$(date +%s)
     local duration=$((end_time - start_time))
 
-    echo "$(date -Iseconds) | review | ${duration}s" >> "$LOG_DIR/product-owner.log"
+    echo "$(date -Iseconds) | review | ${duration}s | exit:$claude_exit" >> "$LOG_DIR/product-owner.log"
 
     echo ""
-    echo -e "${MAGENTA}[product-owner]${NC} Review completed in ${duration}s"
+    log_agent "Review completed in ${duration}s (exit: $claude_exit)"
 
-    if grep -q "<<SIGNAL:REVIEW_COMPLETE>>" "$output_file" 2>/dev/null; then
+    if check_signal "REVIEW_COMPLETE"; then
         log_success "Sprint review complete"
     else
         log_warning "Review may be incomplete (no completion signal found)"
+        show_signals_in_output
     fi
 
-    rm -f "$output_file"
+    cleanup_output
 }
 
 # Run Product Owner in evolve mode
@@ -219,8 +287,7 @@ run_evolve() {
     echo "Completed sprints: $(count_recent_sprints)"
     echo ""
 
-    local output_file
-    output_file=$(mktemp)
+    LAST_AGENT_OUTPUT=$(mktemp)
     local start_time=$(date +%s)
 
     local prompt_file="$AGENTS_DIR/product-owner.md"
@@ -246,9 +313,11 @@ You MAY modify docs/PRODUCT.md to:
 - Add new principles that emerged
 
 Review all completed sprints and the done archive.
-Output the evolution report and end with <<SIGNAL:EVOLUTION_COMPLETE>>"
 
-    echo -e "${MAGENTA}[product-owner]${NC} Starting product evolution analysis..."
+IMPORTANT: You MUST end your output with exactly this signal on its own line:
+<<SIGNAL:EVOLUTION_COMPLETE>>"
+
+    log_agent "Starting product evolution analysis..."
 
     env -u CLAUDECODE -u CLAUDE_CODE_ENTRYPOINT \
         claude --model "$MODEL_PO" \
@@ -256,23 +325,27 @@ Output the evolution report and end with <<SIGNAL:EVOLUTION_COMPLETE>>"
         --allowedTools "Edit,Read,Glob,Grep" \
         --output-format text \
         -p "@docs/PRODUCT.md @aishore/plan/backlog.json @aishore/plan/archive/sprints.jsonl @aishore/plan/archive/done.jsonl @CLAUDE.md
-$full_prompt" 2>&1 | tee "$output_file"
+$full_prompt" 2>&1 | tee "$LAST_AGENT_OUTPUT"
+
+    # Capture claude exit code
+    local claude_exit="${PIPESTATUS[0]}"
 
     local end_time=$(date +%s)
     local duration=$((end_time - start_time))
 
-    echo "$(date -Iseconds) | evolve | ${duration}s" >> "$LOG_DIR/product-owner.log"
+    echo "$(date -Iseconds) | evolve | ${duration}s | exit:$claude_exit" >> "$LOG_DIR/product-owner.log"
 
     echo ""
-    echo -e "${MAGENTA}[product-owner]${NC} Evolution analysis completed in ${duration}s"
+    log_agent "Evolution analysis completed in ${duration}s (exit: $claude_exit)"
 
-    if grep -q "<<SIGNAL:EVOLUTION_COMPLETE>>" "$output_file" 2>/dev/null; then
+    if check_signal "EVOLUTION_COMPLETE"; then
         log_success "Product evolution complete"
     else
         log_warning "Evolution may be incomplete (no completion signal found)"
+        show_signals_in_output
     fi
 
-    rm -f "$output_file"
+    cleanup_output
 }
 
 # Show PO activity history
@@ -280,8 +353,8 @@ show_history() {
     if [[ -f "$LOG_DIR/product-owner.log" ]]; then
         echo "Product Owner Activity History:"
         echo ""
-        echo "Date                      | Mode    | Duration"
-        echo "--------------------------|---------|----------"
+        echo "Date                      | Mode    | Duration | Exit"
+        echo "--------------------------|---------|----------|------"
         cat "$LOG_DIR/product-owner.log"
     else
         echo "No Product Owner activity recorded yet."
