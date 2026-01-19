@@ -86,9 +86,10 @@ Run in groom mode. Focus on:
 
 You MAY modify backlog.json to:
 - Update priority fields
-- Add missing acceptance criteria
+- Add/refine acceptance criteria (from user perspective)
 - Add groomingNotes fields
-- Set readyForSprint flags
+
+You do NOT set readyForSprint - that's Tech Lead's job after you groom.
 
 CRITICAL: You MUST end your output with this exact signal on its own line:
 <<SIGNAL:GROOMING_COMPLETE>>"
@@ -234,24 +235,27 @@ show_help() {
     cat << 'EOF'
 Usage: product-owner.sh [options]
 
-The Product Owner agent ensures we build the right things, in the right order,
-for the right reasons - all traced back to docs/PRODUCT.md.
+Product Owner: owns backlog.json (features) and icebox.json (roadmap).
+Sets priority, user value, and acceptance criteria.
+
+Workflow: PO grooms features → Tech Lead marks readyForSprint → Sprint runs
 
 Modes:
-  --groom    Groom the backlog for user value alignment (default)
-  --review   Review recent sprints from user value perspective
+  --groom    Groom features for user value alignment (default)
+  --review   Review recent sprints from user perspective
   --evolve   Evolve PRODUCT.md based on learnings
 
 Options:
-  --history  Show Product Owner activity history
-  -h, --help Show this help message
+  --history  Show activity history
+  -h, --help Show this help
 
 Examples:
-  ./aishore/bin/product-owner.sh              # Run backlog grooming (default)
-  ./aishore/bin/product-owner.sh --groom      # Explicitly run grooming
-  ./aishore/bin/product-owner.sh --review     # Review recent sprint value
+  ./aishore/bin/product-owner.sh --groom      # Groom features (value, priority, AC)
+  ./aishore/bin/product-owner.sh --review     # Review sprint value delivery
   ./aishore/bin/product-owner.sh --evolve     # Update PRODUCT.md with learnings
-  ./aishore/bin/product-owner.sh --history    # Show activity history
+
+Related:
+  ./aishore/bin/aishore.sh --groom            # Tech Lead: groom bugs, mark ready
 EOF
 }
 

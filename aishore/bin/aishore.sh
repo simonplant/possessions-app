@@ -685,8 +685,8 @@ EOF
 
 show_help() {
     cat << 'EOF'
-aiShore v0.2 - AI Engineering Team Orchestrator
-Your onshore AI development team: 3 agents, 4 gates, adaptive complexity
+aiShore - AI Engineering Team Orchestrator
+4 agents, 4 gates, adaptive complexity
 
 Usage: aishore.sh [options]
 
@@ -694,24 +694,25 @@ Options:
   --quick          Skip code review (validation still runs)
   --review         Force code review (even for XS/S items)
   --full           Full ceremony (design + code review)
-  --groom          Standalone backlog grooming (no sprint)
+  --groom          Tech Lead grooms bugs.json + marks features ready
   --skip-preflight Skip environment pre-flight check
-  --batch [N]      Run N sprints in sequence (default: 5), auto-commit each
-  --auto-commit    Auto-commit after successful sprint (no prompt)
+  --batch [N]      Run N sprints in sequence (default: 5)
+  --auto-commit    Auto-commit after successful sprint
   -h, --help       Show this help
 
-Flow by size (default):
-  XS/S  → Start → Implement → Validate → Close (fast)
+Flow by size:
+  XS/S  → Start → Implement → Validate → Close
   M     → Start → Implement → Code Review → Validate → Close
   L/XL  → Start → Design → Review → Implement → Code Review → Validate → Close
 
 Examples:
   ./aishore/bin/aishore.sh              # Run adaptive sprint
-  ./aishore/bin/aishore.sh --groom      # Groom backlog only
+  ./aishore/bin/aishore.sh --groom      # Tech Lead: groom bugs, mark features ready
   ./aishore/bin/aishore.sh --quick      # Fast validation only
-  ./aishore/bin/aishore.sh --full       # Full ceremony for any size
-  ./aishore/bin/aishore.sh --batch      # Run 5 sprints, auto-commit each
-  ./aishore/bin/aishore.sh --batch 10   # Run 10 sprints, auto-commit each
+  ./aishore/bin/aishore.sh --batch 10   # Run 10 sprints
+
+Related:
+  ./aishore/bin/product-owner.sh --groom  # PO: groom features (value, priority, AC)
 EOF
 }
 
