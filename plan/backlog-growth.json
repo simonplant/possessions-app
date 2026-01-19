@@ -3353,6 +3353,381 @@
       "readyForSprint": true,
       "groomedAt": "2026-01-10",
       "groomingNotes": "Ready for sprint. All dependencies satisfied."
+    },
+    {
+      "id": "UX-001",
+      "category": "onboarding",
+      "description": "Guided onboarding wizard - Walk new users through first building, room, and item",
+      "phase": 4,
+      "useCase": "F1",
+      "priority": "should",
+      "steps": [
+        "Create OnboardingWizard component with step navigation",
+        "Step 1: Welcome screen explaining value prop (know what you own, where, worth)",
+        "Step 2: Create first building (home) with simplified form",
+        "Step 3: Add first room/location to building",
+        "Step 4: Capture first item with guided prompts",
+        "Step 5: Success screen showing what they achieved",
+        "Store onboarding completion state in user profile",
+        "Skip option for returning users or those who prefer exploration"
+      ],
+      "passes": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "New users see wizard on first login (not raw dashboard)",
+        "Wizard has clear progress indicator (step 1 of 5)",
+        "Each step is completable in under 30 seconds",
+        "Total wizard time under 3 minutes",
+        "Skip button available but not prominent",
+        "Completing wizard lands user on populated dashboard",
+        "Wizard state persists across page refreshes",
+        "Returning users bypass wizard automatically",
+        "Mobile-optimized layout for all steps",
+        "All code passes TypeScript strict mode"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-19",
+      "groomingNotes": "High priority UX improvement. New users currently dropped on empty dashboard with no guidance."
+    },
+    {
+      "id": "UX-002",
+      "category": "capture",
+      "description": "Quick capture mode - Photo + name only, AI fills rest later",
+      "phase": 4,
+      "useCase": "B1",
+      "priority": "should",
+      "steps": [
+        "Add 'Quick Add' button to dashboard and bottom nav",
+        "Quick capture opens camera directly (not file picker)",
+        "After photo, show minimal form: name only (AI-suggested)",
+        "Save as DRAFT state with photo and name",
+        "AI processes in background to extract category, value, etc.",
+        "Show 'Complete later' prompt or 'Add another' for batch capture",
+        "Drafts page shows items needing completion"
+      ],
+      "passes": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "Quick Add accessible from dashboard in 1 tap",
+        "Camera opens immediately (not file picker dialog)",
+        "Photo + name capture completes in under 15 seconds",
+        "AI analysis runs asynchronously after save",
+        "Draft items clearly marked for completion",
+        "Batch mode allows adding 5+ items rapidly",
+        "Works offline (syncs when online)",
+        "All code passes TypeScript strict mode"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-19",
+      "groomingNotes": "High priority. Current capture form has 15+ fields - too much friction for casual use."
+    },
+    {
+      "id": "UX-003",
+      "category": "ui",
+      "description": "Dashboard simplification - Progressive disclosure based on inventory size",
+      "phase": 4,
+      "useCase": "F1",
+      "priority": "should",
+      "steps": [
+        "Define thresholds: <10 items = simple, 10-50 = standard, 50+ = full",
+        "Simple view: Stats + Quick Actions + Recent Items only",
+        "Standard view: Add location breakdown and state badges",
+        "Full view: Add categories, all insights, data quality",
+        "Add 'Show more insights' toggle for manual expansion",
+        "Remember user preference for dashboard density"
+      ],
+      "passes": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "New users (<10 items) see simplified dashboard",
+        "Dashboard complexity grows with inventory size",
+        "User can manually toggle density preference",
+        "Preference persists across sessions",
+        "No information lost - just hidden until relevant",
+        "Mobile dashboard prioritizes actions over stats",
+        "All code passes TypeScript strict mode"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-19",
+      "groomingNotes": "Medium priority. Current dashboard shows 5 stat cards + 4 insight cards - overwhelming for new users."
+    },
+    {
+      "id": "UX-004",
+      "category": "ui",
+      "description": "Smart location picker - Single searchable field replacing 3 dropdowns",
+      "phase": 4,
+      "useCase": "B1",
+      "priority": "should",
+      "steps": [
+        "Create LocationPicker component with search input",
+        "Show recent locations at top of dropdown",
+        "Search across buildings, locations, and containers",
+        "Display as 'Building > Location > Container' breadcrumb",
+        "Allow creating new location inline",
+        "Replace Property/Location/Container triple dropdown in item forms"
+      ],
+      "passes": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "Single input field replaces 3 dropdowns",
+        "Typing filters all buildings, locations, containers",
+        "Recent/frequent locations shown first",
+        "Selection shows full path (Home > Kitchen > Pantry shelf)",
+        "Can create new location without leaving form",
+        "Keyboard navigable (arrow keys, enter to select)",
+        "Mobile-friendly with large touch targets",
+        "All code passes TypeScript strict mode"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-19",
+      "groomingNotes": "Medium priority. Current 3-dropdown pattern is clunky especially on mobile."
+    },
+    {
+      "id": "UX-005",
+      "category": "ui",
+      "description": "Coach marks and tooltips - First-visit guidance for key features",
+      "phase": 4,
+      "useCase": "F1",
+      "priority": "could",
+      "steps": [
+        "Create CoachMark component with spotlight and tooltip",
+        "Define coach mark sequences for each major section",
+        "Dashboard: Explain stats cards, quick actions",
+        "Items: Explain search, filters, multi-select",
+        "Capture: Explain photo AI, barcode, voice options",
+        "Track which coach marks user has seen",
+        "Allow 'Don't show again' dismissal"
+      ],
+      "passes": false,
+      "dependencies": ["UX-001"],
+      "acceptanceCriteria": [
+        "First visit to section shows relevant coach marks",
+        "Coach marks highlight specific UI elements",
+        "Clear dismiss button (X or 'Got it')",
+        "Sequence progresses logically through features",
+        "Seen state persists across sessions",
+        "Can re-enable from settings if desired",
+        "Non-intrusive - doesn't block core actions",
+        "All code passes TypeScript strict mode"
+      ],
+      "status": "todo",
+      "readyForSprint": false,
+      "groomedAt": "2026-01-19",
+      "groomingNotes": "Lower priority. Depends on onboarding wizard. Helps feature discovery after initial setup."
+    },
+    {
+      "id": "UX-006",
+      "category": "navigation",
+      "description": "Breadcrumb navigation - Show path context on nested pages",
+      "phase": 4,
+      "useCase": null,
+      "priority": "could",
+      "steps": [
+        "Create Breadcrumb component",
+        "Auto-generate breadcrumbs from URL path",
+        "Show on pages 2+ levels deep",
+        "Building > Location pattern for inventory hierarchy",
+        "Clickable links to parent pages",
+        "Truncate on mobile with ellipsis"
+      ],
+      "passes": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "Breadcrumbs appear on nested pages (e.g., /buildings/[id]/locations/[id])",
+        "Each segment is clickable link to parent",
+        "Current page shown but not linked",
+        "Mobile view truncates middle segments",
+        "Consistent styling with rest of nav",
+        "All code passes TypeScript strict mode"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-19",
+      "groomingNotes": "Low priority. Helps orientation but not critical."
+    },
+    {
+      "id": "UX-007",
+      "category": "search",
+      "description": "Quick filter chips - One-tap filters for common searches",
+      "phase": 4,
+      "useCase": "B2",
+      "priority": "should",
+      "steps": [
+        "Add horizontal scrollable chip bar to search page",
+        "Chips: Recently Added, Needs Verification, In Storage, High Value, No Photo",
+        "Tapping chip applies filter instantly",
+        "Active chips visually highlighted",
+        "Chips work alongside text search",
+        "Remember last used filters"
+      ],
+      "passes": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "Filter chips visible above search results",
+        "Horizontal scroll on mobile for overflow",
+        "Single tap toggles filter on/off",
+        "Multiple chips can be active simultaneously",
+        "Chips combine with text search query",
+        "Filter state reflected in URL for sharing",
+        "All code passes TypeScript strict mode"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-19",
+      "groomingNotes": "Medium priority. Reduces friction for common search patterns."
+    },
+    {
+      "id": "UX-008",
+      "category": "search",
+      "description": "QR/Barcode scan from search - Scan button in search header",
+      "phase": 4,
+      "useCase": "B2",
+      "priority": "should",
+      "steps": [
+        "Add scan icon button to search page header",
+        "Opens existing QR/Barcode scanner component",
+        "Scanned container navigates to container detail",
+        "Scanned barcode searches for matching item",
+        "Unknown codes offer to create new item with barcode"
+      ],
+      "passes": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "Scan button visible in search header",
+        "Reuses existing scanner components",
+        "Container QR navigates directly to container",
+        "Product barcode filters search results",
+        "Unknown barcode offers 'Add item with this barcode'",
+        "Works on mobile and desktop (with camera)",
+        "All code passes TypeScript strict mode"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-19",
+      "groomingNotes": "Medium priority. Common use case: scan a box to see what's in it."
+    },
+    {
+      "id": "UX-009",
+      "category": "mobile",
+      "description": "Pull-to-refresh - Standard mobile refresh pattern on list pages",
+      "phase": 4,
+      "useCase": null,
+      "priority": "could",
+      "steps": [
+        "Create usePullToRefresh hook",
+        "Add to items list, search results, containers list",
+        "Show refresh indicator during pull",
+        "Trigger data refetch on release",
+        "Haptic feedback on trigger (if available)"
+      ],
+      "passes": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "Pull down gesture triggers refresh on mobile",
+        "Visual indicator shows pull progress",
+        "Data refetches on release past threshold",
+        "Works on touch devices only (not desktop)",
+        "Smooth animation without jank",
+        "All code passes TypeScript strict mode"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-19",
+      "groomingNotes": "Low priority. Standard mobile pattern users expect."
+    },
+    {
+      "id": "UX-010",
+      "category": "onboarding",
+      "description": "Demo mode - Pre-populated sample inventory for exploration",
+      "phase": 5,
+      "useCase": "F1",
+      "priority": "could",
+      "steps": [
+        "Create seed data set: 2 buildings, 5 rooms, 3 containers, 20 items",
+        "Add 'Try Demo' button on login/signup page",
+        "Demo mode uses local storage (no account required)",
+        "Clear 'Demo Mode' banner shown throughout",
+        "Option to 'Start Fresh' clears demo data",
+        "Option to 'Keep & Sign Up' converts to real account"
+      ],
+      "passes": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "Demo accessible without creating account",
+        "Sample data represents realistic inventory",
+        "All features functional in demo mode",
+        "Clear indicator that user is in demo mode",
+        "Easy path to create real account",
+        "Demo data isolated from production",
+        "All code passes TypeScript strict mode"
+      ],
+      "status": "todo",
+      "readyForSprint": false,
+      "groomedAt": "2026-01-19",
+      "groomingNotes": "Lower priority. Nice for marketing/sales but not critical for existing users."
+    },
+    {
+      "id": "UX-011",
+      "category": "ui",
+      "description": "Surface insurance and move features - Dashboard cards for key workflows",
+      "phase": 4,
+      "useCase": "F1",
+      "priority": "should",
+      "steps": [
+        "Add 'Insurance Readiness' card to dashboard",
+        "Show coverage gaps count and 'Review' link",
+        "Add 'Active Move' card when move project exists",
+        "Show move progress and days until move date",
+        "Add 'Start Move Planning' CTA when no active move",
+        "Cards collapse when not relevant"
+      ],
+      "passes": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "Insurance card shows gap count or 'Fully documented'",
+        "Move card shows project name and progress percentage",
+        "Cards link to respective feature pages",
+        "Cards only show when relevant (has items, has move)",
+        "Mobile layout doesn't overwhelm dashboard",
+        "All code passes TypeScript strict mode"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-19",
+      "groomingNotes": "Medium priority. Insurance and moves are powerful features currently buried in nav."
+    },
+    {
+      "id": "UX-012",
+      "category": "navigation",
+      "description": "Unified mobile navigation - Ensure all features accessible on mobile",
+      "phase": 4,
+      "useCase": null,
+      "priority": "should",
+      "steps": [
+        "Audit desktop nav items vs mobile nav items",
+        "Add missing items to mobile hamburger menu",
+        "Group related items with headers/dividers",
+        "Ensure Moves, Insurance, Analytics, Chat accessible",
+        "Add 'More' section for less common features"
+      ],
+      "passes": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "All desktop nav items accessible on mobile",
+        "Hamburger menu organized with clear sections",
+        "Most used items at top of menu",
+        "No features desktop-only",
+        "Menu closes after selection",
+        "All code passes TypeScript strict mode"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-19",
+      "groomingNotes": "Medium priority. Current mobile bottom nav only has 5 items, hiding many features."
     }
   ]
 }
