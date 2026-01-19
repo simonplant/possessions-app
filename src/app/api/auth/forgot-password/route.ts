@@ -80,9 +80,18 @@ export async function POST(request: NextRequest) {
 
     // Send password reset email
     const resetUrl = `${process.env.NEXTAUTH_URL || 'http://localhost:3000'}/auth/reset-password?token=${resetToken}`;
-    await sendPasswordResetEmail(user.email, resetUrl);
+    const emailResult = await sendPasswordResetEmail(user.email, resetUrl);
 
     await ensureConstantTime(startTime);
+
+    // In development without email configured, return the reset URL directly
+    if (process.env.NODE_ENV === 'development' && emailResult.messageId === 'dev-mode-no-send') {
+      return NextResponse.json({
+        message: 'If an account exists, a reset link has been sent',
+        devResetUrl: resetUrl,
+      });
+    }
+
     return NextResponse.json({
       message: 'If an account exists, a reset link has been sent',
     });

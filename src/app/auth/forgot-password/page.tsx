@@ -8,6 +8,7 @@ export default function ForgotPasswordPage() {
   const [error, setError] = useState('');
   const [success, setSuccess] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [devResetUrl, setDevResetUrl] = useState<string | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -27,6 +28,9 @@ export default function ForgotPasswordPage() {
         setError(data.error || 'Failed to send reset email');
       } else {
         setSuccess(true);
+        if (data.devResetUrl) {
+          setDevResetUrl(data.devResetUrl);
+        }
       }
     } catch {
       setError('An error occurred. Please try again.');
@@ -60,6 +64,20 @@ export default function ForgotPasswordPage() {
             <p className="mt-2 text-gray-600">
               If an account exists for {email}, we&apos;ve sent password reset instructions.
             </p>
+            {devResetUrl && (
+              <div className="mt-4 p-4 bg-yellow-50 border border-yellow-200 rounded-md">
+                <p className="text-sm font-medium text-yellow-800">Development Mode</p>
+                <p className="mt-1 text-sm text-yellow-700">
+                  Email sending is disabled. Use this link to reset your password:
+                </p>
+                <a
+                  href={devResetUrl}
+                  className="mt-2 block text-sm text-blue-600 hover:text-blue-500 break-all"
+                >
+                  {devResetUrl}
+                </a>
+              </div>
+            )}
             <p className="mt-4 text-sm text-gray-500">
               Didn&apos;t receive an email? Check your spam folder or{' '}
               <button
