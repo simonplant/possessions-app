@@ -7,6 +7,30 @@
 
 ---
 
+## 🎯 Strategic Direction (2026-01-19)
+
+### AI-First UX Transformation
+
+The plumbing is complete. Now transforming the app from a **tool** into an **assistant**.
+
+**Philosophy**: Instead of "here are all the options", the app says "I'll handle this, just confirm"
+
+**Priorities** (in order):
+1. **AI-first capture**: Photo → AI fills → Confirm (10 second flow)
+2. **Conversational search**: "Where is my passport?" not form filters
+3. **Proactive AI alerts**: App tells you what needs attention (not passive dashboards)
+4. **Guided workflows**: Step-by-step assistance, not forms
+5. **Hide complexity**: Progressive disclosure for new users
+
+**Execution Phases**:
+- **Phase 1 - AI Core**: One-tap capture, item templates, smart location memory, conversational search
+- **Phase 2 - AI Workflows**: Voice capture, moving assistant, insurance assistant
+- **Phase 3 - AI Enrichment**: Receipt scanning, visual search, weekly insights, background enrichment
+
+See `plan/backlog-ai-first.json` for detailed items and `plan/backlog-meta.json` for execution order.
+
+---
+
 ## 📊 Current State
 
 ### Completed Features
@@ -455,16 +479,17 @@ Simplified sprint orchestrator: 3 agents, 4 gates, adaptive complexity based on 
 
 The `plan/` directory contains the prioritized backlog:
 
-| File                  | Purpose                                    |
-| --------------------- | ------------------------------------------ |
-| `backlog-mvp.json`    | Must-have items for MVP (~90 items)        |
-| `backlog-growth.json` | Post-launch features (~90 items)           |
-| `backlog-polish.json` | Nice-to-have improvements (~24 items)      |
-| `backlog-future.json` | Long-term roadmap (~17 items)              |
-| `backlog-meta.json`   | Summary statistics                         |
-| `sprint-current.json` | Active sprint state with metrics           |
-| `progress.txt`        | Sprint history log with retrospectives     |
-| `definitions.md`      | DoR, DoD, sizing guide, and team standards |
+| File                    | Purpose                                                |
+| ----------------------- | ------------------------------------------------------ |
+| `backlog-ai-first.json` | **CURRENT FOCUS** - AI-first UX transformation (16 items) |
+| `backlog-mvp.json`      | ✅ COMPLETE - Core MVP features (120 items done)       |
+| `backlog-growth.json`   | Post-launch features and UX improvements (~101 items)  |
+| `backlog-polish.json`   | Bug fixes, tech debt, minor improvements (~42 items)   |
+| `backlog-future.json`   | Long-term roadmap (~17 items)                          |
+| `backlog-meta.json`     | Summary statistics and strategic direction             |
+| `sprint-current.json`   | Active sprint state with metrics                       |
+| `progress.txt`          | Sprint history log with retrospectives                 |
+| `definitions.md`        | DoR, DoD, sizing guide, and team standards             |
 
 **Backlog Item Fields:**
 
@@ -625,11 +650,12 @@ if (isFeatureEnabled('ENABLE_HISTORY_TRACKING')) {
 
 ```
 plan/                       # Backlog and sprint management
-├── backlog-mvp.json        # MVP items (must priority)
-├── backlog-growth.json     # Growth items (should priority)
-├── backlog-polish.json     # Polish items (could priority)
-├── backlog-future.json     # Future items (future priority)
-├── backlog-meta.json       # Summary stats
+├── backlog-ai-first.json   # CURRENT FOCUS - AI-first UX transformation
+├── backlog-mvp.json        # COMPLETE - MVP items (120 done)
+├── backlog-growth.json     # Growth items (UX, integrations)
+├── backlog-polish.json     # Bug fixes, tech debt
+├── backlog-future.json     # Long-term roadmap
+├── backlog-meta.json       # Summary stats + strategic direction
 ├── sprint-current.json     # Active sprint
 ├── progress.txt            # Sprint history
 └── definitions.md          # DoR, DoD, team standards

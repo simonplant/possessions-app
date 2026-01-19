@@ -1,0 +1,440 @@
+{
+  "description": "AI-First UX Transformation - The app becomes an assistant, not a tool",
+  "priority": "must",
+  "philosophy": "Instead of 'here are all the options', the app says 'I'll handle this, just confirm'",
+  "items": [
+    {
+      "id": "AI-CAP-001",
+      "category": "ai-capture",
+      "description": "One-tap AI capture - Photo to complete item in 10 seconds",
+      "phase": 1,
+      "priority": "must",
+      "steps": [
+        "Add floating camera FAB on dashboard and item list",
+        "Tap opens native camera directly (not file picker)",
+        "After photo, AI analyzes in <3 seconds",
+        "Show pre-filled card: Name, Category, Value estimate, Suggested location",
+        "User taps Confirm or Edit (80% should just confirm)",
+        "Save immediately, AI enriches in background (brand, model, specs)",
+        "Success animation, offer 'Add another' for batch mode"
+      ],
+      "acceptanceCriteria": [
+        "Camera opens in <500ms from tap",
+        "AI analysis completes in <3 seconds",
+        "Pre-filled accuracy >80% for common items",
+        "Confirm-to-save is single tap",
+        "Total flow: photo to saved <10 seconds",
+        "Works offline (queues for AI when online)",
+        "Batch mode allows 10+ items in 2 minutes"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-19",
+      "groomingNotes": "TOP PRIORITY. This is the core UX transformation. Everything else builds on fast capture."
+    },
+    {
+      "id": "AI-CAP-002",
+      "category": "ai-capture",
+      "description": "Item templates - Pre-filled common items with smart defaults",
+      "phase": 1,
+      "priority": "must",
+      "steps": [
+        "Create template database: 50 common items (TV, laptop, couch, etc.)",
+        "Each template has: typical category, value range, common locations, fields to capture",
+        "Add 'Quick add' menu with template categories",
+        "Selecting template pre-fills form with smart defaults",
+        "AI photo recognition suggests matching template",
+        "Templates learn from user's inventory (if you have 3 TVs, suggest your typical TV setup)"
+      ],
+      "acceptanceCriteria": [
+        "50+ item templates covering common household items",
+        "Templates organized by category (Electronics, Furniture, Kitchen, etc.)",
+        "Template selection pre-fills 80% of fields",
+        "AI suggests template match from photo",
+        "User templates created from frequently added similar items",
+        "Template values adjust to user's typical price range"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-19",
+      "groomingNotes": "High priority. Reduces cognitive load - user picks 'TV' not fills 15 fields."
+    },
+    {
+      "id": "AI-CAP-003",
+      "category": "ai-capture",
+      "description": "Smart location memory - AI remembers where you put things",
+      "phase": 1,
+      "priority": "must",
+      "steps": [
+        "Track location patterns: 'Electronics usually go in Office'",
+        "Track recent locations: 'You just added 3 items to Kitchen'",
+        "Track item-location correlation: 'Books usually go to Bookshelf'",
+        "Show AI suggestion: 'Put in Office like your other electronics?'",
+        "One-tap to accept suggestion, or tap to change",
+        "Learn from corrections to improve future suggestions"
+      ],
+      "acceptanceCriteria": [
+        "Location suggested for >70% of new items",
+        "Suggestion accuracy >80% after 20 items added",
+        "Recent location shown as first option",
+        "Category-location patterns learned automatically",
+        "Single tap to accept suggested location",
+        "Corrections improve future suggestions"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-19",
+      "groomingNotes": "High priority. Eliminates the 3-dropdown location picker problem."
+    },
+    {
+      "id": "AI-CAP-004",
+      "category": "ai-capture",
+      "description": "Voice-first capture - 'Add my blue backpack to the closet'",
+      "phase": 1,
+      "priority": "should",
+      "steps": [
+        "Enhance existing voice capture with natural language understanding",
+        "Parse: item name, color, location, quantity, notes",
+        "Handle complex: 'Add the 3 boxes of books from the garage to storage unit'",
+        "Confirm with visual card showing parsed intent",
+        "Support follow-up: 'Actually put it in the bedroom'",
+        "Support batch: 'Add a toaster, blender, and coffee maker to the kitchen'"
+      ],
+      "acceptanceCriteria": [
+        "Parses item + location in single utterance",
+        "Handles quantities ('3 boxes')",
+        "Handles attributes ('blue', 'large', 'old')",
+        "Shows confirmation card with parsed fields",
+        "Supports corrections without starting over",
+        "Batch voice commands work for 3+ items"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-19",
+      "groomingNotes": "Medium priority. Voice already exists but needs smarter parsing."
+    },
+    {
+      "id": "AI-CAP-005",
+      "category": "ai-capture",
+      "description": "Receipt/document scanning - Extract items from purchase records",
+      "phase": 2,
+      "priority": "should",
+      "steps": [
+        "Add 'Scan Receipt' option in capture menu",
+        "AI extracts: store, date, line items, prices",
+        "Present as list of potential items to add",
+        "User selects which items to import",
+        "Auto-set purchase date and value from receipt",
+        "Store receipt image as documentation"
+      ],
+      "acceptanceCriteria": [
+        "Extracts line items from common receipt formats",
+        "Handles Target, Walmart, Amazon, Best Buy receipts",
+        "Purchase date and price auto-populated",
+        "User can select/deselect items to import",
+        "Receipt image attached as documentation",
+        "Works with photos of paper and digital receipts"
+      ],
+      "status": "todo",
+      "readyForSprint": false,
+      "groomedAt": "2026-01-19",
+      "groomingNotes": "Phase 2. Powerful for bulk add and insurance documentation."
+    },
+    {
+      "id": "AI-FIND-001",
+      "category": "ai-search",
+      "description": "Conversational search - 'Where's my passport?'",
+      "phase": 1,
+      "priority": "must",
+      "steps": [
+        "Add search bar that accepts natural language",
+        "AI interprets intent: find item, find location, check status",
+        "Return direct answer: 'Your passport is in the Office desk drawer'",
+        "Include photo if available for visual confirmation",
+        "Handle fuzzy: 'that blue thing I bought last month'",
+        "Handle location queries: 'What's in the garage?'"
+      ],
+      "acceptanceCriteria": [
+        "Natural language queries return direct answers",
+        "Shows item location with building > room > container path",
+        "Includes item photo in response",
+        "Handles fuzzy descriptions ('blue thing', 'kitchen appliance')",
+        "Location queries return item lists",
+        "Response time <2 seconds"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-19",
+      "groomingNotes": "High priority. This is the killer feature - instant answers to 'where is X?'"
+    },
+    {
+      "id": "AI-FIND-002",
+      "category": "ai-search",
+      "description": "Visual search - Find items by photo similarity",
+      "phase": 2,
+      "priority": "should",
+      "steps": [
+        "Add 'Search by photo' option",
+        "User takes photo of similar item or screenshot",
+        "AI finds visually similar items in inventory",
+        "Return ranked results by similarity",
+        "Handle: 'Find items that look like this'"
+      ],
+      "acceptanceCriteria": [
+        "Photo search returns visually similar items",
+        "Results ranked by similarity score",
+        "Works with partial photos (corner of item visible)",
+        "Handles photos of similar items (not exact match)",
+        "Response time <3 seconds"
+      ],
+      "status": "todo",
+      "readyForSprint": false,
+      "groomedAt": "2026-01-19",
+      "groomingNotes": "Phase 2. Cool feature but conversational search is more impactful first."
+    },
+    {
+      "id": "AI-ASSIST-001",
+      "category": "ai-assistant",
+      "description": "Proactive AI alerts - Smart notifications about your inventory",
+      "phase": 1,
+      "priority": "must",
+      "steps": [
+        "AI monitors inventory for actionable insights",
+        "Verification reminders: 'Haven't verified garage items in 6 months'",
+        "Insurance gaps: '5 high-value items need documentation for insurance'",
+        "Move prep: 'Move in 7 days - 15 containers not yet packed'",
+        "Value alerts: 'Your MacBook Pro may have depreciated - update value?'",
+        "Show alerts on dashboard and optional push notifications"
+      ],
+      "acceptanceCriteria": [
+        "Dashboard shows relevant alerts (max 3 at a time)",
+        "Alerts are actionable (tap goes to resolution)",
+        "User can dismiss or snooze alerts",
+        "Alert frequency respects user preferences",
+        "Alerts are contextual (move alerts only during active move)",
+        "Push notifications optional and configurable"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-19",
+      "groomingNotes": "High priority. App should tell you what needs attention, not make you hunt."
+    },
+    {
+      "id": "AI-ASSIST-002",
+      "category": "ai-assistant",
+      "description": "AI inventory insights - Weekly summary and recommendations",
+      "phase": 2,
+      "priority": "should",
+      "steps": [
+        "Generate weekly email/in-app digest",
+        "Summary: items added, value changes, verification status",
+        "Recommendations: items to verify, document, or update",
+        "Trends: category growth, storage utilization",
+        "Actionable: 'Tap to verify these 5 items now'"
+      ],
+      "acceptanceCriteria": [
+        "Weekly digest generated automatically",
+        "Summary shows key stats and changes",
+        "Recommendations are specific and actionable",
+        "Digest links directly to relevant screens",
+        "Email and in-app options available",
+        "Frequency configurable (weekly/monthly/off)"
+      ],
+      "status": "todo",
+      "readyForSprint": false,
+      "groomedAt": "2026-01-19",
+      "groomingNotes": "Phase 2. Nice engagement feature but alerts are more critical first."
+    },
+    {
+      "id": "AI-MOVE-001",
+      "category": "ai-workflow",
+      "description": "AI moving assistant - Guided move workflow with smart suggestions",
+      "phase": 1,
+      "priority": "should",
+      "steps": [
+        "Replace project management UI with conversational flow",
+        "AI asks: 'When are you moving? Where to?'",
+        "AI suggests packing order based on item usage frequency",
+        "AI generates container labels and packing lists",
+        "Daily prompts: 'Pack 2 containers today to stay on track'",
+        "Moving day checklist generated from inventory",
+        "Arrival verification with AI photo comparison"
+      ],
+      "acceptanceCriteria": [
+        "Move setup is conversational, not form-based",
+        "AI suggests which items to pack when",
+        "Packing progress tracked automatically",
+        "Daily/weekly packing goals suggested",
+        "Moving day checklist auto-generated",
+        "Arrival verification confirms all items present"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-19",
+      "groomingNotes": "Medium-high priority. Moving is a key use case but capture is more foundational."
+    },
+    {
+      "id": "AI-INS-001",
+      "category": "ai-workflow",
+      "description": "AI insurance assistant - Automated coverage analysis and documentation",
+      "phase": 1,
+      "priority": "should",
+      "steps": [
+        "AI scans inventory against insurance requirements",
+        "Identifies items needing: photos, receipts, serial numbers, appraisals",
+        "Priority ranked by value (focus on high-value first)",
+        "Guided flow: 'Add receipt for your $2000 laptop'",
+        "One-tap to open camera for documentation",
+        "Progress tracker: 'Insurance ready: 85%'"
+      ],
+      "acceptanceCriteria": [
+        "Insurance readiness score calculated automatically",
+        "Gap list prioritized by item value",
+        "Each gap has specific action to resolve",
+        "One-tap capture for missing documentation",
+        "Progress updates in real-time",
+        "Export insurance report when ready"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-19",
+      "groomingNotes": "Medium-high priority. Transforms insurance from report to workflow."
+    },
+    {
+      "id": "AI-VERIFY-001",
+      "category": "ai-workflow",
+      "description": "AI verification assistant - Smart prompts to confirm item locations",
+      "phase": 2,
+      "priority": "should",
+      "steps": [
+        "AI selects items needing verification based on staleness and value",
+        "Push notification: 'Quick check: Is your TV still in the living room?'",
+        "User taps Yes (verified) or No (moved/missing)",
+        "If moved, AI helps update location",
+        "If missing, starts 'find item' workflow",
+        "Batch verification: 'Verify 5 garage items' with quick swipe UI"
+      ],
+      "acceptanceCriteria": [
+        "Verification prompts are smart (not random)",
+        "High-value and stale items prioritized",
+        "Yes/No verification takes 1 tap",
+        "Moving items from verification is seamless",
+        "Missing items trigger search assistance",
+        "Batch mode for quick room sweeps"
+      ],
+      "status": "todo",
+      "readyForSprint": false,
+      "groomedAt": "2026-01-19",
+      "groomingNotes": "Phase 2. Depends on proactive alerts foundation."
+    },
+    {
+      "id": "AI-ONBOARD-001",
+      "category": "ai-onboarding",
+      "description": "AI onboarding - Conversational setup with smart defaults",
+      "phase": 1,
+      "priority": "must",
+      "steps": [
+        "Replace form wizard with chat-like interface",
+        "AI: 'Hi! Let's set up your home. What's your address?'",
+        "Auto-create building from address (with typical rooms)",
+        "AI: 'I've added typical rooms. Want to adjust?'",
+        "AI: 'Let's add your first item. Take a photo!'",
+        "AI handles entire first-item capture flow",
+        "Success: 'Great! You've started your inventory. Here's what you can do next.'"
+      ],
+      "acceptanceCriteria": [
+        "Onboarding feels like conversation, not forms",
+        "Address auto-populates building name",
+        "Room suggestions based on home type",
+        "First item capture is guided step-by-step",
+        "Onboarding completes in <3 minutes",
+        "User understands value prop by end"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-19",
+      "groomingNotes": "High priority. First impression sets the tone for entire experience."
+    },
+    {
+      "id": "AI-ENRICH-001",
+      "category": "ai-enrichment",
+      "description": "Background AI enrichment - Continuously improve item data",
+      "phase": 2,
+      "priority": "should",
+      "steps": [
+        "AI processes items in background to add missing data",
+        "Identify brand/model from photos",
+        "Look up specs, release date, original price",
+        "Estimate current market value from similar sales",
+        "Suggest category corrections",
+        "Surface enrichments for user approval"
+      ],
+      "acceptanceCriteria": [
+        "Background processing doesn't affect app performance",
+        "Brand/model identified for electronics and appliances",
+        "Market value estimates for common items",
+        "Enrichments shown as suggestions (not auto-applied)",
+        "User can approve/reject enrichments",
+        "Enrichment progress visible in settings"
+      ],
+      "status": "todo",
+      "readyForSprint": false,
+      "groomedAt": "2026-01-19",
+      "groomingNotes": "Phase 2. Nice polish but core capture AI is more important."
+    },
+    {
+      "id": "UX-SIMPLE-001",
+      "category": "ux-simplification",
+      "description": "Hide complexity - Show advanced features only when needed",
+      "phase": 1,
+      "priority": "must",
+      "steps": [
+        "Audit all forms for required vs optional fields",
+        "Default view shows only: Name, Photo, Location",
+        "Advanced fields in collapsible 'More details' section",
+        "Advanced features in 'More' menu (not top nav)",
+        "Progressive disclosure based on inventory size",
+        "Power user mode toggle in settings"
+      ],
+      "acceptanceCriteria": [
+        "Default item form has 3 fields visible",
+        "Advanced fields accessible but not prominent",
+        "Navigation shows 5 items max (rest in More)",
+        "New users see simplified dashboard",
+        "Power users can enable all features",
+        "Settings clearly explain each mode"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-19",
+      "groomingNotes": "High priority. Reduces overwhelming feeling for new users."
+    },
+    {
+      "id": "UX-SIMPLE-002",
+      "category": "ux-simplification",
+      "description": "Action-first dashboard - What to do, not what you have",
+      "phase": 1,
+      "priority": "should",
+      "steps": [
+        "Redesign dashboard around actions, not stats",
+        "Primary: 'Add item' button (huge, prominent)",
+        "Secondary: AI suggestions ('Verify garage items')",
+        "Tertiary: Recent activity feed",
+        "Stats moved to 'Insights' section (not homepage)",
+        "Empty state shows value prop and guided first action"
+      ],
+      "acceptanceCriteria": [
+        "Add item button is most prominent element",
+        "AI suggestions shown when relevant",
+        "Stats not visible on first scroll",
+        "Activity feed shows recent changes",
+        "Dashboard loads in <1 second",
+        "New users understand what to do immediately"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-19",
+      "groomingNotes": "Medium-high priority. Dashboard should drive action, not display data."
+    }
+  ]
+}
