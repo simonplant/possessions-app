@@ -21,6 +21,8 @@ import {
   Check,
   ChevronRight,
   FolderOpen,
+  Sparkles,
+  Lightbulb,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { logError } from '@/lib/error-logger';
@@ -56,11 +58,30 @@ export interface LocationPath {
   location: Location;
 }
 
+/**
+ * AI-powered location suggestion
+ */
+export interface LocationSuggestion {
+  buildingId: string;
+  buildingName: string;
+  locationId: string;
+  locationName: string;
+  confidence: number;
+  reason: 'recent' | 'category_pattern' | 'template' | 'similar_items' | 'frequent';
+  matchDetails?: string;
+}
+
 interface LocationPickerProps {
   value: LocationPath | null;
   onChange: (location: LocationPath) => void;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  // AI suggestion context (optional)
+  itemName?: string;
+  category?: string;
+  templateId?: string;
+  // Callback when user accepts/rejects suggestion
+  onSuggestionUsed?: (suggestion: LocationSuggestion, accepted: boolean) => void;
 }
 
 interface RecentLocation {
@@ -71,7 +92,16 @@ interface RecentLocation {
   propertyType: string;
 }
 
-export function LocationPicker({ value, onChange, open, onOpenChange }: LocationPickerProps) {
+export function LocationPicker({
+  value,
+  onChange,
+  open,
+  onOpenChange,
+  itemName,
+  category,
+  templateId,
+  onSuggestionUsed,
+}: LocationPickerProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const [properties, setProperties] = useState<Property[]>([]);
   const [locations, setLocations] = useState<Record<string, Location[]>>({});
@@ -82,6 +112,37 @@ export function LocationPicker({ value, onChange, open, onOpenChange }: Location
   const [newLocationName, setNewLocationName] = useState('');
   const [creatingLocation, setCreatingLocation] = useState(false);
   const [recentLocations, setRecentLocations] = useState<RecentLocation[]>([]);
+  const [aiSuggestions, setAiSuggestions] = useState<LocationSuggestion[]>([]);
+  const [loadingSuggestions, setLoadingSuggestions] = useState(false);
+
+  // Load AI suggestions when dialog opens with context
+  useEffect(() => {
+    if (open && (itemName || category || templateId)) {
+      const loadSuggestions = async () => {
+        setLoadingSuggestions(true);
+        try {
+          const params = new URLSearchParams();
+          if (itemName) params.set('itemName', itemName);
+          if (category) params.set('category', category);
+          if (templateId) params.set('templateId', templateId);
+          params.set('limit', '3');
+
+          const res = await fetch(`/api/locations/suggest?${params}`);
+          if (res.ok) {
+            const data = await res.json();
+            setAiSuggestions(data.data || []);
+          }
+        } catch (error) {
+          logError(error, { componentName: 'LocationPicker', userAction: 'loadSuggestions' });
+        } finally {
+          setLoadingSuggestions(false);
+        }
+      };
+      loadSuggestions();
+    } else if (!open) {
+      setAiSuggestions([]);
+    }
+  }, [open, itemName, category, templateId]);
 
   // Load properties from API when dialog opens
   useEffect(() => {
@@ -247,6 +308,25 @@ export function LocationPicker({ value, onChange, open, onOpenChange }: Location
     setNewLocationName('');
   };
 
+  // Handle AI suggestion selection
+  const handleSelectSuggestion = (suggestion: LocationSuggestion) => {
+    const property: Property = {
+      id: suggestion.buildingId,
+      name: suggestion.buildingName,
+      type: 'home', // Default, could be enhanced
+    };
+    const location: Location = {
+      id: suggestion.locationId,
+      name: suggestion.locationName,
+      propertyId: suggestion.buildingId,
+    };
+
+    // Notify that suggestion was accepted
+    onSuggestionUsed?.(suggestion, true);
+
+    handleSelectLocation(property, location);
+  };
+
   // Handle recent location selection
   const handleSelectRecent = (recent: RecentLocation) => {
     const property = properties.find((p) => p.id === recent.propertyId);
@@ -362,6 +442,81 @@ export function LocationPicker({ value, onChange, open, onOpenChange }: Location
             <div className="py-8 text-center text-muted-foreground">Loading locations...</div>
           ) : (
             <>
+              {/* AI Suggestions Section */}
+              {!searchQuery && aiSuggestions.length > 0 && (
+                <div className="mb-2">
+                  <div
+                    className={cn(
+                      'flex items-center gap-2 text-sm font-medium',
+                      'text-primary mb-2'
+                    )}
+                  >
+                    <Sparkles className="h-4 w-4" />
+                    <span>Suggested for you</span>
+                  </div>
+                  <div className="space-y-1">
+                    {aiSuggestions.map((suggestion, index) => {
+                      const isSelected =
+                        value?.property.id === suggestion.buildingId &&
+                        value?.location.id === suggestion.locationId;
+                      const isTopSuggestion = index === 0;
+
+                      return (
+                        <button
+                          key={`suggestion-${suggestion.locationId}`}
+                          onClick={() => handleSelectSuggestion(suggestion)}
+                          className={cn(
+                            'flex items-center gap-2 w-full p-3 rounded-md border',
+                            'text-left transition-colors min-h-[44px]',
+                            'hover:bg-accent hover:text-accent-foreground',
+                            'focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2',
+                            isSelected && 'border-primary bg-primary/10',
+                            isTopSuggestion && !isSelected && 'border-primary/50 bg-primary/5'
+                          )}
+                          role="option"
+                          aria-selected={isSelected}
+                          aria-label={`AI suggestion: ${suggestion.buildingName}, ${suggestion.locationName}`}
+                        >
+                          <Lightbulb
+                            className={cn(
+                              'h-4 w-4 shrink-0',
+                              isTopSuggestion ? 'text-primary' : 'text-muted-foreground'
+                            )}
+                          />
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-center gap-1 text-sm">
+                              <span className="truncate">{suggestion.buildingName}</span>
+                              <ChevronRight className="h-3 w-3 shrink-0 text-muted-foreground" />
+                              <span className="truncate font-medium">{suggestion.locationName}</span>
+                            </div>
+                            {suggestion.matchDetails && (
+                              <div className="text-xs text-muted-foreground mt-0.5 truncate">
+                                {suggestion.matchDetails}
+                              </div>
+                            )}
+                          </div>
+                          {isSelected ? (
+                            <Check className="h-4 w-4 shrink-0 text-primary" />
+                          ) : (
+                            <span className="text-xs text-muted-foreground shrink-0">
+                              {Math.round(suggestion.confidence * 100)}%
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {/* Loading suggestions indicator */}
+              {!searchQuery && loadingSuggestions && (
+                <div className="flex items-center gap-2 text-sm text-muted-foreground py-2">
+                  <Sparkles className="h-4 w-4 animate-pulse" />
+                  <span>Finding suggestions...</span>
+                </div>
+              )}
+
               {/* Recently Used Section */}
               {filteredRecentLocations.length > 0 && (
                 <div>

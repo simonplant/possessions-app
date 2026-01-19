@@ -9,8 +9,9 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { ArrowLeft, Upload, X, AlertCircle, ScanBarcode } from 'lucide-react';
+import { ArrowLeft, Upload, X, AlertCircle, ScanBarcode, Zap, Sparkles, Check } from 'lucide-react';
 import { BarcodeScanner, type BarcodeScanResult } from '@/components/BarcodeScanner';
+import { TemplatePicker, type TemplateDefaults } from '@/components/TemplatePicker';
 import { VoiceCaptureButton } from '@/components/VoiceCaptureButton';
 import { VoiceConfirmationDialog } from '@/components/VoiceConfirmationDialog';
 import { parseVoiceInput, findMatchingLocation, type ParsedVoiceInput } from '@/lib/voice-input-parser';
@@ -89,6 +90,22 @@ function NewItemPageContent() {
   const [voiceMatchedLocation, setVoiceMatchedLocation] = useState<{ id: string; name: string } | null>(null);
   const [voiceError, setVoiceError] = useState<string | null>(null);
 
+  // Template state (AI-CAP-002)
+  const [selectedTemplate, setSelectedTemplate] = useState<TemplateDefaults | null>(null);
+
+  // Location suggestion state (AI-CAP-003)
+  interface LocationSuggestion {
+    buildingId: string;
+    buildingName: string;
+    locationId: string;
+    locationName: string;
+    confidence: number;
+    reason: string;
+    matchDetails?: string;
+  }
+  const [locationSuggestion, setLocationSuggestion] = useState<LocationSuggestion | null>(null);
+  const [suggestionApplied, setSuggestionApplied] = useState(false);
+
   // Form refs for pre-filling from barcode scan
   const nameRef = useRef<HTMLInputElement>(null);
   const categoryRef = useRef<HTMLInputElement>(null);
@@ -149,14 +166,39 @@ function NewItemPageContent() {
 
         if (visionResponse.ok) {
           const visionData = await visionResponse.json();
-          if (visionData.data?.name && nameRef.current) {
-            nameRef.current.value = visionData.data.name;
-          }
-          if (visionData.data?.category && categoryRef.current) {
-            categoryRef.current.value = visionData.data.category;
-          }
-          if (visionData.data?.estimatedValue && valueRef.current) {
-            valueRef.current.value = visionData.data.estimatedValue.toFixed(2);
+          const detected = Array.isArray(visionData.data) ? visionData.data[0] : visionData.data;
+
+          if (detected) {
+            // AI-CAP-002: If AI detected a template match, use template defaults
+            if (detected.suggestedTemplate?.template) {
+              const template = detected.suggestedTemplate.template;
+              // Fetch full template defaults with user price adjustment
+              try {
+                const defaultsResponse = await fetch('/api/templates/defaults', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ templateId: template.id }),
+                });
+                if (defaultsResponse.ok) {
+                  const { data: defaults } = await defaultsResponse.json();
+                  handleTemplateSelect(defaults);
+                }
+              } catch {
+                // Fall back to basic AI detection
+                if (detected.name && nameRef.current) nameRef.current.value = detected.name;
+                if (detected.category && categoryRef.current) categoryRef.current.value = detected.category;
+                if (detected.estimatedValue && valueRef.current) {
+                  valueRef.current.value = detected.estimatedValue.toFixed(2);
+                }
+              }
+            } else {
+              // No template match, use raw AI detection
+              if (detected.name && nameRef.current) nameRef.current.value = detected.name;
+              if (detected.category && categoryRef.current) categoryRef.current.value = detected.category;
+              if (detected.estimatedValue && valueRef.current) {
+                valueRef.current.value = detected.estimatedValue.toFixed(2);
+              }
+            }
           }
         }
       } catch (err) {
@@ -291,6 +333,57 @@ function NewItemPageContent() {
     setVoiceMatchedLocation(null);
   }, []);
 
+  // Handle template selection (AI-CAP-002)
+  const handleTemplateSelect = useCallback((defaults: TemplateDefaults) => {
+    setSelectedTemplate(defaults);
+    // Pre-fill form fields
+    if (nameRef.current) nameRef.current.value = defaults.name;
+    if (categoryRef.current) categoryRef.current.value = defaults.category;
+    if (subCategoryRef.current && defaults.subCategory) {
+      subCategoryRef.current.value = defaults.subCategory;
+    }
+    if (valueRef.current && defaults.value) {
+      valueRef.current.value = defaults.value.toFixed(2);
+    }
+
+    // Fetch location suggestion based on template (AI-CAP-003)
+    setSuggestionApplied(false);
+    const params = new URLSearchParams();
+    params.set('itemName', defaults.name);
+    params.set('category', defaults.category);
+    if (defaults.templateId) params.set('templateId', defaults.templateId);
+    params.set('limit', '1');
+
+    fetch(`/api/locations/suggest?${params}`)
+      .then((res) => res.ok ? res.json() : null)
+      .then((data) => {
+        if (data?.data?.[0]) {
+          setLocationSuggestion(data.data[0]);
+        }
+      })
+      .catch((err) => {
+        logError(err, { componentName: 'NewItemPage', userAction: 'fetchLocationSuggestion' });
+      });
+  }, []);
+
+  // Apply location suggestion (AI-CAP-003)
+  const applyLocationSuggestion = useCallback(() => {
+    if (!locationSuggestion) return;
+
+    // Set property
+    setSelectedProperty(locationSuggestion.buildingId);
+
+    // Wait for locations to load then set location
+    setTimeout(() => {
+      const locationSelect = document.getElementById('locationId') as HTMLSelectElement;
+      if (locationSelect) {
+        locationSelect.value = locationSuggestion.locationId;
+      }
+    }, 100);
+
+    setSuggestionApplied(true);
+  }, [locationSuggestion]);
+
   // Handle edit manually from voice dialog (CAP-003)
   const handleVoiceEditManually = useCallback(() => {
     // Pre-fill the name field with parsed item name
@@ -378,6 +471,27 @@ function NewItemPageContent() {
       const result = await response.json();
       const newItemId = result.data?.id;
 
+      // AI-CAP-003: Record location for suggestion learning
+      if (newItemId && data.currentPropertyId && data.currentLocationId) {
+        try {
+          await fetch('/api/locations/suggest', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              itemId: newItemId,
+              buildingId: data.currentPropertyId,
+              locationId: data.currentLocationId,
+              suggestedLocationId: locationSuggestion?.locationId,
+              category: data.category,
+              templateId: selectedTemplate?.templateId,
+            }),
+          });
+        } catch (err) {
+          // Non-critical, don't block the main flow
+          logError(err, { componentName: 'NewItemPage', userAction: 'recordLocationForSuggestion' });
+        }
+      }
+
       // ONBOARD-001: Mark first item saved (completes onboarding)
       if (isOnboarding) {
         markStepComplete('item_started');
@@ -463,14 +577,19 @@ function NewItemPageContent() {
                 defaultValue={prefilledName}
                 placeholder="e.g., Living Room Couch"
               />
-              {prefilledName && !scannedProduct && (
+              {prefilledName && !scannedProduct && !selectedTemplate && (
                 <p className="text-xs text-muted-foreground">
                   Pre-filled from search
                 </p>
               )}
-              {scannedProduct && (
+              {scannedProduct && !selectedTemplate && (
                 <p className="text-xs text-muted-foreground">
                   Pre-filled from barcode scan ({scannedProduct.source})
+                </p>
+              )}
+              {selectedTemplate && (
+                <p className="text-xs text-muted-foreground">
+                  Pre-filled from template &ldquo;{selectedTemplate.name}&rdquo; — typical value ${selectedTemplate.valueRange.typical}
                 </p>
               )}
             </div>
@@ -521,9 +640,18 @@ function NewItemPageContent() {
                   size="default"
                   showTranscript={true}
                 />
+                <TemplatePicker
+                  onSelect={handleTemplateSelect}
+                  trigger={
+                    <Button type="button" variant="outline" className="gap-2">
+                      <Zap className="h-4 w-4" />
+                      Quick Add
+                    </Button>
+                  }
+                />
               </div>
               <p className="text-sm text-muted-foreground">
-                JPEG, PNG, WebP, or HEIC. Max 10MB per image. Scan a barcode or use voice: &ldquo;Add toaster to kitchen&rdquo;.
+                JPEG, PNG, WebP, or HEIC. Max 10MB per image. Use Quick Add for common items, scan a barcode, or voice: &ldquo;Add toaster to kitchen&rdquo;.
               </p>
               {/* Voice error message (CAP-003) */}
               {voiceError && (
@@ -625,6 +753,42 @@ function NewItemPageContent() {
             {/* Location Assignment */}
             <div className="space-y-4">
               <Label>Location</Label>
+
+              {/* AI Location Suggestion Banner (AI-CAP-003) */}
+              {locationSuggestion && !suggestionApplied && (
+                <div className="p-3 bg-primary/10 border border-primary/30 rounded-lg">
+                  <div className="flex items-start gap-3">
+                    <Sparkles className="h-5 w-5 text-primary shrink-0 mt-0.5" />
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-medium text-foreground">
+                        Put in {locationSuggestion.locationName}?
+                      </p>
+                      <p className="text-xs text-muted-foreground mt-0.5">
+                        {locationSuggestion.matchDetails || `Like your other items in ${locationSuggestion.buildingName}`}
+                      </p>
+                    </div>
+                    <Button
+                      type="button"
+                      size="sm"
+                      onClick={applyLocationSuggestion}
+                      className="shrink-0"
+                    >
+                      <Check className="h-4 w-4 mr-1" />
+                      Yes
+                    </Button>
+                  </div>
+                </div>
+              )}
+
+              {/* Applied suggestion indicator */}
+              {suggestionApplied && locationSuggestion && (
+                <div className="p-3 bg-green-500/10 border border-green-500/30 rounded-lg">
+                  <div className="flex items-center gap-2 text-sm text-green-700 dark:text-green-400">
+                    <Check className="h-4 w-4" />
+                    <span>Location set to {locationSuggestion.buildingName} → {locationSuggestion.locationName}</span>
+                  </div>
+                </div>
+              )}
 
               {/* Property & Location */}
               <div className="p-4 bg-primary/5 rounded-lg border-l-4 border-primary">

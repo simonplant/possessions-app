@@ -47,6 +47,8 @@ import {
   PerformanceMonitoringService,
   getPerformanceMonitoringService,
 } from '@/services/performance-monitoring';
+import { ItemTemplateService } from '@/services/item-template';
+import { LocationSuggestionService } from '@/services/location-suggestion';
 
 /**
  * Service Factory
@@ -254,5 +256,13 @@ export class ServiceFactory {
 
   getPerformanceMonitoringService(): PerformanceMonitoringService {
     return getPerformanceMonitoringService();
+  }
+
+  getItemTemplateService(): ItemTemplateService {
+    return new ItemTemplateService(this.database);
+  }
+
+  getLocationSuggestionService(): LocationSuggestionService {
+    return new LocationSuggestionService(this.database);
   }
 }
