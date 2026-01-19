@@ -1,29 +1,28 @@
 {
-  "sprintId": "sprint-100",
-  "startedAt": "2026-01-18T10:00:00Z",
+  "sprintId": "sprint-106",
+  "startedAt": "2026-01-18T23:45:00Z",
   "completedAt": null,
   "status": "in_progress",
-  "goal": "Add comprehensive error path test coverage across services to ensure all failure scenarios are handled gracefully, log appropriately, and return user-friendly errors without leaking internal details",
+  "goal": "Implement move date reminder prompts to notify users as their move date approaches with preparation checklists at 2 weeks, 1 week, 3 days, and 1 day before",
   "item": {
-    "id": "TEST-005",
-    "title": "Add error path coverage across services",
-    "size": "L",
-    "status": "review",
+    "id": "PROMPT-001",
+    "title": "Move date reminder prompts - Notify user as move approaches",
+    "size": "M",
+    "status": "in_progress",
     "attempts": 0,
     "maxAttempts": 2,
     "rejectionNotes": null,
-    "selectedAt": "2026-01-18T10:00:00Z",
-    "startedAt": "2026-01-18T09:31:17-07:00",
+    "selectedAt": "2026-01-18T23:45:00Z",
+    "startedAt": "2026-01-18T11:05:32-07:00",
     "completedAt": null,
     "cycleTimeMinutes": null
   },
   "flow": [
     "start",
-    "design",
     "implement",
-    "review",
+    "code-review",
     "validate",
     "close"
   ],
-  "notes": "Size L - 8 steps, 8 AC. Cross-cutting testing initiative covering all service error paths. Key areas: database failures, constraint violations, timeouts, invalid input, rate limiting, external API failures (Stripe, Claude, Resend). Must verify error-logger usage and ensure no internal details leaked in responses."
+  "notes": "Size M - 6 steps, 10 AC. Growth backlog Phase 3 item. Moving workflow enhancement. Dependencies WF-001 and DATA-001 both passing. Working tree has uncommitted changes from sprint-105 (PERF-001)."
 }

@@ -36,6 +36,10 @@ export const movingProjects = pgTable('moving_projects', {
   isArchived: boolean('is_archived').default(false).notNull(),
   notes: text('notes'),
 
+  // Prompt dismissal tracking (for move date reminders)
+  promptDismissedAt: timestamp('prompt_dismissed_at'), // When user permanently dismissed prompts
+  promptSnoozedUntil: timestamp('prompt_snoozed_until'), // When snooze expires (1 day after snooze)
+
   // Timestamps
   createdAt: timestamp('created_at').defaultNow().notNull(),
   updatedAt: timestamp('updated_at').defaultNow().notNull(),

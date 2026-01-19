@@ -1,5 +1,6 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { logWarning, logError } from '@/lib/error-logger';
+import { getPerformanceMonitoringService } from '@/services/performance-monitoring';
 
 import { OcrExtractedData } from '@/db/schema';
 
@@ -44,31 +45,40 @@ export class VisionService {
 
     Return the data as a structured JSON array.`;
 
-    const response = await this.client.messages.create({
-      model: 'claude-3-5-sonnet-20241022',
-      max_tokens: 1024,
-      messages: [
-        {
-          role: 'user',
-          content: [
-            {
-              type: 'image',
-              source: {
-                type: 'base64',
-                media_type: mediaType,
-                data: imageData,
-              },
-            },
-            {
-              type: 'text',
-              text: prompt || defaultPrompt,
-            },
-          ],
-        },
-      ],
-    });
+    const perfService = getPerformanceMonitoringService();
+    const stopTimer = perfService.startTimer('ai');
 
-    return response;
+    try {
+      const response = await this.client.messages.create({
+        model: 'claude-3-5-sonnet-20241022',
+        max_tokens: 1024,
+        messages: [
+          {
+            role: 'user',
+            content: [
+              {
+                type: 'image',
+                source: {
+                  type: 'base64',
+                  media_type: mediaType,
+                  data: imageData,
+                },
+              },
+              {
+                type: 'text',
+                text: prompt || defaultPrompt,
+              },
+            ],
+          },
+        ],
+      });
+
+      stopTimer();
+      return response;
+    } catch (error) {
+      stopTimer();
+      throw error;
+    }
   }
 
   async bulkAnalyzeImages(images: string[]): Promise<Anthropic.Message[]> {
@@ -126,32 +136,42 @@ Return ONLY a valid JSON array of items, no markdown, no explanation:
   }
 ]`;
 
-    const response = await this.client.messages.create({
-      model: 'claude-3-5-sonnet-20241022',
-      max_tokens: 4096,
-      messages: [
-        {
-          role: 'user',
-          content: [
-            {
-              type: 'image',
-              source: {
-                type: 'base64',
-                media_type: mediaType,
-                data: imageData,
-              },
-            },
-            {
-              type: 'text',
-              text: prompt,
-            },
-          ],
-        },
-      ],
-    });
+    const perfService = getPerformanceMonitoringService();
+    const stopTimer = perfService.startTimer('ai');
 
-    // Extract structured data from response
-    return this.extractStructuredData(response);
+    try {
+      const response = await this.client.messages.create({
+        model: 'claude-3-5-sonnet-20241022',
+        max_tokens: 4096,
+        messages: [
+          {
+            role: 'user',
+            content: [
+              {
+                type: 'image',
+                source: {
+                  type: 'base64',
+                  media_type: mediaType,
+                  data: imageData,
+                },
+              },
+              {
+                type: 'text',
+                text: prompt,
+              },
+            ],
+          },
+        ],
+      });
+
+      stopTimer();
+
+      // Extract structured data from response
+      return this.extractStructuredData(response);
+    } catch (error) {
+      stopTimer();
+      throw error;
+    }
   }
 
   /**
@@ -217,32 +237,42 @@ Return ONLY a JSON object (no markdown):
   "confidence": 0.0_to_1.0
 }`;
 
-    const response = await this.client.messages.create({
-      model: 'claude-3-5-sonnet-20241022',
-      max_tokens: 512,
-      messages: [
-        {
-          role: 'user',
-          content: [
-            {
-              type: 'image',
-              source: {
-                type: 'base64',
-                media_type: mediaType,
-                data: imageData,
-              },
-            },
-            {
-              type: 'text',
-              text: prompt,
-            },
-          ],
-        },
-      ],
-    });
+    const perfService = getPerformanceMonitoringService();
+    const stopTimer = perfService.startTimer('ai');
 
-    const items = this.extractStructuredData(response);
-    return items[0] || null;
+    try {
+      const response = await this.client.messages.create({
+        model: 'claude-3-5-sonnet-20241022',
+        max_tokens: 512,
+        messages: [
+          {
+            role: 'user',
+            content: [
+              {
+                type: 'image',
+                source: {
+                  type: 'base64',
+                  media_type: mediaType,
+                  data: imageData,
+                },
+              },
+              {
+                type: 'text',
+                text: prompt,
+              },
+            ],
+          },
+        ],
+      });
+
+      stopTimer();
+
+      const items = this.extractStructuredData(response);
+      return items[0] || null;
+    } catch (error) {
+      stopTimer();
+      throw error;
+    }
   }
 
   /**
@@ -285,6 +315,9 @@ Example:
   "confidence": 0.85
 }`;
 
+    const perfService = getPerformanceMonitoringService();
+    const stopTimer = perfService.startTimer('ai');
+
     try {
       const response = await this.client.messages.create({
         model: 'claude-3-5-sonnet-20241022',
@@ -309,6 +342,8 @@ Example:
           },
         ],
       });
+
+      stopTimer();
 
       const firstBlock = response.content[0];
       if (firstBlock.type !== 'text') {
@@ -339,6 +374,7 @@ Example:
         confidence: parsed.confidence || 0.5,
       };
     } catch (error) {
+      stopTimer();
       logError(error, {
         componentName: 'VisionService',
         userAction: 'extractReceiptData',

@@ -4113,7 +4113,7 @@
         "Add tests for external API failures (Stripe, Claude, Resend)",
         "Verify error logging occurs in all failure paths"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [],
       "acceptanceCriteria": [
         "All services have error path tests",
@@ -4125,7 +4125,7 @@
         "Error responses don't leak internal details",
         "All error paths log to error-logger"
       ],
-      "status": "todo",
+      "status": "done",
       "readyForSprint": true,
       "groomedAt": "2026-01-12",
       "groomingNotes": "HIGH: Error paths largely untested. Estimated 12 hours. Focus on critical services first."
@@ -4147,7 +4147,7 @@
         "Create test for: Loan and return workflow",
         "Create test for: Selling and disposal workflow"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "TEST-001"
       ],
@@ -4160,7 +4160,7 @@
         "Workflows handle partial completion gracefully",
         "Error recovery tested for interrupted workflows"
       ],
-      "status": "todo",
+      "status": "done",
       "readyForSprint": true,
       "groomedAt": "2026-01-12",
       "groomingNotes": "HIGH: No E2E workflow tests exist. Estimated 10 hours. Depends on TEST-001 infrastructure."

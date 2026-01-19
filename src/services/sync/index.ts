@@ -18,6 +18,7 @@ import {
   type LocalContainer,
   type LocalItemHistory,
 } from '@/lib/local-db';
+import { getPerformanceMonitoringService } from '@/services/performance-monitoring';
 
 // Sync status types
 export type SyncStatus = 'synced' | 'syncing' | 'pending' | 'offline';
@@ -411,32 +412,42 @@ export class SyncService {
     const endpoint = this.getEndpointForEntityType(entry.entityType, entry.entityId);
     const method = this.getMethodForOperation(entry.operation);
 
-    const response = await fetch(endpoint, {
-      method,
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: entry.operation !== 'delete' ? JSON.stringify(entry.data) : undefined,
-    });
+    const perfService = getPerformanceMonitoringService();
+    const stopTimer = perfService.startTimer('sync_upload');
 
-    if (response.status === 409) {
-      // Conflict detected - fetch cloud version and create conflict record
-      const cloudData = await response.json();
-      addSyncConflict({
-        entityType: entry.entityType,
-        entityId: entry.entityId,
-        localVersion: entry.data,
-        cloudVersion: cloudData.cloudVersion || cloudData,
-        localTimestamp: entry.timestamp,
-        cloudTimestamp: new Date(cloudData.updatedAt || Date.now()),
+    try {
+      const response = await fetch(endpoint, {
+        method,
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: entry.operation !== 'delete' ? JSON.stringify(entry.data) : undefined,
       });
-      // Don't throw - conflict is recorded for resolution
-      return;
-    }
 
-    if (!response.ok) {
-      const errorData = await response.json().catch(() => ({ message: response.statusText }));
-      throw new Error(errorData.message || `HTTP ${response.status}`);
+      stopTimer();
+
+      if (response.status === 409) {
+        // Conflict detected - fetch cloud version and create conflict record
+        const cloudData = await response.json();
+        addSyncConflict({
+          entityType: entry.entityType,
+          entityId: entry.entityId,
+          localVersion: entry.data,
+          cloudVersion: cloudData.cloudVersion || cloudData,
+          localTimestamp: entry.timestamp,
+          cloudTimestamp: new Date(cloudData.updatedAt || Date.now()),
+        });
+        // Don't throw - conflict is recorded for resolution
+        return;
+      }
+
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({ message: response.statusText }));
+        throw new Error(errorData.message || `HTTP ${response.status}`);
+      }
+    } catch (error) {
+      stopTimer();
+      throw error;
     }
   }
 
@@ -471,7 +482,13 @@ export class SyncService {
       for (const entityType of entityTypes) {
         try {
           const endpoint = this.getListEndpointForEntityType(entityType);
+
+          const perfService = getPerformanceMonitoringService();
+          const stopTimer = perfService.startTimer('sync_download');
+
           const response = await fetch(endpoint);
+
+          stopTimer();
 
           if (!response.ok) {
             errors.push(`Failed to fetch ${entityType}s: ${response.statusText}`);

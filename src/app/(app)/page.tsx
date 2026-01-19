@@ -1,10 +1,12 @@
 import { auth } from '@/lib/auth/config';
 import { db } from '@/db/client';
-import { items, buildings } from '@/db/schema';
-import { eq, count, sql } from 'drizzle-orm';
+import { items, buildings, ItemState } from '@/db/schema';
+import { eq, count, sql, and } from 'drizzle-orm';
 import { RecentItemsService } from '@/services/recent-items';
 import { PendingActionService } from '@/services/pending-action';
 import { DataCurrencyService } from '@/services/data-currency';
+import { MovingService } from '@/services/moving';
+import { buildMoveReminderPrompt } from '@/lib/move-reminder';
 import Link from 'next/link';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -13,6 +15,8 @@ import { Package, DollarSign, Home, Archive, Plus, Camera, ArrowRight } from 'lu
 import { PendingActionsNotification } from '@/components/PendingActionsNotification';
 import { OnboardingDashboardTracker } from '@/components/OnboardingDashboardTracker';
 import { DataCurrencyScoreCard } from '@/components/DataCurrencyScoreCard';
+import { DraftsAttentionCard } from '@/components/DraftsAttentionCard';
+import { MoveRemindersSection } from '@/components/MoveRemindersSection';
 
 export default async function Dashboard() {
   const session = await auth();
@@ -36,6 +40,22 @@ export default async function Dashboard() {
     .select({ count: count() })
     .from(buildings)
     .where(sql`${buildings.userId} = ${userId} AND ${buildings.type} = 'storage_unit'`);
+
+  // DRAFT-002: Get draft items count
+  const [draftCount] = await db
+    .select({ count: count() })
+    .from(items)
+    .where(and(eq(items.userId, userId), eq(items.state, ItemState.DRAFT)));
+
+  // DRAFT-002: Get drafts older than 7 days count
+  const sevenDaysAgo = new Date();
+  sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+  const [oldDraftCount] = await db
+    .select({ count: count() })
+    .from(items)
+    .where(
+      sql`${items.userId} = ${userId} AND ${items.state} = ${ItemState.DRAFT} AND ${items.createdAt} < ${sevenDaysAgo}`
+    );
 
   // Get all items for detailed stats
   const allItems = await db.query.items.findMany({
@@ -98,6 +118,23 @@ export default async function Dashboard() {
   const dataCurrencyService = new DataCurrencyService(db);
   const dataCurrencyScore = await dataCurrencyService.getDataQualityScore(userId);
 
+  // Get move reminders (PROMPT-001)
+  const movingService = new MovingService(db);
+  const projectsNeedingReminders = await movingService.getProjectsNeedingReminders(userId);
+  const moveReminders = projectsNeedingReminders
+    .map((project) => {
+      if (!project.moveDate) return null;
+      const prompt = buildMoveReminderPrompt(project.moveDate);
+      if (!prompt) return null;
+      return {
+        projectId: project.id,
+        projectName: project.name,
+        prompt,
+      };
+    })
+    .filter((r): r is NonNullable<typeof r> => r !== null)
+    .sort((a, b) => a.prompt.daysUntilMove - b.prompt.daysUntilMove);
+
   const getStateBadge = (state: string) => {
     const variants: Record<string, 'default' | 'secondary' | 'destructive' | 'outline'> = {
       ACTIVE: 'default',
@@ -147,6 +184,12 @@ export default async function Dashboard() {
           maxDisplay={3}
         />
       )}
+
+      {/* DRAFT-002: Drafts Attention Card */}
+      <DraftsAttentionCard draftCount={draftCount.count} oldDraftCount={oldDraftCount.count} />
+
+      {/* PROMPT-001: Move Date Reminder Prompts */}
+      <MoveRemindersSection initialReminders={moveReminders} />
 
       {/* Stats Grid */}
       <section

@@ -43,6 +43,10 @@ import { MoveDayChecklistService } from '@/services/move-day-checklist';
 import { LoadingVerificationService } from '@/services/loading-verification';
 import { CSVImportService } from '@/services/csv-import';
 import { ArrivalVerificationService } from '@/services/arrival-verification';
+import {
+  PerformanceMonitoringService,
+  getPerformanceMonitoringService,
+} from '@/services/performance-monitoring';
 
 /**
  * Service Factory
@@ -246,5 +250,9 @@ export class ServiceFactory {
 
   getArrivalVerificationService(): ArrivalVerificationService {
     return new ArrivalVerificationService(this.database);
+  }
+
+  getPerformanceMonitoringService(): PerformanceMonitoringService {
+    return getPerformanceMonitoringService();
   }
 }

@@ -208,4 +208,83 @@ export class MovingService {
     const completedCount = tasks.filter((t) => t.isCompleted).length;
     return Math.round((completedCount / tasks.length) * 100);
   }
+
+  // ========================================
+  // Move Reminder Prompts
+  // ========================================
+
+  /**
+   * Snooze move reminder prompts for 1 day
+   */
+  async snoozePrompt(projectId: string): Promise<void> {
+    const snoozeUntil = new Date();
+    snoozeUntil.setDate(snoozeUntil.getDate() + 1);
+
+    await this.db
+      .update(movingProjects)
+      .set({
+        promptSnoozedUntil: snoozeUntil,
+        updatedAt: new Date(),
+      })
+      .where(eq(movingProjects.id, projectId));
+  }
+
+  /**
+   * Dismiss move reminder prompts permanently for this project
+   */
+  async dismissPrompt(projectId: string): Promise<void> {
+    await this.db
+      .update(movingProjects)
+      .set({
+        promptDismissedAt: new Date(),
+        updatedAt: new Date(),
+      })
+      .where(eq(movingProjects.id, projectId));
+  }
+
+  /**
+   * Get active projects that need move reminder prompts
+   * Returns projects with move dates that are within the prompt window
+   * and haven't been dismissed or are past their snooze period
+   */
+  async getProjectsNeedingReminders(userId: string): Promise<typeof movingProjects.$inferSelect[]> {
+    const now = new Date();
+
+    // Get all active projects with move dates
+    const projects = await this.db.query.movingProjects.findMany({
+      where: and(
+        eq(movingProjects.userId, userId),
+        eq(movingProjects.isArchived, false)
+      ),
+    });
+
+    // Filter to projects that should show prompts
+    return projects.filter((project) => {
+      // Must have a move date
+      if (!project.moveDate) {
+        return false;
+      }
+
+      // Must not be permanently dismissed
+      if (project.promptDismissedAt) {
+        return false;
+      }
+
+      // Must not be snoozed
+      if (project.promptSnoozedUntil && project.promptSnoozedUntil > now) {
+        return false;
+      }
+
+      // Must be completed or cancelled
+      if (project.status === 'completed' || project.status === 'cancelled') {
+        return false;
+      }
+
+      // Check if within prompt window (14 days or less)
+      const moveDate = new Date(project.moveDate);
+      const diffDays = Math.floor((moveDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
+
+      return diffDays >= 0 && diffDays <= 14;
+    });
+  }
 }
