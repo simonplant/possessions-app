@@ -99,7 +99,7 @@ flowchart TD
     subgraph CLOSE["CLOSE (Tech Lead)"]
         C1[Integration check]
         C2[Calculate cycle time]
-        C3[Update progress.txt]
+        C3[Update sprints.jsonl]
         C4[Mini retrospective]
 
         C1 --> C2
@@ -173,35 +173,32 @@ flowchart LR
 
 ```mermaid
 flowchart TB
-    subgraph backlogs["Backlog Files (plan/)"]
-        MVP["backlog-mvp.json<br/>~90 items<br/>P0: Must"]
-        GROWTH["backlog-growth.json<br/>~90 items<br/>P1: Should"]
-        POLISH["backlog-polish.json<br/>~24 items<br/>P2: Could"]
-        FUTURE["backlog-future.json<br/>~17 items<br/>P3: Future"]
+    subgraph backlogs["Active Backlogs (plan/)"]
+        BACKLOG["backlog.json<br/>~65 active items<br/>Work Queue"]
+        BUGS["bugs.json<br/>~49 items<br/>Bug Fixes/Tech Debt"]
+        ICEBOX["icebox.json<br/>~17 items<br/>Future/Deferred"]
     end
 
     subgraph sprint["Sprint State"]
-        CURRENT["sprint-current.json<br/>Active item + metrics"]
-        PROGRESS["progress.txt<br/>Sprint history log"]
+        CURRENT["sprint.json<br/>Active item + metrics"]
     end
 
-    subgraph meta["Metadata"]
-        META["backlog-meta.json<br/>Summary statistics"]
+    subgraph archive["Archive (plan/archive/)"]
+        DONE["done.jsonl<br/>174 completed items"]
+        SPRINTS["sprints.jsonl<br/>Sprint history"]
         DEFS["definitions.md<br/>DoR, DoD, sizing"]
     end
 
-    MVP --> CURRENT
-    GROWTH --> CURRENT
-    CURRENT --> PROGRESS
-    MVP --> META
-    GROWTH --> META
-    POLISH --> META
-    FUTURE --> META
+    BACKLOG --> CURRENT
+    BUGS --> CURRENT
+    ICEBOX --> CURRENT
+    CURRENT --> SPRINTS
+    CURRENT --> DONE
 
-    style MVP fill:#ffcdd2
-    style GROWTH fill:#fff9c4
-    style POLISH fill:#c8e6c9
-    style FUTURE fill:#e1f5fe
+    style BACKLOG fill:#fff9c4
+    style BUGS fill:#ffcdd2
+    style ICEBOX fill:#e1f5fe
+    style DONE fill:#c8e6c9
 ```
 
 ### Item Lifecycle
@@ -222,7 +219,7 @@ stateDiagram-v2
     end note
 
     note right of InProgress
-        In sprint-current.json
+        In sprint.json
         Tracking cycle time
     end note
 ```
@@ -338,7 +335,7 @@ An item is considered done when:
 4. `npm run test` passes
 5. No regressions in existing functionality
 6. Backlog updated (`passes: true`, `status: "done"`)
-7. Cycle time recorded in `sprint-current.json`
+7. Cycle time recorded in `sprint.json`
 
 ---
 
@@ -355,9 +352,9 @@ flowchart TB
     end
 
     subgraph sources["Data Sources"]
-        SPRINT["sprint-current.json"]
-        PROG["progress.txt"]
-        BACK["backlog-*.json"]
+        SPRINT["sprint.json"]
+        PROG["archive/sprints.jsonl"]
+        BACK["backlog.json, bugs.json"]
     end
 
     SPRINT --> CT
@@ -367,20 +364,21 @@ flowchart TB
 
 ### Progress Tracking
 
-The `progress.txt` file maintains a log of completed sprints:
+The `archive/sprints.jsonl` file maintains a queryable log of completed sprints in JSONL format:
 
+```json
+{"date":"2026-01-15","sprintId":"sprint-032","itemId":"DATA-003","status":"complete","size":"M","cycleMinutes":45,"attempts":1}
+{"date":"2026-01-16","sprintId":"sprint-033","itemId":"UX-012","status":"complete","size":"S","cycleMinutes":22,"attempts":1}
 ```
-=== Sprint 012 ===
-Date: 2024-01-09
-Item: L1-001 - Undo service implementation
-Size: M
-Cycle Time: 45 minutes
-Status: PASSED
 
-Retrospective:
-- What went well: Clear acceptance criteria
-- What to improve: Add more edge case tests
-- Action: Update testing guidelines
+Each line is a complete JSON object, enabling easy querying with `jq`:
+
+```bash
+# Average cycle time
+jq -s '[.[].cycleMinutes] | add / length' archive/sprints.jsonl
+
+# Items by size
+jq -s 'group_by(.size) | map({size: .[0].size, count: length})' archive/sprints.jsonl
 ```
 
 ---
@@ -389,19 +387,19 @@ Retrospective:
 
 ```
 plan/
-├── backlog-mvp.json        # P0: Must-have items (~90)
-├── backlog-growth.json     # P1: Should-have items (~90)
-├── backlog-polish.json     # P2: Nice-to-have items (~24)
-├── backlog-future.json     # P3: Future items (~17)
-├── backlog-meta.json       # Summary statistics
-├── sprint-current.json     # Active sprint state
-├── progress.txt            # Sprint history log
-└── definitions.md          # DoR, DoD, sizing guide
+├── backlog.json            # Active work queue (~65 items)
+├── bugs.json               # Bug fixes, tech debt (~49 items)
+├── icebox.json             # Future/deferred ideas (~17 items)
+├── sprint.json             # Active sprint state
+├── definitions.md          # DoR, DoD, sizing guide
+└── archive/                # Historical data (append-only)
+    ├── done.jsonl          # Completed items (174 items, JSONL)
+    └── sprints.jsonl       # Sprint history (JSONL)
 
 scripts/
-├── aishore.sh              # Sprint orchestrator
+├── aishore.sh              # Sprint orchestrator v0.1
 ├── architect.sh            # Architecture reviews
-├── metrics.sh              # Metrics analyzer
+├── metrics.sh              # Sprint metrics analyzer
 └── agents/                 # Agent prompts
     ├── tech-lead.md        # Tech Lead agent
     ├── developer.md        # Developer agent

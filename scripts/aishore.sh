@@ -94,8 +94,8 @@ check_deps() {
         log_error "Error: claude CLI is required but not installed."
         exit 1
     fi
-    if [[ ! -f "$PLAN_DIR/backlog-mvp.json" ]]; then
-        log_error "Error: $PLAN_DIR/backlog-mvp.json not found."
+    if [[ ! -f "$PLAN_DIR/backlog.json" ]]; then
+        log_error "Error: $PLAN_DIR/backlog.json not found."
         exit 1
     fi
 }
@@ -111,14 +111,36 @@ atomic_json_update() {
     local tmp_file="${file}.tmp.$$"
     local backup_file="${file}.bak"
 
-    cp "$file" "$backup_file" 2>/dev/null || true
+    # Verify source file exists
+    if [[ ! -f "$file" ]]; then
+        log_warning "atomic_json_update: source file not found: $file"
+        return 1
+    fi
 
-    if jq "${jq_args[@]}" "$jq_filter" "$file" > "$tmp_file" 2>/dev/null; then
+    # Create backup
+    if ! cp "$file" "$backup_file" 2>/dev/null; then
+        log_warning "atomic_json_update: failed to create backup of $file"
+        return 1
+    fi
+
+    # Apply jq filter
+    local jq_output
+    if jq_output=$(jq "${jq_args[@]}" "$jq_filter" "$file" 2>&1) && echo "$jq_output" > "$tmp_file"; then
+        # Validate resulting JSON
         if jq empty "$tmp_file" 2>/dev/null; then
             mv "$tmp_file" "$file"
             rm -f "$backup_file"
             return 0
+        else
+            log_warning "atomic_json_update: invalid JSON produced for $file"
         fi
+    else
+        log_warning "atomic_json_update: jq failed for $file: ${jq_output:0:100}"
+    fi
+
+    # Restore from backup on failure
+    if [[ -f "$backup_file" ]]; then
+        mv "$backup_file" "$file"
     fi
     rm -f "$tmp_file"
     return 1
@@ -137,7 +159,7 @@ save_checkpoint() {
     "phase": "$phase",
     "itemId": "$item_id",
     "attempt": $attempt,
-    "sprintId": "$(jq -r '.sprintId // "unknown"' "$PLAN_DIR/sprint-current.json" 2>/dev/null)"
+    "sprintId": "$(jq -r '.sprintId // "unknown"' "$PLAN_DIR/sprint.json" 2>/dev/null)"
 }
 EOF
     log_agent "checkpoint" "Saved: $phase for $item_id (attempt $attempt)"
@@ -145,6 +167,22 @@ EOF
 
 clear_checkpoint() {
     rm -f "$LOG_DIR/checkpoint.json" 2>/dev/null || true
+}
+
+reset_sprint_state() {
+    # Reset sprint.json to idle state for next sprint
+    cat > "$PLAN_DIR/sprint.json" <<'EOF'
+{
+  "sprintId": null,
+  "startedAt": null,
+  "completedAt": null,
+  "status": "idle",
+  "goal": null,
+  "item": null,
+  "flow": [],
+  "notes": null
+}
+EOF
 }
 
 check_checkpoint() {
@@ -201,14 +239,23 @@ $extra_context"
         --permission-mode acceptEdits \
         --allowedTools "Bash(git:*),Edit,Write" \
         --output-format text \
-        -p "@plan/backlog-ai-first.json @plan/backlog-mvp.json @plan/backlog-growth.json @plan/backlog-polish.json @plan/backlog-future.json @plan/sprint-current.json @plan/progress.txt @CLAUDE.md
+        -p "@plan/backlog.json @plan/bugs.json @plan/icebox.json @plan/sprint.json @plan/archive/sprints.jsonl @plan/archive/done.jsonl @CLAUDE.md
 $full_prompt" 2>&1 | tee "$LAST_AGENT_OUTPUT"
+
+    # Capture claude exit code (PIPESTATUS[0] is the command before the pipe)
+    local claude_exit="${PIPESTATUS[0]}"
 
     local end_time=$(date +%s)
     local duration=$((end_time - start_time))
-    echo "$(date -Iseconds) | $agent_name | ${duration}s | $MODEL_OPUS" >> "$LOG_DIR/agent-runs.log"
+    echo "$(date -Iseconds) | $agent_name | ${duration}s | $MODEL_OPUS | exit:$claude_exit" >> "$LOG_DIR/agent-runs.log"
 
-    log_agent "$agent_name" "Completed in ${duration}s"
+    if [[ "$claude_exit" -ne 0 ]]; then
+        log_warning "Agent $agent_name exited with code $claude_exit"
+    fi
+
+    log_agent "$agent_name" "Completed in ${duration}s (exit: $claude_exit)"
+
+    return "$claude_exit"
 }
 
 check_signal() {
@@ -221,77 +268,97 @@ check_signal() {
     fi
 
     # Strip markdown formatting (backticks, code blocks) for cleaner matching
+    # Cache the cleaned output to avoid re-processing
     local clean_output
     clean_output=$(sed 's/`//g; s/```[a-z]*//g; s/```//g' "$LAST_AGENT_OUTPUT" 2>/dev/null)
 
     # Primary check: exact signal format with flexible spacing
-    # Matches: <<SIGNAL:NAME>>, << SIGNAL : NAME >>, <signal>NAME</signal>
-    if echo "$clean_output" | grep -qE "<<\s*SIGNAL\s*:\s*${signal_name}\s*>>" 2>/dev/null; then
+    # Using here-string (<<<) is faster than echo | grep
+    if grep -qE "<<\s*SIGNAL\s*:\s*${signal_name}\s*>>" <<< "$clean_output" 2>/dev/null; then
         return 0
     fi
 
     # Check XML-style signal
-    if echo "$clean_output" | grep -qiE "<signal>\s*${signal_name}\s*</signal>" 2>/dev/null; then
+    if grep -qiE "<signal>\s*${signal_name}\s*</signal>" <<< "$clean_output" 2>/dev/null; then
         return 0
     fi
 
     # Secondary check: SIGNAL and name on same line (handles various formats)
-    if echo "$clean_output" | grep -qiE "SIGNAL[^a-z]*${signal_name}" 2>/dev/null; then
+    if grep -qiE "SIGNAL[^a-z]*${signal_name}" <<< "$clean_output" 2>/dev/null; then
         return 0
     fi
 
     # Tertiary check: semantic patterns that indicate the signal's intent
     # These catch cases where Claude describes the outcome without the formal signal
+    # NOTE: Patterns are strict to avoid false positives - they must be deliberate statements
+    # Prefer anchored patterns (^) and specific phrases over loose matching
     case "$signal_name" in
         START_COMPLETE)
-            echo "$clean_output" | grep -qiE "(sprint.*started|start.*phase.*complete|selected.*item.*for.*sprint|item.*selected)" 2>/dev/null && return 0
+            # Must be a clear statement, not incidental mention
+            grep -qE "^(START COMPLETE|Sprint [0-9]+ started|Item selected for sprint)" <<< "$clean_output" 2>/dev/null && return 0
+            grep -qiE "^\*\*start phase complete\*\*" <<< "$clean_output" 2>/dev/null && return 0
             ;;
         IMPL_COMPLETE)
-            # Look for implementation completion indicators
-            echo "$clean_output" | grep -qiE "(implementation.*complete|ready.*for.*review|all.*files.*created|changes.*staged|implementation.*done)" 2>/dev/null && return 0
-            # Also check for the structured output header
-            echo "$clean_output" | grep -qE "^IMPLEMENTATION COMPLETE" 2>/dev/null && return 0
+            # Anchored headers only - avoid matching "implementation complete" in discussion
+            grep -qE "^IMPLEMENTATION COMPLETE" <<< "$clean_output" 2>/dev/null && return 0
+            grep -qE "^## Implementation Complete" <<< "$clean_output" 2>/dev/null && return 0
+            grep -qiE "^\*\*implementation complete\*\*" <<< "$clean_output" 2>/dev/null && return 0
             ;;
         DESIGN_PROPOSED)
-            echo "$clean_output" | grep -qiE "(design.*proposal|proposed.*approach|design.*complete)" 2>/dev/null && return 0
-            echo "$clean_output" | grep -qE "^DESIGN PROPOSAL" 2>/dev/null && return 0
+            # Anchored headers only
+            grep -qE "^DESIGN PROPOSAL" <<< "$clean_output" 2>/dev/null && return 0
+            grep -qE "^## Design Proposal" <<< "$clean_output" 2>/dev/null && return 0
+            grep -qiE "^\*\*design proposal\*\*" <<< "$clean_output" 2>/dev/null && return 0
             ;;
         CODE_APPROVED|CODE_NEEDS_WORK)
             if [[ "$signal_name" == "CODE_APPROVED" ]]; then
-                echo "$clean_output" | grep -qiE "(code.*approved|review.*passed|lgtm|approved.*merge|code.*review.*pass)" 2>/dev/null && return 0
+                grep -qE "^(CODE APPROVED|Code Review: PASS|LGTM)" <<< "$clean_output" 2>/dev/null && return 0
+                grep -qiE "^\*\*code (review )?approved\*\*" <<< "$clean_output" 2>/dev/null && return 0
             else
-                echo "$clean_output" | grep -qiE "(needs.*work|changes.*requested|review.*failed|code.*rejected)" 2>/dev/null && return 0
+                grep -qE "^(CODE NEEDS WORK|Code Review: FAIL|CHANGES REQUESTED)" <<< "$clean_output" 2>/dev/null && return 0
+                grep -qiE "^\*\*changes requested\*\*" <<< "$clean_output" 2>/dev/null && return 0
             fi
             ;;
         DESIGN_APPROVED|DESIGN_NEEDS_REVISION|DESIGN_REJECTED)
             if [[ "$signal_name" == "DESIGN_APPROVED" ]]; then
-                echo "$clean_output" | grep -qiE "(design.*approved|approach.*approved)" 2>/dev/null && return 0
+                grep -qE "^DESIGN APPROVED" <<< "$clean_output" 2>/dev/null && return 0
+                grep -qiE "^\*\*design approved\*\*" <<< "$clean_output" 2>/dev/null && return 0
             elif [[ "$signal_name" == "DESIGN_NEEDS_REVISION" ]]; then
-                echo "$clean_output" | grep -qiE "(design.*needs.*revision|revise.*design)" 2>/dev/null && return 0
+                grep -qE "^DESIGN NEEDS REVISION" <<< "$clean_output" 2>/dev/null && return 0
+                grep -qiE "^\*\*design needs revision\*\*" <<< "$clean_output" 2>/dev/null && return 0
             else
-                echo "$clean_output" | grep -qiE "(design.*rejected)" 2>/dev/null && return 0
+                grep -qE "^DESIGN REJECTED" <<< "$clean_output" 2>/dev/null && return 0
             fi
             ;;
         VALIDATION_PASS|VALIDATION_REJECT)
             if [[ "$signal_name" == "VALIDATION_PASS" ]]; then
-                echo "$clean_output" | grep -qiE "(validation.*pass|all.*criteria.*met|validation.*complete.*pass|backlog.*updated)" 2>/dev/null && return 0
-                echo "$clean_output" | grep -qE "^VALIDATION: PASS" 2>/dev/null && return 0
+                grep -qE "^VALIDATION:? PASS" <<< "$clean_output" 2>/dev/null && return 0
+                grep -qE "^## Validation: Pass" <<< "$clean_output" 2>/dev/null && return 0
+                grep -qiE "^\*\*validation pass(ed)?\*\*" <<< "$clean_output" 2>/dev/null && return 0
             else
-                echo "$clean_output" | grep -qiE "(validation.*reject|validation.*fail|criteria.*not.*met)" 2>/dev/null && return 0
-                echo "$clean_output" | grep -qE "^VALIDATION: REJECT" 2>/dev/null && return 0
+                grep -qE "^VALIDATION:? (REJECT|FAIL)" <<< "$clean_output" 2>/dev/null && return 0
+                grep -qE "^## Validation: (Reject|Fail)" <<< "$clean_output" 2>/dev/null && return 0
+                grep -qiE "^\*\*validation (reject|fail)(ed)?\*\*" <<< "$clean_output" 2>/dev/null && return 0
             fi
             ;;
         SPRINT_CLOSED)
-            echo "$clean_output" | grep -qiE "(sprint.*closed|sprint.*complete|retrospective.*complete)" 2>/dev/null && return 0
+            grep -qE "^SPRINT CLOSED" <<< "$clean_output" 2>/dev/null && return 0
+            grep -qE "^## Sprint (Closed|Complete)" <<< "$clean_output" 2>/dev/null && return 0
+            grep -qiE "^\*\*sprint (closed|complete)\*\*" <<< "$clean_output" 2>/dev/null && return 0
             ;;
         GROOM_COMPLETE)
-            echo "$clean_output" | grep -qiE "(grooming.*complete|groom.*complete|backlog.*ready|items.*groomed)" 2>/dev/null && return 0
+            grep -qE "^GROOM(ING)? COMPLETE" <<< "$clean_output" 2>/dev/null && return 0
+            grep -qE "^## Grooming Complete" <<< "$clean_output" 2>/dev/null && return 0
+            grep -qiE "^\*\*grooming complete\*\*" <<< "$clean_output" 2>/dev/null && return 0
             ;;
         PREFLIGHT_FAIL)
-            echo "$clean_output" | grep -qiE "(preflight.*fail|environment.*check.*fail|docker.*not.*running)" 2>/dev/null && return 0
+            grep -qE "^PREFLIGHT FAIL" <<< "$clean_output" 2>/dev/null && return 0
+            grep -qiE "^\*\*preflight fail(ed)?\*\*" <<< "$clean_output" 2>/dev/null && return 0
             ;;
         BACKLOG_EMPTY)
-            echo "$clean_output" | grep -qiE "(backlog.*empty|no.*items.*ready|nothing.*to.*do)" 2>/dev/null && return 0
+            grep -qE "^BACKLOG EMPTY" <<< "$clean_output" 2>/dev/null && return 0
+            grep -qE "^## No Items Ready" <<< "$clean_output" 2>/dev/null && return 0
+            grep -qiE "^\*\*backlog empty\*\*" <<< "$clean_output" 2>/dev/null && return 0
             ;;
     esac
 
@@ -379,7 +446,7 @@ run_implement() {
     save_checkpoint "implement" "$item_id" "$attempts"
 
     # Record start time
-    atomic_json_update "$PLAN_DIR/sprint-current.json" \
+    atomic_json_update "$PLAN_DIR/sprint.json" \
         '.item.startedAt = $ts' --arg ts "$(date -Iseconds)" || true
 
     local extra=""
@@ -391,7 +458,7 @@ Output <<SIGNAL:DESIGN_PROPOSED>> after your design proposal, then wait for appr
     if [[ $attempts -gt 1 ]]; then
         extra="$extra
 
-IMPORTANT: This is retry attempt $attempts. Check rejectionNotes in sprint-current.json for feedback."
+IMPORTANT: This is retry attempt $attempts. Check rejectionNotes in sprint.json for feedback."
     fi
 
     run_agent "developer" "implement" "Item ID: $item_id
@@ -545,7 +612,7 @@ run_sprint() {
 
     # Get item info (single jq call for efficiency)
     local item_info item_id size
-    item_info=$(jq -r '[.item.id, .item.size] | @tsv' "$PLAN_DIR/sprint-current.json" 2>/dev/null)
+    item_info=$(jq -r '[.item.id, .item.size] | @tsv' "$PLAN_DIR/sprint.json" 2>/dev/null)
     IFS=$'\t' read -r item_id size <<< "$item_info"
 
     if [[ -z "$item_id" || "$item_id" == "null" ]]; then
@@ -593,7 +660,7 @@ Design approved. Proceed with implementation."
         if [[ "$flow" == "full" || "$flow" == "review" ]]; then
             if ! run_code_review "$item_id"; then
                 # Update rejection notes
-                atomic_json_update "$PLAN_DIR/sprint-current.json" \
+                atomic_json_update "$PLAN_DIR/sprint.json" \
                     '.item.rejectionNotes = "Code review failed" | .item.attempts = $a' \
                     --argjson a "$attempts" || true
                 continue
@@ -604,14 +671,14 @@ Design approved. Proceed with implementation."
         if run_validate "$item_id"; then
             item_passed=true
         else
-            atomic_json_update "$PLAN_DIR/sprint-current.json" \
+            atomic_json_update "$PLAN_DIR/sprint.json" \
                 '.item.attempts = $a' --argjson a "$attempts" || true
         fi
     done
 
     if [[ "$item_passed" != "true" ]]; then
         log_error "Item failed after $max_attempts attempts"
-        atomic_json_update "$PLAN_DIR/sprint-current.json" \
+        atomic_json_update "$PLAN_DIR/sprint.json" \
             '.item.status = "failed"' || true
         git reset HEAD 2>/dev/null || true
         return 1
@@ -699,7 +766,7 @@ show_help() {
     echo "Usage: $0 [options]"
     echo ""
     echo "Options:"
-    echo "  --quick          Skip code review and AC check (validation only)"
+    echo "  --quick          Skip code review (validation still runs)"
     echo "  --review         Force code review (even for XS/S items)"
     echo "  --full           Full ceremony (design + code review)"
     echo "  --groom          Standalone backlog grooming (no sprint)"
@@ -842,8 +909,11 @@ main() {
                 local sprint_end=$(date +%s)
                 local sprint_duration=$((sprint_end - sprint_start))
 
-                item_id=$(jq -r '.item.id' "$PLAN_DIR/sprint-current.json" 2>/dev/null || echo "unknown")
-                item_desc=$(jq -r '.item.description // .item.id' "$PLAN_DIR/sprint-current.json" 2>/dev/null || echo "")
+                # Single jq call for efficiency
+                local item_info
+                item_info=$(jq -r '[.item.id, (.item.description // .item.id)] | @tsv' "$PLAN_DIR/sprint.json" 2>/dev/null)
+                IFS=$'\t' read -r item_id item_desc <<< "$item_info"
+                [[ -z "$item_id" ]] && item_id="unknown"
 
                 # Auto-commit
                 auto_commit_sprint "$item_id" "$item_desc"
@@ -856,7 +926,7 @@ main() {
                 local sprint_end=$(date +%s)
                 local sprint_duration=$((sprint_end - sprint_start))
 
-                item_id=$(jq -r '.item.id' "$PLAN_DIR/sprint-current.json" 2>/dev/null || echo "unknown")
+                item_id=$(jq -r '.item.id' "$PLAN_DIR/sprint.json" 2>/dev/null || echo "unknown")
 
                 # Reset any staged changes on failure
                 git reset HEAD 2>/dev/null || true
@@ -879,8 +949,9 @@ main() {
                 fi
             fi
 
-            # Clear checkpoint between sprints
+            # Clear checkpoint and reset sprint state between sprints
             clear_checkpoint
+            reset_sprint_state
         done
 
         show_batch_summary
@@ -891,9 +962,11 @@ main() {
     if run_sprint; then
         log_header "SPRINT COMPLETE"
 
-        local item_id item_desc
-        item_id=$(jq -r '.item.id' "$PLAN_DIR/sprint-current.json" 2>/dev/null || echo "item")
-        item_desc=$(jq -r '.item.description // .item.id' "$PLAN_DIR/sprint-current.json" 2>/dev/null || echo "")
+        # Single jq call for efficiency
+        local item_id item_desc item_info
+        item_info=$(jq -r '[.item.id, (.item.description // .item.id)] | @tsv' "$PLAN_DIR/sprint.json" 2>/dev/null)
+        IFS=$'\t' read -r item_id item_desc <<< "$item_info"
+        [[ -z "$item_id" ]] && item_id="item"
 
         echo ""
         echo "Staged changes:"

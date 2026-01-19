@@ -1,0 +1,2307 @@
+{
+  "description": "Growth Items - Important Post-Launch Features",
+  "priority": "should",
+  "items": [
+    {
+      "id": "D5-001",
+      "category": "export",
+      "description": "D5: Single item share - Proof for buyer/insurer",
+      "phase": 5,
+      "useCase": "D5",
+      "priority": "should",
+      "steps": [
+        "Add 'Share' action to item detail",
+        "Generate shareable PDF for single item",
+        "Include photos, details, timestamp",
+        "Create shareable link (optional, time-limited)",
+        "Track share events in history"
+      ],
+      "passes": false,
+      "dependencies": [
+        "K2-001"
+      ],
+      "acceptanceCriteria": [
+        "Serial number field added to item detail",
+        "Model number field captures product model",
+        "Purchase date picker and price fields available",
+        "Warranty expiration date calculates or enters manually",
+        "Custom fields support user-defined attributes",
+        "Extended data exports in CSV and PDF reports",
+        "Export includes all user data for the selected scope",
+        "Large exports (>1000 items) show progress indicator",
+        "Export file is downloadable on mobile and desktop",
+        "Unit test coverage meets minimum 80% for new code",
+        "Export format validated against schema in tests",
+        "All code passes TypeScript strict mode without errors",
+        "Large dataset export tested (1000+ items)"
+      ],
+      "status": "todo",
+      "readyForSprint": false,
+      "groomedAt": "2026-01-10",
+      "groomingNotes": "NOT READY - Blocked by: K2-001"
+    },
+    {
+      "id": "HW-005",
+      "category": "hardware",
+      "description": "NFC tag writing - Encode container ID to tags",
+      "phase": 6,
+      "useCase": "B3",
+      "priority": "should",
+      "steps": [
+        "Implement NFC write capability",
+        "Create 'Write to tag' action on container",
+        "Encode container ID to tag",
+        "Store nfcId on container record",
+        "Confirm successful write",
+        "Handle write errors gracefully"
+      ],
+      "passes": false,
+      "dependencies": [
+        "HW-004"
+      ],
+      "acceptanceCriteria": [
+        "NFC write action available on container detail",
+        "'Write to tag' encodes container ID to NFC tag",
+        "nfcId stored on container record after write",
+        "Write confirmation shows success with visual feedback",
+        "Write errors display with troubleshooting guidance",
+        "Written tags work with read functionality",
+        "Feature degrades gracefully when hardware unavailable",
+        "Hardware permissions requested with clear purpose explanation",
+        "Battery impact is minimized for background operations",
+        "Unit test coverage meets minimum 80% for new code",
+        "Hardware APIs mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Fallback behavior when hardware unavailable"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-17",
+      "groomingNotes": "Ready for sprint. HW-004 now complete."
+    },
+    {
+      "id": "HW-006",
+      "category": "hardware",
+      "description": "Bluetooth label printer - Print via BLE connection",
+      "phase": 6,
+      "useCase": "F4",
+      "priority": "should",
+      "steps": [
+        "Support common BLE label printers (Brother, DYMO)",
+        "Discover and pair with printer",
+        "Send label data to printer",
+        "Handle print queue for batch printing",
+        "Show print status feedback"
+      ],
+      "passes": false,
+      "dependencies": [
+        "HW-003",
+        "WF-004"
+      ],
+      "acceptanceCriteria": [
+        "BLE printer discovery finds compatible label printers",
+        "Pairing flow connects to selected printer",
+        "Label data sends to printer and prints successfully",
+        "Print queue handles multiple labels in batch",
+        "Print status shows progress and completion",
+        "Common printers supported: Brother QL series, DYMO",
+        "Feature degrades gracefully when hardware unavailable",
+        "Hardware permissions requested with clear purpose explanation",
+        "Battery impact is minimized for background operations",
+        "Unit test coverage meets minimum 80% for new code",
+        "Hardware APIs mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Fallback behavior when hardware unavailable"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-17",
+      "groomingNotes": "Ready for sprint. HW-003 now complete."
+    },
+    {
+      "id": "K3-001",
+      "category": "export",
+      "description": "K3: Local backup - Full data backup to device",
+      "phase": 6,
+      "useCase": "K3",
+      "priority": "should",
+      "steps": [
+        "Export all data as JSON with schema",
+        "Include photos as base64 or file references",
+        "Save to device storage (Downloads)",
+        "Implement restore from backup file",
+        "Handle merge with existing data",
+        "Show backup size and date"
+      ],
+      "passes": false,
+      "dependencies": [
+        "K1-001",
+        "HW-002"
+      ],
+      "acceptanceCriteria": [
+        "Backup exports all data as JSON with version schema",
+        "Photos included as base64 or referenced file paths",
+        "Backup saves to device Downloads folder",
+        "Restore imports backup file and recreates data",
+        "Merge option handles existing data during restore",
+        "Backup size and date displayed before download",
+        "Export includes all user data for the selected scope",
+        "Large exports (>1000 items) show progress indicator",
+        "Export file is downloadable on mobile and desktop",
+        "Unit test coverage meets minimum 80% for new code",
+        "Export format validated against schema in tests",
+        "All code passes TypeScript strict mode without errors",
+        "Large dataset export tested (1000+ items)"
+      ],
+      "status": "todo",
+      "readyForSprint": false,
+      "groomedAt": "2026-01-10",
+      "groomingNotes": "NOT READY - Blocked by: K1-001, HW-002"
+    },
+    {
+      "id": "L3-001",
+      "category": "admin",
+      "description": "L3: Permission management - Control sharing",
+      "phase": 7,
+      "useCase": "L3",
+      "priority": "should",
+      "steps": [
+        "Create permission assignment UI",
+        "Support scoped sharing (location, collection)",
+        "Implement permission checks in services",
+        "Show permission indicator on shared items",
+        "Allow revoking permissions"
+      ],
+      "passes": false,
+      "dependencies": [
+        "DATA-004"
+      ],
+      "acceptanceCriteria": [
+        "Permission assignment UI for household members",
+        "Scoped sharing by location or collection supported",
+        "Permission checks enforced in all service methods",
+        "Shared items show indicator of sharing status",
+        "Permissions can be revoked by owner/admin",
+        "Permission changes logged in history",
+        "Admin actions require confirmation for destructive operations",
+        "Changes are logged with actor and timestamp",
+        "Settings persist across sessions",
+        "Unit test coverage meets minimum 80% for new code",
+        "Permission checks verified in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Unauthorized access returns 403 with appropriate message"
+      ],
+      "status": "todo",
+      "readyForSprint": false,
+      "groomedAt": "2026-01-10",
+      "groomingNotes": "NOT READY - Blocked by: DATA-004"
+    },
+    {
+      "id": "I2-001",
+      "category": "workflow",
+      "description": "I2: Read-only sharing - Share inventory with trusted person",
+      "phase": 7,
+      "useCase": "I2",
+      "priority": "should",
+      "steps": [
+        "Create shareable link with scope",
+        "Time-limit option for links",
+        "View-only access for link recipients",
+        "Track link access",
+        "Allow revoking links"
+      ],
+      "passes": false,
+      "dependencies": [
+        "DATA-004",
+        "L3-001"
+      ],
+      "acceptanceCriteria": [
+        "Shareable link generates with scope (item, location, all)",
+        "Time limit option expires link after duration",
+        "Link recipients see view-only inventory",
+        "Link access tracked (views, last accessed)",
+        "Link revocation immediately invalidates access",
+        "Link works without recipient needing account",
+        "Workflow state persists across app restarts",
+        "Incomplete workflow can be resumed later",
+        "User can cancel workflow with confirmation",
+        "Unit test coverage meets minimum 80% for new code",
+        "Workflow state transitions tested with unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Edge cases (empty data, invalid state) handled gracefully"
+      ],
+      "status": "todo",
+      "readyForSprint": false,
+      "groomedAt": "2026-01-10",
+      "groomingNotes": "NOT READY - Blocked by: DATA-004, L3-001"
+    },
+    {
+      "id": "H3-001",
+      "category": "workflow",
+      "description": "H3: Coverage gap check - Flag items missing documentation",
+      "phase": 5,
+      "useCase": "H3",
+      "priority": "should",
+      "steps": [
+        "Identify high-value items (> threshold)",
+        "Check for missing: receipt, photo, serial number",
+        "Generate coverage gap report",
+        "Prioritize by value",
+        "Provide quick actions to add missing docs",
+        "Track gap closure progress"
+      ],
+      "passes": false,
+      "dependencies": [
+        "B5-001",
+        "DATA-003"
+      ],
+      "acceptanceCriteria": [
+        "High-value items without receipts/appraisals flagged",
+        "Coverage gap report lists items needing documentation",
+        "Gap severity indicates risk level (dollar amount exposed)",
+        "Quick action to upload documentation from gap report",
+        "Gap report exportable for insurance discussions",
+        "Notification when new high-value item added without docs",
+        "Workflow state persists across app restarts",
+        "Incomplete workflow can be resumed later",
+        "User can cancel workflow with confirmation",
+        "Unit test coverage meets minimum 80% for new code",
+        "Workflow state transitions tested with unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Edge cases (empty data, invalid state) handled gracefully"
+      ],
+      "status": "todo",
+      "readyForSprint": false,
+      "groomedAt": "2026-01-10",
+      "groomingNotes": "NOT READY - Blocked by: B5-001"
+    },
+    {
+      "id": "I3-001",
+      "category": "workflow",
+      "description": "I3: Handoff instructions - Per-collection notes for executors",
+      "phase": 7,
+      "useCase": "I3",
+      "priority": "should",
+      "steps": [
+        "Add 'Handoff notes' field to collections",
+        "Support rich text instructions",
+        "Explain what to do with collection",
+        "Include contact information if relevant",
+        "Include in estate exports",
+        "Make visible to designated heirs"
+      ],
+      "passes": false,
+      "dependencies": [
+        "C3-001",
+        "I1-001"
+      ],
+      "acceptanceCriteria": [
+        "Handoff notes field available on collections and items",
+        "Notes formatted for executor readability",
+        "Instructions support rich text (bold, lists)",
+        "Notes export alongside estate documentation",
+        "Notes visible to designated heirs when shared",
+        "Notes version history maintained for audit",
+        "Workflow state persists across app restarts",
+        "Incomplete workflow can be resumed later",
+        "User can cancel workflow with confirmation",
+        "Unit test coverage meets minimum 80% for new code",
+        "Workflow state transitions tested with unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Edge cases (empty data, invalid state) handled gracefully"
+      ],
+      "status": "todo",
+      "readyForSprint": false,
+      "groomedAt": "2026-01-10",
+      "groomingNotes": "NOT READY - Blocked by: I1-001"
+    },
+    {
+      "id": "WF-015",
+      "category": "workflow",
+      "description": "Arrival verification - Confirm containers arrived",
+      "phase": 3,
+      "useCase": "F5",
+      "priority": "should",
+      "steps": [
+        "Show containers to verify arrival",
+        "Scan QR to mark as arrived",
+        "Compare loaded vs arrived",
+        "Flag missing containers immediately",
+        "Update container locations to destination",
+        "Generate arrival report"
+      ],
+      "passes": false,
+      "dependencies": [
+        "WF-014",
+        "WF-005"
+      ],
+      "acceptanceCriteria": [
+        "Arrival checklist shows containers expected from loading manifest",
+        "QR scan confirms container arrived safely",
+        "Comparison shows loaded vs arrived counts",
+        "Missing containers flagged immediately with alert",
+        "Container locations update to destination property",
+        "Arrival report generates with any discrepancies noted",
+        "Workflow state persists across app restarts",
+        "Incomplete workflow can be resumed later",
+        "User can cancel workflow with confirmation",
+        "Unit test coverage meets minimum 80% for new code",
+        "Workflow state transitions tested with unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Edge cases (empty data, invalid state) handled gracefully"
+      ],
+      "status": "todo",
+      "readyForSprint": false,
+      "groomedAt": "2026-01-17",
+      "groomingNotes": "FAILED SPRINT-094: Code review failed after 2 attempts. Needs fresh approach - consider referencing WF-014 loading verification pattern more closely. Will need re-grooming before next attempt."
+    },
+    {
+      "id": "HW-009",
+      "category": "hardware",
+      "description": "AirTag SDK integration - Apple tracker support",
+      "phase": 7,
+      "useCase": null,
+      "priority": "should",
+      "steps": [
+        "Integrate Apple FindMy SDK",
+        "Discover linked AirTags",
+        "Associate AirTag with container/item",
+        "Show AirTag location in app",
+        "Handle 'Find' action through FindMy",
+        "Respect Apple's privacy requirements"
+      ],
+      "passes": false,
+      "dependencies": [
+        "HW-003"
+      ],
+      "acceptanceCriteria": [
+        "Apple FindMy SDK integrated for AirTag discovery",
+        "User's AirTags discoverable through SDK",
+        "AirTag can associate with container or high-value item",
+        "AirTag location shows in app (when available from FindMy)",
+        "'Find' action opens FindMy app for tracking",
+        "Apple privacy requirements strictly followed",
+        "Feature degrades gracefully when hardware unavailable",
+        "Hardware permissions requested with clear purpose explanation",
+        "Battery impact is minimized for background operations",
+        "Unit test coverage meets minimum 80% for new code",
+        "Hardware APIs mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Fallback behavior when hardware unavailable"
+      ],
+      "status": "todo",
+      "readyForSprint": false,
+      "groomedAt": "2026-01-10",
+      "groomingNotes": "NOT READY - Blocked by: HW-003"
+    },
+    {
+      "id": "HW-010",
+      "category": "hardware",
+      "description": "Tile SDK integration - Cross-platform tracker support",
+      "phase": 7,
+      "useCase": null,
+      "priority": "should",
+      "steps": [
+        "Integrate Tile SDK",
+        "Discover linked Tile devices",
+        "Associate Tile with container/item",
+        "Show last known location",
+        "Support 'Ring' action",
+        "Handle Tile network features"
+      ],
+      "passes": false,
+      "dependencies": [
+        "HW-003"
+      ],
+      "acceptanceCriteria": [
+        "Tile SDK integrated for Tile tracker support",
+        "User's Tile devices discoverable after account linking",
+        "Tile associates with container or item",
+        "Last known location displays in item/container detail",
+        "'Ring' action triggers Tile audible alert",
+        "Tile network features supported for lost items",
+        "Feature degrades gracefully when hardware unavailable",
+        "Hardware permissions requested with clear purpose explanation",
+        "Battery impact is minimized for background operations",
+        "Unit test coverage meets minimum 80% for new code",
+        "Hardware APIs mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Fallback behavior when hardware unavailable"
+      ],
+      "status": "todo",
+      "readyForSprint": false,
+      "groomedAt": "2026-01-10",
+      "groomingNotes": "NOT READY - Blocked by: HW-003"
+    },
+    {
+      "id": "INT-005",
+      "category": "integration",
+      "description": "OAuth provider - Third-party agent authorization",
+      "phase": 7,
+      "useCase": null,
+      "priority": "should",
+      "steps": [
+        "Implement OAuth 2.0 authorization server",
+        "Create consent screen for agent permissions",
+        "Support scoped access (read-only, full)",
+        "Issue and manage access tokens",
+        "Implement token refresh flow",
+        "Log all OAuth grants"
+      ],
+      "passes": false,
+      "dependencies": [
+        "INT-001",
+        "INT-002"
+      ],
+      "acceptanceCriteria": [
+        "OAuth 2.0 authorization server implemented",
+        "Consent screen shows requested permissions clearly",
+        "Scoped access supports read-only and full access",
+        "Access tokens issue on successful authorization",
+        "Token refresh flow extends access without re-auth",
+        "All OAuth grants logged for security audit",
+        "External API failures are handled with retry and fallback",
+        "API keys are stored securely (not in client code)",
+        "Rate limits are respected with backoff strategy",
+        "Passwords are never logged or exposed in error messages",
+        "Session tokens expire after 24 hours of inactivity",
+        "Unit test coverage meets minimum 80% for new code",
+        "External API calls mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Error handling for API failures with user-friendly messages"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-17",
+      "groomingNotes": "Ready for sprint. INT-001 and INT-002 now complete."
+    },
+    {
+      "id": "HEIR-001",
+      "category": "workflow",
+      "description": "Heir assignment - Designate beneficiaries for items",
+      "phase": 7,
+      "useCase": "I1",
+      "priority": "should",
+      "steps": [
+        "Add heir field to items and collections",
+        "Create heir management (add/remove people)",
+        "Assign items to heirs",
+        "Show heir assignments in estate view",
+        "Include in estate exports",
+        "Log HEIR_ASSIGNED events"
+      ],
+      "passes": false,
+      "dependencies": [
+        "DATA-004",
+        "I1-001"
+      ],
+      "acceptanceCriteria": [
+        "Heir field added to items and collections",
+        "Heir management adds/removes beneficiary people",
+        "Items can be assigned to specific heirs",
+        "Estate view shows all items grouped by heir",
+        "Heir assignments included in estate exports",
+        "HEIR_ASSIGNED events logged in history",
+        "Workflow state persists across app restarts",
+        "Incomplete workflow can be resumed later",
+        "User can cancel workflow with confirmation",
+        "Passwords are never logged or exposed in error messages",
+        "Session tokens expire after 24 hours of inactivity",
+        "Unit test coverage meets minimum 80% for new code",
+        "Workflow state transitions tested with unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Edge cases (empty data, invalid state) handled gracefully"
+      ],
+      "status": "todo",
+      "readyForSprint": false,
+      "groomedAt": "2026-01-10",
+      "groomingNotes": "NOT READY - Blocked by: DATA-004, I1-001"
+    },
+    {
+      "id": "MOV-INT-001",
+      "category": "integration",
+      "description": "Truck rental integration - U-Haul, Penske, Budget quotes",
+      "phase": 6,
+      "useCase": "F1",
+      "priority": "should",
+      "steps": [
+        "Integrate U-Haul affiliate API",
+        "Integrate Penske affiliate program",
+        "Integrate Budget truck affiliate",
+        "Calculate truck size from box count",
+        "Show comparative quotes in move dashboard",
+        "Deep link to booking with pre-filled dates/locations"
+      ],
+      "passes": false,
+      "dependencies": [
+        "INTEG-002",
+        "WF-001"
+      ],
+      "acceptanceCriteria": [
+        "U-Haul affiliate API integrated for quotes",
+        "Penske and Budget affiliates provide competitive options",
+        "Truck size recommended from container count estimate",
+        "Quotes display in move project dashboard",
+        "Deep link pre-fills dates and locations for booking",
+        "Booking conversion tracked",
+        "External API failures are handled with retry and fallback",
+        "API keys are stored securely (not in client code)",
+        "Rate limits are respected with backoff strategy",
+        "Unit test coverage meets minimum 80% for new code",
+        "External API calls mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Error handling for API failures with user-friendly messages"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-17",
+      "groomingNotes": "Ready for sprint. INTEG-002 now complete."
+    },
+    {
+      "id": "MOV-INT-002",
+      "category": "integration",
+      "description": "Moving labor integration - HireAHelper, Dolly, TaskRabbit",
+      "phase": 6,
+      "useCase": "F1",
+      "priority": "should",
+      "steps": [
+        "Integrate HireAHelper API/affiliate",
+        "Integrate Dolly booking",
+        "Integrate TaskRabbit for moving help",
+        "Estimate labor hours from inventory size",
+        "Show helper options in move dashboard",
+        "Deep link to booking with job details"
+      ],
+      "passes": false,
+      "dependencies": [
+        "INTEG-002",
+        "WF-001"
+      ],
+      "acceptanceCriteria": [
+        "HireAHelper, Dolly, TaskRabbit integrations available",
+        "Labor hours estimated from inventory size",
+        "Helper options display in move dashboard",
+        "Deep link includes job details for booking",
+        "Booking conversion tracked",
+        "Labor needed estimates based on item count and weight",
+        "External API failures are handled with retry and fallback",
+        "API keys are stored securely (not in client code)",
+        "Rate limits are respected with backoff strategy",
+        "Unit test coverage meets minimum 80% for new code",
+        "External API calls mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Error handling for API failures with user-friendly messages"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-17",
+      "groomingNotes": "Ready for sprint. INTEG-002 now complete."
+    },
+    {
+      "id": "MOV-INT-003",
+      "category": "integration",
+      "description": "Full-service mover quotes - Compare moving companies",
+      "phase": 7,
+      "useCase": "F1",
+      "priority": "should",
+      "steps": [
+        "Integrate moving quote aggregator API",
+        "Generate inventory manifest for quotes",
+        "Support local and long-distance moves",
+        "Display and compare quotes",
+        "Track quote requests and conversions",
+        "Handle follow-up from movers"
+      ],
+      "passes": false,
+      "dependencies": [
+        "INTEG-002",
+        "WF-001",
+        "K1-001"
+      ],
+      "acceptanceCriteria": [
+        "MovingHelper, Unpakt integration provides mover quotes",
+        "Inventory data included in quote request",
+        "Multiple quotes display for comparison",
+        "Company ratings and reviews shown where available",
+        "Deep link to full-service booking",
+        "Conversion tracked through quote-to-booking funnel",
+        "External API failures are handled with retry and fallback",
+        "API keys are stored securely (not in client code)",
+        "Rate limits are respected with backoff strategy",
+        "Unit test coverage meets minimum 80% for new code",
+        "External API calls mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Error handling for API failures with user-friendly messages"
+      ],
+      "status": "todo",
+      "readyForSprint": false,
+      "groomedAt": "2026-01-10",
+      "groomingNotes": "NOT READY - Blocked by: INTEG-002, K1-001"
+    },
+    {
+      "id": "MOV-INT-005",
+      "category": "integration",
+      "description": "Change of address hub - USPS, DMV, voter registration",
+      "phase": 6,
+      "useCase": "F1",
+      "priority": "should",
+      "steps": [
+        "Create change of address checklist",
+        "Deep link to USPS change of address",
+        "Link to state DMV address update",
+        "Link to voter registration update",
+        "Track completion status",
+        "Reminder notifications for pending changes"
+      ],
+      "passes": false,
+      "dependencies": [
+        "WF-001"
+      ],
+      "acceptanceCriteria": [
+        "Change of address hub consolidates common address updates",
+        "USPS address change link/guide provided",
+        "DMV notification requirements by state shown",
+        "Voter registration update links provided",
+        "Custom checklist for other address changes",
+        "Progress tracking for completed vs pending changes",
+        "External API failures are handled with retry and fallback",
+        "API keys are stored securely (not in client code)",
+        "Rate limits are respected with backoff strategy",
+        "Unit test coverage meets minimum 80% for new code",
+        "External API calls mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Error handling for API failures with user-friendly messages"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-10",
+      "groomingNotes": "Ready for sprint. All dependencies satisfied."
+    },
+    {
+      "id": "MOV-INT-008",
+      "category": "integration",
+      "description": "Moving insurance - Transit coverage for valuables",
+      "phase": 7,
+      "useCase": "F1",
+      "priority": "should",
+      "steps": [
+        "Calculate coverage needs from inventory value",
+        "Integrate moving insurance providers",
+        "Show coverage options and pricing",
+        "Generate insured items list",
+        "Deep link to purchase coverage",
+        "Provide certificate for movers"
+      ],
+      "passes": false,
+      "dependencies": [
+        "INTEG-002",
+        "AI-003",
+        "WF-001"
+      ],
+      "acceptanceCriteria": [
+        "Moving insurance options for high-value items",
+        "Coverage estimation based on inventory value",
+        "Transit insurance providers integrated",
+        "Policy purchase deep linked",
+        "Coverage documentation stored in move project",
+        "Claim process guidance provided",
+        "External API failures are handled with retry and fallback",
+        "API keys are stored securely (not in client code)",
+        "Rate limits are respected with backoff strategy",
+        "Unit test coverage meets minimum 80% for new code",
+        "External API calls mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Error handling for API failures with user-friendly messages"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-17",
+      "groomingNotes": "Ready for sprint. INTEG-002 now complete."
+    },
+    {
+      "id": "STOR-INT-001",
+      "category": "integration",
+      "description": "Self-storage finder - Find and reserve units",
+      "phase": 6,
+      "useCase": "G1",
+      "priority": "should",
+      "steps": [
+        "Integrate storage aggregator API (SpareFoot or similar)",
+        "Calculate unit size from inventory",
+        "Search by location and features",
+        "Display pricing and availability",
+        "Deep link to reservation",
+        "Track reservation conversions"
+      ],
+      "passes": false,
+      "dependencies": [
+        "INTEG-002",
+        "WF-009"
+      ],
+      "acceptanceCriteria": [
+        "SpareFoot, Public Storage integration provides quotes",
+        "Unit size recommended from container count",
+        "Prices shown for nearby facilities",
+        "Climate control and features compared",
+        "Deep link to unit reservation",
+        "Reservation conversion tracked",
+        "External API failures are handled with retry and fallback",
+        "API keys are stored securely (not in client code)",
+        "Rate limits are respected with backoff strategy",
+        "Unit test coverage meets minimum 80% for new code",
+        "External API calls mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Error handling for API failures with user-friendly messages"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-17",
+      "groomingNotes": "Ready for sprint. INTEG-002 now complete."
+    },
+    {
+      "id": "INS-INT-001",
+      "category": "integration",
+      "description": "Home insurance quotes - Use inventory for coverage",
+      "phase": 7,
+      "useCase": "H1",
+      "priority": "should",
+      "steps": [
+        "Integrate insurance quote aggregator",
+        "Generate coverage summary from inventory",
+        "Calculate replacement value total",
+        "Submit for quotes with inventory data",
+        "Display and compare quotes",
+        "Track quote-to-policy conversions"
+      ],
+      "passes": false,
+      "dependencies": [
+        "INTEG-002",
+        "H1-001",
+        "DATA-003"
+      ],
+      "acceptanceCriteria": [
+        "Insurance quote aggregator integration functional",
+        "Coverage summary generates from inventory values",
+        "Replacement value total calculated accurately",
+        "Quote request submits inventory summary",
+        "Multiple quotes display for comparison",
+        "Quote-to-policy conversion tracked",
+        "External API failures are handled with retry and fallback",
+        "API keys are stored securely (not in client code)",
+        "Rate limits are respected with backoff strategy",
+        "Unit test coverage meets minimum 80% for new code",
+        "External API calls mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Error handling for API failures with user-friendly messages"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-17",
+      "groomingNotes": "Ready for sprint. INTEG-002 now complete."
+    },
+    {
+      "id": "SELL-INT-001",
+      "category": "integration",
+      "description": "eBay listing export - One-click eBay listings",
+      "phase": 6,
+      "useCase": "J2",
+      "priority": "should",
+      "steps": [
+        "Integrate eBay listing API",
+        "Map item data to eBay fields",
+        "Export photos in eBay-optimized sizes",
+        "Generate description from item data",
+        "Support draft or immediate listing",
+        "Track listing and sale outcomes"
+      ],
+      "passes": false,
+      "dependencies": [
+        "INTEG-002",
+        "J2-001"
+      ],
+      "acceptanceCriteria": [
+        "eBay listing API creates draft or active listings",
+        "Item data maps to eBay required fields",
+        "Photos exported at eBay-optimized sizes",
+        "Description generates from item data and notes",
+        "Draft vs immediate listing option provided",
+        "Listing and sale outcomes tracked",
+        "External API failures are handled with retry and fallback",
+        "API keys are stored securely (not in client code)",
+        "Rate limits are respected with backoff strategy",
+        "Empty list returns 200 with empty array, not 404",
+        "List supports pagination for large result sets (>50 items)",
+        "Unit test coverage meets minimum 80% for new code",
+        "External API calls mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Error handling for API failures with user-friendly messages"
+      ],
+      "status": "todo",
+      "readyForSprint": false,
+      "groomedAt": "2026-01-10",
+      "groomingNotes": "NOT READY - Blocked by: INTEG-002, J2-001"
+    },
+    {
+      "id": "SELL-INT-002",
+      "category": "integration",
+      "description": "Facebook Marketplace export - Post to Marketplace",
+      "phase": 6,
+      "useCase": "J2",
+      "priority": "should",
+      "steps": [
+        "Generate Marketplace-ready listing content",
+        "Copy listing text to clipboard",
+        "Deep link to Marketplace posting",
+        "Support photo export for upload",
+        "Track listings created",
+        "Reminder to mark as sold"
+      ],
+      "passes": false,
+      "dependencies": [
+        "INTEG-002",
+        "J2-001"
+      ],
+      "acceptanceCriteria": [
+        "Facebook Marketplace listing content generated",
+        "Listing text copies to clipboard for easy paste",
+        "Deep link opens Marketplace posting flow",
+        "Photos export for manual upload",
+        "Listings created tracked in analytics",
+        "Reminder to mark as sold after sale",
+        "External API failures are handled with retry and fallback",
+        "API keys are stored securely (not in client code)",
+        "Rate limits are respected with backoff strategy",
+        "Unit test coverage meets minimum 80% for new code",
+        "External API calls mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Error handling for API failures with user-friendly messages"
+      ],
+      "status": "todo",
+      "readyForSprint": false,
+      "groomedAt": "2026-01-10",
+      "groomingNotes": "NOT READY - Blocked by: INTEG-002, J2-001"
+    },
+    {
+      "id": "SELL-INT-005",
+      "category": "integration",
+      "description": "Donation pickup scheduling - Goodwill, Salvation Army, Habitat",
+      "phase": 6,
+      "useCase": "J1",
+      "priority": "should",
+      "steps": [
+        "Integrate donation pickup services",
+        "Check pickup eligibility by location",
+        "Generate donation item list",
+        "Schedule pickup through app",
+        "Generate donation receipt estimate",
+        "Track donation for tax purposes"
+      ],
+      "passes": false,
+      "dependencies": [
+        "INTEG-002",
+        "J1-001"
+      ],
+      "acceptanceCriteria": [
+        "Goodwill, Salvation Army, Habitat pickup integrated",
+        "Pickup eligibility checked by location",
+        "Donation item list generated from disposed items",
+        "Pickup scheduling completes in app",
+        "Donation receipt estimate generated for tax purposes",
+        "Donation tracked for year-end summary",
+        "External API failures are handled with retry and fallback",
+        "API keys are stored securely (not in client code)",
+        "Rate limits are respected with backoff strategy",
+        "Unit test coverage meets minimum 80% for new code",
+        "External API calls mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Error handling for API failures with user-friendly messages"
+      ],
+      "status": "todo",
+      "readyForSprint": false,
+      "groomedAt": "2026-01-10",
+      "groomingNotes": "NOT READY - Blocked by: INTEG-002, J1-001"
+    },
+    {
+      "id": "SELL-INT-007",
+      "category": "integration",
+      "description": "Electronics trade-in - Apple, Best Buy, Gazelle",
+      "phase": 6,
+      "useCase": "J2",
+      "priority": "should",
+      "steps": [
+        "Identify trade-in eligible electronics",
+        "Get trade-in value estimates",
+        "Compare across Apple, Best Buy, Gazelle",
+        "Deep link to trade-in process",
+        "Track trade-in completion",
+        "Update item as disposed with value received"
+      ],
+      "passes": false,
+      "dependencies": [
+        "INTEG-002",
+        "CAP-002"
+      ],
+      "acceptanceCriteria": [
+        "Electronics trade-in candidates identified by category",
+        "Apple, Best Buy, Gazelle values retrieved",
+        "Values compared in single view",
+        "Deep link to trade-in process",
+        "Trade-in completion tracked",
+        "Item updated as disposed with received value",
+        "External API failures are handled with retry and fallback",
+        "API keys are stored securely (not in client code)",
+        "Rate limits are respected with backoff strategy",
+        "Unit test coverage meets minimum 80% for new code",
+        "External API calls mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Error handling for API failures with user-friendly messages"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-17",
+      "groomingNotes": "Ready for sprint. INTEG-002 and CAP-002 now complete."
+    },
+    {
+      "id": "PROD-INT-002",
+      "category": "integration",
+      "description": "Amazon product linking - Specs, pricing, replacement",
+      "phase": 5,
+      "useCase": "J4",
+      "priority": "should",
+      "steps": [
+        "Integrate Amazon Product API",
+        "Match items to Amazon listings",
+        "Show current market price",
+        "Link to product page for replacement",
+        "Include affiliate tracking",
+        "Support 'Buy again' workflow"
+      ],
+      "passes": false,
+      "dependencies": [
+        "INTEG-002",
+        "PROD-INT-001"
+      ],
+      "acceptanceCriteria": [
+        "Amazon Product API integration",
+        "Items matched to Amazon listings by name/UPC",
+        "Current market price displayed",
+        "Product page link for replacement purchase",
+        "Affiliate tracking included in links",
+        "'Buy again' workflow supported",
+        "External API failures are handled with retry and fallback",
+        "API keys are stored securely (not in client code)",
+        "Rate limits are respected with backoff strategy",
+        "Unit test coverage meets minimum 80% for new code",
+        "External API calls mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Error handling for API failures with user-friendly messages"
+      ],
+      "status": "todo",
+      "readyForSprint": false,
+      "groomedAt": "2026-01-10",
+      "groomingNotes": "NOT READY - Blocked by: INTEG-002, PROD-INT-001"
+    },
+    {
+      "id": "HW-INT-001",
+      "category": "hardware",
+      "description": "Label printer marketplace - Brother, DYMO, Rollo affiliate",
+      "phase": 5,
+      "useCase": "F4",
+      "priority": "should",
+      "steps": [
+        "Recommend compatible label printers",
+        "Show printer options with affiliate links",
+        "Include label supply links",
+        "Provide setup guides per printer model",
+        "Track printer purchase conversions",
+        "Support troubleshooting resources"
+      ],
+      "passes": false,
+      "dependencies": [
+        "INTEG-002",
+        "WF-004"
+      ],
+      "acceptanceCriteria": [
+        "Recommended printers shown based on use case",
+        "Affiliate links include for Brother, DYMO, Rollo",
+        "Label supply links provided for consumables",
+        "Setup guides created for each supported printer",
+        "Purchase conversion tracked for analytics",
+        "Troubleshooting resources linked from printer settings",
+        "Feature degrades gracefully when hardware unavailable",
+        "Hardware permissions requested with clear purpose explanation",
+        "Battery impact is minimized for background operations",
+        "Unit test coverage meets minimum 80% for new code",
+        "Hardware APIs mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Fallback behavior when hardware unavailable"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-17",
+      "groomingNotes": "Ready for sprint. INTEG-002 now complete."
+    },
+    {
+      "id": "HW-INT-002",
+      "category": "hardware",
+      "description": "Bluetooth tracker marketplace - AirTag, Tile affiliate",
+      "phase": 6,
+      "useCase": null,
+      "priority": "should",
+      "steps": [
+        "Recommend trackers for containers",
+        "Show AirTag and Tile options with affiliate links",
+        "Explain use cases in moving/storage",
+        "Provide pairing guides",
+        "Track purchase conversions",
+        "Upsell to premium for tracker features"
+      ],
+      "passes": false,
+      "dependencies": [
+        "INTEG-002",
+        "HW-003"
+      ],
+      "acceptanceCriteria": [
+        "Tracker recommendations explain use case benefits",
+        "AirTag and Tile products shown with affiliate links",
+        "Moving/storage use cases explained clearly",
+        "Pairing guides provided for each tracker type",
+        "Purchase conversion tracked",
+        "Premium tier upsell mentions advanced tracker features",
+        "Feature degrades gracefully when hardware unavailable",
+        "Hardware permissions requested with clear purpose explanation",
+        "Battery impact is minimized for background operations",
+        "Unit test coverage meets minimum 80% for new code",
+        "Hardware APIs mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Fallback behavior when hardware unavailable"
+      ],
+      "status": "todo",
+      "readyForSprint": false,
+      "groomedAt": "2026-01-10",
+      "groomingNotes": "NOT READY - Blocked by: INTEG-002, HW-003"
+    },
+    {
+      "id": "AGENT-004",
+      "category": "integration",
+      "description": "Siri Shortcuts - iOS automation integration",
+      "phase": 7,
+      "useCase": null,
+      "priority": "should",
+      "steps": [
+        "Implement Siri Shortcuts intents",
+        "Support 'Where is X?' shortcut",
+        "Support 'What's in my storage?' shortcut",
+        "Enable custom shortcut creation",
+        "Integrate with iOS Shortcuts app",
+        "Document shortcut capabilities"
+      ],
+      "passes": false,
+      "dependencies": [
+        "HW-002",
+        "INT-001"
+      ],
+      "acceptanceCriteria": [
+        "Siri Shortcuts intents implemented",
+        "'Where is X?' shortcut returns item location",
+        "'What's in my storage?' shortcut summarizes storage contents",
+        "Custom shortcuts can be created by user",
+        "Shortcuts app integration functional",
+        "Shortcut capabilities documented for users",
+        "External API failures are handled with retry and fallback",
+        "API keys are stored securely (not in client code)",
+        "Rate limits are respected with backoff strategy",
+        "Unit test coverage meets minimum 80% for new code",
+        "External API calls mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Error handling for API failures with user-friendly messages"
+      ],
+      "status": "todo",
+      "readyForSprint": false,
+      "groomedAt": "2026-01-10",
+      "groomingNotes": "NOT READY - Blocked by: HW-002, INT-001"
+    },
+    {
+      "id": "INTEG-003",
+      "category": "integration",
+      "description": "Partner dashboard - Track affiliate performance",
+      "phase": 7,
+      "useCase": null,
+      "priority": "should",
+      "steps": [
+        "Build admin dashboard for integration metrics",
+        "Track clicks, conversions, revenue by partner",
+        "Show top-performing integrations",
+        "Calculate ROI per integration",
+        "Identify optimization opportunities",
+        "Export reports for business review"
+      ],
+      "passes": false,
+      "dependencies": [
+        "INTEG-001"
+      ],
+      "acceptanceCriteria": [
+        "Admin dashboard shows integration metrics",
+        "Clicks, conversions, revenue tracked by partner",
+        "Top-performing integrations highlighted",
+        "ROI calculation per integration displayed",
+        "Optimization opportunities identified",
+        "Reports exportable for business review",
+        "External API failures are handled with retry and fallback",
+        "API keys are stored securely (not in client code)",
+        "Rate limits are respected with backoff strategy",
+        "Unit test coverage meets minimum 80% for new code",
+        "External API calls mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Error handling for API failures with user-friendly messages"
+      ],
+      "status": "todo",
+      "readyForSprint": false,
+      "groomedAt": "2026-01-10",
+      "groomingNotes": "NOT READY - Blocked by: INTEG-001"
+    },
+    {
+      "id": "A11-004",
+      "category": "accessibility",
+      "description": "Voice input support - Speech-to-text for text fields",
+      "phase": 4,
+      "useCase": null,
+      "priority": "should",
+      "steps": [
+        "Integrate Web Speech API for speech recognition",
+        "Add microphone button to text input fields",
+        "Handle speech recognition results and interim results",
+        "Provide visual feedback during listening state",
+        "Support voice commands for navigation (future)",
+        "Handle permission denial gracefully"
+      ],
+      "passes": false,
+      "dependencies": [
+        "A11-003"
+      ],
+      "acceptanceCriteria": [
+        "Microphone button visible on item name, description, and search fields",
+        "Tapping microphone initiates speech recognition with visual indicator",
+        "Recognized speech populates text field in real-time (interim results)",
+        "Final recognition result replaces interim text",
+        "User can cancel speech input by tapping microphone again",
+        "Permission denial shows helpful message (not just error)",
+        "Works on Chrome 90+, Safari 15+, Edge 90+",
+        "Speech recognition timeout after 10 seconds of silence",
+        "All code passes TypeScript strict mode without errors",
+        "Unit tests verify speech recognition integration points"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-17",
+      "groomingNotes": "Ready for sprint. A11-003 now complete."
+    },
+    {
+      "id": "A11-005",
+      "category": "accessibility",
+      "description": "Text sizing options - User-controlled font scaling",
+      "phase": 4,
+      "useCase": null,
+      "priority": "should",
+      "steps": [
+        "Use relative units (rem) for all font sizes",
+        "Add font size preference in settings (small, medium, large, x-large)",
+        "Store preference in user settings",
+        "Apply preference via CSS custom property",
+        "Ensure layouts don't break at larger sizes",
+        "Respect browser/OS font size preferences"
+      ],
+      "passes": false,
+      "dependencies": [
+        "A4-001"
+      ],
+      "acceptanceCriteria": [
+        "All font sizes defined in rem units, not px",
+        "Settings includes font size selector with 4 options",
+        "Font size preference persists across sessions",
+        "Large and x-large sizes increase base font by 125% and 150%",
+        "All layouts remain usable at x-large font size (no overflow/clipping)",
+        "App respects browser font size settings when no preference set",
+        "Touch targets remain minimum 44px at all font sizes",
+        "All code passes TypeScript strict mode without errors",
+        "Visual regression tests capture layouts at all font sizes"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-10",
+      "groomingNotes": "Ready for sprint. All dependencies satisfied."
+    },
+    {
+      "id": "PROMPT-002",
+      "category": "workflow",
+      "description": "High-value item verification prompts - Periodic check on valuable items",
+      "phase": 4,
+      "useCase": null,
+      "priority": "should",
+      "steps": [
+        "Define high-value threshold (configurable, default $500)",
+        "Track last verification date for items above threshold",
+        "Trigger quarterly verification prompts for high-value items",
+        "Show item photo and last known location",
+        "Allow quick confirm, update location, or mark as missing"
+      ],
+      "passes": false,
+      "dependencies": [
+        "DATA-001",
+        "DATA-002"
+      ],
+      "acceptanceCriteria": [
+        "Settings includes high-value threshold configuration (default $500)",
+        "Items above threshold flagged as 'high-value' in database",
+        "Verification prompt appears 90 days after last verification",
+        "Prompt shows item photo, name, value, and last location",
+        "User can confirm with one tap ('Still there')",
+        "User can update location via location picker",
+        "User can mark item as missing (triggers E5 workflow)",
+        "Maximum 3 high-value prompts per week to prevent fatigue",
+        "All code passes TypeScript strict mode without errors",
+        "Unit tests verify threshold filtering and timing logic"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-10",
+      "groomingNotes": "Ready for sprint. All dependencies satisfied."
+    },
+    {
+      "id": "PROMPT-004",
+      "category": "hardware",
+      "description": "Tracker battery alerts - Notify when linked trackers need attention",
+      "phase": 6,
+      "useCase": null,
+      "priority": "should",
+      "steps": [
+        "Poll tracker battery status via SDK (AirTag/Tile)",
+        "Store last known battery level per tracker",
+        "Trigger alert when battery below 20%",
+        "Show which container/item has low battery tracker",
+        "Link to instructions for battery replacement"
+      ],
+      "passes": false,
+      "dependencies": [
+        "HW-009",
+        "HW-010"
+      ],
+      "acceptanceCriteria": [
+        "Battery level retrieved from tracker SDK on app open",
+        "Battery status stored in tracker record (percentage or level)",
+        "Alert triggered when battery drops below 20%",
+        "Alert shows tracker name and linked container/item",
+        "Alert includes link to battery replacement guide",
+        "User can dismiss alert (reappears if battery still low after 7 days)",
+        "Alert appears on home screen and in notifications",
+        "Works for both AirTag and Tile trackers",
+        "All code passes TypeScript strict mode without errors",
+        "Unit tests verify battery threshold logic"
+      ],
+      "status": "todo",
+      "readyForSprint": false,
+      "groomedAt": "2026-01-10",
+      "groomingNotes": "NOT READY - Blocked by: HW-009, HW-010"
+    },
+    {
+      "id": "PROMPT-005",
+      "category": "admin",
+      "description": "Prompt frequency settings - User control over notification cadence",
+      "phase": 3,
+      "useCase": null,
+      "priority": "should",
+      "steps": [
+        "Add prompt preferences section to settings",
+        "Allow per-prompt-type enable/disable toggles",
+        "Add frequency options (aggressive, balanced, minimal)",
+        "Implement daily prompt limit based on frequency",
+        "Add 'quiet hours' for prompt timing"
+      ],
+      "passes": false,
+      "dependencies": [
+        "A4-001",
+        "DATA-001"
+      ],
+      "acceptanceCriteria": [
+        "Settings includes 'Notifications & Prompts' section",
+        "Each prompt type can be individually enabled/disabled",
+        "Frequency selector: Aggressive (unlimited), Balanced (3/day), Minimal (1/day)",
+        "Quiet hours setting (default 10pm-8am) suppresses prompts",
+        "Prompts respect frequency limit and queue for later if exceeded",
+        "Changes take effect immediately without app restart",
+        "Default frequency is 'Balanced'",
+        "All code passes TypeScript strict mode without errors",
+        "Unit tests verify frequency limiting logic"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-10",
+      "groomingNotes": "Ready for sprint. All dependencies satisfied."
+    },
+    {
+      "id": "CURRENCY-002",
+      "category": "ui",
+      "description": "Data currency dashboard - Visual display of inventory freshness",
+      "phase": 3,
+      "useCase": null,
+      "priority": "should",
+      "steps": [
+        "Create dashboard widget showing overall score",
+        "Add chart showing score trend over time",
+        "Show breakdown by location/category",
+        "Highlight items most in need of verification",
+        "Add 'Start verification' quick action"
+      ],
+      "passes": false,
+      "dependencies": [
+        "CURRENCY-001",
+        "UI-002"
+      ],
+      "acceptanceCriteria": [
+        "Dashboard shows circular progress indicator with score (0-100)",
+        "Trend line shows score history over past 90 days",
+        "Location breakdown shows each property/location score",
+        "Category breakdown shows each category score",
+        "'Needs attention' section lists 5 stalest high-value items",
+        "'Start verification' button launches verification workflow",
+        "Dashboard loads within 500ms",
+        "All code passes TypeScript strict mode without errors",
+        "Component tests verify dashboard renders with mock data"
+      ],
+      "status": "todo",
+      "readyForSprint": false,
+      "groomedAt": "2026-01-10",
+      "groomingNotes": "NOT READY - Blocked by: CURRENCY-001"
+    },
+    {
+      "id": "ONBOARD-002",
+      "category": "ui",
+      "description": "Demo mode - Try app without creating account",
+      "phase": 3,
+      "useCase": "A1",
+      "priority": "should",
+      "steps": [
+        "Add 'Try without account' option on welcome screen",
+        "Create temporary local-only session",
+        "Pre-populate with sample items for exploration",
+        "Show persistent 'Sign up to save' banner",
+        "Preserve demo data if user creates account"
+      ],
+      "passes": false,
+      "dependencies": [
+        "A1-001",
+        "F1-002"
+      ],
+      "acceptanceCriteria": [
+        "'Try without account' button visible on welcome screen",
+        "Tapping creates anonymous session with local storage only",
+        "Demo pre-loads 5-10 sample items across 2 locations",
+        "Sample items include photos, categories, and locations",
+        "Persistent banner shows 'Sign up to keep your inventory'",
+        "User can add their own items in demo mode",
+        "Creating account preserves both demo and user-added items",
+        "Demo session persists for 7 days without sign-up",
+        "All code passes TypeScript strict mode without errors",
+        "Integration tests verify demo-to-account migration"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-10",
+      "groomingNotes": "Ready for sprint. All dependencies satisfied."
+    },
+    {
+      "id": "AI-REC-002",
+      "category": "ai",
+      "description": "AI insurance gap detection - Flag high-value items lacking documentation",
+      "phase": 5,
+      "useCase": "H3",
+      "priority": "should",
+      "steps": [
+        "Define documentation requirements (photo, receipt, serial number)",
+        "Scan high-value items for missing documentation",
+        "Generate gap report with specific missing items",
+        "Provide quick action to add missing info",
+        "Integrate with insurance export workflow"
+      ],
+      "passes": false,
+      "dependencies": [
+        "AI-003",
+        "H1-001"
+      ],
+      "acceptanceCriteria": [
+        "High-value threshold configurable (default $500)",
+        "Documentation requirements: at least 1 photo, value estimate",
+        "Premium documentation: receipt, serial number, purchase date",
+        "Gap scan runs automatically after insurance report generation",
+        "Gap report lists items with missing required fields",
+        "Each gap item shows what's missing and 'Add now' action",
+        "Completing gaps improves 'insurance readiness' score",
+        "Report exportable as checklist PDF",
+        "All code passes TypeScript strict mode without errors",
+        "Unit tests verify gap detection logic"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-10",
+      "groomingNotes": "Ready for sprint. All dependencies satisfied."
+    },
+    {
+      "id": "UX-001",
+      "category": "onboarding",
+      "description": "Guided onboarding wizard - Walk new users through first building, room, and item",
+      "phase": 4,
+      "useCase": "F1",
+      "priority": "should",
+      "steps": [
+        "Create OnboardingWizard component with step navigation",
+        "Step 1: Welcome screen explaining value prop (know what you own, where, worth)",
+        "Step 2: Create first building (home) with simplified form",
+        "Step 3: Add first room/location to building",
+        "Step 4: Capture first item with guided prompts",
+        "Step 5: Success screen showing what they achieved",
+        "Store onboarding completion state in user profile",
+        "Skip option for returning users or those who prefer exploration"
+      ],
+      "passes": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "New users see wizard on first login (not raw dashboard)",
+        "Wizard has clear progress indicator (step 1 of 5)",
+        "Each step is completable in under 30 seconds",
+        "Total wizard time under 3 minutes",
+        "Skip button available but not prominent",
+        "Completing wizard lands user on populated dashboard",
+        "Wizard state persists across page refreshes",
+        "Returning users bypass wizard automatically",
+        "Mobile-optimized layout for all steps",
+        "All code passes TypeScript strict mode"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-19",
+      "groomingNotes": "High priority UX improvement. New users currently dropped on empty dashboard with no guidance."
+    },
+    {
+      "id": "UX-002",
+      "category": "capture",
+      "description": "Quick capture mode - Photo + name only, AI fills rest later",
+      "phase": 4,
+      "useCase": "B1",
+      "priority": "should",
+      "steps": [
+        "Add 'Quick Add' button to dashboard and bottom nav",
+        "Quick capture opens camera directly (not file picker)",
+        "After photo, show minimal form: name only (AI-suggested)",
+        "Save as DRAFT state with photo and name",
+        "AI processes in background to extract category, value, etc.",
+        "Show 'Complete later' prompt or 'Add another' for batch capture",
+        "Drafts page shows items needing completion"
+      ],
+      "passes": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "Quick Add accessible from dashboard in 1 tap",
+        "Camera opens immediately (not file picker dialog)",
+        "Photo + name capture completes in under 15 seconds",
+        "AI analysis runs asynchronously after save",
+        "Draft items clearly marked for completion",
+        "Batch mode allows adding 5+ items rapidly",
+        "Works offline (syncs when online)",
+        "All code passes TypeScript strict mode"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-19",
+      "groomingNotes": "High priority. Current capture form has 15+ fields - too much friction for casual use."
+    },
+    {
+      "id": "UX-003",
+      "category": "ui",
+      "description": "Dashboard simplification - Progressive disclosure based on inventory size",
+      "phase": 4,
+      "useCase": "F1",
+      "priority": "should",
+      "steps": [
+        "Define thresholds: <10 items = simple, 10-50 = standard, 50+ = full",
+        "Simple view: Stats + Quick Actions + Recent Items only",
+        "Standard view: Add location breakdown and state badges",
+        "Full view: Add categories, all insights, data quality",
+        "Add 'Show more insights' toggle for manual expansion",
+        "Remember user preference for dashboard density"
+      ],
+      "passes": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "New users (<10 items) see simplified dashboard",
+        "Dashboard complexity grows with inventory size",
+        "User can manually toggle density preference",
+        "Preference persists across sessions",
+        "No information lost - just hidden until relevant",
+        "Mobile dashboard prioritizes actions over stats",
+        "All code passes TypeScript strict mode"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-19",
+      "groomingNotes": "Medium priority. Current dashboard shows 5 stat cards + 4 insight cards - overwhelming for new users."
+    },
+    {
+      "id": "UX-004",
+      "category": "ui",
+      "description": "Smart location picker - Single searchable field replacing 3 dropdowns",
+      "phase": 4,
+      "useCase": "B1",
+      "priority": "should",
+      "steps": [
+        "Create LocationPicker component with search input",
+        "Show recent locations at top of dropdown",
+        "Search across buildings, locations, and containers",
+        "Display as 'Building > Location > Container' breadcrumb",
+        "Allow creating new location inline",
+        "Replace Property/Location/Container triple dropdown in item forms"
+      ],
+      "passes": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "Single input field replaces 3 dropdowns",
+        "Typing filters all buildings, locations, containers",
+        "Recent/frequent locations shown first",
+        "Selection shows full path (Home > Kitchen > Pantry shelf)",
+        "Can create new location without leaving form",
+        "Keyboard navigable (arrow keys, enter to select)",
+        "Mobile-friendly with large touch targets",
+        "All code passes TypeScript strict mode"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-19",
+      "groomingNotes": "Medium priority. Current 3-dropdown pattern is clunky especially on mobile."
+    },
+    {
+      "id": "UX-005",
+      "category": "ui",
+      "description": "Coach marks and tooltips - First-visit guidance for key features",
+      "phase": 4,
+      "useCase": "F1",
+      "priority": "could",
+      "steps": [
+        "Create CoachMark component with spotlight and tooltip",
+        "Define coach mark sequences for each major section",
+        "Dashboard: Explain stats cards, quick actions",
+        "Items: Explain search, filters, multi-select",
+        "Capture: Explain photo AI, barcode, voice options",
+        "Track which coach marks user has seen",
+        "Allow 'Don't show again' dismissal"
+      ],
+      "passes": false,
+      "dependencies": [
+        "UX-001"
+      ],
+      "acceptanceCriteria": [
+        "First visit to section shows relevant coach marks",
+        "Coach marks highlight specific UI elements",
+        "Clear dismiss button (X or 'Got it')",
+        "Sequence progresses logically through features",
+        "Seen state persists across sessions",
+        "Can re-enable from settings if desired",
+        "Non-intrusive - doesn't block core actions",
+        "All code passes TypeScript strict mode"
+      ],
+      "status": "todo",
+      "readyForSprint": false,
+      "groomedAt": "2026-01-19",
+      "groomingNotes": "Lower priority. Depends on onboarding wizard. Helps feature discovery after initial setup."
+    },
+    {
+      "id": "UX-006",
+      "category": "navigation",
+      "description": "Breadcrumb navigation - Show path context on nested pages",
+      "phase": 4,
+      "useCase": null,
+      "priority": "could",
+      "steps": [
+        "Create Breadcrumb component",
+        "Auto-generate breadcrumbs from URL path",
+        "Show on pages 2+ levels deep",
+        "Building > Location pattern for inventory hierarchy",
+        "Clickable links to parent pages",
+        "Truncate on mobile with ellipsis"
+      ],
+      "passes": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "Breadcrumbs appear on nested pages (e.g., /buildings/[id]/locations/[id])",
+        "Each segment is clickable link to parent",
+        "Current page shown but not linked",
+        "Mobile view truncates middle segments",
+        "Consistent styling with rest of nav",
+        "All code passes TypeScript strict mode"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-19",
+      "groomingNotes": "Low priority. Helps orientation but not critical."
+    },
+    {
+      "id": "UX-007",
+      "category": "search",
+      "description": "Quick filter chips - One-tap filters for common searches",
+      "phase": 4,
+      "useCase": "B2",
+      "priority": "should",
+      "steps": [
+        "Add horizontal scrollable chip bar to search page",
+        "Chips: Recently Added, Needs Verification, In Storage, High Value, No Photo",
+        "Tapping chip applies filter instantly",
+        "Active chips visually highlighted",
+        "Chips work alongside text search",
+        "Remember last used filters"
+      ],
+      "passes": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "Filter chips visible above search results",
+        "Horizontal scroll on mobile for overflow",
+        "Single tap toggles filter on/off",
+        "Multiple chips can be active simultaneously",
+        "Chips combine with text search query",
+        "Filter state reflected in URL for sharing",
+        "All code passes TypeScript strict mode"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-19",
+      "groomingNotes": "Medium priority. Reduces friction for common search patterns."
+    },
+    {
+      "id": "UX-008",
+      "category": "search",
+      "description": "QR/Barcode scan from search - Scan button in search header",
+      "phase": 4,
+      "useCase": "B2",
+      "priority": "should",
+      "steps": [
+        "Add scan icon button to search page header",
+        "Opens existing QR/Barcode scanner component",
+        "Scanned container navigates to container detail",
+        "Scanned barcode searches for matching item",
+        "Unknown codes offer to create new item with barcode"
+      ],
+      "passes": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "Scan button visible in search header",
+        "Reuses existing scanner components",
+        "Container QR navigates directly to container",
+        "Product barcode filters search results",
+        "Unknown barcode offers 'Add item with this barcode'",
+        "Works on mobile and desktop (with camera)",
+        "All code passes TypeScript strict mode"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-19",
+      "groomingNotes": "Medium priority. Common use case: scan a box to see what's in it."
+    },
+    {
+      "id": "UX-009",
+      "category": "mobile",
+      "description": "Pull-to-refresh - Standard mobile refresh pattern on list pages",
+      "phase": 4,
+      "useCase": null,
+      "priority": "could",
+      "steps": [
+        "Create usePullToRefresh hook",
+        "Add to items list, search results, containers list",
+        "Show refresh indicator during pull",
+        "Trigger data refetch on release",
+        "Haptic feedback on trigger (if available)"
+      ],
+      "passes": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "Pull down gesture triggers refresh on mobile",
+        "Visual indicator shows pull progress",
+        "Data refetches on release past threshold",
+        "Works on touch devices only (not desktop)",
+        "Smooth animation without jank",
+        "All code passes TypeScript strict mode"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-19",
+      "groomingNotes": "Low priority. Standard mobile pattern users expect."
+    },
+    {
+      "id": "UX-010",
+      "category": "onboarding",
+      "description": "Demo mode - Pre-populated sample inventory for exploration",
+      "phase": 5,
+      "useCase": "F1",
+      "priority": "could",
+      "steps": [
+        "Create seed data set: 2 buildings, 5 rooms, 3 containers, 20 items",
+        "Add 'Try Demo' button on login/signup page",
+        "Demo mode uses local storage (no account required)",
+        "Clear 'Demo Mode' banner shown throughout",
+        "Option to 'Start Fresh' clears demo data",
+        "Option to 'Keep & Sign Up' converts to real account"
+      ],
+      "passes": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "Demo accessible without creating account",
+        "Sample data represents realistic inventory",
+        "All features functional in demo mode",
+        "Clear indicator that user is in demo mode",
+        "Easy path to create real account",
+        "Demo data isolated from production",
+        "All code passes TypeScript strict mode"
+      ],
+      "status": "todo",
+      "readyForSprint": false,
+      "groomedAt": "2026-01-19",
+      "groomingNotes": "Lower priority. Nice for marketing/sales but not critical for existing users."
+    },
+    {
+      "id": "UX-011",
+      "category": "ui",
+      "description": "Surface insurance and move features - Dashboard cards for key workflows",
+      "phase": 4,
+      "useCase": "F1",
+      "priority": "should",
+      "steps": [
+        "Add 'Insurance Readiness' card to dashboard",
+        "Show coverage gaps count and 'Review' link",
+        "Add 'Active Move' card when move project exists",
+        "Show move progress and days until move date",
+        "Add 'Start Move Planning' CTA when no active move",
+        "Cards collapse when not relevant"
+      ],
+      "passes": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "Insurance card shows gap count or 'Fully documented'",
+        "Move card shows project name and progress percentage",
+        "Cards link to respective feature pages",
+        "Cards only show when relevant (has items, has move)",
+        "Mobile layout doesn't overwhelm dashboard",
+        "All code passes TypeScript strict mode"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-19",
+      "groomingNotes": "Medium priority. Insurance and moves are powerful features currently buried in nav."
+    },
+    {
+      "id": "UX-012",
+      "category": "navigation",
+      "description": "Unified mobile navigation - Ensure all features accessible on mobile",
+      "phase": 4,
+      "useCase": null,
+      "priority": "should",
+      "steps": [
+        "Audit desktop nav items vs mobile nav items",
+        "Add missing items to mobile hamburger menu",
+        "Group related items with headers/dividers",
+        "Ensure Moves, Insurance, Analytics, Chat accessible",
+        "Add 'More' section for less common features"
+      ],
+      "passes": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "All desktop nav items accessible on mobile",
+        "Hamburger menu organized with clear sections",
+        "Most used items at top of menu",
+        "No features desktop-only",
+        "Menu closes after selection",
+        "All code passes TypeScript strict mode"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-19",
+      "groomingNotes": "Medium priority. Current mobile bottom nav only has 5 items, hiding many features."
+    },
+    {
+      "id": "AI-CAP-001",
+      "category": "ai-capture",
+      "description": "One-tap AI capture - Photo to complete item in 10 seconds",
+      "phase": 1,
+      "priority": "must",
+      "steps": [
+        "Add floating camera FAB on dashboard and item list",
+        "Tap opens native camera directly (not file picker)",
+        "After photo, AI analyzes in <3 seconds",
+        "Show pre-filled card: Name, Category, Value estimate, Suggested location",
+        "User taps Confirm or Edit (80% should just confirm)",
+        "Save immediately, AI enriches in background (brand, model, specs)",
+        "Success animation, offer 'Add another' for batch mode"
+      ],
+      "acceptanceCriteria": [
+        "Camera opens in <500ms from tap",
+        "AI analysis completes in <3 seconds",
+        "Pre-filled accuracy >80% for common items",
+        "Confirm-to-save is single tap",
+        "Total flow: photo to saved <10 seconds",
+        "Works offline (queues for AI when online)",
+        "Batch mode allows 10+ items in 2 minutes"
+      ],
+      "status": "todo",
+      "passes": false,
+      "readyForSprint": true,
+      "groomedAt": "2026-01-19",
+      "groomingNotes": "TOP PRIORITY. This is the core UX transformation. Everything else builds on fast capture.",
+      "dependencies": [],
+      "useCase": "AI-UX"
+    },
+    {
+      "id": "AI-CAP-002",
+      "category": "ai-capture",
+      "description": "Item templates - Pre-filled common items with smart defaults",
+      "phase": 1,
+      "priority": "must",
+      "steps": [
+        "Create template database: 50 common items (TV, laptop, couch, etc.)",
+        "Each template has: typical category, value range, common locations, fields to capture",
+        "Add 'Quick add' menu with template categories",
+        "Selecting template pre-fills form with smart defaults",
+        "AI photo recognition suggests matching template",
+        "Templates learn from user's inventory (if you have 3 TVs, suggest your typical TV setup)"
+      ],
+      "acceptanceCriteria": [
+        "50+ item templates covering common household items",
+        "Templates organized by category (Electronics, Furniture, Kitchen, etc.)",
+        "Template selection pre-fills 80% of fields",
+        "AI suggests template match from photo",
+        "User templates created from frequently added similar items",
+        "Template values adjust to user's typical price range"
+      ],
+      "status": "in_progress",
+      "readyForSprint": false,
+      "groomedAt": "2026-01-19",
+      "groomingNotes": "High priority. Reduces cognitive load - user picks 'TV' not fills 15 fields.",
+      "passes": false,
+      "dependencies": [],
+      "useCase": "AI-UX"
+    },
+    {
+      "id": "AI-CAP-003",
+      "category": "ai-capture",
+      "description": "Smart location memory - AI remembers where you put things",
+      "phase": 1,
+      "priority": "must",
+      "steps": [
+        "Track location patterns: 'Electronics usually go in Office'",
+        "Track recent locations: 'You just added 3 items to Kitchen'",
+        "Track item-location correlation: 'Books usually go to Bookshelf'",
+        "Show AI suggestion: 'Put in Office like your other electronics?'",
+        "One-tap to accept suggestion, or tap to change",
+        "Learn from corrections to improve future suggestions"
+      ],
+      "acceptanceCriteria": [
+        "Location suggested for >70% of new items",
+        "Suggestion accuracy >80% after 20 items added",
+        "Recent location shown as first option",
+        "Category-location patterns learned automatically",
+        "Single tap to accept suggested location",
+        "Corrections improve future suggestions"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-19",
+      "groomingNotes": "High priority. Eliminates the 3-dropdown location picker problem.",
+      "passes": false,
+      "dependencies": [],
+      "useCase": "AI-UX"
+    },
+    {
+      "id": "AI-CAP-004",
+      "category": "ai-capture",
+      "description": "Voice-first capture - 'Add my blue backpack to the closet'",
+      "phase": 1,
+      "priority": "should",
+      "steps": [
+        "Enhance existing voice capture with natural language understanding",
+        "Parse: item name, color, location, quantity, notes",
+        "Handle complex: 'Add the 3 boxes of books from the garage to storage unit'",
+        "Confirm with visual card showing parsed intent",
+        "Support follow-up: 'Actually put it in the bedroom'",
+        "Support batch: 'Add a toaster, blender, and coffee maker to the kitchen'"
+      ],
+      "acceptanceCriteria": [
+        "Parses item + location in single utterance",
+        "Handles quantities ('3 boxes')",
+        "Handles attributes ('blue', 'large', 'old')",
+        "Shows confirmation card with parsed fields",
+        "Supports corrections without starting over",
+        "Batch voice commands work for 3+ items"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-19",
+      "groomingNotes": "Medium priority. Voice already exists but needs smarter parsing.",
+      "passes": false,
+      "dependencies": [],
+      "useCase": "AI-UX"
+    },
+    {
+      "id": "AI-CAP-005",
+      "category": "ai-capture",
+      "description": "Receipt/document scanning - Extract items from purchase records",
+      "phase": 2,
+      "priority": "should",
+      "steps": [
+        "Add 'Scan Receipt' option in capture menu",
+        "AI extracts: store, date, line items, prices",
+        "Present as list of potential items to add",
+        "User selects which items to import",
+        "Auto-set purchase date and value from receipt",
+        "Store receipt image as documentation"
+      ],
+      "acceptanceCriteria": [
+        "Extracts line items from common receipt formats",
+        "Handles Target, Walmart, Amazon, Best Buy receipts",
+        "Purchase date and price auto-populated",
+        "User can select/deselect items to import",
+        "Receipt image attached as documentation",
+        "Works with photos of paper and digital receipts"
+      ],
+      "status": "todo",
+      "readyForSprint": false,
+      "groomedAt": "2026-01-19",
+      "groomingNotes": "Phase 2. Powerful for bulk add and insurance documentation.",
+      "passes": false,
+      "dependencies": [],
+      "useCase": "AI-UX"
+    },
+    {
+      "id": "AI-FIND-001",
+      "category": "ai-search",
+      "description": "Conversational search - 'Where's my passport?'",
+      "phase": 1,
+      "priority": "must",
+      "steps": [
+        "Add search bar that accepts natural language",
+        "AI interprets intent: find item, find location, check status",
+        "Return direct answer: 'Your passport is in the Office desk drawer'",
+        "Include photo if available for visual confirmation",
+        "Handle fuzzy: 'that blue thing I bought last month'",
+        "Handle location queries: 'What's in the garage?'"
+      ],
+      "acceptanceCriteria": [
+        "Natural language queries return direct answers",
+        "Shows item location with building > room > container path",
+        "Includes item photo in response",
+        "Handles fuzzy descriptions ('blue thing', 'kitchen appliance')",
+        "Location queries return item lists",
+        "Response time <2 seconds"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-19",
+      "groomingNotes": "High priority. This is the killer feature - instant answers to 'where is X?'",
+      "passes": false,
+      "dependencies": [],
+      "useCase": "AI-UX"
+    },
+    {
+      "id": "AI-FIND-002",
+      "category": "ai-search",
+      "description": "Visual search - Find items by photo similarity",
+      "phase": 2,
+      "priority": "should",
+      "steps": [
+        "Add 'Search by photo' option",
+        "User takes photo of similar item or screenshot",
+        "AI finds visually similar items in inventory",
+        "Return ranked results by similarity",
+        "Handle: 'Find items that look like this'"
+      ],
+      "acceptanceCriteria": [
+        "Photo search returns visually similar items",
+        "Results ranked by similarity score",
+        "Works with partial photos (corner of item visible)",
+        "Handles photos of similar items (not exact match)",
+        "Response time <3 seconds"
+      ],
+      "status": "todo",
+      "readyForSprint": false,
+      "groomedAt": "2026-01-19",
+      "groomingNotes": "Phase 2. Cool feature but conversational search is more impactful first.",
+      "passes": false,
+      "dependencies": [],
+      "useCase": "AI-UX"
+    },
+    {
+      "id": "AI-ASSIST-001",
+      "category": "ai-assistant",
+      "description": "Proactive AI alerts - Smart notifications about your inventory",
+      "phase": 1,
+      "priority": "must",
+      "steps": [
+        "AI monitors inventory for actionable insights",
+        "Verification reminders: 'Haven't verified garage items in 6 months'",
+        "Insurance gaps: '5 high-value items need documentation for insurance'",
+        "Move prep: 'Move in 7 days - 15 containers not yet packed'",
+        "Value alerts: 'Your MacBook Pro may have depreciated - update value?'",
+        "Show alerts on dashboard and optional push notifications"
+      ],
+      "acceptanceCriteria": [
+        "Dashboard shows relevant alerts (max 3 at a time)",
+        "Alerts are actionable (tap goes to resolution)",
+        "User can dismiss or snooze alerts",
+        "Alert frequency respects user preferences",
+        "Alerts are contextual (move alerts only during active move)",
+        "Push notifications optional and configurable"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-19",
+      "groomingNotes": "High priority. App should tell you what needs attention, not make you hunt.",
+      "passes": false,
+      "dependencies": [],
+      "useCase": "AI-UX"
+    },
+    {
+      "id": "AI-ASSIST-002",
+      "category": "ai-assistant",
+      "description": "AI inventory insights - Weekly summary and recommendations",
+      "phase": 2,
+      "priority": "should",
+      "steps": [
+        "Generate weekly email/in-app digest",
+        "Summary: items added, value changes, verification status",
+        "Recommendations: items to verify, document, or update",
+        "Trends: category growth, storage utilization",
+        "Actionable: 'Tap to verify these 5 items now'"
+      ],
+      "acceptanceCriteria": [
+        "Weekly digest generated automatically",
+        "Summary shows key stats and changes",
+        "Recommendations are specific and actionable",
+        "Digest links directly to relevant screens",
+        "Email and in-app options available",
+        "Frequency configurable (weekly/monthly/off)"
+      ],
+      "status": "todo",
+      "readyForSprint": false,
+      "groomedAt": "2026-01-19",
+      "groomingNotes": "Phase 2. Nice engagement feature but alerts are more critical first.",
+      "passes": false,
+      "dependencies": [],
+      "useCase": "AI-UX"
+    },
+    {
+      "id": "AI-MOVE-001",
+      "category": "ai-workflow",
+      "description": "AI moving assistant - Guided move workflow with smart suggestions",
+      "phase": 1,
+      "priority": "should",
+      "steps": [
+        "Replace project management UI with conversational flow",
+        "AI asks: 'When are you moving? Where to?'",
+        "AI suggests packing order based on item usage frequency",
+        "AI generates container labels and packing lists",
+        "Daily prompts: 'Pack 2 containers today to stay on track'",
+        "Moving day checklist generated from inventory",
+        "Arrival verification with AI photo comparison"
+      ],
+      "acceptanceCriteria": [
+        "Move setup is conversational, not form-based",
+        "AI suggests which items to pack when",
+        "Packing progress tracked automatically",
+        "Daily/weekly packing goals suggested",
+        "Moving day checklist auto-generated",
+        "Arrival verification confirms all items present"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-19",
+      "groomingNotes": "Medium-high priority. Moving is a key use case but capture is more foundational.",
+      "passes": false,
+      "dependencies": [],
+      "useCase": "AI-UX"
+    },
+    {
+      "id": "AI-INS-001",
+      "category": "ai-workflow",
+      "description": "AI insurance assistant - Automated coverage analysis and documentation",
+      "phase": 1,
+      "priority": "should",
+      "steps": [
+        "AI scans inventory against insurance requirements",
+        "Identifies items needing: photos, receipts, serial numbers, appraisals",
+        "Priority ranked by value (focus on high-value first)",
+        "Guided flow: 'Add receipt for your $2000 laptop'",
+        "One-tap to open camera for documentation",
+        "Progress tracker: 'Insurance ready: 85%'"
+      ],
+      "acceptanceCriteria": [
+        "Insurance readiness score calculated automatically",
+        "Gap list prioritized by item value",
+        "Each gap has specific action to resolve",
+        "One-tap capture for missing documentation",
+        "Progress updates in real-time",
+        "Export insurance report when ready"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-19",
+      "groomingNotes": "Medium-high priority. Transforms insurance from report to workflow.",
+      "passes": false,
+      "dependencies": [],
+      "useCase": "AI-UX"
+    },
+    {
+      "id": "AI-VERIFY-001",
+      "category": "ai-workflow",
+      "description": "AI verification assistant - Smart prompts to confirm item locations",
+      "phase": 2,
+      "priority": "should",
+      "steps": [
+        "AI selects items needing verification based on staleness and value",
+        "Push notification: 'Quick check: Is your TV still in the living room?'",
+        "User taps Yes (verified) or No (moved/missing)",
+        "If moved, AI helps update location",
+        "If missing, starts 'find item' workflow",
+        "Batch verification: 'Verify 5 garage items' with quick swipe UI"
+      ],
+      "acceptanceCriteria": [
+        "Verification prompts are smart (not random)",
+        "High-value and stale items prioritized",
+        "Yes/No verification takes 1 tap",
+        "Moving items from verification is seamless",
+        "Missing items trigger search assistance",
+        "Batch mode for quick room sweeps"
+      ],
+      "status": "todo",
+      "readyForSprint": false,
+      "groomedAt": "2026-01-19",
+      "groomingNotes": "Phase 2. Depends on proactive alerts foundation.",
+      "passes": false,
+      "dependencies": [],
+      "useCase": "AI-UX"
+    },
+    {
+      "id": "AI-ONBOARD-001",
+      "category": "ai-onboarding",
+      "description": "AI onboarding - Conversational setup with smart defaults",
+      "phase": 1,
+      "priority": "must",
+      "steps": [
+        "Replace form wizard with chat-like interface",
+        "AI: 'Hi! Let's set up your home. What's your address?'",
+        "Auto-create building from address (with typical rooms)",
+        "AI: 'I've added typical rooms. Want to adjust?'",
+        "AI: 'Let's add your first item. Take a photo!'",
+        "AI handles entire first-item capture flow",
+        "Success: 'Great! You've started your inventory. Here's what you can do next.'"
+      ],
+      "acceptanceCriteria": [
+        "Onboarding feels like conversation, not forms",
+        "Address auto-populates building name",
+        "Room suggestions based on home type",
+        "First item capture is guided step-by-step",
+        "Onboarding completes in <3 minutes",
+        "User understands value prop by end"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-19",
+      "groomingNotes": "High priority. First impression sets the tone for entire experience.",
+      "passes": false,
+      "dependencies": [],
+      "useCase": "AI-UX"
+    },
+    {
+      "id": "AI-ENRICH-001",
+      "category": "ai-enrichment",
+      "description": "Background AI enrichment - Continuously improve item data",
+      "phase": 2,
+      "priority": "should",
+      "steps": [
+        "AI processes items in background to add missing data",
+        "Identify brand/model from photos",
+        "Look up specs, release date, original price",
+        "Estimate current market value from similar sales",
+        "Suggest category corrections",
+        "Surface enrichments for user approval"
+      ],
+      "acceptanceCriteria": [
+        "Background processing doesn't affect app performance",
+        "Brand/model identified for electronics and appliances",
+        "Market value estimates for common items",
+        "Enrichments shown as suggestions (not auto-applied)",
+        "User can approve/reject enrichments",
+        "Enrichment progress visible in settings"
+      ],
+      "status": "todo",
+      "readyForSprint": false,
+      "groomedAt": "2026-01-19",
+      "groomingNotes": "Phase 2. Nice polish but core capture AI is more important.",
+      "passes": false,
+      "dependencies": [],
+      "useCase": "AI-UX"
+    },
+    {
+      "id": "UX-SIMPLE-001",
+      "category": "ux-simplification",
+      "description": "Hide complexity - Show advanced features only when needed",
+      "phase": 1,
+      "priority": "must",
+      "steps": [
+        "Audit all forms for required vs optional fields",
+        "Default view shows only: Name, Photo, Location",
+        "Advanced fields in collapsible 'More details' section",
+        "Advanced features in 'More' menu (not top nav)",
+        "Progressive disclosure based on inventory size",
+        "Power user mode toggle in settings"
+      ],
+      "acceptanceCriteria": [
+        "Default item form has 3 fields visible",
+        "Advanced fields accessible but not prominent",
+        "Navigation shows 5 items max (rest in More)",
+        "New users see simplified dashboard",
+        "Power users can enable all features",
+        "Settings clearly explain each mode"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-19",
+      "groomingNotes": "High priority. Reduces overwhelming feeling for new users.",
+      "passes": false,
+      "dependencies": [],
+      "useCase": "AI-UX"
+    },
+    {
+      "id": "UX-SIMPLE-002",
+      "category": "ux-simplification",
+      "description": "Action-first dashboard - What to do, not what you have",
+      "phase": 1,
+      "priority": "should",
+      "steps": [
+        "Redesign dashboard around actions, not stats",
+        "Primary: 'Add item' button (huge, prominent)",
+        "Secondary: AI suggestions ('Verify garage items')",
+        "Tertiary: Recent activity feed",
+        "Stats moved to 'Insights' section (not homepage)",
+        "Empty state shows value prop and guided first action"
+      ],
+      "acceptanceCriteria": [
+        "Add item button is most prominent element",
+        "AI suggestions shown when relevant",
+        "Stats not visible on first scroll",
+        "Activity feed shows recent changes",
+        "Dashboard loads in <1 second",
+        "New users understand what to do immediately"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-19",
+      "groomingNotes": "Medium-high priority. Dashboard should drive action, not display data.",
+      "passes": false,
+      "dependencies": [],
+      "useCase": "AI-UX"
+    }
+  ]
+}

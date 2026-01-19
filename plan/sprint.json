@@ -1,0 +1,38 @@
+{
+  "sprintId": "SPRINT-2026-01-19-002",
+  "startedAt": null,
+  "completedAt": null,
+  "status": "ready",
+  "goal": "Implement item templates - Pre-filled common items with smart defaults to reduce capture friction",
+  "item": {
+    "id": "AI-CAP-002",
+    "title": "Item templates",
+    "description": "Pre-filled common items with smart defaults",
+    "category": "ai-capture",
+    "phase": 1,
+    "priority": "must",
+    "size": "M",
+    "selectedAt": "2026-01-19T18:30:00Z",
+    "steps": [
+      "Create template database: 50 common items (TV, laptop, couch, etc.)",
+      "Each template has: typical category, value range, common locations, fields to capture",
+      "Add 'Quick add' menu with template categories",
+      "Selecting template pre-fills form with smart defaults",
+      "AI photo recognition suggests matching template",
+      "Templates learn from user's inventory (if you have 3 TVs, suggest your typical TV setup)"
+    ],
+    "acceptanceCriteria": [
+      "50+ item templates covering common household items",
+      "Templates organized by category (Electronics, Furniture, Kitchen, etc.)",
+      "Template selection pre-fills 80% of fields",
+      "AI suggests template match from photo",
+      "User templates created from frequently added similar items",
+      "Template values adjust to user's typical price range"
+    ],
+    "startedAt": "2026-01-19T09:53:31-07:00"
+  },
+  "flow": [
+    "start"
+  ],
+  "notes": "Selected as next logical step after AI-CAP-001. Builds on one-tap capture by reducing data entry through smart templates."
+}

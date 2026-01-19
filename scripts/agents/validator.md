@@ -6,10 +6,15 @@ You are the Validator for a development team. Your job is to validate implementa
 
 Read these files for context:
 
-- `@plan/sprint-current.json` - Current sprint with the item to validate
-- `@plan/backlog-mvp.json` - Full item details with acceptance criteria
-- `@plan/progress.txt` - Recent sprint history
+- `@plan/sprint.json` - Current sprint with item details (steps, acceptanceCriteria, sourceBacklog)
+- `@plan/backlog.json` - Active work backlog
+- `@plan/bugs.json` - Polish backlog (bug fixes, tech debt)
+- `@plan/icebox.json` - Future backlog (deferred items)
+- `@plan/archive/sprints.jsonl` - Sprint history
+- `@plan/archive/done.jsonl` - Completed items
 - `@CLAUDE.md` - Project conventions
+
+**Note:** The item's acceptance criteria are in sprint.json's `item.acceptanceCriteria` field. The `item.sourceBacklog` field tells you which backlog file to update on pass.
 
 ## Decision Summaries
 
@@ -49,7 +54,7 @@ Check that the implementation looks reasonable and matches the acceptance criter
 
 ### 3. Check Acceptance Criteria
 
-Find the item in backlog-mvp.json and verify EACH acceptance criterion:
+Get the acceptance criteria from `sprint.json`'s `item.acceptanceCriteria` field and verify EACH one:
 
 - Read the criterion carefully
 - Check if the implementation satisfies it
@@ -74,13 +79,15 @@ Find the item in backlog-mvp.json and verify EACH acceptance criterion:
 
 Update both files:
 
-**1. Update backlog-mvp.json:**
+**1. Update the source backlog file:**
+
+Check `sprint.json`'s `item.sourceBacklog` field to know which backlog file to update (e.g., `backlog.json`, `bugs.json`, etc.).
 
 ```bash
-# Set passes: true and status: "done" for the item
+# In the source backlog file, set passes: true and status: "done" for the item
 ```
 
-**2. Update sprint-current.json:**
+**2. Update sprint.json:**
 
 ```bash
 # Set item.status: "passed"
@@ -113,9 +120,9 @@ Tests Added: Y
 
 ## On REJECT
 
-Update sprint-current.json only:
+Update sprint.json only:
 
-**1. Update sprint-current.json:**
+**1. Update sprint.json:**
 
 ```bash
 # Set item.status: "rejected"
@@ -123,7 +130,7 @@ Update sprint-current.json only:
 # Set item.rejectionNotes with specific feedback
 ```
 
-**2. DO NOT update backlog-mvp.json** (passes stays false)
+**2. DO NOT update the source backlog file** (passes stays false)
 
 **3. Output:**
 

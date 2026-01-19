@@ -943,32 +943,6 @@
       "groomingNotes": "Ready for sprint. All dependencies satisfied."
     },
     {
-      "id": "SEC-013",
-      "category": "security",
-      "description": "Remove version info from unauthenticated /api/health",
-      "phase": 8,
-      "useCase": null,
-      "priority": "could",
-      "steps": [
-        "Remove npm_package_version from health endpoint response",
-        "Or require authentication for detailed health info",
-        "Keep basic health status public for monitoring",
-        "Move detailed info to authenticated /api/admin/health"
-      ],
-      "passes": true,
-      "dependencies": [],
-      "acceptanceCriteria": [
-        "Public /api/health returns only status and timestamp",
-        "Version info not exposed to unauthenticated requests",
-        "Monitoring systems can still check health",
-        "Detailed info available to authenticated admins"
-      ],
-      "status": "done",
-      "readyForSprint": true,
-      "groomedAt": "2026-01-12",
-      "groomingNotes": "LOW SECURITY: Reduces information disclosure. XS item."
-    },
-    {
       "id": "SEC-014",
       "category": "security",
       "description": "Implement session token blacklist for logout",
@@ -995,32 +969,6 @@
       "readyForSprint": true,
       "groomedAt": "2026-01-12",
       "groomingNotes": "LOW SECURITY: Enables immediate session revocation. M item."
-    },
-    {
-      "id": "SEC-015",
-      "category": "security",
-      "description": "Add UUID validation on query parameters",
-      "phase": 8,
-      "useCase": null,
-      "priority": "could",
-      "steps": [
-        "Create UUID validation utility function",
-        "Apply to highlight parameter in /search page",
-        "Apply to other ID parameters across API",
-        "Return 400 for invalid UUID format"
-      ],
-      "passes": true,
-      "dependencies": [],
-      "acceptanceCriteria": [
-        "UUID parameters validated before use in queries",
-        "Invalid UUIDs return 400 error",
-        "Valid UUID formats: standard UUID v4",
-        "No database queries attempted with invalid IDs"
-      ],
-      "status": "done",
-      "readyForSprint": true,
-      "groomedAt": "2026-01-12",
-      "groomingNotes": "LOW SECURITY: Prevents unnecessary database queries. XS item."
     },
     {
       "id": "SEC-016",

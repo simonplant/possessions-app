@@ -33,33 +33,39 @@ echo "Project: $PROJECT_ROOT"
 
 # Current sprint metrics
 header "CURRENT SPRINT"
-if [[ -f "$PLAN_DIR/sprint-current.json" ]]; then
-    sprint_id=$(jq -r '.sprintId' "$PLAN_DIR/sprint-current.json")
-    status=$(jq -r '.status' "$PLAN_DIR/sprint-current.json")
-    goal=$(jq -r '.goal' "$PLAN_DIR/sprint-current.json")
+if [[ -f "$PLAN_DIR/sprint.json" ]]; then
+    sprint_id=$(jq -r '.sprintId' "$PLAN_DIR/sprint.json")
+    status=$(jq -r '.status' "$PLAN_DIR/sprint.json")
+    goal=$(jq -r '.goal' "$PLAN_DIR/sprint.json")
 
     echo "Sprint: $sprint_id"
     echo "Status: $status"
     echo "Goal: $goal"
     echo ""
 
-    # Item details with cycle time
-    echo "Items:"
-    jq -r '.items[] | "  \(.id) | \(.status) | Size: \(.size // "N/A") | Cycle: \(.cycleTimeMinutes // "N/A") min"' \
-        "$PLAN_DIR/sprint-current.json"
+    # Current item details
+    if jq -e '.item' "$PLAN_DIR/sprint.json" > /dev/null 2>&1; then
+        echo "Current Item:"
+        jq -r '.item | "  \(.id) | \(.status) | Size: \(.size // "N/A") | Cycle: \(.cycleTimeMinutes // "N/A") min"' \
+            "$PLAN_DIR/sprint.json"
+    else
+        echo "No item in current sprint"
+    fi
 else
     echo "No active sprint"
 fi
 
 # Backlog health
 header "BACKLOG HEALTH"
-if [[ -f "$PLAN_DIR/backlog-mvp.json" ]]; then
-    total=$(jq '[.items[]] | length' "$PLAN_DIR/backlog-mvp.json")
-    done=$(jq '[.items[] | select(.passes == true)] | length' "$PLAN_DIR/backlog-mvp.json")
-    ready=$(jq '[.items[] | select(.readyForSprint == true and .passes != true)] | length' "$PLAN_DIR/backlog-mvp.json")
+if [[ -f "$PLAN_DIR/backlog.json" ]]; then
+    active=$(jq '[.items[]] | length' "$PLAN_DIR/backlog.json")
+    ready=$(jq '[.items[] | select(.readyForSprint == true)] | length' "$PLAN_DIR/backlog.json")
+    bugs=$(jq '[.items[]] | length' "$PLAN_DIR/bugs.json" 2>/dev/null || echo "0")
+    done=$(wc -l < "$PLAN_DIR/archive/done.jsonl" 2>/dev/null || echo "0")
 
-    echo "Total MVP items: $total"
-    echo "Completed: $done ($(( done * 100 / total ))%)"
+    echo "Active items: $active"
+    echo "Bugs/debt: $bugs"
+    echo "Completed: $done"
     echo -e "Ready for sprint: ${GREEN}$ready${NC}"
 
     if [[ $ready -lt 3 ]]; then
@@ -92,39 +98,39 @@ else
     echo "No agent logs found or file empty"
 fi
 
-# Cycle time trends (from completed sprints)
+# Cycle time trends (from sprint history)
 header "CYCLE TIME TRENDS"
-echo "Analyzing completed items from sprint history..."
+SPRINTS_FILE="$PLAN_DIR/archive/sprints.jsonl"
+if [[ -f "$SPRINTS_FILE" && -s "$SPRINTS_FILE" ]]; then
+    count=$(wc -l < "$SPRINTS_FILE")
+    avg=$(jq -s '[.[].cycleMinutes | select(. != null)] | add / length | floor' "$SPRINTS_FILE")
+    min=$(jq -s '[.[].cycleMinutes | select(. != null)] | min' "$SPRINTS_FILE")
+    max=$(jq -s '[.[].cycleMinutes | select(. != null)] | max' "$SPRINTS_FILE")
 
-# Extract cycle times from recent sprints if they exist
-if [[ -f "$PLAN_DIR/sprint-current.json" ]]; then
-    completed_items=$(jq '[.items[] | select(.cycleTimeMinutes != null)]' "$PLAN_DIR/sprint-current.json")
-    count=$(echo "$completed_items" | jq 'length')
+    echo "Completed sprints: $count"
+    echo "Average cycle time: ${avg} min"
+    echo "Min: ${min} min | Max: ${max} min"
 
-    if [[ $count -gt 0 ]]; then
-        avg=$(echo "$completed_items" | jq '[.[].cycleTimeMinutes] | add / length | floor')
-        min=$(echo "$completed_items" | jq '[.[].cycleTimeMinutes] | min')
-        max=$(echo "$completed_items" | jq '[.[].cycleTimeMinutes] | max')
-
-        echo "Items with cycle time: $count"
-        echo "Average: ${avg} min"
-        echo "Min: ${min} min | Max: ${max} min"
-    else
-        echo "No cycle time data yet (sprints need to complete)"
-    fi
+    echo ""
+    echo "Recent sprints:"
+    tail -5 "$SPRINTS_FILE" | jq -r '"\(.date) | \(.itemId) | \(.size) | \(.cycleMinutes) min"'
+else
+    echo "No sprint history yet"
 fi
 
 # Size estimation accuracy (future enhancement)
 header "SIZE ESTIMATION"
-echo "Size distribution in current sprint:"
-if [[ -f "$PLAN_DIR/sprint-current.json" ]]; then
-    jq -r '.items[] | "\(.size // "unestimated"): \(.id)"' "$PLAN_DIR/sprint-current.json"
+echo "Current item size:"
+if [[ -f "$PLAN_DIR/sprint.json" ]] && jq -e '.item' "$PLAN_DIR/sprint.json" > /dev/null 2>&1; then
+    jq -r '.item | "\(.size // "unestimated"): \(.id)"' "$PLAN_DIR/sprint.json"
+else
+    echo "No item in sprint"
 fi
 
 # Summary recommendations
 header "RECOMMENDATIONS"
-if [[ -f "$PLAN_DIR/backlog-mvp.json" ]]; then
-    ready=$(jq '[.items[] | select(.readyForSprint == true and .passes != true)] | length' "$PLAN_DIR/backlog-mvp.json")
+if [[ -f "$PLAN_DIR/backlog.json" ]]; then
+    ready=$(jq '[.items[] | select(.readyForSprint == true)] | length' "$PLAN_DIR/backlog.json")
 
     if [[ $ready -lt 3 ]]; then
         echo "- Run backlog grooming: npm run aishore:groom"

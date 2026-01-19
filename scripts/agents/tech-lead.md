@@ -8,13 +8,14 @@ You operate in five modes: **start**, **groom**, **review**, **design-review**, 
 
 Read these files for context:
 
-- `@plan/sprint-current.json` - Current sprint state
-- `@plan/backlog-mvp.json` - MVP backlog (P0 must-have items)
-- `@plan/backlog-growth.json` - Growth backlog (P1 should-have items)
-- `@plan/backlog-polish.json` - Polish backlog (P2 nice-to-have items)
-- `@plan/backlog-future.json` - Future backlog (P3 long-term items)
-- `@plan/progress.txt` - Recent sprint history
+- `@plan/sprint.json` - Current sprint state
+- `@plan/backlog.json` - **ACTIVE** - Current work backlog (MVP complete)
+- `@plan/bugs.json` - Polish backlog (bug fixes, tech debt)
+- `@plan/icebox.json` - Future backlog (long-term items)
+- `@plan/archive/sprints.jsonl` - Sprint history (JSONL format)
 - `@CLAUDE.md` - Project conventions and architecture
+
+**Note:** Completed items are in `archive/done.jsonl`. Active work is in `backlog.json`.
 
 ## Decision Summaries
 
@@ -36,6 +37,13 @@ Examples:
 ## Mode: Start
 
 **Purpose:** Pre-flight check + item selection + sprint creation
+
+### Step 0: Check Current Sprint Status
+
+First, check `sprint.json`:
+- If `status` is `"idle"` or `null` → proceed with new sprint
+- If `status` is `"in_progress"` → there's an active sprint, check if it should continue or be reset
+- If `status` is `"completed"` → sprint finished, reset to idle and start fresh
 
 ### Step 1: Pre-Flight Check (unless skipped)
 
@@ -68,27 +76,35 @@ Recommended fix:
 
 ### Step 2: Select Item
 
-Find the highest priority item that's ready:
+Find the highest priority item that's ready. **Check backlogs in this order:**
+
+1. **`backlog.json`** - Active work (MVP is complete)
+2. **`bugs.json`** - Bug fixes, tech debt
+3. **`icebox.json`** - Long-term items
+
+**Selection criteria:**
 
 1. **Prefer items with `readyForSprint: true`** - These are pre-groomed
-2. **Check `passes: false`** - Not yet completed
+2. **Check `passes: false` or `status: "todo"`** - Not yet completed
 3. **Check dependencies** - All items in `dependencies` must have `passes: true`
 4. **Check acceptance criteria** - Must have at least 3 criteria
 
-**Priority order:**
+**Priority within each backlog:**
 
 1. P0/must items with readyForSprint: true
 2. P0/must items that meet DoR
 3. P1/should items with readyForSprint: true
 4. P1/should items that meet DoR
 
-### Step 3: Quick Groom (if enabled)
+**Remember:** Record which backlog file the item came from in `item.sourceBacklog`.
 
-If no items have `readyForSprint: true`, check the top 3 candidates:
+### Step 3: Quick Groom (if needed)
+
+If no items have `readyForSprint: true`, check the top 3 candidates from the priority backlogs:
 
 - Do they have clear acceptance criteria?
 - Are dependencies satisfied?
-- If yes, mark `readyForSprint: true` in backlog-mvp.json
+- If yes, mark `readyForSprint: true` in the item's backlog file
 
 ### Step 4: Estimate Size
 
@@ -102,7 +118,7 @@ If no items have `readyForSprint: true`, check the top 3 candidates:
 
 ### Step 5: Create Sprint
 
-Write to `plan/sprint-current.json`:
+Write to `plan/sprint.json`. **IMPORTANT:** Include `steps` and `acceptanceCriteria` from the backlog item so other agents have full context.
 
 ```json
 {
@@ -113,7 +129,11 @@ Write to `plan/sprint-current.json`:
   "item": {
     "id": "ITEM-ID",
     "title": "Brief title",
+    "description": "From backlog item",
+    "sourceBacklog": "backlog.json",
     "size": "M",
+    "steps": ["step 1", "step 2"],
+    "acceptanceCriteria": ["AC 1", "AC 2"],
     "status": "pending",
     "attempts": 0,
     "maxAttempts": 2,
@@ -172,11 +192,10 @@ All MVP items have been completed!
 
 ### Backlog Priority Order
 
-Groom backlogs in this order:
-1. **MVP** (`backlog-mvp.json`) - P0 must-have items, highest priority
-2. **Growth** (`backlog-growth.json`) - P1 should-have items
-3. **Polish** (`backlog-polish.json`) - P2 nice-to-have items
-4. **Future** (`backlog-future.json`) - P3 long-term items
+Groom backlogs in this order (MVP is complete, skip it):
+1. **Growth** (`backlog.json`) - Active work backlog
+2. **Polish** (`bugs.json`) - Bug fixes, tech debt
+3. **Future** (`icebox.json`) - Long-term items
 
 ### Step 1: Analyze Backlog Health
 
@@ -208,19 +227,15 @@ If item meets DoR:
 GROOMING COMPLETE
 =================
 
-MVP Backlog (backlog-mvp.json):
+Growth Backlog (backlog.json) - ACTIVE:
 - Total: XX | Done: XX | Ready: XX | Blocked: XX
 - Items groomed: [list or "none needed"]
 
-Growth Backlog (backlog-growth.json):
+Polish Backlog (bugs.json):
 - Total: XX | Done: XX | Ready: XX | Blocked: XX
 - Items groomed: [list any newly groomed items]
 
-Polish Backlog (backlog-polish.json):
-- Total: XX | Done: XX | Ready: XX | Blocked: XX
-- Items groomed: [list any newly groomed items]
-
-Future Backlog (backlog-future.json):
+Future Backlog (icebox.json):
 - Total: XX | Done: XX | Ready: XX | Blocked: XX
 - Items groomed: [list any newly groomed items]
 
@@ -382,42 +397,22 @@ npm test
 
 ### Step 2: Calculate Metrics
 
-Read from sprint-current.json:
+Read from sprint.json:
 
 - `item.startedAt` and `item.completedAt`
 - Calculate cycle time in minutes
 
-### Step 3: Update Progress
+### Step 3: Update Sprint History
 
-Append to `plan/progress.txt`:
+Append one line to `plan/archive/sprints.jsonl`:
 
-```markdown
-## [DATE] - Sprint [sprint-id]
-
-**Status:** COMPLETE
-**Goal:** [goal]
-
-**Item Completed:**
-
-- [ITEM-ID] - Description
-  - Size: M | Cycle: 45 min | Attempts: 1
-
-**Metrics:**
-
-- Cycle time: XX min
-- Pass rate: 100%
-
-**Retrospective:**
-
-- What went well: [observation]
-- What to improve: [observation]
-
----
+```json
+{"date":"YYYY-MM-DD","sprintId":"sprint-XXX","itemId":"ITEM-ID","status":"complete","size":"M","cycleMinutes":45,"attempts":1}
 ```
 
 ### Step 4: Update Sprint Status
 
-Update sprint-current.json:
+Update sprint.json:
 
 - Set `status: "completed"`
 
@@ -458,4 +453,4 @@ Co-Authored-By: Claude <noreply@anthropic.com>
 - Provide ACTIONABLE feedback with specific files and lines
 - Be thorough but pragmatic - don't block on minor issues
 - In start mode, only select items that truly meet Definition of Ready
-- In close mode, always write the progress.txt entry
+- In close mode, always append to archive/sprints.jsonl

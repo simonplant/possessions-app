@@ -1,0 +1,174 @@
+{"id":"F1-001","category":"foundation","description":"Project scaffolding - Next.js 14 with App Router, TypeScript, Tailwind","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"F1-002","category":"foundation","description":"Local database setup - IndexedDB with Dexie.js for offline-first storage","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"F1-003","category":"foundation","description":"Type definitions - Core TypeScript interfaces for data model","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"F1-004","category":"foundation","description":"Service layer architecture - Base service pattern for data operations","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"A2-001","category":"data","description":"A2: Property CRUD - Create, read, update, delete properties","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"A2-002","category":"data","description":"A2: Location CRUD - Create, read, update, delete locations within properties","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"A2-003","category":"ui","description":"A2: Location setup screen - Create home and rooms","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"B1-001","category":"capture","description":"B1: Camera capture component - Access device camera for photos","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"B1-002","category":"capture","description":"B1: Photo library picker - Select existing photos","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"B1-003","category":"ai","description":"B1: Claude Vision integration - AI item recognition from photos","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"B1-004","category":"data","description":"B1: Item creation service - Create items with photos and metadata","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"B1-005","category":"ui","description":"B1: Capture screen - Main item capture flow UI","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"B1-006","category":"capture","description":"B1: Capture timing optimization - Achieve <10 second capture","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"B3-001","category":"data","description":"B3: Container CRUD - Create, read, update, delete containers","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"B3-002","category":"ui","description":"B3: Container creation screen - Quick container setup","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"D1-001","category":"data","description":"D1: Basic search service - Text search across items","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"D1-002","category":"ui","description":"D1: Search screen - Main search interface","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"E1-001","category":"data","description":"E1: Move item service - Update item location with history","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"E1-002","category":"ui","description":"E1: Move item flow - UI for relocating items","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"UI-001","category":"ui","description":"Navigation shell - Bottom tab navigation for main screens","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"UI-002","category":"ui","description":"Home dashboard - Main landing screen with inventory overview","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"UI-003","category":"ui","description":"Item detail screen - View and edit item information","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"UI-004","category":"ui","description":"Location browser - Navigate location hierarchy","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"A1-002","category":"foundation","description":"A1: Authentication service - Email/password and SSO setup","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"A1-003","category":"ui","description":"A1: Auth screens - Sign up, sign in, password reset","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"F2-001","category":"foundation","description":"Cloud database setup - PostgreSQL with Drizzle ORM","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"F2-002","category":"foundation","description":"API routes - Next.js API layer for data operations","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"F2-003","category":"foundation","description":"Cloud sync service - Sync local data to cloud","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"F2-004","category":"foundation","description":"Photo upload service - Store photos in cloud storage","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"B2-001","category":"capture","description":"B2: Batch capture mode - Rapid multi-photo capture","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"B2-002","category":"ui","description":"B2: Batch review screen - Review and edit batch captures","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"B4-001","category":"capture","description":"B4: Add items to container - Pack items into boxes","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"B8-001","category":"data","description":"B8: Item correction service - Edit with minimal friction","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"B8-002","category":"ui","description":"B8: Inline editing UI - Quick corrections on item detail","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"C1-001","category":"data","description":"C1: Categorization service - Assign and manage categories","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"C1-002","category":"ui","description":"C1: Category picker component - Select from taxonomy","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"D1-003","category":"data","description":"D1: Fuzzy search - Handle typos and synonyms","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"D2-001","category":"ai","description":"D2: Natural language search - 'Where is my X?' queries","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"D2-002","category":"ui","description":"D2: Evidence display - Show proof with search results","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"D3-001","category":"ui","description":"D3: Container detail screen - View container contents","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"E2-001","category":"data","description":"E2: Move container service - Relocate container with contents","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"E2-002","category":"ui","description":"E2: Move container flow - UI for relocating containers","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"A4-001","category":"admin","description":"A4: Settings screen - Privacy, backup, export options","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"WF-001","category":"workflow","description":"F1: Moving project creation - Set up a move","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"C3-001","category":"data","description":"C3: Collections/Projects service - Group items for workflows","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"WF-002","category":"workflow","description":"F2: Packing plan generation - Room-by-room task list","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"WF-003","category":"workflow","description":"F3: Guided packing flow - Pack room into containers","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"WF-004","category":"workflow","description":"F4: Box label generation - Printable labels with QR codes","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"WF-005","category":"workflow","description":"F5: Unpack by priority - Post-move unpacking guide","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"E3-001","category":"data","description":"E3: Unpack container service - Bulk location update","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"E3-002","category":"ui","description":"E3: Unpack flow UI - Bulk relocation interface","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"WF-006","category":"workflow","description":"Move progress dashboard - Overview of move status","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"DATA-001","category":"data","description":"Verification prompts service - Track and prompt for stale data","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"DATA-002","category":"ui","description":"Verification prompt UI - Confirm item locations","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"UI-005","category":"ui","description":"Onboarding flow - First-run experience","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"WF-009","category":"workflow","description":"G1: Storage structure setup - Create unit with zones","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"WF-010","category":"workflow","description":"G2: Storage deposit workflow - Track what goes in","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"WF-011","category":"workflow","description":"G3: Storage retrieve workflow - Find and get items","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"L1-001","category":"admin","description":"L1: Undo service - Track and reverse operations","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"L1-002","category":"ui","description":"L1: Undo UI - Toast with undo action","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"PAY-001","category":"integration","description":"Payment integration - Stripe setup","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"PAY-002","category":"ui","description":"Upgrade screen - Show tiers and checkout","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"PAY-003","category":"foundation","description":"Tier enforcement - Apply limits based on subscription","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"K1-001","category":"export","description":"K1: CSV export - Full inventory export","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"K2-001","category":"export","description":"K2: PDF report - Human-readable inventory with photos","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"K2-002","category":"ui","description":"Export options screen - Choose format and scope","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"H1-001","category":"export","description":"H1: Insurance report - Formatted PDF for claims","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"K4-001","category":"admin","description":"K4: Account deletion - Delete all data","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"HW-002","category":"hardware","description":"Native app wrapper - Capacitor or React Native setup","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"HW-003","category":"hardware","description":"Bluetooth tracker support - Generic BLE integration","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"HW-004","category":"hardware","description":"NFC tag reading - Identify containers via tap","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"HW-008","category":"hardware","description":"App store deployment - iOS and Android submission","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"INT-001","category":"integration","description":"REST API - External access to inventory","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"INT-002","category":"integration","description":"Personal API tokens - User-managed API access","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"INT-003","category":"integration","description":"MCP server - Claude agent integration","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"INT-004","category":"integration","description":"Agent pending actions - Queue modifications for app confirmation","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"DATA-004","category":"data","description":"Multi-user households - Shared inventory","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"UI-008","category":"ui","description":"Item card component - Reusable item display","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"UI-009","category":"ui","description":"Container card component - Reusable container display","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"UI-010","category":"ui","description":"Location picker component - Hierarchical selection","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"DATA-008","category":"data","description":"Search indexing - Fast full-text search","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"DATA-009","category":"data","description":"Recent items service - Track recently accessed","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"INTEG-001","category":"integration","description":"Integration framework - Base architecture for partner connections","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"INTEG-002","category":"integration","description":"Deep linking service - Generate tracked links to partners","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"PROD-INT-001","category":"integration","description":"Product database enrichment - UPC lookup services","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"A11-001","category":"accessibility","description":"Screen reader compatibility - Full ARIA compliance audit and fixes","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"A11-002","category":"accessibility","description":"Color contrast and visual accessibility - WCAG AA compliance","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"A11-003","category":"accessibility","description":"Keyboard navigation - Full keyboard operability without mouse","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"AGENT-UI-001","category":"ui","description":"Agent pending actions UI - Review and approve agent modification requests","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"ONBOARD-003","category":"ui","description":"Privacy messaging - 'You can always leave' transparency","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"CAP-002","category":"capture","description":"Barcode scanning - Product lookup from UPC/EAN","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"DEPLOY-001","category":"foundation","description":"Production Dockerfile - Multi-stage build for cloud deployment","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"DEPLOY-002","category":"foundation","description":"Health check endpoint - Database and Redis connectivity check for load balancers","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"DEPLOY-003","category":"foundation","description":"Security headers middleware - CSP, HSTS, and other security headers","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"DEPLOY-004","category":"foundation","description":"Rate limiting middleware - Redis-backed API rate limiting","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"DEPLOY-005","category":"foundation","description":"Error reporting integration - Connect error-logger to Sentry","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"DEPLOY-006","category":"foundation","description":"Database backup strategy - Automated backup and restore procedures","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"DEPLOY-007","category":"foundation","description":"CI/CD deployment pipeline - GitHub Actions deploy to production","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"DEPLOY-008","category":"foundation","description":"Environment validation - Runtime check for required configuration","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"DEPLOY-009","category":"foundation","description":"Node version enforcement - Ensure consistent Node.js version","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"SEC-001","category":"security","description":"CRITICAL: Remove dangerous email account linking setting","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"SEC-002","category":"security","description":"CRITICAL: Fix timing attack on password reset endpoint","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"SEC-003","category":"security","description":"CRITICAL: Implement fail-closed rate limiting","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"SEC-004","category":"security","description":"Add AUTH_SECRET validation at startup","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"SEC-005","category":"security","description":"Strengthen password requirements","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"SEC-006","category":"security","description":"Add bulk operation array size limits","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"SEC-007","category":"security","description":"Implement URL domain whitelist for external redirects","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"SEC-008","category":"security","description":"Remove unsafe-eval from CSP in production","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"SEC-009","category":"security","description":"Sanitize error messages - don't echo user input","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"SEC-010","category":"security","description":"Validate date string formats in API","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"SEC-011","category":"security","description":"Validate external URLs in listing inputs","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"SEC-012","category":"security","description":"Add URL validation to client-side redirects","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"TEST-001","category":"testing","description":"CRITICAL: Add integration tests for InventoryService","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"TEST-002","category":"testing","description":"CRITICAL: Add tests for password reset API endpoints","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"TEST-003","category":"testing","description":"CRITICAL: Add tests for VisionService (Claude API)","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"TEST-004","category":"testing","description":"HIGH: Add tests for core API routes (/items, /buildings, /containers)","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"TEST-005","category":"testing","description":"HIGH: Add error path coverage across services","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"TEST-006","category":"testing","description":"HIGH: Add end-to-end workflow integration tests","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"TEST-007","category":"testing","description":"Add tests for HistoryService (audit logging)","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"TEST-008","category":"testing","description":"Add tests for InsuranceService","completedAt":"2026-01-19T17:11:48Z","source":"archive"}
+{"id":"CAP-001","category":"capture","description":"QR code scanning - Scan QR codes to identify containers","completedAt":"2026-01-19T17:11:56Z","source":"backlog"}
+{"id":"F1-005","category":"foundation","description":"PWA manifest and service worker - Enable installability","completedAt":"2026-01-19T17:11:56Z","source":"backlog"}
+{"id":"A1-001","category":"admin","description":"A1: Local-only mode - Use app without account","completedAt":"2026-01-19T17:11:56Z","source":"backlog"}
+{"id":"A1-004","category":"admin","description":"A1: Biometric authentication - Face ID / Touch ID for app access","completedAt":"2026-01-19T17:11:56Z","source":"backlog"}
+{"id":"D1-004","category":"ui","description":"D1: Search filters - Filter by location, category, value","completedAt":"2026-01-19T17:11:56Z","source":"backlog"}
+{"id":"F2-005","category":"foundation","description":"Offline mode indicator - Show connectivity and sync status","completedAt":"2026-01-19T17:11:56Z","source":"backlog"}
+{"id":"A3-001","category":"data","description":"A3: Storage unit location - Create and manage storage units","completedAt":"2026-01-19T17:11:56Z","source":"backlog"}
+{"id":"AI-001","category":"ai","description":"AI confidence display - Show suggestion reliability","completedAt":"2026-01-19T17:11:56Z","source":"backlog"}
+{"id":"HW-001","category":"hardware","description":"Network printer support - Print labels via browser","completedAt":"2026-01-19T17:11:56Z","source":"backlog"}
+{"id":"WF-007","category":"workflow","description":"Essentials box feature - First box to unpack","completedAt":"2026-01-19T17:11:56Z","source":"backlog"}
+{"id":"E4-001","category":"data","description":"E4: Loan tracking service - Track lent items","completedAt":"2026-01-19T17:11:56Z","source":"backlog"}
+{"id":"E4-002","category":"ui","description":"E4: Loan management UI - Track who has what","completedAt":"2026-01-19T17:11:56Z","source":"backlog"}
+{"id":"AI-003","category":"ai","description":"Value estimation service - AI-based valuation","completedAt":"2026-01-19T17:11:56Z","source":"backlog"}
+{"id":"WF-008","category":"workflow","description":"F6: Missing items detection - Post-move reconciliation","completedAt":"2026-01-19T17:11:56Z","source":"backlog"}
+{"id":"WF-012","category":"workflow","description":"G4: Storage audit workflow - Verify contents","completedAt":"2026-01-19T17:11:56Z","source":"backlog"}
+{"id":"D4-001","category":"data","description":"D4: Unknown location reconciliation - Clean up unknowns","completedAt":"2026-01-19T17:11:56Z","source":"backlog"}
+{"id":"D4-002","category":"ui","description":"D4: Reconciliation screen - Fast location assignment","completedAt":"2026-01-19T17:11:56Z","source":"backlog"}
+{"id":"B7-001","category":"data","description":"B7: Duplicate detection service - Find potential duplicates","completedAt":"2026-01-19T17:11:56Z","source":"backlog"}
+{"id":"B7-002","category":"ui","description":"B7: Merge duplicates UI - Review and merge","completedAt":"2026-01-19T17:11:56Z","source":"backlog"}
+{"id":"E5-001","category":"data","description":"E5: Lost/stolen marking - Preserve history for claims","completedAt":"2026-01-19T17:11:56Z","source":"backlog"}
+{"id":"E6-001","category":"data","description":"E6: Disposition service - Sell, donate, discard items","completedAt":"2026-01-19T17:11:56Z","source":"backlog"}
+{"id":"E6-002","category":"ui","description":"E6: Dispose flow UI - Record item departure","completedAt":"2026-01-19T17:11:56Z","source":"backlog"}
+{"id":"C2-001","category":"data","description":"C2: Bulk edit service - Multi-item updates","completedAt":"2026-01-19T17:11:56Z","source":"backlog"}
+{"id":"C2-002","category":"ui","description":"C2: Multi-select mode - Select multiple items","completedAt":"2026-01-19T17:11:56Z","source":"backlog"}
+{"id":"UI-006","category":"ui","description":"Empty states - Guide users when no data","completedAt":"2026-01-19T17:11:56Z","source":"backlog"}
+{"id":"UI-007","category":"ui","description":"Error states - Handle failures gracefully","completedAt":"2026-01-19T17:11:56Z","source":"backlog"}
+{"id":"B5-001","category":"capture","description":"B5: Document attachment - Receipts, warranties, manuals","completedAt":"2026-01-19T17:11:56Z","source":"backlog"}
+{"id":"DATA-003","category":"data","description":"Inventory statistics dashboard - Overview metrics","completedAt":"2026-01-19T17:11:56Z","source":"backlog"}
+{"id":"B6-001","category":"capture","description":"B6: CSV import - Bulk import existing inventory","completedAt":"2026-01-19T17:11:56Z","source":"backlog"}
+{"id":"L2-001","category":"data","description":"L2: Sync conflict resolution - Handle merge conflicts","completedAt":"2026-01-19T17:11:56Z","source":"backlog"}
+{"id":"CAP-003","category":"capture","description":"Voice entry - Hands-free item addition via speech","completedAt":"2026-01-19T17:11:56Z","source":"backlog"}
+{"id":"C4-001","category":"data","description":"C4: Condition tracking service - Before/after photos over time","completedAt":"2026-01-19T17:11:56Z","source":"backlog"}
+{"id":"C4-002","category":"ui","description":"C4: Condition update UI - Capture condition changes","completedAt":"2026-01-19T17:11:56Z","source":"backlog"}
+{"id":"AI-004","category":"ai","description":"Natural language chat interface - Conversational inventory queries","completedAt":"2026-01-19T17:11:56Z","source":"backlog"}
+{"id":"WF-013","category":"workflow","description":"Move day checklist - Critical day-of reminders","completedAt":"2026-01-19T17:11:56Z","source":"backlog"}
+{"id":"WF-014","category":"workflow","description":"Loading verification - Confirm containers loaded","completedAt":"2026-01-19T17:11:56Z","source":"backlog"}
+{"id":"DATA-006","category":"data","description":"Item history timeline - Visual audit trail","completedAt":"2026-01-19T17:11:56Z","source":"backlog"}
+{"id":"DATA-007","category":"data","description":"Location history - Where item has been","completedAt":"2026-01-19T17:11:56Z","source":"backlog"}
+{"id":"F1-006","category":"foundation","description":"Error boundary and logging - Global error handling","completedAt":"2026-01-19T17:11:56Z","source":"backlog"}
+{"id":"F1-007","category":"foundation","description":"Loading states and skeletons - Perceived performance","completedAt":"2026-01-19T17:11:56Z","source":"backlog"}
+{"id":"F2-006","category":"foundation","description":"Database seeding - Demo data for testing","completedAt":"2026-01-19T17:11:56Z","source":"backlog"}
+{"id":"WF-016","category":"workflow","description":"Quick add from search - Add item when not found","completedAt":"2026-01-19T17:11:56Z","source":"backlog"}
+{"id":"PERF-001","category":"foundation","description":"Performance monitoring - Track key metrics","completedAt":"2026-01-19T17:11:56Z","source":"backlog"}
+{"id":"A11-006","category":"accessibility","description":"Reduced motion mode - Respect prefers-reduced-motion","completedAt":"2026-01-19T17:11:56Z","source":"backlog"}
+{"id":"PROMPT-001","category":"workflow","description":"Move date reminder prompts - Notify user as move approaches","completedAt":"2026-01-19T17:11:56Z","source":"backlog"}
+{"id":"DRAFT-001","category":"data","description":"Draft item state - Support incomplete items saved with minimal data","completedAt":"2026-01-19T17:11:56Z","source":"backlog"}
+{"id":"DRAFT-002","category":"ui","description":"Draft refinement flow - Prompt to complete incomplete items","completedAt":"2026-01-19T17:11:56Z","source":"backlog"}
+{"id":"CURRENCY-001","category":"data","description":"Data currency scoring - Calculate and display inventory freshness","completedAt":"2026-01-19T17:11:56Z","source":"backlog"}
+{"id":"SEARCH-001","category":"ui","description":"Search confidence display - Show match quality in results","completedAt":"2026-01-19T17:11:56Z","source":"backlog"}
+{"id":"SEARCH-002","category":"ui","description":"One-tap location correction - Quick fix for wrong search results","completedAt":"2026-01-19T17:11:56Z","source":"backlog"}
+{"id":"ONBOARD-001","category":"foundation","description":"Onboarding timing validation - Track and optimize first-run experience","completedAt":"2026-01-19T17:11:56Z","source":"backlog"}
+{"id":"CONTAINER-002","category":"capture","description":"Container external photo - Capture sealed container appearance","completedAt":"2026-01-19T17:11:56Z","source":"backlog"}
+{"id":"SEC-013","category":"security","description":"Remove version info from unauthenticated /api/health","completedAt":"2026-01-19T17:12:04Z","source":"bugs"}
+{"id":"SEC-015","category":"security","description":"Add UUID validation on query parameters","completedAt":"2026-01-19T17:12:04Z","source":"bugs"}

@@ -75,10 +75,9 @@ get_last_review() {
 # Count sprints since last review
 count_recent_sprints() {
     local since="$1"
-    if [[ -n "$since" ]] && [[ -f "$PLAN_DIR/progress.txt" ]]; then
-        # Count "Team Sprint" entries in progress.txt since commit
-        # This is approximate - counts all sprint entries
-        grep -c "Team Sprint" "$PLAN_DIR/progress.txt" 2>/dev/null || echo "0"
+    if [[ -n "$since" ]] && [[ -f "$PLAN_DIR/archive/sprints.jsonl" ]]; then
+        # Count sprint entries in sprints.jsonl
+        wc -l < "$PLAN_DIR/archive/sprints.jsonl" 2>/dev/null || echo "0"
     else
         echo "unknown"
     fi
@@ -117,7 +116,7 @@ git diff --stat $last_review..HEAD
         update_context="
 
 You are authorized to update CLAUDE.md with new patterns you discover.
-You may also add technical debt items to plan/backlog-growth.json."
+You may also add technical debt items to plan/backlog.json."
     else
         update_context="
 
@@ -171,7 +170,7 @@ $full_context"
         --permission-mode acceptEdits \
         --allowedTools "$allowed_tools" \
         --output-format text \
-        -p "@plan/backlog-mvp.json @plan/backlog-growth.json @plan/backlog-meta.json @plan/progress.txt @CLAUDE.md
+        -p "@plan/backlog.json @plan/bugs.json @plan/icebox.json @plan/archive/sprints.jsonl @CLAUDE.md
 $full_prompt" 2>&1 | tee "$output_file"
 
     # Log duration

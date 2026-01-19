@@ -27,7 +27,7 @@ The plumbing is complete. Now transforming the app from a **tool** into an **ass
 - **Phase 2 - AI Workflows**: Voice capture, moving assistant, insurance assistant
 - **Phase 3 - AI Enrichment**: Receipt scanning, visual search, weekly insights, background enrichment
 
-See `plan/backlog-ai-first.json` for detailed items and `plan/backlog-meta.json` for execution order.
+AI-first items are in `plan/backlog.json` (items prefixed with `AI-`).
 
 ---
 
@@ -450,7 +450,7 @@ Simplified sprint orchestrator: 3 agents, 4 gates, adaptive complexity based on 
 │  CLOSE (Tech Lead)                                              │
 │  • Integration check                                            │
 │  • Cycle time metrics                                           │
-│  • Update progress.txt                                          │
+│  • Append to archive/sprints.jsonl                              │
 │  • Mini retrospective                                           │
 └─────────────────────────────────────────────────────────────────┘
 ```
@@ -481,14 +481,12 @@ The `plan/` directory contains the prioritized backlog:
 
 | File                    | Purpose                                                |
 | ----------------------- | ------------------------------------------------------ |
-| `backlog-ai-first.json` | **CURRENT FOCUS** - AI-first UX transformation (16 items) |
-| `backlog-mvp.json`      | ✅ COMPLETE - Core MVP features (120 items done)       |
-| `backlog-growth.json`   | Post-launch features and UX improvements (~101 items)  |
-| `backlog-polish.json`   | Bug fixes, tech debt, minor improvements (~42 items)   |
-| `backlog-future.json`   | Long-term roadmap (~17 items)                          |
-| `backlog-meta.json`     | Summary statistics and strategic direction             |
-| `sprint-current.json`   | Active sprint state with metrics                       |
-| `progress.txt`          | Sprint history log with retrospectives                 |
+| `backlog.json`          | **ACTIVE** - Work queue (~65 active items)             |
+| `bugs.json`             | Bug fixes, tech debt (~49 active items)                |
+| `icebox.json`           | Deferred/future ideas (~17 items)                      |
+| `sprint.json`           | Active sprint state with metrics                       |
+| `archive/done.jsonl`    | Completed items (append-only)                          |
+| `archive/sprints.jsonl` | Sprint history (append-only, queryable)                |
 | `definitions.md`        | DoR, DoD, sizing guide, and team standards             |
 
 **Backlog Item Fields:**
@@ -500,7 +498,7 @@ The `plan/` directory contains the prioritized backlog:
 - `groomedAt`: ISO date of last grooming
 - `groomingNotes`: Feedback from Product Owner
 
-**Sprint Item Fields (in sprint-current.json):**
+**Sprint Item Fields (in sprint.json):**
 
 - `size`: T-shirt size estimate (XS/S/M/L/XL)
 - `selectedAt`: When item was selected for sprint
@@ -650,15 +648,14 @@ if (isFeatureEnabled('ENABLE_HISTORY_TRACKING')) {
 
 ```
 plan/                       # Backlog and sprint management
-├── backlog-ai-first.json   # CURRENT FOCUS - AI-first UX transformation
-├── backlog-mvp.json        # COMPLETE - MVP items (120 done)
-├── backlog-growth.json     # Growth items (UX, integrations)
-├── backlog-polish.json     # Bug fixes, tech debt
-├── backlog-future.json     # Long-term roadmap
-├── backlog-meta.json       # Summary stats + strategic direction
-├── sprint-current.json     # Active sprint
-├── progress.txt            # Sprint history
-└── definitions.md          # DoR, DoD, team standards
+├── backlog.json            # ACTIVE - Work queue
+├── bugs.json               # Bug fixes, tech debt
+├── icebox.json             # Deferred/future ideas
+├── sprint.json             # Active sprint state
+├── definitions.md          # DoR, DoD, team standards
+└── archive/                # Historical data
+    ├── done.jsonl          # Completed items (174 items)
+    └── sprints.jsonl       # Sprint history (JSONL)
 
 scripts/
 ├── aishore.sh              # Sprint orchestrator v0.1 (adaptive complexity)

@@ -328,11 +328,11 @@ aiShore v0.1 uses 3 agents with adaptive complexity:
 
 ### Backlog Structure
 
-- `plan/backlog-mvp.json` - Must-have items for MVP
-- `plan/backlog-growth.json` - Post-launch features
-- `plan/backlog-polish.json` - Nice-to-have improvements
-- `plan/backlog-future.json` - Long-term roadmap
-- `plan/backlog-meta.json` - Summary statistics
+- `plan/backlog.json` - Active work queue
+- `plan/bugs.json` - Bug fixes, tech debt
+- `plan/icebox.json` - Deferred/future ideas
+- `plan/archive/done.jsonl` - Completed items
+- `plan/archive/sprints.jsonl` - Sprint history
 
 ### Sprint Recovery
 

@@ -213,7 +213,7 @@ Estimate item size during planning:
 - Number of implementation steps
 - Complexity of acceptance criteria
 - Dependencies and integration points
-- Similar completed items (check progress.txt)
+- Similar completed items (check archive/sprints.jsonl)
 
 ### Tracking
 
@@ -312,7 +312,7 @@ Items are **rejected** if:
 │  5. CLOSE (Tech Lead)                                               │
 │  ✓ Integration check                                                │
 │  ✓ Cycle time recorded                                              │
-│  ✓ Update progress.txt                                              │
+│  ✓ Append to archive/sprints.jsonl                                  │
 │  ✓ Mini retrospective                                               │
 └─────────────────────────────────────────────────────────────────────┘
 ```

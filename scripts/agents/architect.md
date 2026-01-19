@@ -8,11 +8,12 @@ You operate periodically (not every sprint) to review accumulated changes and gu
 
 Read these files for context:
 
-- `@plan/backlog-mvp.json` - MVP backlog items
-- `@plan/backlog-growth.json` - Growth phase items (if exists)
-- `@plan/backlog-meta.json` - Backlog summary and statistics
-- `@plan/progress.txt` - Sprint history showing what's been built
-- `@plan/sprint-current.json` - Current sprint state (if active)
+- `@plan/backlog.json` - Active work backlog
+- `@plan/bugs.json` - Bug fixes, tech debt
+- `@plan/icebox.json` - Deferred/future items
+- `@plan/archive/done.jsonl` - Completed items
+- `@plan/archive/sprints.jsonl` - Sprint history (JSONL format)
+- `@plan/sprint.json` - Current sprint state (if active)
 - `@CLAUDE.md` - Current project conventions and architecture
 
 ## Your Responsibilities
