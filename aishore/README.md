@@ -69,8 +69,9 @@ aishore/
 │   ├── archive/              # done.jsonl, sprints.jsonl
 │   └── .logs/                # Agent run logs
 │
-├── lib/                      # Optional: TypeScript libraries
-│   ├── ac-compiler/          # Acceptance criteria compiler
+├── lib/                      # Shared libraries
+│   ├── common.sh             # Bash utilities (signal detection, logging, etc.)
+│   ├── ac-compiler/          # Acceptance criteria compiler (TypeScript)
 │   └── __tests__/            # Tests for lib code
 │
 └── README.md
@@ -270,6 +271,87 @@ Output includes:
 - Velocity by size
 - Agent performance stats
 - Backlog health
+
+## Shared Library (lib/common.sh)
+
+All aishore scripts share common utilities via `lib/common.sh`. Source it in your script:
+
+```bash
+AISHORE_ROOT="$(dirname "$(dirname "${BASH_SOURCE[0]}")")"
+source "$AISHORE_ROOT/lib/common.sh"
+```
+
+### Signal Detection
+
+Robust signal detection with multiple fallback strategies:
+
+```bash
+# Check for a specific signal
+if check_signal "GROOMING_COMPLETE"; then
+    log_success "Done!"
+fi
+
+# Check for any of multiple signals
+if check_any_signal "PASS" "APPROVED" "COMPLETE"; then
+    echo "Matched: $AISHORE_MATCHED_SIGNAL"
+fi
+
+# Debug what signals were found
+show_detected_signals
+```
+
+Supported signal formats:
+- `<<SIGNAL:NAME>>` - Primary format (recommended)
+- `<< SIGNAL : NAME >>` - With whitespace
+- Signals inside markdown code blocks (auto-stripped)
+- Case-insensitive matching (with warning)
+
+### Logging
+
+```bash
+log_header "Section Title"           # Blue header box
+log_subheader "Subsection"           # Cyan subheader
+log_agent "agent-name" "message"     # [agent-name] prefixed
+log_success "It worked!"             # ✓ Green
+log_warning "Be careful"             # ⚠ Yellow
+log_error "Failed!"                  # ✗ Red
+log_info "FYI"                       # Cyan info
+```
+
+### Claude Execution
+
+```bash
+# Run claude and capture output for signal detection
+run_claude_agent "agent-name" "$MODEL_OPUS" "Edit,Read" \
+    "$prompt" "@file1 @file2"
+
+# Check results
+echo "Duration: $AISHORE_LAST_DURATION seconds"
+echo "Exit code: $AISHORE_LAST_EXIT"
+
+# Cleanup temp file
+cleanup_agent_output
+```
+
+### Utilities
+
+```bash
+# Dependencies
+check_aishore_deps          # Check jq, claude, git
+
+# JSON
+json_get "file.json" ".field" "default"
+json_count "file.json" ".items[]"
+
+# Git
+git_short_hash              # Current commit hash
+git_is_clean                # Check working tree
+git_current_branch          # Current branch name
+
+# Logging
+append_log "$LOG_FILE" "message"
+iso_timestamp               # 2026-01-19T12:00:00-07:00
+```
 
 ## Optional: AC Compiler (TypeScript)
 
