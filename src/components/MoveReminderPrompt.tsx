@@ -21,7 +21,7 @@ const urgencyStyles = {
   low: {
     border: 'border-blue-200 dark:border-blue-800',
     bg: 'bg-blue-50 dark:bg-blue-950/30',
-    icon: 'bg-blue-100 dark:bg-blue-900 text-blue-600 dark:text-blue-400',
+    icon: 'bg-blue-100 dark:bg-blue-900 text-primary dark:text-blue-400',
     badge: 'bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-300',
   },
   medium: {
@@ -39,7 +39,7 @@ const urgencyStyles = {
   critical: {
     border: 'border-red-200 dark:border-red-800',
     bg: 'bg-red-50 dark:bg-red-950/30',
-    icon: 'bg-red-100 dark:bg-red-900 text-red-600 dark:text-red-400',
+    icon: 'bg-red-100 dark:bg-red-900 text-destructive dark:text-red-400',
     badge: 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-300',
   },
 };

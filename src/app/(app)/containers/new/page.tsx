@@ -83,14 +83,14 @@ export default function NewContainerPage() {
       <div className="mb-6">
         <Link
           href="/containers"
-          className="text-sm text-blue-600 hover:text-blue-500 flex items-center"
+          className="text-sm text-primary hover:text-primary flex items-center"
         >
           ← Back to containers
         </Link>
       </div>
 
-      <div className="bg-white shadow rounded-lg p-6">
-        <h1 className="text-2xl font-bold text-gray-900 mb-6">New Container</h1>
+      <div className="bg-background shadow rounded-lg p-6">
+        <h1 className="text-2xl font-bold text-foreground mb-6">New Container</h1>
 
         {error && (
           <div className="mb-6 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded">
@@ -101,7 +101,7 @@ export default function NewContainerPage() {
         <form onSubmit={handleSubmit} className="space-y-6">
           {/* Name */}
           <div>
-            <label htmlFor="name" className="block text-sm font-medium text-gray-700">
+            <label htmlFor="name" className="block text-sm font-medium text-muted-foreground">
               Name *
             </label>
             <input
@@ -109,20 +109,20 @@ export default function NewContainerPage() {
               name="name"
               id="name"
               required
-              className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md text-gray-900 focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+              className="mt-1 block w-full px-3 py-2 border border-border rounded-md text-foreground focus:outline-none focus:ring-ring focus:border-ring"
               placeholder="e.g., Box 12, Winter Clothes Bin"
             />
           </div>
 
           {/* Type */}
           <div>
-            <label htmlFor="type" className="block text-sm font-medium text-gray-700">
+            <label htmlFor="type" className="block text-sm font-medium text-muted-foreground">
               Type
             </label>
             <select
               name="type"
               id="type"
-              className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md text-gray-900 focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+              className="mt-1 block w-full px-3 py-2 border border-border rounded-md text-foreground focus:outline-none focus:ring-ring focus:border-ring"
             >
               <option value="box">Box</option>
               <option value="bin">Bin</option>
@@ -137,28 +137,28 @@ export default function NewContainerPage() {
 
           {/* Description */}
           <div>
-            <label htmlFor="description" className="block text-sm font-medium text-gray-700">
+            <label htmlFor="description" className="block text-sm font-medium text-muted-foreground">
               Description
             </label>
             <textarea
               name="description"
               id="description"
               rows={3}
-              className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md text-gray-900 focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+              className="mt-1 block w-full px-3 py-2 border border-border rounded-md text-foreground focus:outline-none focus:ring-ring focus:border-ring"
               placeholder="Add details about this container..."
             />
           </div>
 
           {/* Location */}
           <div className="space-y-4">
-            <h3 className="text-sm font-medium text-gray-700">Current Location (Optional)</h3>
+            <h3 className="text-sm font-medium text-muted-foreground">Current Location (Optional)</h3>
 
             <div className="p-4 bg-blue-50 rounded-lg border-l-4 border-blue-500">
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <label
                     htmlFor="propertyId"
-                    className="block text-sm font-medium text-gray-700 mb-1"
+                    className="block text-sm font-medium text-muted-foreground mb-1"
                   >
                     Property
                   </label>
@@ -167,7 +167,7 @@ export default function NewContainerPage() {
                     id="propertyId"
                     value={selectedProperty}
                     onChange={(e) => setSelectedProperty(e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md text-gray-900 focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                    className="w-full px-3 py-2 border border-border rounded-md text-foreground focus:outline-none focus:ring-ring focus:border-ring"
                   >
                     <option value="">None</option>
                     {properties.map((property) => (
@@ -181,7 +181,7 @@ export default function NewContainerPage() {
                 <div>
                   <label
                     htmlFor="locationId"
-                    className="block text-sm font-medium text-gray-700 mb-1"
+                    className="block text-sm font-medium text-muted-foreground mb-1"
                   >
                     Location
                   </label>
@@ -189,7 +189,7 @@ export default function NewContainerPage() {
                     name="locationId"
                     id="locationId"
                     disabled={!selectedProperty}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md text-gray-900 focus:outline-none focus:ring-blue-500 focus:border-blue-500 disabled:bg-gray-100"
+                    className="w-full px-3 py-2 border border-border rounded-md text-foreground focus:outline-none focus:ring-ring focus:border-ring disabled:bg-muted"
                   >
                     <option value="">None</option>
                     {selectedPropertyData?.locations?.map((location) => (
@@ -205,30 +205,30 @@ export default function NewContainerPage() {
 
           {/* Label/QR Code */}
           <div>
-            <label htmlFor="label" className="block text-sm font-medium text-gray-700">
+            <label htmlFor="label" className="block text-sm font-medium text-muted-foreground">
               Label / QR Code
             </label>
             <input
               type="text"
               name="label"
               id="label"
-              className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md text-gray-900 focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+              className="mt-1 block w-full px-3 py-2 border border-border rounded-md text-foreground focus:outline-none focus:ring-ring focus:border-ring"
               placeholder="e.g., QR-12345"
             />
           </div>
 
           {/* State Checkboxes */}
           <div className="space-y-3">
-            <h3 className="text-sm font-medium text-gray-700">State</h3>
+            <h3 className="text-sm font-medium text-muted-foreground">State</h3>
 
             <div className="flex items-center">
               <input
                 type="checkbox"
                 name="isPacked"
                 id="isPacked"
-                className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+                className="h-4 w-4 text-primary focus:ring-ring border-border rounded"
               />
-              <label htmlFor="isPacked" className="ml-2 block text-sm text-gray-700">
+              <label htmlFor="isPacked" className="ml-2 block text-sm text-muted-foreground">
                 Container is packed (contains items)
               </label>
             </div>
@@ -238,9 +238,9 @@ export default function NewContainerPage() {
                 type="checkbox"
                 name="isSealed"
                 id="isSealed"
-                className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+                className="h-4 w-4 text-primary focus:ring-ring border-border rounded"
               />
-              <label htmlFor="isSealed" className="ml-2 block text-sm text-gray-700">
+              <label htmlFor="isSealed" className="ml-2 block text-sm text-muted-foreground">
                 Container is sealed (ready for moving)
               </label>
             </div>
@@ -250,14 +250,14 @@ export default function NewContainerPage() {
           <div className="flex justify-end space-x-3 pt-4">
             <Link
               href="/containers"
-              className="px-4 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50"
+              className="px-4 py-2 border border-border rounded-md text-sm font-medium text-muted-foreground hover:bg-muted"
             >
               Cancel
             </Link>
             <button
               type="submit"
               disabled={loading}
-              className="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-50"
+              className="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-primary hover:bg-primary/90 disabled:opacity-50"
             >
               {loading ? 'Creating...' : 'Create Container'}
             </button>

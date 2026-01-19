@@ -49,7 +49,7 @@ export default async function VerifyPage() {
           <div className="text-sm text-muted-foreground">Need Verification</div>
         </div>
         <div className="bg-card border rounded-lg p-4">
-          <div className="text-2xl font-bold text-red-600">{qualityScore.unknownItems}</div>
+          <div className="text-2xl font-bold text-destructive">{qualityScore.unknownItems}</div>
           <div className="text-sm text-muted-foreground">Unknown Location</div>
         </div>
       </div>

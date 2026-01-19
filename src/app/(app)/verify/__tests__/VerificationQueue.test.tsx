@@ -236,7 +236,7 @@ describe('VerificationQueue', () => {
 
       const movedButton = screen.getByRole('button', { name: /moved/i });
       expect(movedButton).toBeInTheDocument();
-      expect(movedButton).toHaveClass('bg-blue-600');
+      expect(movedButton).toHaveClass('bg-primary');
     });
 
     it("renders Can't Find It button", () => {
@@ -245,7 +245,7 @@ describe('VerificationQueue', () => {
       // aria-label is "Cannot find this item"
       const notFoundButton = screen.getByRole('button', { name: /cannot find/i });
       expect(notFoundButton).toBeInTheDocument();
-      expect(notFoundButton).toHaveClass('bg-red-600');
+      expect(notFoundButton).toHaveClass('bg-destructive');
     });
 
     it('renders Details Wrong button', () => {

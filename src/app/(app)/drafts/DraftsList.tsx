@@ -328,7 +328,7 @@ export function DraftsList({ initialDrafts }: DraftsListProps) {
                                 onClick={() => applyAiSuggestion(draft, 'name')}
                                 title={`Use AI suggestion: ${draft.aiSuggestedName}`}
                               >
-                                <Sparkles className="h-4 w-4 text-blue-500" />
+                                <Sparkles className="h-4 w-4 text-primary" />
                               </Button>
                             )}
                           </div>
@@ -349,7 +349,7 @@ export function DraftsList({ initialDrafts }: DraftsListProps) {
                                 onClick={() => applyAiSuggestion(draft, 'category')}
                                 title={`Use AI suggestion: ${draft.aiSuggestedCategory}`}
                               >
-                                <Sparkles className="h-4 w-4 text-blue-500" />
+                                <Sparkles className="h-4 w-4 text-primary" />
                               </Button>
                             )}
                           </div>
@@ -381,7 +381,7 @@ export function DraftsList({ initialDrafts }: DraftsListProps) {
                             >
                               {draft.name}
                               {draft.aiSuggestedName && draft.name === 'Unlabeled item' && (
-                                <span className="ml-2 text-sm text-blue-600 font-normal not-italic">
+                                <span className="ml-2 text-sm text-primary font-normal not-italic">
                                   <Sparkles className="h-3 w-3 inline mr-1" />
                                   {draft.aiSuggestedName}
                                 </span>
@@ -393,7 +393,7 @@ export function DraftsList({ initialDrafts }: DraftsListProps) {
                               </Badge>
                             )}
                             {!draft.category && draft.aiSuggestedCategory && (
-                              <span className="text-sm text-blue-600 mt-1 inline-flex items-center">
+                              <span className="text-sm text-primary mt-1 inline-flex items-center">
                                 <Sparkles className="h-3 w-3 mr-1" />
                                 {draft.aiSuggestedCategory}
                               </span>

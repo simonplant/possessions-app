@@ -128,17 +128,17 @@ export default function InsuranceReportPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-muted">
       {/* Header */}
-      <div className="bg-white border-b border-gray-200">
+      <div className="bg-background border-b border-border">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div className="flex items-center space-x-4">
-            <Link href="/insurance" className="text-gray-400 hover:text-gray-600">
+            <Link href="/insurance" className="text-muted-foreground hover:text-muted-foreground">
               <ArrowLeft className="h-5 w-5" />
             </Link>
             <div>
-              <h1 className="text-3xl font-bold text-gray-900">Insurance Report</h1>
-              <p className="mt-1 text-gray-600">
+              <h1 className="text-3xl font-bold text-foreground">Insurance Report</h1>
+              <p className="mt-1 text-muted-foreground">
                 Generate inventory reports for insurance purposes
               </p>
             </div>
@@ -148,19 +148,19 @@ export default function InsuranceReportPage() {
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Filters */}
-        <div className="bg-white rounded-lg border border-gray-200 p-6 mb-8">
+        <div className="bg-background rounded-lg border border-border p-6 mb-8">
           <div className="flex items-center space-x-3 mb-4">
-            <Filter className="h-5 w-5 text-gray-400" />
-            <h2 className="text-lg font-semibold text-gray-900">Report Filters</h2>
+            <Filter className="h-5 w-5 text-muted-foreground" />
+            <h2 className="text-lg font-semibold text-foreground">Report Filters</h2>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700">Property</label>
+              <label className="block text-sm font-medium text-muted-foreground">Property</label>
               <select
                 value={filters.propertyId}
                 onChange={(e) => setFilters({ ...filters, propertyId: e.target.value })}
-                className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                className="mt-1 block w-full px-3 py-2 border border-border rounded-md focus:ring-ring focus:border-ring sm:text-sm"
               >
                 <option value="">All Properties</option>
                 {properties.map((p) => (
@@ -172,27 +172,27 @@ export default function InsuranceReportPage() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700">Category</label>
+              <label className="block text-sm font-medium text-muted-foreground">Category</label>
               <input
                 type="text"
                 value={filters.category}
                 onChange={(e) => setFilters({ ...filters, category: e.target.value })}
-                className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                className="mt-1 block w-full px-3 py-2 border border-border rounded-md focus:ring-ring focus:border-ring sm:text-sm"
                 placeholder="e.g., Electronics"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700">Minimum Value</label>
+              <label className="block text-sm font-medium text-muted-foreground">Minimum Value</label>
               <div className="mt-1 relative rounded-md shadow-sm">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <span className="text-gray-500 sm:text-sm">$</span>
+                  <span className="text-muted-foreground sm:text-sm">$</span>
                 </div>
                 <input
                   type="number"
                   value={filters.minValue}
                   onChange={(e) => setFilters({ ...filters, minValue: e.target.value })}
-                  className="block w-full pl-7 pr-3 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                  className="block w-full pl-7 pr-3 py-2 border border-border rounded-md focus:ring-ring focus:border-ring sm:text-sm"
                   placeholder="0"
                 />
               </div>
@@ -202,7 +202,7 @@ export default function InsuranceReportPage() {
               <button
                 onClick={generateReport}
                 disabled={loading}
-                className="w-full px-4 py-2 bg-blue-600 text-white rounded-md font-medium hover:bg-blue-700 disabled:opacity-50 flex items-center justify-center"
+                className="w-full px-4 py-2 bg-primary text-white rounded-md font-medium hover:bg-primary/90 disabled:opacity-50 flex items-center justify-center"
               >
                 {loading ? (
                   <Loader2 className="h-5 w-5 animate-spin" />
@@ -222,26 +222,26 @@ export default function InsuranceReportPage() {
           <>
             {/* Summary Cards */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-              <div className="bg-white rounded-lg border border-gray-200 p-6">
-                <p className="text-sm font-medium text-gray-500">Total Items</p>
-                <p className="text-3xl font-bold text-gray-900 mt-1">{report.totalItems}</p>
+              <div className="bg-background rounded-lg border border-border p-6">
+                <p className="text-sm font-medium text-muted-foreground">Total Items</p>
+                <p className="text-3xl font-bold text-foreground mt-1">{report.totalItems}</p>
               </div>
-              <div className="bg-white rounded-lg border border-gray-200 p-6">
-                <p className="text-sm font-medium text-gray-500">Total Value</p>
-                <p className="text-3xl font-bold text-gray-900 mt-1">
+              <div className="bg-background rounded-lg border border-border p-6">
+                <p className="text-sm font-medium text-muted-foreground">Total Value</p>
+                <p className="text-3xl font-bold text-foreground mt-1">
                   {formatCurrency(report.totalValue)}
                 </p>
               </div>
-              <div className="bg-white rounded-lg border border-gray-200 p-6 flex items-center justify-between">
+              <div className="bg-background rounded-lg border border-border p-6 flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-medium text-gray-500">Generated</p>
-                  <p className="text-lg font-medium text-gray-900 mt-1">
+                  <p className="text-sm font-medium text-muted-foreground">Generated</p>
+                  <p className="text-lg font-medium text-foreground mt-1">
                     {new Date(report.generatedAt).toLocaleString()}
                   </p>
                 </div>
                 <button
                   onClick={downloadCSV}
-                  className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg"
+                  className="p-2 text-primary hover:bg-blue-50 rounded-lg"
                   title="Download CSV"
                 >
                   <Download className="h-6 w-6" />
@@ -251,18 +251,18 @@ export default function InsuranceReportPage() {
 
             {/* Category Summary */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-              <div className="bg-white rounded-lg border border-gray-200 p-6">
-                <h3 className="text-lg font-semibold text-gray-900 mb-4">By Category</h3>
+              <div className="bg-background rounded-lg border border-border p-6">
+                <h3 className="text-lg font-semibold text-foreground mb-4">By Category</h3>
                 <div className="space-y-3">
                   {Object.entries(report.summary.byCategory)
                     .sort((a, b) => b[1].value - a[1].value)
                     .map(([category, data]) => (
                       <div key={category} className="flex items-center justify-between">
                         <div>
-                          <span className="text-sm font-medium text-gray-900">{category}</span>
-                          <span className="text-sm text-gray-500 ml-2">({data.count} items)</span>
+                          <span className="text-sm font-medium text-foreground">{category}</span>
+                          <span className="text-sm text-muted-foreground ml-2">({data.count} items)</span>
                         </div>
-                        <span className="text-sm font-medium text-gray-900">
+                        <span className="text-sm font-medium text-foreground">
                           {formatCurrency(data.value)}
                         </span>
                       </div>
@@ -270,18 +270,18 @@ export default function InsuranceReportPage() {
                 </div>
               </div>
 
-              <div className="bg-white rounded-lg border border-gray-200 p-6">
-                <h3 className="text-lg font-semibold text-gray-900 mb-4">By Location</h3>
+              <div className="bg-background rounded-lg border border-border p-6">
+                <h3 className="text-lg font-semibold text-foreground mb-4">By Location</h3>
                 <div className="space-y-3 max-h-64 overflow-y-auto">
                   {Object.entries(report.summary.byLocation)
                     .sort((a, b) => b[1].value - a[1].value)
                     .map(([location, data]) => (
                       <div key={location} className="flex items-center justify-between">
                         <div className="truncate mr-4">
-                          <span className="text-sm font-medium text-gray-900">{location}</span>
-                          <span className="text-sm text-gray-500 ml-2">({data.count})</span>
+                          <span className="text-sm font-medium text-foreground">{location}</span>
+                          <span className="text-sm text-muted-foreground ml-2">({data.count})</span>
                         </div>
-                        <span className="text-sm font-medium text-gray-900 whitespace-nowrap">
+                        <span className="text-sm font-medium text-foreground whitespace-nowrap">
                           {formatCurrency(data.value)}
                         </span>
                       </div>
@@ -291,50 +291,50 @@ export default function InsuranceReportPage() {
             </div>
 
             {/* Items Table */}
-            <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
-              <div className="px-6 py-4 border-b border-gray-200">
-                <h3 className="text-lg font-semibold text-gray-900">Item Details</h3>
+            <div className="bg-background rounded-lg border border-border overflow-hidden">
+              <div className="px-6 py-4 border-b border-border">
+                <h3 className="text-lg font-semibold text-foreground">Item Details</h3>
               </div>
               <div className="overflow-x-auto">
                 <table className="min-w-full divide-y divide-gray-200">
-                  <thead className="bg-gray-50">
+                  <thead className="bg-muted">
                     <tr>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      <th className="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">
                         Item
                       </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      <th className="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">
                         Category
                       </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      <th className="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">
                         Value
                       </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      <th className="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">
                         Location
                       </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      <th className="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">
                         Status
                       </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      <th className="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">
                         Photos
                       </th>
                     </tr>
                   </thead>
-                  <tbody className="bg-white divide-y divide-gray-200">
+                  <tbody className="bg-background divide-y divide-gray-200">
                     {report.items.map((item, idx) => (
-                      <tr key={idx} className="hover:bg-gray-50">
+                      <tr key={idx} className="hover:bg-muted">
                         <td className="px-6 py-4">
-                          <div className="text-sm font-medium text-gray-900">{item.name}</div>
+                          <div className="text-sm font-medium text-foreground">{item.name}</div>
                           {item.description && (
-                            <div className="text-sm text-gray-500 truncate max-w-xs">
+                            <div className="text-sm text-muted-foreground truncate max-w-xs">
                               {item.description}
                             </div>
                           )}
                         </td>
-                        <td className="px-6 py-4 text-sm text-gray-500">{item.category || '-'}</td>
-                        <td className="px-6 py-4 text-sm font-medium text-gray-900">
+                        <td className="px-6 py-4 text-sm text-muted-foreground">{item.category || '-'}</td>
+                        <td className="px-6 py-4 text-sm font-medium text-foreground">
                           {formatCurrency(item.value)}
                         </td>
-                        <td className="px-6 py-4 text-sm text-gray-500 max-w-xs truncate">
+                        <td className="px-6 py-4 text-sm text-muted-foreground max-w-xs truncate">
                           {item.location}
                         </td>
                         <td className="px-6 py-4">
@@ -350,12 +350,12 @@ export default function InsuranceReportPage() {
                         </td>
                         <td className="px-6 py-4">
                           {item.images.length > 0 ? (
-                            <div className="flex items-center text-sm text-gray-500">
+                            <div className="flex items-center text-sm text-muted-foreground">
                               <ImageIcon className="h-4 w-4 mr-1" />
                               {item.images.length}
                             </div>
                           ) : (
-                            <span className="text-sm text-gray-400">-</span>
+                            <span className="text-sm text-muted-foreground">-</span>
                           )}
                         </td>
                       </tr>

@@ -47,7 +47,7 @@ export function PrivacyScreen({ onAccept, onDecline }: PrivacyScreenProps) {
 
         <div className="flex items-start gap-4 p-4 bg-muted rounded-lg">
           <div className="shrink-0 w-10 h-10 rounded-full bg-red-100 dark:bg-red-900/30 flex items-center justify-center">
-            <Trash2 className="h-5 w-5 text-red-600 dark:text-red-400" />
+            <Trash2 className="h-5 w-5 text-destructive dark:text-red-400" />
           </div>
           <div>
             <p className="font-medium">Delete anytime</p>
@@ -60,7 +60,7 @@ export function PrivacyScreen({ onAccept, onDecline }: PrivacyScreenProps) {
 
         <div className="flex items-start gap-4 p-4 bg-muted rounded-lg">
           <div className="shrink-0 w-10 h-10 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
-            <Shield className="h-5 w-5 text-blue-600 dark:text-blue-400" />
+            <Shield className="h-5 w-5 text-primary dark:text-blue-400" />
           </div>
           <div>
             <p className="font-medium">No lock-in</p>
@@ -113,7 +113,7 @@ export function PrivacyScreen({ onAccept, onDecline }: PrivacyScreenProps) {
           <button
             type="button"
             onClick={onDecline}
-            className="py-3 px-6 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary min-h-[44px]"
+            className="py-3 px-6 border border-border rounded-md shadow-sm text-sm font-medium text-muted-foreground bg-background hover:bg-muted focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary min-h-[44px]"
           >
             Back
           </button>

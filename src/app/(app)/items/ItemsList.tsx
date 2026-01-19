@@ -125,7 +125,7 @@ export function ItemsList({
             </span>
             <button
               onClick={() => setSelectedItems(new Set())}
-              className="text-sm text-blue-600 hover:text-blue-800"
+              className="text-sm text-primary hover:text-blue-800"
             >
               Clear selection
             </button>
@@ -140,7 +140,7 @@ export function ItemsList({
                 setBulkLocationType('');
                 setBulkLocationId('');
               }}
-              className="px-3 py-2 border border-gray-300 rounded-md text-sm text-gray-900 focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+              className="px-3 py-2 border border-border rounded-md text-sm text-foreground focus:outline-none focus:ring-ring focus:border-ring"
             >
               <option value="">Select action...</option>
               <option value="updateState">Change State</option>
@@ -152,7 +152,7 @@ export function ItemsList({
               <select
                 value={bulkStatus}
                 onChange={(e) => setBulkStatus(e.target.value)}
-                className="px-3 py-2 border border-gray-300 rounded-md text-sm text-gray-900 focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                className="px-3 py-2 border border-border rounded-md text-sm text-foreground focus:outline-none focus:ring-ring focus:border-ring"
               >
                 <option value="">Select state...</option>
                 <option value="ACTIVE">Active</option>
@@ -172,7 +172,7 @@ export function ItemsList({
                     setBulkLocationType(e.target.value);
                     setBulkLocationId('');
                   }}
-                  className="px-3 py-2 border border-gray-300 rounded-md text-sm text-gray-900 focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                  className="px-3 py-2 border border-border rounded-md text-sm text-foreground focus:outline-none focus:ring-ring focus:border-ring"
                 >
                   <option value="">Select location type...</option>
                   <option value="location">Location</option>
@@ -183,7 +183,7 @@ export function ItemsList({
                   <select
                     value={bulkLocationId}
                     onChange={(e) => setBulkLocationId(e.target.value)}
-                    className="px-3 py-2 border border-gray-300 rounded-md text-sm text-gray-900 focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                    className="px-3 py-2 border border-border rounded-md text-sm text-foreground focus:outline-none focus:ring-ring focus:border-ring"
                   >
                     <option value="">Select location...</option>
                     {buildings.flatMap((building) =>
@@ -200,7 +200,7 @@ export function ItemsList({
                   <select
                     value={bulkLocationId}
                     onChange={(e) => setBulkLocationId(e.target.value)}
-                    className="px-3 py-2 border border-gray-300 rounded-md text-sm text-gray-900 focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                    className="px-3 py-2 border border-border rounded-md text-sm text-foreground focus:outline-none focus:ring-ring focus:border-ring"
                   >
                     <option value="">Select container...</option>
                     {containers.map((container) => (
@@ -221,7 +221,7 @@ export function ItemsList({
                 (bulkAction === 'updateStatus' && !bulkStatus) ||
                 (bulkAction === 'moveToLocation' && (!bulkLocationType || !bulkLocationId))
               }
-              className="px-4 py-2 bg-blue-600 text-white rounded-md text-sm font-medium hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="px-4 py-2 bg-primary text-white rounded-md text-sm font-medium hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {loading ? 'Processing...' : 'Apply Action'}
             </button>
@@ -231,29 +231,29 @@ export function ItemsList({
 
       {/* Items List */}
       {items.length > 0 ? (
-        <div className="bg-white shadow rounded-lg overflow-hidden">
+        <div className="bg-background shadow rounded-lg overflow-hidden">
           <ul className="divide-y divide-gray-200">
-            <li className="bg-gray-50 px-6 py-3">
+            <li className="bg-muted px-6 py-3">
               <div className="flex items-center">
                 <input
                   type="checkbox"
                   checked={selectedItems.size === items.length}
                   onChange={toggleAll}
-                  className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded cursor-pointer"
+                  className="h-4 w-4 text-primary focus:ring-ring border-border rounded cursor-pointer"
                 />
-                <span className="ml-3 text-sm font-medium text-gray-700">Select all</span>
+                <span className="ml-3 text-sm font-medium text-muted-foreground">Select all</span>
               </div>
             </li>
             {items.map((item) => {
               const isDraft = item.state === 'DRAFT';
               return (
-              <li key={item.id} className={`hover:bg-gray-50 ${isDraft ? 'border-l-4 border-dashed border-l-amber-400 bg-amber-50/30' : ''}`}>
+              <li key={item.id} className={`hover:bg-muted ${isDraft ? 'border-l-4 border-dashed border-l-amber-400 bg-amber-50/30' : ''}`}>
                 <div className="flex items-center px-6 py-4">
                   <input
                     type="checkbox"
                     checked={selectedItems.has(item.id)}
                     onChange={() => toggleItem(item.id)}
-                    className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded cursor-pointer"
+                    className="h-4 w-4 text-primary focus:ring-ring border-border rounded cursor-pointer"
                     onClick={(e) => e.stopPropagation()}
                   />
                   <Link
@@ -264,18 +264,18 @@ export function ItemsList({
                       <div className="flex items-center space-x-3">
                         <div className="flex-shrink-0">
                           {item.images && (item.images as string[]).length > 0 ? (
-                            <div className="h-12 w-12 bg-gray-200 rounded flex items-center justify-center text-2xl">
+                            <div className="h-12 w-12 bg-muted rounded flex items-center justify-center text-2xl">
                               📷
                             </div>
                           ) : (
-                            <div className="h-12 w-12 bg-gray-100 rounded flex items-center justify-center text-2xl">
+                            <div className="h-12 w-12 bg-muted rounded flex items-center justify-center text-2xl">
                               📦
                             </div>
                           )}
                         </div>
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2">
-                            <p className="text-sm font-medium text-gray-900 truncate">{item.name}</p>
+                            <p className="text-sm font-medium text-foreground truncate">{item.name}</p>
                             {isDraft && (
                               <span className="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium bg-amber-100 text-amber-800 border border-dashed border-amber-400">
                                 Draft
@@ -283,7 +283,7 @@ export function ItemsList({
                             )}
                           </div>
                           <div className="flex items-center space-x-2 mt-1">
-                            <p className="text-sm text-gray-500 truncate">
+                            <p className="text-sm text-muted-foreground truncate">
                               {item.category || 'Uncategorized'}
                               {item.quantity && ` • Qty: ${item.quantity}`}
                             </p>
@@ -314,13 +314,13 @@ export function ItemsList({
                     </div>
                     <div className="ml-4 flex-shrink-0 flex items-center space-x-4">
                       <div className="text-right">
-                        <p className="text-sm font-medium text-gray-900">
+                        <p className="text-sm font-medium text-foreground">
                           {item.state?.replace('_', ' ') || 'Unknown'}
                         </p>
-                        {item.value && <p className="text-sm text-gray-500">${item.value}</p>}
+                        {item.value && <p className="text-sm text-muted-foreground">${item.value}</p>}
                       </div>
                       <svg
-                        className="h-5 w-5 text-gray-400"
+                        className="h-5 w-5 text-muted-foreground"
                         fill="none"
                         strokeLinecap="round"
                         strokeLinejoin="round"
@@ -334,7 +334,7 @@ export function ItemsList({
                   </Link>
                 </div>
                 {item.description && (
-                  <p className="ml-14 px-6 pb-4 text-sm text-gray-600 truncate">
+                  <p className="ml-14 px-6 pb-4 text-sm text-muted-foreground truncate">
                     {item.description}
                   </p>
                 )}

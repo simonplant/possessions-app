@@ -194,36 +194,36 @@ export default function LocationSetupPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-gray-600">Loading...</div>
+      <div className="min-h-screen bg-muted flex items-center justify-center">
+        <div className="text-muted-foreground">Loading...</div>
       </div>
     );
   }
 
   if (!building) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-red-600">{error || 'Building not found'}</div>
+      <div className="min-h-screen bg-muted flex items-center justify-center">
+        <div className="text-destructive">{error || 'Building not found'}</div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-muted">
       {/* Header */}
-      <div className="bg-white border-b border-gray-200">
+      <div className="bg-background border-b border-border">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div className="flex items-center gap-4">
             <Link
               href={`/buildings/${params.id}`}
-              className="p-2 hover:bg-gray-100 rounded-lg transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center"
+              className="p-2 hover:bg-muted rounded-lg transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center"
               aria-label="Back to building"
             >
               <ArrowLeft className="w-5 h-5" />
             </Link>
             <div>
-              <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">Set Up Locations</h1>
-              <p className="mt-1 text-gray-600">
+              <h1 className="text-2xl sm:text-3xl font-bold text-foreground">Set Up Locations</h1>
+              <p className="mt-1 text-muted-foreground">
                 Add rooms and areas to <span className="font-medium">{building.name}</span>
               </p>
             </div>
@@ -245,9 +245,9 @@ export default function LocationSetupPage() {
         )}
 
         {/* Room Presets */}
-        <div className="bg-white rounded-lg border border-gray-200 p-6 mb-6">
-          <h2 className="text-lg font-semibold text-gray-900 mb-4">Quick Add Common Rooms</h2>
-          <p className="text-sm text-gray-600 mb-4">Tap to add rooms to your building</p>
+        <div className="bg-background rounded-lg border border-border p-6 mb-6">
+          <h2 className="text-lg font-semibold text-foreground mb-4">Quick Add Common Rooms</h2>
+          <p className="text-sm text-muted-foreground mb-4">Tap to add rooms to your building</p>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             {ROOM_PRESETS.map((preset) => {
@@ -263,13 +263,13 @@ export default function LocationSetupPage() {
                     ${
                       isAdded
                         ? 'bg-blue-50 border-blue-300 text-blue-700'
-                        : 'border-gray-200 hover:border-blue-300 hover:bg-blue-50 text-gray-700'
+                        : 'border-border hover:border-blue-300 hover:bg-blue-50 text-muted-foreground'
                     }
                   `}
                   aria-label={isAdded ? `${preset.name} added` : `Add ${preset.name}`}
                   aria-pressed={isAdded}
                 >
-                  <div className={isAdded ? 'text-blue-600' : 'text-gray-500'}>
+                  <div className={isAdded ? 'text-primary' : 'text-muted-foreground'}>
                     {isAdded ? <Check className="w-5 h-5" /> : preset.icon}
                   </div>
                   <span className="text-sm font-medium text-center">{preset.name}</span>
@@ -280,13 +280,13 @@ export default function LocationSetupPage() {
         </div>
 
         {/* Custom Location */}
-        <div className="bg-white rounded-lg border border-gray-200 p-6 mb-6">
-          <h2 className="text-lg font-semibold text-gray-900 mb-4">Add Custom Location</h2>
+        <div className="bg-background rounded-lg border border-border p-6 mb-6">
+          <h2 className="text-lg font-semibold text-foreground mb-4">Add Custom Location</h2>
 
           {!showCustomForm ? (
             <button
               onClick={() => setShowCustomForm(true)}
-              className="flex items-center gap-2 px-4 py-3 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors min-h-[44px]"
+              className="flex items-center gap-2 px-4 py-3 text-primary hover:bg-blue-50 rounded-lg transition-colors min-h-[44px]"
             >
               <Plus className="w-5 h-5" />
               <span>Add custom room or area</span>
@@ -296,7 +296,7 @@ export default function LocationSetupPage() {
               <div>
                 <label
                   htmlFor="customName"
-                  className="block text-sm font-medium text-gray-700 mb-2"
+                  className="block text-sm font-medium text-muted-foreground mb-2"
                 >
                   Location Name *
                 </label>
@@ -305,7 +305,7 @@ export default function LocationSetupPage() {
                   type="text"
                   value={customName}
                   onChange={(e) => setCustomName(e.target.value)}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent min-h-[44px]"
+                  className="w-full px-4 py-2 border border-border rounded-lg focus:ring-2 focus:ring-ring focus:border-transparent min-h-[44px]"
                   placeholder="e.g., Guest Bedroom, Pantry, Shed"
                   autoFocus
                 />
@@ -314,7 +314,7 @@ export default function LocationSetupPage() {
               <div>
                 <label
                   htmlFor="customFloor"
-                  className="block text-sm font-medium text-gray-700 mb-2"
+                  className="block text-sm font-medium text-muted-foreground mb-2"
                 >
                   Floor (optional)
                 </label>
@@ -322,7 +322,7 @@ export default function LocationSetupPage() {
                   id="customFloor"
                   value={customFloor}
                   onChange={(e) => setCustomFloor(e.target.value)}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent min-h-[44px]"
+                  className="w-full px-4 py-2 border border-border rounded-lg focus:ring-2 focus:ring-ring focus:border-transparent min-h-[44px]"
                 >
                   <option value="">Select floor...</option>
                   {FLOOR_OPTIONS.map((floor) => (
@@ -340,14 +340,14 @@ export default function LocationSetupPage() {
                     setCustomName('');
                     setCustomFloor('');
                   }}
-                  className="px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg transition-colors min-h-[44px]"
+                  className="px-4 py-2 text-muted-foreground hover:bg-muted rounded-lg transition-colors min-h-[44px]"
                 >
                   Cancel
                 </button>
                 <button
                   onClick={addCustomLocation}
                   disabled={!customName.trim()}
-                  className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed min-h-[44px]"
+                  className="px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed min-h-[44px]"
                 >
                   Add Location
                 </button>
@@ -358,8 +358,8 @@ export default function LocationSetupPage() {
 
         {/* Pending Locations List */}
         {pendingLocations.length > 0 && (
-          <div className="bg-white rounded-lg border border-gray-200 p-6 mb-6">
-            <h2 className="text-lg font-semibold text-gray-900 mb-4">
+          <div className="bg-background rounded-lg border border-border p-6 mb-6">
+            <h2 className="text-lg font-semibold text-foreground mb-4">
               Locations to Add ({pendingLocations.length})
             </h2>
 
@@ -367,23 +367,23 @@ export default function LocationSetupPage() {
               {pendingLocations.map((location) => (
                 <li
                   key={location.id}
-                  className="flex items-center justify-between p-3 bg-gray-50 rounded-lg"
+                  className="flex items-center justify-between p-3 bg-muted rounded-lg"
                 >
                   <div className="flex items-center gap-3">
-                    <MapPin className="w-4 h-4 text-blue-600" />
+                    <MapPin className="w-4 h-4 text-primary" />
                     <div>
-                      <span className="font-medium text-gray-900">{location.name}</span>
+                      <span className="font-medium text-foreground">{location.name}</span>
                       {location.floor && (
-                        <span className="text-sm text-gray-500 ml-2">({location.floor})</span>
+                        <span className="text-sm text-muted-foreground ml-2">({location.floor})</span>
                       )}
                       {location.isCustom && (
-                        <span className="text-xs text-blue-600 ml-2">Custom</span>
+                        <span className="text-xs text-primary ml-2">Custom</span>
                       )}
                     </div>
                   </div>
                   <button
                     onClick={() => removeLocation(location.id)}
-                    className="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center"
+                    className="p-2 text-muted-foreground hover:text-destructive hover:bg-red-50 rounded transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center"
                     aria-label={`Remove ${location.name}`}
                   >
                     <X className="w-4 h-4" />
@@ -398,7 +398,7 @@ export default function LocationSetupPage() {
         <div className="flex flex-col sm:flex-row gap-3 sm:justify-between">
           <button
             onClick={handleSkip}
-            className="px-4 py-3 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors min-h-[44px] order-2 sm:order-1"
+            className="px-4 py-3 text-muted-foreground hover:bg-muted rounded-lg transition-colors min-h-[44px] order-2 sm:order-1"
           >
             Skip for now
           </button>
@@ -406,7 +406,7 @@ export default function LocationSetupPage() {
           <button
             onClick={handleSave}
             disabled={saving}
-            className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed min-h-[44px] order-1 sm:order-2"
+            className="px-6 py-3 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed min-h-[44px] order-1 sm:order-2"
           >
             {saving
               ? 'Saving...'

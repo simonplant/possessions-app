@@ -277,17 +277,17 @@ export default function LoadingVerificationPage() {
 
   if (loading && !state) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-gray-600">Loading verification state...</div>
+      <div className="min-h-screen bg-muted flex items-center justify-center">
+        <div className="text-muted-foreground">Loading verification state...</div>
       </div>
     );
   }
 
   if (error) {
     return (
-      <div className="min-h-screen bg-gray-50 flex flex-col items-center justify-center gap-4">
-        <div className="text-red-600">{error}</div>
-        <button onClick={() => router.push('/moves')} className="text-blue-600 hover:underline">
+      <div className="min-h-screen bg-muted flex flex-col items-center justify-center gap-4">
+        <div className="text-destructive">{error}</div>
+        <button onClick={() => router.push('/moves')} className="text-primary hover:underline">
           Back to moves
         </button>
       </div>
@@ -302,7 +302,7 @@ export default function LoadingVerificationPage() {
   const loadedContainers = state.containers.filter((c) => c.status === 'loaded');
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-muted">
       {/* QR Scanner Modal */}
       {showScanner && (
         <QRScanner onScan={handleQRScan} onClose={() => setShowScanner(false)} autoClose={true} />
@@ -314,7 +314,7 @@ export default function LoadingVerificationPage() {
           className={`fixed top-4 left-1/2 -translate-x-1/2 z-50 px-4 py-3 rounded-lg shadow-lg flex items-center gap-2 ${
             scanFeedback.type === 'success'
               ? 'bg-green-600 text-white'
-              : 'bg-red-600 text-white'
+              : 'bg-destructive text-white'
           }`}
         >
           {scanFeedback.type === 'success' ? (
@@ -327,23 +327,23 @@ export default function LoadingVerificationPage() {
       )}
 
       {/* Header */}
-      <div className="bg-white border-b border-gray-200">
+      <div className="bg-background border-b border-border">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div className="flex items-center gap-4 mb-4">
             <Link
               href={`/moves/${params.id}`}
-              className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+              className="p-2 hover:bg-muted rounded-lg transition-colors"
             >
               <ArrowLeft className="w-5 h-5" />
             </Link>
             <div className="flex-1">
-              <h1 className="text-2xl font-bold text-gray-900">Loading Verification</h1>
-              <p className="text-sm text-gray-600 mt-1">{state.projectName}</p>
+              <h1 className="text-2xl font-bold text-foreground">Loading Verification</h1>
+              <p className="text-sm text-muted-foreground mt-1">{state.projectName}</p>
             </div>
 
             <button
               onClick={() => loadState()}
-              className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+              className="p-2 hover:bg-muted rounded-lg transition-colors"
               title="Refresh"
             >
               <RefreshCw className={`w-5 h-5 ${loading ? 'animate-spin' : ''}`} />
@@ -351,7 +351,7 @@ export default function LoadingVerificationPage() {
           </div>
 
           {/* Move Info */}
-          <div className="flex items-center gap-2 text-sm text-gray-600 mb-4">
+          <div className="flex items-center gap-2 text-sm text-muted-foreground mb-4">
             <Package className="w-4 h-4" />
             <span>{state.fromBuildingName}</span>
             <span>→</span>
@@ -361,12 +361,12 @@ export default function LoadingVerificationPage() {
           {/* Progress Bar */}
           <div className="mt-4">
             <div className="flex items-center justify-between text-sm mb-2">
-              <span className="text-gray-600 font-medium">
+              <span className="text-muted-foreground font-medium">
                 {state.loadedCount} of {state.totalCount} containers loaded
               </span>
-              <span className="text-gray-900 font-bold">{state.progress}%</span>
+              <span className="text-foreground font-bold">{state.progress}%</span>
             </div>
-            <div className="w-full bg-gray-200 rounded-full h-3">
+            <div className="w-full bg-muted rounded-full h-3">
               <div
                 className="bg-green-600 h-3 rounded-full transition-all duration-300"
                 style={{ width: `${state.progress}%` }}
@@ -391,10 +391,10 @@ export default function LoadingVerificationPage() {
       {/* Content */}
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {state.containers.length === 0 ? (
-          <div className="bg-white rounded-lg border border-gray-200 p-12 text-center">
-            <Package className="w-12 h-12 text-gray-400 mx-auto mb-4" />
-            <h2 className="text-lg font-semibold text-gray-900 mb-2">No containers to load</h2>
-            <p className="text-gray-600">
+          <div className="bg-background rounded-lg border border-border p-12 text-center">
+            <Package className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
+            <h2 className="text-lg font-semibold text-foreground mb-2">No containers to load</h2>
+            <p className="text-muted-foreground">
               There are no containers at the source building for this move.
             </p>
           </div>
@@ -402,7 +402,7 @@ export default function LoadingVerificationPage() {
           <div className="space-y-6">
             {/* Pending Containers */}
             {pendingContainers.length > 0 && (
-              <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
+              <div className="bg-background rounded-lg border border-border overflow-hidden">
                 <div className="px-6 py-4 bg-amber-50 border-b border-amber-200">
                   <div className="flex items-center gap-3">
                     <AlertTriangle className="w-5 h-5 text-amber-600" />
@@ -419,7 +419,7 @@ export default function LoadingVerificationPage() {
                     return (
                       <div
                         key={container.id}
-                        className="flex items-center gap-4 p-4 hover:bg-gray-50"
+                        className="flex items-center gap-4 p-4 hover:bg-muted"
                       >
                         <button
                           onClick={() => toggleContainer(container.id, false)}
@@ -427,22 +427,22 @@ export default function LoadingVerificationPage() {
                           className="flex-shrink-0 disabled:opacity-50 min-h-[44px] min-w-[44px] flex items-center justify-center"
                           aria-label={`Mark ${container.name} as loaded`}
                         >
-                          <Circle className="w-6 h-6 text-gray-400 hover:text-green-600" />
+                          <Circle className="w-6 h-6 text-muted-foreground hover:text-green-600" />
                         </button>
 
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2">
-                            <span className="font-medium text-gray-900">{container.name}</span>
+                            <span className="font-medium text-foreground">{container.name}</span>
                             <span className="text-xs px-2 py-0.5 bg-blue-100 text-blue-800 rounded-full">
                               #{container.loadingOrder}
                             </span>
                             {container.isSealed && (
-                              <span className="text-xs px-2 py-0.5 bg-gray-100 text-gray-600 rounded-full">
+                              <span className="text-xs px-2 py-0.5 bg-muted text-muted-foreground rounded-full">
                                 Sealed
                               </span>
                             )}
                           </div>
-                          <p className="text-sm text-gray-600 mt-1">
+                          <p className="text-sm text-muted-foreground mt-1">
                             {container.itemCount} item{container.itemCount !== 1 ? 's' : ''}
                             {container.type && ` · ${container.type}`}
                           </p>
@@ -450,7 +450,7 @@ export default function LoadingVerificationPage() {
 
                         <Link
                           href={`/containers/${container.id}`}
-                          className="text-sm text-blue-600 hover:underline"
+                          className="text-sm text-primary hover:underline"
                         >
                           View
                         </Link>
@@ -463,7 +463,7 @@ export default function LoadingVerificationPage() {
 
             {/* Loaded Containers */}
             {loadedContainers.length > 0 && (
-              <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
+              <div className="bg-background rounded-lg border border-border overflow-hidden">
                 <div className="px-6 py-4 bg-green-50 border-b border-green-200">
                   <div className="flex items-center gap-3">
                     <Truck className="w-5 h-5 text-green-600" />
@@ -493,12 +493,12 @@ export default function LoadingVerificationPage() {
 
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2">
-                            <span className="font-medium text-gray-700">{container.name}</span>
+                            <span className="font-medium text-muted-foreground">{container.name}</span>
                             <span className="text-xs px-2 py-0.5 bg-green-100 text-green-800 rounded-full">
                               Loaded
                             </span>
                           </div>
-                          <p className="text-sm text-gray-500 mt-1">
+                          <p className="text-sm text-muted-foreground mt-1">
                             {container.itemCount} item{container.itemCount !== 1 ? 's' : ''}
                             {container.loadedAt &&
                               ` · Loaded at ${new Date(container.loadedAt).toLocaleTimeString()}`}
@@ -603,12 +603,12 @@ export default function LoadingVerificationPage() {
           {manifest && (
             <div className="space-y-4">
               <div className="grid grid-cols-2 gap-4 text-sm">
-                <div className="bg-gray-50 p-3 rounded-lg">
-                  <p className="text-gray-500">Total Containers</p>
+                <div className="bg-muted p-3 rounded-lg">
+                  <p className="text-muted-foreground">Total Containers</p>
                   <p className="text-2xl font-bold">{manifest.totalContainers}</p>
                 </div>
                 <div className="bg-green-50 p-3 rounded-lg">
-                  <p className="text-gray-500">Loaded</p>
+                  <p className="text-muted-foreground">Loaded</p>
                   <p className="text-2xl font-bold text-green-600">{manifest.loadedContainers}</p>
                 </div>
               </div>
@@ -633,12 +633,12 @@ export default function LoadingVerificationPage() {
                     <div key={i} className="p-3 flex justify-between items-center text-sm">
                       <div>
                         <span className="font-medium">{container.containerName}</span>
-                        <span className="text-gray-500 ml-2">
+                        <span className="text-muted-foreground ml-2">
                           ({container.itemCount} item{container.itemCount !== 1 ? 's' : ''})
                         </span>
                       </div>
                       {container.loadedAt && (
-                        <span className="text-gray-400">
+                        <span className="text-muted-foreground">
                           {new Date(container.loadedAt).toLocaleTimeString()}
                         </span>
                       )}
@@ -647,7 +647,7 @@ export default function LoadingVerificationPage() {
                 </div>
               </div>
 
-              <p className="text-xs text-gray-400 text-center">
+              <p className="text-xs text-muted-foreground text-center">
                 Generated: {new Date(manifest.generatedAt).toLocaleString()}
               </p>
             </div>

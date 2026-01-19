@@ -159,7 +159,7 @@ export function PendingActionsList({ initialActions }: PendingActionsListProps) 
         );
       case 'EXPIRED':
         return (
-          <Badge variant="outline" className="bg-gray-50 text-gray-600 border-gray-200">
+          <Badge variant="outline" className="bg-muted text-muted-foreground border-border">
             <Clock className="h-3 w-3 mr-1" aria-hidden="true" />
             Expired
           </Badge>

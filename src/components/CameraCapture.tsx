@@ -119,7 +119,7 @@ export function CameraCapture({
           <button
             type="button"
             onClick={triggerCapture}
-            className="w-full flex items-center justify-center gap-3 px-6 py-4 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors shadow-lg"
+            className="w-full flex items-center justify-center gap-3 px-6 py-4 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors shadow-lg"
           >
             <Camera className="w-6 h-6" />
             <span className="text-lg font-medium">{label}</span>

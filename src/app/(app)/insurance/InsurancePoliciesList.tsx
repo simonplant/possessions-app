@@ -130,12 +130,12 @@ export function InsurancePoliciesList({ initialPolicies }: InsurancePoliciesList
   };
 
   return (
-    <div className="bg-white rounded-lg border border-gray-200">
-      <div className="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
+    <div className="bg-background rounded-lg border border-border">
+      <div className="px-6 py-4 border-b border-border flex items-center justify-between">
         <div className="flex items-center space-x-3">
-          <Shield className="h-5 w-5 text-gray-400" />
-          <h2 className="text-lg font-semibold text-gray-900">Insurance Policies</h2>
-          <span className="text-sm text-gray-500">({policies.length})</span>
+          <Shield className="h-5 w-5 text-muted-foreground" />
+          <h2 className="text-lg font-semibold text-foreground">Insurance Policies</h2>
+          <span className="text-sm text-muted-foreground">({policies.length})</span>
         </div>
         <button
           onClick={() => {
@@ -143,7 +143,7 @@ export function InsurancePoliciesList({ initialPolicies }: InsurancePoliciesList
             resetForm();
             setShowAddForm(!showAddForm);
           }}
-          className="inline-flex items-center px-3 py-1.5 bg-blue-600 text-white rounded-md text-sm font-medium hover:bg-blue-700"
+          className="inline-flex items-center px-3 py-1.5 bg-primary text-white rounded-md text-sm font-medium hover:bg-primary/90"
         >
           <Plus className="h-4 w-4 mr-1" />
           Add Policy
@@ -152,123 +152,123 @@ export function InsurancePoliciesList({ initialPolicies }: InsurancePoliciesList
 
       {/* Add/Edit Form */}
       {showAddForm && (
-        <form onSubmit={handleSubmit} className="p-6 border-b border-gray-200 bg-gray-50">
-          <h3 className="text-sm font-medium text-gray-900 mb-4">
+        <form onSubmit={handleSubmit} className="p-6 border-b border-border bg-muted">
+          <h3 className="text-sm font-medium text-foreground mb-4">
             {editingPolicy ? 'Edit Policy' : 'New Policy'}
           </h3>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <div>
-              <label className="block text-sm font-medium text-gray-700">Policy Name *</label>
+              <label className="block text-sm font-medium text-muted-foreground">Policy Name *</label>
               <input
                 type="text"
                 required
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                className="mt-1 block w-full px-3 py-2 border border-border rounded-md focus:ring-ring focus:border-ring sm:text-sm"
                 placeholder="e.g., Homeowners Insurance"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700">Provider</label>
+              <label className="block text-sm font-medium text-muted-foreground">Provider</label>
               <input
                 type="text"
                 value={formData.provider}
                 onChange={(e) => setFormData({ ...formData, provider: e.target.value })}
-                className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                className="mt-1 block w-full px-3 py-2 border border-border rounded-md focus:ring-ring focus:border-ring sm:text-sm"
                 placeholder="e.g., State Farm"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700">Policy Number</label>
+              <label className="block text-sm font-medium text-muted-foreground">Policy Number</label>
               <input
                 type="text"
                 value={formData.policyNumber}
                 onChange={(e) => setFormData({ ...formData, policyNumber: e.target.value })}
-                className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                className="mt-1 block w-full px-3 py-2 border border-border rounded-md focus:ring-ring focus:border-ring sm:text-sm"
                 placeholder="Policy #"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700">Coverage Amount</label>
+              <label className="block text-sm font-medium text-muted-foreground">Coverage Amount</label>
               <div className="mt-1 relative rounded-md shadow-sm">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <span className="text-gray-500 sm:text-sm">$</span>
+                  <span className="text-muted-foreground sm:text-sm">$</span>
                 </div>
                 <input
                   type="number"
                   step="0.01"
                   value={formData.coverageAmount}
                   onChange={(e) => setFormData({ ...formData, coverageAmount: e.target.value })}
-                  className="block w-full pl-7 pr-3 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                  className="block w-full pl-7 pr-3 py-2 border border-border rounded-md focus:ring-ring focus:border-ring sm:text-sm"
                   placeholder="0.00"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700">Deductible</label>
+              <label className="block text-sm font-medium text-muted-foreground">Deductible</label>
               <div className="mt-1 relative rounded-md shadow-sm">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <span className="text-gray-500 sm:text-sm">$</span>
+                  <span className="text-muted-foreground sm:text-sm">$</span>
                 </div>
                 <input
                   type="number"
                   step="0.01"
                   value={formData.deductible}
                   onChange={(e) => setFormData({ ...formData, deductible: e.target.value })}
-                  className="block w-full pl-7 pr-3 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                  className="block w-full pl-7 pr-3 py-2 border border-border rounded-md focus:ring-ring focus:border-ring sm:text-sm"
                   placeholder="0.00"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700">Monthly Premium</label>
+              <label className="block text-sm font-medium text-muted-foreground">Monthly Premium</label>
               <div className="mt-1 relative rounded-md shadow-sm">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <span className="text-gray-500 sm:text-sm">$</span>
+                  <span className="text-muted-foreground sm:text-sm">$</span>
                 </div>
                 <input
                   type="number"
                   step="0.01"
                   value={formData.premiumMonthly}
                   onChange={(e) => setFormData({ ...formData, premiumMonthly: e.target.value })}
-                  className="block w-full pl-7 pr-3 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                  className="block w-full pl-7 pr-3 py-2 border border-border rounded-md focus:ring-ring focus:border-ring sm:text-sm"
                   placeholder="0.00"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700">Start Date</label>
+              <label className="block text-sm font-medium text-muted-foreground">Start Date</label>
               <input
                 type="date"
                 value={formData.startDate}
                 onChange={(e) => setFormData({ ...formData, startDate: e.target.value })}
-                className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                className="mt-1 block w-full px-3 py-2 border border-border rounded-md focus:ring-ring focus:border-ring sm:text-sm"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700">Renewal Date</label>
+              <label className="block text-sm font-medium text-muted-foreground">Renewal Date</label>
               <input
                 type="date"
                 value={formData.renewalDate}
                 onChange={(e) => setFormData({ ...formData, renewalDate: e.target.value })}
-                className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                className="mt-1 block w-full px-3 py-2 border border-border rounded-md focus:ring-ring focus:border-ring sm:text-sm"
               />
             </div>
 
             <div className="sm:col-span-2 lg:col-span-3">
-              <label className="block text-sm font-medium text-gray-700">Notes</label>
+              <label className="block text-sm font-medium text-muted-foreground">Notes</label>
               <textarea
                 rows={2}
                 value={formData.notes}
                 onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
-                className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                className="mt-1 block w-full px-3 py-2 border border-border rounded-md focus:ring-ring focus:border-ring sm:text-sm"
                 placeholder="Any additional notes..."
               />
             </div>
@@ -282,14 +282,14 @@ export function InsurancePoliciesList({ initialPolicies }: InsurancePoliciesList
                 setEditingPolicy(null);
                 resetForm();
               }}
-              className="px-4 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50"
+              className="px-4 py-2 border border-border rounded-md text-sm font-medium text-muted-foreground hover:bg-muted"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="px-4 py-2 bg-blue-600 border border-transparent rounded-md text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+              className="px-4 py-2 bg-primary border border-transparent rounded-md text-sm font-medium text-white hover:bg-primary/90 disabled:opacity-50"
             >
               {submitting ? 'Saving...' : editingPolicy ? 'Update Policy' : 'Create Policy'}
             </button>
@@ -301,9 +301,9 @@ export function InsurancePoliciesList({ initialPolicies }: InsurancePoliciesList
       <div className="p-6">
         {policies.length === 0 ? (
           <div className="text-center py-12">
-            <Shield className="mx-auto h-12 w-12 text-gray-300" />
-            <p className="mt-2 text-sm text-gray-500">No insurance policies yet</p>
-            <p className="text-xs text-gray-400">
+            <Shield className="mx-auto h-12 w-12 text-muted-foreground/50" />
+            <p className="mt-2 text-sm text-muted-foreground">No insurance policies yet</p>
+            <p className="text-xs text-muted-foreground">
               Add your first policy to start tracking coverage
             </p>
           </div>
@@ -312,30 +312,30 @@ export function InsurancePoliciesList({ initialPolicies }: InsurancePoliciesList
             {policies.map((policy) => (
               <div
                 key={policy.id}
-                className="border border-gray-200 rounded-lg p-4 hover:border-blue-300 transition-colors"
+                className="border border-border rounded-lg p-4 hover:border-blue-300 transition-colors"
               >
                 <div className="flex items-start justify-between">
                   <div className="flex items-center space-x-3">
                     <div className="p-2 bg-blue-100 rounded-lg">
-                      <Shield className="h-5 w-5 text-blue-600" />
+                      <Shield className="h-5 w-5 text-primary" />
                     </div>
                     <div>
-                      <h3 className="font-medium text-gray-900">{policy.name}</h3>
+                      <h3 className="font-medium text-foreground">{policy.name}</h3>
                       {policy.provider && (
-                        <p className="text-sm text-gray-500">{policy.provider}</p>
+                        <p className="text-sm text-muted-foreground">{policy.provider}</p>
                       )}
                     </div>
                   </div>
                   <div className="flex space-x-1">
                     <button
                       onClick={() => handleEdit(policy)}
-                      className="p-1 text-gray-400 hover:text-gray-600"
+                      className="p-1 text-muted-foreground hover:text-muted-foreground"
                     >
                       <Edit className="h-4 w-4" />
                     </button>
                     <button
                       onClick={() => handleDelete(policy.id)}
-                      className="p-1 text-gray-400 hover:text-red-600"
+                      className="p-1 text-muted-foreground hover:text-destructive"
                     >
                       <Trash2 className="h-4 w-4" />
                     </button>
@@ -345,40 +345,40 @@ export function InsurancePoliciesList({ initialPolicies }: InsurancePoliciesList
                 <div className="mt-4 space-y-2 text-sm">
                   {policy.coverageAmount && (
                     <div className="flex items-center justify-between">
-                      <span className="text-gray-500">Coverage</span>
-                      <span className="font-medium text-gray-900">
+                      <span className="text-muted-foreground">Coverage</span>
+                      <span className="font-medium text-foreground">
                         {formatCurrency(policy.coverageAmount)}
                       </span>
                     </div>
                   )}
                   {policy.deductible && (
                     <div className="flex items-center justify-between">
-                      <span className="text-gray-500">Deductible</span>
-                      <span className="text-gray-900">{formatCurrency(policy.deductible)}</span>
+                      <span className="text-muted-foreground">Deductible</span>
+                      <span className="text-foreground">{formatCurrency(policy.deductible)}</span>
                     </div>
                   )}
                   {policy.premiumMonthly && (
                     <div className="flex items-center justify-between">
-                      <span className="text-gray-500">Premium</span>
-                      <span className="text-gray-900">
+                      <span className="text-muted-foreground">Premium</span>
+                      <span className="text-foreground">
                         {formatCurrency(policy.premiumMonthly)}/mo
                       </span>
                     </div>
                   )}
                   {policy.renewalDate && (
                     <div className="flex items-center justify-between">
-                      <span className="text-gray-500">Renews</span>
-                      <span className="text-gray-900">
+                      <span className="text-muted-foreground">Renews</span>
+                      <span className="text-foreground">
                         {new Date(policy.renewalDate).toLocaleDateString()}
                       </span>
                     </div>
                   )}
                 </div>
 
-                <div className="mt-4 pt-3 border-t border-gray-100">
+                <div className="mt-4 pt-3 border-t border-border">
                   <Link
                     href={`/insurance/policies/${policy.id}`}
-                    className="text-sm text-blue-600 hover:text-blue-500 font-medium"
+                    className="text-sm text-primary hover:text-primary font-medium"
                   >
                     View covered items →
                   </Link>

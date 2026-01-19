@@ -27,7 +27,7 @@ export const PasswordStrengthIndicator = React.memo(function PasswordStrengthInd
   if (!password || !validation) {
     return (
       <div className="mt-2 space-y-2">
-        <p className="text-sm text-gray-500">
+        <p className="text-sm text-muted-foreground">
           Must be at least 12 characters, or 8+ with uppercase, lowercase, number, and special
           character
         </p>
@@ -44,7 +44,7 @@ export const PasswordStrengthIndicator = React.memo(function PasswordStrengthInd
     <div className="mt-2 space-y-2">
       {/* Strength bar */}
       <div className="flex items-center gap-2">
-        <div className="flex-1 h-2 bg-gray-200 rounded-full overflow-hidden">
+        <div className="flex-1 h-2 bg-muted rounded-full overflow-hidden">
           <div
             className={`h-full transition-all duration-300 ${strengthColor}`}
             style={{ width: `${((score + 1) / 5) * 100}%` }}
@@ -55,7 +55,7 @@ export const PasswordStrengthIndicator = React.memo(function PasswordStrengthInd
 
       {/* Errors */}
       {errors.length > 0 && (
-        <ul className="text-sm text-red-600 space-y-1">
+        <ul className="text-sm text-destructive space-y-1">
           {errors.map((error, index) => (
             <li key={index}>{error}</li>
           ))}
@@ -64,7 +64,7 @@ export const PasswordStrengthIndicator = React.memo(function PasswordStrengthInd
 
       {/* Suggestions */}
       {showRequirements && suggestions.length > 0 && errors.length === 0 && (
-        <ul className="text-sm text-gray-500 space-y-1">
+        <ul className="text-sm text-muted-foreground space-y-1">
           {suggestions.slice(0, 2).map((suggestion, index) => (
             <li key={index}>{suggestion}</li>
           ))}

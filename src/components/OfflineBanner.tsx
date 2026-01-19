@@ -190,15 +190,15 @@ export function OfflineBanner({
               <div>
                 <p className="font-medium text-sm">You&apos;re offline</p>
                 {hasPendingChanges && (
-                  <p className="text-xs text-gray-300 mt-0.5">
+                  <p className="text-xs text-muted-foreground/50 mt-0.5">
                     {syncState.pendingCount} change{syncState.pendingCount !== 1 ? 's' : ''} will sync when you&apos;re back online
                   </p>
                 )}
               </div>
             </div>
             <div className="flex items-center gap-2">
-              <Cloud className="h-4 w-4 text-gray-400" aria-hidden="true" />
-              <span className="text-xs text-gray-300">Changes saved locally</span>
+              <Cloud className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+              <span className="text-xs text-muted-foreground/50">Changes saved locally</span>
             </div>
           </div>
         </div>
@@ -209,7 +209,7 @@ export function OfflineBanner({
         <div className="bg-blue-50 dark:bg-blue-950/50 border-b border-blue-200 dark:border-blue-800 px-4 py-3">
           <div className="max-w-7xl mx-auto flex items-center gap-4">
             <Loader2
-              className="h-5 w-5 text-blue-600 dark:text-blue-400 flex-shrink-0 animate-spin"
+              className="h-5 w-5 text-primary dark:text-blue-400 flex-shrink-0 animate-spin"
               aria-hidden="true"
             />
             <div className="flex-1">
@@ -305,15 +305,15 @@ export function OfflineBanner({
               {conflicts.map((conflict) => (
                 <div
                   key={conflict.id}
-                  className="bg-white dark:bg-gray-900 rounded-lg border border-purple-200 dark:border-purple-800 p-3"
+                  className="bg-background dark:bg-gray-900 rounded-lg border border-purple-200 dark:border-purple-800 p-3"
                   role="listitem"
                 >
                   <div className="flex items-center justify-between gap-4">
                     <div className="min-w-0 flex-1">
-                      <p className="text-sm font-medium text-gray-900 dark:text-gray-100 truncate">
+                      <p className="text-sm font-medium text-foreground dark:text-gray-100 truncate">
                         {conflict.entityType}: {conflict.entityId.slice(0, 8)}...
                       </p>
-                      <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+                      <p className="text-xs text-muted-foreground dark:text-muted-foreground mt-0.5">
                         Last modified locally: {conflict.localTimestamp.toLocaleString()}
                       </p>
                     </div>
@@ -377,10 +377,10 @@ export function OfflineBanner({
                         <p className="text-xs font-semibold text-green-700 dark:text-green-300 mb-2">
                           Your Local Version
                         </p>
-                        <pre className="text-xs text-gray-700 dark:text-gray-300 overflow-auto max-h-32 whitespace-pre-wrap">
+                        <pre className="text-xs text-muted-foreground dark:text-muted-foreground/50 overflow-auto max-h-32 whitespace-pre-wrap">
                           {JSON.stringify(conflict.localVersion, null, 2)}
                         </pre>
-                        <p className="text-xs text-gray-500 mt-2">
+                        <p className="text-xs text-muted-foreground mt-2">
                           Modified: {conflict.localTimestamp.toLocaleString()}
                         </p>
                       </div>
@@ -388,10 +388,10 @@ export function OfflineBanner({
                         <p className="text-xs font-semibold text-blue-700 dark:text-blue-300 mb-2">
                           Cloud Version
                         </p>
-                        <pre className="text-xs text-gray-700 dark:text-gray-300 overflow-auto max-h-32 whitespace-pre-wrap">
+                        <pre className="text-xs text-muted-foreground dark:text-muted-foreground/50 overflow-auto max-h-32 whitespace-pre-wrap">
                           {JSON.stringify(conflict.cloudVersion, null, 2)}
                         </pre>
-                        <p className="text-xs text-gray-500 mt-2">
+                        <p className="text-xs text-muted-foreground mt-2">
                           Modified: {conflict.cloudTimestamp.toLocaleString()}
                         </p>
                       </div>

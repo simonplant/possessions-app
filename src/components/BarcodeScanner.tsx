@@ -332,7 +332,7 @@ export function BarcodeScanner({
           onClick={() => {
             stopScanner().then(onClose);
           }}
-          className="text-white hover:bg-white/20 min-h-[44px] min-w-[44px]"
+          className="text-white hover:bg-background/20 min-h-[44px] min-w-[44px]"
           aria-label="Close scanner"
         >
           <X className="h-6 w-6" />
@@ -359,7 +359,7 @@ export function BarcodeScanner({
             <h2 className="text-xl font-semibold">Looking up product...</h2>
             <p className="text-white/70">Searching product database</p>
             {detectedBarcode && (
-              <div className="bg-white/10 rounded-lg px-4 py-2">
+              <div className="bg-background/10 rounded-lg px-4 py-2">
                 <p className="text-sm font-mono">{detectedBarcode.code}</p>
               </div>
             )}
@@ -375,14 +375,14 @@ export function BarcodeScanner({
             <h2 className="text-xl font-semibold">Product Found!</h2>
 
             {product && (
-              <div className="w-full bg-white/10 rounded-lg p-4 space-y-3 text-left">
+              <div className="w-full bg-background/10 rounded-lg p-4 space-y-3 text-left">
                 {product.imageUrl && (
                   <div className="flex justify-center">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={product.imageUrl}
                       alt={product.name}
-                      className="w-24 h-24 object-contain rounded bg-white"
+                      className="w-24 h-24 object-contain rounded bg-background"
                     />
                   </div>
                 )}
@@ -394,11 +394,11 @@ export function BarcodeScanner({
                 </div>
                 {product.category && (
                   <div className="flex gap-2 flex-wrap">
-                    <span className="px-2 py-1 bg-white/20 rounded text-xs">
+                    <span className="px-2 py-1 bg-background/20 rounded text-xs">
                       {product.category}
                     </span>
                     {product.subCategory && (
-                      <span className="px-2 py-1 bg-white/20 rounded text-xs">
+                      <span className="px-2 py-1 bg-background/20 rounded text-xs">
                         {product.subCategory}
                       </span>
                     )}
@@ -416,7 +416,7 @@ export function BarcodeScanner({
               <Button
                 variant="outline"
                 onClick={handleRetry}
-                className="min-h-[44px] bg-transparent border-white/30 text-white hover:bg-white/10"
+                className="min-h-[44px] bg-transparent border-white/30 text-white hover:bg-background/10"
               >
                 <RefreshCw className="h-4 w-4 mr-2" />
                 Scan Again
@@ -439,7 +439,7 @@ export function BarcodeScanner({
               This barcode wasn&apos;t found in our product database. You can still use it or try AI recognition.
             </p>
 
-            <div className="bg-white/10 rounded-lg px-4 py-2">
+            <div className="bg-background/10 rounded-lg px-4 py-2">
               <p className="text-sm font-mono">{detectedBarcode.code}</p>
               <p className="text-xs text-white/50">{detectedBarcode.format}</p>
             </div>
@@ -456,7 +456,7 @@ export function BarcodeScanner({
                 <Button
                   variant="outline"
                   onClick={handleRetry}
-                  className="min-h-[44px] bg-transparent border-white/30 text-white hover:bg-white/10"
+                  className="min-h-[44px] bg-transparent border-white/30 text-white hover:bg-background/10"
                 >
                   <RefreshCw className="h-4 w-4 mr-2" />
                   Scan Again
@@ -464,7 +464,7 @@ export function BarcodeScanner({
                 <Button
                   variant="outline"
                   onClick={handleSkipLookup}
-                  className="min-h-[44px] bg-transparent border-white/30 text-white hover:bg-white/10"
+                  className="min-h-[44px] bg-transparent border-white/30 text-white hover:bg-background/10"
                 >
                   Use Barcode Only
                 </Button>
@@ -484,7 +484,7 @@ export function BarcodeScanner({
               <Button
                 variant="outline"
                 onClick={onClose}
-                className="min-h-[44px] bg-transparent border-white/30 text-white hover:bg-white/10"
+                className="min-h-[44px] bg-transparent border-white/30 text-white hover:bg-background/10"
               >
                 Cancel
               </Button>

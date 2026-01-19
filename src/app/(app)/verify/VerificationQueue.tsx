@@ -110,15 +110,15 @@ export function VerificationQueue({ items: initialItems }: VerificationQueueProp
 
   if (!currentItem || items.length === 0) {
     return (
-      <div className="bg-white shadow rounded-lg p-12 text-center">
+      <div className="bg-background shadow rounded-lg p-12 text-center">
         <span className="text-6xl mb-4 block">🎉</span>
-        <h3 className="text-lg font-medium text-gray-900 mb-2">Session Complete!</h3>
-        <p className="text-gray-500 mb-4">
+        <h3 className="text-lg font-medium text-foreground mb-2">Session Complete!</h3>
+        <p className="text-muted-foreground mb-4">
           You verified {verifiedCount} item{verifiedCount !== 1 ? 's' : ''} in this session.
         </p>
         <button
           onClick={() => window.location.reload()}
-          className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 min-h-[44px]"
+          className="px-4 py-2 bg-primary text-white rounded-md hover:bg-primary/90 min-h-[44px]"
         >
           Start New Session
         </button>
@@ -146,20 +146,20 @@ export function VerificationQueue({ items: initialItems }: VerificationQueueProp
     <div className="space-y-4">
       {/* Progress - with aria-live for screen readers */}
       <div
-        className="bg-white shadow rounded-lg p-4"
+        className="bg-background shadow rounded-lg p-4"
         role="status"
         aria-live="polite"
         aria-atomic="true"
       >
         <div className="flex items-center justify-between mb-2">
-          <span className="text-sm text-gray-600">
+          <span className="text-sm text-muted-foreground">
             Item {currentIndex + 1} of {items.length}
           </span>
-          <span className="text-sm text-gray-600">{verifiedCount} verified this session</span>
+          <span className="text-sm text-muted-foreground">{verifiedCount} verified this session</span>
         </div>
-        <div className="w-full bg-gray-200 rounded-full h-2">
+        <div className="w-full bg-muted rounded-full h-2">
           <div
-            className="bg-blue-600 h-2 rounded-full transition-all"
+            className="bg-primary h-2 rounded-full transition-all"
             style={{ width: `${progressPercentage}%` }}
             role="progressbar"
             aria-valuenow={currentIndex + 1}
@@ -171,9 +171,9 @@ export function VerificationQueue({ items: initialItems }: VerificationQueueProp
       </div>
 
       {/* Item Card */}
-      <div className="bg-white shadow-lg rounded-lg overflow-hidden">
+      <div className="bg-background shadow-lg rounded-lg overflow-hidden">
         {/* Image */}
-        <div className="h-48 bg-gray-100 flex items-center justify-center">
+        <div className="h-48 bg-muted flex items-center justify-center">
           {currentItem.item.images && currentItem.item.images.length > 0 ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
@@ -190,9 +190,9 @@ export function VerificationQueue({ items: initialItems }: VerificationQueueProp
         <div className="p-6">
           <div className="flex items-start justify-between mb-4">
             <div>
-              <h2 className="text-xl font-bold text-gray-900">{currentItem.item.name}</h2>
+              <h2 className="text-xl font-bold text-foreground">{currentItem.item.name}</h2>
               {currentItem.item.category && (
-                <p className="text-sm text-gray-500">{currentItem.item.category}</p>
+                <p className="text-sm text-muted-foreground">{currentItem.item.category}</p>
               )}
             </div>
             <span
@@ -214,23 +214,23 @@ export function VerificationQueue({ items: initialItems }: VerificationQueueProp
           {/* Stats */}
           <div className="grid grid-cols-3 gap-4 mb-6 text-center">
             <div>
-              <div className="text-lg font-bold text-gray-900">{currentItem.daysSinceVerified}</div>
-              <div className="text-xs text-gray-500">Days Since Verified</div>
+              <div className="text-lg font-bold text-foreground">{currentItem.daysSinceVerified}</div>
+              <div className="text-xs text-muted-foreground">Days Since Verified</div>
             </div>
             <div>
-              <div className="text-lg font-bold text-gray-900">{currentItem.stalenessScore}</div>
-              <div className="text-xs text-gray-500">Staleness Score</div>
+              <div className="text-lg font-bold text-foreground">{currentItem.stalenessScore}</div>
+              <div className="text-xs text-muted-foreground">Staleness Score</div>
             </div>
             <div>
-              <div className="text-lg font-bold text-gray-900">
+              <div className="text-lg font-bold text-foreground">
                 {currentItem.item.value ? `$${currentItem.item.value}` : '-'}
               </div>
-              <div className="text-xs text-gray-500">Value</div>
+              <div className="text-xs text-muted-foreground">Value</div>
             </div>
           </div>
 
           {/* Question */}
-          <p className="text-center text-gray-700 font-medium mb-4">
+          <p className="text-center text-muted-foreground font-medium mb-4">
             Is this item still at this location?
           </p>
 
@@ -248,7 +248,7 @@ export function VerificationQueue({ items: initialItems }: VerificationQueueProp
             <button
               onClick={handleMovedClick}
               disabled={isProcessing}
-              className="flex items-center justify-center px-4 py-3 min-h-[44px] bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 transition-colors"
+              className="flex items-center justify-center px-4 py-3 min-h-[44px] bg-primary text-white rounded-lg hover:bg-primary/90 disabled:opacity-50 transition-colors"
               aria-label="Item has moved to a different location"
             >
               <MapPin className="w-5 h-5 mr-2" aria-hidden="true" />
@@ -257,7 +257,7 @@ export function VerificationQueue({ items: initialItems }: VerificationQueueProp
             <button
               onClick={() => handleVerify('not_found')}
               disabled={isProcessing}
-              className="flex items-center justify-center px-4 py-3 min-h-[44px] bg-red-600 text-white rounded-lg hover:bg-red-700 disabled:opacity-50 transition-colors"
+              className="flex items-center justify-center px-4 py-3 min-h-[44px] bg-destructive text-white rounded-lg hover:bg-destructive/90 disabled:opacity-50 transition-colors"
               aria-label="Cannot find this item"
             >
               <XCircle className="w-5 h-5 mr-2" aria-hidden="true" />
@@ -278,7 +278,7 @@ export function VerificationQueue({ items: initialItems }: VerificationQueueProp
           <button
             onClick={skip}
             disabled={isProcessing}
-            className="mt-3 w-full flex items-center justify-center px-4 py-2 min-h-[44px] text-gray-600 hover:text-gray-900 transition-colors"
+            className="mt-3 w-full flex items-center justify-center px-4 py-2 min-h-[44px] text-muted-foreground hover:text-foreground transition-colors"
             aria-label="Skip this item for now"
           >
             <SkipForward className="w-4 h-4 mr-2" aria-hidden="true" />

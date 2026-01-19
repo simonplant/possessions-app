@@ -137,12 +137,12 @@ export function OnboardingTimingOverlay() {
     >
       {/* Header */}
       <div className="flex items-center justify-between mb-3">
-        <span className="text-gray-400 uppercase tracking-wider text-[10px]">
+        <span className="text-muted-foreground uppercase tracking-wider text-[10px]">
           Onboarding Timer
         </span>
         <button
           onClick={() => setIsCollapsed(true)}
-          className="text-gray-500 hover:text-white transition-colors"
+          className="text-muted-foreground hover:text-white transition-colors"
           aria-label="Collapse overlay"
         >
           &minus;
@@ -152,10 +152,10 @@ export function OnboardingTimingOverlay() {
       {/* Current Step */}
       {currentStep && (
         <div className="mb-3">
-          <div className="text-gray-400 text-[10px] mb-1">Current Step</div>
+          <div className="text-muted-foreground text-[10px] mb-1">Current Step</div>
           <div className="flex items-center justify-between">
             <span className="text-blue-400">{getStepDisplayName(currentStep)}</span>
-            <span className={isStepSlow ? 'text-yellow-400' : 'text-gray-300'}>
+            <span className={isStepSlow ? 'text-yellow-400' : 'text-muted-foreground/50'}>
               {formatDuration(stepDuration)}
               {isStepSlow && ' !'}
             </span>
@@ -166,8 +166,8 @@ export function OnboardingTimingOverlay() {
       {/* Progress Bar */}
       <div className="mb-3">
         <div className="flex items-center justify-between mb-1">
-          <span className="text-gray-400 text-[10px]">Progress</span>
-          <span className="text-[10px] text-gray-500">{progressPercent.toFixed(0)}%</span>
+          <span className="text-muted-foreground text-[10px]">Progress</span>
+          <span className="text-[10px] text-muted-foreground">{progressPercent.toFixed(0)}%</span>
         </div>
         <div className="h-2 bg-gray-700 rounded-full overflow-hidden">
           <div
@@ -182,13 +182,13 @@ export function OnboardingTimingOverlay() {
       {/* Time Stats */}
       <div className="grid grid-cols-2 gap-2">
         <div>
-          <div className="text-gray-400 text-[10px]">Elapsed</div>
+          <div className="text-muted-foreground text-[10px]">Elapsed</div>
           <div className={`text-lg ${isOverTarget ? 'text-red-400' : 'text-white'}`}>
             {formatDuration(elapsedTime)}
           </div>
         </div>
         <div>
-          <div className="text-gray-400 text-[10px]">
+          <div className="text-muted-foreground text-[10px]">
             {isOverTarget ? 'Over by' : 'Remaining'}
           </div>
           <div
@@ -205,7 +205,7 @@ export function OnboardingTimingOverlay() {
 
       {/* Target Info */}
       <div className="mt-3 pt-3 border-t border-gray-700">
-        <div className="text-gray-500 text-[10px]">
+        <div className="text-muted-foreground text-[10px]">
           Target: {formatDuration(ONBOARDING_TARGET_MS)} (3 min)
         </div>
       </div>

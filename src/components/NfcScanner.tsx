@@ -201,7 +201,7 @@ export function NfcScanner({
           variant="ghost"
           size="icon"
           onClick={handleCloseScanner}
-          className="text-white hover:bg-white/20 min-h-[44px] min-w-[44px]"
+          className="text-white hover:bg-background/20 min-h-[44px] min-w-[44px]"
           aria-label="Close scanner"
         >
           <X className="h-6 w-6" />
@@ -213,7 +213,7 @@ export function NfcScanner({
         {/* Checking/Starting state */}
         {(status === 'idle' || status === 'checking') && (
           <div className="flex flex-col items-center gap-4 text-white text-center p-6">
-            <div className="p-6 bg-white/10 rounded-full">
+            <div className="p-6 bg-background/10 rounded-full">
               <Nfc className="h-16 w-16 animate-pulse" />
             </div>
             <p className="text-lg">Initializing NFC...</p>
@@ -232,7 +232,7 @@ export function NfcScanner({
                 Hold your phone near the container&apos;s NFC tag
               </p>
             </div>
-            <div className="w-64 h-1 bg-white/20 rounded-full overflow-hidden mt-4">
+            <div className="w-64 h-1 bg-background/20 rounded-full overflow-hidden mt-4">
               <div className="h-full bg-primary animate-[scan_2s_ease-in-out_infinite]" />
             </div>
           </div>
@@ -257,7 +257,7 @@ export function NfcScanner({
                   This NFC tag is not linked to a container yet.
                 </p>
                 {lastResult.tagId && (
-                  <div className="bg-white/10 rounded-lg p-3 max-w-xs overflow-hidden">
+                  <div className="bg-background/10 rounded-lg p-3 max-w-xs overflow-hidden">
                     <p className="text-xs text-white/60 font-mono truncate">
                       Tag ID: {lastResult.tagId}
                     </p>
@@ -267,7 +267,7 @@ export function NfcScanner({
                   <Button
                     variant="outline"
                     onClick={handleRetry}
-                    className="min-h-[44px] bg-transparent border-white/30 text-white hover:bg-white/10"
+                    className="min-h-[44px] bg-transparent border-white/30 text-white hover:bg-background/10"
                   >
                     <RefreshCw className="h-4 w-4 mr-2" />
                     Scan Again
@@ -293,7 +293,7 @@ export function NfcScanner({
               <Button
                 variant="outline"
                 onClick={handleCloseScanner}
-                className="min-h-[44px] bg-transparent border-white/30 text-white hover:bg-white/10"
+                className="min-h-[44px] bg-transparent border-white/30 text-white hover:bg-background/10"
               >
                 Cancel
               </Button>

@@ -677,7 +677,7 @@ export default function ImportPage() {
                   <p className="text-sm text-muted-foreground">Imported</p>
                 </div>
                 <div className="text-center p-4 bg-red-50 dark:bg-red-900/20 rounded-lg">
-                  <p className="text-2xl font-bold text-red-600 dark:text-red-400">
+                  <p className="text-2xl font-bold text-destructive dark:text-red-400">
                     {importSummary.errorCount}
                   </p>
                   <p className="text-sm text-muted-foreground">Errors</p>
@@ -696,7 +696,7 @@ export default function ImportPage() {
                           key={result.rowNumber}
                           className="flex items-center gap-2 p-2 bg-red-50 dark:bg-red-900/20 rounded text-sm"
                         >
-                          <XCircle className="h-4 w-4 text-red-500 shrink-0" />
+                          <XCircle className="h-4 w-4 text-destructive shrink-0" />
                           <span>
                             Row {result.rowNumber}: {result.error}
                           </span>

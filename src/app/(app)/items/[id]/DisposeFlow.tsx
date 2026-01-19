@@ -270,7 +270,7 @@ export function DisposeFlow({
                         ? 'bg-pink-100 text-pink-700'
                         : type === 'discarded'
                           ? 'bg-red-100 text-red-700'
-                          : 'bg-gray-100 text-gray-700'
+                          : 'bg-muted text-muted-foreground'
                   }`}
                 >
                   {getTypeIcon(type)}
@@ -372,7 +372,7 @@ export function DisposeFlow({
                         ? 'bg-pink-100 text-pink-700'
                         : disposalType === 'discarded'
                           ? 'bg-red-100 text-red-700'
-                          : 'bg-gray-100 text-gray-700'
+                          : 'bg-muted text-muted-foreground'
                   }`}
                 >
                   {getTypeIcon(disposalType)}

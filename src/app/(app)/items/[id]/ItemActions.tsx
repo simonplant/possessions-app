@@ -235,7 +235,7 @@ export function ItemActions({
   // Terminal states - no actions available
   if (['SOLD', 'DONATED', 'DISPOSED'].includes(itemState)) {
     return (
-      <div className="bg-gray-100 rounded-lg p-4 text-center text-gray-600">
+      <div className="bg-muted rounded-lg p-4 text-center text-muted-foreground">
         <p className="text-sm">
           This item has been{' '}
           {itemState === 'SOLD' ? 'sold' : itemState === 'DONATED' ? 'donated' : 'disposed'}.
@@ -245,8 +245,8 @@ export function ItemActions({
   }
 
   return (
-    <div className="bg-white shadow rounded-lg p-6 mt-6">
-      <h3 className="text-lg font-medium text-gray-900 mb-4">Actions</h3>
+    <div className="bg-background shadow rounded-lg p-6 mt-6">
+      <h3 className="text-lg font-medium text-foreground mb-4">Actions</h3>
 
       {/* Success Toast */}
       {moveSuccess && (
@@ -268,7 +268,7 @@ export function ItemActions({
           <button
             onClick={() => setShowMoveDialog(true)}
             disabled={isLoading}
-            className="min-h-[44px] min-w-[44px] px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+            className="min-h-[44px] min-w-[44px] px-4 py-2 bg-primary text-white rounded-md hover:bg-primary/90 disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
             aria-label="Move item to another location"
           >
             Move
@@ -288,7 +288,7 @@ export function ItemActions({
           <button
             onClick={() => setShowLoanDialog(true)}
             disabled={isLoading}
-            className="px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+            className="px-4 py-2 border border-border rounded-md text-muted-foreground hover:bg-muted disabled:opacity-50"
           >
             Loan to Someone
           </button>
@@ -307,7 +307,7 @@ export function ItemActions({
             <button
               onClick={() => handleAction('unlist')}
               disabled={isLoading}
-              className="px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+              className="px-4 py-2 border border-border rounded-md text-muted-foreground hover:bg-muted disabled:opacity-50"
             >
               Remove Listing
             </button>
@@ -316,7 +316,7 @@ export function ItemActions({
           <button
             onClick={() => setShowListDialog(true)}
             disabled={isLoading}
-            className="px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+            className="px-4 py-2 border border-border rounded-md text-muted-foreground hover:bg-muted disabled:opacity-50"
           >
             List for Sale
           </button>
@@ -337,7 +337,7 @@ export function ItemActions({
               }
             }}
             disabled={isLoading}
-            className="min-h-[44px] min-w-[44px] px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50 disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2"
+            className="min-h-[44px] min-w-[44px] px-4 py-2 border border-border rounded-md text-muted-foreground hover:bg-muted disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2"
             aria-label="Update item condition"
           >
             Update Condition
@@ -379,35 +379,35 @@ export function ItemActions({
       {/* Loan Dialog */}
       {showLoanDialog && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg p-6 max-w-md w-full mx-4">
+          <div className="bg-background rounded-lg p-6 max-w-md w-full mx-4">
             <h3 className="text-lg font-medium mb-4">Loan Item</h3>
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Loaned to *</label>
+                <label className="block text-sm font-medium text-muted-foreground mb-1">Loaned to *</label>
                 <input
                   type="text"
                   value={loanTo}
                   onChange={(e) => setLoanTo(e.target.value)}
                   placeholder="Person's name"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md"
+                  className="w-full px-3 py-2 border border-border rounded-md"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
+                <label className="block text-sm font-medium text-muted-foreground mb-1">
                   Expected return date
                 </label>
                 <input
                   type="date"
                   value={returnDate}
                   onChange={(e) => setReturnDate(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md"
+                  className="w-full px-3 py-2 border border-border rounded-md"
                 />
               </div>
             </div>
             <div className="mt-6 flex justify-end space-x-3">
               <button
                 onClick={() => setShowLoanDialog(false)}
-                className="px-4 py-2 border border-gray-300 rounded-md text-gray-700"
+                className="px-4 py-2 border border-border rounded-md text-muted-foreground"
               >
                 Cancel
               </button>
@@ -419,7 +419,7 @@ export function ItemActions({
                   })
                 }
                 disabled={!loanTo || isLoading}
-                className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:opacity-50"
+                className="px-4 py-2 bg-primary text-white rounded-md hover:bg-primary/90 disabled:opacity-50"
               >
                 {isLoading ? 'Saving...' : 'Confirm Loan'}
               </button>
@@ -431,15 +431,15 @@ export function ItemActions({
       {/* List Dialog */}
       {showListDialog && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg p-6 max-w-md w-full mx-4">
+          <div className="bg-background rounded-lg p-6 max-w-md w-full mx-4">
             <h3 className="text-lg font-medium mb-4">List for Sale</h3>
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Platform *</label>
+                <label className="block text-sm font-medium text-muted-foreground mb-1">Platform *</label>
                 <select
                   value={platform}
                   onChange={(e) => setPlatform(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md"
+                  className="w-full px-3 py-2 border border-border rounded-md"
                 >
                   <option value="">Select platform...</option>
                   <option value="eBay">eBay</option>
@@ -452,11 +452,11 @@ export function ItemActions({
                 </select>
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
+                <label className="block text-sm font-medium text-muted-foreground mb-1">
                   Asking Price *
                 </label>
                 <div className="relative">
-                  <span className="absolute left-3 top-2 text-gray-500">$</span>
+                  <span className="absolute left-3 top-2 text-muted-foreground">$</span>
                   <input
                     type="number"
                     value={price}
@@ -464,12 +464,12 @@ export function ItemActions({
                     placeholder="0.00"
                     min="0"
                     step="0.01"
-                    className="w-full pl-7 pr-3 py-2 border border-gray-300 rounded-md"
+                    className="w-full pl-7 pr-3 py-2 border border-border rounded-md"
                   />
                 </div>
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
+                <label className="block text-sm font-medium text-muted-foreground mb-1">
                   Listing URL (optional)
                 </label>
                 <input
@@ -494,17 +494,17 @@ export function ItemActions({
                   }}
                   placeholder="https://www.ebay.com/itm/..."
                   className={`w-full px-3 py-2 border rounded-md ${
-                    listingUrlError ? 'border-red-500' : 'border-gray-300'
+                    listingUrlError ? 'border-red-500' : 'border-border'
                   }`}
                   aria-invalid={!!listingUrlError}
                   aria-describedby={listingUrlError ? 'listing-url-error' : undefined}
                 />
                 {listingUrlError && (
-                  <p id="listing-url-error" className="mt-1 text-sm text-red-600">
+                  <p id="listing-url-error" className="mt-1 text-sm text-destructive">
                     {listingUrlError}
                   </p>
                 )}
-                <p className="mt-1 text-xs text-gray-500">
+                <p className="mt-1 text-xs text-muted-foreground">
                   Must be https:// from a known marketplace (eBay, Facebook, etc.)
                 </p>
               </div>
@@ -515,7 +515,7 @@ export function ItemActions({
                   setShowListDialog(false);
                   setListingUrlError('');
                 }}
-                className="px-4 py-2 border border-gray-300 rounded-md text-gray-700"
+                className="px-4 py-2 border border-border rounded-md text-muted-foreground"
               >
                 Cancel
               </button>
@@ -536,7 +536,7 @@ export function ItemActions({
                   });
                 }}
                 disabled={!platform || !price || isLoading || !!listingUrlError}
-                className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:opacity-50"
+                className="px-4 py-2 bg-primary text-white rounded-md hover:bg-primary/90 disabled:opacity-50"
               >
                 {isLoading ? 'Saving...' : 'Create Listing'}
               </button>
@@ -548,13 +548,13 @@ export function ItemActions({
       {/* Sold Dialog */}
       {showSoldDialog && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg p-6 max-w-md w-full mx-4">
+          <div className="bg-background rounded-lg p-6 max-w-md w-full mx-4">
             <h3 className="text-lg font-medium mb-4">Mark as Sold</h3>
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Sold Price *</label>
+                <label className="block text-sm font-medium text-muted-foreground mb-1">Sold Price *</label>
                 <div className="relative">
-                  <span className="absolute left-3 top-2 text-gray-500">$</span>
+                  <span className="absolute left-3 top-2 text-muted-foreground">$</span>
                   <input
                     type="number"
                     value={soldPrice}
@@ -562,11 +562,11 @@ export function ItemActions({
                     placeholder={listingPrice || '0.00'}
                     min="0"
                     step="0.01"
-                    className="w-full pl-7 pr-3 py-2 border border-gray-300 rounded-md"
+                    className="w-full pl-7 pr-3 py-2 border border-border rounded-md"
                   />
                 </div>
                 {listingPrice && (
-                  <p className="text-xs text-gray-500 mt-1">
+                  <p className="text-xs text-muted-foreground mt-1">
                     Listed for ${parseFloat(listingPrice).toLocaleString()}
                   </p>
                 )}
@@ -575,7 +575,7 @@ export function ItemActions({
             <div className="mt-6 flex justify-end space-x-3">
               <button
                 onClick={() => setShowSoldDialog(false)}
-                className="px-4 py-2 border border-gray-300 rounded-md text-gray-700"
+                className="px-4 py-2 border border-border rounded-md text-muted-foreground"
               >
                 Cancel
               </button>
@@ -612,18 +612,18 @@ export function ItemActions({
           aria-modal="true"
           aria-labelledby="move-dialog-title"
         >
-          <div className="bg-white rounded-lg p-6 max-w-md w-full mx-4 max-h-[90vh] overflow-y-auto">
+          <div className="bg-background rounded-lg p-6 max-w-md w-full mx-4 max-h-[90vh] overflow-y-auto">
             <h3 id="move-dialog-title" className="text-lg font-medium mb-4">
               Move Item
             </h3>
-            <p className="text-sm text-gray-600 mb-4">Select a new location for this item.</p>
+            <p className="text-sm text-muted-foreground mb-4">Select a new location for this item.</p>
 
             <div className="space-y-4">
               {/* Building Selector */}
               <div>
                 <label
                   htmlFor="move-building"
-                  className="block text-sm font-medium text-gray-700 mb-1"
+                  className="block text-sm font-medium text-muted-foreground mb-1"
                 >
                   Building *
                 </label>
@@ -631,7 +631,7 @@ export function ItemActions({
                   id="move-building"
                   value={selectedBuildingId}
                   onChange={(e) => handleBuildingChange(e.target.value)}
-                  className="w-full min-h-[44px] px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full min-h-[44px] px-3 py-2 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-ring"
                   aria-describedby="building-current"
                 >
                   <option value="">Select building...</option>
@@ -643,7 +643,7 @@ export function ItemActions({
                   ))}
                 </select>
                 {currentBuildingId && (
-                  <p id="building-current" className="text-xs text-gray-500 mt-1">
+                  <p id="building-current" className="text-xs text-muted-foreground mt-1">
                     Currently at:{' '}
                     {buildings.find((b) => b.id === currentBuildingId)?.name || 'Unknown'}
                   </p>
@@ -655,7 +655,7 @@ export function ItemActions({
                 <div>
                   <label
                     htmlFor="move-location"
-                    className="block text-sm font-medium text-gray-700 mb-1"
+                    className="block text-sm font-medium text-muted-foreground mb-1"
                   >
                     Location (Room/Area)
                   </label>
@@ -666,7 +666,7 @@ export function ItemActions({
                       id="move-location"
                       value={selectedLocationId}
                       onChange={(e) => handleLocationChange(e.target.value)}
-                      className="w-full min-h-[44px] px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="w-full min-h-[44px] px-3 py-2 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-ring"
                       aria-describedby="location-current"
                     >
                       <option value="">Select location...</option>
@@ -679,7 +679,7 @@ export function ItemActions({
                     </select>
                   )}
                   {currentLocationId && selectedBuildingId === currentBuildingId && (
-                    <p id="location-current" className="text-xs text-gray-500 mt-1">
+                    <p id="location-current" className="text-xs text-muted-foreground mt-1">
                       Currently in:{' '}
                       {currentBuildingLocations.find((l) => l.id === currentLocationId)?.name ||
                         'Unknown'}
@@ -693,7 +693,7 @@ export function ItemActions({
                 <div>
                   <label
                     htmlFor="move-container"
-                    className="block text-sm font-medium text-gray-700 mb-1"
+                    className="block text-sm font-medium text-muted-foreground mb-1"
                   >
                     Container (Optional)
                   </label>
@@ -701,7 +701,7 @@ export function ItemActions({
                     id="move-container"
                     value={selectedContainerId}
                     onChange={(e) => setSelectedContainerId(e.target.value)}
-                    className="w-full min-h-[44px] px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full min-h-[44px] px-3 py-2 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-ring"
                     aria-describedby="container-current"
                   >
                     <option value="">No container (loose item)</option>
@@ -713,7 +713,7 @@ export function ItemActions({
                     ))}
                   </select>
                   {currentContainerId && (
-                    <p id="container-current" className="text-xs text-gray-500 mt-1">
+                    <p id="container-current" className="text-xs text-muted-foreground mt-1">
                       Currently in:{' '}
                       {containers.find((c) => c.id === currentContainerId)?.name ||
                         'Unknown container'}
@@ -745,14 +745,14 @@ export function ItemActions({
             <div className="mt-6 flex justify-end space-x-3">
               <button
                 onClick={resetMoveDialog}
-                className="min-h-[44px] px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-gray-500"
+                className="min-h-[44px] px-4 py-2 border border-border rounded-md text-muted-foreground hover:bg-muted focus:outline-none focus:ring-2 focus:ring-gray-500"
               >
                 Cancel
               </button>
               <button
                 onClick={handleMove}
                 disabled={!selectedBuildingId || isLoading}
-                className="min-h-[44px] px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="min-h-[44px] px-4 py-2 bg-primary text-white rounded-md hover:bg-primary/90 disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-ring"
               >
                 {isLoading ? 'Moving...' : 'Move Item'}
               </button>

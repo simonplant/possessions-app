@@ -27,7 +27,7 @@ export function SyncPromptBanner() {
         <div className="flex items-start justify-between gap-4">
           <div className="flex items-start gap-3">
             <div className="p-2 bg-blue-100 dark:bg-blue-900 rounded-lg shrink-0">
-              <Cloud className="h-5 w-5 text-blue-600 dark:text-blue-400" />
+              <Cloud className="h-5 w-5 text-primary dark:text-blue-400" />
             </div>
             <div className="space-y-1">
               <p className="font-medium text-blue-900 dark:text-blue-100">
@@ -38,7 +38,7 @@ export function SyncPromptBanner() {
                 cloud and access from any device.
               </p>
               <div className="flex items-center gap-3 pt-2">
-                <Button asChild size="sm" className="bg-blue-600 hover:bg-blue-700">
+                <Button asChild size="sm" className="bg-primary hover:bg-primary/90">
                   <Link href="/auth/signin">Sign in to sync</Link>
                 </Button>
                 <Button
@@ -56,7 +56,7 @@ export function SyncPromptBanner() {
             variant="ghost"
             size="icon"
             onClick={dismissSyncPrompt}
-            className="shrink-0 text-blue-600 hover:text-blue-800 dark:text-blue-400"
+            className="shrink-0 text-primary hover:text-blue-800 dark:text-blue-400"
             aria-label="Dismiss sync prompt"
           >
             <X className="h-4 w-4" />

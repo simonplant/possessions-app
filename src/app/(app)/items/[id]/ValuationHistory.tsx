@@ -83,14 +83,14 @@ export function ValuationHistory({ itemId, currentValue }: ValuationHistoryProps
   };
 
   const getTrendIcon = () => {
-    if (!depreciation) return <Minus className="h-5 w-5 text-gray-400" />;
+    if (!depreciation) return <Minus className="h-5 w-5 text-muted-foreground" />;
     switch (depreciation.trend) {
       case 'appreciating':
         return <TrendingUp className="h-5 w-5 text-green-500" />;
       case 'depreciating':
-        return <TrendingDown className="h-5 w-5 text-red-500" />;
+        return <TrendingDown className="h-5 w-5 text-destructive" />;
       default:
-        return <Minus className="h-5 w-5 text-gray-400" />;
+        return <Minus className="h-5 w-5 text-muted-foreground" />;
     }
   };
 
@@ -103,19 +103,19 @@ export function ValuationHistory({ itemId, currentValue }: ValuationHistoryProps
   };
 
   if (loading) {
-    return <div className="animate-pulse bg-gray-100 rounded-lg h-48"></div>;
+    return <div className="animate-pulse bg-muted rounded-lg h-48"></div>;
   }
 
   return (
-    <div className="bg-white shadow rounded-lg mt-6">
-      <div className="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
+    <div className="bg-background shadow rounded-lg mt-6">
+      <div className="px-6 py-4 border-b border-border flex items-center justify-between">
         <div className="flex items-center space-x-3">
-          <DollarSign className="h-5 w-5 text-gray-400" />
-          <h2 className="text-lg font-medium text-gray-900">Valuation History</h2>
+          <DollarSign className="h-5 w-5 text-muted-foreground" />
+          <h2 className="text-lg font-medium text-foreground">Valuation History</h2>
         </div>
         <button
           onClick={() => setShowAddForm(!showAddForm)}
-          className="inline-flex items-center px-3 py-1.5 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50"
+          className="inline-flex items-center px-3 py-1.5 border border-border rounded-md text-sm font-medium text-muted-foreground hover:bg-muted"
         >
           <Plus className="h-4 w-4 mr-1" />
           Record Value
@@ -124,10 +124,10 @@ export function ValuationHistory({ itemId, currentValue }: ValuationHistoryProps
 
       <div className="px-6 py-4">
         {/* Current Value Summary */}
-        <div className="flex items-center justify-between mb-6 p-4 bg-gray-50 rounded-lg">
+        <div className="flex items-center justify-between mb-6 p-4 bg-muted rounded-lg">
           <div>
-            <p className="text-sm text-gray-500">Current Value</p>
-            <p className="text-2xl font-bold text-gray-900">
+            <p className="text-sm text-muted-foreground">Current Value</p>
+            <p className="text-2xl font-bold text-foreground">
               {currentValue ? formatCurrency(currentValue) : 'Not set'}
             </p>
           </div>
@@ -140,8 +140,8 @@ export function ValuationHistory({ itemId, currentValue }: ValuationHistoryProps
                     depreciation.trend === 'appreciating'
                       ? 'text-green-600'
                       : depreciation.trend === 'depreciating'
-                        ? 'text-red-600'
-                        : 'text-gray-600'
+                        ? 'text-destructive'
+                        : 'text-muted-foreground'
                   }`}
                 >
                   {depreciation.trend === 'stable'
@@ -149,7 +149,7 @@ export function ValuationHistory({ itemId, currentValue }: ValuationHistoryProps
                     : `${(depreciation.rate * 100).toFixed(1)}% / year`}
                 </span>
               </div>
-              <p className="text-xs text-gray-500 mt-1">
+              <p className="text-xs text-muted-foreground mt-1">
                 Based on {depreciation.dataPoints} data points
               </p>
             </div>
@@ -160,14 +160,14 @@ export function ValuationHistory({ itemId, currentValue }: ValuationHistoryProps
         {showAddForm && (
           <form
             onSubmit={handleAddValuation}
-            className="mb-6 p-4 border border-gray-200 rounded-lg"
+            className="mb-6 p-4 border border-border rounded-lg"
           >
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <label className="block text-sm font-medium text-gray-700">Value</label>
+                <label className="block text-sm font-medium text-muted-foreground">Value</label>
                 <div className="mt-1 relative rounded-md shadow-sm">
                   <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                    <span className="text-gray-500 sm:text-sm">$</span>
+                    <span className="text-muted-foreground sm:text-sm">$</span>
                   </div>
                   <input
                     type="number"
@@ -175,20 +175,20 @@ export function ValuationHistory({ itemId, currentValue }: ValuationHistoryProps
                     required
                     value={newValuation.value}
                     onChange={(e) => setNewValuation({ ...newValuation, value: e.target.value })}
-                    className="block w-full pl-7 pr-3 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                    className="block w-full pl-7 pr-3 py-2 border border-border rounded-md focus:ring-ring focus:border-ring sm:text-sm"
                     placeholder="0.00"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700">Type</label>
+                <label className="block text-sm font-medium text-muted-foreground">Type</label>
                 <select
                   value={newValuation.valuationType}
                   onChange={(e) =>
                     setNewValuation({ ...newValuation, valuationType: e.target.value })
                   }
-                  className="mt-1 block w-full pl-3 pr-10 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                  className="mt-1 block w-full pl-3 pr-10 py-2 border border-border rounded-md focus:ring-ring focus:border-ring sm:text-sm"
                 >
                   <option value="manual">Manual Estimate</option>
                   <option value="purchase">Purchase Price</option>
@@ -199,23 +199,23 @@ export function ValuationHistory({ itemId, currentValue }: ValuationHistoryProps
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700">Source (optional)</label>
+                <label className="block text-sm font-medium text-muted-foreground">Source (optional)</label>
                 <input
                   type="text"
                   value={newValuation.source}
                   onChange={(e) => setNewValuation({ ...newValuation, source: e.target.value })}
-                  className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                  className="mt-1 block w-full px-3 py-2 border border-border rounded-md focus:ring-ring focus:border-ring sm:text-sm"
                   placeholder="e.g., eBay, Appraiser name"
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700">Notes (optional)</label>
+                <label className="block text-sm font-medium text-muted-foreground">Notes (optional)</label>
                 <input
                   type="text"
                   value={newValuation.notes}
                   onChange={(e) => setNewValuation({ ...newValuation, notes: e.target.value })}
-                  className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                  className="mt-1 block w-full px-3 py-2 border border-border rounded-md focus:ring-ring focus:border-ring sm:text-sm"
                   placeholder="Any additional notes"
                 />
               </div>
@@ -225,14 +225,14 @@ export function ValuationHistory({ itemId, currentValue }: ValuationHistoryProps
               <button
                 type="button"
                 onClick={() => setShowAddForm(false)}
-                className="px-4 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50"
+                className="px-4 py-2 border border-border rounded-md text-sm font-medium text-muted-foreground hover:bg-muted"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={submitting}
-                className="px-4 py-2 bg-blue-600 border border-transparent rounded-md text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+                className="px-4 py-2 bg-primary border border-transparent rounded-md text-sm font-medium text-white hover:bg-primary/90 disabled:opacity-50"
               >
                 {submitting ? 'Saving...' : 'Save Valuation'}
               </button>
@@ -243,7 +243,7 @@ export function ValuationHistory({ itemId, currentValue }: ValuationHistoryProps
         {/* Valuation Timeline */}
         {valuations.length > 0 ? (
           <div className="space-y-4">
-            <h3 className="text-sm font-medium text-gray-700">History</h3>
+            <h3 className="text-sm font-medium text-muted-foreground">History</h3>
             <div className="flow-root">
               <ul className="-mb-8">
                 {valuations.map((valuation, idx) => (
@@ -251,29 +251,29 @@ export function ValuationHistory({ itemId, currentValue }: ValuationHistoryProps
                     <div className="relative pb-8">
                       {idx !== valuations.length - 1 && (
                         <span
-                          className="absolute top-4 left-4 -ml-px h-full w-0.5 bg-gray-200"
+                          className="absolute top-4 left-4 -ml-px h-full w-0.5 bg-muted"
                           aria-hidden="true"
                         />
                       )}
                       <div className="relative flex space-x-3">
                         <div>
                           <span className="h-8 w-8 rounded-full bg-blue-100 flex items-center justify-center">
-                            <DollarSign className="h-4 w-4 text-blue-600" />
+                            <DollarSign className="h-4 w-4 text-primary" />
                           </span>
                         </div>
                         <div className="flex-1 min-w-0">
-                          <div className="text-sm text-gray-900 flex items-baseline justify-between">
+                          <div className="text-sm text-foreground flex items-baseline justify-between">
                             <span className="font-medium">{formatCurrency(valuation.value)}</span>
-                            <span className="text-gray-500 text-xs">
+                            <span className="text-muted-foreground text-xs">
                               {new Date(valuation.valuedAt).toLocaleDateString()}
                             </span>
                           </div>
-                          <p className="mt-0.5 text-xs text-gray-500">
+                          <p className="mt-0.5 text-xs text-muted-foreground">
                             {valuation.valuationType.replace('_', ' ')}
                             {valuation.source && ` · ${valuation.source}`}
                           </p>
                           {valuation.notes && (
-                            <p className="mt-1 text-xs text-gray-600">{valuation.notes}</p>
+                            <p className="mt-1 text-xs text-muted-foreground">{valuation.notes}</p>
                           )}
                         </div>
                       </div>
@@ -284,8 +284,8 @@ export function ValuationHistory({ itemId, currentValue }: ValuationHistoryProps
             </div>
           </div>
         ) : (
-          <div className="text-center py-6 text-gray-500">
-            <DollarSign className="mx-auto h-12 w-12 text-gray-300" />
+          <div className="text-center py-6 text-muted-foreground">
+            <DollarSign className="mx-auto h-12 w-12 text-muted-foreground/50" />
             <p className="mt-2 text-sm">No valuation history yet</p>
             <p className="text-xs">Record values over time to track appreciation/depreciation</p>
           </div>

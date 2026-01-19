@@ -64,15 +64,15 @@ export default function PerformanceDashboardPage() {
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900">Performance</h1>
-            <p className="mt-2 text-gray-600">Loading performance metrics...</p>
+            <h1 className="text-3xl font-bold text-foreground">Performance</h1>
+            <p className="mt-2 text-muted-foreground">Loading performance metrics...</p>
           </div>
         </div>
         <div className="animate-pulse space-y-4">
-          <div className="h-32 bg-gray-200 rounded-lg" />
+          <div className="h-32 bg-muted rounded-lg" />
           <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
             {[...Array(5)].map((_, i) => (
-              <div key={i} className="h-24 bg-gray-200 rounded-lg" />
+              <div key={i} className="h-24 bg-muted rounded-lg" />
             ))}
           </div>
         </div>
@@ -85,12 +85,12 @@ export default function PerformanceDashboardPage() {
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900">Performance</h1>
-            <p className="mt-2 text-red-600">Error: {error}</p>
+            <h1 className="text-3xl font-bold text-foreground">Performance</h1>
+            <p className="mt-2 text-destructive">Error: {error}</p>
           </div>
           <button
             onClick={() => fetchDashboard(true)}
-            className="inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50"
+            className="inline-flex items-center px-4 py-2 border border-border text-sm font-medium rounded-md text-muted-foreground bg-background hover:bg-muted"
           >
             <RefreshCw className="h-4 w-4 mr-2" />
             Retry
@@ -109,13 +109,13 @@ export default function PerformanceDashboardPage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">Performance</h1>
-          <p className="mt-2 text-gray-600">Monitor application performance metrics</p>
+          <h1 className="text-3xl font-bold text-foreground">Performance</h1>
+          <p className="mt-2 text-muted-foreground">Monitor application performance metrics</p>
         </div>
         <button
           onClick={() => fetchDashboard(true)}
           disabled={refreshing}
-          className="inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50"
+          className="inline-flex items-center px-4 py-2 border border-border text-sm font-medium rounded-md text-muted-foreground bg-background hover:bg-muted disabled:opacity-50"
         >
           <RefreshCw className={`h-4 w-4 mr-2 ${refreshing ? 'animate-spin' : ''}`} />
           Refresh
@@ -142,7 +142,7 @@ export default function PerformanceDashboardPage() {
       </div>
 
       {/* Last Updated */}
-      <div className="text-center text-sm text-gray-500">
+      <div className="text-center text-sm text-muted-foreground">
         Last updated: {new Date(dashboard.lastUpdatedAt).toLocaleTimeString()}
       </div>
     </div>
@@ -173,7 +173,7 @@ function HealthStatusCard({
     },
     critical: {
       icon: AlertTriangle,
-      color: 'text-red-600',
+      color: 'text-destructive',
       bg: 'bg-red-100',
       label: 'Critical Issues',
       description: `${alerts.filter((a) => a.severity === 'critical').length} critical alert${alerts.filter((a) => a.severity === 'critical').length > 1 ? 's' : ''} require attention`,
@@ -188,7 +188,7 @@ function HealthStatusCard({
         <Icon className={`h-8 w-8 ${color}`} />
         <div className="ml-4">
           <h2 className={`text-xl font-semibold ${color}`}>{label}</h2>
-          <p className="text-gray-600">{description}</p>
+          <p className="text-muted-foreground">{description}</p>
         </div>
       </div>
     </div>
@@ -203,8 +203,8 @@ function AlertsSection({
   onAcknowledge: (id: string) => void;
 }) {
   return (
-    <div className="bg-white shadow rounded-lg p-6">
-      <h2 className="text-lg font-medium text-gray-900 mb-4">Active Alerts</h2>
+    <div className="bg-background shadow rounded-lg p-6">
+      <h2 className="text-lg font-medium text-foreground mb-4">Active Alerts</h2>
       <div className="space-y-3">
         {alerts.map((alert) => (
           <div
@@ -215,18 +215,18 @@ function AlertsSection({
           >
             <div className="flex items-center">
               <AlertTriangle
-                className={`h-5 w-5 ${alert.severity === 'critical' ? 'text-red-600' : 'text-yellow-600'}`}
+                className={`h-5 w-5 ${alert.severity === 'critical' ? 'text-destructive' : 'text-yellow-600'}`}
               />
               <div className="ml-3">
-                <p className="font-medium text-gray-900">{alert.message}</p>
-                <p className="text-sm text-gray-500">
+                <p className="font-medium text-foreground">{alert.message}</p>
+                <p className="text-sm text-muted-foreground">
                   Triggered {new Date(alert.triggeredAt).toLocaleString()}
                 </p>
               </div>
             </div>
             <button
               onClick={() => onAcknowledge(alert.id)}
-              className="text-sm text-gray-600 hover:text-gray-900"
+              className="text-sm text-muted-foreground hover:text-foreground"
             >
               Acknowledge
             </button>
@@ -279,47 +279,47 @@ function MetricCard({ metric, threshold }: { metric: MetricStats; threshold?: nu
   };
 
   return (
-    <div className="bg-white shadow rounded-lg p-6">
+    <div className="bg-background shadow rounded-lg p-6">
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center">
-          <Icon className="h-5 w-5 text-gray-400" />
-          <h3 className="ml-2 font-medium text-gray-900">{config.label}</h3>
+          <Icon className="h-5 w-5 text-muted-foreground" />
+          <h3 className="ml-2 font-medium text-foreground">{config.label}</h3>
         </div>
-        <span className="text-sm text-gray-500">{metric.count} samples</span>
+        <span className="text-sm text-muted-foreground">{metric.count} samples</span>
       </div>
 
-      <p className="text-sm text-gray-500 mb-4">{config.description}</p>
+      <p className="text-sm text-muted-foreground mb-4">{config.description}</p>
 
       <div className="space-y-3">
         {/* P95 - Primary metric */}
         <div className="flex items-center justify-between">
-          <span className="text-sm text-gray-600">P95</span>
+          <span className="text-sm text-muted-foreground">P95</span>
           <span
-            className={`text-lg font-semibold ${isOverThreshold ? 'text-red-600' : 'text-gray-900'}`}
+            className={`text-lg font-semibold ${isOverThreshold ? 'text-destructive' : 'text-foreground'}`}
           >
             {formatDuration(metric.p95DurationMs)}
             {threshold && (
-              <span className="text-sm text-gray-400 ml-1">/ {formatDuration(threshold)}</span>
+              <span className="text-sm text-muted-foreground ml-1">/ {formatDuration(threshold)}</span>
             )}
           </span>
         </div>
 
         {/* P50 (Median) */}
         <div className="flex items-center justify-between">
-          <span className="text-sm text-gray-600">Median</span>
-          <span className="text-sm text-gray-900">{formatDuration(metric.p50DurationMs)}</span>
+          <span className="text-sm text-muted-foreground">Median</span>
+          <span className="text-sm text-foreground">{formatDuration(metric.p50DurationMs)}</span>
         </div>
 
         {/* Average */}
         <div className="flex items-center justify-between">
-          <span className="text-sm text-gray-600">Average</span>
-          <span className="text-sm text-gray-900">{formatDuration(metric.avgDurationMs)}</span>
+          <span className="text-sm text-muted-foreground">Average</span>
+          <span className="text-sm text-foreground">{formatDuration(metric.avgDurationMs)}</span>
         </div>
 
         {/* Min/Max */}
         <div className="flex items-center justify-between">
-          <span className="text-sm text-gray-600">Range</span>
-          <span className="text-sm text-gray-500">
+          <span className="text-sm text-muted-foreground">Range</span>
+          <span className="text-sm text-muted-foreground">
             {formatDuration(metric.minDurationMs)} - {formatDuration(metric.maxDurationMs)}
           </span>
         </div>
@@ -328,7 +328,7 @@ function MetricCard({ metric, threshold }: { metric: MetricStats; threshold?: nu
       {/* Progress bar showing P95 vs threshold */}
       {threshold && metric.count > 0 && (
         <div className="mt-4">
-          <div className="w-full bg-gray-200 rounded-full h-2">
+          <div className="w-full bg-muted rounded-full h-2">
             <div
               className={`h-2 rounded-full transition-all ${
                 isOverThreshold ? 'bg-red-500' : 'bg-green-500'
@@ -338,7 +338,7 @@ function MetricCard({ metric, threshold }: { metric: MetricStats; threshold?: nu
               }}
             />
           </div>
-          <p className="mt-1 text-xs text-gray-500 text-right">
+          <p className="mt-1 text-xs text-muted-foreground text-right">
             {((metric.p95DurationMs / threshold) * 100).toFixed(0)}% of threshold
           </p>
         </div>

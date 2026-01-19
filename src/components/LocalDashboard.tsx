@@ -286,14 +286,14 @@ export function LocalDashboard() {
               <div className="space-y-2">
                 <div className="flex items-center justify-between text-sm">
                   <div className="flex items-center gap-2">
-                    <Home className="h-4 w-4 text-blue-500" />
+                    <Home className="h-4 w-4 text-primary" />
                     <span>In Homes</span>
                   </div>
                   <span className="font-medium">{stats.itemsInHomes}</span>
                 </div>
                 <div className="h-2 bg-secondary rounded-full overflow-hidden">
                   <div
-                    className="h-full bg-blue-500 rounded-full transition-all"
+                    className="h-full bg-primary rounded-full transition-all"
                     style={{
                       width: `${stats.itemCount > 0 ? (stats.itemsInHomes / stats.itemCount) * 100 : 0}%`,
                     }}

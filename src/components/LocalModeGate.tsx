@@ -84,8 +84,8 @@ export function LocalModeGate({ children, hasSession }: LocalModeGateProps) {
           <Card className="cursor-pointer hover:border-primary transition-colors">
             <CardHeader className="pb-3">
               <div className="flex items-center gap-3">
-                <div className="p-2 bg-blue-500/10 rounded-lg">
-                  <Cloud className="h-5 w-5 text-blue-500" />
+                <div className="p-2 bg-primary/10 rounded-lg">
+                  <Cloud className="h-5 w-5 text-primary" />
                 </div>
                 <div>
                   <CardTitle className="text-lg">Sign In</CardTitle>

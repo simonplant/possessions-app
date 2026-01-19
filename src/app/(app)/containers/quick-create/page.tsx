@@ -209,15 +209,15 @@ export default function QuickCreateContainerPage() {
   const selectedProperty = properties.find((p) => p.id === selectedPropertyId);
 
   return (
-    <div className="min-h-screen bg-gray-50 py-8 px-4">
+    <div className="min-h-screen bg-muted py-8 px-4">
       <div className="max-w-2xl mx-auto">
         {/* Header */}
         <div className="mb-8">
           <div className="flex items-center gap-3 mb-2">
-            <Package className="w-8 h-8 text-blue-600" />
-            <h1 className="text-3xl font-bold text-gray-900">Quick Create Container</h1>
+            <Package className="w-8 h-8 text-primary" />
+            <h1 className="text-3xl font-bold text-foreground">Quick Create Container</h1>
           </div>
-          <p className="text-gray-600">
+          <p className="text-muted-foreground">
             Take a photo of your container contents and we&apos;ll detect all items
           </p>
         </div>
@@ -231,9 +231,9 @@ export default function QuickCreateContainerPage() {
 
         {/* Step 1: Photo Capture */}
         {step === 'photo' && (
-          <div className="bg-white rounded-lg shadow-sm p-6">
-            <h2 className="text-xl font-semibold text-gray-900 mb-4">Step 1: Take Photo</h2>
-            <p className="text-gray-600 mb-6">
+          <div className="bg-background rounded-lg shadow-sm p-6">
+            <h2 className="text-xl font-semibold text-foreground mb-4">Step 1: Take Photo</h2>
+            <p className="text-muted-foreground mb-6">
               Photograph the open container showing as many items as possible
             </p>
 
@@ -247,11 +247,11 @@ export default function QuickCreateContainerPage() {
 
         {/* Step 2: Container Info */}
         {step === 'info' && (
-          <div className="bg-white rounded-lg shadow-sm p-6 space-y-6">
-            <h2 className="text-xl font-semibold text-gray-900">Step 2: Container Details</h2>
+          <div className="bg-background rounded-lg shadow-sm p-6 space-y-6">
+            <h2 className="text-xl font-semibold text-foreground">Step 2: Container Details</h2>
 
             {/* Photo Preview */}
-            <div className="rounded-lg overflow-hidden bg-gray-100">
+            <div className="rounded-lg overflow-hidden bg-muted">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={`data:image/jpeg;base64,${photoData}`}
@@ -263,7 +263,7 @@ export default function QuickCreateContainerPage() {
             {/* Form */}
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className="block text-sm font-medium text-muted-foreground mb-2">
                   Container Name *
                 </label>
                 <input
@@ -271,18 +271,18 @@ export default function QuickCreateContainerPage() {
                   value={containerName}
                   onChange={(e) => setContainerName(e.target.value)}
                   placeholder="e.g., Kitchen Box #1, Winter Clothes"
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-4 py-3 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className="block text-sm font-medium text-muted-foreground mb-2">
                   Container Type
                 </label>
                 <select
                   value={containerType}
                   onChange={(e) => setContainerType(e.target.value)}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-4 py-3 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
                 >
                   <option value="box">Box</option>
                   <option value="bin">Bin</option>
@@ -295,11 +295,11 @@ export default function QuickCreateContainerPage() {
               </div>
 
               {/* Location Selection (pre-fetched for fast access) */}
-              <div className="space-y-3 p-4 bg-gray-50 rounded-lg">
-                <p className="text-sm font-medium text-gray-700">Location (Optional)</p>
+              <div className="space-y-3 p-4 bg-muted rounded-lg">
+                <p className="text-sm font-medium text-muted-foreground">Location (Optional)</p>
 
                 <div>
-                  <label className="block text-xs text-gray-500 mb-1">Property</label>
+                  <label className="block text-xs text-muted-foreground mb-1">Property</label>
                   <select
                     value={selectedPropertyId}
                     onChange={(e) => {
@@ -307,7 +307,7 @@ export default function QuickCreateContainerPage() {
                       setSelectedLocationId('');
                     }}
                     disabled={isLoadingProperties}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm disabled:bg-gray-100"
+                    className="w-full px-3 py-2 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring text-sm disabled:bg-muted"
                   >
                     <option value="">Select property...</option>
                     {properties.map((property) => (
@@ -322,11 +322,11 @@ export default function QuickCreateContainerPage() {
                   selectedProperty.locations &&
                   selectedProperty.locations.length > 0 && (
                     <div>
-                      <label className="block text-xs text-gray-500 mb-1">Room/Area</label>
+                      <label className="block text-xs text-muted-foreground mb-1">Room/Area</label>
                       <select
                         value={selectedLocationId}
                         onChange={(e) => setSelectedLocationId(e.target.value)}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
+                        className="w-full px-3 py-2 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring text-sm"
                       >
                         <option value="">Select location...</option>
                         {selectedProperty.locations.map((location) => (
@@ -345,7 +345,7 @@ export default function QuickCreateContainerPage() {
               <button
                 type="button"
                 onClick={() => setStep('photo')}
-                className="flex-1 px-6 py-3 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors font-medium"
+                className="flex-1 px-6 py-3 bg-muted text-muted-foreground rounded-lg hover:bg-muted transition-colors font-medium"
               >
                 Back
               </button>
@@ -354,7 +354,7 @@ export default function QuickCreateContainerPage() {
                 type="button"
                 onClick={handleAnalyze}
                 disabled={!containerName.trim()}
-                className="flex-1 px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+                className="flex-1 px-6 py-3 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 Analyze Photo
               </button>
@@ -364,18 +364,18 @@ export default function QuickCreateContainerPage() {
 
         {/* Step 3: Analyzing */}
         {step === 'analyzing' && (
-          <div className="bg-white rounded-lg shadow-sm p-12">
+          <div className="bg-background rounded-lg shadow-sm p-12">
             <div className="text-center">
-              <Loader2 className="w-12 h-12 text-blue-600 animate-spin mx-auto mb-4" />
-              <h2 className="text-xl font-semibold text-gray-900 mb-2">Analyzing Photo...</h2>
-              <p className="text-gray-600">Our AI is identifying items in your container</p>
+              <Loader2 className="w-12 h-12 text-primary animate-spin mx-auto mb-4" />
+              <h2 className="text-xl font-semibold text-foreground mb-2">Analyzing Photo...</h2>
+              <p className="text-muted-foreground">Our AI is identifying items in your container</p>
             </div>
           </div>
         )}
 
         {/* Step 4: Review Items */}
         {step === 'review' && (
-          <div className="bg-white rounded-lg shadow-sm p-6">
+          <div className="bg-background rounded-lg shadow-sm p-6">
             <BatchItemReview
               items={detectedItems}
               onSave={handleSaveItems}
@@ -384,7 +384,7 @@ export default function QuickCreateContainerPage() {
             />
 
             {isCreating && (
-              <div className="mt-4 flex items-center justify-center gap-3 text-blue-600">
+              <div className="mt-4 flex items-center justify-center gap-3 text-primary">
                 <Loader2 className="w-5 h-5 animate-spin" />
                 <span>Creating container and items...</span>
               </div>
@@ -392,7 +392,7 @@ export default function QuickCreateContainerPage() {
 
             {/* Capture timing display (for performance monitoring) */}
             {captureTime && (
-              <div className="mt-4 flex items-center justify-center gap-2 text-sm text-gray-500">
+              <div className="mt-4 flex items-center justify-center gap-2 text-sm text-muted-foreground">
                 <Clock className="w-4 h-4" />
                 <span>Total capture time: {(captureTime / 1000).toFixed(1)}s</span>
               </div>

@@ -34,7 +34,7 @@ export default async function MovesPage() {
     in_transit: 'bg-purple-100 text-purple-800',
     unpacking: 'bg-orange-100 text-orange-800',
     completed: 'bg-green-100 text-green-800',
-    cancelled: 'bg-gray-100 text-gray-800',
+    cancelled: 'bg-muted text-foreground',
   };
 
   return (

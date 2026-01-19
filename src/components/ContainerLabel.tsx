@@ -304,7 +304,7 @@ export function ContainerLabel({ container, isOpen, onClose }: ContainerLabelPro
         {/* Label preview - visible in print dialog */}
         <div
           ref={printRef}
-          className="label-preview border rounded-lg bg-white p-4 mt-4 print:border-none print:p-0 print:mt-0"
+          className="label-preview border rounded-lg bg-background p-4 mt-4 print:border-none print:p-0 print:mt-0"
           style={{
             aspectRatio:
               labelSize === '4x6'
@@ -323,7 +323,7 @@ export function ContainerLabel({ container, isOpen, onClose }: ContainerLabelPro
                 {container.name}
               </h2>
               {(container.property || container.location) && (
-                <p className={`text-gray-600 ${labelSize === '4x6' ? 'text-sm' : 'text-xs'}`}>
+                <p className={`text-muted-foreground ${labelSize === '4x6' ? 'text-sm' : 'text-xs'}`}>
                   {[container.property, container.location].filter(Boolean).join(' > ')}
                 </p>
               )}
@@ -351,9 +351,9 @@ export function ContainerLabel({ container, isOpen, onClose }: ContainerLabelPro
                 {container.itemCount} item{container.itemCount !== 1 ? 's' : ''}
               </p>
               {container.description && labelSize === '4x6' && (
-                <p className="text-gray-500 text-xs line-clamp-2">{container.description}</p>
+                <p className="text-muted-foreground text-xs line-clamp-2">{container.description}</p>
               )}
-              <p className="text-gray-400 text-xs">ID: {container.id}</p>
+              <p className="text-muted-foreground text-xs">ID: {container.id}</p>
             </div>
           </div>
         </div>

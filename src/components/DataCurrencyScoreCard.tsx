@@ -18,7 +18,7 @@ interface DataCurrencyScoreCardProps {
 export function getScoreColor(score: number): string {
   if (score > 80) return 'text-green-600';
   if (score >= 50) return 'text-yellow-600';
-  return 'text-red-600';
+  return 'text-destructive';
 }
 
 /**
@@ -28,7 +28,7 @@ export function getScoreColor(score: number): string {
 export function getScoreBgColor(score: number): string {
   if (score > 80) return 'bg-green-600';
   if (score >= 50) return 'bg-yellow-600';
-  return 'bg-red-600';
+  return 'bg-destructive';
 }
 
 /**

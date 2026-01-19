@@ -163,8 +163,8 @@ export default function EditItemPage({ params }: { params: Promise<{ id: string 
   if (!item) {
     return (
       <div className="max-w-2xl mx-auto">
-        <div className="bg-white shadow rounded-lg p-6">
-          <p className="text-gray-600">Loading...</p>
+        <div className="bg-background shadow rounded-lg p-6">
+          <p className="text-muted-foreground">Loading...</p>
         </div>
       </div>
     );
@@ -175,14 +175,14 @@ export default function EditItemPage({ params }: { params: Promise<{ id: string 
       <div className="mb-6">
         <Link
           href={`/items/${id}`}
-          className="text-sm text-blue-600 hover:text-blue-500 flex items-center"
+          className="text-sm text-primary hover:text-primary flex items-center"
         >
           ← Back to item
         </Link>
       </div>
 
-      <div className="bg-white shadow rounded-lg p-6">
-        <h1 className="text-2xl font-bold text-gray-900 mb-6">Edit Item</h1>
+      <div className="bg-background shadow rounded-lg p-6">
+        <h1 className="text-2xl font-bold text-foreground mb-6">Edit Item</h1>
 
         {error && (
           <div className="mb-6 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded">
@@ -193,7 +193,7 @@ export default function EditItemPage({ params }: { params: Promise<{ id: string 
         <form onSubmit={handleSubmit} className="space-y-6">
           {/* Name */}
           <div>
-            <label htmlFor="name" className="block text-sm font-medium text-gray-700">
+            <label htmlFor="name" className="block text-sm font-medium text-muted-foreground">
               Name *
             </label>
             <input
@@ -202,14 +202,14 @@ export default function EditItemPage({ params }: { params: Promise<{ id: string 
               id="name"
               required
               defaultValue={item.name}
-              className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md text-gray-900 focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+              className="mt-1 block w-full px-3 py-2 border border-border rounded-md text-foreground focus:outline-none focus:ring-ring focus:border-ring"
               placeholder="e.g., Living Room Couch"
             />
           </div>
 
           {/* Description */}
           <div>
-            <label htmlFor="description" className="block text-sm font-medium text-gray-700">
+            <label htmlFor="description" className="block text-sm font-medium text-muted-foreground">
               Description
             </label>
             <textarea
@@ -217,18 +217,18 @@ export default function EditItemPage({ params }: { params: Promise<{ id: string 
               id="description"
               rows={3}
               defaultValue={item.description || ''}
-              className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md text-gray-900 focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+              className="mt-1 block w-full px-3 py-2 border border-border rounded-md text-foreground focus:outline-none focus:ring-ring focus:border-ring"
               placeholder="Add details about this item..."
             />
           </div>
 
           {/* Images */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Images</label>
+            <label className="block text-sm font-medium text-muted-foreground mb-2">Images</label>
 
             {/* Upload Button */}
             <div className="mb-4">
-              <label className="cursor-pointer inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50">
+              <label className="cursor-pointer inline-flex items-center px-4 py-2 border border-border rounded-md shadow-sm text-sm font-medium text-muted-foreground bg-background hover:bg-muted disabled:opacity-50">
                 <input
                   type="file"
                   accept="image/jpeg,image/jpg,image/png,image/webp,image/heic"
@@ -239,7 +239,7 @@ export default function EditItemPage({ params }: { params: Promise<{ id: string 
                 />
                 {uploading ? 'Uploading...' : '📷 Upload Images'}
               </label>
-              <p className="mt-1 text-sm text-gray-500">
+              <p className="mt-1 text-sm text-muted-foreground">
                 JPEG, PNG, WebP, or HEIC. Max 10MB per image.
               </p>
             </div>
@@ -254,12 +254,12 @@ export default function EditItemPage({ params }: { params: Promise<{ id: string 
                       alt={`Upload ${index + 1}`}
                       width={200}
                       height={200}
-                      className="w-full h-40 object-cover rounded-lg border border-gray-300"
+                      className="w-full h-40 object-cover rounded-lg border border-border"
                     />
                     <button
                       type="button"
                       onClick={() => removeImage(url)}
-                      className="absolute top-2 right-2 bg-red-600 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity"
+                      className="absolute top-2 right-2 bg-destructive text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity"
                     >
                       <svg
                         className="w-4 h-4"
@@ -282,7 +282,7 @@ export default function EditItemPage({ params }: { params: Promise<{ id: string 
           {/* Category & Sub-category */}
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
             <div>
-              <label htmlFor="category" className="block text-sm font-medium text-gray-700">
+              <label htmlFor="category" className="block text-sm font-medium text-muted-foreground">
                 Category
               </label>
               <input
@@ -290,13 +290,13 @@ export default function EditItemPage({ params }: { params: Promise<{ id: string 
                 name="category"
                 id="category"
                 defaultValue={item.category || ''}
-                className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md text-gray-900 focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                className="mt-1 block w-full px-3 py-2 border border-border rounded-md text-foreground focus:outline-none focus:ring-ring focus:border-ring"
                 placeholder="e.g., Furniture"
               />
             </div>
 
             <div>
-              <label htmlFor="subCategory" className="block text-sm font-medium text-gray-700">
+              <label htmlFor="subCategory" className="block text-sm font-medium text-muted-foreground">
                 Sub-category
               </label>
               <input
@@ -304,7 +304,7 @@ export default function EditItemPage({ params }: { params: Promise<{ id: string 
                 name="subCategory"
                 id="subCategory"
                 defaultValue={item.subCategory || ''}
-                className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md text-gray-900 focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                className="mt-1 block w-full px-3 py-2 border border-border rounded-md text-foreground focus:outline-none focus:ring-ring focus:border-ring"
                 placeholder="e.g., Seating"
               />
             </div>
@@ -313,7 +313,7 @@ export default function EditItemPage({ params }: { params: Promise<{ id: string 
           {/* Quantity & Value */}
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
             <div>
-              <label htmlFor="quantity" className="block text-sm font-medium text-gray-700">
+              <label htmlFor="quantity" className="block text-sm font-medium text-muted-foreground">
                 Quantity
               </label>
               <input
@@ -322,12 +322,12 @@ export default function EditItemPage({ params }: { params: Promise<{ id: string 
                 id="quantity"
                 min="1"
                 defaultValue={item.quantity || 1}
-                className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md text-gray-900 focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                className="mt-1 block w-full px-3 py-2 border border-border rounded-md text-foreground focus:outline-none focus:ring-ring focus:border-ring"
               />
             </div>
 
             <div>
-              <label htmlFor="value" className="block text-sm font-medium text-gray-700">
+              <label htmlFor="value" className="block text-sm font-medium text-muted-foreground">
                 Value ($)
               </label>
               <input
@@ -337,7 +337,7 @@ export default function EditItemPage({ params }: { params: Promise<{ id: string 
                 min="0"
                 step="0.01"
                 defaultValue={item.value || ''}
-                className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md text-gray-900 focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                className="mt-1 block w-full px-3 py-2 border border-border rounded-md text-foreground focus:outline-none focus:ring-ring focus:border-ring"
                 placeholder="0.00"
               />
             </div>
@@ -345,14 +345,14 @@ export default function EditItemPage({ params }: { params: Promise<{ id: string 
 
           {/* State */}
           <div>
-            <label htmlFor="state" className="block text-sm font-medium text-gray-700">
+            <label htmlFor="state" className="block text-sm font-medium text-muted-foreground">
               State
             </label>
             <select
               name="state"
               id="state"
               defaultValue={item.state || 'ACTIVE'}
-              className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md text-gray-900 focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+              className="mt-1 block w-full px-3 py-2 border border-border rounded-md text-foreground focus:outline-none focus:ring-ring focus:border-ring"
             >
               <option value="ACTIVE">Active</option>
               <option value="STORED">Stored</option>
@@ -365,16 +365,16 @@ export default function EditItemPage({ params }: { params: Promise<{ id: string 
 
           {/* Location Assignment */}
           <div className="space-y-4">
-            <h3 className="text-sm font-medium text-gray-700">Location</h3>
+            <h3 className="text-sm font-medium text-muted-foreground">Location</h3>
 
             {/* Property & Location */}
             <div className="p-4 bg-blue-50 rounded-lg border-l-4 border-blue-500">
-              <p className="text-xs font-medium text-gray-600 mb-3">🏠 Property Location</p>
+              <p className="text-xs font-medium text-muted-foreground mb-3">🏠 Property Location</p>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <label
                     htmlFor="propertyId"
-                    className="block text-sm font-medium text-gray-700 mb-1"
+                    className="block text-sm font-medium text-muted-foreground mb-1"
                   >
                     Property
                   </label>
@@ -383,7 +383,7 @@ export default function EditItemPage({ params }: { params: Promise<{ id: string 
                     id="propertyId"
                     value={selectedProperty}
                     onChange={(e) => setSelectedProperty(e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md text-gray-900 focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                    className="w-full px-3 py-2 border border-border rounded-md text-foreground focus:outline-none focus:ring-ring focus:border-ring"
                   >
                     <option value="">None</option>
                     {properties.map((property) => (
@@ -397,7 +397,7 @@ export default function EditItemPage({ params }: { params: Promise<{ id: string 
                 <div>
                   <label
                     htmlFor="locationId"
-                    className="block text-sm font-medium text-gray-700 mb-1"
+                    className="block text-sm font-medium text-muted-foreground mb-1"
                   >
                     Location
                   </label>
@@ -406,7 +406,7 @@ export default function EditItemPage({ params }: { params: Promise<{ id: string 
                     id="locationId"
                     disabled={!selectedProperty}
                     defaultValue={item.currentLocationId || ''}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md text-gray-900 focus:outline-none focus:ring-blue-500 focus:border-blue-500 disabled:bg-gray-100"
+                    className="w-full px-3 py-2 border border-border rounded-md text-foreground focus:outline-none focus:ring-ring focus:border-ring disabled:bg-muted"
                   >
                     <option value="">None</option>
                     {selectedPropertyData?.locations?.map((location) => (
@@ -421,11 +421,11 @@ export default function EditItemPage({ params }: { params: Promise<{ id: string 
 
             {/* Container */}
             <div className="p-4 bg-purple-50 rounded-lg border-l-4 border-purple-500">
-              <p className="text-xs font-medium text-gray-600 mb-3">📦 Container</p>
+              <p className="text-xs font-medium text-muted-foreground mb-3">📦 Container</p>
               <div>
                 <label
                   htmlFor="containerId"
-                  className="block text-sm font-medium text-gray-700 mb-1"
+                  className="block text-sm font-medium text-muted-foreground mb-1"
                 >
                   Container
                 </label>
@@ -434,7 +434,7 @@ export default function EditItemPage({ params }: { params: Promise<{ id: string 
                   id="containerId"
                   value={selectedContainer}
                   onChange={(e) => setSelectedContainer(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md text-gray-900 focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                  className="w-full px-3 py-2 border border-border rounded-md text-foreground focus:outline-none focus:ring-ring focus:border-ring"
                 >
                   <option value="">None</option>
                   {containers.map((container) => (
@@ -449,7 +449,7 @@ export default function EditItemPage({ params }: { params: Promise<{ id: string 
 
           {/* Notes */}
           <div>
-            <label htmlFor="notes" className="block text-sm font-medium text-gray-700">
+            <label htmlFor="notes" className="block text-sm font-medium text-muted-foreground">
               Notes
             </label>
             <textarea
@@ -457,7 +457,7 @@ export default function EditItemPage({ params }: { params: Promise<{ id: string 
               id="notes"
               rows={3}
               defaultValue={item.notes || ''}
-              className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md text-gray-900 focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+              className="mt-1 block w-full px-3 py-2 border border-border rounded-md text-foreground focus:outline-none focus:ring-ring focus:border-ring"
               placeholder="Additional notes..."
             />
           </div>
@@ -466,14 +466,14 @@ export default function EditItemPage({ params }: { params: Promise<{ id: string 
           <div className="flex justify-end space-x-3 pt-4">
             <Link
               href={`/items/${id}`}
-              className="px-4 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50"
+              className="px-4 py-2 border border-border rounded-md text-sm font-medium text-muted-foreground hover:bg-muted"
             >
               Cancel
             </Link>
             <button
               type="submit"
               disabled={loading}
-              className="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-50"
+              className="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-primary hover:bg-primary/90 disabled:opacity-50"
             >
               {loading ? 'Updating...' : 'Update Item'}
             </button>

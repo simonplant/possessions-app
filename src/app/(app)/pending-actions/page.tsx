@@ -68,10 +68,10 @@ export default async function PendingActionsPage() {
           <CardContent className="pt-6">
             <div className="flex items-center justify-between">
               <div>
-                <div className="text-2xl font-bold text-red-600">{rejectedCount}</div>
+                <div className="text-2xl font-bold text-destructive">{rejectedCount}</div>
                 <div className="text-sm text-muted-foreground">Rejected</div>
               </div>
-              <XCircle className="h-8 w-8 text-red-500" aria-hidden="true" />
+              <XCircle className="h-8 w-8 text-destructive" aria-hidden="true" />
             </div>
           </CardContent>
         </Card>

@@ -230,7 +230,7 @@ export function QRScanner({ onScan, onClose, autoClose = true }: QRScannerProps)
           onClick={() => {
             stopScanner().then(onClose);
           }}
-          className="text-white hover:bg-white/20 min-h-[44px] min-w-[44px]"
+          className="text-white hover:bg-background/20 min-h-[44px] min-w-[44px]"
           aria-label="Close scanner"
         >
           <X className="h-6 w-6" />
@@ -268,14 +268,14 @@ export function QRScanner({ onScan, onClose, autoClose = true }: QRScannerProps)
                 <p className="text-white/70 max-w-xs">
                   This QR code is not recognized as a Possessions container.
                 </p>
-                <div className="bg-white/10 rounded-lg p-3 max-w-xs overflow-hidden">
+                <div className="bg-background/10 rounded-lg p-3 max-w-xs overflow-hidden">
                   <p className="text-sm text-white/60 truncate">{lastResult.text}</p>
                 </div>
                 <div className="flex gap-3 mt-2">
                   <Button
                     variant="outline"
                     onClick={handleRetry}
-                    className="min-h-[44px] bg-transparent border-white/30 text-white hover:bg-white/10"
+                    className="min-h-[44px] bg-transparent border-white/30 text-white hover:bg-background/10"
                   >
                     <RefreshCw className="h-4 w-4 mr-2" />
                     Scan Again
@@ -300,7 +300,7 @@ export function QRScanner({ onScan, onClose, autoClose = true }: QRScannerProps)
               <Button
                 variant="outline"
                 onClick={onClose}
-                className="min-h-[44px] bg-transparent border-white/30 text-white hover:bg-white/10"
+                className="min-h-[44px] bg-transparent border-white/30 text-white hover:bg-background/10"
               >
                 Cancel
               </Button>

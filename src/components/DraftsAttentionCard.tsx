@@ -30,7 +30,7 @@ export function DraftsAttentionCard({ draftCount, oldDraftCount }: DraftsAttenti
               aria-hidden="true"
             >
               <FileEdit
-                className={`h-5 w-5 ${hasOldDrafts ? 'text-yellow-600' : 'text-blue-600'}`}
+                className={`h-5 w-5 ${hasOldDrafts ? 'text-yellow-600' : 'text-primary'}`}
               />
             </div>
             <div>

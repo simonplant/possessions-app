@@ -219,19 +219,19 @@ export function LocationJourneyTimeline({ itemId }: LocationJourneyTimelineProps
                             {entry.containerId ? (
                               <Package
                                 className={`h-5 w-5 ${
-                                  entry.isCurrent ? 'text-green-600' : 'text-blue-600'
+                                  entry.isCurrent ? 'text-green-600' : 'text-primary'
                                 }`}
                               />
                             ) : entry.locationId ? (
                               <MapPin
                                 className={`h-5 w-5 ${
-                                  entry.isCurrent ? 'text-green-600' : 'text-blue-600'
+                                  entry.isCurrent ? 'text-green-600' : 'text-primary'
                                 }`}
                               />
                             ) : (
                               <Building2
                                 className={`h-5 w-5 ${
-                                  entry.isCurrent ? 'text-green-600' : 'text-blue-600'
+                                  entry.isCurrent ? 'text-green-600' : 'text-primary'
                                 }`}
                               />
                             )}

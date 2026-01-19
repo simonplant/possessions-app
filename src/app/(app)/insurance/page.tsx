@@ -75,12 +75,12 @@ export default async function InsurancePage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-muted-foreground">Uncovered</p>
-              <p className="text-2xl font-bold text-red-600 mt-1">
+              <p className="text-2xl font-bold text-destructive mt-1">
                 ${replacementCost.uncovered.toLocaleString()}
               </p>
             </div>
             <div className="p-3 bg-red-100 dark:bg-red-900/30 rounded-lg">
-              <AlertTriangle className="w-6 h-6 text-red-600" />
+              <AlertTriangle className="w-6 h-6 text-destructive" />
             </div>
           </div>
         </div>

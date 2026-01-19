@@ -116,16 +116,16 @@ export function ConditionSection({ itemId, itemName = 'Item', currentCondition }
     : null;
 
   const getTrendIcon = () => {
-    if (!conditionData) return <Minus className="h-5 w-5 text-gray-400" />;
+    if (!conditionData) return <Minus className="h-5 w-5 text-muted-foreground" />;
     switch (conditionData.degradationTrend) {
       case 'improving':
         return <TrendingUp className="h-5 w-5 text-green-500" />;
       case 'degrading':
-        return <TrendingDown className="h-5 w-5 text-red-500" />;
+        return <TrendingDown className="h-5 w-5 text-destructive" />;
       case 'stable':
-        return <Minus className="h-5 w-5 text-gray-400" />;
+        return <Minus className="h-5 w-5 text-muted-foreground" />;
       default:
-        return <AlertCircle className="h-5 w-5 text-gray-300" />;
+        return <AlertCircle className="h-5 w-5 text-muted-foreground/50" />;
     }
   };
 
@@ -156,7 +156,7 @@ export function ConditionSection({ itemId, itemName = 'Item', currentCondition }
   };
 
   if (loading) {
-    return <div className="animate-pulse bg-gray-100 rounded-lg h-48"></div>;
+    return <div className="animate-pulse bg-muted rounded-lg h-48"></div>;
   }
 
   const displayCondition = conditionData?.condition || currentCondition;
@@ -271,14 +271,14 @@ export function ConditionSection({ itemId, itemName = 'Item', currentCondition }
                     <div className="relative pb-8">
                       {idx !== timeline.length - 1 && (
                         <span
-                          className="absolute top-4 left-4 -ml-px h-full w-0.5 bg-gray-200"
+                          className="absolute top-4 left-4 -ml-px h-full w-0.5 bg-muted"
                           aria-hidden="true"
                         />
                       )}
                       <div className="relative flex space-x-3">
                         <div>
                           <span className="h-8 w-8 rounded-full bg-blue-100 flex items-center justify-center">
-                            <Sparkles className="h-4 w-4 text-blue-600" />
+                            <Sparkles className="h-4 w-4 text-primary" />
                           </span>
                         </div>
                         <div className="flex-1 min-w-0">
@@ -309,7 +309,7 @@ export function ConditionSection({ itemId, itemName = 'Item', currentCondition }
           </div>
         ) : (
           <div className="text-center py-6 text-muted-foreground">
-            <Sparkles className="mx-auto h-12 w-12 text-gray-300" />
+            <Sparkles className="mx-auto h-12 w-12 text-muted-foreground/50" />
             <p className="mt-2 text-sm">No condition history yet</p>
             <p className="text-xs">Track condition changes over time to monitor degradation</p>
           </div>

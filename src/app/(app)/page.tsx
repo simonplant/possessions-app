@@ -1,7 +1,7 @@
 import { auth } from '@/lib/auth/config';
 import { db } from '@/db/client';
 import { items, buildings, ItemState } from '@/db/schema';
-import { eq, count, and, lt } from 'drizzle-orm';
+import { eq, count, and, lt, sql } from 'drizzle-orm';
 import { RecentItemsService } from '@/services/recent-items';
 import { PendingActionService } from '@/services/pending-action';
 import { DataCurrencyService } from '@/services/data-currency';

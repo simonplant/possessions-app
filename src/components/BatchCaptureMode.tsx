@@ -511,7 +511,7 @@ export function BatchCaptureMode({
           </button>
           <div className="text-white">
             <h1 className="font-semibold">Batch Capture</h1>
-            <p className="text-sm text-gray-300" aria-live="polite">
+            <p className="text-sm text-muted-foreground/50" aria-live="polite">
               {photos.length} item{photos.length !== 1 ? 's' : ''} captured
               {pendingCount > 0 && ` (${pendingCount} processing)`}
             </p>
@@ -555,14 +555,14 @@ export function BatchCaptureMode({
           <div className="text-center px-6" role="alert">
             <AlertTriangle className="w-12 h-12 text-yellow-500 mx-auto mb-4" />
             <h2 className="text-xl font-semibold text-white mb-2">Camera Error</h2>
-            <p className="text-gray-300 mb-4">{cameraError}</p>
-            <p className="text-gray-400 text-sm mb-6">
+            <p className="text-muted-foreground/50 mb-4">{cameraError}</p>
+            <p className="text-muted-foreground text-sm mb-6">
               You can still use the file picker to select photos from your gallery.
             </p>
             <button
               type="button"
               onClick={triggerCapture}
-              className="min-h-[44px] px-6 py-3 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition-colors"
+              className="min-h-[44px] px-6 py-3 bg-primary text-white rounded-lg font-medium hover:bg-primary/90 transition-colors"
             >
               Select from Gallery
             </button>
@@ -570,7 +570,7 @@ export function BatchCaptureMode({
         ) : !cameraReady ? (
           <div className="text-center">
             <Loader2 className="w-8 h-8 text-blue-400 animate-spin mx-auto mb-2" />
-            <p className="text-gray-300">Initializing camera...</p>
+            <p className="text-muted-foreground/50">Initializing camera...</p>
           </div>
         ) : (
           <div className="text-center px-6">
@@ -581,10 +581,10 @@ export function BatchCaptureMode({
                 <Camera className="w-12 h-12 text-white/60" />
               )}
             </div>
-            <p className="text-gray-300 mb-2">
+            <p className="text-muted-foreground/50 mb-2">
               {isCompressing ? 'Optimizing...' : isCapturing ? 'Processing...' : 'Tap to capture'}
             </p>
-            <p className="text-gray-500 text-sm">Take photos rapidly, one after another</p>
+            <p className="text-muted-foreground text-sm">Take photos rapidly, one after another</p>
           </div>
         )}
 
@@ -593,13 +593,13 @@ export function BatchCaptureMode({
           type="button"
           onClick={triggerCapture}
           disabled={isCapturing || isCompressing}
-          className="absolute bottom-8 left-1/2 -translate-x-1/2 w-20 h-20 rounded-full bg-white shadow-lg flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed active:scale-95 transition-transform"
+          className="absolute bottom-8 left-1/2 -translate-x-1/2 w-20 h-20 rounded-full bg-background shadow-lg flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed active:scale-95 transition-transform"
           aria-label="Capture photo"
         >
           {isCapturing || isCompressing ? (
-            <Loader2 className="w-8 h-8 text-gray-900 animate-spin" />
+            <Loader2 className="w-8 h-8 text-foreground animate-spin" />
           ) : (
-            <Camera className="w-8 h-8 text-gray-900" />
+            <Camera className="w-8 h-8 text-foreground" />
           )}
         </button>
       </div>
@@ -616,7 +616,7 @@ export function BatchCaptureMode({
               <div key={photo.id} className="relative flex-shrink-0 group">
                 <button
                   type="button"
-                  className="w-16 h-16 rounded-lg overflow-hidden border-2 border-gray-600 focus:border-blue-500 focus:outline-none transition-colors"
+                  className="w-16 h-16 rounded-lg overflow-hidden border-2 border-gray-600 focus:border-ring focus:outline-none transition-colors"
                   aria-label={`Photo ${index + 1}${photo.aiResult?.name ? `: ${photo.aiResult.name}` : ''}`}
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -661,7 +661,7 @@ export function BatchCaptureMode({
               type="button"
               onClick={triggerCapture}
               disabled={isCapturing || isCompressing}
-              className="w-16 h-16 rounded-lg border-2 border-dashed border-gray-600 flex items-center justify-center text-gray-500 hover:border-gray-400 hover:text-gray-300 transition-colors disabled:opacity-50 flex-shrink-0"
+              className="w-16 h-16 rounded-lg border-2 border-dashed border-gray-600 flex items-center justify-center text-muted-foreground hover:border-gray-400 hover:text-muted-foreground/50 transition-colors disabled:opacity-50 flex-shrink-0"
               aria-label="Add more photos"
             >
               <ImageIcon className="w-6 h-6" />
@@ -680,14 +680,14 @@ export function BatchCaptureMode({
           aria-labelledby="location-picker-title"
         >
           <div
-            className="bg-white rounded-t-2xl sm:rounded-2xl w-full sm:max-w-md max-h-[80vh] overflow-hidden"
+            className="bg-background rounded-t-2xl sm:rounded-2xl w-full sm:max-w-md max-h-[80vh] overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="p-4 border-b border-gray-200">
-              <h2 id="location-picker-title" className="text-lg font-semibold text-gray-900">
+            <div className="p-4 border-b border-border">
+              <h2 id="location-picker-title" className="text-lg font-semibold text-foreground">
                 Set Location for All Items
               </h2>
-              <p className="text-sm text-gray-600 mt-1">
+              <p className="text-sm text-muted-foreground mt-1">
                 This location will apply to all captured items
               </p>
             </div>
@@ -697,7 +697,7 @@ export function BatchCaptureMode({
               <div>
                 <label
                   htmlFor="batch-property"
-                  className="block text-sm font-medium text-gray-700 mb-2"
+                  className="block text-sm font-medium text-muted-foreground mb-2"
                 >
                   Property
                 </label>
@@ -705,7 +705,7 @@ export function BatchCaptureMode({
                   id="batch-property"
                   value={location.propertyId || ''}
                   onChange={(e) => handlePropertyChange(e.target.value)}
-                  className="w-full min-h-[44px] px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full min-h-[44px] px-3 py-2 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
                 >
                   <option value="">Select property...</option>
                   {properties.map((property) => (
@@ -723,7 +723,7 @@ export function BatchCaptureMode({
                   <div>
                     <label
                       htmlFor="batch-location"
-                      className="block text-sm font-medium text-gray-700 mb-2"
+                      className="block text-sm font-medium text-muted-foreground mb-2"
                     >
                       Room / Area
                     </label>
@@ -731,7 +731,7 @@ export function BatchCaptureMode({
                       id="batch-location"
                       value={location.locationId || ''}
                       onChange={(e) => handleLocationChange(e.target.value)}
-                      className="w-full min-h-[44px] px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="w-full min-h-[44px] px-3 py-2 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
                     >
                       <option value="">Select location...</option>
                       {selectedProperty.locations.map((loc) => (
@@ -744,21 +744,21 @@ export function BatchCaptureMode({
                 )}
             </div>
 
-            <div className="p-4 border-t border-gray-200 flex gap-3">
+            <div className="p-4 border-t border-border flex gap-3">
               <button
                 type="button"
                 onClick={() => {
                   setLocation({});
                   setShowLocationPicker(false);
                 }}
-                className="flex-1 min-h-[44px] px-4 py-2 bg-gray-100 text-gray-700 rounded-lg font-medium hover:bg-gray-200 transition-colors"
+                className="flex-1 min-h-[44px] px-4 py-2 bg-muted text-muted-foreground rounded-lg font-medium hover:bg-muted transition-colors"
               >
                 Clear
               </button>
               <button
                 type="button"
                 onClick={() => setShowLocationPicker(false)}
-                className="flex-1 min-h-[44px] px-4 py-2 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition-colors"
+                className="flex-1 min-h-[44px] px-4 py-2 bg-primary text-white rounded-lg font-medium hover:bg-primary/90 transition-colors"
               >
                 Done
               </button>
@@ -777,25 +777,25 @@ export function BatchCaptureMode({
           aria-labelledby="cancel-confirm-title"
         >
           <div
-            className="bg-white rounded-2xl w-full max-w-sm overflow-hidden"
+            className="bg-background rounded-2xl w-full max-w-sm overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="p-6 text-center">
-              <Trash2 className="w-12 h-12 text-red-500 mx-auto mb-4" />
-              <h2 id="cancel-confirm-title" className="text-xl font-semibold text-gray-900 mb-2">
+              <Trash2 className="w-12 h-12 text-destructive mx-auto mb-4" />
+              <h2 id="cancel-confirm-title" className="text-xl font-semibold text-foreground mb-2">
                 Cancel Batch Capture?
               </h2>
-              <p className="text-gray-600">
+              <p className="text-muted-foreground">
                 You have {photos.length} photo{photos.length !== 1 ? 's' : ''} captured. What would
                 you like to do?
               </p>
             </div>
 
-            <div className="p-4 border-t border-gray-200 space-y-3">
+            <div className="p-4 border-t border-border space-y-3">
               <button
                 type="button"
                 onClick={() => handleCancelConfirm(true)}
-                className="w-full min-h-[44px] px-4 py-3 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition-colors"
+                className="w-full min-h-[44px] px-4 py-3 bg-primary text-white rounded-lg font-medium hover:bg-primary/90 transition-colors"
               >
                 Save {photos.length} Item{photos.length !== 1 ? 's' : ''} & Exit
               </button>
@@ -809,7 +809,7 @@ export function BatchCaptureMode({
               <button
                 type="button"
                 onClick={() => setShowCancelConfirm(false)}
-                className="w-full min-h-[44px] px-4 py-3 bg-gray-100 text-gray-700 rounded-lg font-medium hover:bg-gray-200 transition-colors"
+                className="w-full min-h-[44px] px-4 py-3 bg-muted text-muted-foreground rounded-lg font-medium hover:bg-muted transition-colors"
               >
                 Continue Capturing
               </button>

@@ -467,7 +467,7 @@ export function MergeDuplicatesModal({
 
           {/* Info Box */}
           <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 flex gap-2">
-            <AlertTriangle className="h-4 w-4 text-blue-600 shrink-0 mt-0.5" />
+            <AlertTriangle className="h-4 w-4 text-primary shrink-0 mt-0.5" />
             <div className="text-sm text-blue-700">
               <strong>History will be preserved:</strong> All events from both items will be
               combined into the merged item&apos;s history.

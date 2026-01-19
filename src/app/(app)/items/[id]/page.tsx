@@ -143,7 +143,7 @@ export default async function ItemDetailPage({ params }: { params: Promise<{ id:
                       : item.state === 'DONATED'
                         ? 'bg-pink-100 text-pink-800'
                         : item.state === 'DISPOSED'
-                          ? 'bg-gray-200 text-gray-800'
+                          ? 'bg-muted text-foreground'
                           : ''
                   }
                 >

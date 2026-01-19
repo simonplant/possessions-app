@@ -89,7 +89,7 @@ const EVENT_CONFIG: Record<
   moved: {
     label: 'Moved',
     icon: ArrowRight,
-    color: 'text-blue-600',
+    color: 'text-primary',
     bgColor: 'bg-blue-100',
     description: () => 'Item was moved to a new location',
   },
@@ -135,14 +135,14 @@ const EVENT_CONFIG: Record<
   updated: {
     label: 'Updated',
     icon: Edit,
-    color: 'text-gray-600',
-    bgColor: 'bg-gray-100',
+    color: 'text-muted-foreground',
+    bgColor: 'bg-muted',
     description: () => 'Item details were updated',
   },
   deleted: {
     label: 'Deleted',
     icon: Trash2,
-    color: 'text-red-600',
+    color: 'text-destructive',
     bgColor: 'bg-red-100',
     description: () => 'Item was deleted',
   },
@@ -166,7 +166,7 @@ const EVENT_CONFIG: Record<
   lost: {
     label: 'Lost',
     icon: AlertCircle,
-    color: 'text-red-600',
+    color: 'text-destructive',
     bgColor: 'bg-red-100',
     description: () => 'Item was marked as lost',
   },
@@ -197,8 +197,8 @@ const EVENT_CONFIG: Record<
   unlisted: {
     label: 'Unlisted',
     icon: XCircle,
-    color: 'text-gray-600',
-    bgColor: 'bg-gray-100',
+    color: 'text-muted-foreground',
+    bgColor: 'bg-muted',
     description: () => 'Item was removed from sale',
   },
   donated: {
@@ -214,8 +214,8 @@ const EVENT_CONFIG: Record<
   disposed: {
     label: 'Disposed',
     icon: Trash2,
-    color: 'text-gray-600',
-    bgColor: 'bg-gray-100',
+    color: 'text-muted-foreground',
+    bgColor: 'bg-muted',
     description: (event) => {
       const reason = event.metadata?.reason as string | undefined;
       return reason ? `Item was disposed: ${reason}` : 'Item was disposed';
@@ -227,8 +227,8 @@ const EVENT_CONFIG: Record<
 const DEFAULT_EVENT_CONFIG = {
   label: 'Event',
   icon: History,
-  color: 'text-gray-600',
-  bgColor: 'bg-gray-100',
+  color: 'text-muted-foreground',
+  bgColor: 'bg-muted',
   description: (event: HistoryEvent) => `${event.eventType} event occurred`,
 };
 
@@ -338,11 +338,11 @@ export function ItemHistoryTimeline({ itemId }: ItemHistoryTimelineProps) {
 
   if (loading) {
     return (
-      <div className="bg-white shadow rounded-lg mt-6">
-        <div className="px-6 py-4 border-b border-gray-200">
+      <div className="bg-background shadow rounded-lg mt-6">
+        <div className="px-6 py-4 border-b border-border">
           <div className="flex items-center space-x-3">
-            <History className="h-5 w-5 text-gray-400" />
-            <h2 className="text-lg font-medium text-gray-900">History Timeline</h2>
+            <History className="h-5 w-5 text-muted-foreground" />
+            <h2 className="text-lg font-medium text-foreground">History Timeline</h2>
           </div>
         </div>
         <div className="px-6 py-4 space-y-4">
@@ -361,11 +361,11 @@ export function ItemHistoryTimeline({ itemId }: ItemHistoryTimelineProps) {
   }
 
   return (
-    <div className="bg-white shadow rounded-lg mt-6">
-      <div className="px-6 py-4 border-b border-gray-200 flex items-center justify-between flex-wrap gap-4">
+    <div className="bg-background shadow rounded-lg mt-6">
+      <div className="px-6 py-4 border-b border-border flex items-center justify-between flex-wrap gap-4">
         <div className="flex items-center space-x-3">
-          <History className="h-5 w-5 text-gray-400" />
-          <h2 className="text-lg font-medium text-gray-900">History Timeline</h2>
+          <History className="h-5 w-5 text-muted-foreground" />
+          <h2 className="text-lg font-medium text-foreground">History Timeline</h2>
           {meta && (
             <Badge variant="secondary" className="text-xs">
               {meta.total} event{meta.total !== 1 ? 's' : ''}
@@ -408,7 +408,7 @@ export function ItemHistoryTimeline({ itemId }: ItemHistoryTimelineProps) {
                     <div className="relative pb-8">
                       {idx !== events.length - 1 && (
                         <span
-                          className="absolute top-4 left-4 -ml-px h-full w-0.5 bg-gray-200"
+                          className="absolute top-4 left-4 -ml-px h-full w-0.5 bg-muted"
                           aria-hidden="true"
                         />
                       )}
@@ -427,11 +427,11 @@ export function ItemHistoryTimeline({ itemId }: ItemHistoryTimelineProps) {
                                 <Badge variant="outline" className="text-xs font-medium">
                                   {config.label}
                                 </Badge>
-                                <span className="text-xs text-gray-500">
+                                <span className="text-xs text-muted-foreground">
                                   {new Date(event.createdAt).toLocaleString()}
                                 </span>
                               </div>
-                              <p className="mt-1 text-sm text-gray-700">
+                              <p className="mt-1 text-sm text-muted-foreground">
                                 {config.description(event)}
                               </p>
                             </div>
@@ -452,14 +452,14 @@ export function ItemHistoryTimeline({ itemId }: ItemHistoryTimelineProps) {
                           </div>
 
                           {isExpanded && hasDetails && (
-                            <div className="mt-3 p-3 bg-gray-50 rounded-lg text-sm space-y-2">
+                            <div className="mt-3 p-3 bg-muted rounded-lg text-sm space-y-2">
                               {event.actorId && (
-                                <div className="flex items-center gap-2 text-gray-600">
+                                <div className="flex items-center gap-2 text-muted-foreground">
                                   <ActorIcon className="h-4 w-4" />
                                   <span>
                                     {actorInfo.label}
                                     {event.actorType !== 'user' && (
-                                      <span className="text-xs text-gray-500 ml-1">
+                                      <span className="text-xs text-muted-foreground ml-1">
                                         ({event.actorType})
                                       </span>
                                     )}
@@ -469,12 +469,12 @@ export function ItemHistoryTimeline({ itemId }: ItemHistoryTimelineProps) {
 
                               {event.evidencePhotoUrl && (
                                 <div className="flex items-center gap-2">
-                                  <ImageIcon className="h-4 w-4 text-gray-400" />
+                                  <ImageIcon className="h-4 w-4 text-muted-foreground" />
                                   <a
                                     href={event.evidencePhotoUrl}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="text-blue-600 hover:underline"
+                                    className="text-primary hover:underline"
                                   >
                                     View evidence photo
                                   </a>
@@ -482,17 +482,17 @@ export function ItemHistoryTimeline({ itemId }: ItemHistoryTimelineProps) {
                               )}
 
                               {event.notes && (
-                                <div className="text-gray-600">
+                                <div className="text-muted-foreground">
                                   <span className="font-medium">Notes:</span> {event.notes}
                                 </div>
                               )}
 
                               {event.metadata && Object.keys(event.metadata).length > 0 && (
                                 <details className="text-xs">
-                                  <summary className="cursor-pointer text-gray-500 hover:text-gray-700">
+                                  <summary className="cursor-pointer text-muted-foreground hover:text-muted-foreground">
                                     View metadata
                                   </summary>
-                                  <pre className="mt-2 p-2 bg-white rounded border text-xs overflow-auto">
+                                  <pre className="mt-2 p-2 bg-background rounded border text-xs overflow-auto">
                                     {JSON.stringify(event.metadata, null, 2)}
                                   </pre>
                                 </details>
@@ -516,15 +516,15 @@ export function ItemHistoryTimeline({ itemId }: ItemHistoryTimelineProps) {
             )}
           </div>
         ) : (
-          <div className="text-center py-6 text-gray-500">
-            <History className="mx-auto h-12 w-12 text-gray-300" />
+          <div className="text-center py-6 text-muted-foreground">
+            <History className="mx-auto h-12 w-12 text-muted-foreground/50" />
             <p className="mt-2 text-sm">No history events found</p>
             {eventTypeFilter !== 'all' && (
               <p className="text-xs mt-1">
                 Try{' '}
                 <button
                   onClick={() => handleFilterChange('all')}
-                  className="text-blue-600 hover:underline"
+                  className="text-primary hover:underline"
                 >
                   clearing the filter
                 </button>{' '}

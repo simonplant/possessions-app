@@ -86,7 +86,7 @@ const LEVEL_STYLES: Record<SearchConfidenceLevel, { badge: string; border: strin
     border: 'border-solid',
   },
   low: {
-    badge: 'bg-gray-100 text-gray-600 border-gray-300 dark:bg-gray-800/50 dark:text-gray-400 dark:border-gray-600',
+    badge: 'bg-muted text-muted-foreground border-border dark:bg-gray-800/50 dark:text-muted-foreground dark:border-gray-600',
     border: 'border-dashed',
   },
 };

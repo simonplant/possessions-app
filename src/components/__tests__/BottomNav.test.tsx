@@ -70,7 +70,7 @@ describe('BottomNav', () => {
   it('Add button has FAB-style styling (prominent)', () => {
     render(<BottomNav />);
     const addLink = screen.getByLabelText('Add');
-    // Uses shadcn/ui Button with bg-primary (themed) instead of raw bg-blue-600
+    // Uses shadcn/ui Button with bg-primary (themed) instead of raw bg-primary
     expect(addLink).toHaveClass('rounded-full', 'bg-primary');
   });
 

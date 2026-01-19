@@ -71,17 +71,17 @@ export default function NewMovePage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-muted">
       {/* Header */}
-      <div className="bg-white border-b border-gray-200">
+      <div className="bg-background border-b border-border">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div className="flex items-center gap-4">
-            <Link href="/moves" className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
+            <Link href="/moves" className="p-2 hover:bg-muted rounded-lg transition-colors">
               <ArrowLeft className="w-5 h-5" />
             </Link>
             <div>
-              <h1 className="text-3xl font-bold text-gray-900">New Moving Project</h1>
-              <p className="mt-1 text-gray-600">Plan and track your move</p>
+              <h1 className="text-3xl font-bold text-foreground">New Moving Project</h1>
+              <p className="mt-1 text-muted-foreground">Plan and track your move</p>
             </div>
           </div>
         </div>
@@ -89,28 +89,28 @@ export default function NewMovePage() {
 
       {/* Form */}
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <form onSubmit={handleSubmit} className="bg-white rounded-lg border border-gray-200 p-6">
+        <form onSubmit={handleSubmit} className="bg-background rounded-lg border border-border p-6">
           {/* Project Name */}
           <div className="mb-6">
-            <label className="block text-sm font-medium text-gray-700 mb-2">Project Name *</label>
+            <label className="block text-sm font-medium text-muted-foreground mb-2">Project Name *</label>
             <input
               type="text"
               required
               value={formData.name}
               onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="w-full px-4 py-2 border border-border rounded-lg focus:ring-2 focus:ring-ring focus:border-transparent"
               placeholder="e.g., Move to Seattle, Summer 2024"
             />
           </div>
 
           {/* Description */}
           <div className="mb-6">
-            <label className="block text-sm font-medium text-gray-700 mb-2">Description</label>
+            <label className="block text-sm font-medium text-muted-foreground mb-2">Description</label>
             <textarea
               value={formData.description}
               onChange={(e) => setFormData({ ...formData, description: e.target.value })}
               rows={4}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="w-full px-4 py-2 border border-border rounded-lg focus:ring-2 focus:ring-ring focus:border-transparent"
               placeholder="Notes about this move..."
             />
           </div>
@@ -118,11 +118,11 @@ export default function NewMovePage() {
           {/* From/To Properties */}
           <div className="mb-6 grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">From Property</label>
+              <label className="block text-sm font-medium text-muted-foreground mb-2">From Property</label>
               <select
                 value={formData.fromPropertyId}
                 onChange={(e) => setFormData({ ...formData, fromPropertyId: e.target.value })}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="w-full px-4 py-2 border border-border rounded-lg focus:ring-2 focus:ring-ring focus:border-transparent"
               >
                 <option value="">Select property...</option>
                 {properties.map((prop) => (
@@ -134,11 +134,11 @@ export default function NewMovePage() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">To Property</label>
+              <label className="block text-sm font-medium text-muted-foreground mb-2">To Property</label>
               <select
                 value={formData.toPropertyId}
                 onChange={(e) => setFormData({ ...formData, toPropertyId: e.target.value })}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="w-full px-4 py-2 border border-border rounded-lg focus:ring-2 focus:ring-ring focus:border-transparent"
               >
                 <option value="">Select property...</option>
                 {properties.map((prop) => (
@@ -153,22 +153,22 @@ export default function NewMovePage() {
           {/* Dates */}
           <div className="mb-6 grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Start Date</label>
+              <label className="block text-sm font-medium text-muted-foreground mb-2">Start Date</label>
               <input
                 type="date"
                 value={formData.startDate}
                 onChange={(e) => setFormData({ ...formData, startDate: e.target.value })}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="w-full px-4 py-2 border border-border rounded-lg focus:ring-2 focus:ring-ring focus:border-transparent"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Move Date</label>
+              <label className="block text-sm font-medium text-muted-foreground mb-2">Move Date</label>
               <input
                 type="date"
                 value={formData.moveDate}
                 onChange={(e) => setFormData({ ...formData, moveDate: e.target.value })}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="w-full px-4 py-2 border border-border rounded-lg focus:ring-2 focus:ring-ring focus:border-transparent"
               />
             </div>
           </div>
@@ -180,11 +180,11 @@ export default function NewMovePage() {
                 type="checkbox"
                 checked={formData.withDefaultTasks}
                 onChange={(e) => setFormData({ ...formData, withDefaultTasks: e.target.checked })}
-                className="mt-1 w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                className="mt-1 w-4 h-4 text-primary border-border rounded focus:ring-ring"
               />
               <div>
-                <div className="text-sm font-medium text-gray-900">Create with default tasks</div>
-                <div className="text-sm text-gray-600 mt-1">
+                <div className="text-sm font-medium text-foreground">Create with default tasks</div>
+                <div className="text-sm text-muted-foreground mt-1">
                   Includes 14 common moving tasks (packing, logistics, utilities, cleaning)
                 </div>
               </div>
@@ -192,17 +192,17 @@ export default function NewMovePage() {
           </div>
 
           {/* Actions */}
-          <div className="flex justify-end gap-3 pt-4 border-t border-gray-200">
+          <div className="flex justify-end gap-3 pt-4 border-t border-border">
             <Link
               href="/moves"
-              className="px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
+              className="px-4 py-2 text-muted-foreground hover:bg-muted rounded-lg transition-colors"
             >
               Cancel
             </Link>
             <button
               type="submit"
               disabled={loading}
-              className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              className="px-6 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {loading ? 'Creating...' : 'Create Project'}
             </button>

@@ -142,7 +142,7 @@ export function DuplicatesList({ duplicatePairs }: DuplicatesListProps) {
                 size="sm"
                 variant="outline"
                 onClick={() => handleReviewClick(pair)}
-                className="min-h-[44px] bg-white hover:bg-orange-100"
+                className="min-h-[44px] bg-background hover:bg-orange-100"
                 aria-label={`Review and merge ${pair.item1.name} and ${pair.item2.name}`}
               >
                 <GitMerge className="h-4 w-4 mr-2" aria-hidden="true" />
@@ -154,9 +154,9 @@ export function DuplicatesList({ duplicatePairs }: DuplicatesListProps) {
               {[pair.item1, pair.item2].map((item) => (
                 <div
                   key={item.id}
-                  className="flex items-center p-3 bg-white rounded-lg border border-orange-100"
+                  className="flex items-center p-3 bg-background rounded-lg border border-orange-100"
                 >
-                  <div className="flex-shrink-0 w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center overflow-hidden">
+                  <div className="flex-shrink-0 w-12 h-12 bg-muted rounded-lg flex items-center justify-center overflow-hidden">
                     {item.images && item.images.length > 0 ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
@@ -171,8 +171,8 @@ export function DuplicatesList({ duplicatePairs }: DuplicatesListProps) {
                     )}
                   </div>
                   <div className="ml-3 flex-1 min-w-0">
-                    <div className="font-medium text-gray-900 truncate">{item.name}</div>
-                    <div className="text-sm text-gray-500">
+                    <div className="font-medium text-foreground truncate">{item.name}</div>
+                    <div className="text-sm text-muted-foreground">
                       {item.category && <span>{item.category}</span>}
                       {item.value && <span className="ml-2">${item.value}</span>}
                     </div>

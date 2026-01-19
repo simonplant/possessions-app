@@ -56,7 +56,7 @@ function getStatusDisplay(status: SyncState['status']): {
       return {
         icon: <Loader2 className="h-4 w-4 animate-spin" />,
         label: 'Syncing',
-        color: 'text-blue-600 dark:text-blue-400',
+        color: 'text-primary dark:text-blue-400',
         bgColor: 'bg-blue-100 dark:bg-blue-900/30',
       };
     case 'pending':
@@ -70,8 +70,8 @@ function getStatusDisplay(status: SyncState['status']): {
       return {
         icon: <CloudOff className="h-4 w-4" />,
         label: 'Offline',
-        color: 'text-gray-500 dark:text-gray-400',
-        bgColor: 'bg-gray-100 dark:bg-gray-800',
+        color: 'text-muted-foreground dark:text-muted-foreground',
+        bgColor: 'bg-muted dark:bg-gray-800',
       };
   }
 }
@@ -226,7 +226,7 @@ export function SyncStatusIndicator({
         </div>
         {hasConflicts && (
           <div className="mt-3 p-2 rounded bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800">
-            <div className="flex items-center gap-2 text-red-600 dark:text-red-400">
+            <div className="flex items-center gap-2 text-destructive dark:text-red-400">
               <AlertCircle className="h-4 w-4" />
               <span className="text-sm font-medium">
                 {conflicts.length} conflict{conflicts.length !== 1 ? 's' : ''} need resolution
@@ -306,7 +306,7 @@ function SyncStatusPanel({
         {conflicts.length > 0 && (
           <div className="space-y-3">
             <h3 className="font-medium flex items-center gap-2">
-              <AlertCircle className="h-4 w-4 text-red-500" />
+              <AlertCircle className="h-4 w-4 text-destructive" />
               Conflicts ({conflicts.length})
             </h3>
             <p className="text-sm text-muted-foreground">
@@ -354,11 +354,11 @@ function ConflictCard({
 
       {/* Show version details */}
       <div className="mt-3 grid grid-cols-2 gap-2 text-xs">
-        <div className="p-2 rounded bg-white dark:bg-gray-900 border">
+        <div className="p-2 rounded bg-background dark:bg-gray-900 border">
           <p className="font-medium mb-1">Local Version</p>
           <p className="text-muted-foreground truncate">{localName}</p>
         </div>
-        <div className="p-2 rounded bg-white dark:bg-gray-900 border">
+        <div className="p-2 rounded bg-background dark:bg-gray-900 border">
           <p className="font-medium mb-1">Cloud Version</p>
           <p className="text-muted-foreground truncate">{cloudName}</p>
         </div>

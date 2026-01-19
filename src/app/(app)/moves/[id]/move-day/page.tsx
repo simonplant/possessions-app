@@ -72,7 +72,7 @@ const priorityColors: Record<ChecklistItemPriority, { bg: string; text: string; 
   critical: { bg: 'bg-red-50', text: 'text-red-800', border: 'border-red-200' },
   high: { bg: 'bg-orange-50', text: 'text-orange-800', border: 'border-orange-200' },
   medium: { bg: 'bg-yellow-50', text: 'text-yellow-800', border: 'border-yellow-200' },
-  low: { bg: 'bg-gray-50', text: 'text-gray-700', border: 'border-gray-200' },
+  low: { bg: 'bg-muted', text: 'text-muted-foreground', border: 'border-border' },
 };
 
 export default function MoveDayChecklistPage() {
@@ -154,19 +154,19 @@ export default function MoveDayChecklistPage() {
 
   if (loading && !checklist) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-gray-600">Loading checklist...</div>
+      <div className="min-h-screen bg-muted flex items-center justify-center">
+        <div className="text-muted-foreground">Loading checklist...</div>
       </div>
     );
   }
 
   if (error) {
     return (
-      <div className="min-h-screen bg-gray-50 flex flex-col items-center justify-center gap-4">
-        <div className="text-red-600">{error}</div>
+      <div className="min-h-screen bg-muted flex flex-col items-center justify-center gap-4">
+        <div className="text-destructive">{error}</div>
         <button
           onClick={() => router.push('/moves')}
-          className="text-blue-600 hover:underline"
+          className="text-primary hover:underline"
         >
           Back to moves
         </button>
@@ -205,25 +205,25 @@ export default function MoveDayChecklistPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-muted">
       {/* Header */}
-      <div className="bg-white border-b border-gray-200">
+      <div className="bg-background border-b border-border">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div className="flex items-center gap-4 mb-4">
             <Link
               href={`/moves/${params.id}`}
-              className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+              className="p-2 hover:bg-muted rounded-lg transition-colors"
             >
               <ArrowLeft className="w-5 h-5" />
             </Link>
             <div className="flex-1">
-              <h1 className="text-2xl font-bold text-gray-900">Move Day Checklist</h1>
-              <p className="text-sm text-gray-600 mt-1">{checklist.projectName}</p>
+              <h1 className="text-2xl font-bold text-foreground">Move Day Checklist</h1>
+              <p className="text-sm text-muted-foreground mt-1">{checklist.projectName}</p>
             </div>
 
             <button
               onClick={() => loadChecklist(page)}
-              className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+              className="p-2 hover:bg-muted rounded-lg transition-colors"
               title="Refresh checklist"
             >
               <RefreshCw className={`w-5 h-5 ${loading ? 'animate-spin' : ''}`} />
@@ -246,12 +246,12 @@ export default function MoveDayChecklistPage() {
           {/* Progress Bar */}
           <div className="mt-4">
             <div className="flex items-center justify-between text-sm mb-2">
-              <span className="text-gray-600 font-medium">
+              <span className="text-muted-foreground font-medium">
                 {checklist.completedCount} of {checklist.totalCount} completed
               </span>
-              <span className="text-gray-900 font-bold">{checklist.progress}%</span>
+              <span className="text-foreground font-bold">{checklist.progress}%</span>
             </div>
-            <div className="w-full bg-gray-200 rounded-full h-3">
+            <div className="w-full bg-muted rounded-full h-3">
               <div
                 className="bg-green-600 h-3 rounded-full transition-all duration-300"
                 style={{ width: `${checklist.progress}%` }}
@@ -264,10 +264,10 @@ export default function MoveDayChecklistPage() {
       {/* Content */}
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {checklist.items.length === 0 ? (
-          <div className="bg-white rounded-lg border border-gray-200 p-12 text-center">
-            <ClipboardList className="w-12 h-12 text-gray-400 mx-auto mb-4" />
-            <h2 className="text-lg font-semibold text-gray-900 mb-2">No checklist items</h2>
-            <p className="text-gray-600">
+          <div className="bg-background rounded-lg border border-border p-12 text-center">
+            <ClipboardList className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
+            <h2 className="text-lg font-semibold text-foreground mb-2">No checklist items</h2>
+            <p className="text-muted-foreground">
               This project doesn&apos;t have any move day checklist items yet.
             </p>
           </div>
@@ -278,12 +278,12 @@ export default function MoveDayChecklistPage() {
               if (!items || items.length === 0) return null;
 
               return (
-                <div key={type} className="bg-white rounded-lg border border-gray-200 overflow-hidden">
-                  <div className="px-6 py-4 bg-gray-50 border-b border-gray-200">
+                <div key={type} className="bg-background rounded-lg border border-border overflow-hidden">
+                  <div className="px-6 py-4 bg-muted border-b border-border">
                     <div className="flex items-center gap-3">
-                      <span className="text-gray-600">{itemTypeIcons[type]}</span>
-                      <h2 className="text-lg font-semibold text-gray-900">{typeLabels[type]}</h2>
-                      <span className="text-sm text-gray-500">
+                      <span className="text-muted-foreground">{itemTypeIcons[type]}</span>
+                      <h2 className="text-lg font-semibold text-foreground">{typeLabels[type]}</h2>
+                      <span className="text-sm text-muted-foreground">
                         ({items.filter((i) => i.isCompleted).length}/{items.length})
                       </span>
                     </div>
@@ -298,7 +298,7 @@ export default function MoveDayChecklistPage() {
                         <div
                           key={item.id}
                           className={`flex items-start gap-4 p-4 transition-colors ${
-                            item.isCompleted ? 'bg-green-50' : 'hover:bg-gray-50'
+                            item.isCompleted ? 'bg-green-50' : 'hover:bg-muted'
                           }`}
                         >
                           <button
@@ -312,8 +312,8 @@ export default function MoveDayChecklistPage() {
                               <Circle
                                 className={`w-6 h-6 ${
                                   item.priority === 'critical'
-                                    ? 'text-red-400 hover:text-red-600'
-                                    : 'text-gray-400 hover:text-gray-600'
+                                    ? 'text-red-400 hover:text-destructive'
+                                    : 'text-muted-foreground hover:text-muted-foreground'
                                 }`}
                               />
                             )}
@@ -323,7 +323,7 @@ export default function MoveDayChecklistPage() {
                             <div className="flex items-center gap-2 flex-wrap">
                               <span
                                 className={`font-medium ${
-                                  item.isCompleted ? 'text-gray-500 line-through' : 'text-gray-900'
+                                  item.isCompleted ? 'text-muted-foreground line-through' : 'text-foreground'
                                 }`}
                               >
                                 {item.title}
@@ -342,7 +342,7 @@ export default function MoveDayChecklistPage() {
                             {item.description && (
                               <p
                                 className={`text-sm mt-1 ${
-                                  item.isCompleted ? 'text-gray-400' : 'text-gray-600'
+                                  item.isCompleted ? 'text-muted-foreground' : 'text-muted-foreground'
                                 }`}
                               >
                                 {item.description}
@@ -351,7 +351,7 @@ export default function MoveDayChecklistPage() {
                             {item.containerName && (
                               <Link
                                 href={`/containers/${item.containerId}`}
-                                className="text-sm text-blue-600 hover:underline mt-1 inline-block"
+                                className="text-sm text-primary hover:underline mt-1 inline-block"
                               >
                                 View container →
                               </Link>
@@ -373,18 +373,18 @@ export default function MoveDayChecklistPage() {
             <button
               onClick={() => loadChecklist(page - 1)}
               disabled={page === 1 || loading}
-              className="flex items-center gap-1 px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="flex items-center gap-1 px-4 py-2 text-muted-foreground bg-background border border-border rounded-lg hover:bg-muted disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <ChevronLeft className="w-4 h-4" />
               Previous
             </button>
-            <span className="text-sm text-gray-600">
+            <span className="text-sm text-muted-foreground">
               Page {checklist.pagination.page} of {checklist.pagination.totalPages}
             </span>
             <button
               onClick={() => loadChecklist(page + 1)}
               disabled={!checklist.pagination.hasMore || loading}
-              className="flex items-center gap-1 px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="flex items-center gap-1 px-4 py-2 text-muted-foreground bg-background border border-border rounded-lg hover:bg-muted disabled:opacity-50 disabled:cursor-not-allowed"
             >
               Next
               <ChevronRight className="w-4 h-4" />

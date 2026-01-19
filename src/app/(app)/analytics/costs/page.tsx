@@ -37,14 +37,14 @@ export default async function CostAnalyticsPage({
   ];
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-muted">
       {/* Header */}
-      <div className="bg-white border-b border-gray-200">
+      <div className="bg-background border-b border-border">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
-              <h1 className="text-3xl font-bold text-gray-900">Cost Analytics</h1>
-              <p className="mt-1 text-gray-600">
+              <h1 className="text-3xl font-bold text-foreground">Cost Analytics</h1>
+              <p className="mt-1 text-muted-foreground">
                 Track storage costs and identify savings opportunities
               </p>
             </div>
@@ -57,8 +57,8 @@ export default async function CostAnalyticsPage({
                   href={`/analytics/costs?range=${option.value}`}
                   className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
                     range === option.value
-                      ? 'bg-blue-600 text-white'
-                      : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                      ? 'bg-primary text-white'
+                      : 'bg-muted text-muted-foreground hover:bg-muted'
                   }`}
                 >
                   {option.label}
@@ -73,55 +73,55 @@ export default async function CostAnalyticsPage({
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
         {/* Stats Cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          <div className="bg-white rounded-lg border border-gray-200 p-6">
+          <div className="bg-background rounded-lg border border-border p-6">
             <div className="flex items-center gap-3">
               <div className="p-3 bg-blue-100 rounded-lg">
-                <DollarSign className="w-6 h-6 text-blue-600" />
+                <DollarSign className="w-6 h-6 text-primary" />
               </div>
               <div>
-                <p className="text-sm text-gray-600">Monthly Cost</p>
-                <p className="text-2xl font-bold text-gray-900">${monthlyCosts.total.toFixed(2)}</p>
+                <p className="text-sm text-muted-foreground">Monthly Cost</p>
+                <p className="text-2xl font-bold text-foreground">${monthlyCosts.total.toFixed(2)}</p>
               </div>
             </div>
           </div>
 
-          <div className="bg-white rounded-lg border border-gray-200 p-6">
+          <div className="bg-background rounded-lg border border-border p-6">
             <div className="flex items-center gap-3">
               <div className="p-3 bg-green-100 rounded-lg">
                 <TrendingUp className="w-6 h-6 text-green-600" />
               </div>
               <div>
-                <p className="text-sm text-gray-600">Total Value</p>
-                <p className="text-2xl font-bold text-gray-900">
+                <p className="text-sm text-muted-foreground">Total Value</p>
+                <p className="text-2xl font-bold text-foreground">
                   ${efficiency.totalItemValue.toLocaleString()}
                 </p>
               </div>
             </div>
           </div>
 
-          <div className="bg-white rounded-lg border border-gray-200 p-6">
+          <div className="bg-background rounded-lg border border-border p-6">
             <div className="flex items-center gap-3">
               <div className="p-3 bg-purple-100 rounded-lg">
                 <Calendar className="w-6 h-6 text-purple-600" />
               </div>
               <div>
-                <p className="text-sm text-gray-600">Cumulative Cost</p>
-                <p className="text-2xl font-bold text-gray-900">
+                <p className="text-sm text-muted-foreground">Cumulative Cost</p>
+                <p className="text-2xl font-bold text-foreground">
                   ${efficiency.totalCumulativeCost.toFixed(2)}
                 </p>
               </div>
             </div>
           </div>
 
-          <div className="bg-white rounded-lg border border-gray-200 p-6">
+          <div className="bg-background rounded-lg border border-border p-6">
             <div className="flex items-center gap-3">
               <div className="p-3 bg-orange-100 rounded-lg">
                 <AlertTriangle className="w-6 h-6 text-orange-600" />
               </div>
               <div>
-                <p className="text-sm text-gray-600">Long-term Storage</p>
-                <p className="text-2xl font-bold text-gray-900">{longTermItems.alertCount}</p>
-                <p className="text-xs text-gray-500">items &gt; 6 months</p>
+                <p className="text-sm text-muted-foreground">Long-term Storage</p>
+                <p className="text-2xl font-bold text-foreground">{longTermItems.alertCount}</p>
+                <p className="text-xs text-muted-foreground">items &gt; 6 months</p>
               </div>
             </div>
           </div>
@@ -145,8 +145,8 @@ export default async function CostAnalyticsPage({
 
         {/* Cost by Building */}
         {monthlyCosts.byBuilding.length > 0 ? (
-          <div className="bg-white rounded-lg border border-gray-200 p-6">
-            <h2 className="text-lg font-semibold text-gray-900 mb-4">Monthly Cost by Building</h2>
+          <div className="bg-background rounded-lg border border-border p-6">
+            <h2 className="text-lg font-semibold text-foreground mb-4">Monthly Cost by Building</h2>
             <div className="space-y-4">
               {monthlyCosts.byBuilding.map((building) => (
                 <div key={building.buildingId}>
@@ -154,26 +154,26 @@ export default async function CostAnalyticsPage({
                     <div className="flex items-center gap-3">
                       <Link
                         href={`/buildings/${building.buildingId}`}
-                        className="font-medium text-gray-900 hover:text-blue-600"
+                        className="font-medium text-foreground hover:text-primary"
                       >
                         {building.buildingName}
                       </Link>
-                      <span className="text-xs px-2 py-1 bg-gray-100 text-gray-600 rounded">
+                      <span className="text-xs px-2 py-1 bg-muted text-muted-foreground rounded">
                         {building.buildingType.replace('_', ' ')}
                       </span>
                     </div>
                     <div className="text-right">
-                      <p className="text-sm font-semibold text-gray-900">
+                      <p className="text-sm font-semibold text-foreground">
                         ${building.monthlyCost.toFixed(2)}/mo
                       </p>
-                      <p className="text-xs text-gray-500">
+                      <p className="text-xs text-muted-foreground">
                         ${building.cumulativeCost.toFixed(2)} total
                       </p>
                     </div>
                   </div>
-                  <div className="w-full bg-gray-200 rounded-full h-2">
+                  <div className="w-full bg-muted rounded-full h-2">
                     <div
-                      className="bg-blue-600 h-2 rounded-full"
+                      className="bg-primary h-2 rounded-full"
                       style={{
                         width: `${(building.monthlyCost / monthlyCosts.total) * 100}%`,
                       }}
@@ -184,9 +184,9 @@ export default async function CostAnalyticsPage({
             </div>
           </div>
         ) : (
-          <div className="bg-white rounded-lg border border-gray-200 p-6">
-            <h2 className="text-lg font-semibold text-gray-900 mb-4">Monthly Cost by Building</h2>
-            <p className="text-gray-600 text-center py-8">
+          <div className="bg-background rounded-lg border border-border p-6">
+            <h2 className="text-lg font-semibold text-foreground mb-4">Monthly Cost by Building</h2>
+            <p className="text-muted-foreground text-center py-8">
               No buildings with cost tracking configured yet.
             </p>
           </div>
@@ -194,23 +194,23 @@ export default async function CostAnalyticsPage({
 
         {/* Cost Trends */}
         {trends.months.length > 0 && (
-          <div className="bg-white rounded-lg border border-gray-200 p-6">
-            <h2 className="text-lg font-semibold text-gray-900 mb-4">Cost Trends ({range})</h2>
+          <div className="bg-background rounded-lg border border-border p-6">
+            <h2 className="text-lg font-semibold text-foreground mb-4">Cost Trends ({range})</h2>
             <div className="space-y-3">
               {trends.months.slice(-6).map((month) => (
                 <div key={month.month}>
                   <div className="flex items-center justify-between mb-1">
-                    <span className="text-sm text-gray-700">{month.month}</span>
+                    <span className="text-sm text-muted-foreground">{month.month}</span>
                     <div className="flex items-center gap-2">
-                      <span className="text-sm font-semibold text-gray-900">
+                      <span className="text-sm font-semibold text-foreground">
                         ${month.totalCost.toFixed(2)}
                       </span>
-                      <span className="text-xs text-gray-500">
+                      <span className="text-xs text-muted-foreground">
                         ({month.buildingsWithCost} buildings)
                       </span>
                     </div>
                   </div>
-                  <div className="w-full bg-gray-200 rounded-full h-2">
+                  <div className="w-full bg-muted rounded-full h-2">
                     <div
                       className="bg-purple-600 h-2 rounded-full"
                       style={{
@@ -228,23 +228,23 @@ export default async function CostAnalyticsPage({
 
         {/* Long-term Storage Items */}
         {longTermItems.items.length > 0 && (
-          <div className="bg-white rounded-lg border border-gray-200 p-6">
-            <h2 className="text-lg font-semibold text-gray-900 mb-4">Long-term Storage Items</h2>
+          <div className="bg-background rounded-lg border border-border p-6">
+            <h2 className="text-lg font-semibold text-foreground mb-4">Long-term Storage Items</h2>
             <div className="space-y-3">
               {longTermItems.items.slice(0, 10).map((item) => (
                 <div
                   key={item.itemId}
-                  className="flex items-center justify-between p-3 bg-gray-50 rounded-lg"
+                  className="flex items-center justify-between p-3 bg-muted rounded-lg"
                 >
                   <div>
-                    <p className="font-medium text-gray-900">{item.itemName}</p>
-                    <p className="text-sm text-gray-600">
+                    <p className="font-medium text-foreground">{item.itemName}</p>
+                    <p className="text-sm text-muted-foreground">
                       {item.buildingName || 'No building'} • {item.state}
                     </p>
                   </div>
                   <div className="text-right">
-                    <p className="text-sm font-semibold text-gray-900">{item.daysInStorage} days</p>
-                    <p className="text-xs text-gray-500">~${item.estimatedCost.toFixed(2)} cost</p>
+                    <p className="text-sm font-semibold text-foreground">{item.daysInStorage} days</p>
+                    <p className="text-xs text-muted-foreground">~${item.estimatedCost.toFixed(2)} cost</p>
                   </div>
                 </div>
               ))}

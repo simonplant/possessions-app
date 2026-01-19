@@ -200,7 +200,7 @@ export default function SettingsPage() {
         return {
           icon: <Loader2 className="h-5 w-5 animate-spin" />,
           label: 'Syncing...',
-          color: 'text-blue-600',
+          color: 'text-primary',
         };
       case 'pending':
         return {
@@ -376,7 +376,7 @@ export default function SettingsPage() {
               {isLocalMode ? (
                 <Smartphone className="h-5 w-5 text-amber-500" />
               ) : (
-                <Cloud className="h-5 w-5 text-blue-500" />
+                <Cloud className="h-5 w-5 text-primary" />
               )}
               <div>
                 <CardTitle>Backup & Sync</CardTitle>
@@ -468,7 +468,7 @@ export default function SettingsPage() {
               </div>
 
               <div className="flex items-start gap-3 p-3 bg-blue-50 dark:bg-blue-950/30 rounded-lg border border-blue-200 dark:border-blue-900">
-                <Database className="h-5 w-5 text-blue-500 shrink-0 mt-0.5" />
+                <Database className="h-5 w-5 text-primary shrink-0 mt-0.5" />
                 <div className="space-y-1">
                   <p className="text-sm font-medium text-blue-800 dark:text-blue-200">
                     Cloud sync enabled
