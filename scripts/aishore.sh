@@ -150,12 +150,15 @@ clear_checkpoint() {
 check_checkpoint() {
     local checkpoint_file="$LOG_DIR/checkpoint.json"
     if [[ -f "$checkpoint_file" ]]; then
-        local phase item_id attempt
-        phase=$(jq -r '.phase' "$checkpoint_file")
-        item_id=$(jq -r '.itemId' "$checkpoint_file")
-        attempt=$(jq -r '.attempt' "$checkpoint_file")
-        log_warning "Found checkpoint: $phase for $item_id (attempt $attempt)"
-        return 0
+        # Single jq call to extract all fields
+        local checkpoint_info
+        checkpoint_info=$(jq -r '[.phase, .itemId, .attempt] | @tsv' "$checkpoint_file" 2>/dev/null)
+        if [[ -n "$checkpoint_info" ]]; then
+            local phase item_id attempt
+            IFS=$'\t' read -r phase item_id attempt <<< "$checkpoint_info"
+            log_warning "Found checkpoint: $phase for $item_id (attempt $attempt)"
+            return 0
+        fi
     fi
     return 1
 }
@@ -198,7 +201,7 @@ $extra_context"
         --permission-mode acceptEdits \
         --allowedTools "Bash(git:*),Edit,Write" \
         --output-format text \
-        -p "@plan/backlog-mvp.json @plan/backlog-growth.json @plan/backlog-polish.json @plan/backlog-future.json @plan/sprint-current.json @plan/progress.txt @CLAUDE.md
+        -p "@plan/backlog-ai-first.json @plan/backlog-mvp.json @plan/backlog-growth.json @plan/backlog-polish.json @plan/backlog-future.json @plan/sprint-current.json @plan/progress.txt @CLAUDE.md
 $full_prompt" 2>&1 | tee "$LAST_AGENT_OUTPUT"
 
     local end_time=$(date +%s)
@@ -211,46 +214,84 @@ $full_prompt" 2>&1 | tee "$LAST_AGENT_OUTPUT"
 check_signal() {
     local signal_name="$1"
 
-    # Ensure file is fully written
-    sync 2>/dev/null || true
-    sleep 0.1
-
     # Check if file exists and has content
     if [[ ! -s "$LAST_AGENT_OUTPUT" ]]; then
         log_warning "Output file empty or missing: $LAST_AGENT_OUTPUT"
         return 1
     fi
 
-    # Primary check: exact signal format (flexible whitespace, may be in code block)
-    if grep -qE "(<<\s*SIGNAL\s*:\s*${signal_name}\s*>>|<signal>\s*${signal_name}\s*</signal>)" "$LAST_AGENT_OUTPUT" 2>/dev/null; then
+    # Strip markdown formatting (backticks, code blocks) for cleaner matching
+    local clean_output
+    clean_output=$(sed 's/`//g; s/```[a-z]*//g; s/```//g' "$LAST_AGENT_OUTPUT" 2>/dev/null)
+
+    # Primary check: exact signal format with flexible spacing
+    # Matches: <<SIGNAL:NAME>>, << SIGNAL : NAME >>, <signal>NAME</signal>
+    if echo "$clean_output" | grep -qE "<<\s*SIGNAL\s*:\s*${signal_name}\s*>>" 2>/dev/null; then
         return 0
     fi
 
-    # Secondary check: signal may have backticks or be in markdown
-    if grep -qE "SIGNAL.*:.*${signal_name}" "$LAST_AGENT_OUTPUT" 2>/dev/null; then
-        log_warning "Found signal with non-standard format: ${signal_name}"
+    # Check XML-style signal
+    if echo "$clean_output" | grep -qiE "<signal>\s*${signal_name}\s*</signal>" 2>/dev/null; then
         return 0
     fi
 
-    # Tertiary check: look for the signal name as a standalone word in common output patterns
+    # Secondary check: SIGNAL and name on same line (handles various formats)
+    if echo "$clean_output" | grep -qiE "SIGNAL[^a-z]*${signal_name}" 2>/dev/null; then
+        return 0
+    fi
+
+    # Tertiary check: semantic patterns that indicate the signal's intent
+    # These catch cases where Claude describes the outcome without the formal signal
     case "$signal_name" in
         START_COMPLETE)
-            grep -qiE "(sprint.*started|start.*complete|selected.*item)" "$LAST_AGENT_OUTPUT" 2>/dev/null && return 0
+            echo "$clean_output" | grep -qiE "(sprint.*started|start.*phase.*complete|selected.*item.*for.*sprint|item.*selected)" 2>/dev/null && return 0
             ;;
         IMPL_COMPLETE)
-            grep -qiE "(implementation.*complete|impl.*complete|changes.*staged)" "$LAST_AGENT_OUTPUT" 2>/dev/null && return 0
+            # Look for implementation completion indicators
+            echo "$clean_output" | grep -qiE "(implementation.*complete|ready.*for.*review|all.*files.*created|changes.*staged|implementation.*done)" 2>/dev/null && return 0
+            # Also check for the structured output header
+            echo "$clean_output" | grep -qE "^IMPLEMENTATION COMPLETE" 2>/dev/null && return 0
             ;;
-        CODE_APPROVED)
-            grep -qiE "(code.*review.*approved|review.*approved|code.*approved)" "$LAST_AGENT_OUTPUT" 2>/dev/null && return 0
+        DESIGN_PROPOSED)
+            echo "$clean_output" | grep -qiE "(design.*proposal|proposed.*approach|design.*complete)" 2>/dev/null && return 0
+            echo "$clean_output" | grep -qE "^DESIGN PROPOSAL" 2>/dev/null && return 0
             ;;
-        VALIDATION_PASS)
-            grep -qiE "(validation.*pass|all.*tests.*pass|validation.*complete)" "$LAST_AGENT_OUTPUT" 2>/dev/null && return 0
+        CODE_APPROVED|CODE_NEEDS_WORK)
+            if [[ "$signal_name" == "CODE_APPROVED" ]]; then
+                echo "$clean_output" | grep -qiE "(code.*approved|review.*passed|lgtm|approved.*merge|code.*review.*pass)" 2>/dev/null && return 0
+            else
+                echo "$clean_output" | grep -qiE "(needs.*work|changes.*requested|review.*failed|code.*rejected)" 2>/dev/null && return 0
+            fi
+            ;;
+        DESIGN_APPROVED|DESIGN_NEEDS_REVISION|DESIGN_REJECTED)
+            if [[ "$signal_name" == "DESIGN_APPROVED" ]]; then
+                echo "$clean_output" | grep -qiE "(design.*approved|approach.*approved)" 2>/dev/null && return 0
+            elif [[ "$signal_name" == "DESIGN_NEEDS_REVISION" ]]; then
+                echo "$clean_output" | grep -qiE "(design.*needs.*revision|revise.*design)" 2>/dev/null && return 0
+            else
+                echo "$clean_output" | grep -qiE "(design.*rejected)" 2>/dev/null && return 0
+            fi
+            ;;
+        VALIDATION_PASS|VALIDATION_REJECT)
+            if [[ "$signal_name" == "VALIDATION_PASS" ]]; then
+                echo "$clean_output" | grep -qiE "(validation.*pass|all.*criteria.*met|validation.*complete.*pass|backlog.*updated)" 2>/dev/null && return 0
+                echo "$clean_output" | grep -qE "^VALIDATION: PASS" 2>/dev/null && return 0
+            else
+                echo "$clean_output" | grep -qiE "(validation.*reject|validation.*fail|criteria.*not.*met)" 2>/dev/null && return 0
+                echo "$clean_output" | grep -qE "^VALIDATION: REJECT" 2>/dev/null && return 0
+            fi
             ;;
         SPRINT_CLOSED)
-            grep -qiE "(sprint.*closed|sprint.*complete)" "$LAST_AGENT_OUTPUT" 2>/dev/null && return 0
+            echo "$clean_output" | grep -qiE "(sprint.*closed|sprint.*complete|retrospective.*complete)" 2>/dev/null && return 0
             ;;
         GROOM_COMPLETE)
-            grep -qiE "(grooming.*complete|groom.*complete|backlog.*ready)" "$LAST_AGENT_OUTPUT" 2>/dev/null && return 0
+            echo "$clean_output" | grep -qiE "(grooming.*complete|groom.*complete|backlog.*ready|items.*groomed)" 2>/dev/null && return 0
+            ;;
+        PREFLIGHT_FAIL)
+            echo "$clean_output" | grep -qiE "(preflight.*fail|environment.*check.*fail|docker.*not.*running)" 2>/dev/null && return 0
+            ;;
+        BACKLOG_EMPTY)
+            echo "$clean_output" | grep -qiE "(backlog.*empty|no.*items.*ready|nothing.*to.*do)" 2>/dev/null && return 0
             ;;
     esac
 
@@ -260,9 +301,17 @@ check_signal() {
 # Debug helper to show what signals are in output
 show_signals_in_output() {
     if [[ -s "$LAST_AGENT_OUTPUT" ]]; then
-        local signals=$(grep -oE "(<<SIGNAL:[^>]+>>|<signal>[^<]+</signal>)" "$LAST_AGENT_OUTPUT" 2>/dev/null | head -5)
+        # Look for formal signals
+        local signals
+        signals=$(grep -oiE "(<<\s*SIGNAL\s*:\s*[A-Z_]+\s*>>|<signal>[^<]+</signal>|SIGNAL[^a-z]*[A-Z_]+)" "$LAST_AGENT_OUTPUT" 2>/dev/null | head -5)
         if [[ -n "$signals" ]]; then
-            log_warning "Signals found in output: $signals"
+            log_warning "Signals found: $signals"
+        fi
+        # Also show key output sections that might indicate completion
+        local headers
+        headers=$(grep -oE "^(IMPLEMENTATION COMPLETE|VALIDATION: (PASS|REJECT)|DESIGN PROPOSAL|SPRINT CLOSED)" "$LAST_AGENT_OUTPUT" 2>/dev/null | head -3)
+        if [[ -n "$headers" ]]; then
+            log_warning "Output headers: $headers"
         fi
     fi
 }
@@ -494,10 +543,10 @@ run_sprint() {
         return 1
     fi
 
-    # Get item info
-    local item_id size
-    item_id=$(jq -r '.item.id' "$PLAN_DIR/sprint-current.json")
-    size=$(jq -r '.item.size' "$PLAN_DIR/sprint-current.json")
+    # Get item info (single jq call for efficiency)
+    local item_info item_id size
+    item_info=$(jq -r '[.item.id, .item.size] | @tsv' "$PLAN_DIR/sprint-current.json" 2>/dev/null)
+    IFS=$'\t' read -r item_id size <<< "$item_info"
 
     if [[ -z "$item_id" || "$item_id" == "null" ]]; then
         log_error "No item in sprint"
