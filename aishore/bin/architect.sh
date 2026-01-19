@@ -6,92 +6,54 @@ set -e
 #
 # Usage: ./aishore/bin/architect.sh [--since <commit>] [--update-docs]
 
-# Directory setup - aishore is self-contained
+# ============================================================================
+# SETUP
+# ============================================================================
+
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 AISHORE_ROOT="$(dirname "$SCRIPT_DIR")"
 PROJECT_ROOT="$(dirname "$AISHORE_ROOT")"
+
+# Source shared library
+source "$AISHORE_ROOT/lib/common.sh"
+
+# Directories
 AGENTS_DIR="$AISHORE_ROOT/agents"
 PLAN_DIR="$AISHORE_ROOT/plan"
 LOG_DIR="$PLAN_DIR/.logs"
+LOG_FILE="$LOG_DIR/architect-reviews.log"
 
-# Create log directory if it doesn't exist
 mkdir -p "$LOG_DIR"
-
-# Colors for output
-RED='\033[0;31m'
-GREEN='\033[0;32m'
-YELLOW='\033[1;33m'
-BLUE='\033[0;34m'
-CYAN='\033[0;36m'
-MAGENTA='\033[0;35m'
-NC='\033[0m' # No Color
-
-# Models - update when new versions release
-# Check: https://docs.anthropic.com/en/docs/about-claude/models
-# Last reviewed: 2026-01-19
-MODEL_OPUS="claude-opus-4-5-20251101"
-MODEL_SONNET="claude-sonnet-4-20250514"
-
-# Architect uses Opus for strategic reasoning
-MODEL_ARCHITECT="$MODEL_OPUS"
 
 # Options
 SINCE_COMMIT=""
 UPDATE_DOCS=false
 
-log_header() {
-    echo ""
-    echo -e "${BLUE}========================================${NC}"
-    echo -e "${BLUE}$1${NC}"
-    echo -e "${BLUE}========================================${NC}"
-    echo ""
-}
+# ============================================================================
+# HELPERS
+# ============================================================================
 
-log_success() {
-    echo -e "${GREEN}$1${NC}"
-}
-
-log_warning() {
-    echo -e "${YELLOW}$1${NC}"
-}
-
-log_error() {
-    echo -e "${RED}$1${NC}"
-}
-
-# Check dependencies
-check_deps() {
-    if ! command -v jq &> /dev/null; then
-        log_error "Error: jq is required but not installed."
-        exit 1
-    fi
-    if ! command -v claude &> /dev/null; then
-        log_error "Error: claude CLI is required but not installed."
-        exit 1
-    fi
-}
-
-# Get last architect review commit (if tracked)
 get_last_review() {
-    if [[ -f "$LOG_DIR/architect-reviews.log" ]]; then
-        tail -1 "$LOG_DIR/architect-reviews.log" | cut -d'|' -f2 | tr -d ' '
+    if [[ -f "$LOG_FILE" ]]; then
+        tail -1 "$LOG_FILE" | cut -d'|' -f2 | tr -d ' '
     else
         echo ""
     fi
 }
 
-# Count sprints since last review
 count_recent_sprints() {
     local since="$1"
     if [[ -n "$since" ]] && [[ -f "$PLAN_DIR/archive/sprints.jsonl" ]]; then
-        # Count sprint entries in sprints.jsonl
-        wc -l < "$PLAN_DIR/archive/sprints.jsonl" 2>/dev/null || echo "0"
+        wc -l < "$PLAN_DIR/archive/sprints.jsonl" 2>/dev/null | tr -d ' '
     else
         echo "unknown"
     fi
 }
 
-# Run architect review
+# ============================================================================
+# MAIN FUNCTION
+# ============================================================================
+
 run_architect_review() {
     local since_context=""
 
@@ -124,7 +86,7 @@ git diff --stat $last_review..HEAD
         update_context="
 
 You are authorized to update CLAUDE.md with new patterns you discover.
-You may also add technical debt items to plan/backlog.json."
+You may also add technical debt items to aishore/plan/backlog.json."
     else
         update_context="
 
@@ -135,24 +97,18 @@ Output recommendations but do not apply them."
     local full_context="$since_context$update_context"
 
     log_header "ARCHITECT REVIEW"
-    echo "Date: $(date -Iseconds)"
+    echo "Date: $(iso_timestamp)"
     echo "Project: $PROJECT_ROOT"
     if [[ -n "$SINCE_COMMIT" ]]; then
         echo "Scope: Since commit $SINCE_COMMIT"
     fi
     if [[ "$UPDATE_DOCS" == "true" ]]; then
-        echo -e "Mode: ${YELLOW}UPDATE (will modify docs)${NC}"
+        echo -e "Mode: ${COLOR_YELLOW}UPDATE (will modify docs)${COLOR_NC}"
     else
         echo "Mode: Read-only review"
     fi
     echo ""
 
-    # Create output file
-    local output_file
-    output_file=$(mktemp)
-    local start_time=$(date +%s)
-
-    # Build the prompt
     local prompt_file="$AGENTS_DIR/architect.md"
     if [[ ! -f "$prompt_file" ]]; then
         log_error "Agent prompt not found: $prompt_file"
@@ -162,64 +118,77 @@ Output recommendations but do not apply them."
     local full_prompt="$(cat "$prompt_file")
 
 ## Additional Context
-$full_context"
+$full_context
 
-    # Determine allowed tools based on mode
-    local allowed_tools="Bash(git:*)"
+CRITICAL: You MUST end your output with this exact signal on its own line:
+<<SIGNAL:ARCHITECT_REVIEW_COMPLETE>>"
+
+    local allowed_tools="Bash(git:*),Read,Glob,Grep"
     if [[ "$UPDATE_DOCS" == "true" ]]; then
-        allowed_tools="Bash(git:*),Edit,Write"
+        allowed_tools="Bash(git:*),Edit,Write,Read,Glob,Grep"
     fi
 
-    # Run claude
-    echo -e "${MAGENTA}[architect]${NC} Starting review..."
-
-    env -u CLAUDECODE -u CLAUDE_CODE_ENTRYPOINT \
-        claude --model "$MODEL_ARCHITECT" \
-        --permission-mode acceptEdits \
-        --allowedTools "$allowed_tools" \
-        --output-format text \
-        -p "@plan/backlog.json @plan/bugs.json @plan/icebox.json @plan/archive/sprints.jsonl @CLAUDE.md
-$full_prompt" 2>&1 | tee "$output_file"
-
-    # Log duration
-    local end_time=$(date +%s)
-    local duration=$((end_time - start_time))
-
-    # Get current commit hash
-    local current_commit
-    current_commit=$(git rev-parse --short HEAD 2>/dev/null || echo "unknown")
+    run_claude_agent "architect" "$MODEL_OPUS" "$allowed_tools" \
+        "$full_prompt" \
+        "@aishore/plan/backlog.json @aishore/plan/bugs.json @aishore/plan/icebox.json @aishore/plan/archive/sprints.jsonl @CLAUDE.md"
 
     # Log the review
-    echo "$(date -Iseconds) | $current_commit | ${duration}s | architect-review" >> "$LOG_DIR/architect-reviews.log"
+    append_log "$LOG_FILE" \
+        "$(iso_timestamp) | $(git_short_hash) | ${AISHORE_LAST_DURATION}s | exit:$AISHORE_LAST_EXIT"
 
     echo ""
-    echo -e "${MAGENTA}[architect]${NC} Review completed in ${duration}s"
-
-    # Check for completion signal
-    if grep -q "<<SIGNAL:ARCHITECT_REVIEW_COMPLETE>>" "$output_file" 2>/dev/null; then
+    if check_signal "ARCHITECT_REVIEW_COMPLETE"; then
         log_success "Architect review complete"
     else
-        log_warning "Review may be incomplete (no completion signal found)"
+        log_warning "Review may be incomplete (signal not detected)"
+        show_detected_signals
     fi
 
-    # Cleanup
-    rm -f "$output_file"
+    cleanup_agent_output
 }
 
-# Show review history
+# ============================================================================
+# HISTORY
+# ============================================================================
+
 show_history() {
-    if [[ -f "$LOG_DIR/architect-reviews.log" ]]; then
+    if [[ -f "$LOG_FILE" ]]; then
         echo "Architect Review History:"
         echo ""
-        column -t -s'|' "$LOG_DIR/architect-reviews.log" 2>/dev/null || cat "$LOG_DIR/architect-reviews.log"
+        printf "%-26s | %-8s | %-8s | %s\n" "Date" "Commit" "Duration" "Exit"
+        printf "%-26s-+-%-8s-+-%-8s-+-%s\n" "--------------------------" "--------" "--------" "------"
+        cat "$LOG_FILE"
     else
         echo "No architect reviews recorded yet."
     fi
 }
 
-# Main entry point
+# ============================================================================
+# MAIN
+# ============================================================================
+
+show_help() {
+    cat << 'EOF'
+Architect Review Script
+Runs periodic architectural reviews of the codebase
+
+Usage: architect.sh [options]
+
+Options:
+  --since <commit>  Review changes since specific commit
+  --update-docs     Allow architect to update CLAUDE.md and add backlog items
+  --history         Show history of architect reviews
+  -h, --help        Show this help
+
+Examples:
+  ./aishore/bin/architect.sh                 # Read-only review since last review
+  ./aishore/bin/architect.sh --update-docs   # Review and update documentation
+  ./aishore/bin/architect.sh --since abc123  # Review changes since commit abc123
+  ./aishore/bin/architect.sh --history       # Show review history
+EOF
+}
+
 main() {
-    # Parse arguments
     while [[ $# -gt 0 ]]; do
         case $1 in
             --since)
@@ -235,18 +204,7 @@ main() {
                 exit 0
                 ;;
             -h|--help)
-                echo "Usage: $0 [options]"
-                echo ""
-                echo "Options:"
-                echo "  --since <commit>  Review changes since specific commit"
-                echo "  --update-docs     Allow architect to update CLAUDE.md and add backlog items"
-                echo "  --history         Show history of architect reviews"
-                echo ""
-                echo "Examples:"
-                echo "  $0                    # Read-only review since last review"
-                echo "  $0 --update-docs      # Review and update documentation"
-                echo "  $0 --since abc123     # Review changes since commit abc123"
-                echo "  $0 --history          # Show review history"
+                show_help
                 exit 0
                 ;;
             *)
@@ -257,7 +215,7 @@ main() {
         esac
     done
 
-    check_deps
+    check_aishore_deps || exit 1
     cd "$PROJECT_ROOT"
 
     run_architect_review
