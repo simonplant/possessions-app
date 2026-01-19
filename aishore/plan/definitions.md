@@ -151,7 +151,7 @@ Or simple declarative statements:
 
 ---
 
-## Adaptive Complexity (aiShore v0.1)
+## Adaptive Complexity
 
 Flow adapts based on item size. Smaller items skip code review for faster iteration.
 
@@ -163,13 +163,14 @@ Flow adapts based on item size. Smaller items skip code review for faster iterat
 | M    | Start → Implement → Code Review → Validate → Close                   | -           |
 | L/XL | Start → Design → Review → Implement → Code Review → Validate → Close | -           |
 
-### Team (3 Agents)
+### Team (4 Agents)
 
-| Agent     | Responsibility                                        |
-| --------- | ----------------------------------------------------- |
-| Tech Lead | Pre-flight, item selection, code review, sprint close |
-| Developer | Feature implementation                                |
-| Validator | Validation, acceptance criteria, backlog updates      |
+| Agent         | Responsibility                                        |
+| ------------- | ----------------------------------------------------- |
+| Tech Lead     | Pre-flight, item selection, code review, sprint close |
+| Developer     | Feature implementation                                |
+| Validator     | Validation, acceptance criteria, backlog updates      |
+| Product Owner | User value alignment, backlog grooming                |
 
 ### Sprint JSON Structure
 
@@ -272,7 +273,7 @@ Items are **rejected** if:
 
 ---
 
-## Quality Gates Summary (aiShore v0.1)
+## Quality Gates Summary
 
 ```
 ┌─────────────────────────────────────────────────────────────────────┐

@@ -1,39 +1,46 @@
 {
-  "sprintId": "sprint-113",
-  "startedAt": "2026-01-19T19:55:00Z",
+  "sprintId": "sprint-110",
+  "startedAt": "2026-01-19T20:15:00Z",
   "completedAt": null,
   "status": "in_progress",
-  "goal": "Ensure all logging in SyncService uses centralized error-logger for consistent error handling",
+  "goal": "Enable proactive AI alerts to tell users what needs attention without them hunting",
   "item": {
-    "id": "FIX-003",
-    "title": "Replace console.warn with centralized logging in SyncService",
-    "description": "Replace console.warn on lines 802 and 806 with logWarning. Add proper context (componentName, metadata) to log calls. Review other console.* calls in SyncService.",
-    "sourceBacklog": "bugs.json",
-    "size": "XS",
+    "id": "AI-ASSIST-001",
+    "title": "Proactive AI alerts - Smart notifications about your inventory",
+    "description": "AI monitors inventory for actionable insights and displays smart alerts on dashboard",
+    "sourceBacklog": "backlog.json",
+    "size": "M",
     "steps": [
-      "Replace console.warn on lines 802 and 806 with logWarning",
-      "Add proper context (componentName, metadata) to log calls",
-      "Review other console.* calls in SyncService"
+      "AI monitors inventory for actionable insights",
+      "Verification reminders: 'Haven't verified garage items in 6 months'",
+      "Insurance gaps: '5 high-value items need documentation for insurance'",
+      "Move prep: 'Move in 7 days - 15 containers not yet packed'",
+      "Value alerts: 'Your MacBook Pro may have depreciated - update value?'",
+      "Show alerts on dashboard and optional push notifications"
     ],
     "acceptanceCriteria": [
-      "No console.warn calls in SyncService",
-      "All warnings use centralized logWarning from error-logger",
-      "Log entries include proper context per CLAUDE.md"
+      "Dashboard shows relevant alerts (max 3 at a time)",
+      "Alerts are actionable (tap goes to resolution)",
+      "User can dismiss or snooze alerts",
+      "Alert frequency respects user preferences",
+      "Alerts are contextual (move alerts only during active move)",
+      "Push notifications optional and configurable"
     ],
-    "status": "review",
+    "status": "pending",
     "attempts": 0,
     "maxAttempts": 2,
     "rejectionNotes": null,
-    "selectedAt": "2026-01-19T19:55:00Z",
-    "startedAt": "2026-01-19T12:52:49-07:00",
+    "selectedAt": "2026-01-19T20:15:00Z",
+    "startedAt": "2026-01-19T12:58:15-07:00",
     "completedAt": null,
     "cycleTimeMinutes": null
   },
   "flow": [
     "start",
     "implement",
+    "review",
     "validate",
     "close"
   ],
-  "notes": null
+  "notes": "Phase 1 AI-First UX item - proactive alerts (priority #3)"
 }

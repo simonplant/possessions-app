@@ -1723,28 +1723,3 @@ interface PendingAction {
 }
 ```
 
----
-
-## Document Changelog
-
-| Version | Date         | Changes                                                                                                                                                                                                                                                                                                                                          |
-| ------- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 1.0     | January 2026 | Initial synthesis                                                                                                                                                                                                                                                                                                                                |
-| 1.1     | January 2026 | Critic revision: resolved contradictions, added anxiety-relief principle                                                                                                                                                                                                                                                                         |
-| 1.2     | January 2026 | Vision elevation: system of record, digital twins, agent platform                                                                                                                                                                                                                                                                                |
-| 1.3     | January 2026 | Architecture correction: app as physical world bridge, agents as query layer                                                                                                                                                                                                                                                                     |
-| 1.4     | January 2026 | Comprehensive update: renamed to PRODUCT.md, added Use Case Catalog (Appendix G), Security & Permissions (Part 8), Competitive Feature Matrix (Appendix B), User Research Insights (Appendix F), Accessibility (Principle 11), expanded onboarding flow, loan tracking, provenance, condition tracking, implementation ordering, full MCP schema |
-
----
-
-_This document is the canonical source of truth for Possessions.app product development._
-
-_We are building the system of record for personal possessions — an app that bridges physical and digital, creating infrastructure that spans devices, decades, and generations._
-
-**Superseded documents** (archive, do not use for development):
-
-- PRD v8
-- value-prop.md
-- market-research.md
-- use-cases.md
-- use-cases-chatgpt.md

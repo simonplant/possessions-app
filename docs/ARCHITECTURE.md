@@ -220,10 +220,9 @@ sequenceDiagram
 
 The application uses a **Service Factory pattern** for dependency injection:
 
-- Services are defined in `src/services/` (17 services including Inventory, Vision, Chat, Search, History, Sync, Undo, etc.)
+- Services are defined in `src/services/` (47 services)
 - ServiceFactory (`src/lib/service-factory.ts`) provides centralized instantiation
 - Services receive dependencies (database, API keys) via constructor injection
-- Enables testability and future service extraction
 
 ### API Gateway Pattern
 
@@ -324,12 +323,3 @@ Items support:
 
 6. **Monitoring**: Centralized error logger is production-ready for integration with monitoring services (Sentry, DataDog). Queue monitoring available via BullMQ Dashboard.
 
----
-
-## Future Considerations
-
-- **Microservices Extraction**: Services are designed with clear boundaries to allow future extraction if needed
-- **Caching Layer**: Consider adding Redis caching layer for frequently accessed items
-- **CDN**: Image delivery via CDN for better performance
-- **Search**: Current search is database-based; consider Elasticsearch for advanced search capabilities
-- **Real-time Updates**: Consider WebSockets or Server-Sent Events for real-time job status updates

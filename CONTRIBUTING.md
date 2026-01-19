@@ -289,58 +289,47 @@ No secrets required for CI - tests use mock API keys.
 
 ## aiShore Sprint Orchestrator
 
-The project includes an automated backlog implementation system using AI agents.
+AI sprint orchestration system with 4 agents.
 
 ### Running Sprints
 
 ```bash
-# Run an adaptive sprint (flow based on item size)
-npm run aishore
-
-# Fast mode - validation only, no code review
-npm run aishore:quick
-
-# Force code review even for small items
-npm run aishore:review
-
-# Full ceremony - design proposal + code review
-npm run aishore:full
-
-# Standalone backlog grooming (no sprint)
-npm run aishore:groom
+./aishore/bin/aishore.sh              # Run 1 adaptive sprint
+./aishore/bin/aishore.sh --batch 5    # Run 5 sprints in sequence
+./aishore/bin/aishore.sh --quick      # Fast mode (validation only)
+./aishore/bin/aishore.sh --review     # Force code review
+./aishore/bin/aishore.sh --full       # Full ceremony (design + review)
+./aishore/bin/aishore.sh --groom      # Standalone backlog grooming
+./aishore/bin/product-owner.sh --groom  # Product Owner grooming
+./aishore/bin/architect.sh            # Architecture review
+./aishore/bin/metrics.sh              # Sprint metrics
 ```
 
-### How It Works
+### Team (4 Agents)
 
-aiShore v0.1 uses 3 agents with adaptive complexity:
+| Agent             | Responsibility                                        |
+| ----------------- | ----------------------------------------------------- |
+| **Tech Lead**     | Pre-flight, item selection, code review, sprint close |
+| **Developer**     | Feature implementation                                |
+| **Validator**     | Validation, acceptance criteria, backlog updates      |
+| **Product Owner** | User value alignment, backlog grooming                |
 
-| Agent         | Responsibility                                        |
-| ------------- | ----------------------------------------------------- |
-| **Tech Lead** | Pre-flight, item selection, code review, sprint close |
-| **Developer** | Feature implementation                                |
-| **Validator** | Validation, acceptance criteria, backlog updates      |
+### Adaptive Complexity
 
-**Flow adapts based on item size:**
-
-- **XS/S**: Start → Implement → Validate → Close (skip code review)
+- **XS/S**: Start → Implement → Validate → Close
 - **M**: Start → Implement → Code Review → Validate → Close
 - **L/XL**: Start → Design → Review → Implement → Code Review → Validate → Close
 
 ### Backlog Structure
 
-- `plan/backlog.json` - Active work queue
-- `plan/bugs.json` - Bug fixes, tech debt
-- `plan/icebox.json` - Deferred/future ideas
-- `plan/archive/done.jsonl` - Completed items
-- `plan/archive/sprints.jsonl` - Sprint history
-
-### Sprint Recovery
-
-If a sprint is interrupted, the orchestrator will detect it on next run and offer to resume.
+- `aishore/plan/backlog.json` - Active work queue
+- `aishore/plan/bugs.json` - Bug fixes, tech debt
+- `aishore/plan/icebox.json` - Deferred/future ideas
+- `aishore/plan/archive/sprints.jsonl` - Sprint history
 
 ### Logs
 
-Agent run durations are logged to `plan/.logs/agent-runs.log`.
+Agent run durations logged to `aishore/plan/.logs/agent-runs.log`.
 
 ## Best Practices
 

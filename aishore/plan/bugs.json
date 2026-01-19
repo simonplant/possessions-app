@@ -1264,17 +1264,18 @@
         "Add proper context (componentName, metadata) to log calls",
         "Review other console.* calls in SyncService"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [],
       "acceptanceCriteria": [
         "No console.warn calls in SyncService",
         "All warnings use centralized logWarning from error-logger",
         "Log entries include proper context per CLAUDE.md"
       ],
-      "status": "todo",
+      "status": "done",
       "readyForSprint": true,
       "groomedAt": "2026-01-18",
-      "groomingNotes": "Critical. XS item. Violates error logging policy."
+      "groomingNotes": "Critical. XS item. Violates error logging policy.",
+      "completedAt": "2026-01-19T12:55:39-07:00"
     },
     {
       "id": "FIX-004",

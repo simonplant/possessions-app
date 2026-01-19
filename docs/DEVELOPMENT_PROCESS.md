@@ -4,7 +4,7 @@ This document provides a visual overview of the Possessions application developm
 
 ## Process Overview
 
-The Possessions app uses **aiShore v0.1**, a simplified sprint orchestrator designed for solo development with AI assistance. It implements adaptive complexity based on work item size, with 3 specialized AI agents handling different phases of development.
+The Possessions app uses **aiShore**, a sprint orchestrator designed for solo development with AI assistance. It implements adaptive complexity based on work item size, with 4 specialized AI agents handling different phases of development.
 
 ---
 
@@ -15,21 +15,24 @@ flowchart TB
     subgraph team["AI Engineering Team"]
         TL["Tech Lead<br/>(Opus)"]
         DEV["Developer<br/>(Opus)"]
-        VAL["Validator<br/>(Opus)"]
+        VAL["Validator<br/>(Sonnet)"]
+        PO["Product Owner<br/>(Opus)"]
     end
 
     TL -->|"Selects items<br/>Reviews code<br/>Closes sprints"| sprint((Sprint))
     DEV -->|"Implements features<br/>Follows AC"| sprint
     VAL -->|"Runs validation<br/>Checks AC<br/>Updates backlog"| sprint
+    PO -->|"User value<br/>Backlog grooming"| backlog[(Backlog)]
 ```
 
 ### Agent Responsibilities
 
 | Agent | Model | Responsibilities |
 |-------|-------|------------------|
-| **Tech Lead** | Opus | Pre-flight checks, item selection, code review, sprint close, retrospectives |
-| **Developer** | Opus | Feature implementation following acceptance criteria, design proposals for L/XL items |
-| **Validator** | Opus | Run validation suite (type-check, lint, test), verify acceptance criteria, update backlog |
+| **Tech Lead** | Opus | Pre-flight checks, item selection, code review, sprint close |
+| **Developer** | Opus | Feature implementation, design proposals for L/XL items |
+| **Validator** | Sonnet | Validation suite, verify acceptance criteria, update backlog |
+| **Product Owner** | Opus | User value alignment, backlog grooming, PRODUCT.md evolution |
 
 ---
 
@@ -173,20 +176,19 @@ flowchart LR
 
 ```mermaid
 flowchart TB
-    subgraph backlogs["Active Backlogs (plan/)"]
-        BACKLOG["backlog.json<br/>~65 active items<br/>Work Queue"]
-        BUGS["bugs.json<br/>~49 items<br/>Bug Fixes/Tech Debt"]
-        ICEBOX["icebox.json<br/>~17 items<br/>Future/Deferred"]
+    subgraph backlogs["Active Backlogs (aishore/plan/)"]
+        BACKLOG["backlog.json<br/>Work Queue"]
+        BUGS["bugs.json<br/>Bug Fixes/Tech Debt"]
+        ICEBOX["icebox.json<br/>Future/Deferred"]
     end
 
     subgraph sprint["Sprint State"]
         CURRENT["sprint.json<br/>Active item + metrics"]
     end
 
-    subgraph archive["Archive (plan/archive/)"]
-        DONE["done.jsonl<br/>174 completed items"]
+    subgraph archive["Archive (aishore/plan/archive/)"]
+        DONE["done.jsonl<br/>Completed items"]
         SPRINTS["sprints.jsonl<br/>Sprint history"]
-        DEFS["definitions.md<br/>DoR, DoD, sizing"]
     end
 
     BACKLOG --> CURRENT
@@ -260,39 +262,36 @@ erDiagram
 
 ```mermaid
 flowchart LR
-    subgraph commands["npm run aishore commands"]
-        BASE["aishore<br/>(default)"]
-        QUICK["aishore:quick"]
-        REVIEW["aishore:review"]
-        FULL["aishore:full"]
-        GROOM["aishore:groom"]
+    subgraph commands["aishore/bin/ commands"]
+        BASE["aishore.sh"]
+        QUICK["--quick"]
+        FULL["--full"]
+        GROOM["--groom"]
+        PO["product-owner.sh"]
     end
 
     BASE -->|"Adaptive flow<br/>based on size"| SPRINT((Sprint))
-    QUICK -->|"Validation only<br/>No review"| SPRINT
-    REVIEW -->|"Force review<br/>Even for XS/S"| SPRINT
-    FULL -->|"Design + Review<br/>Full ceremony"| SPRINT
-    GROOM -->|"No sprint<br/>Backlog only"| BACKLOG[(Backlog)]
+    QUICK -->|"Validation only"| SPRINT
+    FULL -->|"Design + Review"| SPRINT
+    GROOM -->|"Backlog only"| BACKLOG[(Backlog)]
+    PO -->|"User value<br/>grooming"| BACKLOG
 
     style QUICK fill:#c8e6c9
     style FULL fill:#ffcdd2
 ```
 
-| Command | Description | Use Case |
-|---------|-------------|----------|
-| `npm run aishore` | Adaptive sprint (1 item) | Default development |
-| `npm run aishore:quick` | Skip code review, validation only | Quick fixes, confident changes |
-| `npm run aishore:review` | Force code review | Important XS/S items |
-| `npm run aishore:full` | Full ceremony (design + review) | Complex or risky changes |
-| `npm run aishore:groom` | Standalone grooming | Backlog maintenance |
-
-### Supporting Commands
-
 | Command | Description |
 |---------|-------------|
-| `npm run metrics` | View sprint metrics (cycle time, velocity, backlog health) |
-| `npm run architect` | Read-only architecture review |
-| `npm run architect:update` | Review and update CLAUDE.md |
+| `./aishore/bin/aishore.sh` | Run 1 adaptive sprint |
+| `./aishore/bin/aishore.sh --batch 5` | Run 5 sprints in sequence |
+| `./aishore/bin/aishore.sh --quick` | Validation only, skip code review |
+| `./aishore/bin/aishore.sh --review` | Force code review for XS/S items |
+| `./aishore/bin/aishore.sh --full` | Full ceremony (design + review) |
+| `./aishore/bin/aishore.sh --groom` | Standalone backlog grooming |
+| `./aishore/bin/product-owner.sh --groom` | Product Owner backlog grooming |
+| `./aishore/bin/product-owner.sh --review` | Sprint review from user perspective |
+| `./aishore/bin/architect.sh` | Architecture review |
+| `./aishore/bin/metrics.sh` | Sprint metrics |
 
 ---
 
@@ -386,37 +385,32 @@ jq -s 'group_by(.size) | map({size: .[0].size, count: length})' archive/sprints.
 ## File Structure
 
 ```
-plan/
-├── backlog.json            # Active work queue (~65 items)
-├── bugs.json               # Bug fixes, tech debt (~49 items)
-├── icebox.json             # Future/deferred ideas (~17 items)
-├── sprint.json             # Active sprint state
-├── definitions.md          # DoR, DoD, sizing guide
-└── archive/                # Historical data (append-only)
-    ├── done.jsonl          # Completed items (174 items, JSONL)
-    └── sprints.jsonl       # Sprint history (JSONL)
-
-scripts/
-├── aishore.sh              # Sprint orchestrator v0.1
-├── architect.sh            # Architecture reviews
-├── metrics.sh              # Sprint metrics analyzer
-└── agents/                 # Agent prompts
-    ├── tech-lead.md        # Tech Lead agent
-    ├── developer.md        # Developer agent
-    ├── validator.md        # Validator agent
-    └── architect.md        # Architect agent
+aishore/
+├── bin/                    # Executable scripts
+│   ├── aishore.sh          # Sprint orchestrator
+│   ├── architect.sh        # Architecture reviews
+│   ├── product-owner.sh    # Product Owner agent
+│   └── metrics.sh          # Sprint metrics analyzer
+├── agents/                 # Agent prompts
+│   ├── tech-lead.md        # Tech Lead agent
+│   ├── developer.md        # Developer agent
+│   ├── validator.md        # Validator agent
+│   ├── architect.md        # Architect agent
+│   └── product-owner.md    # Product Owner agent
+├── plan/                   # Backlog and sprint state
+│   ├── backlog.json        # Active work queue
+│   ├── bugs.json           # Bug fixes, tech debt
+│   ├── icebox.json         # Future/deferred ideas
+│   ├── sprint.json         # Active sprint state
+│   ├── definitions.md      # DoR, DoD, sizing guide
+│   └── archive/            # done.jsonl, sprints.jsonl
+└── lib/                    # Shared libraries
 ```
 
 ---
 
 ## Notes
 
-1. **Solo Developer Optimized**: aiShore is designed for solo development with AI assistance, not traditional team workflows.
-
-2. **Adaptive Ceremony**: The system automatically adjusts process overhead based on item complexity, avoiding unnecessary gates for simple changes.
-
-3. **Continuous Improvement**: Each sprint includes a mini-retrospective to capture learnings and improve the process.
-
-4. **Metrics-Driven**: Cycle time and velocity metrics help identify process improvements and estimate future work.
-
-5. **Clean Code Focus**: Following the Clean Code Policy, all implementations prioritize simplicity and production-readiness over theoretical flexibility.
+- **Solo Developer Optimized**: Designed for solo development with AI assistance
+- **Adaptive Ceremony**: Process adjusts based on item complexity
+- **Metrics-Driven**: Cycle time and velocity metrics for process improvement
