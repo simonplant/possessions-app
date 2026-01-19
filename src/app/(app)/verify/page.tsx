@@ -1,7 +1,10 @@
 import { auth } from '@/lib/auth/config';
 import { db } from '@/db/client';
+import { CheckCircle } from 'lucide-react';
 import { DataCurrencyService } from '@/services/data-currency';
 import { VerificationQueue } from './VerificationQueue';
+import { Card } from '@/components/ui/card';
+import { EmptyState } from '@/components/EmptyState';
 
 export default async function VerifyPage() {
   const session = await auth();
@@ -55,13 +58,14 @@ export default async function VerifyPage() {
       {itemsToVerify.length > 0 ? (
         <VerificationQueue items={itemsToVerify} />
       ) : (
-        <div className="bg-white shadow rounded-lg p-12 text-center">
-          <span className="text-6xl mb-4 block">✅</span>
-          <h3 className="text-lg font-medium text-gray-900 mb-2">All caught up!</h3>
-          <p className="text-gray-500">
-            No items need verification right now. Great job keeping your inventory current!
-          </p>
-        </div>
+        <Card className="animate-fade-slide-up">
+          <EmptyState
+            icon={CheckCircle}
+            title="All caught up!"
+            description="No items need verification right now. Great job keeping your inventory current!"
+            variant="success"
+          />
+        </Card>
       )}
     </div>
   );

@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { QRScanButton } from '@/components/QRScanButton';
 import { NfcScanButton } from '@/components/NfcScanButton';
+import { EmptyState } from '@/components/EmptyState';
 
 export default async function ContainersPage() {
   const session = await auth();
@@ -50,20 +51,17 @@ export default async function ContainersPage() {
 
       {/* Containers Grid */}
       {containers.length === 0 ? (
-        <Card className="p-12">
-          <div className="text-center">
-            <Package className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
-            <h3 className="text-lg font-semibold mb-2">No containers yet</h3>
-            <p className="text-muted-foreground mb-6">
-              Start by creating a container with quick photo capture
-            </p>
-            <Button asChild>
-              <Link href="/containers/quick-create">
-                <Camera className="h-4 w-4 mr-2" />
-                Quick Create Container
-              </Link>
-            </Button>
-          </div>
+        <Card className="animate-fade-slide-up">
+          <EmptyState
+            icon={Package}
+            title="No containers yet"
+            description="Create containers to organize items in boxes, bins, or storage units."
+            action={{
+              label: 'Quick Create Container',
+              href: '/containers/quick-create',
+              icon: Camera,
+            }}
+          />
         </Card>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">

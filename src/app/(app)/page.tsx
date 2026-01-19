@@ -19,6 +19,7 @@ import { DraftsAttentionCard } from '@/components/DraftsAttentionCard';
 import { MoveRemindersSection } from '@/components/MoveRemindersSection';
 import { QuickCaptureWrapper } from '@/components/QuickCaptureWrapper';
 import { SmartAlertsCard } from '@/components/SmartAlertsCard';
+import { EmptyState } from '@/components/EmptyState';
 
 export default async function Dashboard() {
   const session = await auth();
@@ -545,20 +546,17 @@ export default async function Dashboard() {
 
       {/* Empty state */}
       {itemsCount.count === 0 && (
-        <Card className="p-12">
-          <div className="text-center" role="status" aria-label="Empty inventory">
-            <Package className="h-12 w-12 mx-auto text-muted-foreground mb-4" aria-hidden="true" />
-            <h3 className="text-lg font-semibold mb-2">No items yet</h3>
-            <p className="text-muted-foreground mb-6">
-              Get started by adding your first item to track
-            </p>
-            <Button asChild className="min-h-[44px]">
-              <Link href="/items/new">
-                <Plus className="mr-2 h-4 w-4" aria-hidden="true" />
-                Add Your First Item
-              </Link>
-            </Button>
-          </div>
+        <Card className="animate-fade-slide-up">
+          <EmptyState
+            icon={Package}
+            title="No items yet"
+            description="Get started by adding your first item to track. Take a photo or enter details manually."
+            action={{
+              label: 'Add Your First Item',
+              href: '/items/new',
+              icon: Plus,
+            }}
+          />
         </Card>
       )}
 

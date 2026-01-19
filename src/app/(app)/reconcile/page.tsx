@@ -1,7 +1,10 @@
 import { auth } from '@/lib/auth/config';
 import { db } from '@/db/client';
+import { CheckCircle } from 'lucide-react';
 import { ReconciliationService } from '@/services/reconciliation';
 import { ReconciliationQueue } from './ReconciliationQueue';
+import { Card } from '@/components/ui/card';
+import { EmptyState } from '@/components/EmptyState';
 
 export default async function ReconcilePage() {
   const session = await auth();
@@ -47,13 +50,14 @@ export default async function ReconcilePage() {
       {itemsToReconcile.length > 0 ? (
         <ReconciliationQueue items={itemsToReconcile} totalCount={totalCount} />
       ) : (
-        <div className="bg-card border rounded-lg p-12 text-center">
-          <span className="text-6xl mb-4 block">✅</span>
-          <h3 className="text-lg font-medium mb-2">All items have locations!</h3>
-          <p className="text-muted-foreground">
-            No items need reconciliation right now. Great job keeping your inventory organized!
-          </p>
-        </div>
+        <Card className="animate-fade-slide-up">
+          <EmptyState
+            icon={CheckCircle}
+            title="All items have locations!"
+            description="No items need reconciliation right now. Great job keeping your inventory organized!"
+            variant="success"
+          />
+        </Card>
       )}
     </div>
   );

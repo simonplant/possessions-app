@@ -11,6 +11,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Package, Plus, Search, Filter, X, FileEdit } from 'lucide-react';
 import { QuickCaptureWrapper } from '@/components/QuickCaptureWrapper';
+import { EmptyState } from '@/components/EmptyState';
 
 // Terminal states that should be hidden by default
 const TERMINAL_STATES: ItemState[] = ['SOLD', 'DONATED', 'DISPOSED'];
@@ -321,22 +322,21 @@ export default async function ItemsPage({
       <ItemsList items={allItems} buildings={userBuildings} containers={userContainers} />
 
       {allItems.length === 0 && (
-        <Card className="p-12">
-          <div className="text-center">
-            <Package className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
-            <h3 className="text-lg font-semibold mb-2">No items found</h3>
-            <p className="text-muted-foreground mb-6">
-              {params.search || params.state || params.category
-                ? 'Try adjusting your filters'
-                : 'Get started by adding your first item'}
-            </p>
-            <Button asChild>
-              <Link href="/items/new">
-                <Plus className="h-4 w-4 mr-2" />
-                Add Item
-              </Link>
-            </Button>
-          </div>
+        <Card className="animate-fade-slide-up">
+          <EmptyState
+            icon={Package}
+            title="No items found"
+            description={
+              params.search || params.state || params.category
+                ? 'Try adjusting your filters or search terms.'
+                : 'Get started by adding your first item to track.'
+            }
+            action={{
+              label: 'Add Item',
+              href: '/items/new',
+              icon: Plus,
+            }}
+          />
         </Card>
       )}
 

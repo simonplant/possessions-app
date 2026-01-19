@@ -2617,7 +2617,7 @@
         "Apply to dashboard, items list, containers list",
         "Add subtle pulse animation to decorative elements"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "UX-013",
         "UX-016"
@@ -2630,10 +2630,11 @@
         "Animations respect reduced-motion preference",
         "Empty states feel welcoming, not sterile"
       ],
-      "status": "todo",
+      "status": "done",
       "readyForSprint": false,
       "groomedAt": "2026-01-19",
-      "groomingNotes": "Depends on color palette and animation system."
+      "groomingNotes": "Depends on color palette and animation system.",
+      "completedAt": "2026-01-19"
     },
     {
       "id": "UX-019",

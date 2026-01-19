@@ -5,6 +5,7 @@ import { ServiceFactory } from '@/lib/service-factory';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { EmptyState } from '@/components/EmptyState';
 
 export default async function BuildingsPage() {
   const session = await auth();
@@ -52,20 +53,17 @@ export default async function BuildingsPage() {
 
       {/* Buildings Grid */}
       {buildings.length === 0 ? (
-        <Card className="p-12">
-          <div className="text-center">
-            <Home className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
-            <h3 className="text-lg font-semibold mb-2">No buildings yet</h3>
-            <p className="text-muted-foreground mb-6">
-              Add your first building to start organizing your possessions
-            </p>
-            <Button asChild>
-              <Link href="/buildings/new">
-                <Plus className="h-4 w-4 mr-2" />
-                Add Building
-              </Link>
-            </Button>
-          </div>
+        <Card className="animate-fade-slide-up">
+          <EmptyState
+            icon={Home}
+            title="No buildings yet"
+            description="Add your first building to start organizing your possessions by location."
+            action={{
+              label: 'Add Building',
+              href: '/buildings/new',
+              icon: Plus,
+            }}
+          />
         </Card>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
