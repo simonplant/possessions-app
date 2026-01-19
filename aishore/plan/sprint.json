@@ -1,44 +1,39 @@
 {
-  "sprintId": "sprint-111",
-  "startedAt": "2026-01-19T13:00:00-07:00",
+  "sprintId": "sprint-112",
+  "startedAt": "2026-01-19T20:10:00Z",
   "completedAt": null,
   "status": "in_progress",
-  "goal": "Enable conversational search so users can find items with natural language queries like 'Where's my passport?'",
+  "goal": "Fix dark mode compatibility in LocationJourneyTimeline component",
   "item": {
-    "id": "AI-FIND-001",
-    "title": "Conversational search - 'Where's my passport?'",
-    "description": "Conversational search - 'Where's my passport?'",
-    "sourceBacklog": "backlog.json",
-    "size": "M",
+    "id": "FIX-001",
+    "title": "Fix hardcoded colors in LocationJourneyTimeline",
+    "description": "Replace hardcoded gray/white colors with theme variables to ensure dark mode compatibility",
+    "sourceBacklog": "bugs.json",
+    "size": "XS",
     "steps": [
-      "Add search bar that accepts natural language",
-      "AI interprets intent: find item, find location, check status",
-      "Return direct answer: 'Your passport is in the Office desk drawer'",
-      "Include photo if available for visual confirmation",
-      "Handle fuzzy: 'that blue thing I bought last month'",
-      "Handle location queries: 'What's in the garage?'"
+      "Replace bg-white with bg-background in LocationJourneyTimeline.tsx",
+      "Replace text-gray-900 with text-foreground",
+      "Replace other hardcoded colors with theme variables",
+      "Test dark mode appearance"
     ],
     "acceptanceCriteria": [
-      "Natural language queries return direct answers",
-      "Shows item location with building > room > container path",
-      "Includes item photo in response",
-      "Handles fuzzy descriptions ('blue thing', 'kitchen appliance')",
-      "Location queries return item lists",
-      "Response time <2 seconds"
+      "No hardcoded color classes (bg-white, text-gray-*, etc.)",
+      "All colors use theme variables per CLAUDE.md styling conventions",
+      "Component renders correctly in light mode",
+      "Component renders correctly in dark mode"
     ],
-    "status": "review",
+    "status": "pending",
     "attempts": 0,
     "maxAttempts": 2,
     "rejectionNotes": null,
-    "selectedAt": "2026-01-19T13:00:00-07:00",
-    "startedAt": "2026-01-19T12:38:10-07:00",
+    "selectedAt": "2026-01-19T20:10:00Z",
+    "startedAt": "2026-01-19T12:46:31-07:00",
     "completedAt": null,
     "cycleTimeMinutes": null
   },
   "flow": [
     "start",
     "implement",
-    "review",
     "validate",
     "close"
   ],

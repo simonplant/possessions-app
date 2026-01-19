@@ -1998,13 +1998,14 @@
         "Location queries return item lists",
         "Response time <2 seconds"
       ],
-      "status": "todo",
+      "status": "done",
       "readyForSprint": true,
       "groomedAt": "2026-01-19",
       "groomingNotes": "High priority. This is the killer feature - instant answers to 'where is X?'",
-      "passes": false,
+      "passes": true,
       "dependencies": [],
-      "useCase": "AI-UX"
+      "useCase": "AI-UX",
+      "completedAt": "2026-01-19T12:44:22-07:00"
     },
     {
       "id": "AI-FIND-002",

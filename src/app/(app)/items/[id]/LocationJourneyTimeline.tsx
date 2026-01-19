@@ -153,11 +153,11 @@ export function LocationJourneyTimeline({ itemId }: LocationJourneyTimelineProps
 
   if (loading) {
     return (
-      <div className="bg-white shadow rounded-lg mt-6">
-        <div className="px-6 py-4 border-b border-gray-200">
+      <div className="bg-background shadow rounded-lg mt-6">
+        <div className="px-6 py-4 border-b">
           <div className="flex items-center space-x-3">
-            <Navigation className="h-5 w-5 text-gray-400" />
-            <h2 className="text-lg font-medium text-gray-900">Location Journey</h2>
+            <Navigation className="h-5 w-5 text-muted-foreground" />
+            <h2 className="text-lg font-medium text-foreground">Location Journey</h2>
           </div>
         </div>
         <div className="px-6 py-4 space-y-4">
@@ -176,11 +176,11 @@ export function LocationJourneyTimeline({ itemId }: LocationJourneyTimelineProps
   }
 
   return (
-    <div className="bg-white shadow rounded-lg mt-6">
-      <div className="px-6 py-4 border-b border-gray-200 flex items-center justify-between flex-wrap gap-4">
+    <div className="bg-background shadow rounded-lg mt-6">
+      <div className="px-6 py-4 border-b flex items-center justify-between flex-wrap gap-4">
         <div className="flex items-center space-x-3">
-          <Navigation className="h-5 w-5 text-gray-400" />
-          <h2 className="text-lg font-medium text-gray-900">Location Journey</h2>
+          <Navigation className="h-5 w-5 text-muted-foreground" />
+          <h2 className="text-lg font-medium text-foreground">Location Journey</h2>
           {journey.length > 0 && (
             <Badge variant="secondary" className="text-xs">
               {journey.length} location{journey.length !== 1 ? 's' : ''}
@@ -203,7 +203,7 @@ export function LocationJourneyTimeline({ itemId }: LocationJourneyTimelineProps
                     <div className="relative pb-8">
                       {idx !== journey.length - 1 && (
                         <span
-                          className="absolute top-5 left-5 -ml-px h-full w-0.5 bg-gray-200"
+                          className="absolute top-5 left-5 -ml-px h-full w-0.5 bg-border"
                           aria-hidden="true"
                         />
                       )}
@@ -241,7 +241,7 @@ export function LocationJourneyTimeline({ itemId }: LocationJourneyTimelineProps
                           <div className="flex items-start justify-between gap-2">
                             <div className="flex-1">
                               <div className="flex items-center gap-2 flex-wrap">
-                                <span className="font-medium text-gray-900">
+                                <span className="font-medium text-foreground">
                                   {locationDisplay}
                                 </span>
                                 {entry.isCurrent && (
@@ -253,7 +253,7 @@ export function LocationJourneyTimeline({ itemId }: LocationJourneyTimelineProps
                                   </Badge>
                                 )}
                               </div>
-                              <div className="mt-1 flex items-center gap-4 text-sm text-gray-500 flex-wrap">
+                              <div className="mt-1 flex items-center gap-4 text-sm text-muted-foreground flex-wrap">
                                 <span className="flex items-center gap-1">
                                   <Clock className="h-3.5 w-3.5" />
                                   {formatDuration(entry.durationMs)}
@@ -263,7 +263,7 @@ export function LocationJourneyTimeline({ itemId }: LocationJourneyTimelineProps
                                   {new Date(entry.arrivedAt).toLocaleDateString()}
                                 </span>
                                 {entry.departedAt && (
-                                  <span className="text-gray-400">
+                                  <span className="text-muted-foreground/70">
                                     → Left {new Date(entry.departedAt).toLocaleDateString()}
                                   </span>
                                 )}
@@ -293,12 +293,12 @@ export function LocationJourneyTimeline({ itemId }: LocationJourneyTimelineProps
                           </div>
 
                           {isExpanded && hasVerifications && (
-                            <div className="mt-3 p-3 bg-gray-50 rounded-lg text-sm space-y-3">
-                              <div className="font-medium text-gray-700">Verification History</div>
+                            <div className="mt-3 p-3 bg-muted rounded-lg text-sm space-y-3">
+                              <div className="font-medium text-foreground">Verification History</div>
                               {entry.verifications.map((verification, vIdx) => (
                                 <div
                                   key={vIdx}
-                                  className="flex items-start gap-2 text-gray-600 pl-2 border-l-2 border-green-200"
+                                  className="flex items-start gap-2 text-muted-foreground pl-2 border-l-2 border-green-200"
                                 >
                                   <CheckCircle className="h-4 w-4 text-green-500 mt-0.5 shrink-0" />
                                   <div className="space-y-1">
@@ -306,20 +306,20 @@ export function LocationJourneyTimeline({ itemId }: LocationJourneyTimelineProps
                                       Verified on{' '}
                                       {new Date(verification.verifiedAt).toLocaleString()}
                                       {verification.status && (
-                                        <span className="ml-2 text-gray-500">
+                                        <span className="ml-2 text-muted-foreground/70">
                                           ({verification.status})
                                         </span>
                                       )}
                                     </div>
                                     {verification.notes && (
-                                      <div className="text-gray-500">{verification.notes}</div>
+                                      <div className="text-muted-foreground/70">{verification.notes}</div>
                                     )}
                                     {verification.evidencePhotoUrl && (
                                       <a
                                         href={verification.evidencePhotoUrl}
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        className="inline-flex items-center gap-1 text-blue-600 hover:underline"
+                                        className="inline-flex items-center gap-1 text-primary hover:underline"
                                       >
                                         <ImageIcon className="h-3.5 w-3.5" />
                                         View evidence photo
@@ -339,8 +339,8 @@ export function LocationJourneyTimeline({ itemId }: LocationJourneyTimelineProps
             </ul>
           </div>
         ) : (
-          <div className="text-center py-6 text-gray-500">
-            <Navigation className="mx-auto h-12 w-12 text-gray-300" />
+          <div className="text-center py-6 text-muted-foreground">
+            <Navigation className="mx-auto h-12 w-12 text-muted-foreground/50" />
             <p className="mt-2 text-sm">No location history found</p>
             <p className="text-xs mt-1">
               Location history will appear when the item is moved or verified
