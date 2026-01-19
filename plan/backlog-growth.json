@@ -2872,7 +2872,7 @@
         "Allow snooze or dismiss options",
         "Track prompt engagement analytics"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "WF-001",
         "DATA-001"
@@ -2889,7 +2889,7 @@
         "All code passes TypeScript strict mode without errors",
         "Unit tests verify prompt timing calculations"
       ],
-      "status": "todo",
+      "status": "done",
       "readyForSprint": true,
       "groomedAt": "2026-01-10",
       "groomingNotes": "Ready for sprint. All dependencies satisfied."

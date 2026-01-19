@@ -13,9 +13,9 @@
 
 ✅ **Core Schema**: buildings → locations → containers → items with history tracking
 ✅ **Moving Workflow**: Project and task management for moves
-✅ **API Layer**: 131 RESTful endpoints with authentication
-✅ **UI Pages**: 37 pages covering inventory, analytics, insurance, and workflows
-✅ **Components**: 34 custom components including scanning, capture, and workflow UIs
+✅ **API Layer**: 158 RESTful endpoints with authentication
+✅ **UI Pages**: 44 pages covering inventory, analytics, insurance, and workflows
+✅ **Components**: 48 custom components including scanning, capture, and workflow UIs
 ✅ **QR/Barcode/NFC Scanning**: Multiple identification methods for containers and items
 ✅ **PWA Support**: Service worker, manifest, install prompts, offline mode
 ✅ **Error Handling**: Centralized logging with error boundaries
@@ -28,6 +28,12 @@
 ✅ **API Keys**: User-facing API authentication for integrations
 ✅ **Native Apps**: iOS/Android via Capacitor
 ✅ **Biometric Security**: Biometric authentication gates
+✅ **Voice Capture**: Hands-free item addition via Web Speech API
+✅ **Move Reminders**: Smart prompts as move date approaches with checklists
+✅ **Location History**: Item journey tracking showing where items have been
+✅ **Multi-select**: Bulk operations with long-press selection
+✅ **Data Currency**: Staleness scoring and verification reminders
+✅ **Sync Conflicts**: Offline/online conflict detection and resolution
 
 ### Tech Stack
 
@@ -61,7 +67,7 @@ InsurancePolicy → PolicyItem
 Item → Valuation (history)
 ```
 
-### Tables (23 schema files)
+### Tables (24 schema files)
 
 **Core Inventory:**
 - **users** - User accounts, authentication, and subscription info
@@ -121,7 +127,7 @@ Item → Valuation (history)
 
 ### Service Layer (`src/services/`)
 
-Services handle all business logic (37 services):
+Services handle all business logic (47 services):
 
 **Core Inventory:**
 - **InventoryService** - Buildings, locations, containers, items CRUD
@@ -187,7 +193,7 @@ const service = factory.getInventoryService();
 
 ### Service Statistics
 
-- **37 services** in `src/services/`
+- **47 services** in `src/services/`
 - **Largest**: SyncService, InventoryService, CorrectionService
 - Services accessed via ServiceFactory
 
@@ -199,7 +205,7 @@ const service = factory.getInventoryService();
 
 ### API Routes (`src/app/api/`)
 
-Next.js API routes act as API Gateway with 131 endpoints:
+Next.js API routes act as API Gateway with 158 endpoints:
 
 - Authentication via NextAuth
 - Request validation via middleware
@@ -348,7 +354,7 @@ npm run test         # Fast tests (~2s, no DB required)
 npm run test:watch   # Watch mode for development
 ```
 
-Tests run component and library tests only - no database needed. ~870 tests in ~2 seconds.
+Tests run component and library tests only - no database needed. ~4300 tests in ~4 seconds.
 
 ### aiShore Commands
 
@@ -658,7 +664,7 @@ src/
 │   │   ├── storage-units/  # Storage unit management
 │   │   ├── error.tsx       # Page-level error boundary
 │   │   └── __tests__/      # Page tests
-│   ├── api/                # API routes (131 endpoints)
+│   ├── api/                # API routes (158 endpoints)
 │   │   ├── buildings/      # Buildings endpoints
 │   │   ├── containers/     # Containers (CRUD, batch, seal/unseal)
 │   │   ├── locations/      # Locations endpoints
@@ -718,7 +724,7 @@ src/
 ├── db/
 │   ├── schema/             # Drizzle schema (23 files)
 │   └── client.ts           # Database client
-├── services/               # Business logic (37 services)
+├── services/               # Business logic (47 services)
 │   ├── inventory/          # Core CRUD operations
 │   ├── history/            # Event logging
 │   ├── moving/             # Moving workflow

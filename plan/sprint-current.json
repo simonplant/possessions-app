@@ -1,28 +1,10 @@
 {
-  "sprintId": "sprint-106",
-  "startedAt": "2026-01-18T23:45:00Z",
+  "sprintId": null,
+  "startedAt": null,
   "completedAt": null,
-  "status": "in_progress",
-  "goal": "Implement move date reminder prompts to notify users as their move date approaches with preparation checklists at 2 weeks, 1 week, 3 days, and 1 day before",
-  "item": {
-    "id": "PROMPT-001",
-    "title": "Move date reminder prompts - Notify user as move approaches",
-    "size": "M",
-    "status": "in_progress",
-    "attempts": 0,
-    "maxAttempts": 2,
-    "rejectionNotes": null,
-    "selectedAt": "2026-01-18T23:45:00Z",
-    "startedAt": "2026-01-18T11:05:32-07:00",
-    "completedAt": null,
-    "cycleTimeMinutes": null
-  },
-  "flow": [
-    "start",
-    "implement",
-    "code-review",
-    "validate",
-    "close"
-  ],
-  "notes": "Size M - 6 steps, 10 AC. Growth backlog Phase 3 item. Moving workflow enhancement. Dependencies WF-001 and DATA-001 both passing. Working tree has uncommitted changes from sprint-105 (PERF-001)."
+  "status": "idle",
+  "goal": null,
+  "item": null,
+  "flow": [],
+  "notes": "Sprint paused for UI/UX review and value prop evaluation. Last completed: PROMPT-001 (2026-01-18)."
 }
