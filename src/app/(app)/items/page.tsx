@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Package, Plus, Search, Filter, X, FileEdit } from 'lucide-react';
+import { QuickCaptureWrapper } from '@/components/QuickCaptureWrapper';
 
 // Terminal states that should be hidden by default
 const TERMINAL_STATES: ItemState[] = ['SOLD', 'DONATED', 'DISPOSED'];
@@ -338,6 +339,9 @@ export default async function ItemsPage({
           </div>
         </Card>
       )}
+
+      {/* AI-CAP-001: One-tap AI capture floating action button */}
+      <QuickCaptureWrapper />
     </div>
   );
 }

@@ -122,6 +122,21 @@ export interface LocalSettings {
   updatedAt: Date;
 }
 
+/**
+ * Pending capture for offline quick capture queue
+ * AI-CAP-001: Works offline (queues for AI when online)
+ */
+export interface LocalPendingCapture {
+  id?: number; // Auto-increment ID
+  imageData: string; // Base64 image data
+  buildingId?: string;
+  locationId?: string;
+  capturedAt: string; // ISO timestamp
+  status: 'pending' | 'processing' | 'completed' | 'failed';
+  error?: string;
+  resultItemId?: string;
+}
+
 // Database class
 class PossessionsLocalDB extends Dexie {
   users!: Table<LocalUser>;
@@ -131,6 +146,7 @@ class PossessionsLocalDB extends Dexie {
   items!: Table<LocalItem>;
   itemHistory!: Table<LocalItemHistory>;
   settings!: Table<LocalSettings>;
+  pendingCaptures!: Table<LocalPendingCapture>;
 
   constructor() {
     super('possessions-local');
@@ -144,6 +160,19 @@ class PossessionsLocalDB extends Dexie {
         'id, userId, currentPropertyId, currentLocationId, currentContainerId, state, category, createdAt',
       itemHistory: 'id, itemId, eventType, timestamp',
       settings: 'key',
+    });
+
+    // Version 2: Add pendingCaptures for offline quick capture queue
+    this.version(2).stores({
+      users: 'id',
+      properties: 'id, userId, type, createdAt',
+      locations: 'id, propertyId, createdAt',
+      containers: 'id, userId, currentPropertyId, currentLocationId, createdAt',
+      items:
+        'id, userId, currentPropertyId, currentLocationId, currentContainerId, state, category, createdAt',
+      itemHistory: 'id, itemId, eventType, timestamp',
+      settings: 'key',
+      pendingCaptures: '++id, status, capturedAt',
     });
   }
 }

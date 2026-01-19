@@ -17,6 +17,7 @@ import { OnboardingDashboardTracker } from '@/components/OnboardingDashboardTrac
 import { DataCurrencyScoreCard } from '@/components/DataCurrencyScoreCard';
 import { DraftsAttentionCard } from '@/components/DraftsAttentionCard';
 import { MoveRemindersSection } from '@/components/MoveRemindersSection';
+import { QuickCaptureWrapper } from '@/components/QuickCaptureWrapper';
 
 export default async function Dashboard() {
   const session = await auth();
@@ -540,6 +541,9 @@ export default async function Dashboard() {
           </div>
         </Card>
       )}
+
+      {/* AI-CAP-001: One-tap AI capture floating action button */}
+      <QuickCaptureWrapper />
     </div>
   );
 }
