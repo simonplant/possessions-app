@@ -15,7 +15,7 @@ interface VerificationItem {
     state: string;
     value: string | null;
     images: string[] | null;
-    currentProperty?: { id: string; name: string } | null;
+    currentBuilding?: { id: string; name: string } | null;
     currentLocation?: { id: string; name: string } | null;
     currentContainer?: { id: string; name: string } | null;
     lastVerifiedAt: Date | null;
@@ -127,7 +127,7 @@ export function VerificationQueue({ items: initialItems }: VerificationQueueProp
   }
 
   const location = [
-    currentItem.item.currentProperty?.name,
+    currentItem.item.currentBuilding?.name,
     currentItem.item.currentLocation?.name,
     currentItem.item.currentContainer?.name,
   ]

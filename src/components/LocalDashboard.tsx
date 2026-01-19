@@ -54,8 +54,8 @@ export function LocalDashboard() {
         const allProperties = await db.properties.where('userId').equals(userId).toArray();
 
         // Create property map for lookups
-        const propertyMap = new Map<string, LocalProperty>();
-        allProperties.forEach((p) => propertyMap.set(p.id, p));
+        const buildingMap = new Map<string, LocalProperty>();
+        allProperties.forEach((p) => buildingMap.set(p.id, p));
 
         // Calculate stats
         const itemCount = allItems.length;
@@ -65,16 +65,16 @@ export function LocalDashboard() {
 
         // Items by location
         const itemsInHomes = allItems.filter((item) => {
-          const prop = item.currentPropertyId ? propertyMap.get(item.currentPropertyId) : null;
+          const prop = item.currentBuildingId ? buildingMap.get(item.currentBuildingId) : null;
           return prop?.type === 'home';
         }).length;
 
         const itemsInStorage = allItems.filter((item) => {
-          const prop = item.currentPropertyId ? propertyMap.get(item.currentPropertyId) : null;
+          const prop = item.currentBuildingId ? buildingMap.get(item.currentBuildingId) : null;
           return prop?.type === 'storage_unit';
         }).length;
 
-        const itemsUnlocated = allItems.filter((item) => !item.currentPropertyId).length;
+        const itemsUnlocated = allItems.filter((item) => !item.currentBuildingId).length;
 
         // Items by state
         const stateCounts = allItems.reduce(

@@ -17,7 +17,7 @@ export interface ItemCardData {
   images: string[] | null;
   state?: string | null;
   value?: string | null;
-  currentProperty?: { id: string; name: string } | null;
+  currentBuilding?: { id: string; name: string } | null;
   currentLocation?: { id: string; name: string } | null;
   currentContainer?: { id: string; name: string } | null;
 }
@@ -90,8 +90,8 @@ function getStateBorderClass(state: string | null | undefined): string {
 function buildLocationString(item: ItemCardData): string | null {
   const parts: string[] = [];
 
-  if (item.currentProperty?.name) {
-    parts.push(item.currentProperty.name);
+  if (item.currentBuilding?.name) {
+    parts.push(item.currentBuilding.name);
   }
 
   if (item.currentLocation?.name) {

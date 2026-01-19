@@ -29,7 +29,7 @@ const mockVerificationItems = [
       state: 'ACTIVE',
       value: '150.00',
       images: ['https://example.com/mixer.jpg'],
-      currentProperty: { id: 'prop-1', name: 'Home' },
+      currentBuilding: { id: 'prop-1', name: 'Home' },
       currentLocation: { id: 'loc-1', name: 'Kitchen' },
       currentContainer: null,
       lastVerifiedAt: new Date('2025-06-01'),
@@ -46,7 +46,7 @@ const mockVerificationItems = [
       state: 'ACTIVE',
       value: '300.00',
       images: null,
-      currentProperty: { id: 'prop-1', name: 'Home' },
+      currentBuilding: { id: 'prop-1', name: 'Home' },
       currentLocation: { id: 'loc-2', name: 'Garage' },
       currentContainer: { id: 'cont-1', name: 'Box 3' },
       lastVerifiedAt: new Date('2025-09-01'),
@@ -63,7 +63,7 @@ const mockVerificationItems = [
       state: 'ACTIVE',
       value: null,
       images: ['https://example.com/chair.jpg'],
-      currentProperty: { id: 'prop-2', name: 'Office' },
+      currentBuilding: { id: 'prop-2', name: 'Office' },
       currentLocation: { id: 'loc-3', name: 'Main Area' },
       currentContainer: null,
       lastVerifiedAt: new Date('2025-11-01'),
@@ -80,13 +80,13 @@ const mockProperties = [
   { id: 'prop-2', name: 'Office', type: 'office' },
 ];
 
-const mockLocations: Record<string, { id: string; name: string; propertyId: string }[]> = {
+const mockLocations: Record<string, { id: string; name: string; buildingId: string }[]> = {
   'prop-1': [
-    { id: 'loc-1', name: 'Kitchen', propertyId: 'prop-1' },
-    { id: 'loc-2', name: 'Garage', propertyId: 'prop-1' },
-    { id: 'loc-4', name: 'Living Room', propertyId: 'prop-1' },
+    { id: 'loc-1', name: 'Kitchen', buildingId: 'prop-1' },
+    { id: 'loc-2', name: 'Garage', buildingId: 'prop-1' },
+    { id: 'loc-4', name: 'Living Room', buildingId: 'prop-1' },
   ],
-  'prop-2': [{ id: 'loc-3', name: 'Main Area', propertyId: 'prop-2' }],
+  'prop-2': [{ id: 'loc-3', name: 'Main Area', buildingId: 'prop-2' }],
 };
 
 // Setup fetch mock
@@ -103,10 +103,10 @@ const setupFetchMock = () => {
     // Locations endpoint
     const locationMatch = url.match(/\/api\/buildings\/([^/]+)\/locations/);
     if (locationMatch) {
-      const propertyId = locationMatch[1];
+      const buildingId = locationMatch[1];
       return Promise.resolve({
         ok: true,
-        json: () => Promise.resolve({ data: mockLocations[propertyId] || [] }),
+        json: () => Promise.resolve({ data: mockLocations[buildingId] || [] }),
       });
     }
 

@@ -334,12 +334,12 @@ describe('Insurance API', () => {
       });
 
       const request = new NextRequest(
-        'http://localhost/api/insurance/report?propertyId=prop-123&category=Electronics&minValue=1000'
+        'http://localhost/api/insurance/report?buildingId=prop-123&category=Electronics&minValue=1000'
       );
       await getReport(request);
 
       expect(getMockedInsuranceService().generateInventoryReport).toHaveBeenCalledWith(mockUserId, {
-        propertyId: 'prop-123',
+        buildingId: 'prop-123',
         categoryFilter: 'Electronics',
         minValue: 1000,
         policyId: undefined,

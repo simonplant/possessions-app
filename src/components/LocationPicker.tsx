@@ -48,7 +48,7 @@ interface Property {
 interface Location {
   id: string;
   name: string;
-  propertyId: string;
+  buildingId: string;
   type?: string | null;
   floor?: string | null;
 }
@@ -85,8 +85,8 @@ interface LocationPickerProps {
 }
 
 interface RecentLocation {
-  propertyId: string;
-  propertyName: string;
+  buildingId: string;
+  buildingName: string;
   locationId: string;
   locationName: string;
   propertyType: string;
@@ -180,19 +180,19 @@ export function LocationPicker({
   }, [open]);
 
   // Load locations for a specific property
-  const loadLocationsForProperty = async (propertyId: string) => {
-    if (locations[propertyId]) {
+  const loadLocationsForProperty = async (buildingId: string) => {
+    if (locations[buildingId]) {
       return; // Already loaded
     }
 
-    setLoadingLocations(propertyId);
+    setLoadingLocations(buildingId);
     try {
-      const res = await fetch(`/api/buildings/${propertyId}/locations`);
+      const res = await fetch(`/api/buildings/${buildingId}/locations`);
       if (res.ok) {
         const data = await res.json();
         setLocations((prev) => ({
           ...prev,
-          [propertyId]: data.data || [],
+          [buildingId]: data.data || [],
         }));
       }
     } catch (error) {
@@ -206,8 +206,8 @@ export function LocationPicker({
   const saveToRecent = (location: LocationPath) => {
     try {
       const recent: RecentLocation = {
-        propertyId: location.property.id,
-        propertyName: location.property.name,
+        buildingId: location.property.id,
+        buildingName: location.property.name,
         locationId: location.location.id,
         locationName: location.location.name,
         propertyType: location.property.type,
@@ -216,7 +216,7 @@ export function LocationPicker({
       const updated = [
         recent,
         ...recentLocations.filter(
-          (r) => !(r.propertyId === recent.propertyId && r.locationId === recent.locationId)
+          (r) => !(r.buildingId === recent.buildingId && r.locationId === recent.locationId)
         ),
       ].slice(0, MAX_RECENT_LOCATIONS);
 
@@ -270,7 +270,7 @@ export function LocationPicker({
       // Exclude current selection
       if (
         value &&
-        recent.propertyId === value.property.id &&
+        recent.buildingId === value.property.id &&
         recent.locationId === value.location.id
       ) {
         return false;
@@ -279,7 +279,7 @@ export function LocationPicker({
       if (!query) return true;
 
       return (
-        recent.propertyName.toLowerCase().includes(query) ||
+        recent.buildingName.toLowerCase().includes(query) ||
         recent.locationName.toLowerCase().includes(query)
       );
     });
@@ -318,7 +318,7 @@ export function LocationPicker({
     const location: Location = {
       id: suggestion.locationId,
       name: suggestion.locationName,
-      propertyId: suggestion.buildingId,
+      buildingId: suggestion.buildingId,
     };
 
     // Notify that suggestion was accepted
@@ -329,8 +329,8 @@ export function LocationPicker({
 
   // Handle recent location selection
   const handleSelectRecent = (recent: RecentLocation) => {
-    const property = properties.find((p) => p.id === recent.propertyId);
-    const locationList = locations[recent.propertyId];
+    const property = properties.find((p) => p.id === recent.buildingId);
+    const locationList = locations[recent.buildingId];
     const location = locationList?.find((l) => l.id === recent.locationId);
 
     // If we have the data, select it
@@ -341,20 +341,20 @@ export function LocationPicker({
       const constructedLocation: Location = {
         id: recent.locationId,
         name: recent.locationName,
-        propertyId: recent.propertyId,
+        buildingId: recent.buildingId,
       };
       handleSelectLocation(property, constructedLocation);
     } else {
       // Create both from recent data
       const constructedProperty: Property = {
-        id: recent.propertyId,
-        name: recent.propertyName,
+        id: recent.buildingId,
+        name: recent.buildingName,
         type: recent.propertyType,
       };
       const constructedLocation: Location = {
         id: recent.locationId,
         name: recent.locationName,
-        propertyId: recent.propertyId,
+        buildingId: recent.buildingId,
       };
       handleSelectLocation(constructedProperty, constructedLocation);
     }
@@ -405,8 +405,8 @@ export function LocationPicker({
   };
 
   // Check if a location is currently selected
-  const isLocationSelected = (propertyId: string, locationId: string) => {
-    return value?.property.id === propertyId && value?.location.id === locationId;
+  const isLocationSelected = (buildingId: string, locationId: string) => {
+    return value?.property.id === buildingId && value?.location.id === locationId;
   };
 
   return (
@@ -533,12 +533,12 @@ export function LocationPicker({
                     {filteredRecentLocations.map((recent) => {
                       const PropertyIcon = getPropertyIcon(recent.propertyType);
                       const isSelected =
-                        value?.property.id === recent.propertyId &&
+                        value?.property.id === recent.buildingId &&
                         value?.location.id === recent.locationId;
 
                       return (
                         <button
-                          key={`recent-${recent.propertyId}-${recent.locationId}`}
+                          key={`recent-${recent.buildingId}-${recent.locationId}`}
                           onClick={() => handleSelectRecent(recent)}
                           className={cn(
                             'flex items-center gap-2 w-full p-3 rounded-md border',
@@ -549,12 +549,12 @@ export function LocationPicker({
                           )}
                           role="option"
                           aria-selected={isSelected}
-                          aria-label={`Select ${recent.propertyName}, ${recent.locationName}`}
+                          aria-label={`Select ${recent.buildingName}, ${recent.locationName}`}
                         >
                           <PropertyIcon className="h-4 w-4 shrink-0 text-muted-foreground" />
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center gap-1 text-sm">
-                              <span className="truncate">{recent.propertyName}</span>
+                              <span className="truncate">{recent.buildingName}</span>
                               <ChevronRight className="h-3 w-3 shrink-0 text-muted-foreground" />
                               <span className="truncate font-medium">{recent.locationName}</span>
                             </div>

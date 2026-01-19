@@ -28,7 +28,7 @@ export interface ContainerCardData {
   isSealed: boolean;
   isPacked: boolean;
   externalPhotoUrl?: string | null;
-  currentProperty?: { id: string; name: string } | null;
+  currentBuilding?: { id: string; name: string } | null;
   currentLocation?: { id: string; name: string } | null;
   items?: ContainerItemPreview[];
   itemCount?: number;
@@ -56,8 +56,8 @@ export interface ContainerCardProps {
 function buildLocationString(container: ContainerCardData): string | null {
   const parts: string[] = [];
 
-  if (container.currentProperty?.name) {
-    parts.push(container.currentProperty.name);
+  if (container.currentBuilding?.name) {
+    parts.push(container.currentBuilding.name);
   }
 
   if (container.currentLocation?.name) {

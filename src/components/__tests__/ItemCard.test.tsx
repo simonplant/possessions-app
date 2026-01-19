@@ -54,7 +54,7 @@ const mockItem: ItemCardData = {
   images: ['https://example.com/image.jpg'],
   state: 'ACTIVE',
   value: '1500',
-  currentProperty: { id: 'prop-1', name: 'Home' },
+  currentBuilding: { id: 'prop-1', name: 'Home' },
   currentLocation: { id: 'loc-1', name: 'Office' },
   currentContainer: { id: 'cont-1', name: 'Box 1' },
 };
@@ -66,7 +66,7 @@ const mockItemNoImage: ItemCardData = {
   images: null,
   state: 'STORED',
   value: '50',
-  currentProperty: { id: 'prop-1', name: 'Home' },
+  currentBuilding: { id: 'prop-1', name: 'Home' },
   currentLocation: null,
   currentContainer: null,
 };
@@ -78,7 +78,7 @@ const mockItemMinimal: ItemCardData = {
   images: [],
   state: null,
   value: null,
-  currentProperty: null,
+  currentBuilding: null,
   currentLocation: null,
   currentContainer: null,
 };
@@ -308,7 +308,7 @@ describe('ItemCard', () => {
     it('shows only property when location and container are null', () => {
       const item: ItemCardData = {
         ...mockItemMinimal,
-        currentProperty: { id: 'p1', name: 'Home' },
+        currentBuilding: { id: 'p1', name: 'Home' },
       };
       render(<ItemCard item={item} />);
       expect(screen.getByText('Home')).toBeInTheDocument();
@@ -317,7 +317,7 @@ describe('ItemCard', () => {
     it('shows property and location when container is null', () => {
       const item: ItemCardData = {
         ...mockItemMinimal,
-        currentProperty: { id: 'p1', name: 'Home' },
+        currentBuilding: { id: 'p1', name: 'Home' },
         currentLocation: { id: 'l1', name: 'Office' },
       };
       render(<ItemCard item={item} />);

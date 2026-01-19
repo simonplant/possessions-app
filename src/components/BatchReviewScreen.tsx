@@ -40,8 +40,8 @@ export interface BatchReviewItem {
  * Location assignment for items
  */
 export interface BatchReviewLocation {
-  propertyId?: string;
-  propertyName?: string;
+  buildingId?: string;
+  buildingName?: string;
   locationId?: string;
   locationName?: string;
 }
@@ -100,9 +100,9 @@ export function BatchReviewScreen({
   const [showLocationPicker, setShowLocationPicker] = useState(false);
 
   // Find selected property for nested location selection
-  const selectedProperty = useMemo(
-    () => properties.find((p) => p.id === location.propertyId),
-    [properties, location.propertyId]
+  const selectedBuilding = useMemo(
+    () => properties.find((p) => p.id === location.buildingId),
+    [properties, location.buildingId]
   );
 
   // Count processing items
@@ -114,11 +114,11 @@ export function BatchReviewScreen({
 
   // Handle property change
   const handlePropertyChange = useCallback(
-    (propertyId: string) => {
-      const property = properties.find((p) => p.id === propertyId);
+    (buildingId: string) => {
+      const property = properties.find((p) => p.id === buildingId);
       setLocation({
-        propertyId,
-        propertyName: property?.name,
+        buildingId,
+        buildingName: property?.name,
         locationId: undefined,
         locationName: undefined,
       });
@@ -129,14 +129,14 @@ export function BatchReviewScreen({
   // Handle location change
   const handleLocationChange = useCallback(
     (locationId: string) => {
-      const loc = selectedProperty?.locations?.find((l) => l.id === locationId);
+      const loc = selectedBuilding?.locations?.find((l) => l.id === locationId);
       setLocation((prev) => ({
         ...prev,
         locationId,
         locationName: loc?.name,
       }));
     },
-    [selectedProperty]
+    [selectedBuilding]
   );
 
   // Start editing an item
@@ -188,11 +188,11 @@ export function BatchReviewScreen({
 
   // Build location display string
   const locationDisplayString = useMemo(() => {
-    if (location.propertyName && location.locationName) {
-      return `${location.propertyName} → ${location.locationName}`;
+    if (location.buildingName && location.locationName) {
+      return `${location.buildingName} → ${location.locationName}`;
     }
-    if (location.propertyName) {
-      return location.propertyName;
+    if (location.buildingName) {
+      return location.buildingName;
     }
     return null;
   }, [location]);
@@ -315,7 +315,7 @@ export function BatchReviewScreen({
               <label htmlFor="bulk-property" className="text-sm font-medium">
                 Property
               </label>
-              <Select value={location.propertyId || ''} onValueChange={handlePropertyChange}>
+              <Select value={location.buildingId || ''} onValueChange={handlePropertyChange}>
                 <SelectTrigger id="bulk-property" className="min-h-[44px]">
                   <SelectValue placeholder="Select property..." />
                 </SelectTrigger>
@@ -330,7 +330,7 @@ export function BatchReviewScreen({
             </div>
 
             {/* Location Select (when property has locations) */}
-            {selectedProperty?.locations && selectedProperty.locations.length > 0 && (
+            {selectedBuilding?.locations && selectedBuilding.locations.length > 0 && (
               <div className="space-y-2">
                 <label htmlFor="bulk-location" className="text-sm font-medium">
                   Room / Area
@@ -340,7 +340,7 @@ export function BatchReviewScreen({
                     <SelectValue placeholder="Select location..." />
                   </SelectTrigger>
                   <SelectContent>
-                    {selectedProperty.locations.map((loc) => (
+                    {selectedBuilding.locations.map((loc) => (
                       <SelectItem key={loc.id} value={loc.id}>
                         {loc.name}
                       </SelectItem>

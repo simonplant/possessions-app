@@ -36,8 +36,8 @@ export interface CapturedPhoto {
  * Default location setting for entire batch
  */
 export interface BatchLocation {
-  propertyId?: string;
-  propertyName?: string;
+  buildingId?: string;
+  buildingName?: string;
   locationId?: string;
   locationName?: string;
 }
@@ -423,11 +423,11 @@ export function BatchCaptureMode({
 
   // Handle location selection
   const handlePropertyChange = useCallback(
-    (propertyId: string) => {
-      const property = properties.find((p) => p.id === propertyId);
+    (buildingId: string) => {
+      const property = properties.find((p) => p.id === buildingId);
       setLocation({
-        propertyId,
-        propertyName: property?.name,
+        buildingId,
+        buildingName: property?.name,
         locationId: undefined,
         locationName: undefined,
       });
@@ -437,7 +437,7 @@ export function BatchCaptureMode({
 
   const handleLocationChange = useCallback(
     (locationId: string) => {
-      const property = properties.find((p) => p.id === location.propertyId);
+      const property = properties.find((p) => p.id === location.buildingId);
       const loc = property?.locations?.find((l) => l.id === locationId);
       setLocation((prev) => ({
         ...prev,
@@ -445,7 +445,7 @@ export function BatchCaptureMode({
         locationName: loc?.name,
       }));
     },
-    [properties, location.propertyId]
+    [properties, location.buildingId]
   );
 
   // Handle batch completion
@@ -478,7 +478,7 @@ export function BatchCaptureMode({
   );
 
   // Get selected property data
-  const selectedProperty = properties.find((p) => p.id === location.propertyId);
+  const selectedBuilding = properties.find((p) => p.id === location.buildingId);
 
   // Count photos in different states
   const pendingCount = photos.filter(
@@ -540,10 +540,10 @@ export function BatchCaptureMode({
         >
           <MapPin className="w-5 h-5 text-blue-400" />
           <span className="flex-1 text-left text-sm">
-            {location.propertyName
+            {location.buildingName
               ? location.locationName
-                ? `${location.propertyName} → ${location.locationName}`
-                : location.propertyName
+                ? `${location.buildingName} → ${location.locationName}`
+                : location.buildingName
               : 'Set location for all items...'}
           </span>
         </button>
@@ -703,7 +703,7 @@ export function BatchCaptureMode({
                 </label>
                 <select
                   id="batch-property"
-                  value={location.propertyId || ''}
+                  value={location.buildingId || ''}
                   onChange={(e) => handlePropertyChange(e.target.value)}
                   className="w-full min-h-[44px] px-3 py-2 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
                 >
@@ -717,9 +717,9 @@ export function BatchCaptureMode({
               </div>
 
               {/* Location select (if property selected) */}
-              {selectedProperty &&
-                selectedProperty.locations &&
-                selectedProperty.locations.length > 0 && (
+              {selectedBuilding &&
+                selectedBuilding.locations &&
+                selectedBuilding.locations.length > 0 && (
                   <div>
                     <label
                       htmlFor="batch-location"
@@ -734,7 +734,7 @@ export function BatchCaptureMode({
                       className="w-full min-h-[44px] px-3 py-2 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
                     >
                       <option value="">Select location...</option>
-                      {selectedProperty.locations.map((loc) => (
+                      {selectedBuilding.locations.map((loc) => (
                         <option key={loc.id} value={loc.id}>
                           {loc.name}
                         </option>

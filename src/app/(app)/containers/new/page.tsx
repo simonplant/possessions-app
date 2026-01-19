@@ -23,7 +23,7 @@ export default function NewContainerPage() {
   const [error, setError] = useState('');
 
   const [properties, setProperties] = useState<Property[]>([]);
-  const [selectedProperty, setSelectedProperty] = useState('');
+  const [selectedBuilding, setSelectedProperty] = useState('');
 
   // Load properties on mount
   useEffect(() => {
@@ -48,7 +48,7 @@ export default function NewContainerPage() {
       name: formData.get('name'),
       type: formData.get('type'),
       description: formData.get('description'),
-      currentPropertyId: formData.get('propertyId') || null,
+      currentBuildingId: formData.get('buildingId') || null,
       currentLocationId: formData.get('locationId') || null,
       label: formData.get('label'),
       isSealed: formData.get('isSealed') === 'on',
@@ -76,7 +76,7 @@ export default function NewContainerPage() {
     }
   };
 
-  const selectedPropertyData = properties.find((p) => p.id === selectedProperty);
+  const selectedBuildingData = properties.find((p) => p.id === selectedBuilding);
 
   return (
     <div className="max-w-2xl mx-auto">
@@ -157,15 +157,15 @@ export default function NewContainerPage() {
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <label
-                    htmlFor="propertyId"
+                    htmlFor="buildingId"
                     className="block text-sm font-medium text-muted-foreground mb-1"
                   >
                     Property
                   </label>
                   <select
-                    name="propertyId"
-                    id="propertyId"
-                    value={selectedProperty}
+                    name="buildingId"
+                    id="buildingId"
+                    value={selectedBuilding}
                     onChange={(e) => setSelectedProperty(e.target.value)}
                     className="w-full px-3 py-2 border border-border rounded-md text-foreground focus:outline-none focus:ring-ring focus:border-ring"
                   >
@@ -188,11 +188,11 @@ export default function NewContainerPage() {
                   <select
                     name="locationId"
                     id="locationId"
-                    disabled={!selectedProperty}
+                    disabled={!selectedBuilding}
                     className="w-full px-3 py-2 border border-border rounded-md text-foreground focus:outline-none focus:ring-ring focus:border-ring disabled:bg-muted"
                   >
                     <option value="">None</option>
-                    {selectedPropertyData?.locations?.map((location) => (
+                    {selectedBuildingData?.locations?.map((location) => (
                       <option key={location.id} value={location.id}>
                         {location.name}
                       </option>

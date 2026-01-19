@@ -167,7 +167,7 @@ export default function BatchCapturePage() {
               category: item.category,
               value: item.estimatedValue,
               quantity: 1,
-              currentPropertyId: location.propertyId,
+              currentBuildingId: location.buildingId,
               currentLocationId: location.locationId,
               images: imageUrl ? [imageUrl] : [],
               state: 'ACTIVE',
@@ -237,8 +237,8 @@ export default function BatchCapturePage() {
     <BatchReviewScreen
       items={reviewItems}
       initialLocation={{
-        propertyId: batchLocation.propertyId,
-        propertyName: batchLocation.propertyName,
+        buildingId: batchLocation.buildingId,
+        buildingName: batchLocation.buildingName,
         locationId: batchLocation.locationId,
         locationName: batchLocation.locationName,
       }}

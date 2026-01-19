@@ -30,7 +30,7 @@ export interface LocalProperty {
 
 export interface LocalLocation {
   id: string;
-  propertyId: string;
+  buildingId: string;
   name: string;
   type?: string;
   description?: string;
@@ -45,7 +45,7 @@ export interface LocalContainer {
   name: string;
   type?: string;
   description?: string;
-  currentPropertyId?: string;
+  currentBuildingId?: string;
   currentLocationId?: string;
   label?: string;
   externalId?: string;
@@ -62,7 +62,7 @@ export interface LocalItem {
   description?: string;
   category?: string;
   subCategory?: string;
-  currentPropertyId?: string;
+  currentBuildingId?: string;
   currentLocationId?: string;
   currentContainerId?: string;
   state: string;
@@ -154,10 +154,10 @@ class PossessionsLocalDB extends Dexie {
     this.version(1).stores({
       users: 'id',
       properties: 'id, userId, type, createdAt',
-      locations: 'id, propertyId, createdAt',
-      containers: 'id, userId, currentPropertyId, currentLocationId, createdAt',
+      locations: 'id, buildingId, createdAt',
+      containers: 'id, userId, currentBuildingId, currentLocationId, createdAt',
       items:
-        'id, userId, currentPropertyId, currentLocationId, currentContainerId, state, category, createdAt',
+        'id, userId, currentBuildingId, currentLocationId, currentContainerId, state, category, createdAt',
       itemHistory: 'id, itemId, eventType, timestamp',
       settings: 'key',
     });
@@ -166,10 +166,10 @@ class PossessionsLocalDB extends Dexie {
     this.version(2).stores({
       users: 'id',
       properties: 'id, userId, type, createdAt',
-      locations: 'id, propertyId, createdAt',
-      containers: 'id, userId, currentPropertyId, currentLocationId, createdAt',
+      locations: 'id, buildingId, createdAt',
+      containers: 'id, userId, currentBuildingId, currentLocationId, createdAt',
       items:
-        'id, userId, currentPropertyId, currentLocationId, currentContainerId, state, category, createdAt',
+        'id, userId, currentBuildingId, currentLocationId, currentContainerId, state, category, createdAt',
       itemHistory: 'id, itemId, eventType, timestamp',
       settings: 'key',
       pendingCaptures: '++id, status, capturedAt',

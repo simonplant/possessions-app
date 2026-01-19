@@ -298,10 +298,10 @@ describe('getScoreColor and getScoreLabel helper functions', () => {
       expect(getScoreColor(80)).toBe('text-yellow-600');
     });
 
-    it('returns red for scores below 50', () => {
-      expect(getScoreColor(0)).toBe('text-red-600');
-      expect(getScoreColor(25)).toBe('text-red-600');
-      expect(getScoreColor(49)).toBe('text-red-600');
+    it('returns destructive for scores below 50', () => {
+      expect(getScoreColor(0)).toBe('text-destructive');
+      expect(getScoreColor(25)).toBe('text-destructive');
+      expect(getScoreColor(49)).toBe('text-destructive');
     });
   });
 

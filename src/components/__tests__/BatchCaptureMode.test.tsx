@@ -217,7 +217,7 @@ describe('BatchCaptureMode', () => {
           onComplete={mockOnComplete}
           onCancel={mockOnCancel}
           properties={mockProperties}
-          initialLocation={{ propertyId: 'prop-1', propertyName: 'Home' }}
+          initialLocation={{ buildingId: 'prop-1', buildingName: 'Home' }}
         />
       );
 
@@ -231,8 +231,8 @@ describe('BatchCaptureMode', () => {
           onCancel={mockOnCancel}
           properties={mockProperties}
           initialLocation={{
-            propertyId: 'prop-1',
-            propertyName: 'Home',
+            buildingId: 'prop-1',
+            buildingName: 'Home',
             locationId: 'loc-1',
             locationName: 'Living Room',
           }}
@@ -362,7 +362,7 @@ describe('BatchCaptureMode', () => {
             aiResult: { name: 'Test Item' },
           },
         ],
-        location: { propertyId: 'prop-1', propertyName: 'Home' },
+        location: { buildingId: 'prop-1', buildingName: 'Home' },
         savedAt: Date.now(),
       };
       localStorageMock.getItem.mockReturnValueOnce(JSON.stringify(savedState));
@@ -420,7 +420,7 @@ describe('BatchCaptureMode', () => {
         <BatchCaptureMode
           onComplete={mockOnComplete}
           onCancel={mockOnCancel}
-          initialLocation={{ propertyId: 'prop-1', propertyName: 'Test Home' }}
+          initialLocation={{ buildingId: 'prop-1', buildingName: 'Test Home' }}
         />
       );
 

@@ -37,18 +37,18 @@ const mockProperties = [
 
 const mockLocations: Record<
   string,
-  { id: string; name: string; propertyId: string; floor?: string }[]
+  { id: string; name: string; buildingId: string; floor?: string }[]
 > = {
   'prop-1': [
-    { id: 'loc-1', name: 'Living Room', propertyId: 'prop-1', floor: '1st Floor' },
-    { id: 'loc-2', name: 'Kitchen', propertyId: 'prop-1', floor: '1st Floor' },
-    { id: 'loc-3', name: 'Master Bedroom', propertyId: 'prop-1', floor: '2nd Floor' },
+    { id: 'loc-1', name: 'Living Room', buildingId: 'prop-1', floor: '1st Floor' },
+    { id: 'loc-2', name: 'Kitchen', buildingId: 'prop-1', floor: '1st Floor' },
+    { id: 'loc-3', name: 'Master Bedroom', buildingId: 'prop-1', floor: '2nd Floor' },
   ],
   'prop-2': [
-    { id: 'loc-4', name: 'Shelf A', propertyId: 'prop-2' },
-    { id: 'loc-5', name: 'Shelf B', propertyId: 'prop-2' },
+    { id: 'loc-4', name: 'Shelf A', buildingId: 'prop-2' },
+    { id: 'loc-5', name: 'Shelf B', buildingId: 'prop-2' },
   ],
-  'prop-3': [{ id: 'loc-6', name: 'Desk Area', propertyId: 'prop-3' }],
+  'prop-3': [{ id: 'loc-6', name: 'Desk Area', buildingId: 'prop-3' }],
 };
 
 // Helper to set up fetch mock
@@ -63,7 +63,7 @@ const setupFetchMock = () => {
 
     const locationMatch = url.match(/\/api\/buildings\/([^/]+)\/locations/);
     if (locationMatch) {
-      const propertyId = locationMatch[1];
+      const buildingId = locationMatch[1];
 
       // POST request - create location
       if (options?.method === 'POST') {
@@ -71,7 +71,7 @@ const setupFetchMock = () => {
         const newLocation = {
           id: `loc-new-${Date.now()}`,
           name: body.name,
-          propertyId,
+          buildingId,
         };
         return Promise.resolve({
           ok: true,
@@ -82,7 +82,7 @@ const setupFetchMock = () => {
       // GET request - list locations
       return Promise.resolve({
         ok: true,
-        json: () => Promise.resolve({ data: mockLocations[propertyId] || [] }),
+        json: () => Promise.resolve({ data: mockLocations[buildingId] || [] }),
       });
     }
 
@@ -278,7 +278,7 @@ describe('LocationPicker', () => {
 
     const selectedValue: LocationPath = {
       property: { id: 'prop-1', name: 'Home', type: 'home' },
-      location: { id: 'loc-1', name: 'Living Room', propertyId: 'prop-1' },
+      location: { id: 'loc-1', name: 'Living Room', buildingId: 'prop-1' },
     };
 
     render(
@@ -508,9 +508,9 @@ describe('LocationPicker', () => {
     expect(setItemCall).toBeDefined();
     const savedRecent = JSON.parse(setItemCall![1]);
     expect(savedRecent[0]).toMatchObject({
-      propertyId: 'prop-1',
+      buildingId: 'prop-1',
       locationId: 'loc-1',
-      propertyName: 'Home',
+      buildingName: 'Home',
       locationName: 'Living Room',
     });
   });
@@ -519,15 +519,15 @@ describe('LocationPicker', () => {
     mockLocalStorage.getItem.mockReturnValue(
       JSON.stringify([
         {
-          propertyId: 'prop-1',
-          propertyName: 'Home',
+          buildingId: 'prop-1',
+          buildingName: 'Home',
           locationId: 'loc-1',
           locationName: 'Living Room',
           propertyType: 'home',
         },
         {
-          propertyId: 'prop-2',
-          propertyName: 'Storage Unit',
+          buildingId: 'prop-2',
+          buildingName: 'Storage Unit',
           locationId: 'loc-4',
           locationName: 'Shelf A',
           propertyType: 'storage_unit',
@@ -555,8 +555,8 @@ describe('LocationPicker', () => {
     mockLocalStorage.getItem.mockReturnValue(
       JSON.stringify([
         {
-          propertyId: 'prop-1',
-          propertyName: 'Home',
+          buildingId: 'prop-1',
+          buildingName: 'Home',
           locationId: 'loc-1',
           locationName: 'Living Room',
           propertyType: 'home',
@@ -594,15 +594,15 @@ describe('LocationPicker', () => {
     mockLocalStorage.getItem.mockReturnValue(
       JSON.stringify([
         {
-          propertyId: 'prop-1',
-          propertyName: 'Home',
+          buildingId: 'prop-1',
+          buildingName: 'Home',
           locationId: 'loc-1',
           locationName: 'Living Room',
           propertyType: 'home',
         },
         {
-          propertyId: 'prop-2',
-          propertyName: 'Storage Unit',
+          buildingId: 'prop-2',
+          buildingName: 'Storage Unit',
           locationId: 'loc-4',
           locationName: 'Shelf A',
           propertyType: 'storage_unit',
@@ -612,7 +612,7 @@ describe('LocationPicker', () => {
 
     const selectedValue: LocationPath = {
       property: { id: 'prop-1', name: 'Home', type: 'home' },
-      location: { id: 'loc-1', name: 'Living Room', propertyId: 'prop-1' },
+      location: { id: 'loc-1', name: 'Living Room', buildingId: 'prop-1' },
     };
 
     render(
@@ -738,7 +738,7 @@ describe('LocationPicker', () => {
   it('shows current selection at bottom of dialog', async () => {
     const selectedValue: LocationPath = {
       property: { id: 'prop-1', name: 'Home', type: 'home' },
-      location: { id: 'loc-1', name: 'Living Room', propertyId: 'prop-1' },
+      location: { id: 'loc-1', name: 'Living Room', buildingId: 'prop-1' },
     };
 
     render(
@@ -827,7 +827,7 @@ describe('LocationPickerTrigger', () => {
   it('renders with location path when value is selected', () => {
     const value: LocationPath = {
       property: { id: 'prop-1', name: 'Home', type: 'home' },
-      location: { id: 'loc-1', name: 'Living Room', propertyId: 'prop-1' },
+      location: { id: 'loc-1', name: 'Living Room', buildingId: 'prop-1' },
     };
 
     render(<LocationPickerTrigger value={value} onClick={mockOnClick} />);
@@ -855,7 +855,7 @@ describe('LocationPickerTrigger', () => {
   it('has accessible label when value is selected', () => {
     const value: LocationPath = {
       property: { id: 'prop-1', name: 'Home', type: 'home' },
-      location: { id: 'loc-1', name: 'Living Room', propertyId: 'prop-1' },
+      location: { id: 'loc-1', name: 'Living Room', buildingId: 'prop-1' },
     };
 
     render(<LocationPickerTrigger value={value} onClick={mockOnClick} />);
@@ -887,7 +887,7 @@ describe('LocationPickerTrigger', () => {
   it('renders appropriate icon for home property type', () => {
     const value: LocationPath = {
       property: { id: 'prop-1', name: 'Home', type: 'home' },
-      location: { id: 'loc-1', name: 'Living Room', propertyId: 'prop-1' },
+      location: { id: 'loc-1', name: 'Living Room', buildingId: 'prop-1' },
     };
 
     render(<LocationPickerTrigger value={value} onClick={mockOnClick} />);
@@ -900,7 +900,7 @@ describe('LocationPickerTrigger', () => {
   it('renders appropriate icon for storage_unit property type', () => {
     const value: LocationPath = {
       property: { id: 'prop-2', name: 'Storage Unit', type: 'storage_unit' },
-      location: { id: 'loc-4', name: 'Shelf A', propertyId: 'prop-2' },
+      location: { id: 'loc-4', name: 'Shelf A', buildingId: 'prop-2' },
     };
 
     render(<LocationPickerTrigger value={value} onClick={mockOnClick} />);
@@ -912,7 +912,7 @@ describe('LocationPickerTrigger', () => {
   it('renders default icon for unknown property type', () => {
     const value: LocationPath = {
       property: { id: 'prop-x', name: 'Custom Place', type: 'unknown' },
-      location: { id: 'loc-x', name: 'Some Area', propertyId: 'prop-x' },
+      location: { id: 'loc-x', name: 'Some Area', buildingId: 'prop-x' },
     };
 
     render(<LocationPickerTrigger value={value} onClick={mockOnClick} />);

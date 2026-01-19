@@ -35,7 +35,7 @@ type Property = {
 type Container = {
   id: string;
   name: string;
-  currentPropertyId?: string;
+  currentBuildingId?: string;
   currentLocationId?: string;
 };
 
@@ -77,7 +77,7 @@ function NewItemPageContent() {
 
   const [properties, setProperties] = useState<Property[]>([]);
   const [containers, setContainers] = useState<Container[]>([]);
-  const [selectedProperty, setSelectedProperty] = useState('');
+  const [selectedBuilding, setSelectedProperty] = useState('');
   const [selectedContainer, setSelectedContainer] = useState('');
 
   // Barcode scanner state
@@ -258,8 +258,8 @@ function NewItemPageContent() {
     (property.locations || []).map((loc) => ({
       id: loc.id,
       name: loc.name,
-      propertyId: property.id,
-      propertyName: property.name,
+      buildingId: property.id,
+      buildingName: property.name,
     }))
   );
 
@@ -308,7 +308,7 @@ function NewItemPageContent() {
       if (locationId) {
         const matchedLocation = allLocations.find((loc) => loc.id === locationId);
         if (matchedLocation) {
-          setSelectedProperty(matchedLocation.propertyId);
+          setSelectedProperty(matchedLocation.buildingId);
           // Need to wait for the location select to populate
           setTimeout(() => {
             const locationSelect = document.getElementById('locationId') as HTMLSelectElement;
@@ -448,7 +448,7 @@ function NewItemPageContent() {
       quantity: formData.get('quantity'),
       value: formData.get('value'),
       state: formData.get('state'),
-      currentPropertyId: formData.get('propertyId') || null,
+      currentBuildingId: formData.get('buildingId') || null,
       currentLocationId: formData.get('locationId') || null,
       currentContainerId: formData.get('containerId') || null,
       customLocation: formData.get('customLocation'),
@@ -472,14 +472,14 @@ function NewItemPageContent() {
       const newItemId = result.data?.id;
 
       // AI-CAP-003: Record location for suggestion learning
-      if (newItemId && data.currentPropertyId && data.currentLocationId) {
+      if (newItemId && data.currentBuildingId && data.currentLocationId) {
         try {
           await fetch('/api/locations/suggest', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
               itemId: newItemId,
-              buildingId: data.currentPropertyId,
+              buildingId: data.currentBuildingId,
               locationId: data.currentLocationId,
               suggestedLocationId: locationSuggestion?.locationId,
               category: data.category,
@@ -515,7 +515,7 @@ function NewItemPageContent() {
     }
   };
 
-  const selectedPropertyData = properties.find((p) => p.id === selectedProperty);
+  const selectedBuildingData = properties.find((p) => p.id === selectedBuilding);
 
   return (
     <div className="max-w-2xl mx-auto space-y-6">
@@ -795,11 +795,11 @@ function NewItemPageContent() {
                 <p className="text-xs font-medium text-muted-foreground mb-3">Property Location</p>
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div className="space-y-2">
-                    <Label htmlFor="propertyId">Property</Label>
+                    <Label htmlFor="buildingId">Property</Label>
                     <select
-                      name="propertyId"
-                      id="propertyId"
-                      value={selectedProperty}
+                      name="buildingId"
+                      id="buildingId"
+                      value={selectedBuilding}
                       onChange={(e) => setSelectedProperty(e.target.value)}
                       className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                     >
@@ -817,11 +817,11 @@ function NewItemPageContent() {
                     <select
                       name="locationId"
                       id="locationId"
-                      disabled={!selectedProperty}
+                      disabled={!selectedBuilding}
                       className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-50"
                     >
                       <option value="">None</option>
-                      {selectedPropertyData?.locations?.map((location) => (
+                      {selectedBuildingData?.locations?.map((location) => (
                         <option key={location.id} value={location.id}>
                           {location.name}
                         </option>

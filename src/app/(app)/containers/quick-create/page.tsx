@@ -53,7 +53,7 @@ export default function QuickCreateContainerPage() {
   // Container info
   const [containerName, setContainerName] = useState('');
   const [containerType, setContainerType] = useState('box');
-  const [selectedPropertyId, setSelectedPropertyId] = useState('');
+  const [selectedBuildingId, setSelectedPropertyId] = useState('');
   const [selectedLocationId, setSelectedLocationId] = useState('');
 
   // Pre-fetched data
@@ -172,7 +172,7 @@ export default function QuickCreateContainerPage() {
         body: JSON.stringify({
           containerName,
           containerType,
-          propertyId: selectedPropertyId || undefined,
+          buildingId: selectedBuildingId || undefined,
           locationId: selectedLocationId || undefined,
           items, // User-reviewed items
         }),
@@ -206,7 +206,7 @@ export default function QuickCreateContainerPage() {
     router.push('/containers');
   };
 
-  const selectedProperty = properties.find((p) => p.id === selectedPropertyId);
+  const selectedBuilding = properties.find((p) => p.id === selectedBuildingId);
 
   return (
     <div className="min-h-screen bg-muted py-8 px-4">
@@ -301,7 +301,7 @@ export default function QuickCreateContainerPage() {
                 <div>
                   <label className="block text-xs text-muted-foreground mb-1">Property</label>
                   <select
-                    value={selectedPropertyId}
+                    value={selectedBuildingId}
                     onChange={(e) => {
                       setSelectedPropertyId(e.target.value);
                       setSelectedLocationId('');
@@ -318,9 +318,9 @@ export default function QuickCreateContainerPage() {
                   </select>
                 </div>
 
-                {selectedProperty &&
-                  selectedProperty.locations &&
-                  selectedProperty.locations.length > 0 && (
+                {selectedBuilding &&
+                  selectedBuilding.locations &&
+                  selectedBuilding.locations.length > 0 && (
                     <div>
                       <label className="block text-xs text-muted-foreground mb-1">Room/Area</label>
                       <select
@@ -329,7 +329,7 @@ export default function QuickCreateContainerPage() {
                         className="w-full px-3 py-2 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring text-sm"
                       >
                         <option value="">Select location...</option>
-                        {selectedProperty.locations.map((location) => (
+                        {selectedBuilding.locations.map((location) => (
                           <option key={location.id} value={location.id}>
                             {location.name}
                           </option>

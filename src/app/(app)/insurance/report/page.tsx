@@ -38,7 +38,7 @@ interface Report {
 export default function InsuranceReportPage() {
   const [properties, setProperties] = useState<Property[]>([]);
   const [filters, setFilters] = useState({
-    propertyId: '',
+    buildingId: '',
     category: '',
     minValue: '',
   });
@@ -65,7 +65,7 @@ export default function InsuranceReportPage() {
     setLoading(true);
     try {
       const params = new URLSearchParams();
-      if (filters.propertyId) params.set('propertyId', filters.propertyId);
+      if (filters.buildingId) params.set('buildingId', filters.buildingId);
       if (filters.category) params.set('category', filters.category);
       if (filters.minValue) params.set('minValue', filters.minValue);
 
@@ -158,8 +158,8 @@ export default function InsuranceReportPage() {
             <div>
               <label className="block text-sm font-medium text-muted-foreground">Property</label>
               <select
-                value={filters.propertyId}
-                onChange={(e) => setFilters({ ...filters, propertyId: e.target.value })}
+                value={filters.buildingId}
+                onChange={(e) => setFilters({ ...filters, buildingId: e.target.value })}
                 className="mt-1 block w-full px-3 py-2 border border-border rounded-md focus:ring-ring focus:border-ring sm:text-sm"
               >
                 <option value="">All Properties</option>

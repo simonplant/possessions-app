@@ -39,7 +39,7 @@ type Container = {
   isSealed: boolean;
   isPacked: boolean;
   externalPhotoUrl?: string;
-  currentProperty?: {
+  currentBuilding?: {
     id: string;
     name: string;
   };
@@ -359,11 +359,11 @@ export default function ContainerDetailPage() {
           <CardTitle>Current Location</CardTitle>
         </CardHeader>
         <CardContent>
-          {container.currentProperty ? (
+          {container.currentBuilding ? (
             <div className="flex items-start gap-3">
               <MapPin className="h-5 w-5 text-primary mt-0.5" />
               <div>
-                <p className="font-medium">{container.currentProperty.name}</p>
+                <p className="font-medium">{container.currentBuilding.name}</p>
                 {container.currentLocation && (
                   <p className="text-sm text-muted-foreground mt-1">
                     {container.currentLocation.name}
@@ -477,7 +477,7 @@ export default function ContainerDetailPage() {
             id: container.id,
             name: container.name,
             location: container.currentLocation?.name,
-            property: container.currentProperty?.name,
+            property: container.currentBuilding?.name,
             itemCount: container.items?.length || 0,
             description: container.description,
           } as ContainerLabelData

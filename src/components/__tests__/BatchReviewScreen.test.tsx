@@ -163,8 +163,8 @@ describe('BatchReviewScreen', () => {
           items={mockItems}
           properties={mockProperties}
           initialLocation={{
-            propertyId: 'prop-1',
-            propertyName: 'Home',
+            buildingId: 'prop-1',
+            buildingName: 'Home',
             locationId: 'loc-1',
             locationName: 'Living Room',
           }}

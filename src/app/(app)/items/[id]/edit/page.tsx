@@ -16,7 +16,7 @@ type Property = {
 type Container = {
   id: string;
   name: string;
-  currentPropertyId?: string;
+  currentBuildingId?: string;
   currentLocationId?: string;
 };
 
@@ -29,7 +29,7 @@ type Item = {
   quantity: number | null;
   value: string | null;
   state: string;
-  currentPropertyId: string | null;
+  currentBuildingId: string | null;
   currentLocationId: string | null;
   currentContainerId: string | null;
   notes: string | null;
@@ -47,7 +47,7 @@ export default function EditItemPage({ params }: { params: Promise<{ id: string 
 
   const [properties, setProperties] = useState<Property[]>([]);
   const [containers, setContainers] = useState<Container[]>([]);
-  const [selectedProperty, setSelectedProperty] = useState('');
+  const [selectedBuilding, setSelectedProperty] = useState('');
   const [selectedContainer, setSelectedContainer] = useState('');
 
   // Load item data, properties, and containers on mount
@@ -65,8 +65,8 @@ export default function EditItemPage({ params }: { params: Promise<{ id: string 
         setContainers(containersData.data || containersData || []);
 
         // Set selected property/container based on item's current location
-        if (loadedItem.currentPropertyId) {
-          setSelectedProperty(loadedItem.currentPropertyId);
+        if (loadedItem.currentBuildingId) {
+          setSelectedProperty(loadedItem.currentBuildingId);
         }
         if (loadedItem.currentContainerId) {
           setSelectedContainer(loadedItem.currentContainerId);
@@ -131,7 +131,7 @@ export default function EditItemPage({ params }: { params: Promise<{ id: string 
       quantity: formData.get('quantity'),
       value: formData.get('value'),
       state: formData.get('state'),
-      currentPropertyId: formData.get('propertyId') || null,
+      currentBuildingId: formData.get('buildingId') || null,
       currentLocationId: formData.get('locationId') || null,
       currentContainerId: formData.get('containerId') || null,
       notes: formData.get('notes'),
@@ -158,7 +158,7 @@ export default function EditItemPage({ params }: { params: Promise<{ id: string 
     }
   };
 
-  const selectedPropertyData = properties.find((p) => p.id === selectedProperty);
+  const selectedBuildingData = properties.find((p) => p.id === selectedBuilding);
 
   if (!item) {
     return (
@@ -373,15 +373,15 @@ export default function EditItemPage({ params }: { params: Promise<{ id: string 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <label
-                    htmlFor="propertyId"
+                    htmlFor="buildingId"
                     className="block text-sm font-medium text-muted-foreground mb-1"
                   >
                     Property
                   </label>
                   <select
-                    name="propertyId"
-                    id="propertyId"
-                    value={selectedProperty}
+                    name="buildingId"
+                    id="buildingId"
+                    value={selectedBuilding}
                     onChange={(e) => setSelectedProperty(e.target.value)}
                     className="w-full px-3 py-2 border border-border rounded-md text-foreground focus:outline-none focus:ring-ring focus:border-ring"
                   >
@@ -404,12 +404,12 @@ export default function EditItemPage({ params }: { params: Promise<{ id: string 
                   <select
                     name="locationId"
                     id="locationId"
-                    disabled={!selectedProperty}
+                    disabled={!selectedBuilding}
                     defaultValue={item.currentLocationId || ''}
                     className="w-full px-3 py-2 border border-border rounded-md text-foreground focus:outline-none focus:ring-ring focus:border-ring disabled:bg-muted"
                   >
                     <option value="">None</option>
-                    {selectedPropertyData?.locations?.map((location) => (
+                    {selectedBuildingData?.locations?.map((location) => (
                       <option key={location.id} value={location.id}>
                         {location.name}
                       </option>

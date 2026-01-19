@@ -70,7 +70,7 @@ const mockContainer: ContainerCardData = {
   label: 'possessions://container/cont-1',
   isSealed: false,
   isPacked: false,
-  currentProperty: { id: 'prop-1', name: 'Home' },
+  currentBuilding: { id: 'prop-1', name: 'Home' },
   currentLocation: { id: 'loc-1', name: 'Kitchen' },
   items: [
     { id: 'item-1', name: 'Blender', category: 'Appliances' },
@@ -86,7 +86,7 @@ const mockSealedContainer: ContainerCardData = {
   type: 'bin',
   isSealed: true,
   isPacked: true,
-  currentProperty: { id: 'prop-1', name: 'Home' },
+  currentBuilding: { id: 'prop-1', name: 'Home' },
   currentLocation: { id: 'loc-2', name: 'Garage' },
   items: [],
   itemCount: 0,
@@ -98,7 +98,7 @@ const mockPackedContainer: ContainerCardData = {
   type: 'box',
   isSealed: false,
   isPacked: true,
-  currentProperty: { id: 'prop-1', name: 'Home' },
+  currentBuilding: { id: 'prop-1', name: 'Home' },
   items: [],
   itemCount: 5,
 };
@@ -133,7 +133,7 @@ const mockContainerWithPhoto: ContainerCardData = {
   isSealed: true,
   isPacked: true,
   externalPhotoUrl: '/uploads/container-photo-123.jpg',
-  currentProperty: { id: 'prop-1', name: 'Home' },
+  currentBuilding: { id: 'prop-1', name: 'Home' },
   items: [],
   itemCount: 3,
 };
@@ -443,7 +443,7 @@ describe('ContainerCard', () => {
     it('shows only property when location is null', () => {
       const container: ContainerCardData = {
         ...mockMinimalContainer,
-        currentProperty: { id: 'p1', name: 'Home' },
+        currentBuilding: { id: 'p1', name: 'Home' },
       };
       render(<ContainerCard container={container} />);
       expect(screen.getByText('Home')).toBeInTheDocument();

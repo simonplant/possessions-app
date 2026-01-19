@@ -399,7 +399,7 @@ function SearchPageContent() {
               location: {
                 id: locationData.data.id,
                 name: locationData.data.name,
-                propertyId: buildingData.data.id,
+                buildingId: buildingData.data.id,
               },
             });
           }
