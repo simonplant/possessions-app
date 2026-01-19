@@ -1,8 +1,9 @@
 #!/bin/bash
 set -e
 
-# aiShore v0.1 - AI Engineering Team Orchestrator
+# aiShore v0.2 - AI Engineering Team Orchestrator
 # Your onshore AI development team: 3 agents, 4 gates, adaptive complexity
+# Language-agnostic sprint orchestration that works with any codebase.
 #
 # Flow:
 #   START (Tech Lead) → IMPLEMENT (Developer) → [REVIEW (Tech Lead)] → VALIDATE → CLOSE (Tech Lead)
@@ -12,12 +13,21 @@ set -e
 #   M+    → Include code review
 #   L/XL  → Include design proposal
 #
-# Usage: ./scripts/aishore.sh [options]
+# Usage: ./aishore/bin/aishore.sh [options]
+#   --quick         Skip code review and AC check (validation only)
+#   --review        Force code review (even for XS/S)
+#   --full          Full ceremony (design + review)
+#   --groom         Standalone backlog grooming (no sprint)
+#   --batch N       Run N sprints in sequence (default: 5)
+#   --auto-commit   Auto-commit after successful sprint
+#   --skip-preflight Skip environment check
 
+# Directory setup - aishore is self-contained
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
-AGENTS_DIR="$SCRIPT_DIR/agents"
-PLAN_DIR="$PROJECT_ROOT/plan"
+AISHORE_ROOT="$(dirname "$SCRIPT_DIR")"
+PROJECT_ROOT="$(dirname "$AISHORE_ROOT")"
+AGENTS_DIR="$AISHORE_ROOT/agents"
+PLAN_DIR="$AISHORE_ROOT/plan"
 LOG_DIR="$PLAN_DIR/.logs"
 
 mkdir -p "$LOG_DIR"

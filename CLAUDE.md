@@ -27,7 +27,7 @@ The plumbing is complete. Now transforming the app from a **tool** into an **ass
 - **Phase 2 - AI Workflows**: Voice capture, moving assistant, insurance assistant
 - **Phase 3 - AI Enrichment**: Receipt scanning, visual search, weekly insights, background enrichment
 
-AI-first items are in `plan/backlog.json` (items prefixed with `AI-`).
+AI-first items are in `aishore/plan/backlog.json` (items prefixed with `AI-`).
 
 ---
 
@@ -382,35 +382,37 @@ Tests run component and library tests only - no database needed. ~4300 tests in 
 
 ### aiShore Commands
 
+aiShore is a language-agnostic AI sprint orchestrator. Invoke directly via shell:
+
 ```bash
 # Sprint Execution (1 item per sprint, adaptive complexity)
-npm run aishore              # Run 1 adaptive sprint (flow based on item size)
-npm run aishore:quick        # Fast mode: validation only, no code review
-npm run aishore:review       # Force code review (even for XS/S items)
-npm run aishore:full         # Full ceremony: design proposal + code review
-npm run aishore:groom        # Standalone backlog grooming (no sprint)
-npm run aishore:batch        # Run 5 sprints in sequence, auto-commit each
-npm run aishore:batch:10     # Run 10 sprints in sequence, auto-commit each
+./aishore/bin/aishore.sh              # Run 1 adaptive sprint
+./aishore/bin/aishore.sh --quick      # Fast mode: validation only, no code review
+./aishore/bin/aishore.sh --review     # Force code review (even for XS/S items)
+./aishore/bin/aishore.sh --full       # Full ceremony: design proposal + code review
+./aishore/bin/aishore.sh --groom      # Standalone backlog grooming (no sprint)
+./aishore/bin/aishore.sh --batch 5    # Run 5 sprints in sequence
+./aishore/bin/aishore.sh --batch 10   # Run 10 sprints in sequence
 
 # Metrics & Analysis
-npm run metrics              # View sprint metrics (cycle time, velocity, backlog health)
+./aishore/bin/metrics.sh              # View sprint metrics (cycle time, velocity)
 
 # Architecture Reviews (periodic)
-npm run architect            # Read-only architecture review
-npm run architect:update     # Review and update CLAUDE.md
+./aishore/bin/architect.sh            # Read-only architecture review
+./aishore/bin/architect.sh --update-docs  # Review and update CLAUDE.md
 ```
 
-### aiShore v0.1 - AI Engineering Team
+### aiShore v0.2 - AI Engineering Team
 
-Simplified sprint orchestrator: 3 agents, 4 gates, adaptive complexity based on item size.
+Language-agnostic sprint orchestrator: 3 agents, 4 gates, adaptive complexity based on item size.
 
 **Team (3 agents):**
 
-| Agent     | Model | Responsibility                                        |
-| --------- | ----- | ----------------------------------------------------- |
-| Tech Lead | Opus  | Pre-flight, item selection, code review, sprint close |
-| Developer | Opus  | Implements features following acceptance criteria     |
-| Validator | Opus  | Runs validation, checks AC, updates backlog           |
+| Agent     | Model  | Responsibility                                        |
+| --------- | ------ | ----------------------------------------------------- |
+| Tech Lead | Opus   | Pre-flight, item selection, code review, sprint close |
+| Developer | Opus   | Implements features following acceptance criteria     |
+| Validator | Sonnet | Runs validation, checks AC, updates backlog           |
 
 **Flow (4 gates):**
 
@@ -477,7 +479,7 @@ Simplified sprint orchestrator: 3 agents, 4 gates, adaptive complexity based on 
 
 ## 📋 Backlog System
 
-The `plan/` directory contains the prioritized backlog:
+The `aishore/plan/` directory contains the prioritized backlog:
 
 | File                    | Purpose                                                |
 | ----------------------- | ------------------------------------------------------ |
@@ -647,25 +649,37 @@ if (isFeatureEnabled('ENABLE_HISTORY_TRACKING')) {
 ## 📂 Project Structure
 
 ```
-plan/                       # Backlog and sprint management
-├── backlog.json            # ACTIVE - Work queue
-├── bugs.json               # Bug fixes, tech debt
-├── icebox.json             # Deferred/future ideas
-├── sprint.json             # Active sprint state
-├── definitions.md          # DoR, DoD, team standards
-└── archive/                # Historical data
-    ├── done.jsonl          # Completed items (174 items)
-    └── sprints.jsonl       # Sprint history (JSONL)
+aishore/                    # AI Sprint Orchestrator (language-agnostic)
+├── bin/                    # Executable scripts
+│   ├── aishore.sh          # Sprint orchestrator v0.2
+│   ├── architect.sh        # Architecture reviews
+│   └── metrics.sh          # Sprint metrics analyzer
+├── agents/                 # Agent prompts
+│   ├── tech-lead.md        # Start, code review, close
+│   ├── developer.md        # Feature implementation
+│   ├── validator.md        # Validation, AC checking
+│   └── architect.md        # Strategic reviews
+├── plan/                   # Backlog and sprint state
+│   ├── backlog.json        # ACTIVE - Work queue
+│   ├── bugs.json           # Bug fixes, tech debt
+│   ├── icebox.json         # Deferred/future ideas
+│   ├── sprint.json         # Active sprint state
+│   ├── definitions.md      # DoR, DoD, team standards
+│   └── archive/            # done.jsonl, sprints.jsonl
+├── lib/                    # Optional TypeScript libraries
+│   ├── ac-compiler/        # AC Compiler (parser, classifier)
+│   └── __tests__/          # Tests for lib code
+└── README.md               # aiShore documentation
 
-scripts/
-├── aishore.sh              # Sprint orchestrator v0.1 (adaptive complexity)
-├── architect.sh            # Periodic architecture reviews
-├── metrics.sh              # Sprint metrics analyzer (cycle time, velocity)
-└── agents/                 # Agent prompts (3 agents)
-    ├── tech-lead.md        # Start, code review, close
-    ├── developer.md        # Feature implementation
-    ├── validator.md        # Validation, AC checking, backlog updates
-    └── architect.md        # Strategic reviews
+scripts/                    # Project-specific scripts
+├── db-backup.sh
+├── db-restore.sh
+├── generate-icons.ts
+├── generate-native-icons.ts
+├── reset-password.ts
+├── run-migration.ts
+├── seed-data.ts
+└── setup-test-db.ts
 
 src/
 ├── app/

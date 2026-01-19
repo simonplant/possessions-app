@@ -3,10 +3,14 @@ set -e
 
 # Sprint Metrics Analyzer
 # Analyzes cycle time, velocity, and agent performance
+#
+# Usage: ./aishore/bin/metrics.sh
 
+# Directory setup - aishore is self-contained
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
-PLAN_DIR="$PROJECT_ROOT/plan"
+AISHORE_ROOT="$(dirname "$SCRIPT_DIR")"
+PROJECT_ROOT="$(dirname "$AISHORE_ROOT")"
+PLAN_DIR="$AISHORE_ROOT/plan"
 LOG_DIR="$PLAN_DIR/.logs"
 
 # Colors

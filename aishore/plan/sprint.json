@@ -1,0 +1,40 @@
+{
+  "sprintId": "sprint-109",
+  "startedAt": "2026-01-19T18:30:00Z",
+  "completedAt": null,
+  "status": "in_progress",
+  "goal": "Fix memory leak in useLongPress hook to prevent state updates on unmounted components",
+  "item": {
+    "id": "FIX-002",
+    "title": "Fix memory leak in useLongPress hook",
+    "description": "Add useEffect cleanup to clear timerRef on unmount, add onContextMenu handler to prevent context menu on long press",
+    "sourceBacklog": "bugs.json",
+    "size": "XS",
+    "steps": [
+      "Add useEffect cleanup to clear timerRef on unmount",
+      "Add onContextMenu handler to prevent context menu on long press",
+      "Test component unmount during active long press"
+    ],
+    "acceptanceCriteria": [
+      "timerRef cleared on component unmount",
+      "No memory leaks when component unmounts during long press",
+      "Context menu prevented on touch devices",
+      "Unit test verifies cleanup behavior"
+    ],
+    "status": "passed",
+    "attempts": 0,
+    "maxAttempts": 2,
+    "rejectionNotes": null,
+    "selectedAt": "2026-01-19T18:30:00Z",
+    "startedAt": "2026-01-19T12:05:37-07:00",
+    "completedAt": "2026-01-19T19:08:47Z",
+    "cycleTimeMinutes": 3
+  },
+  "flow": [
+    "start",
+    "implement",
+    "validate",
+    "close"
+  ],
+  "notes": null
+}

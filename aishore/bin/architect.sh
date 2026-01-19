@@ -4,12 +4,14 @@ set -e
 # Architect Review Script
 # Runs periodic architectural reviews of the codebase
 #
-# Usage: ./scripts/architect.sh [--since <commit>] [--update-docs]
+# Usage: ./aishore/bin/architect.sh [--since <commit>] [--update-docs]
 
+# Directory setup - aishore is self-contained
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
-AGENTS_DIR="$SCRIPT_DIR/agents"
-PLAN_DIR="$PROJECT_ROOT/plan"
+AISHORE_ROOT="$(dirname "$SCRIPT_DIR")"
+PROJECT_ROOT="$(dirname "$AISHORE_ROOT")"
+AGENTS_DIR="$AISHORE_ROOT/agents"
+PLAN_DIR="$AISHORE_ROOT/plan"
 LOG_DIR="$PLAN_DIR/.logs"
 
 # Create log directory if it doesn't exist
