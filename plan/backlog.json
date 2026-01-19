@@ -36,9 +36,9 @@
         "Large dataset export tested (1000+ items)"
       ],
       "status": "todo",
-      "readyForSprint": false,
-      "groomedAt": "2026-01-10",
-      "groomingNotes": "NOT READY - Blocked by: K2-001"
+      "readyForSprint": true,
+      "groomedAt": "2026-01-19",
+      "groomingNotes": "Ready for sprint. K2-001 now complete."
     },
     {
       "id": "HW-005",
@@ -271,9 +271,9 @@
         "Edge cases (empty data, invalid state) handled gracefully"
       ],
       "status": "todo",
-      "readyForSprint": false,
-      "groomedAt": "2026-01-10",
-      "groomingNotes": "NOT READY - Blocked by: B5-001"
+      "readyForSprint": true,
+      "groomedAt": "2026-01-19",
+      "groomingNotes": "Ready for sprint. B5-001 and DATA-003 now complete."
     },
     {
       "id": "I3-001",
@@ -390,9 +390,9 @@
         "Fallback behavior when hardware unavailable"
       ],
       "status": "todo",
-      "readyForSprint": false,
-      "groomedAt": "2026-01-10",
-      "groomingNotes": "NOT READY - Blocked by: HW-003"
+      "readyForSprint": true,
+      "groomedAt": "2026-01-19",
+      "groomingNotes": "Ready for sprint. HW-003 now complete."
     },
     {
       "id": "HW-010",
@@ -429,9 +429,9 @@
         "Fallback behavior when hardware unavailable"
       ],
       "status": "todo",
-      "readyForSprint": false,
-      "groomedAt": "2026-01-10",
-      "groomingNotes": "NOT READY - Blocked by: HW-003"
+      "readyForSprint": true,
+      "groomedAt": "2026-01-19",
+      "groomingNotes": "Ready for sprint. HW-003 now complete."
     },
     {
       "id": "INT-005",
@@ -1077,9 +1077,9 @@
         "Fallback behavior when hardware unavailable"
       ],
       "status": "todo",
-      "readyForSprint": false,
-      "groomedAt": "2026-01-10",
-      "groomingNotes": "NOT READY - Blocked by: INTEG-002, HW-003"
+      "readyForSprint": true,
+      "groomedAt": "2026-01-19",
+      "groomingNotes": "Ready for sprint. INTEG-002 and HW-003 now complete."
     },
     {
       "id": "AGENT-004",
@@ -1117,9 +1117,9 @@
         "Error handling for API failures with user-friendly messages"
       ],
       "status": "todo",
-      "readyForSprint": false,
-      "groomedAt": "2026-01-10",
-      "groomingNotes": "NOT READY - Blocked by: HW-002, INT-001"
+      "readyForSprint": true,
+      "groomedAt": "2026-01-19",
+      "groomingNotes": "Ready for sprint. HW-002 and INT-001 now complete."
     },
     {
       "id": "INTEG-003",
@@ -1156,9 +1156,9 @@
         "Error handling for API failures with user-friendly messages"
       ],
       "status": "todo",
-      "readyForSprint": false,
-      "groomedAt": "2026-01-10",
-      "groomingNotes": "NOT READY - Blocked by: INTEG-001"
+      "readyForSprint": true,
+      "groomedAt": "2026-01-19",
+      "groomingNotes": "Ready for sprint. INTEG-001 now complete."
     },
     {
       "id": "A11-004",
@@ -1846,11 +1846,11 @@
         "Works offline (queues for AI when online)",
         "Batch mode allows 10+ items in 2 minutes"
       ],
-      "status": "todo",
-      "passes": false,
-      "readyForSprint": true,
+      "status": "done",
+      "passes": true,
+      "readyForSprint": false,
       "groomedAt": "2026-01-19",
-      "groomingNotes": "TOP PRIORITY. This is the core UX transformation. Everything else builds on fast capture.",
+      "groomingNotes": "COMPLETED in sprint-106 on 2026-01-19.",
       "dependencies": [],
       "useCase": "AI-UX"
     },
@@ -1876,13 +1876,14 @@
         "User templates created from frequently added similar items",
         "Template values adjust to user's typical price range"
       ],
-      "status": "in_progress",
+      "status": "done",
       "readyForSprint": false,
       "groomedAt": "2026-01-19",
       "groomingNotes": "High priority. Reduces cognitive load - user picks 'TV' not fills 15 fields.",
-      "passes": false,
+      "passes": true,
       "dependencies": [],
-      "useCase": "AI-UX"
+      "useCase": "AI-UX",
+      "completedAt": "2026-01-19"
     },
     {
       "id": "AI-CAP-003",
@@ -1906,13 +1907,14 @@
         "Single tap to accept suggested location",
         "Corrections improve future suggestions"
       ],
-      "status": "todo",
-      "readyForSprint": true,
+      "status": "done",
+      "readyForSprint": false,
       "groomedAt": "2026-01-19",
       "groomingNotes": "High priority. Eliminates the 3-dropdown location picker problem.",
-      "passes": false,
+      "passes": true,
       "dependencies": [],
-      "useCase": "AI-UX"
+      "useCase": "AI-UX",
+      "completedAt": "2026-01-19"
     },
     {
       "id": "AI-CAP-004",
@@ -2302,6 +2304,142 @@
       "passes": false,
       "dependencies": [],
       "useCase": "AI-UX"
+    },
+    {
+      "id": "AS-002-P1",
+      "category": "aishore",
+      "description": "AC Compiler Phase 1: Parser & Classifier",
+      "phase": 9,
+      "useCase": "aishore-v2",
+      "priority": "must",
+      "steps": [
+        "Create src/lib/ac-compiler directory structure",
+        "Implement AC Parser with tokenization (extract metrics, subjects, actions)",
+        "Implement pattern matchers for timing, percentage, HTTP, UI presence",
+        "Implement AC Classifier with 8 type rules",
+        "Add confidence scoring to classification",
+        "Write unit tests for parser (>90% coverage)",
+        "Write unit tests for classifier (>90% coverage)",
+        "Test against 20 real AC from backlog"
+      ],
+      "passes": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "Parser extracts metrics from AC text (timing, percentages, counts)",
+        "Parser identifies subjects (button, field, API, etc.)",
+        "Parser identifies actions (returns, shows, opens, etc.)",
+        "Classifier categorizes AC into 8+ types",
+        "Classification confidence >90% on test set",
+        "Handles all AC patterns found in backlog analysis",
+        "Unit test coverage meets minimum 90% for new code",
+        "All code passes TypeScript strict mode without errors",
+        "Works with real AC from backlog.json items"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-19",
+      "groomingNotes": "Phase 1 of AC Compiler. No dependencies - ready to start."
+    },
+    {
+      "id": "AS-002-P2",
+      "category": "aishore",
+      "description": "AC Compiler Phase 2: Test Generators",
+      "phase": 9,
+      "useCase": "aishore-v2",
+      "priority": "must",
+      "steps": [
+        "Implement API response test generator",
+        "Implement UI presence test generator",
+        "Implement performance/benchmark test generator",
+        "Implement boilerplate test generator (coverage, lint, types)",
+        "Implement persistence test generator",
+        "Create generator registry for extensibility",
+        "Write unit tests for each generator"
+      ],
+      "passes": false,
+      "dependencies": [
+        "AS-002-P1"
+      ],
+      "acceptanceCriteria": [
+        "API generator produces valid Jest test code",
+        "UI generator produces React Testing Library tests",
+        "Performance generator produces benchmark tests",
+        "Boilerplate generator produces npm script invocations",
+        "Generated tests compile without errors",
+        "Generated tests run successfully on sample AC",
+        "Unit test coverage meets minimum 80% for new code",
+        "All code passes TypeScript strict mode without errors"
+      ],
+      "status": "todo",
+      "readyForSprint": false,
+      "groomedAt": "2026-01-19",
+      "groomingNotes": "Phase 2 of AC Compiler. Blocked by Phase 1."
+    },
+    {
+      "id": "AS-002-P3",
+      "category": "aishore",
+      "description": "AC Compiler Phase 3: Executor & Report",
+      "phase": 9,
+      "useCase": "aishore-v2",
+      "priority": "must",
+      "steps": [
+        "Implement test executor (run generated tests)",
+        "Implement evidence collection from test output",
+        "Implement validation report generator",
+        "Create CLI interface (npx ac-compile)",
+        "Integrate with validator agent prompt",
+        "Add JSON and text output formats"
+      ],
+      "passes": false,
+      "dependencies": [
+        "AS-002-P2"
+      ],
+      "acceptanceCriteria": [
+        "Executor runs generated tests and captures output",
+        "Evidence collected for each AC verification",
+        "Report shows PASSED/FAILED/MANUAL for each AC",
+        "CLI accepts --item and --sprint flags",
+        "Validator agent can invoke ac-compile",
+        "JSON output parseable by scripts",
+        "Text output readable by humans and agents",
+        "Unit test coverage meets minimum 80% for new code"
+      ],
+      "status": "todo",
+      "readyForSprint": false,
+      "groomedAt": "2026-01-19",
+      "groomingNotes": "Phase 3 of AC Compiler. Blocked by Phase 2."
+    },
+    {
+      "id": "AS-002-P4",
+      "category": "aishore",
+      "description": "AC Compiler Phase 4: Refinement & Tuning",
+      "phase": 9,
+      "useCase": "aishore-v2",
+      "priority": "should",
+      "steps": [
+        "Test compiler on 20+ backlog items",
+        "Measure classification accuracy",
+        "Tune classifier rules based on results",
+        "Add missing AC patterns discovered",
+        "Optimize test generation for common cases",
+        "Write usage documentation"
+      ],
+      "passes": false,
+      "dependencies": [
+        "AS-002-P3"
+      ],
+      "acceptanceCriteria": [
+        "Tested on 20+ real backlog items",
+        "Classification accuracy >90% measured",
+        "Automatable AC rate >65%",
+        "Test generation success >85%",
+        "Documentation covers all CLI options",
+        "Validation time reduced by 50% vs manual"
+      ],
+      "status": "todo",
+      "readyForSprint": false,
+      "groomedAt": "2026-01-19",
+      "groomingNotes": "Phase 4 of AC Compiler. Final tuning phase."
     }
   ]
 }

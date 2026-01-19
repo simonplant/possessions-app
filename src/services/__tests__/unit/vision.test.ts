@@ -149,7 +149,7 @@ describe('VisionService', () => {
         const result = await service.analyzeImage(validBase64Image);
 
         expect(mockCreate).toHaveBeenCalledWith({
-          model: 'claude-3-5-sonnet-20241022',
+          model: 'claude-sonnet-4-20250514',
           max_tokens: 1024,
           messages: [
             {

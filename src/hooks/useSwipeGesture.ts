@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useCallback, RefObject } from 'react';
+import { useRef, useCallback, useEffect, RefObject } from 'react';
 
 export interface SwipeHandlers {
   onSwipeLeft?: () => void;
@@ -202,9 +202,8 @@ export function useSwipeGestureRef<T extends HTMLElement>(
     swipeState.current = null;
   }, [handlers, threshold, velocityThreshold]);
 
-  // Note: This hook only sets up handlers, actual attachment should be done via useEffect
-  // in the consuming component to avoid memory leaks
-  useCallback(() => {
+  // Auto-attach event listeners when the element is available
+  useEffect(() => {
     const element = ref.current;
     if (!element) return;
 

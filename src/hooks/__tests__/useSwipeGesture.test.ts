@@ -4,7 +4,7 @@
 
 import { renderHook, act } from '@testing-library/react';
 import React from 'react';
-import { useSwipeGesture, SwipeHandlers } from '../useSwipeGesture';
+import { useSwipeGesture, useSwipeGestureRef, SwipeHandlers } from '../useSwipeGesture';
 
 // Helper to create touch events
 function createTouchEvent(type: 'touchstart' | 'touchmove' | 'touchend', clientX: number, clientY: number) {
@@ -331,5 +331,207 @@ describe('useSwipeGesture', () => {
 
       expect(onSwipeRight).toHaveBeenCalled();
     });
+  });
+});
+
+// Helper to create native touch events for useSwipeGestureRef tests
+function createNativeTouchEvent(type: string, clientX: number, clientY: number): TouchEvent {
+  const touch = {
+    clientX,
+    clientY,
+    identifier: 0,
+    target: null as unknown as EventTarget,
+    radiusX: 0,
+    radiusY: 0,
+    rotationAngle: 0,
+    force: 0,
+    pageX: clientX,
+    pageY: clientY,
+    screenX: clientX,
+    screenY: clientY,
+  } as Touch;
+
+  return new TouchEvent(type, {
+    touches: type !== 'touchend' ? [touch] : [],
+    changedTouches: [touch],
+    bubbles: true,
+    cancelable: true,
+  });
+}
+
+describe('useSwipeGestureRef', () => {
+  beforeEach(() => {
+    jest.useFakeTimers();
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  it('attaches event listeners to the ref element', () => {
+    const element = document.createElement('div');
+    const addEventListenerSpy = jest.spyOn(element, 'addEventListener');
+    const ref = { current: element };
+
+    const handlers: SwipeHandlers = { onSwipeRight: jest.fn() };
+
+    renderHook(() => useSwipeGestureRef(ref, handlers));
+
+    expect(addEventListenerSpy).toHaveBeenCalledWith('touchstart', expect.any(Function));
+    expect(addEventListenerSpy).toHaveBeenCalledWith('touchmove', expect.any(Function));
+    expect(addEventListenerSpy).toHaveBeenCalledWith('touchend', expect.any(Function));
+    expect(addEventListenerSpy).toHaveBeenCalledTimes(3);
+  });
+
+  it('removes event listeners on unmount', () => {
+    const element = document.createElement('div');
+    const removeEventListenerSpy = jest.spyOn(element, 'removeEventListener');
+    const ref = { current: element };
+
+    const handlers: SwipeHandlers = { onSwipeRight: jest.fn() };
+
+    const { unmount } = renderHook(() => useSwipeGestureRef(ref, handlers));
+
+    expect(removeEventListenerSpy).not.toHaveBeenCalled();
+
+    unmount();
+
+    expect(removeEventListenerSpy).toHaveBeenCalledWith('touchstart', expect.any(Function));
+    expect(removeEventListenerSpy).toHaveBeenCalledWith('touchmove', expect.any(Function));
+    expect(removeEventListenerSpy).toHaveBeenCalledWith('touchend', expect.any(Function));
+    expect(removeEventListenerSpy).toHaveBeenCalledTimes(3);
+  });
+
+  it('does not attach listeners when ref.current is null', () => {
+    const ref = { current: null as HTMLDivElement | null };
+
+    const handlers: SwipeHandlers = { onSwipeRight: jest.fn() };
+
+    // Should not throw
+    renderHook(() => useSwipeGestureRef(ref, handlers));
+  });
+
+  it('triggers swipe handler when element receives touch events', () => {
+    const element = document.createElement('div');
+    const ref = { current: element };
+    const onSwipeRight = jest.fn();
+
+    const handlers: SwipeHandlers = { onSwipeRight };
+
+    renderHook(() => useSwipeGestureRef(ref, handlers, { threshold: 50 }));
+
+    // Simulate swipe right
+    act(() => {
+      element.dispatchEvent(createNativeTouchEvent('touchstart', 100, 100));
+    });
+
+    act(() => {
+      element.dispatchEvent(createNativeTouchEvent('touchmove', 200, 100));
+    });
+
+    act(() => {
+      element.dispatchEvent(createNativeTouchEvent('touchend', 200, 100));
+    });
+
+    expect(onSwipeRight).toHaveBeenCalledTimes(1);
+  });
+
+  it('triggers onSwipeLeft when swiped left', () => {
+    const element = document.createElement('div');
+    const ref = { current: element };
+    const onSwipeLeft = jest.fn();
+
+    const handlers: SwipeHandlers = { onSwipeLeft };
+
+    renderHook(() => useSwipeGestureRef(ref, handlers, { threshold: 50 }));
+
+    act(() => {
+      element.dispatchEvent(createNativeTouchEvent('touchstart', 200, 100));
+    });
+
+    act(() => {
+      element.dispatchEvent(createNativeTouchEvent('touchmove', 100, 100));
+    });
+
+    act(() => {
+      element.dispatchEvent(createNativeTouchEvent('touchend', 100, 100));
+    });
+
+    expect(onSwipeLeft).toHaveBeenCalledTimes(1);
+  });
+
+  it('reattaches listeners when handlers change', () => {
+    const element = document.createElement('div');
+    const removeEventListenerSpy = jest.spyOn(element, 'removeEventListener');
+    const addEventListenerSpy = jest.spyOn(element, 'addEventListener');
+    const ref = { current: element };
+
+    const handlers1: SwipeHandlers = { onSwipeRight: jest.fn() };
+    const handlers2: SwipeHandlers = { onSwipeLeft: jest.fn() };
+
+    const { rerender } = renderHook(
+      ({ handlers }: { handlers: SwipeHandlers }) => useSwipeGestureRef(ref, handlers),
+      { initialProps: { handlers: handlers1 } }
+    );
+
+    // Initial attach
+    expect(addEventListenerSpy).toHaveBeenCalledTimes(3);
+
+    // Clear spies for next assertion
+    addEventListenerSpy.mockClear();
+    removeEventListenerSpy.mockClear();
+
+    // Rerender with new handlers
+    rerender({ handlers: handlers2 });
+
+    // Should have removed old listeners and added new ones
+    expect(removeEventListenerSpy).toHaveBeenCalledTimes(3);
+    expect(addEventListenerSpy).toHaveBeenCalledTimes(3);
+  });
+
+  it('calls onSwipeEnd after swipe completes', () => {
+    const element = document.createElement('div');
+    const ref = { current: element };
+    const onSwipeRight = jest.fn();
+    const onSwipeEnd = jest.fn();
+
+    const handlers: SwipeHandlers = { onSwipeRight, onSwipeEnd };
+
+    renderHook(() => useSwipeGestureRef(ref, handlers, { threshold: 50 }));
+
+    act(() => {
+      element.dispatchEvent(createNativeTouchEvent('touchstart', 100, 100));
+    });
+
+    act(() => {
+      element.dispatchEvent(createNativeTouchEvent('touchmove', 200, 100));
+    });
+
+    act(() => {
+      element.dispatchEvent(createNativeTouchEvent('touchend', 200, 100));
+    });
+
+    expect(onSwipeRight).toHaveBeenCalledTimes(1);
+    expect(onSwipeEnd).toHaveBeenCalledTimes(1);
+  });
+
+  it('calls onSwiping during swipe movement', () => {
+    const element = document.createElement('div');
+    const ref = { current: element };
+    const onSwiping = jest.fn();
+
+    const handlers: SwipeHandlers = { onSwiping };
+
+    renderHook(() => useSwipeGestureRef(ref, handlers));
+
+    act(() => {
+      element.dispatchEvent(createNativeTouchEvent('touchstart', 100, 100));
+    });
+
+    act(() => {
+      element.dispatchEvent(createNativeTouchEvent('touchmove', 150, 120));
+    });
+
+    expect(onSwiping).toHaveBeenCalledWith(50, 20);
   });
 });

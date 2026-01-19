@@ -1,38 +1,42 @@
 {
-  "sprintId": "SPRINT-2026-01-19-002",
-  "startedAt": null,
+  "sprintId": "sprint-108",
+  "startedAt": "2026-01-19T17:45:00Z",
   "completedAt": null,
-  "status": "ready",
-  "goal": "Implement item templates - Pre-filled common items with smart defaults to reduce capture friction",
+  "status": "in_progress",
+  "goal": "Fix broken useSwipeGestureRef hook - listeners are never attached due to unused useCallback",
   "item": {
-    "id": "AI-CAP-002",
-    "title": "Item templates",
-    "description": "Pre-filled common items with smart defaults",
-    "category": "ai-capture",
-    "phase": 1,
-    "priority": "must",
-    "size": "M",
-    "selectedAt": "2026-01-19T18:30:00Z",
+    "id": "FIX-009",
+    "title": "Fix useSwipeGestureRef - useCallback result never used",
+    "description": "Review useSwipeGestureRef hook in src/hooks/useSwipeGesture.ts. Determine if hook should auto-attach listeners (convert to useEffect) or remove dead code if consumers should attach manually. Add cleanup for event listeners if using useEffect. Add unit test for cleanup behavior.",
+    "sourceBacklog": "bugs.json",
+    "size": "S",
     "steps": [
-      "Create template database: 50 common items (TV, laptop, couch, etc.)",
-      "Each template has: typical category, value range, common locations, fields to capture",
-      "Add 'Quick add' menu with template categories",
-      "Selecting template pre-fills form with smart defaults",
-      "AI photo recognition suggests matching template",
-      "Templates learn from user's inventory (if you have 3 TVs, suggest your typical TV setup)"
+      "Review useSwipeGestureRef hook in src/hooks/useSwipeGesture.ts",
+      "Determine if hook should auto-attach listeners (convert to useEffect)",
+      "Or remove dead code if consumers should attach manually",
+      "Add cleanup for event listeners if using useEffect",
+      "Add unit test for cleanup behavior"
     ],
     "acceptanceCriteria": [
-      "50+ item templates covering common household items",
-      "Templates organized by category (Electronics, Furniture, Kitchen, etc.)",
-      "Template selection pre-fills 80% of fields",
-      "AI suggests template match from photo",
-      "User templates created from frequently added similar items",
-      "Template values adjust to user's typical price range"
+      "No unused useCallback in useSwipeGestureRef",
+      "Event listeners properly attached and cleaned up",
+      "Hook works as intended for consumers",
+      "Unit test verifies listener cleanup on unmount"
     ],
-    "startedAt": "2026-01-19T09:53:31-07:00"
+    "status": "review",
+    "attempts": 0,
+    "maxAttempts": 2,
+    "rejectionNotes": null,
+    "selectedAt": "2026-01-19T17:45:00Z",
+    "startedAt": "2026-01-19T11:53:15-07:00",
+    "completedAt": null,
+    "cycleTimeMinutes": null
   },
   "flow": [
-    "start"
+    "start",
+    "implement",
+    "validate",
+    "close"
   ],
-  "notes": "Selected as next logical step after AI-CAP-001. Builds on one-tap capture by reducing data entry through smart templates."
+  "notes": "Critical bug - swipe gesture listeners never attached, hook is dead code or broken"
 }

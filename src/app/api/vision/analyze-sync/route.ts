@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { ServiceFactory } from '@/lib/service-factory';
 import { withAuth, parseJsonBody, ApiError } from '@/lib/api';
 import { logError } from '@/lib/error-logger';
+import type { DetectedItem } from '@/services/vision';
 
 interface AnalyzeSyncRequest {
   imageData: string;
@@ -56,8 +57,23 @@ export const POST = withAuth(async (request) => {
 
     const duration = Date.now() - startTime;
 
+    // AI-CAP-002: Match detected items to templates
+    const templateService = factory.getItemTemplateService();
+    const itemsWithTemplates = items.map((item: DetectedItem) => {
+      const matches = templateService.findMatchingTemplates(
+        item.name,
+        item.category,
+        item.features
+      );
+      return {
+        ...item,
+        suggestedTemplate: matches[0] || null,
+        templateMatches: matches.slice(0, 3),
+      };
+    });
+
     return NextResponse.json({
-      data: items,
+      data: itemsWithTemplates,
       meta: {
         timing: {
           durationMs: duration,
