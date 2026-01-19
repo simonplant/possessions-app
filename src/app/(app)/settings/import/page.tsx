@@ -285,7 +285,7 @@ export default function ImportPage() {
           </Link>
         </Button>
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Import Items</h1>
+          <h1 className="page-title">Import Items</h1>
           <p className="text-muted-foreground">Bulk import items from a CSV file</p>
         </div>
       </div>

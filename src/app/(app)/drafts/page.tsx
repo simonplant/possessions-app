@@ -58,7 +58,7 @@ export default async function DraftsPage() {
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <h1 className="text-3xl font-bold tracking-tight">Draft Items</h1>
+        <h1 className="page-title">Draft Items</h1>
         <p className="text-muted-foreground mt-1">
           {drafts.length === 0
             ? 'No draft items to complete'

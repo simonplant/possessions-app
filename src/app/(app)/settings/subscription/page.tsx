@@ -225,7 +225,7 @@ export default function SubscriptionPage() {
           </Link>
         </Button>
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Subscription</h1>
+          <h1 className="page-title">Subscription</h1>
           <p className="text-muted-foreground">Manage your plan and billing</p>
         </div>
       </div>

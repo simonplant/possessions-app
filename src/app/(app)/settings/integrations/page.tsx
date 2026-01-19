@@ -189,7 +189,7 @@ export default function IntegrationSettingsPage() {
       <div className="space-y-6">
         <div className="flex items-center gap-3">
           <Link2 className="h-8 w-8 text-muted-foreground" />
-          <h1 className="text-3xl font-bold tracking-tight">Integrations</h1>
+          <h1 className="page-title">Integrations</h1>
         </div>
         <div className="flex items-center justify-center p-12">
           <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
@@ -204,7 +204,7 @@ export default function IntegrationSettingsPage() {
       <div className="flex items-center gap-3">
         <Link2 className="h-8 w-8 text-muted-foreground" />
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Integrations</h1>
+          <h1 className="page-title">Integrations</h1>
           <p className="text-muted-foreground">
             Connect with partner services to enhance your inventory management
           </p>

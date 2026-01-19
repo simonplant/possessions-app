@@ -285,7 +285,7 @@ export default function ApiTokensPage() {
             </Link>
           </Button>
           <div>
-            <h1 className="text-3xl font-bold tracking-tight">API Tokens</h1>
+            <h1 className="page-title">API Tokens</h1>
             <p className="text-muted-foreground">Manage your API access tokens</p>
           </div>
         </div>
@@ -310,7 +310,7 @@ export default function ApiTokensPage() {
             </Link>
           </Button>
           <div>
-            <h1 className="text-3xl font-bold tracking-tight">API Tokens</h1>
+            <h1 className="page-title">API Tokens</h1>
             <p className="text-muted-foreground">Manage your API access tokens</p>
           </div>
         </div>
@@ -349,7 +349,7 @@ export default function ApiTokensPage() {
             </Link>
           </Button>
           <div>
-            <h1 className="text-3xl font-bold tracking-tight">API Tokens</h1>
+            <h1 className="page-title">API Tokens</h1>
             <p className="text-muted-foreground">Manage your API access tokens</p>
           </div>
         </div>
@@ -428,7 +428,7 @@ export default function ApiTokensPage() {
             </Link>
           </Button>
           <div>
-            <h1 className="text-3xl font-bold tracking-tight">API Tokens</h1>
+            <h1 className="page-title">API Tokens</h1>
             <p className="text-muted-foreground">Manage your API access tokens</p>
           </div>
         </div>

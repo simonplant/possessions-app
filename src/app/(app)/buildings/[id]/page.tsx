@@ -191,7 +191,7 @@ export default function BuildingDetailPage() {
         </Button>
         <div className="flex-1">
           <div className="flex items-center gap-3">
-            <h1 className="text-3xl font-bold tracking-tight">{building.name}</h1>
+            <h1 className="page-title">{building.name}</h1>
             <Badge variant="secondary">
               {buildingTypeLabels[building.type as keyof typeof buildingTypeLabels] ||
                 building.type}

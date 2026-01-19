@@ -236,7 +236,7 @@ export default function ExportOptionsPage() {
           </Link>
         </Button>
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Export Data</h1>
+          <h1 className="page-title">Export Data</h1>
           <p className="text-muted-foreground">Download your inventory in various formats</p>
         </div>
       </div>

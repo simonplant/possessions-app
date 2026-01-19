@@ -278,7 +278,7 @@ export default function ContainerDetailPage() {
         </Button>
         <div className="flex-1">
           <div className="flex items-center gap-3 flex-wrap">
-            <h1 className="text-3xl font-bold tracking-tight">{container.name}</h1>
+            <h1 className="page-title">{container.name}</h1>
             {container.isSealed && (
               <Badge variant="outline" className="bg-yellow-50 text-yellow-700 border-yellow-200">
                 <Lock className="h-3 w-3 mr-1" />

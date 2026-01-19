@@ -7,6 +7,8 @@ interface DataCurrencyScoreCardProps {
   totalItems: number;
   staleItems: number;
   verifiedRecently: number;
+  /** Compact variant for dashboard grid */
+  compact?: boolean;
 }
 
 /**
@@ -47,11 +49,37 @@ export function DataCurrencyScoreCard({
   totalItems,
   staleItems,
   verifiedRecently,
+  compact = false,
 }: DataCurrencyScoreCardProps) {
   const colorClass = getScoreColor(score);
   const bgColorClass = getScoreBgColor(score);
   const label = getScoreLabel(score);
 
+  // Compact variant for dashboard grid
+  if (compact) {
+    return (
+      <Link
+        href="/analytics/data-quality"
+        aria-label={`Data Currency Score: ${score}. ${label}. View data quality details`}
+      >
+        <Card className="shadow-sm hover:shadow-md hover:border-primary/20 cursor-pointer h-full transition-all">
+          <CardContent className="pt-4 pb-4">
+            <div className="flex items-center gap-3">
+              <div className={`h-10 w-10 rounded-xl flex items-center justify-center shrink-0 ${score > 80 ? 'bg-green-100 dark:bg-green-900/30' : score >= 50 ? 'bg-yellow-100 dark:bg-yellow-900/30' : 'bg-red-100 dark:bg-red-900/30'}`}>
+                <Activity className={`h-5 w-5 ${colorClass}`} aria-hidden="true" />
+              </div>
+              <div className="min-w-0">
+                <div className={`text-2xl font-bold ${colorClass}`}>{score}</div>
+                <p className="text-xs text-muted-foreground truncate">Data Score</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      </Link>
+    );
+  }
+
+  // Default full variant
   return (
     <Link
       href="/analytics/data-quality"

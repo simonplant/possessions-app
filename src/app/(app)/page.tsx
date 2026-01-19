@@ -159,7 +159,7 @@ export default async function Dashboard() {
 
       {/* Header */}
       <div>
-        <h1 className="text-3xl font-bold tracking-tight">Dashboard</h1>
+        <h1 className="page-title">Dashboard</h1>
         <p className="text-muted-foreground mt-1">
           Welcome back, {session?.user?.name || session?.user?.email}
         </p>
@@ -196,83 +196,99 @@ export default async function Dashboard() {
       {/* AI-ASSIST-001: Smart AI Alerts */}
       <SmartAlertsCard maxDisplay={3} />
 
-      {/* Stats Grid */}
-      <section
-        aria-label="Inventory statistics"
-        className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5"
-      >
-        <Link
-          href="/items"
-          aria-label={`Total Items: ${itemsCount.count} items tracked. View all items`}
+      {/* Stats Section */}
+      <section aria-label="Inventory statistics" className="space-y-4">
+        {/* Hero Metric - Total Value */}
+        <Card
+          className="shadow-lg bg-gradient-to-br from-primary/5 via-background to-primary/10 border-primary/20 animate-fade-slide-up"
+          aria-label={`Total Value: $${totalValue.toLocaleString()} estimated worth`}
         >
-          <Card className="hover:bg-accent/50 transition-colors cursor-pointer">
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">
-                Total Items
-              </CardTitle>
-              <Package className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-3xl font-bold">{itemsCount.count}</div>
-              <p className="text-xs text-muted-foreground mt-1">items tracked</p>
-            </CardContent>
-          </Card>
-        </Link>
-
-        <Card aria-label={`Total Value: $${totalValue.toLocaleString()} estimated worth`}>
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Total Value</CardTitle>
-            <DollarSign className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-3xl font-bold">${totalValue.toLocaleString()}</div>
-            <p className="text-xs text-muted-foreground mt-1">estimated worth</p>
+          <CardContent className="pt-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm font-medium text-muted-foreground mb-1">Total Portfolio Value</p>
+                <div className="text-4xl sm:text-5xl font-bold text-primary tracking-tight">
+                  ${totalValue.toLocaleString()}
+                </div>
+                <p className="text-sm text-muted-foreground mt-2">
+                  {itemsCount.count} items across {buildingsCount.count} building{buildingsCount.count !== 1 ? 's' : ''}
+                </p>
+              </div>
+              <div className="hidden sm:flex h-16 w-16 rounded-2xl bg-primary/10 items-center justify-center">
+                <DollarSign className="h-8 w-8 text-primary" aria-hidden="true" />
+              </div>
+            </div>
           </CardContent>
         </Card>
 
-        <Link
-          href="/buildings"
-          aria-label={`Buildings: ${buildingsCount.count} locations managed. View all buildings`}
-        >
-          <Card className="hover:bg-accent/50 transition-colors cursor-pointer">
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">
-                Buildings
-              </CardTitle>
-              <Home className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-3xl font-bold">{buildingsCount.count}</div>
-              <p className="text-xs text-muted-foreground mt-1">locations managed</p>
-            </CardContent>
-          </Card>
-        </Link>
+        {/* Supporting Stats Grid */}
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 animate-stagger">
+          <Link
+            href="/items"
+            aria-label={`Total Items: ${itemsCount.count} items tracked. View all items`}
+          >
+            <Card className="shadow-sm hover:shadow-md hover:border-primary/20 cursor-pointer h-full transition-all">
+              <CardContent className="pt-4 pb-4">
+                <div className="flex items-center gap-3">
+                  <div className="h-10 w-10 rounded-xl bg-muted flex items-center justify-center shrink-0">
+                    <Package className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-2xl font-bold">{itemsCount.count}</div>
+                    <p className="text-xs text-muted-foreground truncate">Items</p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </Link>
 
-        <Link
-          href="/containers"
-          aria-label={`Containers: ${storageCount.count} storage boxes. View all containers`}
-        >
-          <Card className="hover:bg-accent/50 transition-colors cursor-pointer">
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">
-                Containers
-              </CardTitle>
-              <Archive className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-3xl font-bold">{storageCount.count}</div>
-              <p className="text-xs text-muted-foreground mt-1">storage boxes</p>
-            </CardContent>
-          </Card>
-        </Link>
+          <Link
+            href="/buildings"
+            aria-label={`Buildings: ${buildingsCount.count} locations managed. View all buildings`}
+          >
+            <Card className="shadow-sm hover:shadow-md hover:border-primary/20 cursor-pointer h-full transition-all">
+              <CardContent className="pt-4 pb-4">
+                <div className="flex items-center gap-3">
+                  <div className="h-10 w-10 rounded-xl bg-muted flex items-center justify-center shrink-0">
+                    <Home className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-2xl font-bold">{buildingsCount.count}</div>
+                    <p className="text-xs text-muted-foreground truncate">Buildings</p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </Link>
 
-        {/* Data Currency Score (CURRENCY-001) */}
-        <DataCurrencyScoreCard
-          score={dataCurrencyScore.score}
-          totalItems={dataCurrencyScore.totalItems}
-          staleItems={dataCurrencyScore.staleItems}
-          verifiedRecently={dataCurrencyScore.verifiedRecently}
-        />
+          <Link
+            href="/containers"
+            aria-label={`Containers: ${storageCount.count} storage boxes. View all containers`}
+          >
+            <Card className="shadow-sm hover:shadow-md hover:border-primary/20 cursor-pointer h-full transition-all">
+              <CardContent className="pt-4 pb-4">
+                <div className="flex items-center gap-3">
+                  <div className="h-10 w-10 rounded-xl bg-muted flex items-center justify-center shrink-0">
+                    <Archive className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-2xl font-bold">{storageCount.count}</div>
+                    <p className="text-xs text-muted-foreground truncate">Containers</p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </Link>
+
+          {/* Data Currency Score (CURRENCY-001) */}
+          <DataCurrencyScoreCard
+            score={dataCurrencyScore.score}
+            totalItems={dataCurrencyScore.totalItems}
+            staleItems={dataCurrencyScore.staleItems}
+            verifiedRecently={dataCurrencyScore.verifiedRecently}
+            compact
+          />
+        </div>
       </section>
 
       {/* Quick Actions */}
@@ -316,7 +332,7 @@ export default async function Dashboard() {
 
       {/* Insights Grid */}
       {itemsCount.count > 0 && (
-        <section aria-label="Inventory insights" className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <section aria-label="Inventory insights" className="grid grid-cols-1 gap-6 lg:grid-cols-2 animate-stagger">
           {/* Location Breakdown */}
           <Card>
             <CardHeader>
@@ -326,7 +342,7 @@ export default async function Dashboard() {
               <div className="space-y-2">
                 <div className="flex items-center justify-between text-sm">
                   <div className="flex items-center gap-2">
-                    <Home className="h-4 w-4 text-blue-500" aria-hidden="true" />
+                    <Home className="h-4 w-4 text-state-active" aria-hidden="true" />
                     <span id="homes-label">In Homes</span>
                   </div>
                   <span className="font-medium">{itemsInHomes}</span>
@@ -338,10 +354,10 @@ export default async function Dashboard() {
                   aria-valuemin={0}
                   aria-valuemax={itemsCount.count}
                   aria-valuetext={`${itemsInHomes} of ${itemsCount.count} items in homes`}
-                  className="h-2 bg-secondary rounded-full overflow-hidden"
+                  className="h-3 bg-secondary rounded-full overflow-hidden"
                 >
                   <div
-                    className="h-full bg-blue-500 rounded-full transition-all"
+                    className="h-full bg-state-active rounded-full transition-all"
                     style={{
                       width: `${itemsCount.count > 0 ? (itemsInHomes / itemsCount.count) * 100 : 0}%`,
                     }}
@@ -352,7 +368,7 @@ export default async function Dashboard() {
               <div className="space-y-2">
                 <div className="flex items-center justify-between text-sm">
                   <div className="flex items-center gap-2">
-                    <Archive className="h-4 w-4 text-purple-500" aria-hidden="true" />
+                    <Archive className="h-4 w-4 text-state-stored" aria-hidden="true" />
                     <span id="storage-label">In Storage</span>
                   </div>
                   <span className="font-medium">{itemsInStorage}</span>
@@ -364,10 +380,10 @@ export default async function Dashboard() {
                   aria-valuemin={0}
                   aria-valuemax={itemsCount.count}
                   aria-valuetext={`${itemsInStorage} of ${itemsCount.count} items in storage`}
-                  className="h-2 bg-secondary rounded-full overflow-hidden"
+                  className="h-3 bg-secondary rounded-full overflow-hidden"
                 >
                   <div
-                    className="h-full bg-purple-500 rounded-full transition-all"
+                    className="h-full bg-state-stored rounded-full transition-all"
                     style={{
                       width: `${itemsCount.count > 0 ? (itemsInStorage / itemsCount.count) * 100 : 0}%`,
                     }}
@@ -379,7 +395,7 @@ export default async function Dashboard() {
                 <div className="space-y-2">
                   <div className="flex items-center justify-between text-sm">
                     <div className="flex items-center gap-2">
-                      <Package className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+                      <Package className="h-4 w-4 text-state-warning" aria-hidden="true" />
                       <span id="unlocated-label">Unlocated</span>
                     </div>
                     <span className="font-medium">{itemsUnlocated}</span>
@@ -391,10 +407,10 @@ export default async function Dashboard() {
                     aria-valuemin={0}
                     aria-valuemax={itemsCount.count}
                     aria-valuetext={`${itemsUnlocated} of ${itemsCount.count} items unlocated`}
-                    className="h-2 bg-secondary rounded-full overflow-hidden"
+                    className="h-3 bg-secondary rounded-full overflow-hidden"
                   >
                     <div
-                      className="h-full bg-muted-foreground rounded-full transition-all"
+                      className="h-full bg-state-warning rounded-full transition-all"
                       style={{
                         width: `${itemsCount.count > 0 ? (itemsUnlocated / itemsCount.count) * 100 : 0}%`,
                       }}

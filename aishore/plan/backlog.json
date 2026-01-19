@@ -2458,7 +2458,7 @@
         "Test dark mode color adjustments",
         "Verify WCAG contrast ratios maintained"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [],
       "acceptanceCriteria": [
         "Primary color has non-zero chroma (not grayscale)",
@@ -2468,10 +2468,11 @@
         "State badges use semantically meaningful colors",
         "High contrast mode still functions correctly"
       ],
-      "status": "todo",
+      "status": "done",
       "readyForSprint": true,
       "groomedAt": "2026-01-19",
-      "groomingNotes": "Quick win. Minimal code changes, high visual impact."
+      "groomingNotes": "Quick win. Minimal code changes, high visual impact.",
+      "completedAt": "2026-01-19"
     },
     {
       "id": "UX-014",
@@ -2488,7 +2489,7 @@
         "Apply to card titles and empty state headings",
         "Ensure font loading performance is optimized"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [],
       "acceptanceCriteria": [
         "Display font loads via next/font/google",
@@ -2498,10 +2499,11 @@
         "Body text remains Geist Sans for readability",
         "Lighthouse performance score unaffected"
       ],
-      "status": "todo",
+      "status": "done",
       "readyForSprint": true,
       "groomedAt": "2026-01-19",
-      "groomingNotes": "Quick win. Font change with high personality impact."
+      "groomingNotes": "Quick win. Font change with high personality impact.",
+      "completedAt": "2026-01-19"
     },
     {
       "id": "UX-015",
@@ -2518,7 +2520,7 @@
         "Improve card shadows and hover states",
         "Test responsive layout on mobile/tablet/desktop"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "UX-013"
       ],
@@ -2530,10 +2532,11 @@
         "Hover states provide interactive feedback",
         "Layout adapts cleanly to all breakpoints"
       ],
-      "status": "todo",
+      "status": "done",
       "readyForSprint": false,
       "groomedAt": "2026-01-19",
-      "groomingNotes": "Depends on color palette for accent backgrounds."
+      "groomingNotes": "Depends on color palette for accent backgrounds.",
+      "completedAt": "2026-01-19"
     },
     {
       "id": "UX-016",
@@ -2550,7 +2553,7 @@
         "Ensure reduced-motion preference disables animations",
         "Test animation performance on low-end devices"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [],
       "acceptanceCriteria": [
         "Page elements animate in with staggered delays",
@@ -2560,10 +2563,11 @@
         "Animation code respects existing reduced-motion CSS",
         "Performance remains smooth (60fps) on mobile"
       ],
-      "status": "todo",
+      "status": "done",
       "readyForSprint": true,
       "groomedAt": "2026-01-19",
-      "groomingNotes": "Ready. CSS-only implementation, no dependencies."
+      "groomingNotes": "Ready. CSS-only implementation, no dependencies.",
+      "completedAt": "2026-01-19"
     },
     {
       "id": "UX-017",
@@ -2580,7 +2584,7 @@
         "Add subtle background tint based on item state",
         "Test with multi-select mode enabled"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "UX-013"
       ],
@@ -2592,10 +2596,11 @@
         "Hover scales thumbnail image smoothly",
         "Selection state is clearly distinguishable"
       ],
-      "status": "todo",
+      "status": "done",
       "readyForSprint": false,
       "groomedAt": "2026-01-19",
-      "groomingNotes": "Depends on color palette for semantic colors."
+      "groomingNotes": "Depends on color palette for semantic colors.",
+      "completedAt": "2026-01-19"
     },
     {
       "id": "UX-018",
@@ -2645,7 +2650,7 @@
         "Ensure gradients don't interfere with content readability",
         "Verify performance impact is minimal"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "UX-013"
       ],
@@ -2657,10 +2662,11 @@
         "No performance regression from gradient rendering",
         "Effect is subtle, not distracting"
       ],
-      "status": "todo",
+      "status": "done",
       "readyForSprint": false,
       "groomedAt": "2026-01-19",
-      "groomingNotes": "Depends on color palette for gradient colors."
+      "groomingNotes": "Depends on color palette for gradient colors.",
+      "completedAt": "2026-01-19"
     },
     {
       "id": "UX-020",
@@ -2677,7 +2683,7 @@
         "Add hover scale effect to clickable cards",
         "Audit and apply consistent spacing throughout"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [],
       "acceptanceCriteria": [
         "Stat cards have enhanced shadow depth",
@@ -2687,10 +2693,11 @@
         "Hover states provide tactile feedback",
         "Spacing is consistent across all pages"
       ],
-      "status": "todo",
+      "status": "done",
       "readyForSprint": true,
       "groomedAt": "2026-01-19",
-      "groomingNotes": "Quick wins bundle. Low effort, high polish impact."
+      "groomingNotes": "Quick wins bundle. Low effort, high polish impact.",
+      "completedAt": "2026-01-19"
     }
   ]
 }

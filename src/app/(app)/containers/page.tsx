@@ -25,7 +25,7 @@ export default async function ContainersPage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Containers</h1>
+          <h1 className="page-title">Containers</h1>
           <p className="text-muted-foreground mt-1">
             {containers.length} container{containers.length !== 1 ? 's' : ''} tracked
           </p>

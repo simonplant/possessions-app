@@ -506,7 +506,7 @@ function SearchPageContent() {
     <div className="space-y-6">
       <div className="flex items-center gap-3">
         <SearchIcon className="h-8 w-8 text-muted-foreground" aria-hidden="true" />
-        <h1 className="text-3xl font-bold tracking-tight">Search</h1>
+        <h1 className="page-title">Search</h1>
       </div>
 
       {/* WF-016: Success notification for newly added item */}
@@ -1087,7 +1087,7 @@ export default function SearchPage() {
         <div className="space-y-6">
           <div className="flex items-center gap-3">
             <SearchIcon className="h-8 w-8 text-muted-foreground" aria-hidden="true" />
-            <h1 className="text-3xl font-bold tracking-tight">Search</h1>
+            <h1 className="page-title">Search</h1>
           </div>
           <Card>
             <CardHeader>

@@ -66,6 +66,25 @@ function getStateBadgeVariant(
 }
 
 /**
+ * Get border color class based on item state (uses semantic state colors)
+ */
+function getStateBorderClass(state: string | null | undefined): string {
+  const borderClasses: Record<string, string> = {
+    ACTIVE: 'border-l-state-active',
+    STORED: 'border-l-state-stored',
+    PACKED: 'border-l-state-packed',
+    IN_TRANSIT: 'border-l-state-transit',
+    LOANED: 'border-l-state-loaned',
+    LISTED: 'border-l-primary',
+    UNKNOWN: 'border-l-state-warning',
+    SOLD: 'border-l-muted-foreground',
+    DONATED: 'border-l-muted-foreground',
+    DISPOSED: 'border-l-muted-foreground',
+  };
+  return borderClasses[state || ''] || 'border-l-transparent';
+}
+
+/**
  * Build location display string from item data
  */
 function buildLocationString(item: ItemCardData): string | null {
@@ -131,10 +150,12 @@ export const ItemCard = React.memo(function ItemCard({
   const cardContent = (
     <div
       className={cn(
-        'flex items-center gap-3 p-3 rounded-lg transition-colors',
-        'hover:bg-accent/50',
+        'flex items-center gap-3 p-3 rounded-lg transition-all',
+        'border-l-4',
+        getStateBorderClass(item.state),
+        'hover:bg-accent/50 hover:shadow-sm',
         'min-h-[68px]', // Ensure consistent height
-        selectable && selected && 'bg-accent/30 ring-2 ring-primary/50',
+        selectable && selected && 'bg-accent/30 ring-2 ring-primary/50 shadow-sm',
         className
       )}
       onClick={!linkToDetail ? handleCardClick : undefined}
@@ -187,19 +208,24 @@ export const ItemCard = React.memo(function ItemCard({
       <div
         className={cn(
           'relative shrink-0 rounded-lg overflow-hidden bg-muted flex items-center justify-center',
+          'group/thumb transition-transform',
           isCompact ? 'h-12 w-12' : 'h-20 w-20'
         )}
         aria-hidden="true"
       >
         {firstImage ? (
-          <Image
-            src={firstImage}
-            alt=""
-            fill
-            sizes={isCompact ? '48px' : '80px'}
-            className="object-cover"
-            loading="lazy"
-          />
+          <>
+            <Image
+              src={firstImage}
+              alt=""
+              fill
+              sizes={isCompact ? '48px' : '80px'}
+              className="object-cover transition-transform group-hover/thumb:scale-105"
+              loading="lazy"
+            />
+            {/* Subtle gradient overlay for depth */}
+            <div className="absolute inset-0 bg-gradient-to-t from-black/10 to-transparent pointer-events-none" />
+          </>
         ) : (
           <Package className={cn('text-muted-foreground', isCompact ? 'h-6 w-6' : 'h-8 w-8')} />
         )}

@@ -37,7 +37,7 @@ export default async function BuildingsPage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Buildings</h1>
+          <h1 className="page-title">Buildings</h1>
           <p className="text-muted-foreground mt-1">
             {buildings.length} building{buildings.length !== 1 ? 's' : ''} managed
           </p>

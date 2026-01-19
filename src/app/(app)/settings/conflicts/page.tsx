@@ -463,7 +463,7 @@ export default function SyncConflictsPage() {
         </Button>
         <div className="flex-1">
           <div className="flex items-center gap-3">
-            <h1 className="text-3xl font-bold tracking-tight">Sync Conflicts</h1>
+            <h1 className="page-title">Sync Conflicts</h1>
             {conflicts.length > 0 && (
               <Badge variant="destructive">{conflicts.length}</Badge>
             )}

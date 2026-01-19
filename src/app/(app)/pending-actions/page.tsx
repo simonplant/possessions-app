@@ -31,7 +31,7 @@ export default async function PendingActionsPage() {
       <div>
         <div className="flex items-center gap-2 mb-2">
           <Bot className="h-6 w-6 text-primary" aria-hidden="true" />
-          <h1 className="text-3xl font-bold tracking-tight">Agent Actions</h1>
+          <h1 className="page-title">Agent Actions</h1>
         </div>
         <p className="text-muted-foreground">
           Review and manage actions requested by AI agents via MCP

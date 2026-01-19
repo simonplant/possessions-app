@@ -141,7 +141,7 @@ export default function LoansPage() {
     <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Loaned Items</h1>
+          <h1 className="page-title">Loaned Items</h1>
           <p className="mt-2 text-muted-foreground">
             {loanedItems.length} item{loanedItems.length !== 1 ? 's' : ''} currently on loan
           </p>

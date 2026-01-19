@@ -222,7 +222,7 @@ export default function SettingsPage() {
       {/* Page Header */}
       <div className="flex items-center gap-3">
         <SettingsIcon className="h-8 w-8 text-muted-foreground" />
-        <h1 className="text-3xl font-bold tracking-tight">Settings</h1>
+        <h1 className="page-title">Settings</h1>
       </div>
 
       {/* Account Section */}

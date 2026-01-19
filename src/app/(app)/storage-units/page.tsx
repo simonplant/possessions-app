@@ -23,7 +23,7 @@ export default async function StorageUnitsPage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Storage Units</h1>
+          <h1 className="page-title">Storage Units</h1>
           <p className="text-muted-foreground mt-1">
             {storageUnits.length} storage unit{storageUnits.length !== 1 ? 's' : ''} managed
           </p>
