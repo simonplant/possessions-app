@@ -1,10 +1,42 @@
 {
-  "sprintId": null,
-  "startedAt": null,
-  "completedAt": null,
-  "status": "idle",
-  "goal": null,
-  "item": null,
-  "flow": [],
+  "sprintId": "sprint-114",
+  "startedAt": "2026-01-19T20:15:00Z",
+  "completedAt": "2026-01-19T20:22:00Z",
+  "status": "completed",
+  "goal": "Fix dark mode support in CameraCapture by replacing hardcoded colors with theme variables",
+  "item": {
+    "id": "FIX-011",
+    "title": "Fix hardcoded colors in CameraCapture component",
+    "description": "Replace hardcoded gray color classes with theme variables to support dark mode",
+    "sourceBacklog": "bugs.json",
+    "size": "XS",
+    "steps": [
+      "Replace bg-gray-100 with bg-muted",
+      "Replace text-gray-700 with text-muted-foreground",
+      "Replace bg-white with bg-background",
+      "Replace hover:bg-gray-200 with hover:bg-accent",
+      "Test in light and dark modes"
+    ],
+    "acceptanceCriteria": [
+      "No hardcoded gray color classes",
+      "All colors use theme variables",
+      "Component works in light mode",
+      "Component works in dark mode"
+    ],
+    "status": "passed",
+    "attempts": 0,
+    "maxAttempts": 2,
+    "rejectionNotes": null,
+    "selectedAt": "2026-01-19T20:15:00Z",
+    "startedAt": "2026-01-19T13:18:58-07:00",
+    "completedAt": "2026-01-19T20:15:50-07:00",
+    "cycleTimeMinutes": 417
+  },
+  "flow": [
+    "start",
+    "implement",
+    "validate",
+    "close"
+  ],
   "notes": null
 }

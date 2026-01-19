@@ -1495,7 +1495,7 @@
         "Replace hover:bg-gray-200 with hover:bg-accent",
         "Test in light and dark modes"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [],
       "acceptanceCriteria": [
         "No hardcoded gray color classes",
@@ -1503,10 +1503,11 @@
         "Component works in light mode",
         "Component works in dark mode"
       ],
-      "status": "todo",
+      "status": "done",
       "readyForSprint": true,
       "groomedAt": "2026-01-18",
-      "groomingNotes": "Medium priority. XS item. Core component violates styling conventions."
+      "groomingNotes": "Medium priority. XS item. Core component violates styling conventions.",
+      "completedAt": "2026-01-19T13:22:08-07:00"
     },
     {
       "id": "FIX-012",

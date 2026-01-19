@@ -129,7 +129,7 @@ export function CameraCapture({
             <button
               type="button"
               onClick={onCancel}
-              className="w-full px-6 py-3 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors"
+              className="w-full px-6 py-3 bg-muted text-muted-foreground rounded-lg hover:bg-accent transition-colors"
             >
               Cancel
             </button>
@@ -139,7 +139,7 @@ export function CameraCapture({
         /* Preview and Confirm */
         <div className="space-y-4">
           {/* Image Preview */}
-          <div className="relative rounded-lg overflow-hidden bg-gray-100">
+          <div className="relative rounded-lg overflow-hidden bg-muted">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={capturedImage}
@@ -151,10 +151,10 @@ export function CameraCapture({
             <button
               type="button"
               onClick={handleRetake}
-              className="absolute top-3 right-3 p-2 bg-white rounded-full shadow-lg hover:bg-gray-100 transition-colors"
+              className="absolute top-3 right-3 p-2 bg-background rounded-full shadow-lg hover:bg-accent transition-colors"
               title="Retake photo"
             >
-              <X className="w-5 h-5 text-gray-700" />
+              <X className="w-5 h-5 text-muted-foreground" />
             </button>
           </div>
 
@@ -163,7 +163,7 @@ export function CameraCapture({
             <button
               type="button"
               onClick={handleRetake}
-              className="flex-1 px-6 py-3 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors font-medium"
+              className="flex-1 px-6 py-3 bg-muted text-muted-foreground rounded-lg hover:bg-accent transition-colors font-medium"
             >
               Retake
             </button>

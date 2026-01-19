@@ -2442,6 +2442,255 @@
       "readyForSprint": false,
       "groomedAt": "2026-01-19",
       "groomingNotes": "Phase 4 of AC Compiler. Final tuning phase."
+    },
+    {
+      "id": "UX-013",
+      "category": "ui",
+      "description": "Color palette update - Add warm brand accent colors",
+      "phase": 4,
+      "useCase": "design-refresh",
+      "priority": "should",
+      "steps": [
+        "Choose warm accent color (terracotta/amber, teal, or indigo)",
+        "Update --primary CSS variable in globals.css with OKLCH chroma",
+        "Add semantic state colors (active=warm, storage=cool, warning=muted)",
+        "Update chart colors to complement new palette",
+        "Test dark mode color adjustments",
+        "Verify WCAG contrast ratios maintained"
+      ],
+      "passes": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "Primary color has non-zero chroma (not grayscale)",
+        "Light and dark mode palettes are cohesive",
+        "WCAG AA contrast ratios pass for all text",
+        "Chart colors complement primary palette",
+        "State badges use semantically meaningful colors",
+        "High contrast mode still functions correctly"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-19",
+      "groomingNotes": "Quick win. Minimal code changes, high visual impact."
+    },
+    {
+      "id": "UX-014",
+      "category": "ui",
+      "description": "Typography enhancement - Add distinctive display font for headings",
+      "phase": 4,
+      "useCase": "design-refresh",
+      "priority": "should",
+      "steps": [
+        "Select characterful display font (DM Serif Display, Fraunces, or Sora)",
+        "Add font import to layout.tsx via next/font/google",
+        "Create --font-display CSS variable",
+        "Apply display font to page titles (text-3xl headings)",
+        "Apply to card titles and empty state headings",
+        "Ensure font loading performance is optimized"
+      ],
+      "passes": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "Display font loads via next/font/google",
+        "Page titles use distinctive display font",
+        "Card titles maintain readable hierarchy",
+        "Font swap behavior prevents layout shift",
+        "Body text remains Geist Sans for readability",
+        "Lighthouse performance score unaffected"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-19",
+      "groomingNotes": "Quick win. Font change with high personality impact."
+    },
+    {
+      "id": "UX-015",
+      "category": "ui",
+      "description": "Dashboard visual hierarchy - Hero metric with supporting stats",
+      "phase": 4,
+      "useCase": "design-refresh",
+      "priority": "should",
+      "steps": [
+        "Redesign dashboard stats grid with hero metric (Total Value)",
+        "Create larger hero card component with accent background",
+        "Reduce visual weight of supporting stat cards",
+        "Add staggered animation on page load",
+        "Improve card shadows and hover states",
+        "Test responsive layout on mobile/tablet/desktop"
+      ],
+      "passes": false,
+      "dependencies": [
+        "UX-013"
+      ],
+      "acceptanceCriteria": [
+        "Hero metric (Total Value) is visually prominent",
+        "Supporting stats use smaller, consistent card style",
+        "Visual hierarchy guides eye to most important info",
+        "Cards have depth via shadows (shadow-lg)",
+        "Hover states provide interactive feedback",
+        "Layout adapts cleanly to all breakpoints"
+      ],
+      "status": "todo",
+      "readyForSprint": false,
+      "groomedAt": "2026-01-19",
+      "groomingNotes": "Depends on color palette for accent backgrounds."
+    },
+    {
+      "id": "UX-016",
+      "category": "ui",
+      "description": "Page animation system - Staggered entrance and transition effects",
+      "phase": 4,
+      "useCase": "design-refresh",
+      "priority": "should",
+      "steps": [
+        "Create fadeSlideUp keyframe animation in globals.css",
+        "Add .animate-in-stagger utility class with nth-child delays",
+        "Apply to dashboard stats grid on load",
+        "Apply to item list when filtering changes",
+        "Ensure reduced-motion preference disables animations",
+        "Test animation performance on low-end devices"
+      ],
+      "passes": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "Page elements animate in with staggered delays",
+        "Animation duration is 400ms or less per element",
+        "prefers-reduced-motion disables all animations",
+        "No layout shift during animation",
+        "Animation code respects existing reduced-motion CSS",
+        "Performance remains smooth (60fps) on mobile"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-19",
+      "groomingNotes": "Ready. CSS-only implementation, no dependencies."
+    },
+    {
+      "id": "UX-017",
+      "category": "ui",
+      "description": "ItemCard visual refinements - State borders and image overlays",
+      "phase": 4,
+      "useCase": "design-refresh",
+      "priority": "should",
+      "steps": [
+        "Add state-specific left border accent to ItemCard",
+        "Add subtle gradient overlay to item thumbnails",
+        "Implement hover:scale effect on thumbnail images",
+        "Improve selection state visual feedback",
+        "Add subtle background tint based on item state",
+        "Test with multi-select mode enabled"
+      ],
+      "passes": false,
+      "dependencies": [
+        "UX-013"
+      ],
+      "acceptanceCriteria": [
+        "ACTIVE items have emerald left border accent",
+        "IN_TRANSIT items have amber left border accent",
+        "STORED items have slate left border accent",
+        "Thumbnail images have subtle gradient overlay",
+        "Hover scales thumbnail image smoothly",
+        "Selection state is clearly distinguishable"
+      ],
+      "status": "todo",
+      "readyForSprint": false,
+      "groomedAt": "2026-01-19",
+      "groomingNotes": "Depends on color palette for semantic colors."
+    },
+    {
+      "id": "UX-018",
+      "category": "ui",
+      "description": "Empty state illustrations - Memorable visual moments",
+      "phase": 4,
+      "useCase": "design-refresh",
+      "priority": "could",
+      "steps": [
+        "Design layered illustration composition for empty states",
+        "Add radial gradient background behind icon",
+        "Include decorative elements (sparkles, dashed borders)",
+        "Create consistent empty state component",
+        "Apply to dashboard, items list, containers list",
+        "Add subtle pulse animation to decorative elements"
+      ],
+      "passes": false,
+      "dependencies": [
+        "UX-013",
+        "UX-016"
+      ],
+      "acceptanceCriteria": [
+        "Empty states use layered visual composition",
+        "Radial gradient creates depth and focus",
+        "Decorative elements add visual interest",
+        "Empty state component is reusable across pages",
+        "Animations respect reduced-motion preference",
+        "Empty states feel welcoming, not sterile"
+      ],
+      "status": "todo",
+      "readyForSprint": false,
+      "groomedAt": "2026-01-19",
+      "groomingNotes": "Depends on color palette and animation system."
+    },
+    {
+      "id": "UX-019",
+      "category": "ui",
+      "description": "Background atmosphere - Subtle gradient mesh texture",
+      "phase": 4,
+      "useCase": "design-refresh",
+      "priority": "could",
+      "steps": [
+        "Add radial gradient mesh to body background",
+        "Use complementary colors at 20-30% opacity",
+        "Position gradients at opposite corners",
+        "Test visibility in both light and dark modes",
+        "Ensure gradients don't interfere with content readability",
+        "Verify performance impact is minimal"
+      ],
+      "passes": false,
+      "dependencies": [
+        "UX-013"
+      ],
+      "acceptanceCriteria": [
+        "Background has subtle gradient mesh effect",
+        "Gradients complement primary color palette",
+        "Dark mode has appropriate gradient adjustments",
+        "Text readability is unaffected",
+        "No performance regression from gradient rendering",
+        "Effect is subtle, not distracting"
+      ],
+      "status": "todo",
+      "readyForSprint": false,
+      "groomedAt": "2026-01-19",
+      "groomingNotes": "Depends on color palette for gradient colors."
+    },
+    {
+      "id": "UX-020",
+      "category": "ui",
+      "description": "Design polish quick wins - Shadows, corners, and micro-interactions",
+      "phase": 4,
+      "useCase": "design-refresh",
+      "priority": "should",
+      "steps": [
+        "Update stat cards with shadow-lg and hover:shadow-xl",
+        "Change card border-radius from rounded-lg to rounded-2xl",
+        "Add backdrop-blur-sm to navbar for glass effect",
+        "Increase progress bar height from h-2 to h-3",
+        "Add hover scale effect to clickable cards",
+        "Audit and apply consistent spacing throughout"
+      ],
+      "passes": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "Stat cards have enhanced shadow depth",
+        "Cards use softer, larger border radius",
+        "Navbar has backdrop blur glass effect",
+        "Progress bars have increased visual weight",
+        "Hover states provide tactile feedback",
+        "Spacing is consistent across all pages"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-19",
+      "groomingNotes": "Quick wins bundle. Low effort, high polish impact."
     }
   ]
 }
