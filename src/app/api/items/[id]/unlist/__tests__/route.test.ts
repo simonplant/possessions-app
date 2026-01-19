@@ -93,7 +93,7 @@ describe('POST /api/items/[id]/unlist', () => {
     const request = createPostRequest(`/api/items/${TEST_ITEM_ID}/unlist`, {
       notes: 'Decided to keep it',
     });
-    const response = await POST(request, { params: Promise.resolve({ id: TEST_ITEM_ID }) });
+    await POST(request, { params: Promise.resolve({ id: TEST_ITEM_ID }) });
 
     expect(mockInventoryService.unlistItem).toHaveBeenCalledWith(
       expect.objectContaining({ notes: 'Decided to keep it' })

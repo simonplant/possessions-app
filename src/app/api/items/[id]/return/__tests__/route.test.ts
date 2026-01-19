@@ -144,7 +144,7 @@ describe('POST /api/items/[id]/return', () => {
     const request = createPostRequest(`/api/items/${TEST_ITEM_ID}/return`, {
       notes: 'Returned in good condition',
     });
-    const response = await POST(request, { params: Promise.resolve({ id: TEST_ITEM_ID }) });
+    await POST(request, { params: Promise.resolve({ id: TEST_ITEM_ID }) });
 
     expect(mockInventoryService.returnItem).toHaveBeenCalledWith(
       expect.objectContaining({

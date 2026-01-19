@@ -119,7 +119,7 @@ describe('GET /api/items/[id]/history', () => {
     });
     const response = await GET(request, { params: Promise.resolve({ id: TEST_ITEM_ID }) });
 
-    const { status, data } = await parseResponse(response);
+    const { status } = await parseResponse(response);
     expect(status).toBe(200);
     expect(mockInventoryService.getItemHistoryPaginated).toHaveBeenCalledWith(
       TEST_ITEM_ID,

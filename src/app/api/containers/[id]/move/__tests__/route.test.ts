@@ -147,7 +147,7 @@ describe('POST /api/containers/[id]/move', () => {
       toBuildingId: TEST_BUILDING_ID,
       evidencePhotoUrl: 'https://example.com/photo.jpg',
     });
-    const response = await POST(request, { params: Promise.resolve({ id: TEST_CONTAINER_ID }) });
+    await POST(request, { params: Promise.resolve({ id: TEST_CONTAINER_ID }) });
 
     expect(mockInventoryService.moveContainer).toHaveBeenCalledWith(
       expect.objectContaining({

@@ -219,7 +219,7 @@ describe('POST /api/containers/batch-create', () => {
     const request = createPostRequest('/api/containers/batch-create', {
       items: [{ name: 'Packed Item' }],
     });
-    const response = await POST(request);
+    await POST(request);
 
     expect(mockInventoryService.createItemWithHistory).toHaveBeenCalledWith(
       expect.objectContaining({

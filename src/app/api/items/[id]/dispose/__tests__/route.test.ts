@@ -97,7 +97,7 @@ describe('POST /api/items/[id]/dispose', () => {
       reason: 'Expired',
       notes: 'Past warranty date',
     });
-    const response = await POST(request, { params: Promise.resolve({ id: TEST_ITEM_ID }) });
+    await POST(request, { params: Promise.resolve({ id: TEST_ITEM_ID }) });
 
     expect(mockInventoryService.disposeItem).toHaveBeenCalledWith(
       expect.objectContaining({ notes: 'Past warranty date' })

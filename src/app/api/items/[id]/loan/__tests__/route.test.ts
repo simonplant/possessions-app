@@ -131,7 +131,7 @@ describe('POST /api/items/[id]/loan', () => {
       loanedTo: 'Bob',
       notes: 'Return before the party',
     });
-    const response = await POST(request, { params: Promise.resolve({ id: TEST_ITEM_ID }) });
+    await POST(request, { params: Promise.resolve({ id: TEST_ITEM_ID }) });
 
     expect(mockInventoryService.loanItem).toHaveBeenCalledWith(
       expect.objectContaining({

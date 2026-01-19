@@ -201,7 +201,7 @@ describe('/api/containers/[id]', () => {
         currentBuildingId: TEST_BUILDING_ID,
         currentLocationId: TEST_LOCATION_ID,
       });
-      const response = await PUT(request, { params: Promise.resolve({ id: TEST_CONTAINER_ID }) });
+      await PUT(request, { params: Promise.resolve({ id: TEST_CONTAINER_ID }) });
 
       expect(mockInventoryService.updateContainer).toHaveBeenCalledWith(
         TEST_CONTAINER_ID,

@@ -113,7 +113,7 @@ describe('POST /api/items/[id]/donate', () => {
       recipient: 'Goodwill',
       notes: 'Dropped off at main location',
     });
-    const response = await POST(request, { params: Promise.resolve({ id: TEST_ITEM_ID }) });
+    await POST(request, { params: Promise.resolve({ id: TEST_ITEM_ID }) });
 
     expect(mockInventoryService.donateItem).toHaveBeenCalledWith(
       expect.objectContaining({ notes: 'Dropped off at main location' })

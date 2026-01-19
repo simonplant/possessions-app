@@ -240,7 +240,7 @@ describe('POST /api/items/[id]/verify', () => {
       status: 'confirmed',
       evidencePhotoUrl: 'https://example.com/photo.jpg',
     });
-    const response = await POST(request, { params: Promise.resolve({ id: TEST_ITEM_ID }) });
+    await POST(request, { params: Promise.resolve({ id: TEST_ITEM_ID }) });
 
     expect(mockDataCurrencyService.recordVerification).toHaveBeenCalledWith(
       expect.objectContaining({

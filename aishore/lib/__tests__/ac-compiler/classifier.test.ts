@@ -13,7 +13,7 @@ import {
   requiresManual,
   getSuggestedTestFile,
 } from '../../ac-compiler/classifier';
-import type { ACType, TestStrategy } from '../../ac-compiler/types';
+import type { ACType as _ACType, TestStrategy as _TestStrategy } from '../../ac-compiler/types';
 
 describe('AC Classifier', () => {
   describe('classifyAC', () => {

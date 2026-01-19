@@ -248,7 +248,7 @@ describe('POST /api/items/[id]/move', () => {
       toBuildingId: TEST_BUILDING_ID,
       notes: 'Moved for renovation',
     });
-    const response = await POST(request, { params: Promise.resolve({ id: TEST_ITEM_ID }) });
+    await POST(request, { params: Promise.resolve({ id: TEST_ITEM_ID }) });
 
     expect(mockInventoryService.moveItem).toHaveBeenCalledWith(
       expect.objectContaining({ notes: 'Moved for renovation' })

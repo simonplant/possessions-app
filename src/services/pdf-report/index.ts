@@ -29,8 +29,8 @@ declare module 'jspdf' {
  */
 export interface PDFReportOptions {
   userId: string;
-  scope?: 'all' | 'building' | 'category';
-  buildingId?: string;
+  scope?: 'all' | 'location' | 'category';
+  locationId?: string;
   category?: string;
   dateFrom?: string;
   dateTo?: string;
@@ -46,7 +46,7 @@ export interface PDFReportSummary {
   totalValue: number;
   totalDocuments: number;
   itemsByCategory: Record<string, number>;
-  itemsByBuilding: Record<string, number>;
+  itemsByLocation: Record<string, number>;
   documentsByType: Record<string, number>;
   generatedAt: Date;
 }
@@ -61,8 +61,8 @@ interface ReportItem {
   value: string | null;
   state: string;
   images: string[] | null;
-  buildingName: string | null;
   locationName: string | null;
+  areaName: string | null;
   containerName: string | null;
   notes: string | null;
   lastVerifiedAt: Date | null;
@@ -106,11 +106,11 @@ export class PDFReportService {
    * Build filter conditions from options
    */
   private buildFilterConditions(options: PDFReportOptions): SQL[] {
-    const { userId, scope, buildingId, category, dateFrom, dateTo } = options;
+    const { userId, scope, locationId, category, dateFrom, dateTo } = options;
     const conditions: SQL[] = [eq(items.userId, userId)];
 
-    if (scope === 'building' && buildingId) {
-      conditions.push(eq(items.currentBuildingId, buildingId));
+    if (scope === 'location' && locationId) {
+      conditions.push(eq(items.currentLocationId, locationId));
     }
 
     if (scope === 'category' && category) {
@@ -164,7 +164,7 @@ export class PDFReportService {
     const userItems = await this.db.query.items.findMany({
       where: eq(items.userId, userId),
       with: {
-        currentBuilding: true,
+        currentLocation: true,
       },
     });
 
@@ -186,7 +186,7 @@ export class PDFReportService {
     const userItems = await this.db.query.items.findMany({
       where: and(...conditions),
       with: {
-        currentBuilding: true,
+        currentLocation: true,
       },
     });
 
@@ -214,13 +214,13 @@ export class PDFReportService {
     userItems: Array<{
       category: string | null;
       value: string | null;
-      currentBuilding: { name: string } | null;
+      currentLocation: { name: string } | null;
     }>,
     userDocs: Array<{ documentType: string }> = []
   ): PDFReportSummary {
     // Calculate statistics
     const itemsByCategory: Record<string, number> = {};
-    const itemsByBuilding: Record<string, number> = {};
+    const itemsByLocation: Record<string, number> = {};
     const documentsByType: Record<string, number> = {};
     let totalValue = 0;
 
@@ -229,9 +229,9 @@ export class PDFReportService {
       const category = item.category || 'Uncategorized';
       itemsByCategory[category] = (itemsByCategory[category] || 0) + 1;
 
-      // Building breakdown
-      const building = item.currentBuilding?.name || 'Unknown Location';
-      itemsByBuilding[building] = (itemsByBuilding[building] || 0) + 1;
+      // Location breakdown
+      const location = item.currentLocation?.name || 'Unknown Location';
+      itemsByLocation[location] = (itemsByLocation[location] || 0) + 1;
 
       // Total value
       if (item.value) {
@@ -250,7 +250,7 @@ export class PDFReportService {
       totalValue,
       totalDocuments: userDocs.length,
       itemsByCategory,
-      itemsByBuilding,
+      itemsByLocation,
       documentsByType,
       generatedAt: new Date(),
     };
@@ -282,8 +282,8 @@ export class PDFReportService {
    */
   private buildLocationPath(item: ReportItem): string {
     const parts: string[] = [];
-    if (item.buildingName) parts.push(item.buildingName);
     if (item.locationName) parts.push(item.locationName);
+    if (item.areaName) parts.push(item.areaName);
     if (item.containerName) parts.push(`[${item.containerName}]`);
     return parts.join(' > ') || 'Unknown Location';
   }
@@ -308,8 +308,8 @@ export class PDFReportService {
     const userItems = await this.db.query.items.findMany({
       where: and(...conditions),
       with: {
-        currentBuilding: true,
         currentLocation: true,
+        currentArea: true,
         currentContainer: true,
       },
       orderBy: (items, { asc }) => [asc(items.name)],
@@ -325,8 +325,8 @@ export class PDFReportService {
       value: item.value,
       state: item.state,
       images: item.images,
-      buildingName: item.currentBuilding?.name || null,
       locationName: item.currentLocation?.name || null,
+      areaName: item.currentArea?.name || null,
       containerName: item.currentContainer?.name || null,
       notes: item.notes,
       lastVerifiedAt: item.lastVerifiedAt,
@@ -334,14 +334,14 @@ export class PDFReportService {
 
     onProgress?.({ current: 50, total: 100, phase: 'generating' });
 
-    // Group items by building for organized display
-    const itemsByBuilding: Record<string, ReportItem[]> = {};
+    // Group items by location for organized display
+    const itemsByLocation: Record<string, ReportItem[]> = {};
     for (const item of reportItems) {
-      const building = item.buildingName || 'Unknown Location';
-      if (!itemsByBuilding[building]) {
-        itemsByBuilding[building] = [];
+      const location = item.locationName || 'Unknown Location';
+      if (!itemsByLocation[location]) {
+        itemsByLocation[location] = [];
       }
-      itemsByBuilding[building].push(item);
+      itemsByLocation[location].push(item);
     }
 
     // Create PDF document
@@ -368,39 +368,39 @@ export class PDFReportService {
 
     // === INVENTORY BY LOCATION ===
     let currentY = 0;
-    const buildings = Object.keys(itemsByBuilding).sort();
-    let buildingsProcessed = 0;
+    const locationKeys = Object.keys(itemsByLocation).sort();
+    let locationsProcessed = 0;
 
-    for (const building of buildings) {
-      const buildingItems = itemsByBuilding[building];
+    for (const location of locationKeys) {
+      const locationItems = itemsByLocation[location];
 
-      // Add new page for each building
+      // Add new page for each location
       doc.addPage();
       currentY = margin;
 
-      // Building header
+      // Location header
       doc.setFontSize(16);
       doc.setFont('helvetica', 'bold');
-      doc.text(building, margin, currentY);
+      doc.text(location, margin, currentY);
       currentY += 8;
 
-      // Item count for this building
+      // Item count for this location
       doc.setFontSize(10);
       doc.setFont('helvetica', 'normal');
       doc.setTextColor(100, 100, 100);
-      doc.text(`${buildingItems.length} items`, margin, currentY);
+      doc.text(`${locationItems.length} items`, margin, currentY);
       doc.setTextColor(0, 0, 0);
       currentY += 10;
 
       // Create table data
-      const tableHead = [['Name', 'Category', 'Location', 'Value', 'Status']];
-      const tableBody = buildingItems.map((item) => [
+      const tableHead = [['Name', 'Category', 'Area', 'Value', 'Status']];
+      const tableBody = locationItems.map((item) => [
         item.name,
         item.category || '-',
-        item.locationName
+        item.areaName
           ? item.containerName
-            ? `${item.locationName} > ${item.containerName}`
-            : item.locationName
+            ? `${item.areaName} > ${item.containerName}`
+            : item.areaName
           : '-',
         item.value ? this.formatCurrency(parseFloat(item.value)) : '-',
         item.state,
@@ -435,13 +435,13 @@ export class PDFReportService {
         },
       });
 
-      buildingsProcessed++;
-      const progress = 70 + Math.floor((buildingsProcessed / buildings.length) * 25);
+      locationsProcessed++;
+      const progress = 70 + Math.floor((locationsProcessed / locationKeys.length) * 25);
       onProgress?.({ current: progress, total: 100, phase: 'generating' });
     }
 
     // Handle empty inventory
-    if (buildings.length === 0) {
+    if (locationKeys.length === 0) {
       doc.addPage();
       doc.setFontSize(14);
       doc.setFont('helvetica', 'normal');
@@ -649,17 +649,17 @@ export class PDFReportService {
     doc.setFont('helvetica', 'bold');
     doc.text('Items by Location', margin, locationY);
 
-    const locations = Object.entries(summary.itemsByBuilding).sort((a, b) => b[1] - a[1]);
+    const locationEntries = Object.entries(summary.itemsByLocation).sort((a, b) => b[1] - a[1]);
     let locY = locationY + 12;
-    for (const [location, count] of locations.slice(0, 8)) {
+    for (const [locationEntry, countValue] of locationEntries.slice(0, 8)) {
       doc.setFontSize(10);
       doc.setFont('helvetica', 'normal');
-      doc.text(`${location}: ${count} items`, margin + 5, locY);
+      doc.text(`${locationEntry}: ${countValue} items`, margin + 5, locY);
       locY += 8;
     }
-    if (locations.length > 8) {
+    if (locationEntries.length > 8) {
       doc.setTextColor(100, 100, 100);
-      doc.text(`... and ${locations.length - 8} more locations`, margin + 5, locY);
+      doc.text(`... and ${locationEntries.length - 8} more locations`, margin + 5, locY);
       doc.setTextColor(0, 0, 0);
     }
 

@@ -105,7 +105,7 @@ describe('POST /api/items/[id]/sold', () => {
       soldPrice: 75,
       notes: 'Sold via Facebook Marketplace',
     });
-    const response = await POST(request, { params: Promise.resolve({ id: TEST_ITEM_ID }) });
+    await POST(request, { params: Promise.resolve({ id: TEST_ITEM_ID }) });
 
     expect(mockInventoryService.markItemSold).toHaveBeenCalledWith(
       expect.objectContaining({ notes: 'Sold via Facebook Marketplace' })
