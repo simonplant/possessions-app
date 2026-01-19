@@ -30,6 +30,15 @@ aiShore provides an "onshore AI development team" that autonomously implements b
 # Architecture review
 ./aishore/bin/architect.sh
 
+# Product Owner - backlog grooming with user value lens
+./aishore/bin/product-owner.sh --groom
+
+# Product Owner - sprint review from user perspective
+./aishore/bin/product-owner.sh --review
+
+# Product Owner - evolve PRODUCT.md based on learnings
+./aishore/bin/product-owner.sh --evolve
+
 # View sprint metrics
 ./aishore/bin/metrics.sh
 ```
@@ -41,13 +50,15 @@ aishore/
 ├── bin/                      # Executable scripts
 │   ├── aishore.sh            # Main sprint orchestrator
 │   ├── architect.sh          # Architecture review script
+│   ├── product-owner.sh      # Product Owner agent (groom/review/evolve)
 │   └── metrics.sh            # Sprint metrics analyzer
 │
 ├── agents/                   # Agent prompt definitions
 │   ├── tech-lead.md          # Start, code review, close
 │   ├── developer.md          # Feature implementation
 │   ├── validator.md          # Validation, AC checking
-│   └── architect.md          # Strategic reviews
+│   ├── architect.md          # Strategic reviews
+│   └── product-owner.md      # User value, backlog grooming
 │
 ├── plan/                     # Backlog & sprint state
 │   ├── backlog.json          # Active work queue
@@ -71,13 +82,14 @@ aishore/
 - **jq** - JSON processor for backlog manipulation
 - **Bash 4+** - Shell script interpreter
 
-## The Team (3 Agents)
+## The Team (4 Agents)
 
-| Agent     | Model  | Responsibility                                        |
-|-----------|--------|-------------------------------------------------------|
-| Tech Lead | Opus   | Pre-flight, item selection, code review, sprint close |
-| Developer | Opus   | Implements features following acceptance criteria     |
-| Validator | Sonnet | Runs validation, checks AC, updates backlog           |
+| Agent         | Model  | Responsibility                                        |
+|---------------|--------|-------------------------------------------------------|
+| Tech Lead     | Opus   | Pre-flight, item selection, code review, sprint close |
+| Developer     | Opus   | Implements features following acceptance criteria     |
+| Validator     | Sonnet | Runs validation, checks AC, updates backlog           |
+| Product Owner | Opus   | User value alignment, backlog grooming, PRODUCT.md    |
 
 ## The Flow (4 Gates)
 
@@ -131,6 +143,56 @@ Sprint flow adapts based on item size:
 | XS/S | Start → Implement → Validate → Close                    | Code review |
 | M    | Start → Implement → Code Review → Validate → Close      | -           |
 | L/XL | Start → Design → Review → Implement → Review → Validate | -           |
+
+## Product Owner Agent
+
+The Product Owner agent ensures the team builds the right things, in the right order, for the right reasons. It draws intelligence from `docs/PRODUCT.md` as its primary source of truth.
+
+### Three Modes
+
+| Mode     | Command                              | Purpose                                    |
+|----------|--------------------------------------|--------------------------------------------|
+| Groom    | `./aishore/bin/product-owner.sh --groom`  | Align backlog with user value and PRODUCT.md |
+| Review   | `./aishore/bin/product-owner.sh --review` | Evaluate sprint value delivery             |
+| Evolve   | `./aishore/bin/product-owner.sh --evolve` | Update PRODUCT.md based on learnings       |
+
+### Groom Mode (`--groom`)
+
+Reviews the backlog for:
+- Priority alignment with PRODUCT.md principles
+- User value clarity (not just "add feature X" but "users can Y")
+- Gaps between backlog and PRODUCT.md use cases
+- Items that need splitting, refinement, or research
+
+**Modifies**: `backlog.json` (priorities, acceptance criteria, grooming notes)
+
+### Review Mode (`--review`)
+
+Evaluates recent sprints for:
+- User problems actually solved
+- Progress toward "Winning Moments" defined in PRODUCT.md
+- UX gaps even in technically complete items
+- Learnings that should inform future work
+
+**Read-only**: No file modifications
+
+### Evolve Mode (`--evolve`)
+
+Updates PRODUCT.md based on:
+- Patterns discovered through building
+- New user needs identified during implementation
+- Assumptions validated or invalidated
+- Priorities that shifted based on experience
+
+**Modifies**: `docs/PRODUCT.md`
+
+### Key Questions the PO Always Asks
+
+1. "Which user persona wants this?"
+2. "What's the user's job-to-be-done?"
+3. "How does this relate to our Winning Moments?"
+4. "Which PRODUCT.md principle does this serve?"
+5. "Would a user pay for this / tell a friend about this?"
 
 ## Backlog Format
 
