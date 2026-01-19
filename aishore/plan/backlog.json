@@ -2699,6 +2699,156 @@
       "groomedAt": "2026-01-19",
       "groomingNotes": "Quick wins bundle. Low effort, high polish impact.",
       "completedAt": "2026-01-19"
+    },
+    {
+      "id": "UX-021",
+      "category": "search",
+      "description": "Conversational search - Natural language 'Where is my X?' queries",
+      "phase": 1,
+      "useCase": "AI-first",
+      "priority": "must",
+      "steps": [
+        "Add conversational search input on search page with placeholder 'Where is my passport?'",
+        "Parse natural language queries to extract item name/description",
+        "Use existing ChatService for query interpretation",
+        "Return results with location context ('Your passport is in Office → Desk Drawer')",
+        "Fall back to standard search if query doesn't match conversational pattern",
+        "Add voice input button next to search field"
+      ],
+      "passes": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "Search accepts natural language like 'Where is my passport?'",
+        "Results show item with full location path",
+        "Voice input button triggers speech recognition",
+        "Standard keyword search still works",
+        "Mobile-optimized with large touch targets",
+        "All code passes TypeScript strict mode"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-19",
+      "groomingNotes": "Core PRODUCT.md principle. High priority for AI-first UX."
+    },
+    {
+      "id": "UX-022",
+      "category": "capture",
+      "description": "Voice + Quick Capture integration - Add voice input to QuickCaptureFlow",
+      "phase": 1,
+      "useCase": "AI-first",
+      "priority": "should",
+      "steps": [
+        "Add microphone button to QuickCaptureFlow after photo capture",
+        "Voice input captures item name and optional notes",
+        "Transcription pre-fills form fields",
+        "Visual feedback during recording (waveform or pulse)",
+        "Works alongside existing AI extraction",
+        "Fallback to manual input if speech recognition unavailable"
+      ],
+      "passes": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "Microphone button visible in Quick Capture flow",
+        "Voice input transcribes to item name field",
+        "Recording state shows visual feedback",
+        "Graceful fallback when speech API unavailable",
+        "Works on mobile browsers (Chrome, Safari)",
+        "All code passes TypeScript strict mode"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-19",
+      "groomingNotes": "Enhances core capture flow with hands-free option."
+    },
+    {
+      "id": "UX-023",
+      "category": "search",
+      "description": "Voice search button - Add speech input to search page",
+      "phase": 1,
+      "useCase": "AI-first",
+      "priority": "should",
+      "steps": [
+        "Add microphone icon button in search input field",
+        "Clicking triggers Web Speech API recognition",
+        "Transcribed text populates search field",
+        "Auto-submit after transcription complete",
+        "Show recording indicator during speech capture",
+        "Handle permission denied gracefully"
+      ],
+      "passes": false,
+      "dependencies": ["UX-021"],
+      "acceptanceCriteria": [
+        "Microphone button visible in search input",
+        "Speech recognition triggers on button click",
+        "Transcribed text appears in search field",
+        "Search auto-submits after transcription",
+        "Permission denied shows helpful message",
+        "All code passes TypeScript strict mode"
+      ],
+      "status": "todo",
+      "readyForSprint": false,
+      "groomedAt": "2026-01-19",
+      "groomingNotes": "Depends on UX-021 for conversational search foundation."
+    },
+    {
+      "id": "UX-024",
+      "category": "onboarding",
+      "description": "Homepage Quick Capture prominence - Guide new users to AI capture",
+      "phase": 1,
+      "useCase": "AI-first",
+      "priority": "must",
+      "steps": [
+        "Show prominent Quick Capture CTA on empty dashboard",
+        "Replace 'Add Item' link with 'Snap Your First Item' action",
+        "Add visual guide/animation pointing to Quick Capture button",
+        "Track first capture completion for onboarding progress",
+        "Show celebration/success state after first item captured",
+        "Offer 'Add another' or 'View item' after capture"
+      ],
+      "passes": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "Empty dashboard prominently features Quick Capture CTA",
+        "CTA uses engaging copy ('Snap Your First Item')",
+        "Visual guidance draws attention to capture button",
+        "First capture triggers celebration feedback",
+        "New users guided to AI flow, not manual form",
+        "All code passes TypeScript strict mode"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-19",
+      "groomingNotes": "Critical for new user activation. AI-first principle."
+    },
+    {
+      "id": "UX-025",
+      "category": "ui",
+      "description": "Verify page theme consistency - Replace hardcoded colors with theme variables",
+      "phase": 1,
+      "useCase": "design-refresh",
+      "priority": "should",
+      "steps": [
+        "Replace text-gray-900 with text-foreground in verify/page.tsx",
+        "Replace text-gray-600/500 with text-muted-foreground",
+        "Replace bg-white with bg-card",
+        "Replace shadow with shadow-md (consistent with other pages)",
+        "Audit other pages for similar hardcoded color issues",
+        "Test in both light and dark modes"
+      ],
+      "passes": true,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "Verify page uses theme color variables",
+        "Dark mode renders correctly on verify page",
+        "Visual consistency with other app pages",
+        "No hardcoded gray-* classes remain",
+        "All code passes TypeScript strict mode"
+      ],
+      "status": "done",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-19",
+      "groomingNotes": "Quick fix for theme consistency. Part of design system cleanup.",
+      "completedAt": "2026-01-19"
     }
   ]
 }

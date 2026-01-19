@@ -25,32 +25,32 @@ export default async function VerifyPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">Verification Queue</h1>
-          <p className="mt-2 text-gray-600">Verify your items are still where you think they are</p>
+          <h1 className="page-title">Verification Queue</h1>
+          <p className="mt-2 text-muted-foreground">Verify your items are still where you think they are</p>
         </div>
         <div className="text-right">
-          <div className="text-3xl font-bold text-blue-600">{qualityScore.score}</div>
-          <div className="text-sm text-gray-500">Data Quality Score</div>
+          <div className="text-3xl font-bold text-primary">{qualityScore.score}</div>
+          <div className="text-sm text-muted-foreground">Data Quality Score</div>
         </div>
       </div>
 
       {/* Stats */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="bg-white shadow rounded-lg p-4">
-          <div className="text-2xl font-bold text-gray-900">{qualityScore.totalItems}</div>
-          <div className="text-sm text-gray-500">Total Items</div>
+        <div className="bg-card border rounded-lg p-4">
+          <div className="text-2xl font-bold">{qualityScore.totalItems}</div>
+          <div className="text-sm text-muted-foreground">Total Items</div>
         </div>
-        <div className="bg-white shadow rounded-lg p-4">
+        <div className="bg-card border rounded-lg p-4">
           <div className="text-2xl font-bold text-green-600">{qualityScore.verifiedRecently}</div>
-          <div className="text-sm text-gray-500">Verified Recently</div>
+          <div className="text-sm text-muted-foreground">Verified Recently</div>
         </div>
-        <div className="bg-white shadow rounded-lg p-4">
+        <div className="bg-card border rounded-lg p-4">
           <div className="text-2xl font-bold text-yellow-600">{qualityScore.staleItems}</div>
-          <div className="text-sm text-gray-500">Need Verification</div>
+          <div className="text-sm text-muted-foreground">Need Verification</div>
         </div>
-        <div className="bg-white shadow rounded-lg p-4">
+        <div className="bg-card border rounded-lg p-4">
           <div className="text-2xl font-bold text-red-600">{qualityScore.unknownItems}</div>
-          <div className="text-sm text-gray-500">Unknown Location</div>
+          <div className="text-sm text-muted-foreground">Unknown Location</div>
         </div>
       </div>
 

@@ -38,130 +38,124 @@ export default async function MovesPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="space-y-6">
       {/* Header */}
-      <div className="bg-white border-b border-gray-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-          <div className="flex items-center justify-between">
-            <div>
-              <h1 className="text-3xl font-bold text-gray-900">Moving Projects</h1>
-              <p className="mt-1 text-gray-600">Track and manage your moves</p>
-              <p className="text-sm text-gray-500 mt-1">
-                {projects.length} active project{projects.length !== 1 ? 's' : ''}
-              </p>
-            </div>
-
-            <Link
-              href="/moves/new"
-              className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-medium shadow"
-            >
-              <Plus className="w-5 h-5" />
-              New Move
-            </Link>
-          </div>
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="page-title">Moving Projects</h1>
+          <p className="mt-1 text-muted-foreground">Track and manage your moves</p>
+          <p className="text-sm text-muted-foreground mt-1">
+            {projects.length} active project{projects.length !== 1 ? 's' : ''}
+          </p>
         </div>
+
+        <Link
+          href="/moves/new"
+          className="flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors font-medium shadow"
+        >
+          <Plus className="w-5 h-5" />
+          New Move
+        </Link>
       </div>
 
       {/* Projects Grid */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {projects.length === 0 ? (
-          <div className="text-center py-16 bg-white rounded-lg border-2 border-dashed border-gray-300">
-            <Truck className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-            <h2 className="text-xl font-semibold text-gray-900 mb-2">No moving projects yet</h2>
-            <p className="text-gray-600 mb-6">Create a project to start planning your move</p>
-            <Link
-              href="/moves/new"
-              className="inline-flex items-center gap-2 px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-medium"
-            >
-              <Plus className="w-5 h-5" />
-              Create Moving Project
-            </Link>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {projects.map((project) => {
-              const completedTasks = project.tasks?.filter((t) => t.isCompleted).length || 0;
-              const totalTasks = project.tasks?.length || 0;
-              const progress = totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0;
+      {projects.length === 0 ? (
+        <div className="text-center py-16 bg-card rounded-lg border-2 border-dashed">
+          <Truck className="w-16 h-16 text-muted-foreground mx-auto mb-4" />
+          <h2 className="text-xl font-semibold mb-2">No moving projects yet</h2>
+          <p className="text-muted-foreground mb-6">Create a project to start planning your move</p>
+          <Link
+            href="/moves/new"
+            className="inline-flex items-center gap-2 px-6 py-3 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors font-medium"
+          >
+            <Plus className="w-5 h-5" />
+            Create Moving Project
+          </Link>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {projects.map((project) => {
+            const completedTasks = project.tasks?.filter((t) => t.isCompleted).length || 0;
+            const totalTasks = project.tasks?.length || 0;
+            const progress = totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0;
 
-              return (
-                <Link
-                  key={project.id}
-                  href={`/moves/${project.id}`}
-                  className="block bg-white rounded-lg border border-gray-200 hover:border-blue-300 hover:shadow-md transition-all"
-                >
-                  {/* Card Header */}
-                  <div className="p-6 border-b border-gray-100">
-                    <div className="flex items-start justify-between mb-3">
-                      <div className="flex-1">
-                        <h3 className="font-semibold text-gray-900 text-lg">{project.name}</h3>
-                        <span
-                          className={`inline-block px-2 py-1 text-xs rounded-full mt-2 ${
-                            statusColors[project.status as keyof typeof statusColors]
-                          }`}
-                        >
-                          {statusLabels[project.status as keyof typeof statusLabels]}
-                        </span>
-                      </div>
-                      <Truck className="w-6 h-6 text-blue-600" />
+            return (
+              <Link
+                key={project.id}
+                href={`/moves/${project.id}`}
+                className="block bg-card rounded-lg border hover:border-primary/50 hover:shadow-md transition-all"
+              >
+                {/* Card Header */}
+                <div className="p-6 border-b">
+                  <div className="flex items-start justify-between mb-3">
+                    <div className="flex-1">
+                      <h3 className="font-semibold text-lg">{project.name}</h3>
+                      <span
+                        className={`inline-block px-2 py-1 text-xs rounded-full mt-2 ${
+                          statusColors[project.status as keyof typeof statusColors]
+                        }`}
+                      >
+                        {statusLabels[project.status as keyof typeof statusLabels]}
+                      </span>
                     </div>
+                    <Truck className="w-6 h-6 text-primary" />
+                  </div>
 
-                    {project.description && (
-                      <p className="text-sm text-gray-600 line-clamp-2">{project.description}</p>
+                  {project.description && (
+                    <p className="text-sm text-muted-foreground line-clamp-2">{project.description}</p>
+                  )}
+                </div>
+
+                {/* Card Body */}
+                <div className="p-6 space-y-4">
+                  {/* Locations */}
+                  <div className="space-y-2 text-sm">
+                    {project.fromBuilding && (
+                      <div className="flex items-center gap-2 text-muted-foreground">
+                        <MapPin className="w-4 h-4 flex-shrink-0" />
+                        <span className="truncate">From: {project.fromBuilding.name}</span>
+                      </div>
+                    )}
+                    {project.toBuilding && (
+                      <div className="flex items-center gap-2 text-muted-foreground">
+                        <MapPin className="w-4 h-4 flex-shrink-0" />
+                        <span className="truncate">To: {project.toBuilding.name}</span>
+                      </div>
                     )}
                   </div>
 
-                  {/* Card Body */}
-                  <div className="p-6 space-y-4">
-                    {/* Locations */}
-                    <div className="space-y-2 text-sm">
-                      {project.fromBuilding && (
-                        <div className="flex items-center gap-2 text-gray-600">
-                          <MapPin className="w-4 h-4 flex-shrink-0" />
-                          <span className="truncate">From: {project.fromBuilding.name}</span>
-                        </div>
-                      )}
-                      {project.toBuilding && (
-                        <div className="flex items-center gap-2 text-gray-600">
-                          <MapPin className="w-4 h-4 flex-shrink-0" />
-                          <span className="truncate">To: {project.toBuilding.name}</span>
-                        </div>
-                      )}
+                  {/* Move Date */}
+                  {project.moveDate && (
+                    <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                      <Calendar className="w-4 h-4" />
+                      <span>Move Date: {new Date(project.moveDate).toLocaleDateString()}</span>
                     </div>
+                  )}
 
-                    {/* Move Date */}
-                    {project.moveDate && (
-                      <div className="flex items-center gap-2 text-sm text-gray-600">
-                        <Calendar className="w-4 h-4" />
-                        <span>Move Date: {new Date(project.moveDate).toLocaleDateString()}</span>
+                  {/* Progress */}
+                  {totalTasks > 0 && (
+                    <div>
+                      <div className="flex items-center justify-between text-sm mb-2">
+                        <span className="text-muted-foreground">Progress</span>
+                        <span className="font-medium">{progress}%</span>
                       </div>
-                    )}
-
-                    {/* Progress */}
-                    {totalTasks > 0 && (
-                      <div>
-                        <div className="flex items-center justify-between text-sm mb-2">
-                          <span className="text-gray-600">Progress</span>
-                          <span className="font-medium text-gray-900">{progress}%</span>
-                        </div>
-                        <div className="w-full bg-gray-200 rounded-full h-2">
-                          <div
-                            className="bg-blue-600 h-2 rounded-full transition-all"
-                            style={{ width: `${progress}%` }}
-                          />
-                        </div>
-                        <p className="text-xs text-gray-500 mt-1">
-                          {completedTasks} of {totalTasks} tasks completed
-                        </p>
+                      <div className="w-full bg-muted rounded-full h-2">
+                        <div
+                          className="bg-primary h-2 rounded-full transition-all"
+                          style={{ width: `${progress}%` }}
+                        />
                       </div>
-                    )}
-                  </div>
-                </Link>
-              );
-            })}
-          </div>
-        )}
-      </div>
+                      <p className="text-xs text-muted-foreground mt-1">
+                        {completedTasks} of {totalTasks} tasks completed
+                      </p>
+                    </div>
+                  )}
+                </div>
+              </Link>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }

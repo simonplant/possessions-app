@@ -139,14 +139,14 @@ export default function ChatPage() {
   return (
     <div className="flex flex-col h-[calc(100vh-8rem)]">
       <div className="mb-4">
-        <h1 className="text-3xl font-bold text-gray-900">Ask About Your Stuff</h1>
-        <p className="mt-2 text-gray-600">
+        <h1 className="page-title">Ask About Your Stuff</h1>
+        <p className="mt-2 text-muted-foreground">
           Natural language search powered by AI with real-time inventory lookup
         </p>
       </div>
 
       {/* Chat Messages */}
-      <div className="flex-1 bg-white shadow rounded-lg overflow-hidden flex flex-col">
+      <div className="flex-1 bg-card border rounded-lg overflow-hidden flex flex-col">
         <div className="flex-1 overflow-y-auto p-4 space-y-4">
           {messages.map((message, index) => (
             <div
@@ -155,13 +155,13 @@ export default function ChatPage() {
             >
               <div
                 className={`max-w-3xl rounded-2xl px-4 py-3 ${
-                  message.role === 'user' ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-900'
+                  message.role === 'user' ? 'bg-primary text-primary-foreground' : 'bg-muted text-foreground'
                 }`}
               >
                 <div className="flex items-start space-x-3">
                   <div
                     className={`flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center ${
-                      message.role === 'user' ? 'bg-blue-500' : 'bg-gray-200'
+                      message.role === 'user' ? 'bg-primary/80' : 'bg-muted-foreground/20'
                     }`}
                   >
                     <span className="text-sm">{message.role === 'user' ? '👤' : '🤖'}</span>
@@ -171,14 +171,14 @@ export default function ChatPage() {
 
                     {/* Item Links for Navigation */}
                     {message.itemLinks && message.itemLinks.length > 0 && (
-                      <div className="mt-3 pt-3 border-t border-gray-200">
-                        <p className="text-xs text-gray-500 mb-2">View items:</p>
+                      <div className="mt-3 pt-3 border-t border-border">
+                        <p className="text-xs text-muted-foreground mb-2">View items:</p>
                         <div className="flex flex-wrap gap-2">
                           {message.itemLinks.slice(0, 5).map((link) => (
                             <Link
                               key={link.itemId}
                               href={link.url}
-                              className="inline-flex items-center px-3 py-1.5 bg-blue-50 hover:bg-blue-100 rounded-lg text-xs text-blue-700 border border-blue-200 transition-colors"
+                              className="inline-flex items-center px-3 py-1.5 bg-primary/10 hover:bg-primary/20 rounded-lg text-xs text-primary border border-primary/20 transition-colors"
                             >
                               <Package className="w-3 h-3 mr-1.5" />
                               {link.itemName}
@@ -186,7 +186,7 @@ export default function ChatPage() {
                             </Link>
                           ))}
                           {message.itemLinks.length > 5 && (
-                            <span className="inline-flex items-center px-2 py-1 text-xs text-gray-500">
+                            <span className="inline-flex items-center px-2 py-1 text-xs text-muted-foreground">
                               +{message.itemLinks.length - 5} more
                             </span>
                           )}
@@ -196,13 +196,13 @@ export default function ChatPage() {
 
                     {/* Tools Used Indicator */}
                     {message.toolsUsed && message.toolsUsed.length > 0 && (
-                      <div className="mt-3 pt-3 border-t border-gray-200">
-                        <p className="text-xs text-gray-500 mb-2">Tools used:</p>
+                      <div className="mt-3 pt-3 border-t border-border">
+                        <p className="text-xs text-muted-foreground mb-2">Tools used:</p>
                         <div className="flex flex-wrap gap-2">
                           {[...new Set(message.toolsUsed)].map((tool, idx) => (
                             <span
                               key={idx}
-                              className="inline-flex items-center px-2 py-1 bg-white rounded-full text-xs text-gray-600 border border-gray-200"
+                              className="inline-flex items-center px-2 py-1 bg-card rounded-full text-xs text-muted-foreground border"
                             >
                               <span className="mr-1">{getToolIcon(tool)}</span>
                               {formatToolName(tool)}
@@ -219,24 +219,24 @@ export default function ChatPage() {
 
           {loading && (
             <div className="flex justify-start">
-              <div className="max-w-3xl rounded-2xl px-4 py-3 bg-gray-100">
+              <div className="max-w-3xl rounded-2xl px-4 py-3 bg-muted">
                 <div className="flex items-center space-x-3">
-                  <div className="flex-shrink-0 w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center">
+                  <div className="flex-shrink-0 w-8 h-8 rounded-full bg-muted-foreground/20 flex items-center justify-center">
                     <span className="text-sm">🤖</span>
                   </div>
                   <div className="flex items-center space-x-2">
-                    <span className="text-sm text-gray-500">Searching your inventory</span>
+                    <span className="text-sm text-muted-foreground">Searching your inventory</span>
                     <div className="flex space-x-1">
                       <div
-                        className="w-2 h-2 bg-blue-400 rounded-full animate-bounce"
+                        className="w-2 h-2 bg-primary rounded-full animate-bounce"
                         style={{ animationDelay: '0ms' }}
                       ></div>
                       <div
-                        className="w-2 h-2 bg-blue-400 rounded-full animate-bounce"
+                        className="w-2 h-2 bg-primary rounded-full animate-bounce"
                         style={{ animationDelay: '150ms' }}
                       ></div>
                       <div
-                        className="w-2 h-2 bg-blue-400 rounded-full animate-bounce"
+                        className="w-2 h-2 bg-primary rounded-full animate-bounce"
                         style={{ animationDelay: '300ms' }}
                       ></div>
                     </div>
@@ -251,16 +251,16 @@ export default function ChatPage() {
 
         {/* Quick Actions - Show only when no conversation */}
         {messages.length === 1 && (
-          <div className="px-4 py-3 border-t border-gray-100 bg-gray-50">
-            <p className="text-xs text-gray-500 mb-2">Quick actions:</p>
+          <div className="px-4 py-3 border-t bg-muted/50">
+            <p className="text-xs text-muted-foreground mb-2">Quick actions:</p>
             <div className="flex flex-wrap gap-2">
               {quickActions.map((action, idx) => (
                 <button
                   key={idx}
                   onClick={() => setInput(action.query)}
-                  className="inline-flex items-center px-3 py-2 bg-white border border-gray-200 rounded-lg text-sm text-gray-700 hover:bg-gray-50 hover:border-gray-300 transition-colors"
+                  className="inline-flex items-center px-3 py-2 bg-card border rounded-lg text-sm text-foreground hover:bg-accent transition-colors"
                 >
-                  <action.icon className="w-4 h-4 mr-2 text-gray-400" />
+                  <action.icon className="w-4 h-4 mr-2 text-muted-foreground" />
                   {action.label}
                 </button>
               ))}
@@ -269,7 +269,7 @@ export default function ChatPage() {
         )}
 
         {/* Input Form */}
-        <div className="border-t border-gray-200 p-4 bg-white">
+        <div className="border-t p-4 bg-card">
           <form onSubmit={handleSubmit} className="flex space-x-3">
             <input
               type="text"
@@ -277,12 +277,12 @@ export default function ChatPage() {
               onChange={(e) => setInput(e.target.value)}
               placeholder="Ask about your possessions..."
               disabled={loading}
-              className="flex-1 px-4 py-3 border border-gray-300 rounded-xl text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-100"
+              className="flex-1 px-4 py-3 border rounded-xl bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent disabled:bg-muted"
             />
             <button
               type="submit"
               disabled={loading || !input.trim()}
-              className="px-6 py-3 bg-blue-600 text-white rounded-xl hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              className="px-6 py-3 bg-primary text-primary-foreground rounded-xl hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-primary disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             >
               {loading ? (
                 <span className="flex items-center">

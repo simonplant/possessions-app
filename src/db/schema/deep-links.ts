@@ -6,6 +6,7 @@ import {
   boolean,
   integer,
   jsonb,
+  uuid,
 } from 'drizzle-orm/pg-core';
 import { users } from './users';
 import { partners } from './integrations';
@@ -127,7 +128,7 @@ export const generatedDeepLinks = pgTable('generated_deep_links', {
 
   // Inventory context (optional)
   // Stores item data at time of link creation for attribution
-  itemId: text('item_id').references(() => items.id, { onDelete: 'set null' }),
+  itemId: uuid('item_id').references(() => items.id, { onDelete: 'set null' }),
   inventoryContext: jsonb('inventory_context').$type<{
     itemName?: string;
     category?: string;

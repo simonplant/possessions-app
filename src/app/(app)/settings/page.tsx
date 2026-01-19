@@ -209,7 +209,7 @@ export default function SettingsPage() {
           color: 'text-yellow-600',
         };
       case 'offline':
-        return { icon: <CloudOff className="h-5 w-5" />, label: 'Offline', color: 'text-gray-500' };
+        return { icon: <CloudOff className="h-5 w-5" />, label: 'Offline', color: 'text-muted-foreground' };
     }
   };
 
