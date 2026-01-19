@@ -49,7 +49,7 @@ export function PendingActionsNotification({
   onActionHandled,
 }: PendingActionsNotificationProps) {
   const [actions, setActions] = useState<PendingAction[]>(initialActions || []);
-  const [loading, setLoading] = useState(!initialActions);
+  const [isLoading, setIsLoading] = useState(!initialActions);
   const [processing, setProcessing] = useState<string | null>(null);
 
   useEffect(() => {
@@ -68,7 +68,7 @@ export function PendingActionsNotification({
     } catch (error) {
       logError(error, { componentName: 'PendingActionsNotification', userAction: 'fetchPendingActions' });
     } finally {
-      setLoading(false);
+      setIsLoading(false);
     }
   };
 
@@ -155,7 +155,7 @@ export function PendingActionsNotification({
     }
   };
 
-  if (loading) {
+  if (isLoading) {
     return (
       <Card>
         <CardHeader className="flex flex-row items-center gap-2 pb-2">
