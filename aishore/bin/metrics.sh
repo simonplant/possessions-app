@@ -6,41 +6,38 @@ set -e
 #
 # Usage: ./aishore/bin/metrics.sh
 
-# Directory setup - aishore is self-contained
+# ============================================================================
+# SETUP
+# ============================================================================
+
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 AISHORE_ROOT="$(dirname "$SCRIPT_DIR")"
 PROJECT_ROOT="$(dirname "$AISHORE_ROOT")"
+
+# Source shared library
+source "$AISHORE_ROOT/lib/common.sh"
+
+# Directories
 PLAN_DIR="$AISHORE_ROOT/plan"
 LOG_DIR="$PLAN_DIR/.logs"
 
-# Colors
-CYAN='\033[0;36m'
-GREEN='\033[0;32m'
-YELLOW='\033[1;33m'
-NC='\033[0m'
+# ============================================================================
+# MAIN
+# ============================================================================
 
-header() {
-    echo ""
-    echo -e "${CYAN}=== $1 ===${NC}"
-    echo ""
-}
+# Check dependencies (just jq for metrics - no claude needed)
+require_command "jq" "brew install jq / apt install jq" || exit 1
 
-# Check dependencies
-if ! command -v jq &> /dev/null; then
-    echo "Error: jq is required but not installed."
-    exit 1
-fi
-
-header "SPRINT METRICS REPORT"
-echo "Generated: $(date)"
+log_header "SPRINT METRICS REPORT" "$COLOR_CYAN"
+echo "Generated: $(iso_timestamp)"
 echo "Project: $PROJECT_ROOT"
 
 # Current sprint metrics
-header "CURRENT SPRINT"
+log_subheader "CURRENT SPRINT"
 if [[ -f "$PLAN_DIR/sprint.json" ]]; then
-    sprint_id=$(jq -r '.sprintId' "$PLAN_DIR/sprint.json")
-    status=$(jq -r '.status' "$PLAN_DIR/sprint.json")
-    goal=$(jq -r '.goal' "$PLAN_DIR/sprint.json")
+    sprint_id=$(json_get "$PLAN_DIR/sprint.json" ".sprintId" "none")
+    status=$(json_get "$PLAN_DIR/sprint.json" ".status" "unknown")
+    goal=$(json_get "$PLAN_DIR/sprint.json" ".goal" "none")
 
     echo "Sprint: $sprint_id"
     echo "Status: $status"
@@ -60,25 +57,25 @@ else
 fi
 
 # Backlog health
-header "BACKLOG HEALTH"
+log_subheader "BACKLOG HEALTH"
 if [[ -f "$PLAN_DIR/backlog.json" ]]; then
-    active=$(jq '[.items[]] | length' "$PLAN_DIR/backlog.json")
+    active=$(json_count "$PLAN_DIR/backlog.json" ".items[]")
     ready=$(jq '[.items[] | select(.readyForSprint == true)] | length' "$PLAN_DIR/backlog.json")
-    bugs=$(jq '[.items[]] | length' "$PLAN_DIR/bugs.json" 2>/dev/null || echo "0")
-    done=$(wc -l < "$PLAN_DIR/archive/done.jsonl" 2>/dev/null || echo "0")
+    bugs=$(json_count "$PLAN_DIR/bugs.json" ".items[]")
+    done=$(wc -l < "$PLAN_DIR/archive/done.jsonl" 2>/dev/null | tr -d ' ' || echo "0")
 
     echo "Active items: $active"
     echo "Bugs/debt: $bugs"
     echo "Completed: $done"
-    echo -e "Ready for sprint: ${GREEN}$ready${NC}"
+    echo -e "Ready for sprint: ${COLOR_GREEN}$ready${COLOR_NC}"
 
     if [[ $ready -lt 3 ]]; then
-        echo -e "${YELLOW}WARNING: Ready buffer low (<3). Consider running grooming.${NC}"
+        log_warning "Ready buffer low (<3). Consider running grooming."
     fi
 fi
 
 # Agent performance
-header "AGENT PERFORMANCE (Last 20 runs)"
+log_subheader "AGENT PERFORMANCE (Last 20 runs)"
 if [[ -f "$LOG_DIR/agent-runs.log" && -s "$LOG_DIR/agent-runs.log" ]]; then
     echo "Agent         | Avg Time | Runs"
     echo "--------------|----------|-----"
@@ -103,10 +100,10 @@ else
 fi
 
 # Cycle time trends (from sprint history)
-header "CYCLE TIME TRENDS"
+log_subheader "CYCLE TIME TRENDS"
 SPRINTS_FILE="$PLAN_DIR/archive/sprints.jsonl"
 if [[ -f "$SPRINTS_FILE" && -s "$SPRINTS_FILE" ]]; then
-    count=$(wc -l < "$SPRINTS_FILE")
+    count=$(wc -l < "$SPRINTS_FILE" | tr -d ' ')
     avg=$(jq -s '[.[].cycleMinutes | select(. != null)] | add / length | floor' "$SPRINTS_FILE")
     min=$(jq -s '[.[].cycleMinutes | select(. != null)] | min' "$SPRINTS_FILE")
     max=$(jq -s '[.[].cycleMinutes | select(. != null)] | max' "$SPRINTS_FILE")
@@ -122,8 +119,8 @@ else
     echo "No sprint history yet"
 fi
 
-# Size estimation accuracy (future enhancement)
-header "SIZE ESTIMATION"
+# Size estimation accuracy
+log_subheader "SIZE ESTIMATION"
 echo "Current item size:"
 if [[ -f "$PLAN_DIR/sprint.json" ]] && jq -e '.item' "$PLAN_DIR/sprint.json" > /dev/null 2>&1; then
     jq -r '.item | "\(.size // "unestimated"): \(.id)"' "$PLAN_DIR/sprint.json"
@@ -132,18 +129,18 @@ else
 fi
 
 # Summary recommendations
-header "RECOMMENDATIONS"
+log_subheader "RECOMMENDATIONS"
 if [[ -f "$PLAN_DIR/backlog.json" ]]; then
     ready=$(jq '[.items[] | select(.readyForSprint == true)] | length' "$PLAN_DIR/backlog.json")
 
     if [[ $ready -lt 3 ]]; then
-        echo "- Run backlog grooming: npm run aishore:groom"
+        echo "- Run backlog grooming: ./aishore/bin/aishore.sh --groom"
     fi
 
     if [[ $ready -ge 3 ]]; then
-        echo -e "- Ready buffer healthy (${GREEN}$ready items${NC})"
+        echo -e "- Ready buffer healthy (${COLOR_GREEN}$ready items${COLOR_NC})"
     fi
 fi
 
 echo ""
-echo "Run 'npm run aishore' to start next sprint"
+echo "Run './aishore/bin/aishore.sh' to start next sprint"
