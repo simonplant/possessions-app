@@ -18,6 +18,7 @@ import { DataCurrencyScoreCard } from '@/components/DataCurrencyScoreCard';
 import { DraftsAttentionCard } from '@/components/DraftsAttentionCard';
 import { MoveRemindersSection } from '@/components/MoveRemindersSection';
 import { QuickCaptureWrapper } from '@/components/QuickCaptureWrapper';
+import { SmartAlertsCard } from '@/components/SmartAlertsCard';
 
 export default async function Dashboard() {
   const session = await auth();
@@ -191,6 +192,9 @@ export default async function Dashboard() {
 
       {/* PROMPT-001: Move Date Reminder Prompts */}
       <MoveRemindersSection initialReminders={moveReminders} />
+
+      {/* AI-ASSIST-001: Smart AI Alerts */}
+      <SmartAlertsCard maxDisplay={3} />
 
       {/* Stats Grid */}
       <section

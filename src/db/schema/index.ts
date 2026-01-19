@@ -52,4 +52,7 @@ export * from './ai-analytics';
 // Documents (B5-001)
 export * from './documents';
 
+// Proactive AI Alerts (AI-ASSIST-001)
+export * from './alerts';
+
 export * from './relations';

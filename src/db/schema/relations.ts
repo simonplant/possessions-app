@@ -16,6 +16,7 @@ import {
   householdActivity,
 } from './households';
 import { documents } from './documents';
+import { alerts, userAlertPreferences } from './alerts';
 
 // User relations
 export const usersRelations = relations(users, ({ many }) => ({
@@ -28,6 +29,8 @@ export const usersRelations = relations(users, ({ many }) => ({
   ownedHouseholds: many(households),
   householdMemberships: many(householdMembers),
   householdActivity: many(householdActivity),
+  alerts: many(alerts),
+  alertPreferences: many(userAlertPreferences),
 }));
 
 // Item relations
@@ -203,6 +206,21 @@ export const householdActivityRelations = relations(householdActivity, ({ one })
   }),
   actor: one(users, {
     fields: [householdActivity.actorId],
+    references: [users.id],
+  }),
+}));
+
+// Alerts relations (AI-ASSIST-001)
+export const alertsRelations = relations(alerts, ({ one }) => ({
+  user: one(users, {
+    fields: [alerts.userId],
+    references: [users.id],
+  }),
+}));
+
+export const userAlertPreferencesRelations = relations(userAlertPreferences, ({ one }) => ({
+  user: one(users, {
+    fields: [userAlertPreferences.userId],
     references: [users.id],
   }),
 }));
