@@ -96,7 +96,7 @@ export const DELETE = withAuth<RouteParams>(async (request: NextRequest, { userI
     return ApiError.forbidden('Only admins can remove members');
   }
 
-  const result = await householdService.removeMember({
+  const result = await householdService.deleteMember({
     householdId,
     memberId,
     actorId: userId,

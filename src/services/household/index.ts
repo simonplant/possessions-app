@@ -372,7 +372,7 @@ export class HouseholdService {
   /**
    * Remove a member from household
    */
-  async removeMember(input: {
+  async deleteMember(input: {
     householdId: string;
     memberId: string;
     actorId: string;
@@ -430,7 +430,7 @@ export class HouseholdService {
       return { success: false, error: 'Owner cannot leave. Transfer ownership or delete the household.' };
     }
 
-    return this.removeMember({
+    return this.deleteMember({
       householdId,
       memberId: userId,
       actorId: userId,

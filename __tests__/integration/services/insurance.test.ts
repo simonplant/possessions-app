@@ -290,14 +290,14 @@ describe('InsuranceService', () => {
       });
     });
 
-    describe('removeItemFromPolicy', () => {
+    describe('deleteItemFromPolicy', () => {
       it('should remove item from policy', async () => {
         await insuranceService.assignItemToPolicy({
           itemId: testItemId,
           policyId: testPolicyId,
         });
 
-        const result = await insuranceService.removeItemFromPolicy(testItemId, testPolicyId);
+        const result = await insuranceService.deleteItemFromPolicy(testItemId, testPolicyId);
 
         expect(result).toBe(true);
 

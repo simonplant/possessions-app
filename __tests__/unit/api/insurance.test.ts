@@ -22,7 +22,7 @@ jest.mock('@/lib/service-factory', () => ({
         updatePolicy: jest.fn(),
         deletePolicy: jest.fn(),
         assignItemToPolicy: jest.fn(),
-        removeItemFromPolicy: jest.fn(),
+        deleteItemFromPolicy: jest.fn(),
         generateInventoryReport: jest.fn(),
         getCoverageGaps: jest.fn(),
         calculateReplacementCost: jest.fn(),
@@ -291,7 +291,7 @@ describe('Insurance API', () => {
 
     it('should remove item from policy', async () => {
       (getMockedInsuranceService().getPolicy as jest.Mock).mockResolvedValue({ id: mockPolicyId });
-      (getMockedInsuranceService().removeItemFromPolicy as jest.Mock).mockResolvedValue(true);
+      (getMockedInsuranceService().deleteItemFromPolicy as jest.Mock).mockResolvedValue(true);
 
       const request = new NextRequest(
         `http://localhost/api/insurance/policies/test-id/items?itemId=${mockItemId}`,

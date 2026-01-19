@@ -398,7 +398,7 @@ describe('HouseholdService', () => {
     });
 
     it('should remove member successfully', async () => {
-      const result = await service.removeMember({
+      const result = await service.deleteMember({
         householdId: 'household-1',
         memberId: 'member-1',
         actorId: 'admin-1',
@@ -408,7 +408,7 @@ describe('HouseholdService', () => {
     });
 
     it('should prevent removing the owner', async () => {
-      const result = await service.removeMember({
+      const result = await service.deleteMember({
         householdId: 'household-1',
         memberId: 'owner-1',
         actorId: 'admin-1',
@@ -427,7 +427,7 @@ describe('HouseholdService', () => {
         }),
       });
 
-      const result = await service.removeMember({
+      const result = await service.deleteMember({
         householdId: 'household-1',
         memberId: 'non-existent',
         actorId: 'admin-1',

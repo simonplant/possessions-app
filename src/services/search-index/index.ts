@@ -213,14 +213,14 @@ export class SearchIndexService {
   /**
    * Remove an item from the search index
    */
-  async removeFromIndex(itemId: string): Promise<void> {
+  async deleteFromIndex(itemId: string): Promise<void> {
     await this.db.delete(searchIndex).where(eq(searchIndex.itemId, itemId));
   }
 
   /**
    * Remove multiple items from the index
    */
-  async removeFromIndexBatch(itemIds: string[]): Promise<void> {
+  async deleteFromIndexBatch(itemIds: string[]): Promise<void> {
     if (itemIds.length === 0) return;
     await this.db.delete(searchIndex).where(inArray(searchIndex.itemId, itemIds));
   }

@@ -210,9 +210,9 @@ describe('SearchIndexService', () => {
     });
   });
 
-  describe('removeFromIndex', () => {
+  describe('deleteFromIndex', () => {
     it('should remove item from index', async () => {
-      await service.removeFromIndex('item-1');
+      await service.deleteFromIndex('item-1');
 
       expect(mockDb.delete).toHaveBeenCalled();
     });

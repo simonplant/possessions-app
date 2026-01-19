@@ -62,7 +62,7 @@ export const DELETE = withAuth<{ id: string }>(async (request, { userId }, param
     return ApiError.notFound('Policy');
   }
 
-  await insuranceService.removeItemFromPolicy(itemId, policyId);
+  await insuranceService.deleteItemFromPolicy(itemId, policyId);
 
   return NextResponse.json({ success: true });
 });

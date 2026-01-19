@@ -423,7 +423,7 @@ export class ProjectsService {
   /**
    * Remove an item from a project
    */
-  async removeItemFromProject(
+  async deleteItemFromProject(
     projectId: string,
     itemId: string,
     actorId?: string

@@ -141,7 +141,7 @@ export function addToSyncQueue(
 /**
  * Remove an entry from the sync queue
  */
-export function removeFromSyncQueue(entryId: string): void {
+export function deleteFromSyncQueue(entryId: string): void {
   const queue = getSyncQueue();
   const filtered = queue.filter((e) => e.id !== entryId);
   saveSyncQueue(filtered);
@@ -390,7 +390,7 @@ export class SyncService {
     }
 
     // Remove successfully processed entries
-    processedIds.forEach((id) => removeFromSyncQueue(id));
+    processedIds.forEach((id) => deleteFromSyncQueue(id));
 
     this.syncInProgress = false;
     const newState = getSyncState();

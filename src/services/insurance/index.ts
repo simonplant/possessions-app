@@ -195,7 +195,7 @@ export class InsuranceService {
   /**
    * Remove an item from a policy
    */
-  async removeItemFromPolicy(itemId: string, policyId: string): Promise<boolean> {
+  async deleteItemFromPolicy(itemId: string, policyId: string): Promise<boolean> {
     await this.db
       .delete(itemInsurance)
       .where(and(eq(itemInsurance.itemId, itemId), eq(itemInsurance.policyId, policyId)));

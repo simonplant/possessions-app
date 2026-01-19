@@ -7,7 +7,7 @@ import {
   getSyncQueue,
   saveSyncQueue,
   addToSyncQueue,
-  removeFromSyncQueue,
+  deleteFromSyncQueue,
   getSyncState,
   updateSyncState,
   getSyncConflicts,
@@ -116,7 +116,7 @@ describe('SyncService', () => {
     it('should remove entry from queue by ID', () => {
       const entry = addToSyncQueue('item', 'item-123', 'create', { name: 'Test' });
 
-      removeFromSyncQueue(entry.id);
+      deleteFromSyncQueue(entry.id);
 
       const queue = getSyncQueue();
       expect(queue).toHaveLength(0);

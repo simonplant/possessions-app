@@ -433,11 +433,11 @@ describe('InsuranceService', () => {
     });
   });
 
-  describe('removeItemFromPolicy', () => {
+  describe('deleteItemFromPolicy', () => {
     it('removes item from policy and returns true', async () => {
       mockDb.where.mockResolvedValue({ rowCount: 1 });
 
-      const result = await service.removeItemFromPolicy('item-1', 'policy-1');
+      const result = await service.deleteItemFromPolicy('item-1', 'policy-1');
 
       expect(result).toBe(true);
       expect(mockDb.delete).toHaveBeenCalled();
@@ -446,7 +446,7 @@ describe('InsuranceService', () => {
     it('returns true even if assignment does not exist', async () => {
       mockDb.where.mockResolvedValue({ rowCount: 0 });
 
-      const result = await service.removeItemFromPolicy('item-1', 'policy-1');
+      const result = await service.deleteItemFromPolicy('item-1', 'policy-1');
 
       expect(result).toBe(true);
     });

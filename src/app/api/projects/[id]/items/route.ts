@@ -110,7 +110,7 @@ export const DELETE = withAuth<RouteParams>(async (request: NextRequest, { userI
     return ApiError.badRequest('Missing required query parameter: itemId');
   }
 
-  const result = await projectsService.removeItemFromProject(params!.id, itemId, userId);
+  const result = await projectsService.deleteItemFromProject(params!.id, itemId, userId);
 
   if (!result.success) {
     if (result.error === 'Item not in project') {
