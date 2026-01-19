@@ -2322,7 +2322,7 @@
         "Write unit tests for classifier (>90% coverage)",
         "Test against 20 real AC from backlog"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [],
       "acceptanceCriteria": [
         "Parser extracts metrics from AC text (timing, percentages, counts)",
@@ -2335,10 +2335,11 @@
         "All code passes TypeScript strict mode without errors",
         "Works with real AC from backlog.json items"
       ],
-      "status": "todo",
+      "status": "done",
       "readyForSprint": true,
       "groomedAt": "2026-01-19",
-      "groomingNotes": "Phase 1 of AC Compiler. No dependencies - ready to start."
+      "groomingNotes": "Phase 1 of AC Compiler. No dependencies - ready to start.",
+      "completedAt": "2026-01-19"
     },
     {
       "id": "AS-002-P2",

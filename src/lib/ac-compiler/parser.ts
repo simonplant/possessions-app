@@ -5,19 +5,15 @@
  * Identifies metrics, subjects, actions, and conditions.
  */
 
-import type {
-  ParsedAC,
-  ACToken,
-  ExtractedMetric,
-  MetricUnit,
-  ComparisonOperator,
-} from './types';
+import type { ParsedAC, ACToken, ExtractedMetric, MetricUnit } from './types';
 
 // === Pattern Definitions ===
 
 const METRIC_PATTERNS = {
-  // Timing: "in <500ms", "within 3 seconds", "under 200ms"
-  timing: /(?:in|within|under|less than|faster than)\s*[<>]?\s*(\d+(?:\.\d+)?)\s*(ms|milliseconds?|s|seconds?|minutes?|min)/gi,
+  // Timing: "in <500ms", "within 3 seconds", "under 200ms", "< 10 seconds"
+  timing: /(?:in|within|under|less than|faster than)?\s*[<>]\s*(\d+(?:\.\d+)?)\s*(ms|milliseconds?|s|seconds?|minutes?|min)/gi,
+  // Also match "in 3 seconds", "within 500ms" without < or >
+  timingAlt: /(?:in|within|under|less than|faster than)\s+(\d+(?:\.\d+)?)\s*(ms|milliseconds?|s|seconds?|minutes?|min)/gi,
 
   // Percentage: ">80%", "at least 90%", "minimum 80%"
   percentage: /(?:>|>=|at least|minimum|over|more than)\s*(\d+(?:\.\d+)?)\s*%/gi,
@@ -25,7 +21,7 @@ const METRIC_PATTERNS = {
   // Percentage less than: "<20%", "under 5%"
   percentageLess: /(?:<|<=|under|less than|below|maximum)\s*(\d+(?:\.\d+)?)\s*%/gi,
 
-  // Count: "at least 3", "maximum 10", "1-5 items"
+  // Count: "at least 3", "maximum 10"
   countMin: /(?:at least|minimum|more than)\s*(\d+)/gi,
   countMax: /(?:maximum|at most|up to|no more than)\s*(\d+)/gi,
   countExact: /(?:exactly|precisely)\s*(\d+)/gi,
@@ -160,19 +156,41 @@ export function parseACList(criteria: string[]): ParsedAC[] {
 export function extractMetrics(text: string): ExtractedMetric[] {
   const metrics: ExtractedMetric[] = [];
 
-  // Timing metrics
+  // Timing metrics (with < or >)
+  const timingValues = new Set<number>();
   for (const match of text.matchAll(METRIC_PATTERNS.timing)) {
     const value = parseFloat(match[1]);
     const unitRaw = match[2].toLowerCase();
     const unit = normalizeTimeUnit(unitRaw);
     const valueInMs = convertToMs(value, unit);
 
-    metrics.push({
-      value: valueInMs,
-      unit: 'ms',
-      comparison: '<',
-      context: 'timing',
-    });
+    if (!timingValues.has(valueInMs)) {
+      timingValues.add(valueInMs);
+      metrics.push({
+        value: valueInMs,
+        unit: 'ms',
+        comparison: '<',
+        context: 'timing',
+      });
+    }
+  }
+
+  // Timing metrics (without < or >, like "within 3 seconds")
+  for (const match of text.matchAll(METRIC_PATTERNS.timingAlt)) {
+    const value = parseFloat(match[1]);
+    const unitRaw = match[2].toLowerCase();
+    const unit = normalizeTimeUnit(unitRaw);
+    const valueInMs = convertToMs(value, unit);
+
+    if (!timingValues.has(valueInMs)) {
+      timingValues.add(valueInMs);
+      metrics.push({
+        value: valueInMs,
+        unit: 'ms',
+        comparison: '<',
+        context: 'timing',
+      });
+    }
   }
 
   // Percentage (greater than)
@@ -195,8 +213,14 @@ export function extractMetrics(text: string): ExtractedMetric[] {
     });
   }
 
-  // Count (minimum)
+  // Count (minimum) - skip if it's part of a percentage (e.g., "at least 90%")
   for (const match of text.matchAll(METRIC_PATTERNS.countMin)) {
+    // Check if this number is followed by % (skip percentage contexts)
+    const matchEnd = match.index! + match[0].length;
+    const afterMatch = text.slice(matchEnd).trimStart();
+    if (afterMatch.startsWith('%')) {
+      continue; // Skip, this is a percentage not a count
+    }
     metrics.push({
       value: parseInt(match[1]),
       unit: 'count',
@@ -205,8 +229,13 @@ export function extractMetrics(text: string): ExtractedMetric[] {
     });
   }
 
-  // Count (maximum)
+  // Count (maximum) - skip if it's part of a percentage
   for (const match of text.matchAll(METRIC_PATTERNS.countMax)) {
+    const matchEnd = match.index! + match[0].length;
+    const afterMatch = text.slice(matchEnd).trimStart();
+    if (afterMatch.startsWith('%')) {
+      continue; // Skip, this is a percentage not a count
+    }
     metrics.push({
       value: parseInt(match[1]),
       unit: 'count',

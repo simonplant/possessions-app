@@ -1439,7 +1439,7 @@
         "Add cleanup for event listeners if using useEffect",
         "Add unit test for cleanup behavior"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [],
       "acceptanceCriteria": [
         "No unused useCallback in useSwipeGestureRef",
@@ -1447,10 +1447,10 @@
         "Hook works as intended for consumers",
         "Unit test verifies listener cleanup on unmount"
       ],
-      "status": "todo",
-      "readyForSprint": true,
+      "status": "done",
+      "readyForSprint": false,
       "groomedAt": "2026-01-18",
-      "groomingNotes": "CRITICAL BUG. S item. Listeners never attached - dead code or broken hook."
+      "groomingNotes": "COMPLETED in sprint-108 on 2026-01-19."
     },
     {
       "id": "FIX-010",

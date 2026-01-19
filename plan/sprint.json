@@ -1,42 +1,10 @@
 {
-  "sprintId": "sprint-108",
-  "startedAt": "2026-01-19T17:45:00Z",
+  "sprintId": null,
+  "startedAt": null,
   "completedAt": null,
-  "status": "in_progress",
-  "goal": "Fix broken useSwipeGestureRef hook - listeners are never attached due to unused useCallback",
-  "item": {
-    "id": "FIX-009",
-    "title": "Fix useSwipeGestureRef - useCallback result never used",
-    "description": "Review useSwipeGestureRef hook in src/hooks/useSwipeGesture.ts. Determine if hook should auto-attach listeners (convert to useEffect) or remove dead code if consumers should attach manually. Add cleanup for event listeners if using useEffect. Add unit test for cleanup behavior.",
-    "sourceBacklog": "bugs.json",
-    "size": "S",
-    "steps": [
-      "Review useSwipeGestureRef hook in src/hooks/useSwipeGesture.ts",
-      "Determine if hook should auto-attach listeners (convert to useEffect)",
-      "Or remove dead code if consumers should attach manually",
-      "Add cleanup for event listeners if using useEffect",
-      "Add unit test for cleanup behavior"
-    ],
-    "acceptanceCriteria": [
-      "No unused useCallback in useSwipeGestureRef",
-      "Event listeners properly attached and cleaned up",
-      "Hook works as intended for consumers",
-      "Unit test verifies listener cleanup on unmount"
-    ],
-    "status": "review",
-    "attempts": 0,
-    "maxAttempts": 2,
-    "rejectionNotes": null,
-    "selectedAt": "2026-01-19T17:45:00Z",
-    "startedAt": "2026-01-19T11:53:15-07:00",
-    "completedAt": null,
-    "cycleTimeMinutes": null
-  },
-  "flow": [
-    "start",
-    "implement",
-    "validate",
-    "close"
-  ],
-  "notes": "Critical bug - swipe gesture listeners never attached, hook is dead code or broken"
+  "status": "idle",
+  "goal": null,
+  "item": null,
+  "flow": [],
+  "notes": null
 }
