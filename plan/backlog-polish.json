@@ -1251,6 +1251,415 @@
       "readyForSprint": true,
       "groomedAt": "2026-01-12",
       "groomingNotes": "Low impact on speed, high impact on maintainability. 1h effort."
+    },
+    {
+      "id": "FIX-001",
+      "category": "bugfix",
+      "description": "Fix hardcoded colors in LocationJourneyTimeline",
+      "phase": 8,
+      "useCase": null,
+      "priority": "should",
+      "steps": [
+        "Replace bg-white with bg-background in LocationJourneyTimeline.tsx",
+        "Replace text-gray-900 with text-foreground",
+        "Replace other hardcoded colors with theme variables",
+        "Test dark mode appearance"
+      ],
+      "passes": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "No hardcoded color classes (bg-white, text-gray-*, etc.)",
+        "All colors use theme variables per CLAUDE.md styling conventions",
+        "Component renders correctly in light mode",
+        "Component renders correctly in dark mode"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-18",
+      "groomingNotes": "Critical. XS item. From tech lead review - violates styling conventions."
+    },
+    {
+      "id": "FIX-002",
+      "category": "bugfix",
+      "description": "Fix memory leak in useLongPress hook",
+      "phase": 8,
+      "useCase": null,
+      "priority": "should",
+      "steps": [
+        "Add useEffect cleanup to clear timerRef on unmount",
+        "Add onContextMenu handler to prevent context menu on long press",
+        "Test component unmount during active long press"
+      ],
+      "passes": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "timerRef cleared on component unmount",
+        "No memory leaks when component unmounts during long press",
+        "Context menu prevented on touch devices",
+        "Unit test verifies cleanup behavior"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-18",
+      "groomingNotes": "Critical. XS item. Memory leak identified in tech lead review."
+    },
+    {
+      "id": "FIX-003",
+      "category": "bugfix",
+      "description": "Replace console.warn with centralized logging in SyncService",
+      "phase": 8,
+      "useCase": null,
+      "priority": "should",
+      "steps": [
+        "Replace console.warn on lines 802 and 806 with logWarning",
+        "Add proper context (componentName, metadata) to log calls",
+        "Review other console.* calls in SyncService"
+      ],
+      "passes": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "No console.warn calls in SyncService",
+        "All warnings use centralized logWarning from error-logger",
+        "Log entries include proper context per CLAUDE.md"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-18",
+      "groomingNotes": "Critical. XS item. Violates error logging policy."
+    },
+    {
+      "id": "FIX-004",
+      "category": "testing",
+      "description": "Add HistoryService mock to API test utilities",
+      "phase": 8,
+      "useCase": null,
+      "priority": "should",
+      "steps": [
+        "Add createMockHistoryService to src/lib/test-utils/api-route.ts",
+        "Include logEvent, getItemHistory, getLocationJourney methods",
+        "Document usage in test utilities"
+      ],
+      "passes": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "createMockHistoryService factory exists",
+        "Mock includes all commonly used HistoryService methods",
+        "Mock can be imported and used in API route tests"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-18",
+      "groomingNotes": "Critical. S item. Required for proper API route testing per Truth Over Time principle."
+    },
+    {
+      "id": "FIX-005",
+      "category": "refactor",
+      "description": "Deduplicate staleness calculation in DataCurrencyService",
+      "phase": 8,
+      "useCase": null,
+      "priority": "could",
+      "steps": [
+        "Identify duplicate logic in calculateStalenessScore and calculateStalenessScoreFromData",
+        "Refactor public method to delegate to private method",
+        "Add unit tests to verify behavior unchanged"
+      ],
+      "passes": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "No duplicate staleness calculation logic",
+        "Single source of truth for scoring algorithm",
+        "All existing tests still pass"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-18",
+      "groomingNotes": "Medium priority. S item. Code duplication identified in tech lead review."
+    },
+    {
+      "id": "FIX-006",
+      "category": "bugfix",
+      "description": "Add error state UI to LocationJourneyTimeline",
+      "phase": 8,
+      "useCase": null,
+      "priority": "could",
+      "steps": [
+        "Add error state to component state",
+        "Display error message when fetch fails",
+        "Add retry button to allow user recovery",
+        "Test error rendering"
+      ],
+      "passes": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "Failed fetch shows user-friendly error message",
+        "Retry button allows user to reload data",
+        "Error state styled consistently with app",
+        "Component test covers error state"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-18",
+      "groomingNotes": "Medium priority. S item. Currently silently shows empty state on error."
+    },
+    {
+      "id": "FIX-007",
+      "category": "testing",
+      "description": "Add SyncService class method tests",
+      "phase": 8,
+      "useCase": null,
+      "priority": "could",
+      "steps": [
+        "Add tests for SyncService.resolveConflict method",
+        "Add tests for network status handling (online/offline transitions)",
+        "Add integration test for sync flow with mock API",
+        "Fix misleading test comment on line 73"
+      ],
+      "passes": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "SyncService.resolveConflict has unit tests",
+        "Network status transitions tested",
+        "Test comment on line 73 accurately describes test behavior",
+        "At least 80% coverage on sync conflict code paths"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-18",
+      "groomingNotes": "Medium priority. M item. Test coverage gap identified in tech lead review."
+    },
+    {
+      "id": "FIX-008",
+      "category": "documentation",
+      "description": "Update SyncService conflict resolution documentation",
+      "phase": 8,
+      "useCase": null,
+      "priority": "could",
+      "steps": [
+        "Update comments claiming 'last-write-wins' to accurately describe user resolution",
+        "Document actual conflict handling behavior",
+        "Add JSDoc to conflict-related methods"
+      ],
+      "passes": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "Code comments accurately describe conflict resolution approach",
+        "No misleading 'last-write-wins' comments",
+        "Conflict methods have clear JSDoc documentation"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-18",
+      "groomingNotes": "Low priority. XS item. Documentation inaccuracy found in review."
+    },
+    {
+      "id": "PERF-001",
+      "category": "performance",
+      "description": "Optimize duplicate detection to avoid O(n²) complexity",
+      "phase": 8,
+      "useCase": null,
+      "priority": "could",
+      "steps": [
+        "Analyze current O(n²) comparison in detectDuplicates",
+        "Implement indexing or hash-based comparison",
+        "Consider limiting scope to recent items or specific categories",
+        "Add performance benchmarks for large inventories"
+      ],
+      "passes": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "Duplicate detection scales better than O(n²)",
+        "Performance acceptable for 10,000+ items",
+        "Accuracy not compromised by optimization",
+        "Benchmark test documents performance characteristics"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-18",
+      "groomingNotes": "Architecture concern. L item. Won't scale for power users."
+    },
+    {
+      "id": "FIX-009",
+      "category": "bugfix",
+      "description": "Fix useSwipeGestureRef - useCallback result never used",
+      "phase": 8,
+      "useCase": null,
+      "priority": "must",
+      "steps": [
+        "Review useSwipeGestureRef hook in src/hooks/useSwipeGesture.ts",
+        "Determine if hook should auto-attach listeners (convert to useEffect)",
+        "Or remove dead code if consumers should attach manually",
+        "Add cleanup for event listeners if using useEffect",
+        "Add unit test for cleanup behavior"
+      ],
+      "passes": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "No unused useCallback in useSwipeGestureRef",
+        "Event listeners properly attached and cleaned up",
+        "Hook works as intended for consumers",
+        "Unit test verifies listener cleanup on unmount"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-18",
+      "groomingNotes": "CRITICAL BUG. S item. Listeners never attached - dead code or broken hook."
+    },
+    {
+      "id": "FIX-010",
+      "category": "bugfix",
+      "description": "Fix untracked timer in useKeyboardShortcuts",
+      "phase": 8,
+      "useCase": null,
+      "priority": "should",
+      "steps": [
+        "Add pendingKeyTimeoutRef to track setTimeout",
+        "Clear timeout in cleanup effect on unmount",
+        "Clear previous timeout when starting new one",
+        "Add unit test for cleanup"
+      ],
+      "passes": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "Timer stored in ref and cleared on unmount",
+        "No state updates on unmounted component",
+        "Previous timer cleared when new one starts",
+        "Unit test verifies cleanup"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-18",
+      "groomingNotes": "High priority. XS item. Can cause state updates on unmounted component."
+    },
+    {
+      "id": "FIX-011",
+      "category": "bugfix",
+      "description": "Fix hardcoded colors in CameraCapture component",
+      "phase": 8,
+      "useCase": null,
+      "priority": "should",
+      "steps": [
+        "Replace bg-gray-100 with bg-muted",
+        "Replace text-gray-700 with text-muted-foreground",
+        "Replace bg-white with bg-background",
+        "Replace hover:bg-gray-200 with hover:bg-accent",
+        "Test in light and dark modes"
+      ],
+      "passes": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "No hardcoded gray color classes",
+        "All colors use theme variables",
+        "Component works in light mode",
+        "Component works in dark mode"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-18",
+      "groomingNotes": "Medium priority. XS item. Core component violates styling conventions."
+    },
+    {
+      "id": "FIX-012",
+      "category": "bugfix",
+      "description": "Fix hardcoded colors in OfflineBanner component",
+      "phase": 8,
+      "useCase": null,
+      "priority": "should",
+      "steps": [
+        "Replace bg-gray-800/900 with bg-background or bg-card",
+        "Replace text-gray-300/400 with text-muted-foreground",
+        "Update conflict resolution UI colors",
+        "Test offline states in dark mode"
+      ],
+      "passes": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "No hardcoded gray color classes (10+ violations)",
+        "Offline banner visible in both themes",
+        "Conflict resolution UI readable in dark mode"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-18",
+      "groomingNotes": "Medium priority. S item. 10+ color violations in sync/offline UI."
+    },
+    {
+      "id": "FIX-013",
+      "category": "bugfix",
+      "description": "Fix hardcoded colors in ItemsList component",
+      "phase": 8,
+      "useCase": null,
+      "priority": "should",
+      "steps": [
+        "Replace bg-blue-50, border-blue-200 with bg-primary/10, border-primary",
+        "Replace border-gray-300, text-gray-900 with border, text-foreground",
+        "Replace bg-gray-50, divide-gray-200 with bg-muted, divide-border",
+        "Test list rendering in dark mode"
+      ],
+      "passes": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "No hardcoded color classes (11 violations)",
+        "List renders correctly in light mode",
+        "List renders correctly in dark mode",
+        "Selection states visible in both themes"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-18",
+      "groomingNotes": "Medium priority. S item. Main items list has 11 color violations."
+    },
+    {
+      "id": "FIX-014",
+      "category": "bugfix",
+      "description": "Add error state UI to ItemsList component",
+      "phase": 8,
+      "useCase": null,
+      "priority": "could",
+      "steps": [
+        "Add error state to component",
+        "Replace alert() with inline error message",
+        "Add retry button for failed bulk actions",
+        "Style error state with destructive theme colors"
+      ],
+      "passes": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "No browser alert() calls for errors",
+        "Error message displayed inline with retry option",
+        "Error styled consistently with app",
+        "User can recover from failed bulk actions"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-18",
+      "groomingNotes": "Medium priority. S item. Uses alert() instead of proper error UI."
+    },
+    {
+      "id": "REFACTOR-001",
+      "category": "refactor",
+      "description": "Extract shared scanner functionality",
+      "phase": 8,
+      "useCase": null,
+      "priority": "could",
+      "steps": [
+        "Create useScannerState hook for status management",
+        "Create useAudioFeedback hook for success/error sounds",
+        "Create ScannerLayout wrapper for shared UI elements",
+        "Refactor QRScanner, BarcodeScanner, NfcScanner to use shared code",
+        "Remove duplicate playSuccessSound implementations"
+      ],
+      "passes": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "Shared hooks extracted and documented",
+        "All 3 scanner components use shared code",
+        "No duplicate playSuccessSound implementations",
+        "All scanner functionality still works correctly"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-18",
+      "groomingNotes": "Low priority. M item. DRY improvement for scanner components."
     }
   ]
 }
