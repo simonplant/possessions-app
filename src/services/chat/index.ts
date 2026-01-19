@@ -3,6 +3,7 @@ import { Database } from '@/db/client';
 import { items, buildings, locations, containers } from '@/db/schema';
 import { eq, ilike, or, and } from 'drizzle-orm';
 import { logError } from '@/lib/error-logger';
+import { AI_MODELS } from '@/lib/ai-models';
 
 interface ChatMessage {
   role: 'user' | 'assistant';
@@ -613,7 +614,7 @@ Guidelines:
       // Initial request with timeout
       let response = await this.callWithTimeout(
         this.client.messages.create({
-          model: 'claude-3-5-sonnet-20241022',
+          model: AI_MODELS.CHAT,
           max_tokens: 2048,
           system: systemPrompt,
           tools,
@@ -661,7 +662,7 @@ Guidelines:
 
         response = await this.callWithTimeout(
           this.client.messages.create({
-            model: 'claude-3-5-sonnet-20241022',
+            model: AI_MODELS.CHAT,
             max_tokens: 2048,
             system: systemPrompt,
             tools,

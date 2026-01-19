@@ -34,8 +34,16 @@ CYAN='\033[0;36m'
 MAGENTA='\033[0;35m'
 NC='\033[0m'
 
-# Model
+# Models - update when new versions release
+# Check: https://docs.anthropic.com/en/docs/about-claude/models
+# Last reviewed: 2026-01-19
 MODEL_OPUS="claude-opus-4-5-20251101"
+MODEL_SONNET="claude-sonnet-4-20250514"
+
+# Agent model assignments
+MODEL_TECH_LEAD="$MODEL_OPUS"
+MODEL_DEVELOPER="$MODEL_OPUS"
+MODEL_VALIDATOR="$MODEL_SONNET"  # Sonnet sufficient for validation tasks
 
 # Flags
 QUICK_MODE=false
@@ -101,6 +109,75 @@ check_deps() {
 }
 
 # === JSON Helpers ===
+
+# Update source backlog to mark item as complete
+# Called after validation passes to ensure completion is tracked
+mark_item_complete() {
+    local item_id="$1"
+    local source_backlog="$2"
+    local completed_at="$(date -Iseconds)"
+
+    if [[ -z "$source_backlog" || ! -f "$PLAN_DIR/$source_backlog" ]]; then
+        log_warning "Cannot mark complete: source backlog not found: $source_backlog"
+        return 1
+    fi
+
+    log_agent "completion" "Marking $item_id complete in $source_backlog"
+
+    # Update the item in the source backlog
+    if atomic_json_update "$PLAN_DIR/$source_backlog" \
+        '(.items[] | select(.id == $id)) |= . + {passes: true, status: "done", completedAt: $ts}' \
+        --arg id "$item_id" --arg ts "$completed_at"; then
+        log_success "Item $item_id marked complete in $source_backlog"
+        return 0
+    else
+        log_warning "Failed to update $source_backlog for $item_id"
+        return 1
+    fi
+}
+
+# Archive a failed item for later analysis
+archive_failed_item() {
+    local item_id="$1"
+    local reason="$2"
+    local attempts="$3"
+    local source_backlog="$4"
+
+    local archive_file="$PLAN_DIR/archive/failed.jsonl"
+    local failed_at="$(date -Iseconds)"
+
+    # Get item title from sprint.json
+    local item_title
+    item_title=$(jq -r '.item.title // .item.description // "Unknown"' "$PLAN_DIR/sprint.json" 2>/dev/null)
+
+    # Create failed entry
+    local failed_entry
+    failed_entry=$(jq -n \
+        --arg id "$item_id" \
+        --arg title "$item_title" \
+        --arg reason "$reason" \
+        --argjson attempts "$attempts" \
+        --arg source "$source_backlog" \
+        --arg failedAt "$failed_at" \
+        '{
+            itemId: $id,
+            title: $title,
+            reason: $reason,
+            attempts: $attempts,
+            sourceBacklog: $source,
+            failedAt: $failedAt
+        }')
+
+    echo "$failed_entry" >> "$archive_file"
+    log_agent "archive" "Failed item archived: $item_id (reason: $reason)"
+
+    # Update source backlog with failure info (optional - keeps item in backlog but notes failure)
+    if [[ -n "$source_backlog" && -f "$PLAN_DIR/$source_backlog" ]]; then
+        atomic_json_update "$PLAN_DIR/$source_backlog" \
+            '(.items[] | select(.id == $id)) |= . + {lastFailedAt: $ts, lastFailureReason: $reason}' \
+            --arg id "$item_id" --arg ts "$failed_at" --arg reason "$reason" || true
+    fi
+}
 
 atomic_json_update() {
     local file="$1"
@@ -203,6 +280,16 @@ check_checkpoint() {
 
 # === Agent Runner ===
 
+get_agent_model() {
+    local agent_name="$1"
+    case "$agent_name" in
+        tech-lead) echo "$MODEL_TECH_LEAD" ;;
+        developer) echo "$MODEL_DEVELOPER" ;;
+        validator) echo "$MODEL_VALIDATOR" ;;
+        *) echo "$MODEL_OPUS" ;;  # Default to Opus
+    esac
+}
+
 run_agent() {
     local agent_name="$1"
     local mode="$2"
@@ -210,6 +297,7 @@ run_agent() {
 
     LAST_AGENT_OUTPUT=$(mktemp)
     local start_time=$(date +%s)
+    local agent_model=$(get_agent_model "$agent_name")
 
     local prompt_file="$AGENTS_DIR/${agent_name}.md"
 
@@ -232,10 +320,10 @@ $mode"
 $extra_context"
     fi
 
-    log_agent "$agent_name" "Starting (mode: $mode)"
+    log_agent "$agent_name" "Starting (mode: $mode, model: $agent_model)"
 
     env -u CLAUDECODE -u CLAUDE_CODE_ENTRYPOINT \
-        claude --model "$MODEL_OPUS" \
+        claude --model "$agent_model" \
         --permission-mode acceptEdits \
         --allowedTools "Bash(git:*),Edit,Write" \
         --output-format text \
@@ -247,7 +335,7 @@ $full_prompt" 2>&1 | tee "$LAST_AGENT_OUTPUT"
 
     local end_time=$(date +%s)
     local duration=$((end_time - start_time))
-    echo "$(date -Iseconds) | $agent_name | ${duration}s | $MODEL_OPUS | exit:$claude_exit" >> "$LOG_DIR/agent-runs.log"
+    echo "$(date -Iseconds) | $agent_name | ${duration}s | $agent_model | exit:$claude_exit" >> "$LOG_DIR/agent-runs.log"
 
     if [[ "$claude_exit" -ne 0 ]]; then
         log_warning "Agent $agent_name exited with code $claude_exit"
@@ -267,101 +355,30 @@ check_signal() {
         return 1
     fi
 
-    # Strip markdown formatting (backticks, code blocks) for cleaner matching
-    # Cache the cleaned output to avoid re-processing
+    # STRICT SIGNAL DETECTION (Tier 1 fix)
+    # Only accept the canonical <<SIGNAL:NAME>> format
+    # This prevents false positives from semantic patterns in code/discussion
+    #
+    # Agents MUST output signals in this exact format:
+    #   <<SIGNAL:START_COMPLETE>>
+    #   <<SIGNAL:IMPL_COMPLETE>>
+    #   <<SIGNAL:VALIDATION_PASS>>
+    #   etc.
+
+    # Check raw output first (signal might be outside code blocks)
+    if grep -qE "<<\s*SIGNAL\s*:\s*${signal_name}\s*>>" "$LAST_AGENT_OUTPUT" 2>/dev/null; then
+        return 0
+    fi
+
+    # Also check with markdown stripped (signal might be in formatted text)
     local clean_output
     clean_output=$(sed 's/`//g; s/```[a-z]*//g; s/```//g' "$LAST_AGENT_OUTPUT" 2>/dev/null)
 
-    # Primary check: exact signal format with flexible spacing
-    # Using here-string (<<<) is faster than echo | grep
     if grep -qE "<<\s*SIGNAL\s*:\s*${signal_name}\s*>>" <<< "$clean_output" 2>/dev/null; then
         return 0
     fi
 
-    # Check XML-style signal
-    if grep -qiE "<signal>\s*${signal_name}\s*</signal>" <<< "$clean_output" 2>/dev/null; then
-        return 0
-    fi
-
-    # Secondary check: SIGNAL and name on same line (handles various formats)
-    if grep -qiE "SIGNAL[^a-z]*${signal_name}" <<< "$clean_output" 2>/dev/null; then
-        return 0
-    fi
-
-    # Tertiary check: semantic patterns that indicate the signal's intent
-    # These catch cases where Claude describes the outcome without the formal signal
-    # NOTE: Patterns are strict to avoid false positives - they must be deliberate statements
-    # Prefer anchored patterns (^) and specific phrases over loose matching
-    case "$signal_name" in
-        START_COMPLETE)
-            # Must be a clear statement, not incidental mention
-            grep -qE "^(START COMPLETE|Sprint [0-9]+ started|Item selected for sprint)" <<< "$clean_output" 2>/dev/null && return 0
-            grep -qiE "^\*\*start phase complete\*\*" <<< "$clean_output" 2>/dev/null && return 0
-            ;;
-        IMPL_COMPLETE)
-            # Anchored headers only - avoid matching "implementation complete" in discussion
-            grep -qE "^IMPLEMENTATION COMPLETE" <<< "$clean_output" 2>/dev/null && return 0
-            grep -qE "^## Implementation Complete" <<< "$clean_output" 2>/dev/null && return 0
-            grep -qiE "^\*\*implementation complete\*\*" <<< "$clean_output" 2>/dev/null && return 0
-            ;;
-        DESIGN_PROPOSED)
-            # Anchored headers only
-            grep -qE "^DESIGN PROPOSAL" <<< "$clean_output" 2>/dev/null && return 0
-            grep -qE "^## Design Proposal" <<< "$clean_output" 2>/dev/null && return 0
-            grep -qiE "^\*\*design proposal\*\*" <<< "$clean_output" 2>/dev/null && return 0
-            ;;
-        CODE_APPROVED|CODE_NEEDS_WORK)
-            if [[ "$signal_name" == "CODE_APPROVED" ]]; then
-                grep -qE "^(CODE APPROVED|Code Review: PASS|LGTM)" <<< "$clean_output" 2>/dev/null && return 0
-                grep -qiE "^\*\*code (review )?approved\*\*" <<< "$clean_output" 2>/dev/null && return 0
-            else
-                grep -qE "^(CODE NEEDS WORK|Code Review: FAIL|CHANGES REQUESTED)" <<< "$clean_output" 2>/dev/null && return 0
-                grep -qiE "^\*\*changes requested\*\*" <<< "$clean_output" 2>/dev/null && return 0
-            fi
-            ;;
-        DESIGN_APPROVED|DESIGN_NEEDS_REVISION|DESIGN_REJECTED)
-            if [[ "$signal_name" == "DESIGN_APPROVED" ]]; then
-                grep -qE "^DESIGN APPROVED" <<< "$clean_output" 2>/dev/null && return 0
-                grep -qiE "^\*\*design approved\*\*" <<< "$clean_output" 2>/dev/null && return 0
-            elif [[ "$signal_name" == "DESIGN_NEEDS_REVISION" ]]; then
-                grep -qE "^DESIGN NEEDS REVISION" <<< "$clean_output" 2>/dev/null && return 0
-                grep -qiE "^\*\*design needs revision\*\*" <<< "$clean_output" 2>/dev/null && return 0
-            else
-                grep -qE "^DESIGN REJECTED" <<< "$clean_output" 2>/dev/null && return 0
-            fi
-            ;;
-        VALIDATION_PASS|VALIDATION_REJECT)
-            if [[ "$signal_name" == "VALIDATION_PASS" ]]; then
-                grep -qE "^VALIDATION:? PASS" <<< "$clean_output" 2>/dev/null && return 0
-                grep -qE "^## Validation: Pass" <<< "$clean_output" 2>/dev/null && return 0
-                grep -qiE "^\*\*validation pass(ed)?\*\*" <<< "$clean_output" 2>/dev/null && return 0
-            else
-                grep -qE "^VALIDATION:? (REJECT|FAIL)" <<< "$clean_output" 2>/dev/null && return 0
-                grep -qE "^## Validation: (Reject|Fail)" <<< "$clean_output" 2>/dev/null && return 0
-                grep -qiE "^\*\*validation (reject|fail)(ed)?\*\*" <<< "$clean_output" 2>/dev/null && return 0
-            fi
-            ;;
-        SPRINT_CLOSED)
-            grep -qE "^SPRINT CLOSED" <<< "$clean_output" 2>/dev/null && return 0
-            grep -qE "^## Sprint (Closed|Complete)" <<< "$clean_output" 2>/dev/null && return 0
-            grep -qiE "^\*\*sprint (closed|complete)\*\*" <<< "$clean_output" 2>/dev/null && return 0
-            ;;
-        GROOM_COMPLETE)
-            grep -qE "^GROOM(ING)? COMPLETE" <<< "$clean_output" 2>/dev/null && return 0
-            grep -qE "^## Grooming Complete" <<< "$clean_output" 2>/dev/null && return 0
-            grep -qiE "^\*\*grooming complete\*\*" <<< "$clean_output" 2>/dev/null && return 0
-            ;;
-        PREFLIGHT_FAIL)
-            grep -qE "^PREFLIGHT FAIL" <<< "$clean_output" 2>/dev/null && return 0
-            grep -qiE "^\*\*preflight fail(ed)?\*\*" <<< "$clean_output" 2>/dev/null && return 0
-            ;;
-        BACKLOG_EMPTY)
-            grep -qE "^BACKLOG EMPTY" <<< "$clean_output" 2>/dev/null && return 0
-            grep -qE "^## No Items Ready" <<< "$clean_output" 2>/dev/null && return 0
-            grep -qiE "^\*\*backlog empty\*\*" <<< "$clean_output" 2>/dev/null && return 0
-            ;;
-    esac
-
+    # No semantic fallbacks - agents must use the signal format
     return 1
 }
 
@@ -551,14 +568,28 @@ run_validate() {
 
     if check_signal "VALIDATION_PASS"; then
         log_success "Validation: PASSED"
+
+        # TIER 1 FIX: Mark item complete in source backlog
+        local source_backlog
+        source_backlog=$(jq -r '.item.sourceBacklog // empty' "$PLAN_DIR/sprint.json" 2>/dev/null)
+        if [[ -n "$source_backlog" ]]; then
+            mark_item_complete "$item_id" "$source_backlog"
+        fi
+
         cleanup_output
         return 0
     elif check_signal "VALIDATION_REJECT"; then
         log_warning "Validation: REJECTED"
+
+        # Capture rejection reason from validator output for retry feedback
+        local rejection_reason
+        rejection_reason=$(grep -oE "Rejection reason:.*" "$LAST_AGENT_OUTPUT" 2>/dev/null | head -1 || echo "Validation failed")
+
         cleanup_output
         return 1
     else
         log_error "SIGNAL MISSING: Expected VALIDATION_PASS or VALIDATION_REJECT"
+        log_warning "Agents must output <<SIGNAL:VALIDATION_PASS>> or <<SIGNAL:VALIDATION_REJECT>>"
         show_signals_in_output
         cleanup_output
         return 1
@@ -678,9 +709,23 @@ Design approved. Proceed with implementation."
 
     if [[ "$item_passed" != "true" ]]; then
         log_error "Item failed after $max_attempts attempts"
+
+        # TIER 1 FIX: Archive failed item with reason
+        local rejection_notes source_backlog
+        rejection_notes=$(jq -r '.item.rejectionNotes // "Max attempts exceeded"' "$PLAN_DIR/sprint.json" 2>/dev/null)
+        source_backlog=$(jq -r '.item.sourceBacklog // empty' "$PLAN_DIR/sprint.json" 2>/dev/null)
+
+        archive_failed_item "$item_id" "$rejection_notes" "$attempts" "$source_backlog"
+
+        # Update sprint state
         atomic_json_update "$PLAN_DIR/sprint.json" \
-            '.item.status = "failed"' || true
+            '.item.status = "failed" | .item.failedAt = $ts' \
+            --arg ts "$(date -Iseconds)" || true
+
+        # Clean up git state
         git reset HEAD 2>/dev/null || true
+
+        log_warning "Item $item_id archived to failed.jsonl - review and re-queue if needed"
         return 1
     fi
 

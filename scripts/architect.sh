@@ -24,8 +24,14 @@ CYAN='\033[0;36m'
 MAGENTA='\033[0;35m'
 NC='\033[0m' # No Color
 
-# Model for architect
+# Models - update when new versions release
+# Check: https://docs.anthropic.com/en/docs/about-claude/models
+# Last reviewed: 2026-01-19
 MODEL_OPUS="claude-opus-4-5-20251101"
+MODEL_SONNET="claude-sonnet-4-20250514"
+
+# Architect uses Opus for strategic reasoning
+MODEL_ARCHITECT="$MODEL_OPUS"
 
 # Options
 SINCE_COMMIT=""
@@ -166,7 +172,7 @@ $full_context"
     echo -e "${MAGENTA}[architect]${NC} Starting review..."
 
     env -u CLAUDECODE -u CLAUDE_CODE_ENTRYPOINT \
-        claude --model "$MODEL_OPUS" \
+        claude --model "$MODEL_ARCHITECT" \
         --permission-mode acceptEdits \
         --allowedTools "$allowed_tools" \
         --output-format text \

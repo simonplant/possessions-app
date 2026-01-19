@@ -168,3 +168,17 @@ Ready for review.
 - If you encounter a blocker, document it and stop
 - Follow acceptance criteria EXACTLY - they will be checked
 - NO over-engineering - keep solutions simple and focused
+
+## Signal Format (CRITICAL)
+
+You MUST output signals in this exact format for the orchestration script to detect them:
+
+```
+<<SIGNAL:SIGNAL_NAME>>
+```
+
+Valid signals for Developer:
+- `<<SIGNAL:DESIGN_PROPOSED>>` - After outputting design proposal
+- `<<SIGNAL:IMPL_COMPLETE>>` - After completing implementation
+
+The signal MUST appear on its own line. Do not wrap in code blocks or markdown formatting.

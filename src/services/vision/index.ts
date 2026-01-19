@@ -1,6 +1,7 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { logWarning, logError } from '@/lib/error-logger';
 import { getPerformanceMonitoringService } from '@/services/performance-monitoring';
+import { AI_MODELS } from '@/lib/ai-models';
 
 import { OcrExtractedData } from '@/db/schema';
 
@@ -50,7 +51,7 @@ export class VisionService {
 
     try {
       const response = await this.client.messages.create({
-        model: 'claude-3-5-sonnet-20241022',
+        model: AI_MODELS.VISION,
         max_tokens: 1024,
         messages: [
           {
@@ -141,7 +142,7 @@ Return ONLY a valid JSON array of items, no markdown, no explanation:
 
     try {
       const response = await this.client.messages.create({
-        model: 'claude-3-5-sonnet-20241022',
+        model: AI_MODELS.VISION,
         max_tokens: 4096,
         messages: [
           {
@@ -242,7 +243,7 @@ Return ONLY a JSON object (no markdown):
 
     try {
       const response = await this.client.messages.create({
-        model: 'claude-3-5-sonnet-20241022',
+        model: AI_MODELS.VISION,
         max_tokens: 512,
         messages: [
           {
@@ -320,7 +321,7 @@ Example:
 
     try {
       const response = await this.client.messages.create({
-        model: 'claude-3-5-sonnet-20241022',
+        model: AI_MODELS.VISION,
         max_tokens: 1024,
         messages: [
           {

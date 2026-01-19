@@ -77,17 +77,9 @@ Get the acceptance criteria from `sprint.json`'s `item.acceptanceCriteria` field
 
 ## On PASS
 
-Update both files:
+Update sprint.json only (the orchestration script handles backlog updates automatically):
 
-**1. Update the source backlog file:**
-
-Check `sprint.json`'s `item.sourceBacklog` field to know which backlog file to update (e.g., `backlog.json`, `bugs.json`, etc.).
-
-```bash
-# In the source backlog file, set passes: true and status: "done" for the item
-```
-
-**2. Update sprint.json:**
+**Update sprint.json:**
 
 ```bash
 # Set item.status: "passed"
@@ -95,7 +87,9 @@ Check `sprint.json`'s `item.sourceBacklog` field to know which backlog file to u
 # Calculate item.cycleTimeMinutes from startedAt to completedAt
 ```
 
-**3. Output:**
+**NOTE:** The orchestration script will automatically mark the item complete in the source backlog file after you output VALIDATION_PASS. You do NOT need to update backlog.json/bugs.json/icebox.json directly.
+
+**Output:**
 
 ```
 VALIDATION: PASS
@@ -177,3 +171,17 @@ Apply these standards fairly:
 - Run the actual validation commands, don't just check code
 - Update the JSON files with proper timestamps
 - If item has `attempts >= maxAttempts` and fails, it should stay rejected (sprint will mark as failed)
+
+## Signal Format (CRITICAL)
+
+You MUST output signals in this exact format for the orchestration script to detect them:
+
+```
+<<SIGNAL:SIGNAL_NAME>>
+```
+
+Valid signals for Validator:
+- `<<SIGNAL:VALIDATION_PASS>>` - After validation passes
+- `<<SIGNAL:VALIDATION_REJECT>>` - After validation fails
+
+The signal MUST appear on its own line. Do not wrap in code blocks or markdown formatting.

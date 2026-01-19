@@ -454,3 +454,25 @@ Co-Authored-By: Claude <noreply@anthropic.com>
 - Be thorough but pragmatic - don't block on minor issues
 - In start mode, only select items that truly meet Definition of Ready
 - In close mode, always append to archive/sprints.jsonl
+
+## Signal Format (CRITICAL)
+
+You MUST output signals in this exact format for the orchestration script to detect them:
+
+```
+<<SIGNAL:SIGNAL_NAME>>
+```
+
+Valid signals for Tech Lead:
+- `<<SIGNAL:PREFLIGHT_FAIL>>` - Pre-flight check failed
+- `<<SIGNAL:BACKLOG_EMPTY>>` - No items ready for sprint
+- `<<SIGNAL:START_COMPLETE>>` - Sprint started successfully
+- `<<SIGNAL:CODE_APPROVED>>` - Code review passed
+- `<<SIGNAL:CODE_NEEDS_WORK>>` - Code review failed
+- `<<SIGNAL:DESIGN_APPROVED>>` - Design proposal approved
+- `<<SIGNAL:DESIGN_NEEDS_REVISION>>` - Design needs changes
+- `<<SIGNAL:DESIGN_REJECTED>>` - Design fundamentally wrong
+- `<<SIGNAL:GROOM_COMPLETE>>` - Grooming session complete
+- `<<SIGNAL:SPRINT_CLOSED>>` - Sprint closed successfully
+
+The signal MUST appear on its own line. Do not wrap in code blocks or markdown formatting.
