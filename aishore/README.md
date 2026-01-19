@@ -87,10 +87,20 @@ aishore/
 
 | Agent         | Model  | Responsibility                                        |
 |---------------|--------|-------------------------------------------------------|
-| Tech Lead     | Opus   | Pre-flight, item selection, code review, sprint close |
+| Tech Lead     | Opus   | Sprint lifecycle, code review, owns bugs.json         |
 | Developer     | Opus   | Implements features following acceptance criteria     |
 | Validator     | Sonnet | Runs validation, checks AC, updates backlog           |
-| Product Owner | Opus   | User value alignment, backlog grooming, PRODUCT.md    |
+| Product Owner | Opus   | User value, owns backlog.json and icebox.json         |
+
+### Backlog Ownership
+
+| Backlog | Owner | Description |
+|---------|-------|-------------|
+| `backlog.json` | Product Owner | Features - what to build and why |
+| `bugs.json` | Tech Lead | Tech debt - technical quality work |
+| `icebox.json` | Product Owner | Future ideas - strategic vision |
+
+**Workflow**: Product Owner grooms features (value, priority, AC) → Tech Lead marks `readyForSprint` → Sprint pulls from ready items.
 
 ## The Flow (4 Gates)
 

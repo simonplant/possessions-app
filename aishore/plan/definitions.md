@@ -167,10 +167,20 @@ Flow adapts based on item size. Smaller items skip code review for faster iterat
 
 | Agent         | Responsibility                                        |
 | ------------- | ----------------------------------------------------- |
-| Tech Lead     | Pre-flight, item selection, code review, sprint close |
+| Tech Lead     | Sprint lifecycle, code review, owns `bugs.json`       |
 | Developer     | Feature implementation                                |
 | Validator     | Validation, acceptance criteria, backlog updates      |
-| Product Owner | User value alignment, backlog grooming                |
+| Product Owner | User value, owns `backlog.json` and `icebox.json`     |
+
+### Backlog Ownership
+
+| Backlog         | Owner         | Content                    |
+| --------------- | ------------- | -------------------------- |
+| `backlog.json`  | Product Owner | Features (what + why)      |
+| `bugs.json`     | Tech Lead     | Tech debt (technical work) |
+| `icebox.json`   | Product Owner | Future ideas (roadmap)     |
+
+**Grooming Flow**: PO grooms features → Tech Lead marks `readyForSprint` → Sprint pulls ready items
 
 ### Sprint JSON Structure
 
@@ -243,10 +253,11 @@ The aishore.sh script checks buffer during START and warns if low.
 
 ## Grooming Cadence
 
-| Activity              | Frequency                          | Owner     |
-| --------------------- | ---------------------------------- | --------- |
-| Quick readiness check | Before each sprint (in START gate) | Tech Lead |
-| Quick-groom           | On-demand via `--groom` flag       | Tech Lead |
+| Activity              | Frequency                          | Owner         |
+| --------------------- | ---------------------------------- | ------------- |
+| Feature grooming      | Weekly or as needed                | Product Owner |
+| Tech debt grooming    | On-demand via `--groom` flag       | Tech Lead     |
+| Sprint readiness      | Before each sprint (in START gate) | Tech Lead     |
 | Architecture review   | Every 3-5 sprints                  | Architect |
 
 ---
