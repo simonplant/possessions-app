@@ -1,7 +1,7 @@
 import { auth } from '@/lib/auth/config';
 import { db } from '@/db/client';
 import { items, buildings, ItemState } from '@/db/schema';
-import { eq, count, sql, and } from 'drizzle-orm';
+import { eq, count, and, lt } from 'drizzle-orm';
 import { RecentItemsService } from '@/services/recent-items';
 import { PendingActionService } from '@/services/pending-action';
 import { DataCurrencyService } from '@/services/data-currency';
@@ -57,7 +57,11 @@ export default async function Dashboard() {
     .select({ count: count() })
     .from(items)
     .where(
-      sql`${items.userId} = ${userId} AND ${items.state} = ${ItemState.DRAFT} AND ${items.createdAt} < ${sevenDaysAgo}`
+      and(
+        eq(items.userId, userId),
+        eq(items.state, ItemState.DRAFT),
+        lt(items.createdAt, sevenDaysAgo)
+      )
     );
 
   // Get all items for detailed stats
