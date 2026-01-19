@@ -1213,7 +1213,7 @@
         "Replace other hardcoded colors with theme variables",
         "Test dark mode appearance"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [],
       "acceptanceCriteria": [
         "No hardcoded color classes (bg-white, text-gray-*, etc.)",
@@ -1221,10 +1221,11 @@
         "Component renders correctly in light mode",
         "Component renders correctly in dark mode"
       ],
-      "status": "todo",
+      "status": "done",
       "readyForSprint": true,
       "groomedAt": "2026-01-18",
-      "groomingNotes": "Critical. XS item. From tech lead review - violates styling conventions."
+      "groomingNotes": "Critical. XS item. From tech lead review - violates styling conventions.",
+      "completedAt": "2026-01-19T12:50:29-07:00"
     },
     {
       "id": "FIX-002",

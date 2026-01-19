@@ -18,6 +18,7 @@ import {
   type LocalContainer,
   type LocalItemHistory,
 } from '@/lib/local-db';
+import { logWarning } from '@/lib/error-logger';
 import { getPerformanceMonitoringService } from '@/services/performance-monitoring';
 
 // Sync status types
@@ -799,11 +800,30 @@ export class SyncService {
 
           if (!response.ok) {
             // Log but don't fail - local resolution still succeeded
-            console.warn('Failed to record conflict resolution on server');
+            logWarning('Failed to record conflict resolution on server', {
+              componentName: 'SyncService',
+              userAction: 'resolveConflict',
+              metadata: {
+                conflictId,
+                resolution,
+                entityType: conflict.entityType,
+                entityId: conflict.entityId,
+                httpStatus: response.status,
+              },
+            });
           }
         } catch {
           // Log but don't fail - local resolution still succeeded
-          console.warn('Failed to record conflict resolution on server');
+          logWarning('Failed to record conflict resolution on server', {
+            componentName: 'SyncService',
+            userAction: 'resolveConflict',
+            metadata: {
+              conflictId,
+              resolution,
+              entityType: conflict.entityType,
+              entityId: conflict.entityId,
+            },
+          });
         }
       }
 
