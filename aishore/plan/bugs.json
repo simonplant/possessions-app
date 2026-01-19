@@ -1238,7 +1238,7 @@
         "Add onContextMenu handler to prevent context menu on long press",
         "Test component unmount during active long press"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [],
       "acceptanceCriteria": [
         "timerRef cleared on component unmount",
@@ -1246,10 +1246,10 @@
         "Context menu prevented on touch devices",
         "Unit test verifies cleanup behavior"
       ],
-      "status": "todo",
-      "readyForSprint": true,
+      "status": "done",
+      "readyForSprint": false,
       "groomedAt": "2026-01-18",
-      "groomingNotes": "Critical. XS item. Memory leak identified in tech lead review."
+      "groomingNotes": "COMPLETED in sprint-109 on 2026-01-19."
     },
     {
       "id": "FIX-003",

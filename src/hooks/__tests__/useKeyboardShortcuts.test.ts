@@ -252,6 +252,78 @@ describe('useKeyboardShortcuts', () => {
 
       expect(result.current.pendingKey).toBeNull();
     });
+
+    it('should clear previous timeout when pressing g again', () => {
+      const { result } = renderHook(() => useKeyboardShortcuts());
+
+      // Press g first time
+      act(() => {
+        document.dispatchEvent(
+          new KeyboardEvent('keydown', { key: 'g', bubbles: true })
+        );
+      });
+
+      expect(result.current.pendingKey).toBe('g');
+
+      // Advance time partially
+      act(() => {
+        jest.advanceTimersByTime(500);
+      });
+
+      // Press g again - should reset the timer
+      act(() => {
+        document.dispatchEvent(
+          new KeyboardEvent('keydown', { key: 'g', bubbles: true })
+        );
+      });
+
+      expect(result.current.pendingKey).toBe('g');
+
+      // After another 500ms, pendingKey should still be 'g' (timer was reset)
+      act(() => {
+        jest.advanceTimersByTime(500);
+      });
+
+      expect(result.current.pendingKey).toBe('g');
+
+      // After full 1000ms from second press, should be null
+      act(() => {
+        jest.advanceTimersByTime(500);
+      });
+
+      expect(result.current.pendingKey).toBeNull();
+    });
+
+    it('should clean up timeout on unmount to prevent state updates', () => {
+      const clearTimeoutSpy = jest.spyOn(global, 'clearTimeout');
+
+      const { result, unmount } = renderHook(() => useKeyboardShortcuts());
+
+      // Press g to start a timeout
+      act(() => {
+        document.dispatchEvent(
+          new KeyboardEvent('keydown', { key: 'g', bubbles: true })
+        );
+      });
+
+      expect(result.current.pendingKey).toBe('g');
+
+      // Clear the spy calls from pressing 'g' (which may clear previous timeouts)
+      clearTimeoutSpy.mockClear();
+
+      // Unmount before timeout completes
+      unmount();
+
+      // Verify clearTimeout was called during cleanup
+      expect(clearTimeoutSpy).toHaveBeenCalled();
+
+      // Advance time past when timeout would have fired - should not cause errors
+      act(() => {
+        jest.advanceTimersByTime(1000);
+      });
+
+      clearTimeoutSpy.mockRestore();
+    });
   });
 
   describe('Alt+N shortcut', () => {

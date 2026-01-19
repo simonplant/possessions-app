@@ -308,6 +308,161 @@ describe('useLongPress', () => {
       expect(typeof result.current.onTouchStart).toBe('function');
       expect(typeof result.current.onTouchEnd).toBe('function');
       expect(typeof result.current.onTouchMove).toBe('function');
+      expect(typeof result.current.onContextMenu).toBe('function');
+    });
+  });
+
+  describe('cleanup on unmount', () => {
+    it('should clear timer on unmount during active long press', () => {
+      const onLongPress = jest.fn();
+      const { result, unmount } = renderHook(() =>
+        useLongPress({ onLongPress, threshold: 500 })
+      );
+
+      // Start a long press
+      act(() => {
+        result.current.onMouseDown({ clientX: 100, clientY: 100 } as React.MouseEvent);
+      });
+
+      // Advance timer partially
+      act(() => {
+        jest.advanceTimersByTime(200);
+      });
+
+      // Unmount while timer is active
+      unmount();
+
+      // Advance timer past threshold
+      act(() => {
+        jest.advanceTimersByTime(400);
+      });
+
+      // onLongPress should NOT be called since component unmounted
+      expect(onLongPress).not.toHaveBeenCalled();
+    });
+
+    it('should not cause errors when unmounting without active timer', () => {
+      const onLongPress = jest.fn();
+      const { unmount } = renderHook(() =>
+        useLongPress({ onLongPress, threshold: 500 })
+      );
+
+      // Unmount without starting any press
+      expect(() => unmount()).not.toThrow();
+    });
+
+    it('should not cause errors when unmounting after timer completed', () => {
+      const onLongPress = jest.fn();
+      const { result, unmount } = renderHook(() =>
+        useLongPress({ onLongPress, threshold: 500 })
+      );
+
+      // Start and complete a long press
+      act(() => {
+        result.current.onMouseDown({ clientX: 100, clientY: 100 } as React.MouseEvent);
+      });
+
+      act(() => {
+        jest.advanceTimersByTime(500);
+      });
+
+      expect(onLongPress).toHaveBeenCalledTimes(1);
+
+      // Unmount after timer completed
+      expect(() => unmount()).not.toThrow();
+    });
+  });
+
+  describe('context menu prevention', () => {
+    it('should prevent context menu during long press', () => {
+      const onLongPress = jest.fn();
+      const { result } = renderHook(() =>
+        useLongPress({ onLongPress, threshold: 500 })
+      );
+
+      // Start a long press
+      act(() => {
+        result.current.onMouseDown({ clientX: 100, clientY: 100 } as React.MouseEvent);
+      });
+
+      // Context menu event during press
+      const preventDefault = jest.fn();
+      act(() => {
+        result.current.onContextMenu({ preventDefault } as unknown as React.MouseEvent);
+      });
+
+      expect(preventDefault).toHaveBeenCalled();
+    });
+
+    it('should prevent context menu after long press triggered', () => {
+      const onLongPress = jest.fn();
+      const { result } = renderHook(() =>
+        useLongPress({ onLongPress, threshold: 500 })
+      );
+
+      // Start a long press
+      act(() => {
+        result.current.onMouseDown({ clientX: 100, clientY: 100 } as React.MouseEvent);
+      });
+
+      // Complete long press
+      act(() => {
+        jest.advanceTimersByTime(500);
+      });
+
+      expect(onLongPress).toHaveBeenCalledTimes(1);
+
+      // Context menu event after long press triggered
+      const preventDefault = jest.fn();
+      act(() => {
+        result.current.onContextMenu({ preventDefault } as unknown as React.MouseEvent);
+      });
+
+      expect(preventDefault).toHaveBeenCalled();
+    });
+
+    it('should allow context menu when no long press active', () => {
+      const onLongPress = jest.fn();
+      const { result } = renderHook(() =>
+        useLongPress({ onLongPress, threshold: 500 })
+      );
+
+      // No press started - context menu should not be prevented
+      const preventDefault = jest.fn();
+      act(() => {
+        result.current.onContextMenu({ preventDefault } as unknown as React.MouseEvent);
+      });
+
+      expect(preventDefault).not.toHaveBeenCalled();
+    });
+
+    it('should allow context menu after press ended', () => {
+      const onLongPress = jest.fn();
+      const onClick = jest.fn();
+      const { result } = renderHook(() =>
+        useLongPress({ onLongPress, onClick, threshold: 500 })
+      );
+
+      // Start and end a short press
+      act(() => {
+        result.current.onMouseDown({ clientX: 100, clientY: 100 } as React.MouseEvent);
+      });
+
+      act(() => {
+        jest.advanceTimersByTime(100);
+      });
+
+      act(() => {
+        result.current.onMouseUp({ preventDefault: jest.fn(), stopPropagation: jest.fn() } as unknown as React.MouseEvent);
+      });
+
+      // Context menu after press ended should not be prevented
+      const preventDefault = jest.fn();
+      act(() => {
+        result.current.onContextMenu({ preventDefault } as unknown as React.MouseEvent);
+      });
+
+      expect(preventDefault).not.toHaveBeenCalled();
     });
   });
 });

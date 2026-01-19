@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useCallback, useState, useMemo } from 'react';
+import { useEffect, useCallback, useState, useMemo, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 
 export interface KeyboardShortcut {
@@ -47,6 +47,7 @@ export function useKeyboardShortcuts(options: UseKeyboardShortcutsOptions = {}) 
   const router = useRouter();
   const [pendingKey, setPendingKey] = useState<string | null>(null);
   const [isHelpOpen, setIsHelpOpen] = useState(false);
+  const pendingKeyTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Focus search input
   const focusSearch = useCallback(() => {
@@ -180,9 +181,16 @@ export function useKeyboardShortcuts(options: UseKeyboardShortcutsOptions = {}) 
 
       // Set pending key for two-key shortcuts
       if (!isTyping && event.key.toLowerCase() === 'g' && !event.ctrlKey && !event.metaKey) {
+        // Clear previous timeout before starting a new one
+        if (pendingKeyTimeoutRef.current) {
+          clearTimeout(pendingKeyTimeoutRef.current);
+        }
         setPendingKey('g');
         // Clear pending key after 1 second
-        setTimeout(() => setPendingKey(null), 1000);
+        pendingKeyTimeoutRef.current = setTimeout(() => {
+          setPendingKey(null);
+          pendingKeyTimeoutRef.current = null;
+        }, 1000);
         return;
       }
 
@@ -224,6 +232,16 @@ export function useKeyboardShortcuts(options: UseKeyboardShortcutsOptions = {}) 
       return () => document.removeEventListener('keydown', handleKeyDown);
     }
   }, [enabled, handleKeyDown]);
+
+  // Clean up timeout on unmount to prevent state updates on unmounted components
+  useEffect(() => {
+    return () => {
+      if (pendingKeyTimeoutRef.current) {
+        clearTimeout(pendingKeyTimeoutRef.current);
+        pendingKeyTimeoutRef.current = null;
+      }
+    };
+  }, []);
 
   // Get unique shortcuts for display (dedupe Mac/Windows variants)
   const getDisplayShortcuts = useCallback(() => {

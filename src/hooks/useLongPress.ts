@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useCallback } from 'react';
+import { useRef, useCallback, useEffect } from 'react';
 
 export interface UseLongPressOptions {
   /** Time in ms before long press triggers (default: 500ms) */
@@ -20,6 +20,7 @@ export interface UseLongPressHandlers {
   onTouchStart: (e: React.TouchEvent) => void;
   onTouchEnd: (e: React.TouchEvent) => void;
   onTouchMove: (e: React.TouchEvent) => void;
+  onContextMenu: (e: React.MouseEvent) => void;
 }
 
 /**
@@ -86,6 +87,16 @@ export function useLongPress({
     isLongPressRef.current = false;
     startPositionRef.current = null;
   }, [clearTimer]);
+
+  // Clean up timer on unmount to prevent memory leaks and state updates on unmounted components
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) {
+        clearTimeout(timerRef.current);
+        timerRef.current = null;
+      }
+    };
+  }, []);
 
   // Check if finger moved too far (cancels long press)
   const checkMovement = useCallback(
@@ -159,6 +170,16 @@ export function useLongPress({
     [checkMovement]
   );
 
+  // Prevent context menu on long press (especially on touch devices)
+  const onContextMenu = useCallback(
+    (e: React.MouseEvent) => {
+      if (isLongPressRef.current || timerRef.current) {
+        e.preventDefault();
+      }
+    },
+    []
+  );
+
   return {
     onMouseDown,
     onMouseUp,
@@ -166,5 +187,6 @@ export function useLongPress({
     onTouchStart,
     onTouchEnd,
     onTouchMove,
+    onContextMenu,
   };
 }

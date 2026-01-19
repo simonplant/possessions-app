@@ -1,34 +1,35 @@
 {
-  "sprintId": "sprint-109",
-  "startedAt": "2026-01-19T18:30:00Z",
+  "sprintId": "sprint-110",
+  "startedAt": "2026-01-19T19:30:00Z",
   "completedAt": null,
   "status": "in_progress",
-  "goal": "Fix memory leak in useLongPress hook to prevent state updates on unmounted components",
+  "goal": "Fix untracked timer in useKeyboardShortcuts hook to prevent state updates on unmounted components",
   "item": {
-    "id": "FIX-002",
-    "title": "Fix memory leak in useLongPress hook",
-    "description": "Add useEffect cleanup to clear timerRef on unmount, add onContextMenu handler to prevent context menu on long press",
+    "id": "FIX-010",
+    "title": "Fix untracked timer in useKeyboardShortcuts",
+    "description": "Add pendingKeyTimeoutRef to track setTimeout, clear timeout in cleanup effect on unmount, clear previous timeout when starting new one",
     "sourceBacklog": "bugs.json",
     "size": "XS",
     "steps": [
-      "Add useEffect cleanup to clear timerRef on unmount",
-      "Add onContextMenu handler to prevent context menu on long press",
-      "Test component unmount during active long press"
+      "Add pendingKeyTimeoutRef to track setTimeout",
+      "Clear timeout in cleanup effect on unmount",
+      "Clear previous timeout when starting new one",
+      "Add unit test for cleanup"
     ],
     "acceptanceCriteria": [
-      "timerRef cleared on component unmount",
-      "No memory leaks when component unmounts during long press",
-      "Context menu prevented on touch devices",
-      "Unit test verifies cleanup behavior"
+      "Timer stored in ref and cleared on unmount",
+      "No state updates on unmounted component",
+      "Previous timer cleared when new one starts",
+      "Unit test verifies cleanup"
     ],
-    "status": "passed",
+    "status": "review",
     "attempts": 0,
     "maxAttempts": 2,
     "rejectionNotes": null,
-    "selectedAt": "2026-01-19T18:30:00Z",
-    "startedAt": "2026-01-19T12:05:37-07:00",
-    "completedAt": "2026-01-19T19:08:47Z",
-    "cycleTimeMinutes": 3
+    "selectedAt": "2026-01-19T19:30:00Z",
+    "startedAt": "2026-01-19T12:32:58-07:00",
+    "completedAt": null,
+    "cycleTimeMinutes": null
   },
   "flow": [
     "start",
@@ -36,5 +37,5 @@
     "validate",
     "close"
   ],
-  "notes": null
+  "notes": "Previous sprint-109 (FIX-002) was completed but not formally closed. Changes pending commit."
 }
