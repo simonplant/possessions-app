@@ -185,12 +185,8 @@ export default async function DataQualityPage() {
           )}
 
           {duplicatePairs.length > 0 && (
-            <button
-              onClick={() =>
-                document
-                  .getElementById('duplicates-section')
-                  ?.scrollIntoView({ behavior: 'smooth' })
-              }
+            <a
+              href="#duplicates-section"
               className="flex items-center p-4 border-2 border-orange-200 rounded-lg hover:border-orange-400 transition-colors text-left"
             >
               <div className="flex-shrink-0 w-10 h-10 bg-orange-100 rounded-full flex items-center justify-center">
@@ -200,7 +196,7 @@ export default async function DataQualityPage() {
                 <div className="font-medium text-gray-900">Review Duplicates</div>
                 <div className="text-sm text-gray-500">{duplicatePairs.length} potential pairs</div>
               </div>
-            </button>
+            </a>
           )}
         </div>
       </div>
