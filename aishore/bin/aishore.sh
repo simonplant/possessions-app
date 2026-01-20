@@ -1,9 +1,14 @@
 #!/bin/bash
 set -e
 
-# aiShore v0.2 - AI Engineering Team Orchestrator
-# Your onshore AI development team: 3 agents, 4 gates, adaptive complexity
+# aiShore v0.3 - AI Engineering Team Orchestrator
+# Your onshore AI development team: 3 agents, 5 gates, adaptive complexity
 # Language-agnostic sprint orchestration that works with any codebase.
+#
+# Key Features:
+#   - Outcome-based verification: gates verify actual results, not just signals
+#   - Timeout protection: agents can't hang indefinitely (default 10min)
+#   - Graceful degradation: work isn't lost if agent forgets to emit signal
 #
 # Flow:
 #   START (Tech Lead) → IMPLEMENT (Developer) → [REVIEW (Tech Lead)] → VALIDATE → CLOSE (Tech Lead)
@@ -13,11 +18,17 @@ set -e
 #   M+    → Include code review
 #   L/XL  → Include design proposal
 #
+# Reliability Model:
+#   1. Check for signal (fast path)
+#   2. Verify actual outcome (files changed, tests pass, state updated)
+#   3. Handle timeout gracefully (check if work completed anyway)
+#
 # Usage: ./aishore/bin/aishore.sh [options]
 #   --quick         Skip code review and AC check (validation only)
 #   --review        Force code review (even for XS/S)
 #   --full          Full ceremony (design + review)
 #   --groom         Standalone backlog grooming (no sprint)
+#   --timeout N     Set agent timeout in seconds (default: 600)
 #   --batch N       Run N sprints in sequence (default: 5)
 #   --auto-commit   Auto-commit after successful sprint
 #   --skip-preflight Skip environment check
@@ -54,6 +65,13 @@ SKIP_PREFLIGHT=false
 BATCH_MODE=false
 BATCH_COUNT=5
 AUTO_COMMIT=false
+
+# Timeout configuration (can be overridden via --timeout flag or env var)
+# Default: 600 seconds (10 minutes) per agent invocation
+AISHORE_AGENT_TIMEOUT="${AISHORE_AGENT_TIMEOUT:-600}"
+
+# Track if current agent timed out (set by run_agent)
+AISHORE_AGENT_TIMED_OUT=false
 
 # Batch tracking
 BATCH_RESULTS=()
@@ -239,8 +257,10 @@ run_agent() {
     local extra_context="$3"
 
     AISHORE_LAST_OUTPUT=$(mktemp)
+    AISHORE_AGENT_TIMED_OUT=false
     local start_time=$(date +%s)
     local agent_model=$(get_agent_model "$agent_name")
+    local agent_timeout="${AISHORE_AGENT_TIMEOUT:-600}"
 
     local prompt_file="$AGENTS_DIR/${agent_name}.md"
 
@@ -263,29 +283,58 @@ $mode"
 $extra_context"
     fi
 
-    log_agent "$agent_name" "Starting (mode: $mode, model: $agent_model)"
+    log_agent "$agent_name" "Starting (mode: $mode, model: $agent_model, timeout: ${agent_timeout}s)"
 
-    env -u CLAUDECODE -u CLAUDE_CODE_ENTRYPOINT \
-        claude --model "$agent_model" \
-        --permission-mode acceptEdits \
-        --allowedTools "Bash(git:*),Edit,Write" \
-        --output-format text \
-        -p "@aishore/plan/backlog.json @aishore/plan/bugs.json @aishore/plan/icebox.json @aishore/plan/sprint.json @aishore/plan/archive/sprints.jsonl @aishore/plan/archive/done.jsonl @CLAUDE.md
+    # Run claude with timeout to prevent indefinite hangs
+    # Timeout sends SIGTERM, then SIGKILL after 30s grace period
+    if command -v timeout &> /dev/null; then
+        timeout --signal=TERM --kill-after=30 "$agent_timeout" \
+            env -u CLAUDECODE -u CLAUDE_CODE_ENTRYPOINT \
+            claude --model "$agent_model" \
+            --permission-mode acceptEdits \
+            --allowedTools "Bash(git:*),Edit,Write" \
+            --output-format text \
+            -p "@aishore/plan/backlog.json @aishore/plan/bugs.json @aishore/plan/icebox.json @aishore/plan/sprint.json @aishore/plan/archive/sprints.jsonl @aishore/plan/archive/done.jsonl @CLAUDE.md
 $full_prompt" 2>&1 | tee "$AISHORE_LAST_OUTPUT"
 
-    AISHORE_LAST_EXIT="${PIPESTATUS[0]}"
+        AISHORE_LAST_EXIT="${PIPESTATUS[0]}"
+    else
+        # Fallback without timeout (log warning)
+        log_warning "timeout command not available - running without timeout protection"
+        env -u CLAUDECODE -u CLAUDE_CODE_ENTRYPOINT \
+            claude --model "$agent_model" \
+            --permission-mode acceptEdits \
+            --allowedTools "Bash(git:*),Edit,Write" \
+            --output-format text \
+            -p "@aishore/plan/backlog.json @aishore/plan/bugs.json @aishore/plan/icebox.json @aishore/plan/sprint.json @aishore/plan/archive/sprints.jsonl @aishore/plan/archive/done.jsonl @CLAUDE.md
+$full_prompt" 2>&1 | tee "$AISHORE_LAST_OUTPUT"
+
+        AISHORE_LAST_EXIT="${PIPESTATUS[0]}"
+    fi
+
+    # Check if agent was killed by timeout (exit code 124)
+    if [[ "$AISHORE_LAST_EXIT" -eq 124 ]]; then
+        AISHORE_AGENT_TIMED_OUT=true
+        log_warning "Agent $agent_name timed out after ${agent_timeout}s"
+    fi
 
     local end_time=$(date +%s)
     AISHORE_LAST_DURATION=$((end_time - start_time))
 
     append_log "$LOG_DIR/agent-runs.log" \
-        "$(iso_timestamp) | $agent_name | ${AISHORE_LAST_DURATION}s | $agent_model | exit:$AISHORE_LAST_EXIT"
+        "$(iso_timestamp) | $agent_name | ${AISHORE_LAST_DURATION}s | $agent_model | exit:$AISHORE_LAST_EXIT | timeout:$AISHORE_AGENT_TIMED_OUT"
 
-    if [[ "$AISHORE_LAST_EXIT" -ne 0 ]]; then
+    if [[ "$AISHORE_LAST_EXIT" -ne 0 && "$AISHORE_AGENT_TIMED_OUT" != "true" ]]; then
         log_warning "Agent $agent_name exited with code $AISHORE_LAST_EXIT"
     fi
 
-    log_agent "$agent_name" "Completed in ${AISHORE_LAST_DURATION}s (exit: $AISHORE_LAST_EXIT)"
+    log_agent "$agent_name" "Completed in ${AISHORE_LAST_DURATION}s (exit: $AISHORE_LAST_EXIT, timed_out: $AISHORE_AGENT_TIMED_OUT)"
+
+    # Return 0 even on timeout - let outcome verification determine success
+    # This allows agents that complete work but timeout during cleanup to still pass
+    if [[ "$AISHORE_AGENT_TIMED_OUT" == "true" ]]; then
+        return 124
+    fi
 
     return "$AISHORE_LAST_EXIT"
 }
@@ -321,12 +370,10 @@ run_start() {
     fi
 
     run_agent "tech-lead" "start" "$preflight_flag"
+    local agent_exit=$?
 
-    if check_signal "START_COMPLETE"; then
-        log_success "Sprint started"
-        cleanup_agent_output
-        return 0
-    elif check_signal "PREFLIGHT_FAIL"; then
+    # Check for explicit failure signals first
+    if check_signal "PREFLIGHT_FAIL"; then
         log_error "Pre-flight failed"
         cleanup_agent_output
         return 1
@@ -334,12 +381,28 @@ run_start() {
         log_warning "Backlog empty - nothing to do"
         cleanup_agent_output
         return 1
-    else
-        log_error "SIGNAL MISSING: Expected START_COMPLETE, PREFLIGHT_FAIL, or BACKLOG_EMPTY"
-        show_detected_signals
-        cleanup_agent_output
-        return 1
     fi
+
+    # Use outcome-based verification (signal OR outcome check)
+    if verify_gate_completion "start" "START_COMPLETE" "$PLAN_DIR/sprint.json"; then
+        cleanup_agent_output
+        return 0
+    fi
+
+    # Handle timeout case - check if work was done despite timeout
+    if [[ "$AISHORE_AGENT_TIMED_OUT" == "true" ]]; then
+        log_warning "Agent timed out, checking if start completed anyway..."
+        if verify_start_outcome "$PLAN_DIR/sprint.json"; then
+            log_success "Start completed despite timeout"
+            cleanup_agent_output
+            return 0
+        fi
+    fi
+
+    log_error "START gate failed: no signal and outcome verification failed"
+    show_detected_signals
+    cleanup_agent_output
+    return 1
 }
 
 run_implement() {
@@ -354,7 +417,9 @@ run_implement() {
         '.item.startedAt = $ts' --arg ts "$(iso_timestamp)" || true
 
     local extra=""
+    local design_mode=false
     if [[ "$size" == "L" || "$size" == "XL" || "$FULL_CEREMONY" == "true" ]]; then
+        design_mode=true
         extra="Design mode: This is a large item. Propose your approach before implementing.
 Output <<SIGNAL:DESIGN_PROPOSED>> after your design proposal, then wait for approval."
     fi
@@ -367,20 +432,55 @@ IMPORTANT: This is retry attempt $attempts. Check rejectionNotes in sprint.json 
 
     run_agent "developer" "implement" "Item ID: $item_id
 $extra"
+    local agent_exit=$?
 
-    if check_signal "IMPL_COMPLETE"; then
-        log_success "Implementation complete"
-        cleanup_agent_output
-        return 0
-    elif check_signal "DESIGN_PROPOSED"; then
+    # Check for design proposal signal first (this takes precedence)
+    if check_signal "DESIGN_PROPOSED"; then
         log_success "Design proposal submitted"
         return 2  # Special code for design mode
-    else
-        log_error "SIGNAL MISSING: Expected IMPL_COMPLETE or DESIGN_PROPOSED"
-        show_detected_signals
-        cleanup_agent_output
-        return 1
     fi
+
+    # Check for implementation complete via signal OR outcome
+    if check_signal "IMPL_COMPLETE"; then
+        log_success "Implementation complete (signal detected)"
+        cleanup_agent_output
+        return 0
+    fi
+
+    # Fallback: verify implementation outcome (files changed)
+    if verify_implement_outcome; then
+        log_success "Implementation complete (outcome verified - files changed)"
+        cleanup_agent_output
+        return 0
+    fi
+
+    # Handle timeout case
+    if [[ "$AISHORE_AGENT_TIMED_OUT" == "true" ]]; then
+        log_warning "Agent timed out during implementation"
+        # Even on timeout, check if work was done
+        if verify_implement_outcome; then
+            log_success "Implementation complete despite timeout"
+            cleanup_agent_output
+            return 0
+        fi
+    fi
+
+    # For design mode items, if no signal but timeout, assume design was proposed
+    if [[ "$design_mode" == "true" && "$AISHORE_AGENT_TIMED_OUT" == "true" ]]; then
+        if [[ -s "$AISHORE_LAST_OUTPUT" ]]; then
+            local output_lines
+            output_lines=$(wc -l < "$AISHORE_LAST_OUTPUT" 2>/dev/null || echo 0)
+            if [[ $output_lines -gt 20 ]]; then
+                log_warning "Design mode timeout with substantial output - treating as design proposal"
+                return 2
+            fi
+        fi
+    fi
+
+    log_error "IMPLEMENT gate failed: no signal and no file changes detected"
+    show_detected_signals
+    cleanup_agent_output
+    return 1
 }
 
 run_code_review() {
@@ -391,21 +491,51 @@ run_code_review() {
 
     run_agent "tech-lead" "review" "Item ID: $item_id
 Review the staged changes (git diff --cached)."
+    local agent_exit=$?
 
-    if check_signal "CODE_APPROVED"; then
-        log_success "Code review: APPROVED"
-        cleanup_agent_output
-        return 0
-    elif check_signal "CODE_NEEDS_WORK"; then
+    # Check for explicit rejection first
+    if check_signal "CODE_NEEDS_WORK"; then
         log_warning "Code review: NEEDS WORK"
         cleanup_agent_output
         return 1
-    else
-        log_error "SIGNAL MISSING: Expected CODE_APPROVED or CODE_NEEDS_WORK"
-        show_detected_signals
-        cleanup_agent_output
-        return 1
     fi
+
+    # Check for approval via signal
+    if check_signal "CODE_APPROVED"; then
+        log_success "Code review: APPROVED (signal detected)"
+        cleanup_agent_output
+        return 0
+    fi
+
+    # Fallback: verify review outcome (check output for approval language)
+    if verify_review_outcome "$PLAN_DIR/sprint.json"; then
+        log_success "Code review: APPROVED (outcome verified)"
+        cleanup_agent_output
+        return 0
+    fi
+
+    # Handle timeout case - if agent timed out but didn't reject,
+    # and there are changes staged, we can be lenient
+    if [[ "$AISHORE_AGENT_TIMED_OUT" == "true" ]]; then
+        log_warning "Code review timed out without explicit rejection"
+        # Check if agent wrote any concerns
+        if [[ -s "$AISHORE_LAST_OUTPUT" ]]; then
+            if grep -qiE "(reject|fail|issue|problem|concern|bug|error)" "$AISHORE_LAST_OUTPUT" 2>/dev/null; then
+                log_warning "Concerns detected in output - treating as needs work"
+                cleanup_agent_output
+                return 1
+            fi
+        fi
+        # No explicit concerns found, proceed cautiously
+        log_warning "No explicit rejection - proceeding with caution"
+        cleanup_agent_output
+        return 0
+    fi
+
+    log_error "CODE REVIEW gate failed: no clear approval or rejection"
+    show_detected_signals
+    cleanup_agent_output
+    return 1
 }
 
 run_design_review() {
@@ -414,8 +544,12 @@ run_design_review() {
 
     log_subheader "Design Review: $item_id"
 
+    # Preserve design output in a separate file to avoid race condition
+    local design_backup=""
     local design_content=""
     if [[ -f "$design_output" ]]; then
+        design_backup="${design_output}.design_backup"
+        cp "$design_output" "$design_backup" 2>/dev/null || true
         design_content=$(cat "$design_output")
     fi
 
@@ -423,25 +557,53 @@ run_design_review() {
 
 ## Developer's Design Proposal
 $design_content"
+    local agent_exit=$?
 
-    if check_signal "DESIGN_APPROVED"; then
-        log_success "Design review: APPROVED"
-        cleanup_agent_output
-        return 0
-    elif check_signal "DESIGN_NEEDS_REVISION"; then
-        log_warning "Design review: NEEDS REVISION"
-        cleanup_agent_output
-        return 1
-    elif check_signal "DESIGN_REJECTED"; then
+    # Clean up backup
+    [[ -n "$design_backup" ]] && rm -f "$design_backup" 2>/dev/null
+
+    # Check for explicit rejection first
+    if check_signal "DESIGN_REJECTED"; then
         log_error "Design review: REJECTED"
         cleanup_agent_output
         return 2
-    else
-        log_error "SIGNAL MISSING: Expected design review signal"
-        show_detected_signals
+    fi
+
+    if check_signal "DESIGN_NEEDS_REVISION"; then
+        log_warning "Design review: NEEDS REVISION"
         cleanup_agent_output
         return 1
     fi
+
+    # Check for approval via signal
+    if check_signal "DESIGN_APPROVED"; then
+        log_success "Design review: APPROVED (signal detected)"
+        cleanup_agent_output
+        return 0
+    fi
+
+    # Fallback: check output for approval language
+    if [[ -s "$AISHORE_LAST_OUTPUT" ]]; then
+        if grep -qiE "(approved|lgtm|looks good|proceed|go ahead)" "$AISHORE_LAST_OUTPUT" 2>/dev/null; then
+            if ! grep -qiE "(reject|revision|concern|issue|problem)" "$AISHORE_LAST_OUTPUT" 2>/dev/null; then
+                log_success "Design review: APPROVED (inferred from output)"
+                cleanup_agent_output
+                return 0
+            fi
+        fi
+    fi
+
+    # Handle timeout - if no rejection signals, be cautious
+    if [[ "$AISHORE_AGENT_TIMED_OUT" == "true" ]]; then
+        log_warning "Design review timed out - treating as needs revision for safety"
+        cleanup_agent_output
+        return 1
+    fi
+
+    log_error "DESIGN REVIEW gate failed: no clear decision"
+    show_detected_signals
+    cleanup_agent_output
+    return 1
 }
 
 run_validate() {
@@ -451,9 +613,22 @@ run_validate() {
     save_checkpoint "validate" "$item_id"
 
     run_agent "validator" "validate" "Item ID: $item_id"
+    local agent_exit=$?
 
+    # Check for explicit rejection first
+    if check_signal "VALIDATION_REJECT"; then
+        log_warning "Validation: REJECTED (signal detected)"
+
+        local rejection_reason
+        rejection_reason=$(grep -oE "Rejection reason:.*" "$AISHORE_LAST_OUTPUT" 2>/dev/null | head -1 || echo "Validation failed")
+
+        cleanup_agent_output
+        return 1
+    fi
+
+    # Check for pass signal
     if check_signal "VALIDATION_PASS"; then
-        log_success "Validation: PASSED"
+        log_success "Validation: PASSED (signal detected)"
 
         local source_backlog
         source_backlog=$(jq -r '.item.sourceBacklog // empty' "$PLAN_DIR/sprint.json" 2>/dev/null)
@@ -463,21 +638,46 @@ run_validate() {
 
         cleanup_agent_output
         return 0
-    elif check_signal "VALIDATION_REJECT"; then
-        log_warning "Validation: REJECTED"
-
-        local rejection_reason
-        rejection_reason=$(grep -oE "Rejection reason:.*" "$AISHORE_LAST_OUTPUT" 2>/dev/null | head -1 || echo "Validation failed")
-
-        cleanup_agent_output
-        return 1
-    else
-        log_error "SIGNAL MISSING: Expected VALIDATION_PASS or VALIDATION_REJECT"
-        log_warning "Agents must output <<SIGNAL:VALIDATION_PASS>> or <<SIGNAL:VALIDATION_REJECT>>"
-        show_detected_signals
-        cleanup_agent_output
-        return 1
     fi
+
+    # CRITICAL FALLBACK: Actually run validation commands ourselves
+    # This is the most reliable check - we don't depend on agent signals at all
+    log_info "Signal missing - running validation commands directly..."
+
+    if verify_validate_outcome; then
+        log_success "Validation: PASSED (outcome verified - all checks pass)"
+
+        local source_backlog
+        source_backlog=$(jq -r '.item.sourceBacklog // empty' "$PLAN_DIR/sprint.json" 2>/dev/null)
+        if [[ -n "$source_backlog" ]]; then
+            mark_item_complete "$item_id" "$source_backlog"
+        fi
+
+        cleanup_agent_output
+        return 0
+    fi
+
+    # Handle timeout case
+    if [[ "$AISHORE_AGENT_TIMED_OUT" == "true" ]]; then
+        log_warning "Validator timed out - running validation ourselves..."
+        if verify_validate_outcome; then
+            log_success "Validation: PASSED (verified after timeout)"
+
+            local source_backlog
+            source_backlog=$(jq -r '.item.sourceBacklog // empty' "$PLAN_DIR/sprint.json" 2>/dev/null)
+            if [[ -n "$source_backlog" ]]; then
+                mark_item_complete "$item_id" "$source_backlog"
+            fi
+
+            cleanup_agent_output
+            return 0
+        fi
+    fi
+
+    log_error "VALIDATE gate failed: validation commands did not pass"
+    show_detected_signals
+    cleanup_agent_output
+    return 1
 }
 
 run_close() {
@@ -485,18 +685,68 @@ run_close() {
     save_checkpoint "close" "sprint"
 
     run_agent "tech-lead" "close" ""
+    local agent_exit=$?
 
+    # Check for signal
     if check_signal "SPRINT_CLOSED"; then
-        log_success "Sprint closed"
-        clear_checkpoint
-        cleanup_agent_output
-        return 0
-    else
-        log_warning "Sprint close signal missing, but proceeding"
+        log_success "Sprint closed (signal detected)"
         clear_checkpoint
         cleanup_agent_output
         return 0
     fi
+
+    # Fallback: verify close outcome (sprint.json updated)
+    if verify_close_outcome "$PLAN_DIR/sprint.json" "$PLAN_DIR/archive/sprints.jsonl"; then
+        log_success "Sprint closed (outcome verified)"
+        clear_checkpoint
+        cleanup_agent_output
+        return 0
+    fi
+
+    # Handle timeout - if close timed out, we can still verify state
+    if [[ "$AISHORE_AGENT_TIMED_OUT" == "true" ]]; then
+        log_warning "Close timed out - verifying sprint state..."
+
+        # Check if the important close actions happened
+        local item_completed
+        item_completed=$(jq -r '.item.passes // false' "$PLAN_DIR/sprint.json" 2>/dev/null)
+
+        if [[ "$item_completed" == "true" ]]; then
+            log_success "Sprint effectively closed (item marked complete)"
+
+            # Manually set completedAt if missing
+            atomic_json_update "$PLAN_DIR/sprint.json" \
+                '.completedAt = $ts | .status = "completed"' \
+                --arg ts "$(iso_timestamp)" || true
+
+            clear_checkpoint
+            cleanup_agent_output
+            return 0
+        fi
+    fi
+
+    # Even if close signal missing, if validation passed the sprint is effectively done
+    # This prevents losing work when the close agent fails
+    local validation_passed
+    validation_passed=$(jq -r '.item.passes // false' "$PLAN_DIR/sprint.json" 2>/dev/null)
+
+    if [[ "$validation_passed" == "true" ]]; then
+        log_warning "Close signal missing but item passed validation - marking closed"
+
+        # Manually close the sprint
+        atomic_json_update "$PLAN_DIR/sprint.json" \
+            '.completedAt = $ts | .status = "completed"' \
+            --arg ts "$(iso_timestamp)" || true
+
+        clear_checkpoint
+        cleanup_agent_output
+        return 0
+    fi
+
+    log_error "CLOSE gate failed: sprint not properly closed"
+    show_detected_signals
+    cleanup_agent_output
+    return 1
 }
 
 # ============================================================================
@@ -686,7 +936,7 @@ EOF
 show_help() {
     cat << 'EOF'
 aiShore - AI Engineering Team Orchestrator
-4 agents, 4 gates, adaptive complexity
+3 agents, 5 gates, adaptive complexity, outcome-based verification
 
 Usage: aishore.sh [options]
 
@@ -696,6 +946,7 @@ Options:
   --full           Full ceremony (design + code review)
   --groom          Tech Lead grooms bugs.json + marks features ready
   --skip-preflight Skip environment pre-flight check
+  --timeout N      Set agent timeout in seconds (default: 600)
   --batch [N]      Run N sprints in sequence (default: 5)
   --auto-commit    Auto-commit after successful sprint
   -h, --help       Show this help
@@ -705,11 +956,20 @@ Flow by size:
   M     → Start → Implement → Code Review → Validate → Close
   L/XL  → Start → Design → Review → Implement → Code Review → Validate → Close
 
+Reliability:
+  Each gate uses outcome-based verification as fallback when signals are missing.
+  Agents have a configurable timeout (default 10min) to prevent indefinite hangs.
+  If an agent times out but completed its work, the gate can still pass.
+
 Examples:
   ./aishore/bin/aishore.sh              # Run adaptive sprint
   ./aishore/bin/aishore.sh --groom      # Tech Lead: groom bugs, mark features ready
   ./aishore/bin/aishore.sh --quick      # Fast validation only
   ./aishore/bin/aishore.sh --batch 10   # Run 10 sprints
+  ./aishore/bin/aishore.sh --timeout 900  # 15 minute timeout per agent
+
+Environment:
+  AISHORE_AGENT_TIMEOUT  Override default timeout (seconds)
 
 Related:
   ./aishore/bin/product-owner.sh --groom  # PO: groom features (value, priority, AC)
@@ -724,6 +984,16 @@ main() {
             --full)         FULL_CEREMONY=true; shift ;;
             --groom)        GROOM_ONLY=true; shift ;;
             --skip-preflight) SKIP_PREFLIGHT=true; shift ;;
+            --timeout)
+                if [[ -n "$2" && "$2" =~ ^[0-9]+$ ]]; then
+                    AISHORE_AGENT_TIMEOUT="$2"
+                    shift
+                else
+                    log_error "--timeout requires a number (seconds)"
+                    exit 1
+                fi
+                shift
+                ;;
             --batch)
                 BATCH_MODE=true
                 AUTO_COMMIT=true

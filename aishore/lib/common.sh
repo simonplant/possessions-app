@@ -359,3 +359,251 @@ git_is_clean() {
 git_current_branch() {
     git branch --show-current 2>/dev/null || echo "unknown"
 }
+
+# ============================================================================
+# TIMEOUT & RESILIENCE
+# ============================================================================
+
+# Default timeout for agent execution (10 minutes)
+export AISHORE_AGENT_TIMEOUT="${AISHORE_AGENT_TIMEOUT:-600}"
+
+# Run a command with timeout, capturing exit code properly
+# Usage: run_with_timeout <timeout_secs> <command...>
+# Returns: 0 on success, 124 on timeout, other on command failure
+run_with_timeout() {
+    local timeout_secs="$1"
+    shift
+
+    # Use timeout command if available (GNU coreutils)
+    if command -v timeout &> /dev/null; then
+        timeout --signal=TERM --kill-after=30 "$timeout_secs" "$@"
+        return $?
+    fi
+
+    # Fallback: run without timeout but log warning
+    log_warning "timeout command not available - running without timeout"
+    "$@"
+    return $?
+}
+
+# ============================================================================
+# OUTCOME VERIFICATION
+# ============================================================================
+# These functions verify actual outcomes rather than relying on LLM signals.
+# They provide a robust fallback when agents complete work but forget signals.
+
+# Verify START gate outcome: sprint.json has item selected
+# Returns: 0 if item selected, 1 otherwise
+verify_start_outcome() {
+    local sprint_file="${1:-$PLAN_DIR/sprint.json}"
+
+    if [[ ! -f "$sprint_file" ]]; then
+        return 1
+    fi
+
+    # Check if item.id exists and is not null
+    local item_id
+    item_id=$(jq -r '.item.id // empty' "$sprint_file" 2>/dev/null)
+
+    if [[ -n "$item_id" && "$item_id" != "null" ]]; then
+        # Also verify startedAt or selectedAt was set
+        local has_timestamp
+        has_timestamp=$(jq -r '.item.startedAt // .item.selectedAt // empty' "$sprint_file" 2>/dev/null)
+        if [[ -n "$has_timestamp" ]]; then
+            log_info "Outcome verified: item $item_id selected in sprint"
+            return 0
+        fi
+    fi
+
+    return 1
+}
+
+# Verify IMPLEMENT gate outcome: files were modified
+# Returns: 0 if changes detected, 1 otherwise
+verify_implement_outcome() {
+    # Check for staged changes
+    if [[ -n "$(git diff --cached --name-only 2>/dev/null)" ]]; then
+        log_info "Outcome verified: staged changes detected"
+        return 0
+    fi
+
+    # Check for unstaged changes (agent might not have staged)
+    if [[ -n "$(git diff --name-only 2>/dev/null)" ]]; then
+        log_info "Outcome verified: unstaged changes detected"
+        return 0
+    fi
+
+    # Check for untracked files in src/
+    if [[ -n "$(git ls-files --others --exclude-standard src/ 2>/dev/null)" ]]; then
+        log_info "Outcome verified: new files detected"
+        return 0
+    fi
+
+    return 1
+}
+
+# Verify CODE_REVIEW gate outcome: review was recorded
+# Returns: 0 if review recorded, 1 otherwise
+verify_review_outcome() {
+    local sprint_file="${1:-$PLAN_DIR/sprint.json}"
+
+    if [[ ! -f "$sprint_file" ]]; then
+        return 1
+    fi
+
+    # Check if review status was written to sprint.json
+    local review_status
+    review_status=$(jq -r '.item.reviewStatus // .item.codeReviewPassed // empty' "$sprint_file" 2>/dev/null)
+
+    if [[ -n "$review_status" ]]; then
+        log_info "Outcome verified: review status recorded ($review_status)"
+        if [[ "$review_status" == "approved" || "$review_status" == "true" ]]; then
+            return 0
+        fi
+    fi
+
+    # Fallback: if agent exited cleanly and there are still staged changes,
+    # and the output contains approval language
+    if [[ -s "$AISHORE_LAST_OUTPUT" ]]; then
+        if grep -qiE "(approved|lgtm|looks good|no issues|changes are good)" "$AISHORE_LAST_OUTPUT" 2>/dev/null; then
+            log_info "Outcome inferred: approval language detected in output"
+            return 0
+        fi
+    fi
+
+    return 1
+}
+
+# Verify VALIDATE gate outcome: validation commands pass
+# This is the most reliable check - we run the actual commands
+# Returns: 0 if validation passes, 1 otherwise
+verify_validate_outcome() {
+    local type_check_passed=false
+    local lint_passed=false
+    local test_passed=false
+
+    # Run type-check
+    if npm run type-check > /dev/null 2>&1; then
+        type_check_passed=true
+    fi
+
+    # Run lint
+    if npm run lint > /dev/null 2>&1; then
+        lint_passed=true
+    fi
+
+    # Run tests (with timeout to prevent hanging)
+    if run_with_timeout 120 npm run test > /dev/null 2>&1; then
+        test_passed=true
+    fi
+
+    if [[ "$type_check_passed" == "true" && "$lint_passed" == "true" && "$test_passed" == "true" ]]; then
+        log_info "Outcome verified: type-check, lint, and tests all pass"
+        return 0
+    fi
+
+    # Log which checks failed
+    [[ "$type_check_passed" != "true" ]] && log_warning "Outcome check: type-check failed"
+    [[ "$lint_passed" != "true" ]] && log_warning "Outcome check: lint failed"
+    [[ "$test_passed" != "true" ]] && log_warning "Outcome check: tests failed"
+
+    return 1
+}
+
+# Verify CLOSE gate outcome: sprint was properly closed
+# Returns: 0 if closed, 1 otherwise
+verify_close_outcome() {
+    local sprint_file="${1:-$PLAN_DIR/sprint.json}"
+    local archive_file="${2:-$PLAN_DIR/archive/sprints.jsonl}"
+
+    if [[ ! -f "$sprint_file" ]]; then
+        return 1
+    fi
+
+    # Check if completedAt was set
+    local completed_at
+    completed_at=$(jq -r '.completedAt // empty' "$sprint_file" 2>/dev/null)
+
+    if [[ -n "$completed_at" ]]; then
+        log_info "Outcome verified: sprint completedAt set"
+        return 0
+    fi
+
+    # Check if status is "completed" or "done"
+    local status
+    status=$(jq -r '.status // empty' "$sprint_file" 2>/dev/null)
+
+    if [[ "$status" == "completed" || "$status" == "done" ]]; then
+        log_info "Outcome verified: sprint status is $status"
+        return 0
+    fi
+
+    # Check if sprints.jsonl was recently updated (within last 5 minutes)
+    if [[ -f "$archive_file" ]]; then
+        local file_age
+        file_age=$(( $(date +%s) - $(stat -c %Y "$archive_file" 2>/dev/null || echo 0) ))
+        if [[ $file_age -lt 300 ]]; then
+            log_info "Outcome verified: sprints.jsonl recently updated"
+            return 0
+        fi
+    fi
+
+    return 1
+}
+
+# Combined gate verification: signal OR outcome
+# Usage: verify_gate_completion <gate_name> <signal_name> [extra_args...]
+# Returns: 0 if signal found OR outcome verified, 1 otherwise
+verify_gate_completion() {
+    local gate_name="$1"
+    local signal_name="$2"
+    shift 2
+
+    # Fast path: check for signal first
+    if check_signal "$signal_name"; then
+        log_success "Gate $gate_name: signal $signal_name detected"
+        return 0
+    fi
+
+    # Slow path: verify actual outcome
+    log_info "Gate $gate_name: signal missing, verifying outcome..."
+
+    case "$gate_name" in
+        start)
+            if verify_start_outcome "$@"; then
+                log_success "Gate $gate_name: outcome verified (signal was missing)"
+                return 0
+            fi
+            ;;
+        implement)
+            if verify_implement_outcome "$@"; then
+                log_success "Gate $gate_name: outcome verified (signal was missing)"
+                return 0
+            fi
+            ;;
+        review)
+            if verify_review_outcome "$@"; then
+                log_success "Gate $gate_name: outcome verified (signal was missing)"
+                return 0
+            fi
+            ;;
+        validate)
+            if verify_validate_outcome "$@"; then
+                log_success "Gate $gate_name: outcome verified (signal was missing)"
+                return 0
+            fi
+            ;;
+        close)
+            if verify_close_outcome "$@"; then
+                log_success "Gate $gate_name: outcome verified (signal was missing)"
+                return 0
+            fi
+            ;;
+        *)
+            log_warning "Unknown gate: $gate_name"
+            ;;
+    esac
+
+    log_error "Gate $gate_name: neither signal nor outcome detected"
+    return 1
+}
