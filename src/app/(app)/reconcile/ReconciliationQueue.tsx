@@ -27,8 +27,8 @@ interface ReconciliationItem {
   state: string;
   value: string | null;
   createdAt: Date;
-  currentBuildingId: string | null;
   currentLocationId: string | null;
+  currentAreaId: string | null;
 }
 
 interface ReconciliationQueueProps {
@@ -77,8 +77,8 @@ export function ReconciliationQueue({ items: initialItems, totalCount }: Reconci
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             itemIds: idsToAssign,
-            buildingId: location.property.id,
             locationId: location.location.id,
+            areaId: location.area.id,
           }),
         });
 

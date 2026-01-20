@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 
-type Property = {
+type Location = {
   id: string;
   name: string;
   type: string;
@@ -15,29 +15,29 @@ type Property = {
 export default function NewMovePage() {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
-  const [properties, setProperties] = useState<Property[]>([]);
+  const [locations, setLocations] = useState<Location[]>([]);
   const [formData, setFormData] = useState({
     name: '',
     description: '',
-    fromPropertyId: '',
-    toPropertyId: '',
+    fromLocationId: '',
+    toLocationId: '',
     moveDate: '',
     startDate: '',
     withDefaultTasks: true,
   });
 
   useEffect(() => {
-    loadBuildings();
+    loadLocations();
   }, []);
 
-  async function loadBuildings() {
+  async function loadLocations() {
     try {
-      const response = await fetch('/api/buildings');
-      if (!response.ok) throw new Error('Failed to load properties');
+      const response = await fetch('/api/locations');
+      if (!response.ok) throw new Error('Failed to load locations');
       const data = await response.json();
-      setProperties(data.data || []);
+      setLocations(data.data || []);
     } catch (err) {
-      logError(err, { route: '/moves/new', userAction: 'loadBuildings' });
+      logError(err, { route: '/moves/new', userAction: 'loadLocations' });
     }
   }
 
@@ -51,8 +51,8 @@ export default function NewMovePage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           ...formData,
-          fromPropertyId: formData.fromPropertyId || undefined,
-          toPropertyId: formData.toPropertyId || undefined,
+          fromLocationId: formData.fromLocationId || undefined,
+          toLocationId: formData.toLocationId || undefined,
           moveDate: formData.moveDate || undefined,
           startDate: formData.startDate || undefined,
         }),
@@ -115,35 +115,35 @@ export default function NewMovePage() {
             />
           </div>
 
-          {/* From/To Properties */}
+          {/* From/To Locations */}
           <div className="mb-6 grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-muted-foreground mb-2">From Property</label>
+              <label className="block text-sm font-medium text-muted-foreground mb-2">From Location</label>
               <select
-                value={formData.fromPropertyId}
-                onChange={(e) => setFormData({ ...formData, fromPropertyId: e.target.value })}
+                value={formData.fromLocationId}
+                onChange={(e) => setFormData({ ...formData, fromLocationId: e.target.value })}
                 className="w-full px-4 py-2 border border-border rounded-lg focus:ring-2 focus:ring-ring focus:border-transparent"
               >
-                <option value="">Select property...</option>
-                {properties.map((prop) => (
-                  <option key={prop.id} value={prop.id}>
-                    {prop.name}
+                <option value="">Select location...</option>
+                {locations.map((loc) => (
+                  <option key={loc.id} value={loc.id}>
+                    {loc.name}
                   </option>
                 ))}
               </select>
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-muted-foreground mb-2">To Property</label>
+              <label className="block text-sm font-medium text-muted-foreground mb-2">To Location</label>
               <select
-                value={formData.toPropertyId}
-                onChange={(e) => setFormData({ ...formData, toPropertyId: e.target.value })}
+                value={formData.toLocationId}
+                onChange={(e) => setFormData({ ...formData, toLocationId: e.target.value })}
                 className="w-full px-4 py-2 border border-border rounded-lg focus:ring-2 focus:ring-ring focus:border-transparent"
               >
-                <option value="">Select property...</option>
-                {properties.map((prop) => (
-                  <option key={prop.id} value={prop.id}>
-                    {prop.name}
+                <option value="">Select location...</option>
+                {locations.map((loc) => (
+                  <option key={loc.id} value={loc.id}>
+                    {loc.name}
                   </option>
                 ))}
               </select>

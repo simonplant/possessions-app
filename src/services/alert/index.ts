@@ -306,15 +306,15 @@ export class AlertService {
 
     if (staleItems.length === 0) return;
 
-    // Group by building for better alerts
-    const byBuilding = new Map<
+    // Group by location for better alerts
+    const byLocation = new Map<
       string,
-      { buildingName: string; items: typeof staleItems; avgDays: number }
+      { locationName: string; items: typeof staleItems; avgDays: number }
     >();
 
     for (const stale of staleItems) {
-      const buildingId = stale.item.currentBuildingId || 'unlocated';
-      const existing = byBuilding.get(buildingId);
+      const locationId = stale.item.currentLocationId || 'unlocated';
+      const existing = byLocation.get(locationId);
 
       if (existing) {
         existing.items.push(stale);
@@ -322,25 +322,25 @@ export class AlertService {
           existing.items.reduce((sum, i) => sum + i.daysSinceVerified, 0) / existing.items.length
         );
       } else {
-        // Get building name
-        let buildingName = 'Unassigned location';
-        if (stale.item.currentBuildingId) {
-          const building = await this.db.query.buildings.findFirst({
-            where: eq(items.id, stale.item.currentBuildingId),
+        // Get location name
+        let locationName = 'Unassigned location';
+        if (stale.item.currentLocationId) {
+          const location = await this.db.query.locations.findFirst({
+            where: eq(items.id, stale.item.currentLocationId),
           });
-          buildingName = building?.name || 'Unknown building';
+          locationName = location?.name || 'Unknown location';
         }
 
-        byBuilding.set(buildingId, {
-          buildingName,
+        byLocation.set(locationId, {
+          locationName,
           items: [stale],
           avgDays: stale.daysSinceVerified,
         });
       }
     }
 
-    // Create alerts for each building with stale items
-    for (const [buildingId, data] of byBuilding) {
+    // Create alerts for each location with stale items
+    for (const [locationId, data] of byLocation) {
       const severity =
         data.avgDays > 180
           ? AlertSeverity.URGENT
@@ -349,8 +349,8 @@ export class AlertService {
             : AlertSeverity.INFO;
 
       const alertData: VerificationAlertData = {
-        buildingId: buildingId === 'unlocated' ? undefined : buildingId,
-        buildingName: data.buildingName,
+        locationId: locationId === 'unlocated' ? undefined : locationId,
+        locationName: data.locationName,
         itemCount: data.items.length,
         daysSinceVerification: data.avgDays,
         itemIds: data.items.map((i) => i.item.id),
@@ -363,11 +363,11 @@ export class AlertService {
         alertType: AlertType.VERIFICATION,
         severity,
         title: `${data.items.length} items need verification`,
-        message: `Items in ${data.buildingName} haven't been verified in ${monthsStale} month${monthsStale !== 1 ? 's' : ''}`,
+        message: `Items in ${data.locationName} haven't been verified in ${monthsStale} month${monthsStale !== 1 ? 's' : ''}`,
         actionUrl: '/verify',
         actionLabel: 'Verify items',
         data: alertData,
-        fingerprint: `verification-${buildingId}`,
+        fingerprint: `verification-${locationId}`,
       });
     }
   }
@@ -460,15 +460,15 @@ export class AlertService {
       // For now, count pending tasks
       const pendingTasks = project.tasks?.filter((t) => !t.isCompleted).length || 0;
 
-      // Get containers count at source building
+      // Get containers count at source location
       let unpackedContainers = 0;
       let totalContainers = 0;
 
-      if (project.fromBuildingId) {
+      if (project.fromLocationId) {
         const [containerCount] = await this.db
           .select({ count: count() })
           .from(containers)
-          .where(eq(containers.currentBuildingId, project.fromBuildingId));
+          .where(eq(containers.currentLocationId, project.fromLocationId));
         totalContainers = containerCount?.count || 0;
         unpackedContainers = totalContainers; // Assume all need to be packed
       }

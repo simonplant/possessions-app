@@ -9,8 +9,8 @@ export const GET = withAuth(async (_request, { userId }) => {
   const drafts = await db.query.items.findMany({
     where: and(eq(items.userId, userId), eq(items.state, ItemState.DRAFT)),
     with: {
-      currentBuilding: true,
       currentLocation: true,
+      currentArea: true,
       currentContainer: true,
     },
     orderBy: [desc(items.createdAt)],

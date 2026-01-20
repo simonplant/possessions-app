@@ -54,8 +54,8 @@ const mockItem: ItemCardData = {
   images: ['https://example.com/image.jpg'],
   state: 'ACTIVE',
   value: '1500',
-  currentBuilding: { id: 'prop-1', name: 'Home' },
-  currentLocation: { id: 'loc-1', name: 'Office' },
+  currentLocation: { id: 'loc-1', name: 'Home' },
+  currentArea: { id: 'area-1', name: 'Office' },
   currentContainer: { id: 'cont-1', name: 'Box 1' },
 };
 
@@ -66,8 +66,8 @@ const mockItemNoImage: ItemCardData = {
   images: null,
   state: 'STORED',
   value: '50',
-  currentBuilding: { id: 'prop-1', name: 'Home' },
-  currentLocation: null,
+  currentLocation: { id: 'loc-1', name: 'Home' },
+  currentArea: null,
   currentContainer: null,
 };
 
@@ -78,8 +78,8 @@ const mockItemMinimal: ItemCardData = {
   images: [],
   state: null,
   value: null,
-  currentBuilding: null,
   currentLocation: null,
+  currentArea: null,
   currentContainer: null,
 };
 
@@ -305,26 +305,26 @@ describe('ItemCard', () => {
   });
 
   describe('Location string building', () => {
-    it('shows only property when location and container are null', () => {
+    it('shows only location when area and container are null', () => {
       const item: ItemCardData = {
         ...mockItemMinimal,
-        currentBuilding: { id: 'p1', name: 'Home' },
+        currentLocation: { id: 'loc-1', name: 'Home' },
       };
       render(<ItemCard item={item} />);
       expect(screen.getByText('Home')).toBeInTheDocument();
     });
 
-    it('shows property and location when container is null', () => {
+    it('shows location and area when container is null', () => {
       const item: ItemCardData = {
         ...mockItemMinimal,
-        currentBuilding: { id: 'p1', name: 'Home' },
-        currentLocation: { id: 'l1', name: 'Office' },
+        currentLocation: { id: 'loc-1', name: 'Home' },
+        currentArea: { id: 'area-1', name: 'Office' },
       };
       render(<ItemCard item={item} />);
       expect(screen.getByText('Home → Office')).toBeInTheDocument();
     });
 
-    it('shows only container when property and location are null', () => {
+    it('shows only container when location and area are null', () => {
       const item: ItemCardData = {
         ...mockItemMinimal,
         currentContainer: { id: 'c1', name: 'Box 1' },

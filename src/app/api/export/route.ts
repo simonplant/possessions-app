@@ -15,15 +15,15 @@ const STREAMING_THRESHOLD = 1000;
 function buildFilterConditions(
   userId: string,
   scope: string | null,
-  buildingId: string | null,
+  locationId: string | null,
   category: string | null,
   dateFrom: Date | null,
   dateTo: Date | null
 ): SQL[] {
   const conditions: SQL[] = [eq(items.userId, userId)];
 
-  if (scope === 'building' && buildingId) {
-    conditions.push(eq(items.currentBuildingId, buildingId));
+  if (scope === 'location' && locationId) {
+    conditions.push(eq(items.currentLocationId, locationId));
   }
 
   if (scope === 'category' && category) {
@@ -49,7 +49,7 @@ export const GET = withAuth(async (request, { userId }) => {
   const url = new URL(request.url);
   const format = url.searchParams.get('format') || 'csv';
   const scope = url.searchParams.get('scope') || 'all';
-  const buildingId = url.searchParams.get('buildingId');
+  const locationId = url.searchParams.get('locationId');
   const category = url.searchParams.get('category');
   const dateFromParam = url.searchParams.get('dateFrom');
   const dateToParam = url.searchParams.get('dateTo');
@@ -71,7 +71,7 @@ export const GET = withAuth(async (request, { userId }) => {
   const dateToStr = dateToParam ?? undefined;
 
   // Build filter conditions
-  const conditions = buildFilterConditions(userId, scope, buildingId, category, dateFrom, dateTo);
+  const conditions = buildFilterConditions(userId, scope, locationId, category, dateFrom, dateTo);
 
   if (format === 'csv') {
     const exportService = ServiceFactory.getInstance().getExportService();
@@ -112,8 +112,8 @@ export const GET = withAuth(async (request, { userId }) => {
     // Direct export for smaller inventories or filtered exports
     const csv = await exportService.exportToCSV({
       userId,
-      scope: scope as 'all' | 'building' | 'category',
-      buildingId: buildingId || undefined,
+      scope: scope as 'all' | 'location' | 'category',
+      locationId: locationId || undefined,
       category: category || undefined,
       dateFrom: dateFromStr,
       dateTo: dateToStr,
@@ -130,8 +130,8 @@ export const GET = withAuth(async (request, { userId }) => {
 
     // Check if PDF can be generated (limit to 1000 items)
     const validation = await pdfService.canGeneratePDF(userId, {
-      scope: scope as 'all' | 'building' | 'category',
-      buildingId: buildingId || undefined,
+      scope: scope as 'all' | 'location' | 'category',
+      locationId: locationId || undefined,
       category: category || undefined,
       dateFrom: dateFromStr,
       dateTo: dateToStr,
@@ -143,8 +143,8 @@ export const GET = withAuth(async (request, { userId }) => {
     // Generate PDF report
     const pdfBuffer = await pdfService.generatePDF({
       userId,
-      scope: scope as 'all' | 'building' | 'category',
-      buildingId: buildingId || undefined,
+      scope: scope as 'all' | 'location' | 'category',
+      locationId: locationId || undefined,
       category: category || undefined,
       dateFrom: dateFromStr,
       dateTo: dateToStr,
@@ -161,12 +161,12 @@ export const GET = withAuth(async (request, { userId }) => {
     const userItems = (await db.query.items.findMany({
       where: and(...conditions),
       with: {
-        currentBuilding: true,
-        currentLocation: {
-          with: { building: true },
+        currentLocation: true,
+        currentArea: {
+          with: { location: true },
         },
         currentContainer: {
-          with: { currentBuilding: true },
+          with: { currentLocation: true },
         },
       },
       orderBy: (items, { desc }) => [desc(items.createdAt)],
@@ -177,7 +177,7 @@ export const GET = withAuth(async (request, { userId }) => {
       exportDate: new Date().toISOString(),
       filters: {
         scope,
-        buildingId: buildingId || null,
+        locationId: locationId || null,
         category: category || null,
         dateFrom: dateFromStr || null,
         dateTo: dateToStr || null,
@@ -192,16 +192,16 @@ export const GET = withAuth(async (request, { userId }) => {
         quantity: item.quantity,
         value: item.value,
         state: item.state,
-        location: item.currentLocation
+        location: item.currentArea
           ? {
-              type: 'location',
-              building: item.currentLocation.building?.name ?? item.currentBuilding?.name,
-              location: item.currentLocation.name,
+              type: 'area',
+              location: item.currentArea.location?.name ?? item.currentLocation?.name,
+              area: item.currentArea.name,
             }
           : item.currentContainer
             ? {
                 type: 'container',
-                building: item.currentContainer.currentBuilding?.name || null,
+                location: item.currentContainer.currentLocation?.name || null,
                 container: item.currentContainer.name,
               }
             : null,

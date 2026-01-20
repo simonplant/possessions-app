@@ -181,7 +181,7 @@ describe('useKeyboardShortcuts', () => {
       expect(mockPush).toHaveBeenCalledWith('/items');
     });
 
-    it('should navigate to properties with g then p', () => {
+    it('should navigate to locations with g then p', () => {
       renderHook(() => useKeyboardShortcuts());
 
       act(() => {
@@ -196,7 +196,7 @@ describe('useKeyboardShortcuts', () => {
         );
       });
 
-      expect(mockPush).toHaveBeenCalledWith('/buildings');
+      expect(mockPush).toHaveBeenCalledWith('/locations');
     });
 
     it('should navigate to containers with g then c', () => {

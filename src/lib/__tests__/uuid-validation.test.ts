@@ -132,10 +132,10 @@ describe('UUID Validation', () => {
       });
 
       it('returns error for undefined', () => {
-        const result = validateUUID(undefined, 'buildingId');
+        const result = validateUUID(undefined, 'locationId');
         expect(result.valid).toBe(false);
         if (!result.valid) {
-          expect(result.error).toBe('Missing required parameter: buildingId');
+          expect(result.error).toBe('Missing required parameter: locationId');
         }
       });
 

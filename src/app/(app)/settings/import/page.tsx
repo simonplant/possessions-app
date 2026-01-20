@@ -85,8 +85,8 @@ const IMPORTABLE_FIELDS = [
   { value: 'purchaseDate', label: 'Purchase Date' },
   { value: 'purchasePrice', label: 'Purchase Price' },
   { value: 'notes', label: 'Notes' },
-  { value: 'buildingName', label: 'Building' },
-  { value: 'locationName', label: 'Room/Location' },
+  { value: 'locationName', label: 'Location' },
+  { value: 'areaName', label: 'Area/Room' },
   { value: 'containerName', label: 'Container' },
 ];
 
@@ -593,7 +593,7 @@ export default function ImportPage() {
               <h3 className="font-medium mb-2">What happens during import:</h3>
               <ul className="text-sm text-muted-foreground space-y-1">
                 <li>- Items will be created with status &quot;Active&quot;</li>
-                <li>- Unmapped locations will use &quot;Unknown&quot; building/location</li>
+                <li>- Unmapped areas will use &quot;Unknown&quot; location</li>
                 <li>- Rows without a name will be skipped</li>
                 <li>- You can edit items after import</li>
               </ul>

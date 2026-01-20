@@ -3,7 +3,7 @@
  */
 
 import { StorageUnitService } from '@/services/storage-unit';
-import { BuildingType } from '@/db/schema';
+import { LocationType } from '@/db/schema';
 
 // Mock the database
 const mockDb = {
@@ -17,11 +17,11 @@ const mockDb = {
   set: jest.fn().mockReturnThis(),
   delete: jest.fn().mockReturnThis(),
   query: {
-    buildings: {
+    locations: {
       findFirst: jest.fn(),
       findMany: jest.fn(),
     },
-    locations: {
+    areas: {
       findFirst: jest.fn(),
       findMany: jest.fn(),
     },
@@ -53,7 +53,7 @@ describe('StorageUnitService', () => {
         id: 'su-1',
         userId: 'user-1',
         name: 'My Storage',
-        type: BuildingType.STORAGE_UNIT,
+        type: LocationType.STORAGE_UNIT,
         facilityName: null,
         unitNumber: null,
         address: null,
@@ -72,7 +72,7 @@ describe('StorageUnitService', () => {
         expect.objectContaining({
           userId: 'user-1',
           name: 'My Storage',
-          type: BuildingType.STORAGE_UNIT,
+          type: LocationType.STORAGE_UNIT,
         })
       );
     });
@@ -82,7 +82,7 @@ describe('StorageUnitService', () => {
         id: 'su-2',
         userId: 'user-1',
         name: 'Extra Space Unit A-123',
-        type: BuildingType.STORAGE_UNIT,
+        type: LocationType.STORAGE_UNIT,
         facilityName: 'Extra Space Storage',
         unitNumber: 'A-123',
         address: '123 Storage Lane',
@@ -119,13 +119,13 @@ describe('StorageUnitService', () => {
         id: 'su-1',
         userId: 'user-1',
         name: 'My Storage',
-        type: BuildingType.STORAGE_UNIT,
+        type: LocationType.STORAGE_UNIT,
         locations: [{ id: 'loc-1', name: 'Shelf A' }],
         containers: [],
         items: [],
       };
 
-      mockDb.query.buildings.findFirst.mockResolvedValueOnce(mockStorageUnit);
+      mockDb.query.locations.findFirst.mockResolvedValueOnce(mockStorageUnit);
 
       const result = await service.getStorageUnit('su-1', 'user-1');
 
@@ -140,7 +140,7 @@ describe('StorageUnitService', () => {
         type: 'home',
       };
 
-      mockDb.query.buildings.findFirst.mockResolvedValueOnce(mockHome);
+      mockDb.query.locations.findFirst.mockResolvedValueOnce(mockHome);
 
       const result = await service.getStorageUnit('b-1', 'user-1');
 
@@ -148,7 +148,7 @@ describe('StorageUnitService', () => {
     });
 
     it('returns null for non-existent storage unit', async () => {
-      mockDb.query.buildings.findFirst.mockResolvedValueOnce(null);
+      mockDb.query.locations.findFirst.mockResolvedValueOnce(null);
 
       const result = await service.getStorageUnit('invalid-id', 'user-1');
 
@@ -159,11 +159,11 @@ describe('StorageUnitService', () => {
   describe('getUserStorageUnits', () => {
     it('returns all storage units for user', async () => {
       const mockStorageUnits = [
-        { id: 'su-1', name: 'Storage 1', type: BuildingType.STORAGE_UNIT },
-        { id: 'su-2', name: 'Storage 2', type: BuildingType.STORAGE_UNIT },
+        { id: 'su-1', name: 'Storage 1', type: LocationType.STORAGE_UNIT },
+        { id: 'su-2', name: 'Storage 2', type: LocationType.STORAGE_UNIT },
       ];
 
-      mockDb.query.buildings.findMany.mockResolvedValueOnce(mockStorageUnits);
+      mockDb.query.locations.findMany.mockResolvedValueOnce(mockStorageUnits);
 
       const result = await service.getUserStorageUnits('user-1');
 
@@ -171,7 +171,7 @@ describe('StorageUnitService', () => {
     });
 
     it('returns empty array when user has no storage units', async () => {
-      mockDb.query.buildings.findMany.mockResolvedValueOnce([]);
+      mockDb.query.locations.findMany.mockResolvedValueOnce([]);
 
       const result = await service.getUserStorageUnits('user-1');
 
@@ -184,16 +184,16 @@ describe('StorageUnitService', () => {
       const mockStorageUnit = {
         id: 'su-1',
         userId: 'user-1',
-        type: BuildingType.STORAGE_UNIT,
+        type: LocationType.STORAGE_UNIT,
       };
       const mockZone = {
         id: 'zone-1',
-        buildingId: 'su-1',
+        locationId: 'su-1',
         name: 'Shelf A',
         type: 'shelf',
       };
 
-      mockDb.query.buildings.findFirst.mockResolvedValueOnce(mockStorageUnit);
+      mockDb.query.locations.findFirst.mockResolvedValueOnce(mockStorageUnit);
       mockDb.returning.mockResolvedValueOnce([mockZone]);
 
       const result = await service.createZone({
@@ -207,7 +207,7 @@ describe('StorageUnitService', () => {
     });
 
     it('throws error if storage unit not found', async () => {
-      mockDb.query.buildings.findFirst.mockResolvedValueOnce(null);
+      mockDb.query.locations.findFirst.mockResolvedValueOnce(null);
 
       await expect(
         service.createZone({
@@ -224,12 +224,12 @@ describe('StorageUnitService', () => {
       const mockStorageUnit = {
         id: 'su-1',
         userId: 'user-1',
-        type: BuildingType.STORAGE_UNIT,
+        type: LocationType.STORAGE_UNIT,
         items: [],
         containers: [],
       };
 
-      mockDb.query.buildings.findFirst.mockResolvedValueOnce(mockStorageUnit);
+      mockDb.query.locations.findFirst.mockResolvedValueOnce(mockStorageUnit);
       mockDb.where.mockResolvedValueOnce({ rowCount: 1 });
 
       const result = await service.deleteStorageUnit('su-1', 'user-1');
@@ -241,12 +241,12 @@ describe('StorageUnitService', () => {
       const mockStorageUnit = {
         id: 'su-1',
         userId: 'user-1',
-        type: BuildingType.STORAGE_UNIT,
+        type: LocationType.STORAGE_UNIT,
         items: [{ id: 'item-1' }],
         containers: [],
       };
 
-      mockDb.query.buildings.findFirst.mockResolvedValueOnce(mockStorageUnit);
+      mockDb.query.locations.findFirst.mockResolvedValueOnce(mockStorageUnit);
 
       await expect(service.deleteStorageUnit('su-1', 'user-1')).rejects.toThrow(
         'Cannot delete storage unit with 1 item(s)'
@@ -257,12 +257,12 @@ describe('StorageUnitService', () => {
       const mockStorageUnit = {
         id: 'su-1',
         userId: 'user-1',
-        type: BuildingType.STORAGE_UNIT,
+        type: LocationType.STORAGE_UNIT,
         items: [],
         containers: [{ id: 'cont-1' }, { id: 'cont-2' }],
       };
 
-      mockDb.query.buildings.findFirst.mockResolvedValueOnce(mockStorageUnit);
+      mockDb.query.locations.findFirst.mockResolvedValueOnce(mockStorageUnit);
 
       await expect(service.deleteStorageUnit('su-1', 'user-1')).rejects.toThrow(
         'Cannot delete storage unit with 2 container(s)'
@@ -275,12 +275,12 @@ describe('StorageUnitService', () => {
       const mockItem = {
         id: 'item-1',
         state: 'ACTIVE',
-        currentBuildingId: 'home-1',
+        currentLocationId: 'home-1',
       };
       const mockUpdatedItem = {
         ...mockItem,
         state: 'STORED',
-        currentBuildingId: 'su-1',
+        currentLocationId: 'su-1',
       };
 
       mockDb.query.items.findFirst.mockResolvedValueOnce(mockItem);
@@ -293,7 +293,7 @@ describe('StorageUnitService', () => {
       });
 
       expect(result.state).toBe('STORED');
-      expect(result.currentBuildingId).toBe('su-1');
+      expect(result.currentLocationId).toBe('su-1');
     });
 
     it('throws error if item not found', async () => {
@@ -313,12 +313,12 @@ describe('StorageUnitService', () => {
       const mockItem = {
         id: 'item-1',
         state: 'STORED',
-        currentBuildingId: 'su-1',
+        currentLocationId: 'su-1',
       };
       const mockUpdatedItem = {
         ...mockItem,
         state: 'ACTIVE',
-        currentBuildingId: 'home-1',
+        currentLocationId: 'home-1',
       };
 
       mockDb.query.items.findFirst.mockResolvedValueOnce(mockItem);
@@ -326,19 +326,19 @@ describe('StorageUnitService', () => {
 
       const result = await service.retrieveItem({
         itemId: 'item-1',
-        toBuildingId: 'home-1',
+        toLocationId: 'home-1',
         actorId: 'user-1',
       });
 
       expect(result.state).toBe('ACTIVE');
-      expect(result.currentBuildingId).toBe('home-1');
+      expect(result.currentLocationId).toBe('home-1');
     });
 
     it('throws error if item is not in storage', async () => {
       const mockItem = {
         id: 'item-1',
         state: 'ACTIVE',
-        currentBuildingId: 'home-1',
+        currentLocationId: 'home-1',
       };
 
       mockDb.query.items.findFirst.mockResolvedValueOnce(mockItem);
@@ -346,7 +346,7 @@ describe('StorageUnitService', () => {
       await expect(
         service.retrieveItem({
           itemId: 'item-1',
-          toBuildingId: 'home-1',
+          toLocationId: 'home-1',
         })
       ).rejects.toThrow('Item is not in storage');
     });
@@ -357,18 +357,18 @@ describe('StorageUnitService', () => {
       const mockStorageUnit = {
         id: 'su-1',
         name: 'My Storage',
-        type: BuildingType.STORAGE_UNIT,
+        type: LocationType.STORAGE_UNIT,
         facilityName: 'Extra Space',
         unitNumber: 'A-123',
         address: '123 Storage Lane',
         monthlyCost: '150.00',
         costStartDate: '2024-01-01',
         items: [
-          { id: 'item-1', currentLocationId: 'zone-1' },
-          { id: 'item-2', currentLocationId: null },
+          { id: 'item-1', currentAreaId: 'zone-1' },
+          { id: 'item-2', currentAreaId: null },
         ],
         containers: [
-          { id: 'cont-1', currentLocationId: 'zone-1' },
+          { id: 'cont-1', currentAreaId: 'zone-1' },
         ],
       };
 
@@ -383,10 +383,10 @@ describe('StorageUnitService', () => {
       ];
 
       // First call for getStorageUnit (from getStorageUnitDashboard)
-      mockDb.query.buildings.findFirst.mockResolvedValueOnce(mockStorageUnit);
+      mockDb.query.locations.findFirst.mockResolvedValueOnce(mockStorageUnit);
       // Second call for getStorageUnitZones (inside getStorageUnitDashboard)
-      mockDb.query.buildings.findFirst.mockResolvedValueOnce(mockStorageUnit);
-      mockDb.query.locations.findMany.mockResolvedValueOnce(mockZones);
+      mockDb.query.locations.findFirst.mockResolvedValueOnce(mockStorageUnit);
+      mockDb.query.areas.findMany.mockResolvedValueOnce(mockZones);
 
       const result = await service.getStorageUnitDashboard('su-1', 'user-1');
 
@@ -400,7 +400,7 @@ describe('StorageUnitService', () => {
     });
 
     it('throws error if storage unit not found', async () => {
-      mockDb.query.buildings.findFirst.mockResolvedValueOnce(null);
+      mockDb.query.locations.findFirst.mockResolvedValueOnce(null);
 
       await expect(service.getStorageUnitDashboard('invalid-id', 'user-1')).rejects.toThrow(
         'Storage unit not found'
@@ -411,12 +411,12 @@ describe('StorageUnitService', () => {
 
 describe('StorageUnitService - Acceptance Criteria', () => {
   // AC: 'Storage Unit' property type available in property creation
-  it('creates buildings with storage_unit type', async () => {
+  it('creates locations with storage_unit type', async () => {
     const mockDb = {
       insert: jest.fn().mockReturnThis(),
       values: jest.fn().mockReturnThis(),
       returning: jest.fn().mockResolvedValue([{ id: 'su-1', type: 'storage_unit' }]),
-      query: { buildings: { findFirst: jest.fn(), findMany: jest.fn() } },
+      query: { locations: { findFirst: jest.fn(), findMany: jest.fn() } },
     };
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -440,7 +440,7 @@ describe('StorageUnitService - Acceptance Criteria', () => {
       insert: jest.fn().mockReturnThis(),
       values: jest.fn().mockReturnThis(),
       returning: jest.fn().mockResolvedValue([{ id: 'su-1' }]),
-      query: { buildings: { findFirst: jest.fn(), findMany: jest.fn() } },
+      query: { locations: { findFirst: jest.fn(), findMany: jest.fn() } },
     };
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -462,7 +462,7 @@ describe('StorageUnitService - Acceptance Criteria', () => {
       values: jest.fn().mockReturnThis(),
       returning: jest.fn().mockResolvedValue([{ id: 'zone-1', type: 'shelf' }]),
       query: {
-        buildings: {
+        locations: {
           findFirst: jest.fn().mockResolvedValue({
             id: 'su-1',
             userId: 'user-1',
@@ -498,7 +498,7 @@ describe('StorageUnitService - Acceptance Criteria', () => {
           findFirst: jest.fn().mockResolvedValue({
             id: 'item-1',
             state: 'ACTIVE',
-            currentBuildingId: 'home-1',
+            currentLocationId: 'home-1',
           }),
         },
       },
@@ -522,8 +522,8 @@ describe('StorageUnitService - Acceptance Criteria', () => {
       name: 'Storage',
       type: 'storage_unit',
       userId: 'user-1',
-      items: [{ id: 'i1', currentLocationId: 'z1' }],
-      containers: [{ id: 'c1', currentLocationId: 'z1' }],
+      items: [{ id: 'i1', currentAreaId: 'z1' }],
+      containers: [{ id: 'c1', currentAreaId: 'z1' }],
     };
 
     const mockZones = [
@@ -538,11 +538,11 @@ describe('StorageUnitService - Acceptance Criteria', () => {
 
     const mockDb = {
       query: {
-        buildings: {
+        locations: {
           findFirst: jest.fn().mockResolvedValue(mockStorageUnit),
           findMany: jest.fn(),
         },
-        locations: {
+        areas: {
           findMany: jest.fn().mockResolvedValue(mockZones),
         },
       },
@@ -570,7 +570,7 @@ describe('StorageUnitService - Acceptance Criteria', () => {
           findFirst: jest.fn().mockResolvedValue({
             id: 'item-1',
             state: 'ACTIVE',
-            currentBuildingId: 'home-1',
+            currentLocationId: 'home-1',
           }),
         },
       },
@@ -602,7 +602,7 @@ describe('StorageUnitService - Acceptance Criteria', () => {
           findFirst: jest.fn().mockResolvedValue({
             id: 'item-1',
             state: 'STORED',
-            currentBuildingId: 'su-1',
+            currentLocationId: 'su-1',
           }),
         },
       },
@@ -613,7 +613,7 @@ describe('StorageUnitService - Acceptance Criteria', () => {
 
     await service.retrieveItem({
       itemId: 'item-1',
-      toBuildingId: 'home-1',
+      toLocationId: 'home-1',
       actorId: 'user-1',
     });
 

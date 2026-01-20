@@ -13,12 +13,12 @@ export const POST = withAuth<RouteParams>(async (request, { userId }, params) =>
   if (!parsed.success) return parsed.response;
 
   const body = parsed.data;
-  const { toBuildingId, toLocationId, toContainerId, notes } = body;
+  const { toLocationId, toAreaId, toContainerId, notes } = body;
 
   // Validate at least one destination is provided
-  if (!toBuildingId && !toLocationId && !toContainerId) {
+  if (!toLocationId && !toAreaId && !toContainerId) {
     return ApiError.badRequest(
-      'At least one destination (toBuildingId, toLocationId, or toContainerId) is required'
+      'At least one destination (toLocationId, toAreaId, or toContainerId) is required'
     );
   }
 
@@ -27,19 +27,19 @@ export const POST = withAuth<RouteParams>(async (request, { userId }, params) =>
   const ownership = verifyOwnership(item, item?.userId, userId, 'Item');
   if (!ownership.success) return ownership.response;
 
-  // Validate target building belongs to user (security: prevent cross-user access)
-  if (toBuildingId) {
-    const targetBuilding = await inventoryService.getBuilding(toBuildingId as string);
-    if (!targetBuilding || targetBuilding.userId !== userId) {
-      return ApiError.forbidden('Cannot move item to a building you do not own');
+  // Validate target location belongs to user (security: prevent cross-user access)
+  if (toLocationId) {
+    const targetLocation = await inventoryService.getLocation(toLocationId as string);
+    if (!targetLocation || targetLocation.userId !== userId) {
+      return ApiError.forbidden('Cannot move item to a location you do not own');
     }
   }
 
-  // Validate target location belongs to user
-  if (toLocationId) {
-    const targetLocation = await inventoryService.getLocation(toLocationId as string);
-    if (!targetLocation || targetLocation.building?.userId !== userId) {
-      return ApiError.forbidden('Cannot move item to a location you do not own');
+  // Validate target area belongs to user
+  if (toAreaId) {
+    const targetArea = await inventoryService.getArea(toAreaId as string);
+    if (!targetArea || targetArea.location?.userId !== userId) {
+      return ApiError.forbidden('Cannot move item to an area you do not own');
     }
   }
 
@@ -53,8 +53,8 @@ export const POST = withAuth<RouteParams>(async (request, { userId }, params) =>
 
   const updatedItem = await inventoryService.moveItem({
     itemId: params!.id,
-    toBuildingId: toBuildingId as string | undefined,
     toLocationId: toLocationId as string | undefined,
+    toAreaId: toAreaId as string | undefined,
     toContainerId: toContainerId as string | undefined,
     actorId: userId,
     notes: notes as string | undefined,

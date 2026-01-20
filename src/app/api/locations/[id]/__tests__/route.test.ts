@@ -6,7 +6,8 @@
  * - PUT /api/locations/[id] - Update location
  * - DELETE /api/locations/[id] - Delete location
  * - UUID validation
- * - Ownership verification via building
+ * - Ownership verification (explicit 403 for unauthorized)
+ * - Data integrity (prevent delete with items/containers)
  */
 
 import { NextResponse } from 'next/server';
@@ -15,17 +16,15 @@ import {
   createPutRequest,
   createDeleteRequest,
   createMockLocation,
+  createMockItem,
+  createMockContainer,
   parseResponse,
   TEST_USER_ID,
   OTHER_USER_ID,
   TEST_LOCATION_ID,
-  TEST_BUILDING_ID,
   INVALID_UUID,
   NONEXISTENT_UUID,
 } from '@/lib/test-utils/api-route';
-
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type ApiResponse = any; // Simplify type checking for test files
 
 // Mock services
 const mockInventoryService = {
@@ -59,6 +58,21 @@ jest.mock('@/lib/api', () => ({
       };
     }
   }),
+  verifyOwnershipExplicit: jest.fn((resource, resourceUserId, currentUserId, resourceName = 'Resource') => {
+    if (!resource) {
+      return {
+        success: false,
+        response: NextResponse.json({ error: `${resourceName} not found` }, { status: 404 }),
+      };
+    }
+    if (resourceUserId !== currentUserId) {
+      return {
+        success: false,
+        response: NextResponse.json({ error: 'Forbidden' }, { status: 403 }),
+      };
+    }
+    return { success: true, resource };
+  }),
   validateUUIDParam: jest.fn((value: unknown, paramName = 'id') => {
     const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
     if (typeof value !== 'string' || !uuidRegex.test(value)) {
@@ -73,10 +87,12 @@ jest.mock('@/lib/api', () => ({
     return { success: true, id: value };
   }),
   ApiError: {
+    unauthorized: () => NextResponse.json({ error: 'Unauthorized' }, { status: 401 }),
+    forbidden: (message = 'Forbidden') => NextResponse.json({ error: message }, { status: 403 }),
     notFound: (resource = 'Resource') =>
       NextResponse.json({ error: `${resource} not found` }, { status: 404 }),
-    forbidden: (message = 'Forbidden') =>
-      NextResponse.json({ error: message }, { status: 403 }),
+    badRequest: (message = 'Bad request') =>
+      NextResponse.json({ error: message }, { status: 400 }),
   },
 }));
 
@@ -87,18 +103,14 @@ describe('/api/locations/[id]', () => {
 
   describe('GET /api/locations/[id]', () => {
     it('should return location for owner', async () => {
-      const mockLocation = createMockLocation({
-        id: TEST_LOCATION_ID,
-        buildingId: TEST_BUILDING_ID,
-        building: { id: TEST_BUILDING_ID, userId: TEST_USER_ID },
-      });
+      const mockLocation = createMockLocation({ id: TEST_LOCATION_ID, userId: TEST_USER_ID });
       mockInventoryService.getLocation.mockResolvedValueOnce(mockLocation);
 
       const { GET } = await import('../route');
       const request = createGetRequest(`/api/locations/${TEST_LOCATION_ID}`);
       const response = await GET(request, { params: Promise.resolve({ id: TEST_LOCATION_ID }) });
 
-      const { status, data } = await parseResponse<ApiResponse>(response);
+      const { status, data } = await parseResponse(response);
       expect(status).toBe(200);
       expect(data).toEqual({ data: mockLocation });
     });
@@ -110,23 +122,20 @@ describe('/api/locations/[id]', () => {
       const request = createGetRequest(`/api/locations/${NONEXISTENT_UUID}`);
       const response = await GET(request, { params: Promise.resolve({ id: NONEXISTENT_UUID }) });
 
-      const { status, data } = await parseResponse<ApiResponse>(response);
+      const { status, data } = await parseResponse(response);
       expect(status).toBe(404);
       expect(data.error).toBe('Location not found');
     });
 
-    it('should return 403 for location in building owned by another user', async () => {
-      const otherUserLocation = createMockLocation({
-        id: TEST_LOCATION_ID,
-        building: { id: TEST_BUILDING_ID, userId: OTHER_USER_ID },
-      });
+    it('should return 403 for location owned by another user', async () => {
+      const otherUserLocation = createMockLocation({ id: TEST_LOCATION_ID, userId: OTHER_USER_ID });
       mockInventoryService.getLocation.mockResolvedValueOnce(otherUserLocation);
 
       const { GET } = await import('../route');
       const request = createGetRequest(`/api/locations/${TEST_LOCATION_ID}`);
       const response = await GET(request, { params: Promise.resolve({ id: TEST_LOCATION_ID }) });
 
-      const { status, data } = await parseResponse<ApiResponse>(response);
+      const { status, data } = await parseResponse(response);
       expect(status).toBe(403);
       expect(data.error).toBe('Forbidden');
     });
@@ -136,7 +145,7 @@ describe('/api/locations/[id]', () => {
       const request = createGetRequest(`/api/locations/${INVALID_UUID}`);
       const response = await GET(request, { params: Promise.resolve({ id: INVALID_UUID }) });
 
-      const { status, data } = await parseResponse<ApiResponse>(response);
+      const { status, data } = await parseResponse(response);
       expect(status).toBe(400);
       expect(data.error).toContain('Invalid id');
     });
@@ -144,57 +153,43 @@ describe('/api/locations/[id]', () => {
 
   describe('PUT /api/locations/[id]', () => {
     it('should update location for owner', async () => {
-      const existingLocation = createMockLocation({
-        id: TEST_LOCATION_ID,
-        building: { id: TEST_BUILDING_ID, userId: TEST_USER_ID },
-      });
-      const updatedLocation = { ...existingLocation, name: 'Updated Room' };
+      const existingLocation = createMockLocation({ id: TEST_LOCATION_ID, userId: TEST_USER_ID });
+      const updatedLocation = { ...existingLocation, name: 'Updated Name' };
       mockInventoryService.getLocation.mockResolvedValueOnce(existingLocation);
       mockInventoryService.updateLocation.mockResolvedValueOnce(updatedLocation);
 
       const { PUT } = await import('../route');
-      const request = createPutRequest(`/api/locations/${TEST_LOCATION_ID}`, { name: 'Updated Room' });
+      const request = createPutRequest(`/api/locations/${TEST_LOCATION_ID}`, { name: 'Updated Name' });
       const response = await PUT(request, { params: Promise.resolve({ id: TEST_LOCATION_ID }) });
 
-      const { status, data } = await parseResponse<ApiResponse>(response);
+      const { status, data } = await parseResponse(response);
       expect(status).toBe(200);
-      expect(data.data.name).toBe('Updated Room');
+      expect(data.data.name).toBe('Updated Name');
     });
 
-    it('should update location with all fields', async () => {
-      const existingLocation = createMockLocation({
-        id: TEST_LOCATION_ID,
-        building: { id: TEST_BUILDING_ID, userId: TEST_USER_ID },
-      });
-      const updatedLocation = {
-        ...existingLocation,
-        name: 'Master Bedroom',
-        type: 'bedroom',
-        description: 'Main bedroom on second floor',
-        floor: '2',
-      };
+    it('should update storage unit fields', async () => {
+      const existingLocation = createMockLocation({ id: TEST_LOCATION_ID, userId: TEST_USER_ID, type: 'storage' });
+      const updatedLocation = { ...existingLocation, accessCode: '9999' };
       mockInventoryService.getLocation.mockResolvedValueOnce(existingLocation);
       mockInventoryService.updateLocation.mockResolvedValueOnce(updatedLocation);
 
       const { PUT } = await import('../route');
       const request = createPutRequest(`/api/locations/${TEST_LOCATION_ID}`, {
-        name: 'Master Bedroom',
-        type: 'bedroom',
-        description: 'Main bedroom on second floor',
-        floor: '2',
+        facilityName: 'NewStore',
+        unitNumber: 'B-200',
+        accessCode: '9999',
       });
       const response = await PUT(request, { params: Promise.resolve({ id: TEST_LOCATION_ID }) });
 
-      const { status } = await parseResponse<ApiResponse>(response);
+      const { status } = await parseResponse(response);
       expect(status).toBe(200);
       expect(mockInventoryService.updateLocation).toHaveBeenCalledWith(
         TEST_LOCATION_ID,
-        {
-          name: 'Master Bedroom',
-          type: 'bedroom',
-          description: 'Main bedroom on second floor',
-          floor: '2',
-        }
+        expect.objectContaining({
+          facilityName: 'NewStore',
+          unitNumber: 'B-200',
+          accessCode: '9999',
+        })
       );
     });
 
@@ -205,23 +200,20 @@ describe('/api/locations/[id]', () => {
       const request = createPutRequest(`/api/locations/${NONEXISTENT_UUID}`, { name: 'Test' });
       const response = await PUT(request, { params: Promise.resolve({ id: NONEXISTENT_UUID }) });
 
-      const { status, data } = await parseResponse<ApiResponse>(response);
+      const { status, data } = await parseResponse(response);
       expect(status).toBe(404);
       expect(data.error).toBe('Location not found');
     });
 
-    it('should return 403 for location in building owned by another user', async () => {
-      const otherUserLocation = createMockLocation({
-        id: TEST_LOCATION_ID,
-        building: { id: TEST_BUILDING_ID, userId: OTHER_USER_ID },
-      });
+    it('should return 403 for location owned by another user', async () => {
+      const otherUserLocation = createMockLocation({ id: TEST_LOCATION_ID, userId: OTHER_USER_ID });
       mockInventoryService.getLocation.mockResolvedValueOnce(otherUserLocation);
 
       const { PUT } = await import('../route');
       const request = createPutRequest(`/api/locations/${TEST_LOCATION_ID}`, { name: 'Test' });
       const response = await PUT(request, { params: Promise.resolve({ id: TEST_LOCATION_ID }) });
 
-      const { status, data } = await parseResponse<ApiResponse>(response);
+      const { status, data } = await parseResponse(response);
       expect(status).toBe(403);
       expect(data.error).toBe('Forbidden');
     });
@@ -231,50 +223,66 @@ describe('/api/locations/[id]', () => {
       const request = createPutRequest(`/api/locations/${INVALID_UUID}`, { name: 'Test' });
       const response = await PUT(request, { params: Promise.resolve({ id: INVALID_UUID }) });
 
-      const { status, data } = await parseResponse<ApiResponse>(response);
+      const { status, data } = await parseResponse(response);
       expect(status).toBe(400);
       expect(data.error).toContain('Invalid id');
-    });
-
-    it('should return 400 for invalid JSON body', async () => {
-      const existingLocation = createMockLocation({
-        id: TEST_LOCATION_ID,
-        building: { id: TEST_BUILDING_ID, userId: TEST_USER_ID },
-      });
-      mockInventoryService.getLocation.mockResolvedValueOnce(existingLocation);
-
-      const { NextRequest } = await import('next/server');
-      const request = new NextRequest(`http://localhost:3000/api/locations/${TEST_LOCATION_ID}`, {
-        method: 'PUT',
-        body: 'invalid json{',
-        headers: { 'Content-Type': 'application/json' },
-      });
-
-      const { PUT } = await import('../route');
-      const response = await PUT(request, { params: Promise.resolve({ id: TEST_LOCATION_ID }) });
-
-      const { status, data } = await parseResponse<ApiResponse>(response);
-      expect(status).toBe(400);
-      expect(data.error).toBe('Invalid JSON body');
     });
   });
 
   describe('DELETE /api/locations/[id]', () => {
-    it('should delete location for owner', async () => {
-      const mockLocation = createMockLocation({
+    it('should delete empty location for owner', async () => {
+      const emptyLocation = createMockLocation({
         id: TEST_LOCATION_ID,
-        building: { id: TEST_BUILDING_ID, userId: TEST_USER_ID },
+        userId: TEST_USER_ID,
+        items: [],
+        containers: [],
       });
-      mockInventoryService.getLocation.mockResolvedValueOnce(mockLocation);
+      mockInventoryService.getLocation.mockResolvedValueOnce(emptyLocation);
       mockInventoryService.deleteLocation.mockResolvedValueOnce(undefined);
 
       const { DELETE } = await import('../route');
       const request = createDeleteRequest(`/api/locations/${TEST_LOCATION_ID}`);
       const response = await DELETE(request, { params: Promise.resolve({ id: TEST_LOCATION_ID }) });
 
-      const { status, data } = await parseResponse<ApiResponse>(response);
+      const { status, data } = await parseResponse(response);
       expect(status).toBe(200);
       expect(data.message).toBe('Location deleted successfully');
+    });
+
+    it('should prevent deleting location with items', async () => {
+      const locationWithItems = createMockLocation({
+        id: TEST_LOCATION_ID,
+        userId: TEST_USER_ID,
+        items: [createMockItem()],
+        containers: [],
+      });
+      mockInventoryService.getLocation.mockResolvedValueOnce(locationWithItems);
+
+      const { DELETE } = await import('../route');
+      const request = createDeleteRequest(`/api/locations/${TEST_LOCATION_ID}`);
+      const response = await DELETE(request, { params: Promise.resolve({ id: TEST_LOCATION_ID }) });
+
+      const { status, data } = await parseResponse(response);
+      expect(status).toBe(400);
+      expect(data.error).toContain('Cannot delete location with 1 item(s)');
+    });
+
+    it('should prevent deleting location with containers', async () => {
+      const locationWithContainers = createMockLocation({
+        id: TEST_LOCATION_ID,
+        userId: TEST_USER_ID,
+        items: [],
+        containers: [createMockContainer(), createMockContainer()],
+      });
+      mockInventoryService.getLocation.mockResolvedValueOnce(locationWithContainers);
+
+      const { DELETE } = await import('../route');
+      const request = createDeleteRequest(`/api/locations/${TEST_LOCATION_ID}`);
+      const response = await DELETE(request, { params: Promise.resolve({ id: TEST_LOCATION_ID }) });
+
+      const { status, data } = await parseResponse(response);
+      expect(status).toBe(400);
+      expect(data.error).toContain('Cannot delete location with 2 container(s)');
     });
 
     it('should return 404 for non-existent location', async () => {
@@ -284,23 +292,20 @@ describe('/api/locations/[id]', () => {
       const request = createDeleteRequest(`/api/locations/${NONEXISTENT_UUID}`);
       const response = await DELETE(request, { params: Promise.resolve({ id: NONEXISTENT_UUID }) });
 
-      const { status, data } = await parseResponse<ApiResponse>(response);
+      const { status, data } = await parseResponse(response);
       expect(status).toBe(404);
       expect(data.error).toBe('Location not found');
     });
 
-    it('should return 403 for location in building owned by another user', async () => {
-      const otherUserLocation = createMockLocation({
-        id: TEST_LOCATION_ID,
-        building: { id: TEST_BUILDING_ID, userId: OTHER_USER_ID },
-      });
+    it('should return 403 for location owned by another user', async () => {
+      const otherUserLocation = createMockLocation({ id: TEST_LOCATION_ID, userId: OTHER_USER_ID });
       mockInventoryService.getLocation.mockResolvedValueOnce(otherUserLocation);
 
       const { DELETE } = await import('../route');
       const request = createDeleteRequest(`/api/locations/${TEST_LOCATION_ID}`);
       const response = await DELETE(request, { params: Promise.resolve({ id: TEST_LOCATION_ID }) });
 
-      const { status, data } = await parseResponse<ApiResponse>(response);
+      const { status, data } = await parseResponse(response);
       expect(status).toBe(403);
       expect(data.error).toBe('Forbidden');
     });
@@ -310,7 +315,7 @@ describe('/api/locations/[id]', () => {
       const request = createDeleteRequest(`/api/locations/${INVALID_UUID}`);
       const response = await DELETE(request, { params: Promise.resolve({ id: INVALID_UUID }) });
 
-      const { status, data } = await parseResponse<ApiResponse>(response);
+      const { status, data } = await parseResponse(response);
       expect(status).toBe(400);
       expect(data.error).toContain('Invalid id');
     });

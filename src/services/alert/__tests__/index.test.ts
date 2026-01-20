@@ -357,7 +357,7 @@ describe('AlertService', () => {
             name: 'House Move',
             moveDate: moveDate.toISOString(),
             isArchived: false,
-            fromBuildingId: 'building-1',
+            fromLocationId: 'building-1',
             tasks: [
               { id: 'task-1', isCompleted: false },
               { id: 'task-2', isCompleted: true },

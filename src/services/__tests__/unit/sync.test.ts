@@ -540,7 +540,7 @@ describe('SyncService', () => {
 
       await syncService.pushChanges();
 
-      expect(mockFetch).toHaveBeenCalledWith('/api/buildings/prop-123', expect.any(Object));
+      expect(mockFetch).toHaveBeenCalledWith('/api/locations/prop-123', expect.any(Object));
     });
 
     it('should map location entity to correct endpoint', async () => {
@@ -588,7 +588,7 @@ describe('SyncService', () => {
 
       await syncService.pullChanges('user-123');
 
-      expect(mockFetch).toHaveBeenCalledWith('/api/buildings');
+      expect(mockFetch).toHaveBeenCalledWith('/api/locations');
       expect(mockFetch).toHaveBeenCalledWith('/api/locations');
       expect(mockFetch).toHaveBeenCalledWith('/api/containers');
       expect(mockFetch).toHaveBeenCalledWith('/api/items');

@@ -15,8 +15,8 @@ import {
   parseResponse,
   TEST_USER_ID,
   TEST_CONTAINER_ID,
-  TEST_BUILDING_ID,
   TEST_LOCATION_ID,
+  TEST_AREA_ID,
 } from '@/lib/test-utils/api-route';
 
 // Mock dependencies
@@ -91,7 +91,7 @@ describe('/api/containers', () => {
       const newContainer = createMockContainer({
         name: 'New Box',
         type: 'box',
-        currentBuildingId: TEST_BUILDING_ID,
+        currentLocationId: TEST_LOCATION_ID,
       });
       mockInventoryService.createContainer.mockResolvedValueOnce(newContainer);
 
@@ -99,7 +99,7 @@ describe('/api/containers', () => {
       const request = createPostRequest('/api/containers', {
         name: 'New Box',
         type: 'box',
-        currentBuildingId: TEST_BUILDING_ID,
+        currentLocationId: TEST_LOCATION_ID,
       });
       const response = await POST(request);
 
@@ -116,8 +116,8 @@ describe('/api/containers', () => {
         description: 'Books for donation',
         label: 'DONATE-001',
         externalId: 'QR-12345',
-        currentBuildingId: TEST_BUILDING_ID,
         currentLocationId: TEST_LOCATION_ID,
+        currentAreaId: TEST_AREA_ID,
         isSealed: true,
         isPacked: true,
       });
@@ -130,8 +130,8 @@ describe('/api/containers', () => {
         description: 'Books for donation',
         label: 'DONATE-001',
         externalId: 'QR-12345',
-        currentBuildingId: TEST_BUILDING_ID,
         currentLocationId: TEST_LOCATION_ID,
+        currentAreaId: TEST_AREA_ID,
         isSealed: true,
         isPacked: true,
       });

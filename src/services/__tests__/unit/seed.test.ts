@@ -51,26 +51,26 @@ describe('SeedService', () => {
   });
 
   describe('seedDemoData', () => {
-    it('creates buildings, locations, containers, and items', async () => {
+    it('creates locations, areas, containers, and items', async () => {
       // Setup mock responses for the insert chain
-      const mockBuildings = [
+      const mockLocations = [
         { id: 'building-1', name: 'Home', type: 'home' },
         { id: 'building-2', name: 'Downtown Storage', type: 'storage_unit' },
       ];
 
-      const mockHomeLocations = [
-        { id: 'loc-1', name: 'Living Room', buildingId: 'building-1' },
-        { id: 'loc-2', name: 'Master Bedroom', buildingId: 'building-1' },
-        { id: 'loc-3', name: 'Kitchen', buildingId: 'building-1' },
-        { id: 'loc-4', name: 'Garage', buildingId: 'building-1' },
-        { id: 'loc-5', name: 'Home Office', buildingId: 'building-1' },
-        { id: 'loc-6', name: 'Guest Bedroom', buildingId: 'building-1' },
+      const mockHomeAreas = [
+        { id: 'loc-1', name: 'Living Room', locationId: 'building-1' },
+        { id: 'loc-2', name: 'Master Bedroom', locationId: 'building-1' },
+        { id: 'loc-3', name: 'Kitchen', locationId: 'building-1' },
+        { id: 'loc-4', name: 'Garage', locationId: 'building-1' },
+        { id: 'loc-5', name: 'Home Office', locationId: 'building-1' },
+        { id: 'loc-6', name: 'Guest Bedroom', locationId: 'building-1' },
       ];
 
-      const mockStorageLocations = [
-        { id: 'loc-7', name: 'Front Section', buildingId: 'building-2' },
-        { id: 'loc-8', name: 'Back Wall', buildingId: 'building-2' },
-        { id: 'loc-9', name: 'Left Shelf', buildingId: 'building-2' },
+      const mockStorageAreas = [
+        { id: 'loc-7', name: 'Front Section', locationId: 'building-2' },
+        { id: 'loc-8', name: 'Back Wall', locationId: 'building-2' },
+        { id: 'loc-9', name: 'Left Shelf', locationId: 'building-2' },
       ];
 
       const mockContainers = [
@@ -89,29 +89,29 @@ describe('SeedService', () => {
 
       // Configure mock to return different values for sequential calls
       mockDb._mocks.mockReturning
-        .mockResolvedValueOnce(mockBuildings) // buildings insert
-        .mockResolvedValueOnce(mockHomeLocations) // home locations insert
-        .mockResolvedValueOnce(mockStorageLocations) // storage locations insert
+        .mockResolvedValueOnce(mockLocations) // buildings insert
+        .mockResolvedValueOnce(mockHomeAreas) // home locations insert
+        .mockResolvedValueOnce(mockStorageAreas) // storage locations insert
         .mockResolvedValueOnce(mockContainers) // containers insert
         .mockResolvedValueOnce(mockItems) // items insert
         .mockResolvedValueOnce([]); // history insert (returns nothing important)
 
       const result = await service.seedDemoData(testUserId);
 
-      expect(result.buildings).toBe(2);
-      expect(result.locations).toBe(9); // 6 home + 3 storage
+      expect(result.locations).toBe(2);
+      expect(result.areas).toBe(9); // 6 home + 3 storage
       expect(result.containers).toBe(6);
       expect(result.items).toBe(38);
       expect(result.elapsedMs).toBeGreaterThanOrEqual(0);
     });
 
     it('includes items across multiple categories', async () => {
-      const mockBuildings = [
+      const mockLocations = [
         { id: 'building-1', name: 'Home' },
         { id: 'building-2', name: 'Storage' },
       ];
 
-      const mockLocations = [
+      const mockAreas = [
         { id: 'loc-1', name: 'Living Room' },
         { id: 'loc-2', name: 'Master Bedroom' },
         { id: 'loc-3', name: 'Kitchen' },
@@ -120,7 +120,7 @@ describe('SeedService', () => {
         { id: 'loc-6', name: 'Guest Bedroom' },
       ];
 
-      const mockStorageLocations = [
+      const mockStorageAreas = [
         { id: 'loc-7', name: 'Front Section' },
         { id: 'loc-8', name: 'Back Wall' },
         { id: 'loc-9', name: 'Left Shelf' },
@@ -145,9 +145,9 @@ describe('SeedService', () => {
       });
 
       mockDb._mocks.mockReturning
-        .mockResolvedValueOnce(mockBuildings)
         .mockResolvedValueOnce(mockLocations)
-        .mockResolvedValueOnce(mockStorageLocations)
+        .mockResolvedValueOnce(mockAreas)
+        .mockResolvedValueOnce(mockStorageAreas)
         .mockResolvedValueOnce(mockContainers)
         .mockResolvedValueOnce(capturedItems.length > 0 ? capturedItems : [])
         .mockResolvedValueOnce([]);
@@ -159,8 +159,8 @@ describe('SeedService', () => {
     });
 
     it('creates items in various states', async () => {
-      const mockBuildings = [{ id: 'b1' }, { id: 'b2' }];
-      const mockLocations = [
+      const mockLocations = [{ id: 'b1' }, { id: 'b2' }];
+      const mockAreas = [
         { id: 'l1', name: 'Living Room' },
         { id: 'l2', name: 'Master Bedroom' },
         { id: 'l3', name: 'Kitchen' },
@@ -168,7 +168,7 @@ describe('SeedService', () => {
         { id: 'l5', name: 'Home Office' },
         { id: 'l6', name: 'Guest Bedroom' },
       ];
-      const mockStorageLocations = [
+      const mockStorageAreas = [
         { id: 'l7', name: 'Front Section' },
         { id: 'l8', name: 'Back Wall' },
         { id: 'l9', name: 'Left Shelf' },
@@ -191,9 +191,9 @@ describe('SeedService', () => {
       });
 
       mockDb._mocks.mockReturning
-        .mockResolvedValueOnce(mockBuildings)
         .mockResolvedValueOnce(mockLocations)
-        .mockResolvedValueOnce(mockStorageLocations)
+        .mockResolvedValueOnce(mockAreas)
+        .mockResolvedValueOnce(mockStorageAreas)
         .mockResolvedValueOnce(mockContainers)
         .mockResolvedValueOnce(
           capturedItems.length > 0
@@ -209,14 +209,14 @@ describe('SeedService', () => {
     });
 
     it('creates history entries for all items', async () => {
-      const mockBuildings = [{ id: 'b1' }, { id: 'b2' }];
-      const mockLocations = Array.from({ length: 6 }, (_, i) => ({
+      const mockLocations = [{ id: 'b1' }, { id: 'b2' }];
+      const mockAreas = Array.from({ length: 6 }, (_, i) => ({
         id: `l${i + 1}`,
         name: ['Living Room', 'Master Bedroom', 'Kitchen', 'Garage', 'Home Office', 'Guest Bedroom'][
           i
         ],
       }));
-      const mockStorageLocations = [
+      const mockStorageAreas = [
         { id: 'sl1', name: 'Front Section' },
         { id: 'sl2', name: 'Back Wall' },
         { id: 'sl3', name: 'Left Shelf' },
@@ -235,8 +235,8 @@ describe('SeedService', () => {
       const mockItems = Array.from({ length: 38 }, (_, i) => ({
         id: `item-${i + 1}`,
         state: 'ACTIVE',
-        currentBuildingId: 'b1',
-        currentLocationId: 'l1',
+        currentLocationId: 'b1',
+        currentAreaId: 'l1',
         currentContainerId: null,
       }));
 
@@ -252,9 +252,9 @@ describe('SeedService', () => {
       });
 
       mockDb._mocks.mockReturning
-        .mockResolvedValueOnce(mockBuildings)
         .mockResolvedValueOnce(mockLocations)
-        .mockResolvedValueOnce(mockStorageLocations)
+        .mockResolvedValueOnce(mockAreas)
+        .mockResolvedValueOnce(mockStorageAreas)
         .mockResolvedValueOnce(mockContainers)
         .mockResolvedValueOnce(mockItems)
         .mockResolvedValueOnce([]);
@@ -266,14 +266,14 @@ describe('SeedService', () => {
     });
 
     it('completes in a reasonable time', async () => {
-      const mockBuildings = [{ id: 'b1' }, { id: 'b2' }];
-      const mockLocations = Array.from({ length: 6 }, (_, i) => ({
+      const mockLocations = [{ id: 'b1' }, { id: 'b2' }];
+      const mockAreas = Array.from({ length: 6 }, (_, i) => ({
         id: `l${i + 1}`,
         name: ['Living Room', 'Master Bedroom', 'Kitchen', 'Garage', 'Home Office', 'Guest Bedroom'][
           i
         ],
       }));
-      const mockStorageLocations = [
+      const mockStorageAreas = [
         { id: 'sl1', name: 'Front Section' },
         { id: 'sl2', name: 'Back Wall' },
         { id: 'sl3', name: 'Left Shelf' },
@@ -294,9 +294,9 @@ describe('SeedService', () => {
       }));
 
       mockDb._mocks.mockReturning
-        .mockResolvedValueOnce(mockBuildings)
         .mockResolvedValueOnce(mockLocations)
-        .mockResolvedValueOnce(mockStorageLocations)
+        .mockResolvedValueOnce(mockAreas)
+        .mockResolvedValueOnce(mockStorageAreas)
         .mockResolvedValueOnce(mockContainers)
         .mockResolvedValueOnce(mockItems)
         .mockResolvedValueOnce([]);
@@ -310,7 +310,7 @@ describe('SeedService', () => {
 
   describe('resetToSeed', () => {
     it('deletes all user data before reseeding', async () => {
-      const mockBuildings = [
+      const mockLocations = [
         { id: 'building-1', name: 'Home' },
         { id: 'building-2', name: 'Storage' },
       ];
@@ -329,13 +329,13 @@ describe('SeedService', () => {
       mockDb._mocks.mockWhere.mockResolvedValue([{ id: 'building-1' }, { id: 'building-2' }]);
       mockDb._mocks.mockLimit.mockResolvedValue([]);
 
-      const mockLocations = Array.from({ length: 6 }, (_, i) => ({
+      const mockAreas = Array.from({ length: 6 }, (_, i) => ({
         id: `l${i + 1}`,
         name: ['Living Room', 'Master Bedroom', 'Kitchen', 'Garage', 'Home Office', 'Guest Bedroom'][
           i
         ],
       }));
-      const mockStorageLocations = [
+      const mockStorageAreas = [
         { id: 'sl1', name: 'Front Section' },
         { id: 'sl2', name: 'Back Wall' },
         { id: 'sl3', name: 'Left Shelf' },
@@ -354,9 +354,9 @@ describe('SeedService', () => {
       const mockItems = Array.from({ length: 38 }, (_, i) => ({ id: `item-${i + 1}` }));
 
       mockDb._mocks.mockReturning
-        .mockResolvedValueOnce(mockBuildings)
         .mockResolvedValueOnce(mockLocations)
-        .mockResolvedValueOnce(mockStorageLocations)
+        .mockResolvedValueOnce(mockAreas)
+        .mockResolvedValueOnce(mockStorageAreas)
         .mockResolvedValueOnce(mockContainers)
         .mockResolvedValueOnce(mockItems)
         .mockResolvedValueOnce([]);
@@ -369,7 +369,7 @@ describe('SeedService', () => {
     });
 
     it('returns seed result after reset', async () => {
-      const mockBuildings = [{ id: 'b1' }, { id: 'b2' }];
+      const mockLocations = [{ id: 'b1' }, { id: 'b2' }];
 
       mockDb._mocks.mockDelete = jest.fn().mockReturnValue({
         where: jest.fn().mockResolvedValue([]),
@@ -378,13 +378,13 @@ describe('SeedService', () => {
 
       mockDb._mocks.mockWhere.mockResolvedValue([]);
 
-      const mockLocations = Array.from({ length: 6 }, (_, i) => ({
+      const mockAreas = Array.from({ length: 6 }, (_, i) => ({
         id: `l${i + 1}`,
         name: ['Living Room', 'Master Bedroom', 'Kitchen', 'Garage', 'Home Office', 'Guest Bedroom'][
           i
         ],
       }));
-      const mockStorageLocations = [
+      const mockStorageAreas = [
         { id: 'sl1', name: 'Front Section' },
         { id: 'sl2', name: 'Back Wall' },
         { id: 'sl3', name: 'Left Shelf' },
@@ -403,47 +403,47 @@ describe('SeedService', () => {
       const mockItems = Array.from({ length: 38 }, (_, i) => ({ id: `item-${i + 1}` }));
 
       mockDb._mocks.mockReturning
-        .mockResolvedValueOnce(mockBuildings)
         .mockResolvedValueOnce(mockLocations)
-        .mockResolvedValueOnce(mockStorageLocations)
+        .mockResolvedValueOnce(mockAreas)
+        .mockResolvedValueOnce(mockStorageAreas)
         .mockResolvedValueOnce(mockContainers)
         .mockResolvedValueOnce(mockItems)
         .mockResolvedValueOnce([]);
 
       const result = await service.resetToSeed(testUserId);
 
-      expect(result.buildings).toBe(2);
-      expect(result.locations).toBe(9);
+      expect(result.locations).toBe(2);
+      expect(result.areas).toBe(9);
       expect(result.containers).toBe(6);
       expect(result.items).toBe(38);
     });
 
-    it('deletes locations for each building', async () => {
-      const existingBuildings = [{ id: 'existing-building-1' }, { id: 'existing-building-2' }];
+    it('deletes areas for each location', async () => {
+      const existingLocations = [{ id: 'existing-location-1' }, { id: 'existing-location-2' }];
 
       const locationDeleteCalls: string[] = [];
 
       mockDb._mocks.mockDelete = jest.fn().mockReturnValue({
         where: jest.fn().mockImplementation((condition) => {
           // Track building IDs for location deletes
-          if (condition?.buildingId?.value) {
-            locationDeleteCalls.push(condition.buildingId.value);
+          if (condition?.locationId?.value) {
+            locationDeleteCalls.push(condition.locationId.value);
           }
           return Promise.resolve([]);
         }),
       });
       mockDb.delete = mockDb._mocks.mockDelete;
 
-      mockDb._mocks.mockWhere.mockResolvedValue(existingBuildings);
+      mockDb._mocks.mockWhere.mockResolvedValue(existingLocations);
 
-      const mockBuildings = [{ id: 'b1' }, { id: 'b2' }];
-      const mockLocations = Array.from({ length: 6 }, (_, i) => ({
+      const mockLocations = [{ id: 'b1' }, { id: 'b2' }];
+      const mockAreas = Array.from({ length: 6 }, (_, i) => ({
         id: `l${i + 1}`,
         name: ['Living Room', 'Master Bedroom', 'Kitchen', 'Garage', 'Home Office', 'Guest Bedroom'][
           i
         ],
       }));
-      const mockStorageLocations = [
+      const mockStorageAreas = [
         { id: 'sl1', name: 'Front Section' },
         { id: 'sl2', name: 'Back Wall' },
         { id: 'sl3', name: 'Left Shelf' },
@@ -462,9 +462,9 @@ describe('SeedService', () => {
       const mockItems = Array.from({ length: 38 }, (_, i) => ({ id: `item-${i + 1}` }));
 
       mockDb._mocks.mockReturning
-        .mockResolvedValueOnce(mockBuildings)
         .mockResolvedValueOnce(mockLocations)
-        .mockResolvedValueOnce(mockStorageLocations)
+        .mockResolvedValueOnce(mockAreas)
+        .mockResolvedValueOnce(mockStorageAreas)
         .mockResolvedValueOnce(mockContainers)
         .mockResolvedValueOnce(mockItems)
         .mockResolvedValueOnce([]);
@@ -477,7 +477,7 @@ describe('SeedService', () => {
   });
 
   describe('hasSeedData', () => {
-    it('returns true if user has buildings', async () => {
+    it('returns true if user has locations', async () => {
       mockDb._mocks.mockLimit.mockResolvedValue([{ id: 'building-1' }]);
       mockDb._mocks.mockWhere.mockReturnValue({
         limit: mockDb._mocks.mockLimit,
@@ -488,7 +488,7 @@ describe('SeedService', () => {
       expect(result).toBe(true);
     });
 
-    it('returns false if user has no buildings', async () => {
+    it('returns false if user has no locations', async () => {
       mockDb._mocks.mockLimit.mockResolvedValue([]);
       mockDb._mocks.mockWhere.mockReturnValue({
         limit: mockDb._mocks.mockLimit,
@@ -501,7 +501,7 @@ describe('SeedService', () => {
   });
 
   describe('data content validation', () => {
-    it('creates 2 properties (home and storage unit)', async () => {
+    it('creates 2 locations (home and storage unit)', async () => {
       let capturedBuildings: Array<{ type: string; name: string }> = [];
 
       mockDb._mocks.mockValues.mockImplementation((values) => {
@@ -516,17 +516,17 @@ describe('SeedService', () => {
         return { returning: mockDb._mocks.mockReturning };
       });
 
-      const mockBuildings = [
+      const mockLocations = [
         { id: 'b1', name: 'Home', type: 'home' },
         { id: 'b2', name: 'Downtown Storage', type: 'storage_unit' },
       ];
-      const mockLocations = Array.from({ length: 6 }, (_, i) => ({
+      const mockAreas = Array.from({ length: 6 }, (_, i) => ({
         id: `l${i + 1}`,
         name: ['Living Room', 'Master Bedroom', 'Kitchen', 'Garage', 'Home Office', 'Guest Bedroom'][
           i
         ],
       }));
-      const mockStorageLocations = [
+      const mockStorageAreas = [
         { id: 'sl1', name: 'Front Section' },
         { id: 'sl2', name: 'Back Wall' },
         { id: 'sl3', name: 'Left Shelf' },
@@ -545,9 +545,9 @@ describe('SeedService', () => {
       const mockItems = Array.from({ length: 38 }, (_, i) => ({ id: `item-${i + 1}` }));
 
       mockDb._mocks.mockReturning
-        .mockResolvedValueOnce(mockBuildings)
         .mockResolvedValueOnce(mockLocations)
-        .mockResolvedValueOnce(mockStorageLocations)
+        .mockResolvedValueOnce(mockAreas)
+        .mockResolvedValueOnce(mockStorageAreas)
         .mockResolvedValueOnce(mockContainers)
         .mockResolvedValueOnce(mockItems)
         .mockResolvedValueOnce([]);
@@ -559,24 +559,24 @@ describe('SeedService', () => {
       expect(capturedBuildings.map((b) => b.type)).toContain('storage_unit');
     });
 
-    it('creates multiple locations per property', async () => {
+    it('creates multiple areas per location', async () => {
       const locationCalls: number[] = [];
 
       mockDb._mocks.mockValues.mockImplementation((values) => {
-        if (Array.isArray(values) && values[0]?.buildingId) {
+        if (Array.isArray(values) && values[0]?.locationId) {
           locationCalls.push(values.length);
         }
         return { returning: mockDb._mocks.mockReturning };
       });
 
-      const mockBuildings = [{ id: 'b1' }, { id: 'b2' }];
-      const mockLocations = Array.from({ length: 6 }, (_, i) => ({
+      const mockLocations = [{ id: 'b1' }, { id: 'b2' }];
+      const mockAreas = Array.from({ length: 6 }, (_, i) => ({
         id: `l${i + 1}`,
         name: ['Living Room', 'Master Bedroom', 'Kitchen', 'Garage', 'Home Office', 'Guest Bedroom'][
           i
         ],
       }));
-      const mockStorageLocations = [
+      const mockStorageAreas = [
         { id: 'sl1', name: 'Front Section' },
         { id: 'sl2', name: 'Back Wall' },
         { id: 'sl3', name: 'Left Shelf' },
@@ -595,9 +595,9 @@ describe('SeedService', () => {
       const mockItems = Array.from({ length: 38 }, (_, i) => ({ id: `item-${i + 1}` }));
 
       mockDb._mocks.mockReturning
-        .mockResolvedValueOnce(mockBuildings)
         .mockResolvedValueOnce(mockLocations)
-        .mockResolvedValueOnce(mockStorageLocations)
+        .mockResolvedValueOnce(mockAreas)
+        .mockResolvedValueOnce(mockStorageAreas)
         .mockResolvedValueOnce(mockContainers)
         .mockResolvedValueOnce(mockItems)
         .mockResolvedValueOnce([]);
@@ -623,14 +623,14 @@ describe('SeedService', () => {
         return { returning: mockDb._mocks.mockReturning };
       });
 
-      const mockBuildings = [{ id: 'b1' }, { id: 'b2' }];
-      const mockLocations = Array.from({ length: 6 }, (_, i) => ({
+      const mockLocations = [{ id: 'b1' }, { id: 'b2' }];
+      const mockAreas = Array.from({ length: 6 }, (_, i) => ({
         id: `l${i + 1}`,
         name: ['Living Room', 'Master Bedroom', 'Kitchen', 'Garage', 'Home Office', 'Guest Bedroom'][
           i
         ],
       }));
-      const mockStorageLocations = [
+      const mockStorageAreas = [
         { id: 'sl1', name: 'Front Section' },
         { id: 'sl2', name: 'Back Wall' },
         { id: 'sl3', name: 'Left Shelf' },
@@ -649,9 +649,9 @@ describe('SeedService', () => {
       const mockItems = Array.from({ length: 38 }, (_, i) => ({ id: `item-${i + 1}` }));
 
       mockDb._mocks.mockReturning
-        .mockResolvedValueOnce(mockBuildings)
         .mockResolvedValueOnce(mockLocations)
-        .mockResolvedValueOnce(mockStorageLocations)
+        .mockResolvedValueOnce(mockAreas)
+        .mockResolvedValueOnce(mockStorageAreas)
         .mockResolvedValueOnce(mockContainers)
         .mockResolvedValueOnce(mockItems)
         .mockResolvedValueOnce([]);
@@ -676,14 +676,14 @@ describe('SeedService', () => {
         return { returning: mockDb._mocks.mockReturning };
       });
 
-      const mockBuildings = [{ id: 'b1' }, { id: 'b2' }];
-      const mockLocations = Array.from({ length: 6 }, (_, i) => ({
+      const mockLocations = [{ id: 'b1' }, { id: 'b2' }];
+      const mockAreas = Array.from({ length: 6 }, (_, i) => ({
         id: `l${i + 1}`,
         name: ['Living Room', 'Master Bedroom', 'Kitchen', 'Garage', 'Home Office', 'Guest Bedroom'][
           i
         ],
       }));
-      const mockStorageLocations = [
+      const mockStorageAreas = [
         { id: 'sl1', name: 'Front Section' },
         { id: 'sl2', name: 'Back Wall' },
         { id: 'sl3', name: 'Left Shelf' },
@@ -702,9 +702,9 @@ describe('SeedService', () => {
       const mockItems = capturedItems.map((item, i) => ({ ...item, id: `item-${i + 1}` }));
 
       mockDb._mocks.mockReturning
-        .mockResolvedValueOnce(mockBuildings)
         .mockResolvedValueOnce(mockLocations)
-        .mockResolvedValueOnce(mockStorageLocations)
+        .mockResolvedValueOnce(mockAreas)
+        .mockResolvedValueOnce(mockStorageAreas)
         .mockResolvedValueOnce(mockContainers)
         .mockResolvedValueOnce(mockItems.length > 0 ? mockItems : [])
         .mockResolvedValueOnce([]);
@@ -719,14 +719,14 @@ describe('SeedService', () => {
 
   describe('SeedResult interface', () => {
     it('returns all required fields', async () => {
-      const mockBuildings = [{ id: 'b1' }, { id: 'b2' }];
-      const mockLocations = Array.from({ length: 6 }, (_, i) => ({
+      const mockLocations = [{ id: 'b1' }, { id: 'b2' }];
+      const mockAreas = Array.from({ length: 6 }, (_, i) => ({
         id: `l${i + 1}`,
         name: ['Living Room', 'Master Bedroom', 'Kitchen', 'Garage', 'Home Office', 'Guest Bedroom'][
           i
         ],
       }));
-      const mockStorageLocations = [
+      const mockStorageAreas = [
         { id: 'sl1', name: 'Front Section' },
         { id: 'sl2', name: 'Back Wall' },
         { id: 'sl3', name: 'Left Shelf' },
@@ -745,23 +745,23 @@ describe('SeedService', () => {
       const mockItems = Array.from({ length: 38 }, (_, i) => ({ id: `item-${i + 1}` }));
 
       mockDb._mocks.mockReturning
-        .mockResolvedValueOnce(mockBuildings)
         .mockResolvedValueOnce(mockLocations)
-        .mockResolvedValueOnce(mockStorageLocations)
+        .mockResolvedValueOnce(mockAreas)
+        .mockResolvedValueOnce(mockStorageAreas)
         .mockResolvedValueOnce(mockContainers)
         .mockResolvedValueOnce(mockItems)
         .mockResolvedValueOnce([]);
 
       const result = await service.seedDemoData(testUserId);
 
-      expect(result).toHaveProperty('buildings');
       expect(result).toHaveProperty('locations');
+      expect(result).toHaveProperty('areas');
       expect(result).toHaveProperty('containers');
       expect(result).toHaveProperty('items');
       expect(result).toHaveProperty('elapsedMs');
 
-      expect(typeof result.buildings).toBe('number');
       expect(typeof result.locations).toBe('number');
+      expect(typeof result.areas).toBe('number');
       expect(typeof result.containers).toBe('number');
       expect(typeof result.items).toBe('number');
       expect(typeof result.elapsedMs).toBe('number');

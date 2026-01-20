@@ -64,7 +64,7 @@ C4Context
 - **Purpose**: Primary data store
 - **Stores**:
   - User accounts and authentication data
-  - Items with hierarchical location tracking (homes → rooms, storage units → boxes)
+  - Items with hierarchical location tracking (locations → areas → containers)
   - Item metadata (categories, values, dimensions, images)
   - AI-extracted data from vision analysis
   - Item history and state changes
@@ -282,10 +282,10 @@ Error boundaries at page and global levels capture React errors and route them t
 
 Hierarchical organization:
 
-**Primary Path**: User → Property → Location → Container → Item
+**Primary Path**: User → Location → Area → Container → Item
 
-- **Property**: Homes, storage units, offices (unified model)
-- **Location**: Fixed areas within properties (rooms, zones, shelves)
+- **Location**: Homes, storage units, offices (unified model)
+- **Area**: Fixed areas within locations (rooms, zones, shelves)
 - **Container**: Movable storage units (boxes, bins, suitcases)
 - **Item**: Individual possessions with state tracking
 
@@ -293,7 +293,7 @@ Items support:
 
 - Flexible metadata (JSONB for dimensions, weight, AI data)
 - Multiple images per item
-- Location tracking across properties
+- Location tracking across locations
 - State machine for item lifecycle (ACTIVE, PACKED, IN_TRANSIT, etc.)
 
 ---

@@ -150,8 +150,8 @@ Get details for item abc123
 Browse items by building, location, or container.
 
 **Parameters:**
-- `buildingId` (optional): UUID of building to filter by
-- `locationId` (optional): UUID of location to filter by
+- `locationId` (optional): UUID of building to filter by
+- `areaId` (optional): UUID of location to filter by
 - `containerId` (optional): UUID of container to filter by
 - `limit` (optional): Maximum items (default: 50, max: 200)
 - `includeEmpty` (optional): Include empty locations (default: false)
@@ -230,8 +230,8 @@ Request to add a new item. Creates a pending action that requires user approval 
 - `name` (required): Name of the item
 - `category` (optional): Category
 - `description` (optional): Description
-- `buildingId` (optional): UUID of building
 - `locationId` (optional): UUID of location
+- `areaId` (optional): UUID of area
 - `containerId` (optional): UUID of container
 - `notes` (optional): Notes about the item
 - `reason` (optional): Reason for adding (shown to user)
@@ -251,7 +251,7 @@ Add a new "Standing Desk" to my Home Office
   "data": {
     "name": "Standing Desk",
     "category": "Furniture",
-    "buildingId": "uuid"
+    "locationId": "uuid"
   }
 }
 ```
@@ -262,8 +262,8 @@ Request to move an item to a new location. Creates a pending action that require
 
 **Parameters:**
 - `itemId` (required): UUID of item to move
-- `toBuildingId` (required): UUID of destination building
-- `toLocationId` (optional): UUID of destination location
+- `toLocationId` (required): UUID of destination building
+- `toAreaId` (optional): UUID of destination location
 - `toContainerId` (optional): UUID of destination container
 - `reason` (optional): Reason for moving (shown to user)
 
@@ -282,8 +282,8 @@ Move the Canon Camera to the Storage Unit
   "data": {
     "itemId": "uuid",
     "itemName": "Canon Camera",
-    "fromBuildingId": "uuid",
-    "toBuildingId": "uuid"
+    "fromLocationId": "uuid",
+    "toLocationId": "uuid"
   }
 }
 ```

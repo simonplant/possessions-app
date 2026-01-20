@@ -6,8 +6,8 @@ import { QuickCaptureButton } from './QuickCaptureButton';
 import { QuickCaptureFlow } from './QuickCaptureFlow';
 
 interface QuickCaptureWrapperProps {
-  defaultBuildingId?: string;
   defaultLocationId?: string;
+  defaultAreaId?: string;
 }
 
 /**
@@ -19,8 +19,8 @@ interface QuickCaptureWrapperProps {
  * and the full capture flow modal. Use this in Server Components.
  */
 export function QuickCaptureWrapper({
-  defaultBuildingId,
   defaultLocationId,
+  defaultAreaId,
 }: QuickCaptureWrapperProps) {
   const router = useRouter();
   const [isFlowOpen, setIsFlowOpen] = useState(false);
@@ -48,8 +48,8 @@ export function QuickCaptureWrapper({
         isOpen={isFlowOpen}
         onClose={handleClose}
         onSuccess={handleSuccess}
-        defaultBuildingId={defaultBuildingId}
         defaultLocationId={defaultLocationId}
+        defaultAreaId={defaultAreaId}
       />
     </>
   );

@@ -29,8 +29,8 @@ const mockVerificationItems = [
       state: 'ACTIVE',
       value: '150.00',
       images: ['https://example.com/mixer.jpg'],
-      currentBuilding: { id: 'prop-1', name: 'Home' },
-      currentLocation: { id: 'loc-1', name: 'Kitchen' },
+      currentLocation: { id: 'loc-1', name: 'Home' },
+      currentArea: { id: 'area-1', name: 'Kitchen' },
       currentContainer: null,
       lastVerifiedAt: new Date('2025-06-01'),
     },
@@ -46,8 +46,8 @@ const mockVerificationItems = [
       state: 'ACTIVE',
       value: '300.00',
       images: null,
-      currentBuilding: { id: 'prop-1', name: 'Home' },
-      currentLocation: { id: 'loc-2', name: 'Garage' },
+      currentLocation: { id: 'loc-1', name: 'Home' },
+      currentArea: { id: 'area-2', name: 'Garage' },
       currentContainer: { id: 'cont-1', name: 'Box 3' },
       lastVerifiedAt: new Date('2025-09-01'),
     },
@@ -63,8 +63,8 @@ const mockVerificationItems = [
       state: 'ACTIVE',
       value: null,
       images: ['https://example.com/chair.jpg'],
-      currentBuilding: { id: 'prop-2', name: 'Office' },
-      currentLocation: { id: 'loc-3', name: 'Main Area' },
+      currentLocation: { id: 'loc-2', name: 'Office' },
+      currentArea: { id: 'area-3', name: 'Main Area' },
       currentContainer: null,
       lastVerifiedAt: new Date('2025-11-01'),
     },
@@ -74,39 +74,39 @@ const mockVerificationItems = [
   },
 ];
 
-// Mock properties and locations for LocationPicker
-const mockProperties = [
-  { id: 'prop-1', name: 'Home', type: 'home' },
-  { id: 'prop-2', name: 'Office', type: 'office' },
+// Mock locations and areas for LocationPicker
+const mockLocations = [
+  { id: 'loc-1', name: 'Home', type: 'home' },
+  { id: 'loc-2', name: 'Office', type: 'office' },
 ];
 
-const mockLocations: Record<string, { id: string; name: string; buildingId: string }[]> = {
-  'prop-1': [
-    { id: 'loc-1', name: 'Kitchen', buildingId: 'prop-1' },
-    { id: 'loc-2', name: 'Garage', buildingId: 'prop-1' },
-    { id: 'loc-4', name: 'Living Room', buildingId: 'prop-1' },
+const mockAreas: Record<string, { id: string; name: string; locationId: string }[]> = {
+  'loc-1': [
+    { id: 'area-1', name: 'Kitchen', locationId: 'loc-1' },
+    { id: 'area-2', name: 'Garage', locationId: 'loc-1' },
+    { id: 'area-4', name: 'Living Room', locationId: 'loc-1' },
   ],
-  'prop-2': [{ id: 'loc-3', name: 'Main Area', buildingId: 'prop-2' }],
+  'loc-2': [{ id: 'area-3', name: 'Main Area', locationId: 'loc-2' }],
 };
 
 // Setup fetch mock
 const setupFetchMock = () => {
   mockFetch.mockImplementation((url: string, options?: RequestInit) => {
-    // Properties endpoint
-    if (url === '/api/buildings') {
+    // Locations endpoint
+    if (url === '/api/locations') {
       return Promise.resolve({
         ok: true,
-        json: () => Promise.resolve({ data: mockProperties }),
+        json: () => Promise.resolve({ data: mockLocations }),
       });
     }
 
-    // Locations endpoint
-    const locationMatch = url.match(/\/api\/buildings\/([^/]+)\/locations/);
-    if (locationMatch) {
-      const buildingId = locationMatch[1];
+    // Location areas endpoint
+    const areasMatch = url.match(/\/api\/locations\/([^/]+)\/areas/);
+    if (areasMatch) {
+      const locationId = areasMatch[1];
       return Promise.resolve({
         ok: true,
-        json: () => Promise.resolve({ data: mockLocations[buildingId] || [] }),
+        json: () => Promise.resolve({ data: mockAreas[locationId] || [] }),
       });
     }
 
@@ -336,7 +336,7 @@ describe('VerificationQueue', () => {
       // Location picker dialog should open
       await waitFor(() => {
         expect(screen.getByRole('dialog')).toBeInTheDocument();
-        expect(screen.getByText('Select Location')).toBeInTheDocument();
+        expect(screen.getByText('Select Area')).toBeInTheDocument();
       });
     });
 
@@ -353,7 +353,7 @@ describe('VerificationQueue', () => {
         expect(screen.getByRole('dialog')).toBeInTheDocument();
       });
 
-      // Expand Home property and select Living Room
+      // Expand Home location and select Living Room
       await waitFor(() => {
         expect(screen.getByText('Home')).toBeInTheDocument();
       });

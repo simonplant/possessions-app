@@ -15,7 +15,7 @@ import {
   parseResponse,
   TEST_USER_ID,
   TEST_ITEM_ID,
-  TEST_LOCATION_ID,
+  TEST_AREA_ID,
   TEST_CONTAINER_ID,
 } from '@/lib/test-utils/api-route';
 
@@ -43,7 +43,7 @@ const mockDb = {
 
 // Mock services
 const mockInventoryService = {
-  getLocation: jest.fn(),
+  getArea: jest.fn(),
   getContainer: jest.fn(),
 };
 
@@ -139,20 +139,20 @@ describe('POST /api/items/bulk', () => {
     expect(data.updated).toBe(1);
   });
 
-  it('should move items to location', async () => {
+  it('should move items to area', async () => {
     const itemIds = [TEST_ITEM_ID];
     const mockItems = [createMockItem({ id: TEST_ITEM_ID, userId: TEST_USER_ID })];
     mockDbQuery.items.findMany.mockResolvedValueOnce(mockItems);
-    mockInventoryService.getLocation.mockResolvedValueOnce({
-      id: TEST_LOCATION_ID,
-      building: { userId: TEST_USER_ID },
+    mockInventoryService.getArea.mockResolvedValueOnce({
+      id: TEST_AREA_ID,
+      location: { userId: TEST_USER_ID },
     });
 
     const { POST } = await import('../route');
     const request = createPostRequest('/api/items/bulk', {
-      action: 'moveToLocation',
+      action: 'moveToArea',
       itemIds,
-      data: { locationType: 'location', locationId: TEST_LOCATION_ID },
+      data: { locationType: 'area', areaId: TEST_AREA_ID },
     });
     const response = await POST(request);
 
@@ -172,7 +172,7 @@ describe('POST /api/items/bulk', () => {
 
     const { POST } = await import('../route');
     const request = createPostRequest('/api/items/bulk', {
-      action: 'moveToLocation',
+      action: 'moveToArea',
       itemIds,
       data: { locationType: 'container', containerId: TEST_CONTAINER_ID },
     });
@@ -292,14 +292,14 @@ describe('POST /api/items/bulk', () => {
     expect(data.error).toBe('State is required for updateState action');
   });
 
-  it('should return 400 when locationType is missing for moveToLocation', async () => {
+  it('should return 400 when locationType is missing for moveToArea', async () => {
     const itemIds = [TEST_ITEM_ID];
     const mockItems = [createMockItem({ id: TEST_ITEM_ID, userId: TEST_USER_ID })];
     mockDbQuery.items.findMany.mockResolvedValueOnce(mockItems);
 
     const { POST } = await import('../route');
     const request = createPostRequest('/api/items/bulk', {
-      action: 'moveToLocation',
+      action: 'moveToArea',
       itemIds,
       data: {},
     });
@@ -307,7 +307,7 @@ describe('POST /api/items/bulk', () => {
 
     const { status, data } = await parseResponse<ApiResponse>(response);
     expect(status).toBe(400);
-    expect(data.error).toBe('Location type is required for moveToLocation action');
+    expect(data.error).toBe('Location type is required for moveToArea action');
   });
 
   it('should return 400 when category is missing for assignCategory', async () => {

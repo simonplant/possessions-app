@@ -142,13 +142,13 @@ export async function sendWelcomeEmail(email: string, name?: string): Promise<Em
         <p>Thanks for joining Possessions. We're here to help you organize and track everything you own.</p>
         <p>Here are a few things you can do:</p>
         <ul style="padding-left: 20px;">
-          <li>Add your first building (home, storage unit, etc.)</li>
-          <li>Create locations within your buildings</li>
+          <li>Add your first location (home, storage unit, etc.)</li>
+          <li>Create areas within your locations (rooms, zones)</li>
           <li>Start cataloging your items with photos</li>
           <li>Use AI to automatically categorize and value items</li>
         </ul>
         <p style="margin: 30px 0;">
-          <a href="${process.env.NEXTAUTH_URL || 'http://localhost:3000'}/buildings" style="display: inline-block; background-color: #0070f3; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; font-weight: 500;">Get Started</a>
+          <a href="${process.env.NEXTAUTH_URL || 'http://localhost:3000'}/locations" style="display: inline-block; background-color: #0070f3; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; font-weight: 500;">Get Started</a>
         </p>
         <hr style="border: none; border-top: 1px solid #eee; margin: 30px 0;">
         <p style="color: #999; font-size: 12px;">Possessions - Your personal inventory manager</p>

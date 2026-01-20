@@ -46,12 +46,12 @@ export const POST = withAuth(async (request, { userId }) => {
     );
   }
 
-  // Check tier limit before creating building (property)
-  const currentBuildingCount = await inventoryService.getUserBuildingCount(userId);
+  // Check tier limit before creating location (property)
+  const currentLocationCount = await inventoryService.getUserLocationCount(userId);
   const { allowed, limit, tier } = await stripeService.checkTierLimit(
     userId,
     'properties',
-    currentBuildingCount
+    currentLocationCount
   );
 
   if (!allowed) {
@@ -61,7 +61,7 @@ export const POST = withAuth(async (request, { userId }) => {
         code: 'TIER_LIMIT_REACHED',
         details: {
           limitType: 'properties',
-          currentCount: currentBuildingCount,
+          currentCount: currentLocationCount,
           limit,
           tier,
         },

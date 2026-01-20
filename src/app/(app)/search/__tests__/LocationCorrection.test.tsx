@@ -51,16 +51,16 @@ global.fetch = mockFetch;
 import SearchPage from '../page';
 
 describe('SEARCH-002: Location Correction from Search', () => {
-  const mockBuilding = {
-    id: 'building-1',
+  const mockLocation = {
+    id: 'location-1',
     name: 'Home',
     type: 'home',
   };
 
-  const mockLocation = {
-    id: 'location-1',
+  const mockArea = {
+    id: 'area-1',
     name: 'Living Room',
-    buildingId: 'building-1',
+    locationId: 'location-1',
   };
 
   const mockItem = {
@@ -69,8 +69,8 @@ describe('SEARCH-002: Location Correction from Search', () => {
     category: 'Lighting',
     images: [],
     state: 'ACTIVE',
-    currentBuildingId: 'building-1',
     currentLocationId: 'location-1',
+    currentAreaId: 'area-1',
   };
 
   const mockSearchResult = {
@@ -96,24 +96,8 @@ describe('SEARCH-002: Location Correction from Search', () => {
           json: () => Promise.resolve({ items: [] }),
         });
       }
-      // Buildings list (for LocationPicker)
-      if (url === '/api/buildings') {
-        return Promise.resolve({
-          ok: true,
-          json: () => Promise.resolve({
-            data: [mockBuilding],
-          }),
-        });
-      }
-      // Building details
-      if (url === '/api/buildings/building-1') {
-        return Promise.resolve({
-          ok: true,
-          json: () => Promise.resolve({ data: mockBuilding }),
-        });
-      }
-      // Building locations
-      if (url === '/api/buildings/building-1/locations') {
+      // Locations list (for LocationPicker)
+      if (url === '/api/locations') {
         return Promise.resolve({
           ok: true,
           json: () => Promise.resolve({
@@ -126,6 +110,22 @@ describe('SEARCH-002: Location Correction from Search', () => {
         return Promise.resolve({
           ok: true,
           json: () => Promise.resolve({ data: mockLocation }),
+        });
+      }
+      // Location areas
+      if (url === '/api/locations/location-1/areas') {
+        return Promise.resolve({
+          ok: true,
+          json: () => Promise.resolve({
+            data: [mockArea],
+          }),
+        });
+      }
+      // Area details
+      if (url === '/api/areas/area-1') {
+        return Promise.resolve({
+          ok: true,
+          json: () => Promise.resolve({ data: mockArea }),
         });
       }
       // Search results
@@ -291,10 +291,10 @@ describe('SEARCH-002: Location Correction from Search', () => {
       await user.click(correctionButton);
 
       await waitFor(() => {
-        // Should fetch item, building, and location details for pre-selection
+        // Should fetch item, location, and area details for pre-selection
         expect(mockFetch).toHaveBeenCalledWith('/api/items/item-1');
-        expect(mockFetch).toHaveBeenCalledWith('/api/buildings/building-1');
         expect(mockFetch).toHaveBeenCalledWith('/api/locations/location-1');
+        expect(mockFetch).toHaveBeenCalledWith('/api/areas/area-1');
       });
     });
   });
@@ -327,9 +327,9 @@ describe('SEARCH-002: Location Correction from Search', () => {
         expect(screen.getByRole('dialog')).toBeInTheDocument();
       });
 
-      // Wait for buildings to load in picker
+      // Wait for locations to load in picker
       await waitFor(() => {
-        expect(mockFetch).toHaveBeenCalledWith('/api/buildings');
+        expect(mockFetch).toHaveBeenCalledWith('/api/locations');
       });
 
       // Since LocationPicker is complex, we verify the setup is correct
@@ -343,7 +343,7 @@ describe('SEARCH-002: Location Correction from Search', () => {
       const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
 
       // Track the move API call body
-      let _moveRequestBody: { toBuildingId?: string; toLocationId?: string; notes?: string } | null = null;
+      let _moveRequestBody: { toLocationId?: string; toAreaId?: string; notes?: string } | null = null;
       mockFetch.mockImplementation((url: string, options?: RequestInit) => {
         if (url === '/api/items/item-1/move' && options?.method === 'POST') {
           _moveRequestBody = JSON.parse(options.body as string);
@@ -359,10 +359,22 @@ describe('SEARCH-002: Location Correction from Search', () => {
             json: () => Promise.resolve({ items: [] }),
           });
         }
-        if (url === '/api/buildings') {
+        if (url === '/api/locations') {
           return Promise.resolve({
             ok: true,
-            json: () => Promise.resolve({ data: [mockBuilding] }),
+            json: () => Promise.resolve({ data: [mockLocation] }),
+          });
+        }
+        if (url === '/api/locations/location-1') {
+          return Promise.resolve({
+            ok: true,
+            json: () => Promise.resolve({ data: mockLocation }),
+          });
+        }
+        if (url === '/api/locations/location-1/areas') {
+          return Promise.resolve({
+            ok: true,
+            json: () => Promise.resolve({ data: [mockArea] }),
           });
         }
         if (url.startsWith('/api/search')) {
@@ -377,16 +389,10 @@ describe('SEARCH-002: Location Correction from Search', () => {
             json: () => Promise.resolve({ data: mockItem }),
           });
         }
-        if (url === '/api/buildings/building-1') {
+        if (url === '/api/areas/area-1') {
           return Promise.resolve({
             ok: true,
-            json: () => Promise.resolve({ data: mockBuilding }),
-          });
-        }
-        if (url === '/api/locations/location-1') {
-          return Promise.resolve({
-            ok: true,
-            json: () => Promise.resolve({ data: mockLocation }),
+            json: () => Promise.resolve({ data: mockArea }),
           });
         }
         return Promise.resolve({ ok: false });
@@ -484,10 +490,22 @@ describe('SEARCH-002: Location Correction from Search', () => {
             json: () => Promise.resolve({ items: [] }),
           });
         }
-        if (url === '/api/buildings') {
+        if (url === '/api/locations') {
           return Promise.resolve({
             ok: true,
-            json: () => Promise.resolve({ data: [mockBuilding] }),
+            json: () => Promise.resolve({ data: [mockLocation] }),
+          });
+        }
+        if (url === '/api/locations/location-1') {
+          return Promise.resolve({
+            ok: true,
+            json: () => Promise.resolve({ data: mockLocation }),
+          });
+        }
+        if (url === '/api/locations/location-1/areas') {
+          return Promise.resolve({
+            ok: true,
+            json: () => Promise.resolve({ data: [mockArea] }),
           });
         }
         if (url.startsWith('/api/search')) {
@@ -502,16 +520,10 @@ describe('SEARCH-002: Location Correction from Search', () => {
             json: () => Promise.resolve({ data: mockItem }),
           });
         }
-        if (url === '/api/buildings/building-1') {
+        if (url === '/api/areas/area-1') {
           return Promise.resolve({
             ok: true,
-            json: () => Promise.resolve({ data: mockBuilding }),
-          });
-        }
-        if (url === '/api/locations/location-1') {
-          return Promise.resolve({
-            ok: true,
-            json: () => Promise.resolve({ data: mockLocation }),
+            json: () => Promise.resolve({ data: mockArea }),
           });
         }
         return Promise.resolve({ ok: false });
@@ -535,10 +547,22 @@ describe('SEARCH-002: Location Correction from Search', () => {
             json: () => Promise.resolve({ items: [] }),
           });
         }
-        if (url === '/api/buildings') {
+        if (url === '/api/locations') {
           return Promise.resolve({
             ok: true,
-            json: () => Promise.resolve({ data: [mockBuilding] }),
+            json: () => Promise.resolve({ data: [mockLocation] }),
+          });
+        }
+        if (url === '/api/locations/location-1') {
+          return Promise.resolve({
+            ok: true,
+            json: () => Promise.resolve({ data: mockLocation }),
+          });
+        }
+        if (url === '/api/locations/location-1/areas') {
+          return Promise.resolve({
+            ok: true,
+            json: () => Promise.resolve({ data: [mockArea] }),
           });
         }
         if (url.startsWith('/api/search')) {
@@ -611,10 +635,22 @@ describe('SEARCH-002: Location Correction from Search', () => {
             json: () => Promise.resolve({ items: [] }),
           });
         }
-        if (url === '/api/buildings') {
+        if (url === '/api/locations') {
           return Promise.resolve({
             ok: true,
-            json: () => Promise.resolve({ data: [mockBuilding] }),
+            json: () => Promise.resolve({ data: [mockLocation] }),
+          });
+        }
+        if (url === '/api/locations/location-1') {
+          return Promise.resolve({
+            ok: true,
+            json: () => Promise.resolve({ data: mockLocation }),
+          });
+        }
+        if (url === '/api/locations/location-1/areas') {
+          return Promise.resolve({
+            ok: true,
+            json: () => Promise.resolve({ data: [mockArea] }),
           });
         }
         if (url.startsWith('/api/search')) {
@@ -629,16 +665,10 @@ describe('SEARCH-002: Location Correction from Search', () => {
             json: () => Promise.resolve({ data: mockItem }),
           });
         }
-        if (url === '/api/buildings/building-1') {
+        if (url === '/api/areas/area-1') {
           return Promise.resolve({
             ok: true,
-            json: () => Promise.resolve({ data: mockBuilding }),
-          });
-        }
-        if (url === '/api/locations/location-1') {
-          return Promise.resolve({
-            ok: true,
-            json: () => Promise.resolve({ data: mockLocation }),
+            json: () => Promise.resolve({ data: mockArea }),
           });
         }
         return Promise.resolve({ ok: false });

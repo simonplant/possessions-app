@@ -47,7 +47,7 @@ interface RecentItem {
   accessType: 'viewed' | 'added' | 'edited';
 }
 
-interface Building {
+interface Location {
   id: string;
   name: string;
 }
@@ -181,7 +181,7 @@ function SearchPageContent() {
   // Filter state (D1-004)
   const [filters, setFilters] = useState<SearchFilterState>({});
   const [activeFilterCount, setActiveFilterCount] = useState(0);
-  const [buildings, setBuildings] = useState<Building[]>([]);
+  const [locations, setLocations] = useState<Location[]>([]);
 
   // SEARCH-001: High confidence only filter
   const [highConfidenceOnly, setHighConfidenceOnly] = useState(false);
@@ -240,13 +240,13 @@ function SearchPageContent() {
     return () => clearTimeout(timer);
   }, [searchQuery]);
 
-  // Fetch recent items and buildings on mount (for search defaults - DATA-009)
+  // Fetch recent items and locations on mount (for search defaults - DATA-009)
   useEffect(() => {
     async function fetchInitialData() {
       try {
-        const [recentRes, buildingsRes] = await Promise.all([
+        const [recentRes, locationsRes] = await Promise.all([
           fetch('/api/items/recent?limit=10'),
-          fetch('/api/buildings'),
+          fetch('/api/locations'),
         ]);
 
         if (recentRes.ok) {
@@ -254,9 +254,9 @@ function SearchPageContent() {
           setRecentItems(data.items || []);
         }
 
-        if (buildingsRes.ok) {
-          const data = await buildingsRes.json();
-          setBuildings(data.data || []);
+        if (locationsRes.ok) {
+          const data = await locationsRes.json();
+          setLocations(data.data || []);
         }
       } catch {
         // Silently handle errors - these are optional
@@ -274,7 +274,7 @@ function SearchPageContent() {
       params.set('q', query);
       params.set('limit', '20');
 
-      if (filters.buildingId) params.set('buildingId', filters.buildingId);
+      if (filters.locationId) params.set('locationId', filters.locationId);
       if (filters.category) params.set('category', filters.category);
       if (filters.minValue !== undefined)
         params.set('minValue', filters.minValue.toString());
@@ -291,7 +291,7 @@ function SearchPageContent() {
     async function performSearch() {
       // Check if we have filters active (should search even with empty query)
       const hasFilters =
-        filters.buildingId ||
+        filters.locationId ||
         filters.category ||
         filters.minValue !== undefined ||
         filters.maxValue !== undefined;
@@ -381,25 +381,25 @@ function SearchPageContent() {
       if (res.ok) {
         const data = await res.json();
         const item = data.data;
-        if (item.currentBuildingId && item.currentLocationId) {
-          // Fetch building and location details for pre-selection
-          const [buildingRes, locationRes] = await Promise.all([
-            fetch(`/api/buildings/${item.currentBuildingId}`),
+        if (item.currentLocationId && item.currentAreaId) {
+          // Fetch location and area details for pre-selection
+          const [locationRes, areaRes] = await Promise.all([
             fetch(`/api/locations/${item.currentLocationId}`),
+            fetch(`/api/areas/${item.currentAreaId}`),
           ]);
-          if (buildingRes.ok && locationRes.ok) {
-            const buildingData = await buildingRes.json();
+          if (locationRes.ok && areaRes.ok) {
             const locationData = await locationRes.json();
+            const areaData = await areaRes.json();
             setCorrectionCurrentLocation({
-              property: {
-                id: buildingData.data.id,
-                name: buildingData.data.name,
-                type: buildingData.data.type || 'home',
-              },
               location: {
                 id: locationData.data.id,
                 name: locationData.data.name,
-                buildingId: buildingData.data.id,
+                type: locationData.data.type || 'home',
+              },
+              area: {
+                id: areaData.data.id,
+                name: areaData.data.name,
+                locationId: locationData.data.id,
               },
             });
           }
@@ -424,8 +424,8 @@ function SearchPageContent() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          toBuildingId: newLocation.property.id,
           toLocationId: newLocation.location.id,
+          toAreaId: newLocation.area.id,
           notes: 'search correction',
         }),
       });
@@ -455,7 +455,7 @@ function SearchPageContent() {
 
   // Show search results if there's a query OR if filters are active
   const hasActiveFilters =
-    filters.buildingId ||
+    filters.locationId ||
     filters.category ||
     filters.minValue !== undefined ||
     filters.maxValue !== undefined;
@@ -587,7 +587,7 @@ function SearchPageContent() {
               filters={filters}
               onClearFilter={clearFilter}
               onClearAll={clearAllFilters}
-              buildings={buildings}
+              locations={locations}
             />
           )}
 

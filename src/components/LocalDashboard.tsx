@@ -10,7 +10,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useLocalMode } from '@/contexts/LocalModeContext';
-import { getLocalDB, type LocalItem, type LocalProperty } from '@/lib/local-db';
+import { getLocalDB, type LocalItem, type LocalLocation } from '@/lib/local-db';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -21,7 +21,7 @@ import { logError } from '@/lib/error-logger';
 interface DashboardStats {
   itemCount: number;
   totalValue: number;
-  propertyCount: number;
+  locationCount: number;
   storageCount: number;
   itemsInHomes: number;
   itemsInStorage: number;
@@ -50,31 +50,31 @@ export function LocalDashboard() {
         // Get all items
         const allItems = await db.items.where('userId').equals(userId).toArray();
 
-        // Get all properties
-        const allProperties = await db.properties.where('userId').equals(userId).toArray();
+        // Get all locations
+        const allLocations = await db.locations.where('userId').equals(userId).toArray();
 
-        // Create property map for lookups
-        const buildingMap = new Map<string, LocalProperty>();
-        allProperties.forEach((p) => buildingMap.set(p.id, p));
+        // Create location map for lookups
+        const locationMap = new Map<string, LocalLocation>();
+        allLocations.forEach((loc) => locationMap.set(loc.id, loc));
 
         // Calculate stats
         const itemCount = allItems.length;
         const totalValue = allItems.reduce((sum, item) => sum + (Number(item.value) || 0), 0);
-        const propertyCount = allProperties.length;
-        const storageCount = allProperties.filter((p) => p.type === 'storage_unit').length;
+        const locationCount = allLocations.length;
+        const storageCount = allLocations.filter((loc) => loc.type === 'storage_unit').length;
 
         // Items by location
         const itemsInHomes = allItems.filter((item) => {
-          const prop = item.currentBuildingId ? buildingMap.get(item.currentBuildingId) : null;
-          return prop?.type === 'home';
+          const loc = item.currentLocationId ? locationMap.get(item.currentLocationId) : null;
+          return loc?.type === 'home';
         }).length;
 
         const itemsInStorage = allItems.filter((item) => {
-          const prop = item.currentBuildingId ? buildingMap.get(item.currentBuildingId) : null;
-          return prop?.type === 'storage_unit';
+          const loc = item.currentLocationId ? locationMap.get(item.currentLocationId) : null;
+          return loc?.type === 'storage_unit';
         }).length;
 
-        const itemsUnlocated = allItems.filter((item) => !item.currentBuildingId).length;
+        const itemsUnlocated = allItems.filter((item) => !item.currentLocationId).length;
 
         // Items by state
         const stateCounts = allItems.reduce(
@@ -108,7 +108,7 @@ export function LocalDashboard() {
         setStats({
           itemCount,
           totalValue,
-          propertyCount,
+          locationCount,
           storageCount,
           itemsInHomes,
           itemsInStorage,
@@ -208,16 +208,16 @@ export function LocalDashboard() {
           </CardContent>
         </Card>
 
-        <Link href="/buildings">
+        <Link href="/locations">
           <Card className="hover:bg-accent/50 transition-colors cursor-pointer">
             <CardHeader className="flex flex-row items-center justify-between pb-2">
               <CardTitle className="text-sm font-medium text-muted-foreground">
-                Properties
+                Locations
               </CardTitle>
               <Home className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-3xl font-bold">{stats.propertyCount}</div>
+              <div className="text-3xl font-bold">{stats.locationCount}</div>
               <p className="text-xs text-muted-foreground mt-1">locations managed</p>
             </CardContent>
           </Card>
@@ -253,9 +253,9 @@ export function LocalDashboard() {
               </Link>
             </Button>
             <Button variant="outline" asChild>
-              <Link href="/buildings/new?type=home">
+              <Link href="/locations/new?type=home">
                 <Home className="mr-2 h-4 w-4" />
-                Add Property
+                Add Location
               </Link>
             </Button>
             <Button variant="outline" asChild>

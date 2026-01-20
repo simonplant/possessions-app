@@ -1,7 +1,7 @@
 import { eq, inArray } from 'drizzle-orm';
 import type { Database } from '@/db/client';
 import { items } from '@/db/schema/items';
-import { locations } from '@/db/schema/locations';
+import { areas } from '@/db/schema/areas';
 import { HistoryService } from '@/services/history';
 import { UndoService } from '@/services/undo';
 import { UndoOperationType, EntityState } from '@/db/schema/undo-operations';
@@ -10,14 +10,14 @@ import { logError, logWarning } from '@/lib/error-logger';
 /**
  * Fields that can be bulk updated
  */
-export type BulkEditableField = 'category' | 'currentLocationId' | 'tags';
+export type BulkEditableField = 'category' | 'currentAreaId' | 'tags';
 
 /**
  * Changes to apply in a bulk update
  */
 export interface BulkUpdateChanges {
   category?: string;
-  currentLocationId?: string;
+  currentAreaId?: string;
   tags?: string[];
 }
 
@@ -46,8 +46,8 @@ export interface BulkUpdateResult {
 interface CapturedItemState {
   itemId: string;
   category: string | null;
+  currentAreaId: string | null;
   currentLocationId: string | null;
-  currentBuildingId: string | null;
   aiExtractedData: Record<string, unknown> | null;
 }
 
@@ -108,27 +108,27 @@ export class BulkEditService {
       };
     }
 
-    // Validate location exists if changing location
-    let targetBuildingId: string | null = null;
-    if (changes.currentLocationId) {
-      const [location] = await this.db
-        .select({ buildingId: locations.buildingId })
-        .from(locations)
-        .where(eq(locations.id, changes.currentLocationId))
+    // Validate area exists if changing area
+    let targetLocationId: string | null = null;
+    if (changes.currentAreaId) {
+      const [area] = await this.db
+        .select({ locationId: areas.locationId })
+        .from(areas)
+        .where(eq(areas.id, changes.currentAreaId))
         .limit(1);
 
-      if (!location) {
+      if (!area) {
         return {
           successCount: 0,
           failureCount: itemIds.length,
           results: itemIds.map((itemId) => ({
             itemId,
             success: false,
-            error: 'Invalid location ID',
+            error: 'Invalid area ID',
           })),
         };
       }
-      targetBuildingId = location.buildingId;
+      targetLocationId = area.locationId;
     }
 
     // Fetch all items to validate ownership and capture previous state
@@ -137,8 +137,8 @@ export class BulkEditService {
         id: items.id,
         userId: items.userId,
         category: items.category,
+        currentAreaId: items.currentAreaId,
         currentLocationId: items.currentLocationId,
-        currentBuildingId: items.currentBuildingId,
         aiExtractedData: items.aiExtractedData,
       })
       .from(items)
@@ -171,8 +171,8 @@ export class BulkEditService {
       capturedStates.push({
         itemId: item.id,
         category: item.category,
+        currentAreaId: item.currentAreaId,
         currentLocationId: item.currentLocationId,
-        currentBuildingId: item.currentBuildingId,
         aiExtractedData: item.aiExtractedData as Record<string, unknown> | null,
       });
       validItemIds.push(itemId);
@@ -206,7 +206,7 @@ export class BulkEditService {
     for (const itemId of validItemIds) {
       try {
         const previousState = capturedStates.find((s) => s.itemId === itemId)!;
-        await this.updateSingleItem(itemId, changes, targetBuildingId, previousState, actorId);
+        await this.updateSingleItem(itemId, changes, targetLocationId, previousState, actorId);
         results.push({ itemId, success: true });
         successCount++;
       } catch (error) {
@@ -230,7 +230,7 @@ export class BulkEditService {
   private async updateSingleItem(
     itemId: string,
     changes: BulkUpdateChanges,
-    targetBuildingId: string | null,
+    targetLocationId: string | null,
     previousState: CapturedItemState,
     actorId?: string
   ): Promise<void> {
@@ -243,10 +243,10 @@ export class BulkEditService {
       updateData.category = changes.category;
     }
 
-    if (changes.currentLocationId !== undefined) {
-      updateData.currentLocationId = changes.currentLocationId;
-      updateData.currentBuildingId = targetBuildingId;
-      // Clear container when moving to a new location
+    if (changes.currentAreaId !== undefined) {
+      updateData.currentAreaId = changes.currentAreaId;
+      updateData.currentLocationId = targetLocationId;
+      // Clear container when moving to a new area
       updateData.currentContainerId = null;
     }
 
@@ -268,10 +268,10 @@ export class BulkEditService {
       eventType: 'updated',
       actorId,
       actorType: 'user',
-      fromBuildingId: previousState.currentBuildingId || undefined,
       fromLocationId: previousState.currentLocationId || undefined,
-      toBuildingId: targetBuildingId || previousState.currentBuildingId || undefined,
-      toLocationId: changes.currentLocationId || previousState.currentLocationId || undefined,
+      fromAreaId: previousState.currentAreaId || undefined,
+      toLocationId: targetLocationId || previousState.currentLocationId || undefined,
+      toAreaId: changes.currentAreaId || previousState.currentAreaId || undefined,
       metadata: {
         bulkUpdate: true,
         changes: this.getChangesSummary(changes, previousState),
@@ -295,8 +295,8 @@ export class BulkEditService {
       entityId: item.itemId,
       data: {
         category: item.category,
+        currentAreaId: item.currentAreaId,
         currentLocationId: item.currentLocationId,
-        currentBuildingId: item.currentBuildingId,
         aiExtractedData: item.aiExtractedData,
       },
     }));
@@ -324,8 +324,8 @@ export class BulkEditService {
     if (changes.category !== undefined) {
       changeDescriptions.push(`category to "${changes.category}"`);
     }
-    if (changes.currentLocationId !== undefined) {
-      changeDescriptions.push('location');
+    if (changes.currentAreaId !== undefined) {
+      changeDescriptions.push('area');
     }
     if (changes.tags !== undefined) {
       changeDescriptions.push(`tags to [${changes.tags.join(', ')}]`);
@@ -347,10 +347,10 @@ export class BulkEditService {
     if (changes.category !== undefined) {
       summary.category = { from: previousState.category, to: changes.category };
     }
-    if (changes.currentLocationId !== undefined) {
-      summary.currentLocationId = {
-        from: previousState.currentLocationId,
-        to: changes.currentLocationId,
+    if (changes.currentAreaId !== undefined) {
+      summary.currentAreaId = {
+        from: previousState.currentAreaId,
+        to: changes.currentAreaId,
       };
     }
     if (changes.tags !== undefined) {

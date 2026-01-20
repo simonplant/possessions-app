@@ -5,7 +5,7 @@ import { useState, useEffect } from 'react';
 import { FileText, Download, Filter, Loader2, ArrowLeft, Image as ImageIcon } from 'lucide-react';
 import Link from 'next/link';
 
-interface Property {
+interface Location {
   id: string;
   name: string;
 }
@@ -36,9 +36,9 @@ interface Report {
 }
 
 export default function InsuranceReportPage() {
-  const [properties, setProperties] = useState<Property[]>([]);
+  const [locations, setLocations] = useState<Location[]>([]);
   const [filters, setFilters] = useState({
-    buildingId: '',
+    locationId: '',
     category: '',
     minValue: '',
   });
@@ -46,18 +46,18 @@ export default function InsuranceReportPage() {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    fetchBuildings();
+    fetchLocations();
   }, []);
 
-  const fetchBuildings = async () => {
+  const fetchLocations = async () => {
     try {
-      const res = await fetch('/api/buildings');
+      const res = await fetch('/api/locations');
       if (res.ok) {
         const data = await res.json();
-        setProperties(data.properties || []);
+        setLocations(data.data || []);
       }
     } catch (error) {
-      logError(error, { route: '/insurance/report', userAction: 'fetchBuildings' });
+      logError(error, { route: '/insurance/report', userAction: 'fetchLocations' });
     }
   };
 
@@ -65,7 +65,7 @@ export default function InsuranceReportPage() {
     setLoading(true);
     try {
       const params = new URLSearchParams();
-      if (filters.buildingId) params.set('buildingId', filters.buildingId);
+      if (filters.locationId) params.set('locationId', filters.locationId);
       if (filters.category) params.set('category', filters.category);
       if (filters.minValue) params.set('minValue', filters.minValue);
 
@@ -156,16 +156,16 @@ export default function InsuranceReportPage() {
 
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
             <div>
-              <label className="block text-sm font-medium text-muted-foreground">Property</label>
+              <label className="block text-sm font-medium text-muted-foreground">Location</label>
               <select
-                value={filters.buildingId}
-                onChange={(e) => setFilters({ ...filters, buildingId: e.target.value })}
+                value={filters.locationId}
+                onChange={(e) => setFilters({ ...filters, locationId: e.target.value })}
                 className="mt-1 block w-full px-3 py-2 border border-border rounded-md focus:ring-ring focus:border-ring sm:text-sm"
               >
-                <option value="">All Properties</option>
-                {properties.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.name}
+                <option value="">All Locations</option>
+                {locations.map((loc) => (
+                  <option key={loc.id} value={loc.id}>
+                    {loc.name}
                   </option>
                 ))}
               </select>

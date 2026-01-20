@@ -14,16 +14,16 @@ type Item = {
   value: string | null;
   state: string | null;
   images: string[] | null;
-  currentBuilding?: { id: string; name: string; type: string } | null;
-  currentLocation?: { id: string; name: string } | null;
+  currentLocation?: { id: string; name: string; type: string } | null;
+  currentArea?: { id: string; name: string } | null;
   currentContainer?: { id: string; name: string } | null;
 };
 
-type Building = {
+type Location = {
   id: string;
   name: string;
   type: string;
-  locations?: { id: string; name: string }[];
+  areas?: { id: string; name: string }[];
 };
 
 type Container = {
@@ -33,11 +33,11 @@ type Container = {
 
 export function ItemsList({
   items,
-  buildings,
+  locations,
   containers,
 }: {
   items: Item[];
-  buildings: Building[];
+  locations: Location[];
   containers: Container[];
 }) {
   const router = useRouter();
@@ -185,11 +185,11 @@ export function ItemsList({
                     onChange={(e) => setBulkLocationId(e.target.value)}
                     className="px-3 py-2 border border-border rounded-md text-sm text-foreground focus:outline-none focus:ring-ring focus:border-ring"
                   >
-                    <option value="">Select location...</option>
-                    {buildings.flatMap((building) =>
-                      (building.locations || []).map((location) => (
-                        <option key={location.id} value={location.id}>
-                          {building.name} - {location.name}
+                    <option value="">Select area...</option>
+                    {locations.flatMap((location) =>
+                      (location.areas || []).map((area) => (
+                        <option key={area.id} value={area.id}>
+                          {location.name} - {area.name}
                         </option>
                       ))
                     )}
@@ -288,18 +288,18 @@ export function ItemsList({
                               {item.quantity && ` • Qty: ${item.quantity}`}
                             </p>
                           </div>
-                          {(item.currentBuilding ||
-                            item.currentLocation ||
+                          {(item.currentLocation ||
+                            item.currentArea ||
                             item.currentContainer) && (
                             <div className="flex items-center space-x-1 mt-1">
-                              {item.currentBuilding && (
+                              {item.currentLocation && (
                                 <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-blue-100 text-blue-800">
-                                  🏠 {item.currentBuilding.name}
+                                  🏠 {item.currentLocation.name}
                                 </span>
                               )}
-                              {item.currentLocation && (
+                              {item.currentArea && (
                                 <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-green-100 text-green-800">
-                                  📍 {item.currentLocation.name}
+                                  📍 {item.currentArea.name}
                                 </span>
                               )}
                               {item.currentContainer && (

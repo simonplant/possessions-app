@@ -12,9 +12,9 @@ export const OTHER_USER_ID = 'other-user-456';
 
 // Test UUIDs for resources
 export const TEST_ITEM_ID = '550e8400-e29b-41d4-a716-446655440001';
-export const TEST_BUILDING_ID = '550e8400-e29b-41d4-a716-446655440002';
+export const TEST_LOCATION_ID = '550e8400-e29b-41d4-a716-446655440002';
 export const TEST_CONTAINER_ID = '550e8400-e29b-41d4-a716-446655440003';
-export const TEST_LOCATION_ID = '550e8400-e29b-41d4-a716-446655440004';
+export const TEST_AREA_ID = '550e8400-e29b-41d4-a716-446655440004';
 export const INVALID_UUID = 'not-a-valid-uuid';
 export const NONEXISTENT_UUID = '550e8400-e29b-41d4-a716-446655440999';
 
@@ -126,8 +126,8 @@ export function createMockItem(overrides?: Record<string, unknown>) {
     description: 'A test item',
     state: 'ACTIVE',
     category: 'electronics',
-    currentBuildingId: TEST_BUILDING_ID,
     currentLocationId: TEST_LOCATION_ID,
+    currentAreaId: TEST_AREA_ID,
     currentContainerId: null,
     photoUrl: null,
     purchasePrice: null,
@@ -139,13 +139,13 @@ export function createMockItem(overrides?: Record<string, unknown>) {
 }
 
 /**
- * Mock building data for testing
+ * Mock location data for testing
  */
-export function createMockBuilding(overrides?: Record<string, unknown>) {
+export function createMockLocation(overrides?: Record<string, unknown>) {
   return {
-    id: TEST_BUILDING_ID,
+    id: TEST_LOCATION_ID,
     userId: TEST_USER_ID,
-    name: 'Test Building',
+    name: 'Test Location',
     type: 'home',
     address: '123 Test St',
     notes: null,
@@ -158,7 +158,7 @@ export function createMockBuilding(overrides?: Record<string, unknown>) {
     updatedAt: TEST_TIMESTAMP,
     items: [],
     containers: [],
-    locations: [],
+    areas: [],
     ...overrides,
   };
 }
@@ -175,8 +175,8 @@ export function createMockContainer(overrides?: Record<string, unknown>) {
     description: null,
     label: null,
     externalId: null,
-    currentBuildingId: TEST_BUILDING_ID,
     currentLocationId: TEST_LOCATION_ID,
+    currentAreaId: TEST_AREA_ID,
     isSealed: false,
     isPacked: false,
     createdAt: TEST_TIMESTAMP,
@@ -187,20 +187,20 @@ export function createMockContainer(overrides?: Record<string, unknown>) {
 }
 
 /**
- * Mock location data for testing
+ * Mock area data for testing
  */
-export function createMockLocation(overrides?: Record<string, unknown>) {
+export function createMockArea(overrides?: Record<string, unknown>) {
   return {
-    id: TEST_LOCATION_ID,
-    buildingId: TEST_BUILDING_ID,
-    name: 'Test Location',
+    id: TEST_AREA_ID,
+    locationId: TEST_LOCATION_ID,
+    name: 'Test Area',
     type: 'room',
     description: null,
     floor: null,
     createdAt: TEST_TIMESTAMP,
     updatedAt: TEST_TIMESTAMP,
-    building: {
-      id: TEST_BUILDING_ID,
+    location: {
+      id: TEST_LOCATION_ID,
       userId: TEST_USER_ID,
     },
     ...overrides,
@@ -357,13 +357,13 @@ export function createMockInventoryService(overrides?: Record<string, jest.Mock>
     updateItem: jest.fn().mockImplementation((id, data) => Promise.resolve({ id, ...data })),
     deleteItem: jest.fn().mockResolvedValue(undefined),
 
-    // Buildings
-    getUserBuildings: jest.fn().mockResolvedValue([]),
-    getUserBuildingCount: jest.fn().mockResolvedValue(0),
-    getBuilding: jest.fn().mockResolvedValue(null),
-    createBuilding: jest.fn().mockImplementation((data) => Promise.resolve({ id: TEST_BUILDING_ID, ...data })),
-    updateBuilding: jest.fn().mockImplementation((id, data) => Promise.resolve({ id, ...data })),
-    deleteBuilding: jest.fn().mockResolvedValue(undefined),
+    // Locations (formerly Buildings)
+    getUserLocations: jest.fn().mockResolvedValue([]),
+    getUserLocationCount: jest.fn().mockResolvedValue(0),
+    getLocation: jest.fn().mockResolvedValue(null),
+    createLocation: jest.fn().mockImplementation((data) => Promise.resolve({ id: TEST_LOCATION_ID, ...data })),
+    updateLocation: jest.fn().mockImplementation((id, data) => Promise.resolve({ id, ...data })),
+    deleteLocation: jest.fn().mockResolvedValue(undefined),
 
     // Containers
     getUserContainers: jest.fn().mockResolvedValue([]),
@@ -372,12 +372,12 @@ export function createMockInventoryService(overrides?: Record<string, jest.Mock>
     updateContainer: jest.fn().mockImplementation((id, data) => Promise.resolve({ id, ...data })),
     deleteContainer: jest.fn().mockResolvedValue(undefined),
 
-    // Locations
-    getLocation: jest.fn().mockResolvedValue(null),
-    createLocation: jest.fn().mockImplementation((data) => Promise.resolve({ id: TEST_LOCATION_ID, ...data })),
-    updateLocation: jest.fn().mockImplementation((id, data) => Promise.resolve({ id, ...data })),
-    deleteLocation: jest.fn().mockResolvedValue(undefined),
-    getBuildingLocations: jest.fn().mockResolvedValue([]),
+    // Areas (formerly Locations)
+    getArea: jest.fn().mockResolvedValue(null),
+    createArea: jest.fn().mockImplementation((data) => Promise.resolve({ id: TEST_AREA_ID, ...data })),
+    updateArea: jest.fn().mockImplementation((id, data) => Promise.resolve({ id, ...data })),
+    deleteArea: jest.fn().mockResolvedValue(undefined),
+    getLocationAreas: jest.fn().mockResolvedValue([]),
 
     ...overrides,
   };

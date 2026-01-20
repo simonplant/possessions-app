@@ -4,9 +4,8 @@ import {
   pendingActions,
   PendingActionType,
   PendingActionStatus,
-  AddItemActionData,
-  MoveItemActionData,
 } from '@/db/schema/pending-actions';
+import { AddItemActionData, MoveItemActionData } from '@/db/schema';
 import { items, ItemState } from '@/db/schema/items';
 import { HistoryService } from '@/services/history';
 import { logError } from '@/lib/error-logger';
@@ -283,8 +282,8 @@ export class PendingActionService {
         name: data.name,
         category: data.category,
         description: data.description,
-        currentBuildingId: data.buildingId,
         currentLocationId: data.locationId,
+        currentAreaId: data.areaId,
         currentContainerId: data.containerId,
         notes: data.notes,
         state: ItemState.ACTIVE,
@@ -301,7 +300,7 @@ export class PendingActionService {
   }
 
   /**
-   * Execute MOVE_ITEM action - move an item to a new location
+   * Execute MOVE_ITEM action - move an item to a new area
    */
   private async executeMoveItem(action: PendingAction): Promise<string> {
     const data = action.data as MoveItemActionData;
@@ -310,8 +309,8 @@ export class PendingActionService {
     await this.db
       .update(items)
       .set({
-        currentBuildingId: data.toBuildingId,
-        currentLocationId: data.toLocationId || null,
+        currentLocationId: data.toLocationId,
+        currentAreaId: data.toAreaId || null,
         currentContainerId: data.toContainerId || null,
         updatedAt: new Date(),
       })
@@ -323,8 +322,8 @@ export class PendingActionService {
     await this.historyService.recordMoved({
       itemId: data.itemId,
       actorId: action.userId,
-      toBuildingId: data.toBuildingId,
       toLocationId: data.toLocationId,
+      toAreaId: data.toAreaId,
       toContainerId: data.toContainerId,
       notes: `Moved via agent action: ${action.agentMessage || 'No message'}`,
     });

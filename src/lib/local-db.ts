@@ -15,7 +15,7 @@ export interface LocalUser {
   createdAt: Date;
 }
 
-export interface LocalProperty {
+export interface LocalLocation {
   id: string;
   userId: string;
   name: string;
@@ -28,9 +28,9 @@ export interface LocalProperty {
   updatedAt: Date;
 }
 
-export interface LocalLocation {
+export interface LocalArea {
   id: string;
-  buildingId: string;
+  locationId: string;
   name: string;
   type?: string;
   description?: string;
@@ -45,8 +45,8 @@ export interface LocalContainer {
   name: string;
   type?: string;
   description?: string;
-  currentBuildingId?: string;
   currentLocationId?: string;
+  currentAreaId?: string;
   label?: string;
   externalId?: string;
   isSealed: boolean;
@@ -62,8 +62,8 @@ export interface LocalItem {
   description?: string;
   category?: string;
   subCategory?: string;
-  currentBuildingId?: string;
   currentLocationId?: string;
+  currentAreaId?: string;
   currentContainerId?: string;
   state: string;
   quantity?: string;
@@ -103,10 +103,10 @@ export interface LocalItemHistory {
   eventType: string;
   timestamp: Date;
   actorId?: string;
-  fromPropertyId?: string;
-  toPropertyId?: string;
   fromLocationId?: string;
   toLocationId?: string;
+  fromAreaId?: string;
+  toAreaId?: string;
   fromContainerId?: string;
   toContainerId?: string;
   fromState?: string;
@@ -129,8 +129,8 @@ export interface LocalSettings {
 export interface LocalPendingCapture {
   id?: number; // Auto-increment ID
   imageData: string; // Base64 image data
-  buildingId?: string;
   locationId?: string;
+  areaId?: string;
   capturedAt: string; // ISO timestamp
   status: 'pending' | 'processing' | 'completed' | 'failed';
   error?: string;
@@ -140,8 +140,8 @@ export interface LocalPendingCapture {
 // Database class
 class PossessionsLocalDB extends Dexie {
   users!: Table<LocalUser>;
-  properties!: Table<LocalProperty>;
   locations!: Table<LocalLocation>;
+  areas!: Table<LocalArea>;
   containers!: Table<LocalContainer>;
   items!: Table<LocalItem>;
   itemHistory!: Table<LocalItemHistory>;
@@ -154,10 +154,10 @@ class PossessionsLocalDB extends Dexie {
     this.version(1).stores({
       users: 'id',
       properties: 'id, userId, type, createdAt',
-      locations: 'id, buildingId, createdAt',
-      containers: 'id, userId, currentBuildingId, currentLocationId, createdAt',
+      locations: 'id, locationId, createdAt',
+      containers: 'id, userId, currentLocationId, currentAreaId, createdAt',
       items:
-        'id, userId, currentBuildingId, currentLocationId, currentContainerId, state, category, createdAt',
+        'id, userId, currentLocationId, currentAreaId, currentContainerId, state, category, createdAt',
       itemHistory: 'id, itemId, eventType, timestamp',
       settings: 'key',
     });
@@ -166,10 +166,24 @@ class PossessionsLocalDB extends Dexie {
     this.version(2).stores({
       users: 'id',
       properties: 'id, userId, type, createdAt',
-      locations: 'id, buildingId, createdAt',
-      containers: 'id, userId, currentBuildingId, currentLocationId, createdAt',
+      locations: 'id, locationId, createdAt',
+      containers: 'id, userId, currentLocationId, currentAreaId, createdAt',
       items:
-        'id, userId, currentBuildingId, currentLocationId, currentContainerId, state, category, createdAt',
+        'id, userId, currentLocationId, currentAreaId, currentContainerId, state, category, createdAt',
+      itemHistory: 'id, itemId, eventType, timestamp',
+      settings: 'key',
+      pendingCaptures: '++id, status, capturedAt',
+    });
+
+    // Version 3: Rename tables and fields for terminology refactor
+    this.version(3).stores({
+      users: 'id',
+      properties: null, // Delete old properties table
+      locations: 'id, userId, type, createdAt',
+      areas: 'id, locationId, createdAt',
+      containers: 'id, userId, currentLocationId, currentAreaId, createdAt',
+      items:
+        'id, userId, currentLocationId, currentAreaId, currentContainerId, state, category, createdAt',
       itemHistory: 'id, itemId, eventType, timestamp',
       settings: 'key',
       pendingCaptures: '++id, status, capturedAt',
@@ -289,7 +303,7 @@ export function shouldShowSyncPrompt(): boolean {
  */
 export async function getLocalModeStats(): Promise<{
   itemCount: number;
-  propertyCount: number;
+  locationCount: number;
   containerCount: number;
   firstUseDate: Date | null;
 } | null> {
@@ -299,15 +313,15 @@ export async function getLocalModeStats(): Promise<{
   const userId = localStorage.getItem(LOCAL_USER_KEY);
   if (!userId) return null;
 
-  const [itemCount, propertyCount, containerCount] = await Promise.all([
+  const [itemCount, locationCount, containerCount] = await Promise.all([
     db.items.where('userId').equals(userId).count(),
-    db.properties.where('userId').equals(userId).count(),
+    db.locations.where('userId').equals(userId).count(),
     db.containers.where('userId').equals(userId).count(),
   ]);
 
   return {
     itemCount,
-    propertyCount,
+    locationCount,
     containerCount,
     firstUseDate: getLocalModeFirstUseDate(),
   };

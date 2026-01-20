@@ -45,10 +45,10 @@ type LoadingContainer = {
 type LoadingState = {
   projectId: string;
   projectName: string;
-  fromBuildingId: string | null;
-  fromBuildingName: string;
-  toBuildingId: string | null;
-  toBuildingName: string;
+  fromLocationId: string | null;
+  fromLocationName: string;
+  toLocationId: string | null;
+  toLocationName: string;
   moveDate: string | null;
   containers: LoadingContainer[];
   loadedCount: number;
@@ -61,8 +61,8 @@ type LoadingState = {
 type LoadingManifest = {
   projectId: string;
   projectName: string;
-  fromBuilding: string;
-  toBuilding: string;
+  fromLocation: string;
+  toLocation: string;
   moveDate: string | null;
   generatedAt: string;
   containers: Array<{
@@ -353,9 +353,9 @@ export default function LoadingVerificationPage() {
           {/* Move Info */}
           <div className="flex items-center gap-2 text-sm text-muted-foreground mb-4">
             <Package className="w-4 h-4" />
-            <span>{state.fromBuildingName}</span>
+            <span>{state.fromLocationName}</span>
             <span>→</span>
-            <span>{state.toBuildingName}</span>
+            <span>{state.toLocationName}</span>
           </div>
 
           {/* Progress Bar */}
@@ -596,7 +596,7 @@ export default function LoadingVerificationPage() {
           <DialogHeader>
             <DialogTitle>Loading Manifest</DialogTitle>
             <DialogDescription>
-              {manifest?.projectName} - {manifest?.fromBuilding} → {manifest?.toBuilding}
+              {manifest?.projectName} - {manifest?.fromLocation} → {manifest?.toLocation}
             </DialogDescription>
           </DialogHeader>
 

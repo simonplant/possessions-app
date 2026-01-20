@@ -1,5 +1,5 @@
 import type { Database } from '@/db/client';
-import { items, locations, buildings } from '@/db/schema';
+import { items, areas, locations } from '@/db/schema';
 import { eq, and, desc, sql, isNotNull, count } from 'drizzle-orm';
 import { ITEM_TEMPLATES } from '@/services/item-template';
 
@@ -7,10 +7,10 @@ import { ITEM_TEMPLATES } from '@/services/item-template';
  * Location suggestion with confidence score
  */
 export interface LocationSuggestion {
-  buildingId: string;
-  buildingName: string;
   locationId: string;
   locationName: string;
+  areaId: string;
+  areaName: string;
   confidence: number; // 0-1
   reason: SuggestionReason;
   matchDetails?: string;
@@ -31,8 +31,8 @@ export type SuggestionReason =
  */
 interface CategoryPattern {
   category: string;
+  areaId: string;
   locationId: string;
-  buildingId: string;
   count: number;
   percentage: number;
 }
@@ -41,8 +41,8 @@ interface CategoryPattern {
  * Recent location entry for tracking
  */
 interface RecentLocationEntry {
-  buildingId: string;
   locationId: string;
+  areaId: string;
   itemId: string;
   timestamp: Date;
 }
@@ -53,8 +53,8 @@ interface RecentLocationEntry {
 export interface LocationCorrection {
   userId: string;
   itemId: string;
-  suggestedLocationId: string;
-  actualLocationId: string;
+  suggestedAreaId: string;
+  actualAreaId: string;
   category?: string;
   templateId?: string;
   timestamp: Date;
@@ -100,14 +100,14 @@ export class LocationSuggestionService {
     const { userId, itemName, category, templateId, limit = 5 } = params;
 
     const suggestions: LocationSuggestion[] = [];
-    const seenLocationIds = new Set<string>();
+    const seenAreaIds = new Set<string>();
 
     // 1. Recent locations (highest priority - shown first per AC)
     const recentSuggestions = await this.getRecentLocationSuggestions(userId);
     for (const suggestion of recentSuggestions) {
-      if (!seenLocationIds.has(suggestion.locationId)) {
+      if (!seenAreaIds.has(suggestion.areaId)) {
         suggestions.push(suggestion);
-        seenLocationIds.add(suggestion.locationId);
+        seenAreaIds.add(suggestion.areaId);
       }
     }
 
@@ -115,21 +115,21 @@ export class LocationSuggestionService {
     if (category) {
       const categoryPatterns = await this.getCategoryPatterns(userId, category);
       for (const pattern of categoryPatterns) {
-        if (!seenLocationIds.has(pattern.locationId)) {
-          const building = await this.getBuildingInfo(pattern.buildingId);
+        if (!seenAreaIds.has(pattern.areaId)) {
           const location = await this.getLocationInfo(pattern.locationId);
+          const area = await this.getAreaInfo(pattern.areaId);
 
-          if (building && location) {
+          if (location && area) {
             suggestions.push({
-              buildingId: pattern.buildingId,
-              buildingName: building.name,
               locationId: pattern.locationId,
               locationName: location.name,
+              areaId: pattern.areaId,
+              areaName: area.name,
               confidence: Math.min(pattern.percentage / 100, 0.95),
               reason: 'category_pattern',
               matchDetails: `${pattern.count} ${category} items here (${Math.round(pattern.percentage)}%)`,
             });
-            seenLocationIds.add(pattern.locationId);
+            seenAreaIds.add(pattern.areaId);
           }
         }
       }
@@ -143,9 +143,9 @@ export class LocationSuggestionService {
       category
     );
     for (const suggestion of templateSuggestions) {
-      if (!seenLocationIds.has(suggestion.locationId)) {
+      if (!seenAreaIds.has(suggestion.areaId)) {
         suggestions.push(suggestion);
-        seenLocationIds.add(suggestion.locationId);
+        seenAreaIds.add(suggestion.areaId);
       }
     }
 
@@ -153,9 +153,9 @@ export class LocationSuggestionService {
     if (itemName) {
       const similarSuggestions = await this.getSimilarItemSuggestions(userId, itemName);
       for (const suggestion of similarSuggestions) {
-        if (!seenLocationIds.has(suggestion.locationId)) {
+        if (!seenAreaIds.has(suggestion.areaId)) {
           suggestions.push(suggestion);
-          seenLocationIds.add(suggestion.locationId);
+          seenAreaIds.add(suggestion.areaId);
         }
       }
     }
@@ -164,9 +164,9 @@ export class LocationSuggestionService {
     if (suggestions.length < limit) {
       const frequentSuggestions = await this.getFrequentLocationSuggestions(userId);
       for (const suggestion of frequentSuggestions) {
-        if (!seenLocationIds.has(suggestion.locationId)) {
+        if (!seenAreaIds.has(suggestion.areaId)) {
           suggestions.push(suggestion);
-          seenLocationIds.add(suggestion.locationId);
+          seenAreaIds.add(suggestion.areaId);
         }
       }
     }
@@ -199,13 +199,13 @@ export class LocationSuggestionService {
   /**
    * Record when user adds an item to a location (for recent tracking)
    */
-  recordItemLocation(userId: string, itemId: string, buildingId: string, locationId: string): void {
+  recordItemLocation(userId: string, itemId: string, locationId: string, areaId: string): void {
     const entries = recentLocationsCache.get(userId) || [];
 
     // Add new entry at the beginning
     entries.unshift({
-      buildingId,
       locationId,
+      areaId,
       itemId,
       timestamp: new Date(),
     });
@@ -220,8 +220,8 @@ export class LocationSuggestionService {
   recordCorrection(
     userId: string,
     itemId: string,
-    suggestedLocationId: string,
-    actualLocationId: string,
+    suggestedAreaId: string,
+    actualAreaId: string,
     category?: string,
     templateId?: string
   ): void {
@@ -230,8 +230,8 @@ export class LocationSuggestionService {
     corrections.push({
       userId,
       itemId,
-      suggestedLocationId,
-      actualLocationId,
+      suggestedAreaId,
+      actualAreaId,
       category,
       templateId,
       timestamp: new Date(),
@@ -258,7 +258,7 @@ export class LocationSuggestionService {
 
     // Corrections are cases where suggestion was wrong
     const incorrectCount = corrections.filter(
-      (c) => c.suggestedLocationId !== c.actualLocationId
+      (c) => c.suggestedAreaId !== c.actualAreaId
     ).length;
 
     const correctCount = Math.max(0, totalItems - incorrectCount);
@@ -271,7 +271,7 @@ export class LocationSuggestionService {
       if (correction.category) {
         const stats = categoryStats.get(correction.category) || { correct: 0, total: 0 };
         stats.total++;
-        if (correction.suggestedLocationId === correction.actualLocationId) {
+        if (correction.suggestedAreaId === correction.actualAreaId) {
           stats.correct++;
         }
         categoryStats.set(correction.category, stats);
@@ -303,16 +303,16 @@ export class LocationSuggestionService {
     // Also check database for recent items (for users without cache)
     const recentItems = await this.db
       .select({
-        buildingId: items.currentBuildingId,
         locationId: items.currentLocationId,
+        areaId: items.currentAreaId,
         createdAt: items.createdAt,
       })
       .from(items)
       .where(
         and(
           eq(items.userId, userId),
-          isNotNull(items.currentLocationId),
-          isNotNull(items.currentBuildingId)
+          isNotNull(items.currentAreaId),
+          isNotNull(items.currentLocationId)
         )
       )
       .orderBy(desc(items.createdAt))
@@ -321,23 +321,23 @@ export class LocationSuggestionService {
     // Combine cache and database entries
     const allEntries = [
       ...entries.map((e) => ({
-        buildingId: e.buildingId,
         locationId: e.locationId,
+        areaId: e.areaId,
         timestamp: e.timestamp,
       })),
       ...recentItems.map((i) => ({
-        buildingId: i.buildingId!,
         locationId: i.locationId!,
+        areaId: i.areaId!,
         timestamp: i.createdAt,
       })),
     ];
 
     // Deduplicate and sort by recency
-    const locationCounts = new Map<string, { buildingId: string; count: number; latest: Date }>();
+    const areaCounts = new Map<string, { locationId: string; count: number; latest: Date }>();
 
     for (const entry of allEntries) {
-      const key = entry.locationId;
-      const existing = locationCounts.get(key);
+      const key = entry.areaId;
+      const existing = areaCounts.get(key);
 
       if (existing) {
         existing.count++;
@@ -345,8 +345,8 @@ export class LocationSuggestionService {
           existing.latest = entry.timestamp;
         }
       } else {
-        locationCounts.set(key, {
-          buildingId: entry.buildingId,
+        areaCounts.set(key, {
+          locationId: entry.locationId,
           count: 1,
           latest: entry.timestamp,
         });
@@ -354,24 +354,24 @@ export class LocationSuggestionService {
     }
 
     // Sort by recency
-    const sorted = Array.from(locationCounts.entries()).sort(
+    const sorted = Array.from(areaCounts.entries()).sort(
       (a, b) => b[1].latest.getTime() - a[1].latest.getTime()
     );
 
-    for (const [locationId, data] of sorted.slice(0, 3)) {
-      const building = await this.getBuildingInfo(data.buildingId);
-      const location = await this.getLocationInfo(locationId);
+    for (const [areaId, data] of sorted.slice(0, 3)) {
+      const location = await this.getLocationInfo(data.locationId);
+      const area = await this.getAreaInfo(areaId);
 
-      if (building && location) {
+      if (location && area) {
         // More recent = higher confidence
         const recencyBoost = Math.max(0, 1 - (Date.now() - data.latest.getTime()) / (7 * 24 * 60 * 60 * 1000));
         const countBoost = Math.min(data.count / 5, 0.2);
 
         suggestions.push({
-          buildingId: data.buildingId,
-          buildingName: building.name,
-          locationId,
+          locationId: data.locationId,
           locationName: location.name,
+          areaId,
+          areaName: area.name,
           confidence: Math.min(0.9, 0.7 + recencyBoost * 0.15 + countBoost),
           reason: 'recent',
           matchDetails: `You just added ${data.count} item${data.count > 1 ? 's' : ''} here`,
@@ -391,8 +391,8 @@ export class LocationSuggestionService {
   ): Promise<CategoryPattern[]> {
     const result = await this.db
       .select({
+        areaId: items.currentAreaId,
         locationId: items.currentLocationId,
-        buildingId: items.currentBuildingId,
         count: count(),
       })
       .from(items)
@@ -400,11 +400,11 @@ export class LocationSuggestionService {
         and(
           eq(items.userId, userId),
           eq(items.category, category),
-          isNotNull(items.currentLocationId),
-          isNotNull(items.currentBuildingId)
+          isNotNull(items.currentAreaId),
+          isNotNull(items.currentLocationId)
         )
       )
-      .groupBy(items.currentLocationId, items.currentBuildingId)
+      .groupBy(items.currentAreaId, items.currentLocationId)
       .orderBy(desc(count()));
 
     // Calculate total items in category for percentages
@@ -412,8 +412,8 @@ export class LocationSuggestionService {
 
     return result.slice(0, 3).map((r) => ({
       category,
+      areaId: r.areaId!,
       locationId: r.locationId!,
-      buildingId: r.buildingId!,
       count: Number(r.count),
       percentage: total > 0 ? (Number(r.count) / total) * 100 : 0,
     }));
@@ -452,33 +452,33 @@ export class LocationSuggestionService {
       return [];
     }
 
-    // Get user's locations that match template common locations
-    const userLocations = await this.db
+    // Get user's areas that match template common locations
+    const userAreas = await this.db
       .select({
-        id: locations.id,
-        name: locations.name,
-        buildingId: locations.buildingId,
+        id: areas.id,
+        name: areas.name,
+        locationId: areas.locationId,
       })
-      .from(locations)
-      .innerJoin(buildings, eq(buildings.id, locations.buildingId))
-      .where(eq(buildings.userId, userId));
+      .from(areas)
+      .innerJoin(locations, eq(locations.id, areas.locationId))
+      .where(eq(locations.userId, userId));
 
     const suggestions: LocationSuggestion[] = [];
 
     for (const commonLoc of template.commonLocations) {
       const commonLower = commonLoc.toLowerCase();
 
-      // Find matching user location
-      const match = userLocations.find((l) => l.name.toLowerCase().includes(commonLower));
+      // Find matching user area
+      const match = userAreas.find((a) => a.name.toLowerCase().includes(commonLower));
 
       if (match) {
-        const building = await this.getBuildingInfo(match.buildingId);
-        if (building) {
+        const location = await this.getLocationInfo(match.locationId);
+        if (location) {
           suggestions.push({
-            buildingId: match.buildingId,
-            buildingName: building.name,
-            locationId: match.id,
-            locationName: match.name,
+            locationId: match.locationId,
+            locationName: location.name,
+            areaId: match.id,
+            areaName: match.name,
             confidence: 0.7,
             reason: 'template',
             matchDetails: `${template.name} items often go in ${commonLoc}`,
@@ -504,16 +504,16 @@ export class LocationSuggestionService {
     // Find items with similar names
     const similarItems = await this.db
       .select({
+        areaId: items.currentAreaId,
         locationId: items.currentLocationId,
-        buildingId: items.currentBuildingId,
         name: items.name,
       })
       .from(items)
       .where(
         and(
           eq(items.userId, userId),
+          isNotNull(items.currentAreaId),
           isNotNull(items.currentLocationId),
-          isNotNull(items.currentBuildingId),
           sql`LOWER(${items.name}) SIMILAR TO ${`%(${words.join('|')})%`}`
         )
       )
@@ -521,12 +521,12 @@ export class LocationSuggestionService {
 
     if (similarItems.length === 0) return [];
 
-    // Count locations
-    const locationCounts = new Map<string, { buildingId: string; count: number; examples: string[] }>();
+    // Count areas
+    const areaCounts = new Map<string, { locationId: string; count: number; examples: string[] }>();
 
     for (const item of similarItems) {
-      const key = item.locationId!;
-      const existing = locationCounts.get(key);
+      const key = item.areaId!;
+      const existing = areaCounts.get(key);
 
       if (existing) {
         existing.count++;
@@ -534,28 +534,28 @@ export class LocationSuggestionService {
           existing.examples.push(item.name);
         }
       } else {
-        locationCounts.set(key, {
-          buildingId: item.buildingId!,
+        areaCounts.set(key, {
+          locationId: item.locationId!,
           count: 1,
           examples: [item.name],
         });
       }
     }
 
-    const sorted = Array.from(locationCounts.entries()).sort((a, b) => b[1].count - a[1].count);
+    const sorted = Array.from(areaCounts.entries()).sort((a, b) => b[1].count - a[1].count);
 
     const suggestions: LocationSuggestion[] = [];
 
-    for (const [locationId, data] of sorted.slice(0, 2)) {
-      const building = await this.getBuildingInfo(data.buildingId);
-      const location = await this.getLocationInfo(locationId);
+    for (const [areaId, data] of sorted.slice(0, 2)) {
+      const location = await this.getLocationInfo(data.locationId);
+      const area = await this.getAreaInfo(areaId);
 
-      if (building && location) {
+      if (location && area) {
         suggestions.push({
-          buildingId: data.buildingId,
-          buildingName: building.name,
-          locationId,
+          locationId: data.locationId,
           locationName: location.name,
+          areaId,
+          areaName: area.name,
           confidence: Math.min(0.6, 0.4 + data.count * 0.1),
           reason: 'similar_items',
           matchDetails: `Similar: ${data.examples.slice(0, 2).join(', ')}`,
@@ -572,34 +572,34 @@ export class LocationSuggestionService {
   private async getFrequentLocationSuggestions(userId: string): Promise<LocationSuggestion[]> {
     const result = await this.db
       .select({
+        areaId: items.currentAreaId,
         locationId: items.currentLocationId,
-        buildingId: items.currentBuildingId,
         count: count(),
       })
       .from(items)
       .where(
         and(
           eq(items.userId, userId),
-          isNotNull(items.currentLocationId),
-          isNotNull(items.currentBuildingId)
+          isNotNull(items.currentAreaId),
+          isNotNull(items.currentLocationId)
         )
       )
-      .groupBy(items.currentLocationId, items.currentBuildingId)
+      .groupBy(items.currentAreaId, items.currentLocationId)
       .orderBy(desc(count()))
       .limit(3);
 
     const suggestions: LocationSuggestion[] = [];
 
     for (const r of result) {
-      const building = await this.getBuildingInfo(r.buildingId!);
       const location = await this.getLocationInfo(r.locationId!);
+      const area = await this.getAreaInfo(r.areaId!);
 
-      if (building && location) {
+      if (location && area) {
         suggestions.push({
-          buildingId: r.buildingId!,
-          buildingName: building.name,
           locationId: r.locationId!,
           locationName: location.name,
+          areaId: r.areaId!,
+          areaName: area.name,
           confidence: 0.3,
           reason: 'frequent',
           matchDetails: `${r.count} items stored here`,
@@ -626,8 +626,8 @@ export class LocationSuggestionService {
     return suggestions.map((suggestion) => {
       // Find relevant corrections
       const relevantCorrections = corrections.filter((c) => {
-        // Exact location match
-        if (c.suggestedLocationId === suggestion.locationId) return true;
+        // Exact area match
+        if (c.suggestedAreaId === suggestion.areaId) return true;
         // Category match
         if (category && c.category === category) return true;
         // Template match
@@ -639,14 +639,14 @@ export class LocationSuggestionService {
 
       // Calculate adjustment based on corrections
       const correctCount = relevantCorrections.filter(
-        (c) => c.actualLocationId === suggestion.locationId
+        (c) => c.actualAreaId === suggestion.areaId
       ).length;
       const incorrectCount = relevantCorrections.filter(
-        (c) => c.suggestedLocationId === suggestion.locationId && c.actualLocationId !== suggestion.locationId
+        (c) => c.suggestedAreaId === suggestion.areaId && c.actualAreaId !== suggestion.areaId
       ).length;
 
-      // Boost if users often change TO this location
-      // Demote if users often change FROM this location
+      // Boost if users often change TO this area
+      // Demote if users often change FROM this area
       const adjustment = (correctCount * 0.05) - (incorrectCount * 0.1);
 
       return {
@@ -654,21 +654,6 @@ export class LocationSuggestionService {
         confidence: Math.max(0.1, Math.min(0.95, suggestion.confidence + adjustment)),
       };
     });
-  }
-
-  /**
-   * Helper to get building info
-   */
-  private async getBuildingInfo(
-    buildingId: string
-  ): Promise<{ id: string; name: string } | null> {
-    const result = await this.db
-      .select({ id: buildings.id, name: buildings.name })
-      .from(buildings)
-      .where(eq(buildings.id, buildingId))
-      .limit(1);
-
-    return result[0] || null;
   }
 
   /**
@@ -681,6 +666,21 @@ export class LocationSuggestionService {
       .select({ id: locations.id, name: locations.name })
       .from(locations)
       .where(eq(locations.id, locationId))
+      .limit(1);
+
+    return result[0] || null;
+  }
+
+  /**
+   * Helper to get area info
+   */
+  private async getAreaInfo(
+    areaId: string
+  ): Promise<{ id: string; name: string } | null> {
+    const result = await this.db
+      .select({ id: areas.id, name: areas.name })
+      .from(areas)
+      .where(eq(areas.id, areaId))
       .limit(1);
 
     return result[0] || null;

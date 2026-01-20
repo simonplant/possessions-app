@@ -723,7 +723,6 @@ describe('ItemCorrectionService', () => {
       expect(EDITABLE_FIELDS).not.toContain('id');
       expect(EDITABLE_FIELDS).not.toContain('userId');
       expect(EDITABLE_FIELDS).not.toContain('state');
-      expect(EDITABLE_FIELDS).not.toContain('currentBuildingId');
       expect(EDITABLE_FIELDS).not.toContain('currentLocationId');
       expect(EDITABLE_FIELDS).not.toContain('createdAt');
       expect(EDITABLE_FIELDS).not.toContain('updatedAt');

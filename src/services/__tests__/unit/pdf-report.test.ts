@@ -119,28 +119,28 @@ describe('PDFReportService', () => {
         name: 'Laptop',
         category: 'Electronics',
         value: '1000.00',
-        currentBuilding: { name: 'Home' },
+        currentLocation: { name: 'Home' },
       },
       {
         id: 'item-2',
         name: 'Chair',
         category: 'Furniture',
         value: '200.00',
-        currentBuilding: { name: 'Home' },
+        currentLocation: { name: 'Home' },
       },
       {
         id: 'item-3',
         name: 'Lamp',
         category: 'Electronics',
         value: '50.00',
-        currentBuilding: { name: 'Office' },
+        currentLocation: { name: 'Office' },
       },
       {
         id: 'item-4',
         name: 'Unknown Item',
         category: null,
         value: null,
-        currentBuilding: null,
+        currentLocation: null,
       },
     ];
 
@@ -171,9 +171,9 @@ describe('PDFReportService', () => {
       mockFindMany.mockResolvedValue(mockItems);
 
       const summary = await service.getSummary('user-123');
-      expect(summary.itemsByBuilding['Home']).toBe(2);
-      expect(summary.itemsByBuilding['Office']).toBe(1);
-      expect(summary.itemsByBuilding['Unknown Location']).toBe(1);
+      expect(summary.itemsByLocation['Home']).toBe(2);
+      expect(summary.itemsByLocation['Office']).toBe(1);
+      expect(summary.itemsByLocation['Unknown Location']).toBe(1);
     });
 
     it('should include generation timestamp', async () => {
@@ -195,7 +195,7 @@ describe('PDFReportService', () => {
       expect(summary.totalItems).toBe(0);
       expect(summary.totalValue).toBe(0);
       expect(Object.keys(summary.itemsByCategory)).toHaveLength(0);
-      expect(Object.keys(summary.itemsByBuilding)).toHaveLength(0);
+      expect(Object.keys(summary.itemsByLocation)).toHaveLength(0);
     });
   });
 
@@ -254,8 +254,8 @@ describe('PDFReportService', () => {
         images: ['photo1.jpg'],
         notes: 'Work laptop',
         lastVerifiedAt: new Date('2024-01-15'),
-        currentBuilding: { name: 'Home', type: 'home' },
-        currentLocation: { name: 'Office', type: 'room' },
+        currentLocation: { name: 'Home', type: 'home' },
+        currentArea: { name: 'Office', type: 'room' },
         currentContainer: null,
       },
       {
@@ -267,8 +267,8 @@ describe('PDFReportService', () => {
         images: [],
         notes: null,
         lastVerifiedAt: null,
-        currentBuilding: { name: 'Home', type: 'home' },
-        currentLocation: { name: 'Living Room', type: 'room' },
+        currentLocation: { name: 'Home', type: 'home' },
+        currentArea: { name: 'Living Room', type: 'room' },
         currentContainer: { name: 'Box 1', type: 'box' },
       },
     ];
@@ -369,8 +369,8 @@ describe('PDFReportService', () => {
           images: null,
           notes: null,
           lastVerifiedAt: null,
-          currentBuilding: null,
           currentLocation: null,
+          currentArea: null,
           currentContainer: null,
         },
       ]);
@@ -402,8 +402,8 @@ describe('PDFReportService', () => {
         images: ['photo1.jpg'],
         notes: 'Work laptop',
         lastVerifiedAt: new Date('2024-01-15'),
-        currentBuilding: { name: 'Home', type: 'home' },
-        currentLocation: { name: 'Office', type: 'room' },
+        currentLocation: { name: 'Home', type: 'home' },
+        currentArea: { name: 'Office', type: 'room' },
         currentContainer: null,
       },
     ];
@@ -489,8 +489,8 @@ describe('PDFReportService', () => {
           images: null,
           notes: null,
           lastVerifiedAt: null,
-          currentBuilding: { name: 'Home' },
-          currentLocation: null,
+          currentLocation: { name: 'Home' },
+          currentArea: null,
           currentContainer: null,
         },
       ]);
@@ -518,8 +518,8 @@ describe('PDFReportService', () => {
           images: null,
           notes: null,
           lastVerifiedAt: null,
-          currentBuilding: { name: 'Home' },
-          currentLocation: null,
+          currentLocation: { name: 'Home' },
+          currentArea: null,
           currentContainer: null,
         },
       ]);
@@ -542,8 +542,8 @@ describe('PDFReportService', () => {
           images: null,
           notes: null,
           lastVerifiedAt: null,
-          currentBuilding: { name: 'Garage' },
-          currentLocation: { name: 'Corner' },
+          currentLocation: { name: 'Garage' },
+          currentArea: { name: 'Corner' },
           currentContainer: { name: 'Box 5' },
         },
       ]);
@@ -572,8 +572,8 @@ describe('PDFReportService', () => {
           images: null,
           notes: null,
           lastVerifiedAt: null,
-          currentBuilding: { name: 'Kitchen' },
-          currentLocation: { name: 'Counter' },
+          currentLocation: { name: 'Kitchen' },
+          currentArea: { name: 'Counter' },
           currentContainer: null,
         },
       ]);
@@ -602,8 +602,8 @@ describe('PDFReportService', () => {
         images: null,
         notes: null,
         lastVerifiedAt: null,
-        currentBuilding: { name: `Building ${i % 5}` },
-        currentLocation: { name: `Room ${i % 20}` },
+        currentLocation: { name: `Building ${i % 5}` },
+        currentArea: { name: `Room ${i % 20}` },
         currentContainer: null,
       }));
 
@@ -624,8 +624,8 @@ describe('PDFReportService', () => {
         images: null,
         notes: null,
         lastVerifiedAt: null,
-        currentBuilding: { name: `Building ${i % 3}` },
-        currentLocation: null,
+        currentLocation: { name: `Building ${i % 3}` },
+        currentArea: null,
         currentContainer: null,
       }));
 
@@ -661,8 +661,8 @@ describe('PDFReportService', () => {
           images: null,
           notes: null,
           lastVerifiedAt: null,
-          currentBuilding: { name: 'Test Building' },
-          currentLocation: { name: 'Test Room' },
+          currentLocation: { name: 'Test Building' },
+          currentArea: { name: 'Test Room' },
           currentContainer: null,
         },
       ]);
@@ -674,7 +674,7 @@ describe('PDFReportService', () => {
 
       expect(mockAutoTable).toHaveBeenCalledWith(
         expect.objectContaining({
-          head: [['Name', 'Category', 'Location', 'Value', 'Status']],
+          head: [['Name', 'Category', 'Area', 'Value', 'Status']],
         })
       );
     });
@@ -762,8 +762,8 @@ describe('PDFReportService', () => {
           images: null,
           notes: null,
           lastVerifiedAt: null,
-          currentBuilding: { name: 'Home' },
-          currentLocation: null,
+          currentLocation: { name: 'Home' },
+          currentArea: null,
           currentContainer: null,
         },
       ]);
@@ -783,8 +783,8 @@ describe('PDFReportService', () => {
           images: [],
           notes: null,
           lastVerifiedAt: null,
-          currentBuilding: { name: 'Home' },
-          currentLocation: null,
+          currentLocation: { name: 'Home' },
+          currentArea: null,
           currentContainer: null,
         },
       ]);
@@ -804,8 +804,8 @@ describe('PDFReportService', () => {
           images: null,
           notes: 'Notes with\nnewlines',
           lastVerifiedAt: null,
-          currentBuilding: { name: 'Home & Garden' },
-          currentLocation: null,
+          currentLocation: { name: 'Home & Garden' },
+          currentArea: null,
           currentContainer: null,
         },
       ]);
@@ -826,8 +826,8 @@ describe('PDFReportService', () => {
           images: null,
           notes: null,
           lastVerifiedAt: null,
-          currentBuilding: { name: 'Home' },
-          currentLocation: null,
+          currentLocation: { name: 'Home' },
+          currentArea: null,
           currentContainer: null,
         },
       ]);
@@ -847,8 +847,8 @@ describe('PDFReportService', () => {
         images: null,
         notes: null,
         lastVerifiedAt: null,
-        currentBuilding: { name: 'Home' },
-        currentLocation: null,
+        currentLocation: { name: 'Home' },
+        currentArea: null,
         currentContainer: null,
       }));
 

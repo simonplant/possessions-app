@@ -40,9 +40,9 @@ import {
  */
 
 type ExportFormat = 'csv' | 'pdf' | 'json';
-type ExportScope = 'all' | 'building' | 'category';
+type ExportScope = 'all' | 'location' | 'category';
 
-interface Building {
+interface Location {
   id: string;
   name: string;
   type: string;
@@ -63,13 +63,13 @@ export default function ExportOptionsPage() {
   // Form state
   const [format, setFormat] = useState<ExportFormat>('csv');
   const [scope, setScope] = useState<ExportScope>('all');
-  const [selectedBuildingId, setSelectedBuildingId] = useState<string>('');
+  const [selectedLocationId, setSelectedLocationId] = useState<string>('');
   const [selectedCategory, setSelectedCategory] = useState<string>('');
   const [dateFrom, setDateFrom] = useState<string>('');
   const [dateTo, setDateTo] = useState<string>('');
 
   // Data state
-  const [buildings, setBuildings] = useState<Building[]>([]);
+  const [locations, setLocations] = useState<Location[]>([]);
   const [categories, setCategories] = useState<CategoryStats[]>([]);
   const [estimate, setEstimate] = useState<ExportEstimate | null>(null);
   const [isLoadingData, setIsLoadingData] = useState(true);
@@ -78,18 +78,18 @@ export default function ExportOptionsPage() {
   const [exportSuccess, setExportSuccess] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Fetch buildings and categories on mount
+  // Fetch locations and categories on mount
   useEffect(() => {
     async function fetchData() {
       try {
-        const [buildingsRes, categoriesRes] = await Promise.all([
-          fetch('/api/buildings'),
+        const [locationsRes, categoriesRes] = await Promise.all([
+          fetch('/api/locations'),
           fetch('/api/categories'),
         ]);
 
-        if (buildingsRes.ok) {
-          const buildingsData = await buildingsRes.json();
-          setBuildings(buildingsData.data || []);
+        if (locationsRes.ok) {
+          const locationsData = await locationsRes.json();
+          setLocations(locationsData.data || []);
         }
 
         if (categoriesRes.ok) {
@@ -114,8 +114,8 @@ export default function ExportOptionsPage() {
     try {
       const params = new URLSearchParams();
       params.set('scope', scope);
-      if (scope === 'building' && selectedBuildingId) {
-        params.set('buildingId', selectedBuildingId);
+      if (scope === 'location' && selectedLocationId) {
+        params.set('locationId', selectedLocationId);
       }
       if (scope === 'category' && selectedCategory) {
         params.set('category', selectedCategory);
@@ -133,7 +133,7 @@ export default function ExportOptionsPage() {
     } finally {
       setIsLoadingEstimate(false);
     }
-  }, [scope, selectedBuildingId, selectedCategory, dateFrom, dateTo]);
+  }, [scope, selectedLocationId, selectedCategory, dateFrom, dateTo]);
 
   useEffect(() => {
     fetchEstimate();
@@ -149,8 +149,8 @@ export default function ExportOptionsPage() {
       const params = new URLSearchParams();
       params.set('format', format);
       params.set('scope', scope);
-      if (scope === 'building' && selectedBuildingId) {
-        params.set('buildingId', selectedBuildingId);
+      if (scope === 'location' && selectedLocationId) {
+        params.set('locationId', selectedLocationId);
       }
       if (scope === 'category' && selectedCategory) {
         params.set('category', selectedCategory);
@@ -197,7 +197,7 @@ export default function ExportOptionsPage() {
   // Reset secondary selection when scope changes
   const handleScopeChange = (newScope: ExportScope) => {
     setScope(newScope);
-    setSelectedBuildingId('');
+    setSelectedLocationId('');
     setSelectedCategory('');
   };
 
@@ -217,7 +217,7 @@ export default function ExportOptionsPage() {
 
   const canExport =
     scope === 'all' ||
-    (scope === 'building' && selectedBuildingId) ||
+    (scope === 'location' && selectedLocationId) ||
     (scope === 'category' && selectedCategory);
 
   return (
@@ -327,36 +327,36 @@ export default function ExportOptionsPage() {
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="all">All items</SelectItem>
-                    <SelectItem value="building">By location/building</SelectItem>
+                    <SelectItem value="location">By location</SelectItem>
                     <SelectItem value="category">By category</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
 
-              {/* Building selector */}
-              {scope === 'building' && (
+              {/* Location selector */}
+              {scope === 'location' && (
                 <div className="space-y-2">
-                  <Label htmlFor="building-select" className="flex items-center gap-2">
+                  <Label htmlFor="location-select" className="flex items-center gap-2">
                     <Building2 className="h-4 w-4" />
-                    Select Building
+                    Select Location
                   </Label>
-                  <Select value={selectedBuildingId} onValueChange={setSelectedBuildingId}>
+                  <Select value={selectedLocationId} onValueChange={setSelectedLocationId}>
                     <SelectTrigger
-                      id="building-select"
+                      id="location-select"
                       className="min-h-[44px]"
-                      aria-label="Select building"
+                      aria-label="Select location"
                     >
-                      <SelectValue placeholder="Choose a building..." />
+                      <SelectValue placeholder="Choose a location..." />
                     </SelectTrigger>
                     <SelectContent>
-                      {buildings.length === 0 ? (
+                      {locations.length === 0 ? (
                         <div className="py-2 px-3 text-sm text-muted-foreground">
-                          No buildings found
+                          No locations found
                         </div>
                       ) : (
-                        buildings.map((b) => (
-                          <SelectItem key={b.id} value={b.id}>
-                            {b.name} ({b.type})
+                        locations.map((loc) => (
+                          <SelectItem key={loc.id} value={loc.id}>
+                            {loc.name} ({loc.type})
                           </SelectItem>
                         ))
                       )}

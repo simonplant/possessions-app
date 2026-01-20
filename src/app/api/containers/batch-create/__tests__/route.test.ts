@@ -15,8 +15,8 @@ import {
   createMockItem,
   parseResponse,
   TEST_USER_ID,
-  TEST_BUILDING_ID,
   TEST_LOCATION_ID,
+  TEST_AREA_ID,
 } from '@/lib/test-utils/api-route';
 
 // Mock services
@@ -85,8 +85,8 @@ describe('POST /api/containers/batch-create', () => {
     const request = createPostRequest('/api/containers/batch-create', {
       containerName: 'Kitchen Box',
       containerType: 'box',
-      buildingId: TEST_BUILDING_ID,
       locationId: TEST_LOCATION_ID,
+      areaId: TEST_AREA_ID,
       items: [
         { name: 'Toaster', category: 'appliances' },
         { name: 'Blender', category: 'appliances' },

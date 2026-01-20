@@ -20,7 +20,7 @@ const mockDb = {
       findFirst: jest.fn(),
       findMany: jest.fn(),
     },
-    locations: {
+    areas: {
       findFirst: jest.fn(),
     },
   },
@@ -41,8 +41,8 @@ describe('ReconciliationService', () => {
     service = new ReconciliationService(mockDb as never);
   });
 
-  describe('getItemsWithUnknownLocation', () => {
-    it('returns items with null location for user', async () => {
+  describe('getItemsWithUnknownArea', () => {
+    it('returns items with null area for user', async () => {
       const mockItems = [
         {
           id: 'item-1',
@@ -52,14 +52,14 @@ describe('ReconciliationService', () => {
           state: 'UNKNOWN',
           value: '100',
           createdAt: new Date(),
-          currentBuildingId: null,
           currentLocationId: null,
+          currentAreaId: null,
         },
       ];
 
       mockDb.offset.mockResolvedValue(mockItems);
 
-      const result = await service.getItemsWithUnknownLocation('user-1');
+      const result = await service.getItemsWithUnknownArea('user-1');
 
       expect(result).toHaveLength(1);
       expect(result[0].id).toBe('item-1');
@@ -69,7 +69,7 @@ describe('ReconciliationService', () => {
     it('respects limit and offset options', async () => {
       mockDb.offset.mockResolvedValue([]);
 
-      await service.getItemsWithUnknownLocation('user-1', { limit: 25, offset: 10 });
+      await service.getItemsWithUnknownArea('user-1', { limit: 25, offset: 10 });
 
       expect(mockDb.limit).toHaveBeenCalledWith(25);
       expect(mockDb.offset).toHaveBeenCalledWith(10);
@@ -78,7 +78,7 @@ describe('ReconciliationService', () => {
     it('uses default limit of 50', async () => {
       mockDb.offset.mockResolvedValue([]);
 
-      await service.getItemsWithUnknownLocation('user-1');
+      await service.getItemsWithUnknownArea('user-1');
 
       expect(mockDb.limit).toHaveBeenCalledWith(50);
     });
@@ -93,20 +93,20 @@ describe('ReconciliationService', () => {
           state: 'ACTIVE',
           value: '250.50',
           createdAt: new Date(),
-          currentBuildingId: null,
           currentLocationId: null,
+          currentAreaId: null,
         },
       ];
 
       mockDb.offset.mockResolvedValue(mockItems);
 
-      const result = await service.getItemsWithUnknownLocation('user-1');
+      const result = await service.getItemsWithUnknownArea('user-1');
 
       expect(result[0].value).toBe('250.50');
     });
   });
 
-  describe('getUnknownLocationCount', () => {
+  describe('getUnknownAreaCount', () => {
     it('returns count of items needing reconciliation', async () => {
       const mockItems = [{ id: 'item-1' }, { id: 'item-2' }, { id: 'item-3' }];
 
@@ -117,7 +117,7 @@ describe('ReconciliationService', () => {
       mockDb.from.mockReturnThis();
       mockDb.where.mockResolvedValue(mockItems);
 
-      const count = await service.getUnknownLocationCount('user-1');
+      const count = await service.getUnknownAreaCount('user-1');
 
       expect(count).toBe(3);
     });
@@ -136,46 +136,46 @@ describe('ReconciliationService', () => {
     });
   });
 
-  describe('assignLocation', () => {
-    it('updates item location and returns success', async () => {
+  describe('assignArea', () => {
+    it('updates item area and returns success', async () => {
       const mockItem = {
         id: 'item-1',
         name: 'Test Item',
         state: 'UNKNOWN',
-        currentBuildingId: null,
         currentLocationId: null,
+        currentAreaId: null,
       };
 
-      const mockLocation = {
-        id: 'loc-1',
+      const mockArea = {
+        id: 'area-1',
         name: 'Kitchen',
-        building: { userId: 'user-1' },
+        location: { userId: 'user-1' },
       };
 
       mockDb.query.items.findFirst.mockResolvedValue(mockItem);
-      mockDb.query.locations.findFirst.mockResolvedValue(mockLocation);
-      mockDb.returning.mockResolvedValue([{ ...mockItem, currentLocationId: 'loc-1' }]);
+      mockDb.query.areas.findFirst.mockResolvedValue(mockArea);
+      mockDb.returning.mockResolvedValue([{ ...mockItem, currentAreaId: 'area-1' }]);
 
-      const result = await service.assignLocation({
+      const result = await service.assignArea({
         itemId: 'item-1',
         userId: 'user-1',
-        buildingId: 'building-1',
-        locationId: 'loc-1',
+        locationId: 'location-1',
+        areaId: 'area-1',
         actorId: 'user-1',
       });
 
       expect(result.success).toBe(true);
-      expect(result.newLocationId).toBe('loc-1');
+      expect(result.newAreaId).toBe('area-1');
     });
 
     it('returns error if item not found', async () => {
       mockDb.query.items.findFirst.mockResolvedValue(null);
 
-      const result = await service.assignLocation({
+      const result = await service.assignArea({
         itemId: 'nonexistent',
         userId: 'user-1',
-        buildingId: 'building-1',
-        locationId: 'loc-1',
+        locationId: 'location-1',
+        areaId: 'area-1',
         actorId: 'user-1',
       });
 
@@ -183,50 +183,50 @@ describe('ReconciliationService', () => {
       expect(result.error).toBe('Item not found');
     });
 
-    it('returns error if location not owned by user', async () => {
+    it('returns error if area not owned by user', async () => {
       const mockItem = { id: 'item-1', state: 'UNKNOWN' };
-      const mockLocation = {
-        id: 'loc-1',
-        building: { userId: 'other-user' }, // Different user
+      const mockArea = {
+        id: 'area-1',
+        location: { userId: 'other-user' }, // Different user
       };
 
       mockDb.query.items.findFirst.mockResolvedValue(mockItem);
-      mockDb.query.locations.findFirst.mockResolvedValue(mockLocation);
+      mockDb.query.areas.findFirst.mockResolvedValue(mockArea);
 
-      const result = await service.assignLocation({
+      const result = await service.assignArea({
         itemId: 'item-1',
         userId: 'user-1',
-        buildingId: 'building-1',
-        locationId: 'loc-1',
+        locationId: 'location-1',
+        areaId: 'area-1',
         actorId: 'user-1',
       });
 
       expect(result.success).toBe(false);
-      expect(result.error).toBe('Location not found or not owned by user');
+      expect(result.error).toBe('Area not found or not owned by user');
     });
 
     it('changes item state from UNKNOWN to ACTIVE', async () => {
       const mockItem = {
         id: 'item-1',
         state: 'UNKNOWN',
-        currentBuildingId: null,
         currentLocationId: null,
+        currentAreaId: null,
       };
 
-      const mockLocation = {
-        id: 'loc-1',
-        building: { userId: 'user-1' },
+      const mockArea = {
+        id: 'area-1',
+        location: { userId: 'user-1' },
       };
 
       mockDb.query.items.findFirst.mockResolvedValue(mockItem);
-      mockDb.query.locations.findFirst.mockResolvedValue(mockLocation);
+      mockDb.query.areas.findFirst.mockResolvedValue(mockArea);
       mockDb.returning.mockResolvedValue([{ ...mockItem, state: 'ACTIVE' }]);
 
-      await service.assignLocation({
+      await service.assignArea({
         itemId: 'item-1',
         userId: 'user-1',
-        buildingId: 'building-1',
-        locationId: 'loc-1',
+        locationId: 'location-1',
+        areaId: 'area-1',
         actorId: 'user-1',
       });
 
@@ -239,27 +239,27 @@ describe('ReconciliationService', () => {
     });
   });
 
-  describe('bulkAssignLocation', () => {
-    it('assigns location to multiple items', async () => {
+  describe('bulkAssignArea', () => {
+    it('assigns area to multiple items', async () => {
       const mockItems = [
-        { id: 'item-1', state: 'UNKNOWN', currentBuildingId: null, currentLocationId: null },
-        { id: 'item-2', state: 'ACTIVE', currentBuildingId: null, currentLocationId: null },
+        { id: 'item-1', state: 'UNKNOWN', currentLocationId: null, currentAreaId: null },
+        { id: 'item-2', state: 'ACTIVE', currentLocationId: null, currentAreaId: null },
       ];
 
-      const mockLocation = {
-        id: 'loc-1',
-        building: { userId: 'user-1' },
+      const mockArea = {
+        id: 'area-1',
+        location: { userId: 'user-1' },
       };
 
       mockDb.query.items.findMany.mockResolvedValue(mockItems);
-      mockDb.query.locations.findFirst.mockResolvedValue(mockLocation);
+      mockDb.query.areas.findFirst.mockResolvedValue(mockArea);
       mockDb.returning.mockResolvedValue(mockItems);
 
-      const result = await service.bulkAssignLocation({
+      const result = await service.bulkAssignArea({
         itemIds: ['item-1', 'item-2'],
         userId: 'user-1',
-        buildingId: 'building-1',
-        locationId: 'loc-1',
+        locationId: 'location-1',
+        areaId: 'area-1',
         actorId: 'user-1',
       });
 
@@ -269,11 +269,11 @@ describe('ReconciliationService', () => {
     });
 
     it('returns empty result for empty itemIds', async () => {
-      const result = await service.bulkAssignLocation({
+      const result = await service.bulkAssignArea({
         itemIds: [],
         userId: 'user-1',
-        buildingId: 'building-1',
-        locationId: 'loc-1',
+        locationId: 'location-1',
+        areaId: 'area-1',
         actorId: 'user-1',
       });
 
@@ -285,11 +285,11 @@ describe('ReconciliationService', () => {
     it('returns error if not all items found', async () => {
       mockDb.query.items.findMany.mockResolvedValue([{ id: 'item-1' }]); // Only 1 found
 
-      const result = await service.bulkAssignLocation({
+      const result = await service.bulkAssignArea({
         itemIds: ['item-1', 'item-2'],
         userId: 'user-1',
-        buildingId: 'building-1',
-        locationId: 'loc-1',
+        locationId: 'location-1',
+        areaId: 'area-1',
         actorId: 'user-1',
       });
 
@@ -298,21 +298,21 @@ describe('ReconciliationService', () => {
       expect(result.results[0].error).toContain('not found');
     });
 
-    it('returns error if location not owned', async () => {
+    it('returns error if area not owned', async () => {
       const mockItems = [{ id: 'item-1' }];
-      const mockLocation = {
-        id: 'loc-1',
-        building: { userId: 'other-user' },
+      const mockArea = {
+        id: 'area-1',
+        location: { userId: 'other-user' },
       };
 
       mockDb.query.items.findMany.mockResolvedValue(mockItems);
-      mockDb.query.locations.findFirst.mockResolvedValue(mockLocation);
+      mockDb.query.areas.findFirst.mockResolvedValue(mockArea);
 
-      const result = await service.bulkAssignLocation({
+      const result = await service.bulkAssignArea({
         itemIds: ['item-1'],
         userId: 'user-1',
-        buildingId: 'building-1',
-        locationId: 'loc-1',
+        locationId: 'location-1',
+        areaId: 'area-1',
         actorId: 'user-1',
       });
 
@@ -399,38 +399,38 @@ describe('ReconciliationService', () => {
           state: 'UNKNOWN',
           value: null,
           createdAt: new Date(),
-          currentBuildingId: null,
           currentLocationId: null,
+          currentAreaId: null,
         },
       ];
 
       mockDb.offset.mockResolvedValue(unknownItems);
 
-      const items = await service.getItemsWithUnknownLocation('user-1');
+      const items = await service.getItemsWithUnknownArea('user-1');
       expect(items).toHaveLength(1);
 
       // 2. Get count
       mockDb.where.mockResolvedValue([{ id: 'item-1' }]);
-      const count = await service.getUnknownLocationCount('user-1');
+      const count = await service.getUnknownAreaCount('user-1');
       expect(count).toBe(1);
 
-      // 3. Assign location
-      const mockLocation = {
-        id: 'loc-1',
-        building: { userId: 'user-1' },
+      // 3. Assign area
+      const mockArea = {
+        id: 'area-1',
+        location: { userId: 'user-1' },
       };
 
       mockDb.query.items.findFirst.mockResolvedValue(unknownItems[0]);
-      mockDb.query.locations.findFirst.mockResolvedValue(mockLocation);
+      mockDb.query.areas.findFirst.mockResolvedValue(mockArea);
       mockDb.returning.mockResolvedValue([
-        { ...unknownItems[0], currentLocationId: 'loc-1', state: 'ACTIVE' },
+        { ...unknownItems[0], currentAreaId: 'area-1', state: 'ACTIVE' },
       ]);
 
-      const result = await service.assignLocation({
+      const result = await service.assignArea({
         itemId: 'item-1',
         userId: 'user-1',
-        buildingId: 'building-1',
-        locationId: 'loc-1',
+        locationId: 'location-1',
+        areaId: 'area-1',
         actorId: 'user-1',
       });
 

@@ -5,14 +5,14 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { logError } from '@/lib/error-logger';
 
-type Property = {
+type Location = {
   id: string;
   name: string;
   type: string;
-  locations?: Location[];
+  areas?: Area[];
 };
 
-type Location = {
+type Area = {
   id: string;
   name: string;
 };
@@ -22,19 +22,19 @@ export default function NewContainerPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
-  const [properties, setProperties] = useState<Property[]>([]);
-  const [selectedBuilding, setSelectedProperty] = useState('');
+  const [locations, setLocations] = useState<Location[]>([]);
+  const [selectedLocation, setSelectedLocation] = useState('');
 
-  // Load properties on mount
+  // Load locations on mount
   useEffect(() => {
-    fetch('/api/buildings')
+    fetch('/api/locations')
       .then((r) => r.json())
       .then((data) => {
-        setProperties(data.data || data || []);
+        setLocations(data.data || data || []);
       })
       .catch((err) => {
-        logError(err, { route: '/containers/new', userAction: 'loadBuildings' });
-        setError('Failed to load properties');
+        logError(err, { route: '/containers/new', userAction: 'loadLocations' });
+        setError('Failed to load locations');
       });
   }, []);
 
@@ -48,8 +48,8 @@ export default function NewContainerPage() {
       name: formData.get('name'),
       type: formData.get('type'),
       description: formData.get('description'),
-      currentBuildingId: formData.get('buildingId') || null,
       currentLocationId: formData.get('locationId') || null,
+      currentAreaId: formData.get('areaId') || null,
       label: formData.get('label'),
       isSealed: formData.get('isSealed') === 'on',
       isPacked: formData.get('isPacked') === 'on',
@@ -76,7 +76,7 @@ export default function NewContainerPage() {
     }
   };
 
-  const selectedBuildingData = properties.find((p) => p.id === selectedBuilding);
+  const selectedLocationData = locations.find((l) => l.id === selectedLocation);
 
   return (
     <div className="max-w-2xl mx-auto">
@@ -157,29 +157,6 @@ export default function NewContainerPage() {
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <label
-                    htmlFor="buildingId"
-                    className="block text-sm font-medium text-muted-foreground mb-1"
-                  >
-                    Property
-                  </label>
-                  <select
-                    name="buildingId"
-                    id="buildingId"
-                    value={selectedBuilding}
-                    onChange={(e) => setSelectedProperty(e.target.value)}
-                    className="w-full px-3 py-2 border border-border rounded-md text-foreground focus:outline-none focus:ring-ring focus:border-ring"
-                  >
-                    <option value="">None</option>
-                    {properties.map((property) => (
-                      <option key={property.id} value={property.id}>
-                        {property.name} ({property.type})
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <label
                     htmlFor="locationId"
                     className="block text-sm font-medium text-muted-foreground mb-1"
                   >
@@ -188,13 +165,36 @@ export default function NewContainerPage() {
                   <select
                     name="locationId"
                     id="locationId"
-                    disabled={!selectedBuilding}
+                    value={selectedLocation}
+                    onChange={(e) => setSelectedLocation(e.target.value)}
+                    className="w-full px-3 py-2 border border-border rounded-md text-foreground focus:outline-none focus:ring-ring focus:border-ring"
+                  >
+                    <option value="">None</option>
+                    {locations.map((location) => (
+                      <option key={location.id} value={location.id}>
+                        {location.name} ({location.type})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="areaId"
+                    className="block text-sm font-medium text-muted-foreground mb-1"
+                  >
+                    Area
+                  </label>
+                  <select
+                    name="areaId"
+                    id="areaId"
+                    disabled={!selectedLocation}
                     className="w-full px-3 py-2 border border-border rounded-md text-foreground focus:outline-none focus:ring-ring focus:border-ring disabled:bg-muted"
                   >
                     <option value="">None</option>
-                    {selectedBuildingData?.locations?.map((location) => (
-                      <option key={location.id} value={location.id}>
-                        {location.name}
+                    {selectedLocationData?.areas?.map((area) => (
+                      <option key={area.id} value={area.id}>
+                        {area.name}
                       </option>
                     ))}
                   </select>

@@ -1,7 +1,7 @@
 import { pgTable, text, timestamp, uuid, varchar, jsonb, index } from 'drizzle-orm/pg-core';
 import { items } from './items';
-import { buildings } from './buildings';
 import { locations } from './locations';
+import { areas } from './areas';
 import { containers } from './containers';
 
 /**
@@ -16,7 +16,7 @@ import { containers } from './containers';
  * PRD mandated fields:
  * - item_id
  * - previous_state / new_state
- * - from_location / to_location
+ * - from_location / to_location (now from_area / to_area)
  * - actor (who made the change)
  * - timestamp
  */
@@ -40,20 +40,20 @@ export const itemHistory = pgTable(
     newState: varchar('new_state', { length: 50 }),
 
     // Location transitions (nullable - only for move events)
-    fromBuildingId: uuid('from_building_id').references(() => buildings.id, {
+    fromLocationId: uuid('from_location_id').references(() => locations.id, {
       onDelete: 'set null',
     }),
-    fromLocationId: uuid('from_location_id').references(() => locations.id, {
+    fromAreaId: uuid('from_area_id').references(() => areas.id, {
       onDelete: 'set null',
     }),
     fromContainerId: uuid('from_container_id').references(() => containers.id, {
       onDelete: 'set null',
     }),
 
-    toBuildingId: uuid('to_building_id').references(() => buildings.id, {
+    toLocationId: uuid('to_location_id').references(() => locations.id, {
       onDelete: 'set null',
     }),
-    toLocationId: uuid('to_location_id').references(() => locations.id, {
+    toAreaId: uuid('to_area_id').references(() => areas.id, {
       onDelete: 'set null',
     }),
     toContainerId: uuid('to_container_id').references(() => containers.id, {
@@ -131,11 +131,11 @@ export type CreateHistoryEvent = {
   newState?: string;
 
   // Location transition
-  fromBuildingId?: string;
   fromLocationId?: string;
+  fromAreaId?: string;
   fromContainerId?: string;
-  toBuildingId?: string;
   toLocationId?: string;
+  toAreaId?: string;
   toContainerId?: string;
 
   // Evidence and context

@@ -112,17 +112,17 @@ export default async function InsurancePage() {
       {/* Coverage Gaps Alert */}
       {coverageGaps.length > 0 && <CoverageGapsAlert items={coverageGaps} />}
 
-      {/* Coverage by Building */}
-      {Object.keys(replacementCost.byBuilding).length > 0 && (
+      {/* Coverage by Location */}
+      {Object.keys(replacementCost.byLocation).length > 0 && (
         <div className="bg-card rounded-lg border p-6">
-          <h2 className="text-lg font-semibold mb-4">Coverage by Building</h2>
+          <h2 className="text-lg font-semibold mb-4">Coverage by Location</h2>
           <div className="space-y-4">
-            {Object.entries(replacementCost.byBuilding).map(([building, data]: [string, { total: number; covered: number }]) => {
+            {Object.entries(replacementCost.byLocation).map(([location, data]: [string, { total: number; covered: number }]) => {
               const coveragePercent = data.total > 0 ? (data.covered / data.total) * 100 : 0;
               return (
-                <div key={building}>
+                <div key={location}>
                   <div className="flex items-center justify-between text-sm mb-1">
-                    <span className="font-medium">{building}</span>
+                    <span className="font-medium">{location}</span>
                     <span className="text-muted-foreground">
                       ${data.covered.toLocaleString()} / ${data.total.toLocaleString()}
                     </span>

@@ -13,8 +13,8 @@ import {
   index,
 } from 'drizzle-orm/pg-core';
 import { users } from './users';
-import { buildings } from './buildings';
 import { locations } from './locations';
+import { areas } from './areas';
 import { containers } from './containers';
 
 // Item state enum
@@ -24,7 +24,7 @@ export const ItemState = {
   // Active states
   ACTIVE: 'ACTIVE', // Item is accessible in known location
   PACKED: 'PACKED', // Item is inside a closed container
-  IN_TRANSIT: 'IN_TRANSIT', // Item is moving between buildings
+  IN_TRANSIT: 'IN_TRANSIT', // Item is moving between locations
   STORED: 'STORED', // Item is in long-term storage
   LOANED: 'LOANED', // Item is temporarily assigned to a person
   LISTED: 'LISTED', // Item is listed for sale
@@ -70,11 +70,11 @@ export const items = pgTable(
     category: varchar('category', { length: 100 }),
     subCategory: varchar('sub_category', { length: 100 }),
 
-    // Current location tracking (Building → Location → Container hierarchy)
-    currentBuildingId: uuid('current_building_id').references(() => buildings.id, {
+    // Current location tracking (Location → Area → Container hierarchy)
+    currentLocationId: uuid('current_location_id').references(() => locations.id, {
       onDelete: 'set null',
     }),
-    currentLocationId: uuid('current_location_id').references(() => locations.id, {
+    currentAreaId: uuid('current_area_id').references(() => areas.id, {
       onDelete: 'set null',
     }),
     currentContainerId: uuid('current_container_id').references(() => containers.id, {
@@ -148,8 +148,8 @@ export const items = pgTable(
     // Performance indexes for common queries
     userIdIdx: index('items_user_id_idx').on(table.userId),
     stateIdx: index('items_state_idx').on(table.state),
-    buildingIdx: index('items_building_id_idx').on(table.currentBuildingId),
     locationIdx: index('items_location_id_idx').on(table.currentLocationId),
+    areaIdx: index('items_area_id_idx').on(table.currentAreaId),
     containerIdx: index('items_container_id_idx').on(table.currentContainerId),
     createdAtIdx: index('items_created_at_idx').on(table.createdAt),
     verifiedAtIdx: index('items_verified_at_idx').on(table.lastVerifiedAt),

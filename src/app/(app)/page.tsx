@@ -1,6 +1,6 @@
 import { auth } from '@/lib/auth/config';
 import { db } from '@/db/client';
-import { items, buildings, ItemState } from '@/db/schema';
+import { items, locations, ItemState } from '@/db/schema';
 import { eq, count, and, lt, sql } from 'drizzle-orm';
 import { RecentItemsService } from '@/services/recent-items';
 import { PendingActionService } from '@/services/pending-action';
@@ -34,15 +34,15 @@ export default async function Dashboard() {
     .from(items)
     .where(eq(items.userId, userId));
 
-  const [buildingsCount] = await db
+  const [locationsCount] = await db
     .select({ count: count() })
-    .from(buildings)
-    .where(eq(buildings.userId, userId));
+    .from(locations)
+    .where(eq(locations.userId, userId));
 
   const [storageCount] = await db
     .select({ count: count() })
-    .from(buildings)
-    .where(sql`${buildings.userId} = ${userId} AND ${buildings.type} = 'storage_unit'`);
+    .from(locations)
+    .where(sql`${locations.userId} = ${userId} AND ${locations.type} = 'storage_unit'`);
 
   // DRAFT-002: Get draft items count
   const [draftCount] = await db
@@ -68,8 +68,8 @@ export default async function Dashboard() {
   const allItems = await db.query.items.findMany({
     where: eq(items.userId, userId),
     with: {
-      currentBuilding: true,
       currentLocation: true,
+      currentArea: true,
       currentContainer: true,
     },
   });
@@ -78,11 +78,11 @@ export default async function Dashboard() {
   const totalValue = allItems.reduce((sum, item) => sum + (Number(item.value) || 0), 0);
 
   // Items by location
-  const itemsInHomes = allItems.filter((item) => item.currentBuilding?.type === 'home').length;
+  const itemsInHomes = allItems.filter((item) => item.currentLocation?.type === 'home').length;
   const itemsInStorage = allItems.filter(
-    (item) => item.currentBuilding?.type === 'storage_unit'
+    (item) => item.currentLocation?.type === 'storage_unit'
   ).length;
-  const itemsUnlocated = allItems.filter((item) => !item.currentBuildingId).length;
+  const itemsUnlocated = allItems.filter((item) => !item.currentLocationId).length;
 
   // Items by state
   const stateCounts = allItems.reduce(
@@ -181,7 +181,7 @@ export default async function Dashboard() {
               name?: string;
               itemName?: string;
               category?: string;
-              toBuildingId?: string;
+              toLocationId?: string;
               reason?: string;
             },
             agentMessage: a.agentMessage,
@@ -216,7 +216,7 @@ export default async function Dashboard() {
                   ${totalValue.toLocaleString()}
                 </div>
                 <p className="text-sm text-muted-foreground mt-2">
-                  {itemsCount.count} items across {buildingsCount.count} building{buildingsCount.count !== 1 ? 's' : ''}
+                  {itemsCount.count} items across {locationsCount.count} location{locationsCount.count !== 1 ? 's' : ''}
                 </p>
               </div>
               <div className="hidden sm:flex h-16 w-16 rounded-2xl bg-primary/10 items-center justify-center">
@@ -248,8 +248,8 @@ export default async function Dashboard() {
           </Link>
 
           <Link
-            href="/buildings"
-            aria-label={`Buildings: ${buildingsCount.count} locations managed. View all buildings`}
+            href="/locations"
+            aria-label={`Locations: ${locationsCount.count} locations managed. View all locations`}
           >
             <Card className="shadow-sm hover:shadow-md hover:border-primary/20 cursor-pointer h-full transition-all">
               <CardContent className="pt-4 pb-4">
@@ -258,8 +258,8 @@ export default async function Dashboard() {
                     <Home className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
                   </div>
                   <div className="min-w-0">
-                    <div className="text-2xl font-bold">{buildingsCount.count}</div>
-                    <p className="text-xs text-muted-foreground truncate">Buildings</p>
+                    <div className="text-2xl font-bold">{locationsCount.count}</div>
+                    <p className="text-xs text-muted-foreground truncate">Locations</p>
                   </div>
                 </div>
               </CardContent>
@@ -314,9 +314,9 @@ export default async function Dashboard() {
               </Link>
             </Button>
             <Button variant="outline" asChild className="min-h-[44px]">
-              <Link href="/buildings/new?type=home">
+              <Link href="/locations/new?type=home">
                 <Home className="mr-2 h-4 w-4" aria-hidden="true" />
-                Add Building
+                Add Location
               </Link>
             </Button>
             <Button variant="outline" asChild className="min-h-[44px]">

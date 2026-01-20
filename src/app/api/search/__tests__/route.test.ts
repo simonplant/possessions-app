@@ -15,7 +15,7 @@ import {
   createMockItem,
   parseResponse,
   TEST_USER_ID,
-  TEST_BUILDING_ID,
+  TEST_LOCATION_ID,
 } from '@/lib/test-utils/api-route';
 
 // Type for search response
@@ -190,7 +190,7 @@ describe('GET /api/search', () => {
     const { GET } = await import('../route');
     const request = createGetRequest('/api/search', {
       q: 'test',
-      buildingId: TEST_BUILDING_ID,
+      locationId: TEST_LOCATION_ID,
       category: 'electronics',
       minValue: '100',
       maxValue: '500',
@@ -205,7 +205,7 @@ describe('GET /api/search', () => {
       'test',
       expect.objectContaining({
         filters: {
-          buildingId: TEST_BUILDING_ID,
+          locationId: TEST_LOCATION_ID,
           category: 'electronics',
           minValue: 100,
           maxValue: 500,

@@ -69,19 +69,19 @@ jest.mock('@/lib/capture-performance', () => ({
 describe('BatchCaptureMode', () => {
   const mockOnComplete = jest.fn();
   const mockOnCancel = jest.fn();
-  const mockProperties = [
+  const mockLocations = [
     {
-      id: 'prop-1',
+      id: 'loc-1',
       name: 'Home',
-      locations: [
-        { id: 'loc-1', name: 'Living Room' },
-        { id: 'loc-2', name: 'Kitchen' },
+      areas: [
+        { id: 'area-1', name: 'Living Room' },
+        { id: 'area-2', name: 'Kitchen' },
       ],
     },
     {
-      id: 'prop-2',
+      id: 'loc-2',
       name: 'Office',
-      locations: [{ id: 'loc-3', name: 'Desk Area' }],
+      areas: [{ id: 'area-3', name: 'Desk Area' }],
     },
   ];
 
@@ -138,7 +138,7 @@ describe('BatchCaptureMode', () => {
         <BatchCaptureMode
           onComplete={mockOnComplete}
           onCancel={mockOnCancel}
-          properties={mockProperties}
+          locations={mockLocations}
         />
       );
       expect(
@@ -151,7 +151,7 @@ describe('BatchCaptureMode', () => {
         <BatchCaptureMode
           onComplete={mockOnComplete}
           onCancel={mockOnCancel}
-          properties={mockProperties}
+          locations={mockLocations}
         />
       );
       expect(screen.getByText('Set location for all items...')).toBeInTheDocument();
@@ -162,7 +162,7 @@ describe('BatchCaptureMode', () => {
         <BatchCaptureMode
           onComplete={mockOnComplete}
           onCancel={mockOnCancel}
-          properties={mockProperties}
+          locations={mockLocations}
         />
       );
 
@@ -173,38 +173,38 @@ describe('BatchCaptureMode', () => {
       });
     });
 
-    it('shows property dropdown in location picker', async () => {
+    it('shows location dropdown in location picker', async () => {
       render(
         <BatchCaptureMode
           onComplete={mockOnComplete}
           onCancel={mockOnCancel}
-          properties={mockProperties}
+          locations={mockLocations}
         />
       );
 
       fireEvent.click(screen.getByRole('button', { name: 'Set location for all items' }));
 
       await waitFor(() => {
-        expect(screen.getByLabelText('Property')).toBeInTheDocument();
+        expect(screen.getByLabelText('Location')).toBeInTheDocument();
       });
     });
 
-    it('shows location dropdown after property is selected', async () => {
+    it('shows area dropdown after location is selected', async () => {
       render(
         <BatchCaptureMode
           onComplete={mockOnComplete}
           onCancel={mockOnCancel}
-          properties={mockProperties}
+          locations={mockLocations}
         />
       );
 
       fireEvent.click(screen.getByRole('button', { name: 'Set location for all items' }));
 
       await waitFor(() => {
-        expect(screen.getByLabelText('Property')).toBeInTheDocument();
+        expect(screen.getByLabelText('Location')).toBeInTheDocument();
       });
 
-      fireEvent.change(screen.getByLabelText('Property'), { target: { value: 'prop-1' } });
+      fireEvent.change(screen.getByLabelText('Location'), { target: { value: 'loc-1' } });
 
       await waitFor(() => {
         expect(screen.getByLabelText('Room / Area')).toBeInTheDocument();
@@ -216,25 +216,25 @@ describe('BatchCaptureMode', () => {
         <BatchCaptureMode
           onComplete={mockOnComplete}
           onCancel={mockOnCancel}
-          properties={mockProperties}
-          initialLocation={{ buildingId: 'prop-1', buildingName: 'Home' }}
+          locations={mockLocations}
+          initialLocation={{ locationId: 'loc-1', locationName: 'Home' }}
         />
       );
 
       expect(screen.getByText('Home')).toBeInTheDocument();
     });
 
-    it('displays full location path when property and location selected', async () => {
+    it('displays full location path when location and area selected', async () => {
       render(
         <BatchCaptureMode
           onComplete={mockOnComplete}
           onCancel={mockOnCancel}
-          properties={mockProperties}
+          locations={mockLocations}
           initialLocation={{
-            buildingId: 'prop-1',
-            buildingName: 'Home',
             locationId: 'loc-1',
-            locationName: 'Living Room',
+            locationName: 'Home',
+            areaId: 'area-1',
+            areaName: 'Living Room',
           }}
         />
       );
@@ -322,7 +322,7 @@ describe('BatchCaptureMode', () => {
         <BatchCaptureMode
           onComplete={mockOnComplete}
           onCancel={mockOnCancel}
-          properties={mockProperties}
+          locations={mockLocations}
         />
       );
 
@@ -362,7 +362,7 @@ describe('BatchCaptureMode', () => {
             aiResult: { name: 'Test Item' },
           },
         ],
-        location: { buildingId: 'prop-1', buildingName: 'Home' },
+        location: { locationId: 'loc-1', locationName: 'Home' },
         savedAt: Date.now(),
       };
       localStorageMock.getItem.mockReturnValueOnce(JSON.stringify(savedState));
@@ -420,25 +420,25 @@ describe('BatchCaptureMode', () => {
         <BatchCaptureMode
           onComplete={mockOnComplete}
           onCancel={mockOnCancel}
-          initialLocation={{ buildingId: 'prop-1', buildingName: 'Test Home' }}
+          initialLocation={{ locationId: 'loc-1', locationName: 'Test Home' }}
         />
       );
 
       expect(screen.getByText('Test Home')).toBeInTheDocument();
     });
 
-    it('accepts properties prop', () => {
+    it('accepts locations prop', () => {
       render(
         <BatchCaptureMode
           onComplete={mockOnComplete}
           onCancel={mockOnCancel}
-          properties={mockProperties}
+          locations={mockLocations}
         />
       );
 
       fireEvent.click(screen.getByRole('button', { name: 'Set location for all items' }));
 
-      // Properties should be available in the picker
+      // Locations should be available in the picker
     });
 
     it('accepts targetSizeKB prop', () => {

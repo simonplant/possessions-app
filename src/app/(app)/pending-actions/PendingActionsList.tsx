@@ -26,7 +26,7 @@ interface PendingAction {
     name?: string;
     itemName?: string;
     category?: string;
-    toBuildingId?: string;
+    toLocationId?: string;
     reason?: string;
   };
   agentMessage: string | null;

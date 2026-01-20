@@ -34,7 +34,7 @@ describe('ExportOptionsPage', () => {
 
     // Default mocks for initial data fetch
     mockFetch.mockImplementation((url: string) => {
-      if (url === '/api/buildings') {
+      if (url === '/api/locations') {
         return Promise.resolve({
           ok: true,
           json: () =>
@@ -234,7 +234,7 @@ describe('ExportOptionsPage', () => {
 
     it('shows warning for PDF with large item count', async () => {
       mockFetch.mockImplementation((url: string) => {
-        if (url === '/api/buildings') {
+        if (url === '/api/locations') {
           return Promise.resolve({ ok: true, json: () => Promise.resolve({ data: [] }) });
         }
         if (url === '/api/categories') {
@@ -270,7 +270,7 @@ describe('ExportOptionsPage', () => {
     it('shows loading state while fetching estimate', async () => {
       // Never resolve estimate fetch
       mockFetch.mockImplementation((url: string) => {
-        if (url === '/api/buildings') {
+        if (url === '/api/locations') {
           return Promise.resolve({ ok: true, json: () => Promise.resolve({ data: [] }) });
         }
         if (url === '/api/categories') {
@@ -301,7 +301,7 @@ describe('ExportOptionsPage', () => {
 
     it('disables export when no items match', async () => {
       mockFetch.mockImplementation((url: string) => {
-        if (url === '/api/buildings') {
+        if (url === '/api/locations') {
           return Promise.resolve({ ok: true, json: () => Promise.resolve({ data: [] }) });
         }
         if (url === '/api/categories') {
@@ -326,7 +326,7 @@ describe('ExportOptionsPage', () => {
 
     it('shows loading state during export', async () => {
       mockFetch.mockImplementation((url: string) => {
-        if (url === '/api/buildings') {
+        if (url === '/api/locations') {
           return Promise.resolve({ ok: true, json: () => Promise.resolve({ data: [] }) });
         }
         if (url === '/api/categories') {

@@ -98,18 +98,18 @@ describe('HistoryService', () => {
       await service.recordEvent({
         itemId: 'item-1',
         eventType: 'moved',
-        fromBuildingId: 'building-1',
-        fromLocationId: 'loc-1',
-        toBuildingId: 'building-2',
-        toLocationId: 'loc-2',
+        fromLocationId: 'location-1',
+        fromAreaId: 'loc-1',
+        toLocationId: 'location-2',
+        toAreaId: 'loc-2',
       });
 
       expect(mockDb.values).toHaveBeenCalledWith(
         expect.objectContaining({
-          fromBuildingId: 'building-1',
-          fromLocationId: 'loc-1',
-          toBuildingId: 'building-2',
-          toLocationId: 'loc-2',
+          fromLocationId: 'location-1',
+          fromAreaId: 'loc-1',
+          toLocationId: 'location-2',
+          toAreaId: 'loc-2',
         })
       );
     });
@@ -279,8 +279,8 @@ describe('HistoryService', () => {
         await service.recordCreated({
           itemId: 'item-1',
           actorId: 'user-1',
-          buildingId: 'building-1',
-          locationId: 'loc-1',
+          locationId: 'location-1',
+          areaId: 'loc-1',
           state: 'ACTIVE',
         });
 
@@ -288,8 +288,8 @@ describe('HistoryService', () => {
           expect.objectContaining({
             eventType: 'created',
             newState: 'ACTIVE',
-            toBuildingId: 'building-1',
-            toLocationId: 'loc-1',
+            toLocationId: 'location-1',
+            toAreaId: 'loc-1',
           })
         );
       });
@@ -300,20 +300,20 @@ describe('HistoryService', () => {
         await service.recordMoved({
           itemId: 'item-1',
           actorId: 'user-1',
-          fromBuildingId: 'building-1',
-          fromLocationId: 'loc-1',
-          toBuildingId: 'building-2',
-          toLocationId: 'loc-2',
+          fromLocationId: 'location-1',
+          fromAreaId: 'loc-1',
+          toLocationId: 'location-2',
+          toAreaId: 'loc-2',
           notes: 'Moving to new room',
         });
 
         expect(mockDb.values).toHaveBeenCalledWith(
           expect.objectContaining({
             eventType: 'moved',
-            fromBuildingId: 'building-1',
-            fromLocationId: 'loc-1',
-            toBuildingId: 'building-2',
-            toLocationId: 'loc-2',
+            fromLocationId: 'location-1',
+            fromAreaId: 'loc-1',
+            toLocationId: 'location-2',
+            toAreaId: 'loc-2',
             notes: 'Moving to new room',
           })
         );
@@ -364,8 +364,8 @@ describe('HistoryService', () => {
           itemId: 'item-1',
           actorId: 'user-1',
           containerId: 'container-1',
-          toBuildingId: 'building-1',
-          toLocationId: 'loc-1',
+          toLocationId: 'location-1',
+          toAreaId: 'loc-1',
         });
 
         expect(mockDb.values).toHaveBeenCalledWith(
@@ -407,8 +407,8 @@ describe('HistoryService', () => {
         await service.recordReturned({
           itemId: 'item-1',
           actorId: 'user-1',
-          buildingId: 'building-1',
-          locationId: 'loc-1',
+          locationId: 'location-1',
+          areaId: 'loc-1',
         });
 
         expect(mockDb.values).toHaveBeenCalledWith(
@@ -531,8 +531,8 @@ describe('HistoryService', () => {
           itemId: 'item-1',
           actorId: 'user-1',
           status: 'confirmed',
-          buildingId: 'building-1',
-          locationId: 'loc-1',
+          locationId: 'location-1',
+          areaId: 'loc-1',
           evidencePhotoUrl: 'https://example.com/photo.jpg',
         });
 
@@ -549,7 +549,7 @@ describe('HistoryService', () => {
         await service.recordVerified({
           itemId: 'item-1',
           actorId: 'user-1',
-          buildingId: 'building-1',
+          locationId: 'location-1',
         });
 
         expect(mockDb.values).toHaveBeenCalledWith(
@@ -630,9 +630,9 @@ describe('HistoryService', () => {
   describe('history survives item changes', () => {
     it('maintains history when item location changes', async () => {
       const moveEvents = [
-        { id: 'event-3', eventType: 'moved', toBuildingId: 'building-3', createdAt: new Date('2024-01-03') },
-        { id: 'event-2', eventType: 'moved', toBuildingId: 'building-2', createdAt: new Date('2024-01-02') },
-        { id: 'event-1', eventType: 'created', toBuildingId: 'building-1', createdAt: new Date('2024-01-01') },
+        { id: 'event-3', eventType: 'moved', toLocationId: 'location-3', createdAt: new Date('2024-01-03') },
+        { id: 'event-2', eventType: 'moved', toLocationId: 'location-2', createdAt: new Date('2024-01-02') },
+        { id: 'event-1', eventType: 'created', toLocationId: 'location-1', createdAt: new Date('2024-01-01') },
       ];
 
       mockDb.orderBy.mockResolvedValue(moveEvents);
@@ -650,18 +650,18 @@ describe('HistoryService', () => {
       await service.recordMoved({
         itemId: 'item-1',
         actorId: 'user-1',
-        fromBuildingId: 'building-1',
-        fromLocationId: 'loc-1',
-        toBuildingId: 'building-2',
-        toLocationId: 'loc-2',
+        fromLocationId: 'location-1',
+        fromAreaId: 'loc-1',
+        toLocationId: 'location-2',
+        toAreaId: 'loc-2',
       });
 
       expect(mockDb.values).toHaveBeenCalledWith(
         expect.objectContaining({
-          fromBuildingId: 'building-1',
-          fromLocationId: 'loc-1',
-          toBuildingId: 'building-2',
-          toLocationId: 'loc-2',
+          fromLocationId: 'location-1',
+          fromAreaId: 'loc-1',
+          toLocationId: 'location-2',
+          toAreaId: 'loc-2',
         })
       );
     });
@@ -689,15 +689,15 @@ describe('HistoryService', () => {
         itemId: 'item-1',
         actorId: 'user-1',
         containerId: 'container-1',
-        toBuildingId: 'building-2',
-        toLocationId: 'loc-2',
+        toLocationId: 'location-2',
+        toAreaId: 'loc-2',
       });
 
       expect(mockDb.values).toHaveBeenCalledWith(
         expect.objectContaining({
           fromContainerId: 'container-1',
-          toBuildingId: 'building-2',
-          toLocationId: 'loc-2',
+          toLocationId: 'location-2',
+          toAreaId: 'loc-2',
           newState: 'ACTIVE',
         })
       );

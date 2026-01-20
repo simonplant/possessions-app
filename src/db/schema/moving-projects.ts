@@ -1,11 +1,11 @@
 import { pgTable, text, timestamp, uuid, varchar, date, boolean } from 'drizzle-orm/pg-core';
-import { buildings } from './buildings';
+import { locations } from './locations';
 
 /**
  * Moving Projects Table
  *
  * PHASE 2: Moving workflow management
- * Tracks moves between buildings with checklists and timeline
+ * Tracks moves between locations with checklists and timeline
  */
 export const movingProjects = pgTable('moving_projects', {
   id: uuid('id').defaultRandom().primaryKey(),
@@ -16,10 +16,10 @@ export const movingProjects = pgTable('moving_projects', {
   description: text('description'),
 
   // Move details
-  fromBuildingId: uuid('from_building_id').references(() => buildings.id, {
+  fromLocationId: uuid('from_location_id').references(() => locations.id, {
     onDelete: 'set null',
   }),
-  toBuildingId: uuid('to_building_id').references(() => buildings.id, {
+  toLocationId: uuid('to_location_id').references(() => locations.id, {
     onDelete: 'set null',
   }),
 

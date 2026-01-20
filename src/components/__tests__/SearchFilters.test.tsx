@@ -10,12 +10,12 @@ import { SearchFilters, ActiveFilterBadges } from '../SearchFilters';
 const mockFetch = jest.fn();
 global.fetch = mockFetch;
 
-// Mock building and category data
-const mockBuildings = {
+// Mock location and category data
+const mockLocations = {
   data: [
-    { id: 'building-1', name: 'Home' },
-    { id: 'building-2', name: 'Office' },
-    { id: 'building-3', name: 'Storage Unit' },
+    { id: 'location-1', name: 'Home' },
+    { id: 'location-2', name: 'Office' },
+    { id: 'location-3', name: 'Storage Unit' },
   ],
 };
 
@@ -34,10 +34,10 @@ describe('SearchFilters', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockFetch.mockImplementation((url: string) => {
-      if (url === '/api/buildings') {
+      if (url === '/api/locations') {
         return Promise.resolve({
           ok: true,
-          json: () => Promise.resolve(mockBuildings),
+          json: () => Promise.resolve(mockLocations),
         });
       }
       if (url === '/api/categories') {
@@ -66,7 +66,7 @@ describe('SearchFilters', () => {
   it('shows filter count badge when filters are active', () => {
     render(
       <SearchFilters
-        filters={{ buildingId: 'building-1' }}
+        filters={{ locationId: 'location-1' }}
         onFiltersChange={mockOnFiltersChange}
         activeFilterCount={2}
       />
@@ -106,7 +106,7 @@ describe('SearchFilters', () => {
     ).toBeInTheDocument();
   });
 
-  it('loads buildings and categories when sheet opens', async () => {
+  it('loads locations and categories when sheet opens', async () => {
     const user = userEvent.setup();
 
     render(
@@ -120,7 +120,7 @@ describe('SearchFilters', () => {
     await user.click(screen.getByRole('button', { name: /filter search results/i }));
 
     await waitFor(() => {
-      expect(mockFetch).toHaveBeenCalledWith('/api/buildings');
+      expect(mockFetch).toHaveBeenCalledWith('/api/locations');
       expect(mockFetch).toHaveBeenCalledWith('/api/categories');
     });
   });
@@ -456,9 +456,9 @@ describe('SearchFilters', () => {
 describe('ActiveFilterBadges', () => {
   const mockOnClearFilter = jest.fn();
   const mockOnClearAll = jest.fn();
-  const mockBuildings = [
-    { id: 'building-1', name: 'Home' },
-    { id: 'building-2', name: 'Office' },
+  const mockLocationsForBadges = [
+    { id: 'location-1', name: 'Home' },
+    { id: 'location-2', name: 'Office' },
   ];
 
   beforeEach(() => {
@@ -471,20 +471,20 @@ describe('ActiveFilterBadges', () => {
         filters={{}}
         onClearFilter={mockOnClearFilter}
         onClearAll={mockOnClearAll}
-        buildings={mockBuildings}
+        locations={mockLocationsForBadges}
       />
     );
 
     expect(container.firstChild).toBeNull();
   });
 
-  it('displays location filter badge with building name', () => {
+  it('displays location filter badge with location name', () => {
     render(
       <ActiveFilterBadges
-        filters={{ buildingId: 'building-1' }}
+        filters={{ locationId: 'location-1' }}
         onClearFilter={mockOnClearFilter}
         onClearAll={mockOnClearAll}
-        buildings={mockBuildings}
+        locations={mockLocationsForBadges}
       />
     );
 
@@ -498,7 +498,7 @@ describe('ActiveFilterBadges', () => {
         filters={{ category: 'Electronics' }}
         onClearFilter={mockOnClearFilter}
         onClearAll={mockOnClearAll}
-        buildings={mockBuildings}
+        locations={mockLocationsForBadges}
       />
     );
 
@@ -511,7 +511,7 @@ describe('ActiveFilterBadges', () => {
         filters={{ minValue: 100, maxValue: 500 }}
         onClearFilter={mockOnClearFilter}
         onClearAll={mockOnClearAll}
-        buildings={mockBuildings}
+        locations={mockLocationsForBadges}
       />
     );
 
@@ -524,7 +524,7 @@ describe('ActiveFilterBadges', () => {
         filters={{ minValue: 0 }}
         onClearFilter={mockOnClearFilter}
         onClearAll={mockOnClearAll}
-        buildings={mockBuildings}
+        locations={mockLocationsForBadges}
       />
     );
 
@@ -537,7 +537,7 @@ describe('ActiveFilterBadges', () => {
         filters={{ maxValue: 200 }}
         onClearFilter={mockOnClearFilter}
         onClearAll={mockOnClearAll}
-        buildings={mockBuildings}
+        locations={mockLocationsForBadges}
       />
     );
 
@@ -552,7 +552,7 @@ describe('ActiveFilterBadges', () => {
         filters={{ category: 'Electronics' }}
         onClearFilter={mockOnClearFilter}
         onClearAll={mockOnClearAll}
-        buildings={mockBuildings}
+        locations={mockLocationsForBadges}
       />
     );
 
@@ -569,7 +569,7 @@ describe('ActiveFilterBadges', () => {
         filters={{ minValue: 100, maxValue: 500 }}
         onClearFilter={mockOnClearFilter}
         onClearAll={mockOnClearAll}
-        buildings={mockBuildings}
+        locations={mockLocationsForBadges}
       />
     );
 
@@ -584,10 +584,10 @@ describe('ActiveFilterBadges', () => {
 
     render(
       <ActiveFilterBadges
-        filters={{ buildingId: 'building-1', category: 'Electronics' }}
+        filters={{ locationId: 'location-1', category: 'Electronics' }}
         onClearFilter={mockOnClearFilter}
         onClearAll={mockOnClearAll}
-        buildings={mockBuildings}
+        locations={mockLocationsForBadges}
       />
     );
 
@@ -602,7 +602,7 @@ describe('ActiveFilterBadges', () => {
         filters={{ category: 'Electronics' }}
         onClearFilter={mockOnClearFilter}
         onClearAll={mockOnClearAll}
-        buildings={mockBuildings}
+        locations={mockLocationsForBadges}
       />
     );
 
@@ -615,7 +615,7 @@ describe('ActiveFilterBadges', () => {
         filters={{ category: 'Electronics' }}
         onClearFilter={mockOnClearFilter}
         onClearAll={mockOnClearAll}
-        buildings={mockBuildings}
+        locations={mockLocationsForBadges}
       />
     );
 
@@ -624,13 +624,13 @@ describe('ActiveFilterBadges', () => {
     expect(closeButton).toHaveClass('min-h-[22px]');
   });
 
-  it('displays "Location" fallback when building not found', () => {
+  it('displays "Location" fallback when location not found', () => {
     render(
       <ActiveFilterBadges
-        filters={{ buildingId: 'unknown-building' }}
+        filters={{ locationId: 'unknown-location' }}
         onClearFilter={mockOnClearFilter}
         onClearAll={mockOnClearAll}
-        buildings={mockBuildings}
+        locations={mockLocationsForBadges}
       />
     );
 
@@ -641,14 +641,14 @@ describe('ActiveFilterBadges', () => {
     render(
       <ActiveFilterBadges
         filters={{
-          buildingId: 'building-1',
+          locationId: 'location-1',
           category: 'Electronics',
           minValue: 100,
           maxValue: 500,
         }}
         onClearFilter={mockOnClearFilter}
         onClearAll={mockOnClearAll}
-        buildings={mockBuildings}
+        locations={mockLocationsForBadges}
       />
     );
 

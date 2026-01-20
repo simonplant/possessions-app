@@ -15,8 +15,8 @@ interface VerificationItem {
     state: string;
     value: string | null;
     images: string[] | null;
-    currentBuilding?: { id: string; name: string } | null;
     currentLocation?: { id: string; name: string } | null;
+    currentArea?: { id: string; name: string } | null;
     currentContainer?: { id: string; name: string } | null;
     lastVerifiedAt: Date | null;
   };
@@ -53,8 +53,8 @@ export function VerificationQueue({ items: initialItems }: VerificationQueueProp
 
       // If moved, include new location data
       if (status === 'moved' && newLocation) {
-        body.newPropertyId = newLocation.property.id;
         body.newLocationId = newLocation.location.id;
+        body.newAreaId = newLocation.area.id;
       }
 
       const response = await fetch(`/api/items/${currentItem.item.id}/verify`, {
@@ -127,8 +127,8 @@ export function VerificationQueue({ items: initialItems }: VerificationQueueProp
   }
 
   const location = [
-    currentItem.item.currentBuilding?.name,
     currentItem.item.currentLocation?.name,
+    currentItem.item.currentArea?.name,
     currentItem.item.currentContainer?.name,
   ]
     .filter(Boolean)

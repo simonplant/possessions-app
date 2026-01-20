@@ -1,12 +1,12 @@
 import { pgTable, text, timestamp, uuid, varchar, boolean, index } from 'drizzle-orm/pg-core';
-import { buildings } from './buildings';
 import { locations } from './locations';
+import { areas } from './areas';
 
 /**
  * Containers Table
  *
  * Movable units that can contain items (boxes, suitcases, bins, etc.)
- * PRD: "Container — Movable unit" that can relocate between Buildings/Locations
+ * PRD: "Container — Movable unit" that can relocate between Locations/Areas
  *
  * Key difference from old schema:
  * - Old: boxes locked to storageUnits only
@@ -29,10 +29,10 @@ export const containers = pgTable(
     description: text('description'),
 
     // Current location tracking (nullable - container can be "unknown location")
-    currentBuildingId: uuid('current_building_id').references(() => buildings.id, {
+    currentLocationId: uuid('current_location_id').references(() => locations.id, {
       onDelete: 'set null',
     }),
-    currentLocationId: uuid('current_location_id').references(() => locations.id, {
+    currentAreaId: uuid('current_area_id').references(() => areas.id, {
       onDelete: 'set null',
     }),
 
@@ -57,8 +57,8 @@ export const containers = pgTable(
   (table) => ({
     // Performance indexes for common queries
     userIdIdx: index('containers_user_id_idx').on(table.userId),
-    buildingIdx: index('containers_building_id_idx').on(table.currentBuildingId),
     locationIdx: index('containers_location_id_idx').on(table.currentLocationId),
+    areaIdx: index('containers_area_id_idx').on(table.currentAreaId),
     nfcTagIdIdx: index('containers_nfc_tag_id_idx').on(table.nfcTagId),
   })
 );

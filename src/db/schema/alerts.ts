@@ -56,10 +56,10 @@ export type AlertStatus = (typeof AlertStatus)[keyof typeof AlertStatus];
 
 // Type-specific metadata interfaces
 export interface VerificationAlertData {
-  buildingId?: string;
-  buildingName?: string;
   locationId?: string;
   locationName?: string;
+  areaId?: string;
+  areaName?: string;
   itemCount: number;
   daysSinceVerification: number;
   itemIds: string[];

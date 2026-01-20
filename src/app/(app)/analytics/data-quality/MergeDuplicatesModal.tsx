@@ -263,11 +263,11 @@ export function MergeDuplicatesModal({
 
     // Helper to format location
     const formatLocationForPreview = (item: DuplicateItemInfo) => {
+      if (item.currentAreaId) {
+        return item.currentAreaId.substring(0, 8) + '...';
+      }
       if (item.currentLocationId) {
         return item.currentLocationId.substring(0, 8) + '...';
-      }
-      if (item.currentBuildingId) {
-        return item.currentBuildingId.substring(0, 8) + '...';
       }
       return 'Unknown';
     };
@@ -351,11 +351,11 @@ export function MergeDuplicatesModal({
 
   // Helper to format location
   const formatLocation = (item: DuplicateItemInfo) => {
+    if (item.currentAreaId) {
+      return item.currentAreaId.substring(0, 8) + '...';
+    }
     if (item.currentLocationId) {
       return item.currentLocationId.substring(0, 8) + '...';
-    }
-    if (item.currentBuildingId) {
-      return item.currentBuildingId.substring(0, 8) + '...';
     }
     return 'Unknown';
   };

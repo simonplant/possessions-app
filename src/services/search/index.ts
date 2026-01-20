@@ -82,8 +82,8 @@ export interface SearchResult {
   images: string[];
   state: string | null;
   value: string | null;
-  currentBuildingId: string | null;
   currentLocationId: string | null;
+  currentAreaId: string | null;
   currentContainerId: string | null;
   createdAt: Date;
   updatedAt: Date;
@@ -96,8 +96,8 @@ export interface SearchResult {
  * Search filter options for narrowing results
  */
 export interface SearchFilters {
-  buildingId?: string; // Filter by building (location)
-  locationId?: string; // Filter by specific location within building
+  locationId?: string; // Filter by location
+  areaId?: string; // Filter by specific area within location
   containerId?: string; // Filter by container
   category?: string; // Filter by category
   minValue?: number; // Minimum estimated value
@@ -166,8 +166,8 @@ export class SearchService {
         images: items.images,
         state: items.state,
         value: items.value,
-        currentBuildingId: items.currentBuildingId,
         currentLocationId: items.currentLocationId,
+        currentAreaId: items.currentAreaId,
         currentContainerId: items.currentContainerId,
         createdAt: items.createdAt,
         updatedAt: items.updatedAt,
@@ -190,14 +190,14 @@ export class SearchService {
     // Apply additional filters (D1-004)
     const filters = options.filters;
     if (filters) {
-      if (filters.buildingId) {
-        filteredItems = filteredItems.filter(
-          (item) => item.currentBuildingId === filters.buildingId
-        );
-      }
       if (filters.locationId) {
         filteredItems = filteredItems.filter(
           (item) => item.currentLocationId === filters.locationId
+        );
+      }
+      if (filters.areaId) {
+        filteredItems = filteredItems.filter(
+          (item) => item.currentAreaId === filters.areaId
         );
       }
       if (filters.containerId) {
@@ -407,8 +407,8 @@ export class SearchService {
         images: items.images,
         state: items.state,
         value: items.value,
-        currentBuildingId: items.currentBuildingId,
         currentLocationId: items.currentLocationId,
+        currentAreaId: items.currentAreaId,
         currentContainerId: items.currentContainerId,
         createdAt: items.createdAt,
         updatedAt: items.updatedAt,
@@ -434,8 +434,8 @@ export class SearchService {
       images: unknown;
       state: string | null;
       value: string | null;
-      currentBuildingId: string | null;
       currentLocationId: string | null;
+      currentAreaId: string | null;
       currentContainerId: string | null;
       createdAt: Date;
       updatedAt: Date;
@@ -453,8 +453,8 @@ export class SearchService {
       images: (item.images as string[]) ?? [],
       state: item.state,
       value: item.value,
-      currentBuildingId: item.currentBuildingId,
       currentLocationId: item.currentLocationId,
+      currentAreaId: item.currentAreaId,
       currentContainerId: item.currentContainerId,
       createdAt: item.createdAt,
       updatedAt: item.updatedAt,

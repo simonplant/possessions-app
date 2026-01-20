@@ -31,10 +31,10 @@ export interface ArrivalContainer {
 export interface ArrivalVerificationState {
   projectId: string;
   projectName: string;
-  fromBuildingId: string | null;
-  fromBuildingName: string;
-  toBuildingId: string | null;
-  toBuildingName: string;
+  fromLocationId: string | null;
+  fromLocationName: string;
+  toLocationId: string | null;
+  toLocationName: string;
   moveDate: string | null;
   containers: ArrivalContainer[];
   arrivedCount: number;
@@ -63,8 +63,8 @@ export interface ArrivalManifestEntry {
 export interface ArrivalManifest {
   projectId: string;
   projectName: string;
-  fromBuilding: string;
-  toBuilding: string;
+  fromLocation: string;
+  toLocation: string;
   moveDate: string | null;
   generatedAt: Date;
   containers: ArrivalManifestEntry[];
@@ -80,8 +80,8 @@ export interface ArrivalManifest {
 export interface ArrivalReport {
   projectId: string;
   projectName: string;
-  fromBuilding: string;
-  toBuilding: string;
+  fromLocation: string;
+  toLocation: string;
   moveDate: string | null;
   generatedAt: Date;
   summary: {
@@ -137,8 +137,8 @@ export class ArrivalVerificationService {
     const project = await this.db.query.movingProjects.findFirst({
       where: and(eq(movingProjects.id, projectId), eq(movingProjects.userId, userId)),
       with: {
-        fromBuilding: true,
-        toBuilding: true,
+        fromLocation: true,
+        toLocation: true,
       },
     });
 
@@ -190,10 +190,10 @@ export class ArrivalVerificationService {
     return {
       projectId: project.id,
       projectName: project.name,
-      fromBuildingId: project.fromBuildingId,
-      fromBuildingName: project.fromBuilding?.name || 'Unknown',
-      toBuildingId: project.toBuildingId,
-      toBuildingName: project.toBuilding?.name || 'Unknown',
+      fromLocationId: project.fromLocationId,
+      fromLocationName: project.fromLocation?.name || 'Unknown',
+      toLocationId: project.toLocationId,
+      toLocationName: project.toLocation?.name || 'Unknown',
       moveDate: project.moveDate,
       containers: arrivalContainers,
       arrivedCount,
@@ -218,7 +218,7 @@ export class ArrivalVerificationService {
     const project = await this.db.query.movingProjects.findFirst({
       where: and(eq(movingProjects.id, projectId), eq(movingProjects.userId, userId)),
       with: {
-        toBuilding: true,
+        toLocation: true,
       },
     });
 
@@ -244,13 +244,13 @@ export class ArrivalVerificationService {
       return { success: false, error: 'Container was not in the loading manifest' };
     }
 
-    // Update container location to destination building
-    if (project.toBuildingId) {
+    // Update container location to destination location
+    if (project.toLocationId) {
       await this.db
         .update(containers)
         .set({
-          currentBuildingId: project.toBuildingId,
-          currentLocationId: null, // Clear location, user will assign later
+          currentLocationId: project.toLocationId,
+          currentAreaId: null, // Clear area, user will assign later
           updatedAt: new Date(),
         })
         .where(eq(containers.id, containerId));
@@ -266,7 +266,7 @@ export class ArrivalVerificationService {
         .update(items)
         .set({
           state: ItemState.PACKED,
-          currentBuildingId: project.toBuildingId,
+          currentLocationId: project.toLocationId,
           updatedAt: new Date(),
         })
         .where(eq(items.id, item.id));
@@ -349,13 +349,13 @@ export class ArrivalVerificationService {
         .where(eq(items.id, item.id));
     }
 
-    // Revert container location back to source building
+    // Revert container location back to source location
     const loadingState = this.parseLoadingStateFromNotes(project.notes);
-    if (loadingState && project.fromBuildingId) {
+    if (loadingState && project.fromLocationId) {
       await this.db
         .update(containers)
         .set({
-          currentBuildingId: project.fromBuildingId,
+          currentLocationId: project.fromLocationId,
           updatedAt: new Date(),
         })
         .where(eq(containers.id, containerId));
@@ -542,8 +542,8 @@ export class ArrivalVerificationService {
     return {
       projectId: state.projectId,
       projectName: state.projectName,
-      fromBuilding: state.fromBuildingName,
-      toBuilding: state.toBuildingName,
+      fromLocation: state.fromLocationName,
+      toLocation: state.toLocationName,
       moveDate: state.moveDate,
       generatedAt: new Date(),
       summary: {
@@ -582,14 +582,14 @@ export class ArrivalVerificationService {
     // Get current arrival state to revert containers and items
     const arrivalState = this.parseArrivalStateFromNotes(project.notes);
     if (arrivalState && arrivalState.arrivedContainerIds.length > 0) {
-      // Revert all arrived containers back to source building and IN_TRANSIT
+      // Revert all arrived containers back to source location and IN_TRANSIT
       for (const containerId of arrivalState.arrivedContainerIds) {
         // Revert container location
-        if (project.fromBuildingId) {
+        if (project.fromLocationId) {
           await this.db
             .update(containers)
             .set({
-              currentBuildingId: project.fromBuildingId,
+              currentLocationId: project.fromLocationId,
               updatedAt: new Date(),
             })
             .where(eq(containers.id, containerId));
@@ -605,7 +605,7 @@ export class ArrivalVerificationService {
             .update(items)
             .set({
               state: ItemState.IN_TRANSIT,
-              currentBuildingId: project.fromBuildingId,
+              currentLocationId: project.fromLocationId,
               updatedAt: new Date(),
             })
             .where(eq(items.id, item.id));

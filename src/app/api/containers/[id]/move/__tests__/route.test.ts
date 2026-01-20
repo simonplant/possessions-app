@@ -14,8 +14,8 @@ import {
   TEST_USER_ID,
   OTHER_USER_ID,
   TEST_CONTAINER_ID,
-  TEST_BUILDING_ID,
   TEST_LOCATION_ID,
+  TEST_AREA_ID,
   NONEXISTENT_UUID,
 } from '@/lib/test-utils/api-route';
 
@@ -72,37 +72,6 @@ describe('POST /api/containers/[id]/move', () => {
     jest.clearAllMocks();
   });
 
-  it('should move container to new building', async () => {
-    const existingContainer = createMockContainer({
-      id: TEST_CONTAINER_ID,
-      userId: TEST_USER_ID,
-    });
-    const movedContainer = {
-      ...existingContainer,
-      currentBuildingId: 'new-building-id',
-    };
-
-    mockInventoryService.getContainer.mockResolvedValueOnce(existingContainer);
-    mockInventoryService.moveContainer.mockResolvedValueOnce(movedContainer);
-
-    const { POST } = await import('../route');
-    const request = createPostRequest(`/api/containers/${TEST_CONTAINER_ID}/move`, {
-      toBuildingId: 'new-building-id',
-    });
-    const response = await POST(request, { params: Promise.resolve({ id: TEST_CONTAINER_ID }) });
-
-    const { status, data } = await parseResponse(response);
-    expect(status).toBe(200);
-    expect(data.data.currentBuildingId).toBe('new-building-id');
-    expect(mockInventoryService.moveContainer).toHaveBeenCalledWith({
-      containerId: TEST_CONTAINER_ID,
-      toBuildingId: 'new-building-id',
-      toLocationId: undefined,
-      actorId: TEST_USER_ID,
-      evidencePhotoUrl: undefined,
-    });
-  });
-
   it('should move container to new location', async () => {
     const existingContainer = createMockContainer({
       id: TEST_CONTAINER_ID,
@@ -110,7 +79,7 @@ describe('POST /api/containers/[id]/move', () => {
     });
     const movedContainer = {
       ...existingContainer,
-      currentLocationId: TEST_LOCATION_ID,
+      currentLocationId: 'new-location-id',
     };
 
     mockInventoryService.getContainer.mockResolvedValueOnce(existingContainer);
@@ -118,8 +87,39 @@ describe('POST /api/containers/[id]/move', () => {
 
     const { POST } = await import('../route');
     const request = createPostRequest(`/api/containers/${TEST_CONTAINER_ID}/move`, {
-      toBuildingId: TEST_BUILDING_ID,
+      toLocationId: 'new-location-id',
+    });
+    const response = await POST(request, { params: Promise.resolve({ id: TEST_CONTAINER_ID }) });
+
+    const { status, data } = await parseResponse(response);
+    expect(status).toBe(200);
+    expect(data.data.currentLocationId).toBe('new-location-id');
+    expect(mockInventoryService.moveContainer).toHaveBeenCalledWith({
+      containerId: TEST_CONTAINER_ID,
+      toLocationId: 'new-location-id',
+      toAreaId: undefined,
+      actorId: TEST_USER_ID,
+      evidencePhotoUrl: undefined,
+    });
+  });
+
+  it('should move container to new area', async () => {
+    const existingContainer = createMockContainer({
+      id: TEST_CONTAINER_ID,
+      userId: TEST_USER_ID,
+    });
+    const movedContainer = {
+      ...existingContainer,
+      currentAreaId: TEST_AREA_ID,
+    };
+
+    mockInventoryService.getContainer.mockResolvedValueOnce(existingContainer);
+    mockInventoryService.moveContainer.mockResolvedValueOnce(movedContainer);
+
+    const { POST } = await import('../route');
+    const request = createPostRequest(`/api/containers/${TEST_CONTAINER_ID}/move`, {
       toLocationId: TEST_LOCATION_ID,
+      toAreaId: TEST_AREA_ID,
     });
     const response = await POST(request, { params: Promise.resolve({ id: TEST_CONTAINER_ID }) });
 
@@ -127,7 +127,7 @@ describe('POST /api/containers/[id]/move', () => {
     expect(status).toBe(200);
     expect(mockInventoryService.moveContainer).toHaveBeenCalledWith(
       expect.objectContaining({
-        toLocationId: TEST_LOCATION_ID,
+        toAreaId: TEST_AREA_ID,
       })
     );
   });
@@ -144,7 +144,7 @@ describe('POST /api/containers/[id]/move', () => {
 
     const { POST } = await import('../route');
     const request = createPostRequest(`/api/containers/${TEST_CONTAINER_ID}/move`, {
-      toBuildingId: TEST_BUILDING_ID,
+      toLocationId: TEST_LOCATION_ID,
       evidencePhotoUrl: 'https://example.com/photo.jpg',
     });
     await POST(request, { params: Promise.resolve({ id: TEST_CONTAINER_ID }) });
@@ -161,7 +161,7 @@ describe('POST /api/containers/[id]/move', () => {
 
     const { POST } = await import('../route');
     const request = createPostRequest(`/api/containers/${NONEXISTENT_UUID}/move`, {
-      toBuildingId: TEST_BUILDING_ID,
+      toLocationId: TEST_LOCATION_ID,
     });
     const response = await POST(request, { params: Promise.resolve({ id: NONEXISTENT_UUID }) });
 
@@ -179,7 +179,7 @@ describe('POST /api/containers/[id]/move', () => {
 
     const { POST } = await import('../route');
     const request = createPostRequest(`/api/containers/${TEST_CONTAINER_ID}/move`, {
-      toBuildingId: TEST_BUILDING_ID,
+      toLocationId: TEST_LOCATION_ID,
     });
     const response = await POST(request, { params: Promise.resolve({ id: TEST_CONTAINER_ID }) });
 

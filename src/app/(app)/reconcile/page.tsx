@@ -15,8 +15,8 @@ export default async function ReconcilePage() {
   const reconciliationService = new ReconciliationService(db);
 
   const [itemsToReconcile, totalCount] = await Promise.all([
-    reconciliationService.getItemsWithUnknownLocation(session.user.id, { limit: 50 }),
-    reconciliationService.getUnknownLocationCount(session.user.id),
+    reconciliationService.getItemsWithUnknownArea(session.user.id, { limit: 50 }),
+    reconciliationService.getUnknownAreaCount(session.user.id),
   ]);
 
   return (

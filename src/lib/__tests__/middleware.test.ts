@@ -222,7 +222,7 @@ describe('Rate Limiting Proxy', () => {
     it('includes X-RateLimit-Limit header', async () => {
       mockGetToken.mockResolvedValue({ sub: 'user-headers-1' });
 
-      const request = createMockRequest('/api/buildings', {
+      const request = createMockRequest('/api/locations', {
         headers: { 'x-forwarded-for': '50.0.0.1' },
       });
 

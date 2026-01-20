@@ -6,9 +6,8 @@
 import {
   PendingActionType,
   PendingActionStatus,
-  AddItemActionData,
-  MoveItemActionData,
 } from '@/db/schema/pending-actions';
+import { AddItemActionData, MoveItemActionData } from '@/db/schema';
 import { PendingActionService } from '@/services/pending-action';
 
 // Mock HistoryService
@@ -71,8 +70,8 @@ describe('PendingActionService', () => {
         name: 'Test Item',
         category: 'Electronics',
         description: 'A test item',
-        buildingId: 'building-123',
-        locationId: 'location-456',
+        locationId: 'location-123',
+        areaId: 'area-456',
         containerId: 'container-789',
         notes: 'Some notes',
         images: ['image1.jpg', 'image2.jpg'],
@@ -85,33 +84,33 @@ describe('PendingActionService', () => {
   });
 
   describe('MoveItemActionData', () => {
-    it('should require itemId and itemName', () => {
+    it('should require itemId, itemName, and toLocationId', () => {
       const data: MoveItemActionData = {
         itemId: 'item-123',
         itemName: 'Test Item',
-        toBuildingId: 'building-456',
+        toLocationId: 'location-456',
       };
 
       expect(data.itemId).toBe('item-123');
       expect(data.itemName).toBe('Test Item');
-      expect(data.toBuildingId).toBe('building-456');
+      expect(data.toLocationId).toBe('location-456');
     });
 
-    it('should allow full data with from/to locations', () => {
+    it('should allow full data with from/to areas', () => {
       const data: MoveItemActionData = {
         itemId: 'item-123',
         itemName: 'Test Item',
-        fromBuildingId: 'building-111',
         fromLocationId: 'location-111',
+        fromAreaId: 'area-111',
         fromContainerId: 'container-111',
-        toBuildingId: 'building-222',
         toLocationId: 'location-222',
+        toAreaId: 'area-222',
         toContainerId: 'container-222',
         reason: 'Reorganizing',
       };
 
-      expect(data.fromBuildingId).toBe('building-111');
-      expect(data.toBuildingId).toBe('building-222');
+      expect(data.fromLocationId).toBe('location-111');
+      expect(data.toLocationId).toBe('location-222');
       expect(data.reason).toBe('Reorganizing');
     });
   });

@@ -30,12 +30,12 @@ describe('BottomNav', () => {
     expect(links).toHaveLength(5);
   });
 
-  it('displays all navigation labels: Home, Search, Add, Buildings, Settings', () => {
+  it('displays all navigation labels: Home, Search, Add, Locations, Settings', () => {
     render(<BottomNav />);
     expect(screen.getByLabelText('Home')).toBeInTheDocument();
     expect(screen.getByLabelText('Search')).toBeInTheDocument();
     expect(screen.getByLabelText('Add')).toBeInTheDocument();
-    expect(screen.getByLabelText('Buildings')).toBeInTheDocument();
+    expect(screen.getByLabelText('Locations')).toBeInTheDocument();
     expect(screen.getByLabelText('Settings')).toBeInTheDocument();
   });
 
@@ -53,11 +53,11 @@ describe('BottomNav', () => {
     expect(searchLink).toHaveAttribute('aria-current', 'page');
   });
 
-  it('highlights Buildings tab when on buildings path', () => {
-    mockUsePathname.mockReturnValue('/buildings');
+  it('highlights Locations tab when on locations path', () => {
+    mockUsePathname.mockReturnValue('/locations');
     render(<BottomNav />);
-    const buildingsLink = screen.getByLabelText('Buildings');
-    expect(buildingsLink).toHaveAttribute('aria-current', 'page');
+    const locationsLink = screen.getByLabelText('Locations');
+    expect(locationsLink).toHaveAttribute('aria-current', 'page');
   });
 
   it('highlights Settings tab when on settings path', () => {
@@ -103,10 +103,10 @@ describe('BottomNav', () => {
     expect(searchLink).not.toHaveAttribute('aria-current');
   });
 
-  it('highlights nested path correctly (e.g., /buildings/123)', () => {
-    mockUsePathname.mockReturnValue('/buildings/123/locations');
+  it('highlights nested path correctly (e.g., /locations/123)', () => {
+    mockUsePathname.mockReturnValue('/locations/123/locations');
     render(<BottomNav />);
-    const buildingsLink = screen.getByLabelText('Buildings');
-    expect(buildingsLink).toHaveAttribute('aria-current', 'page');
+    const locationsLink = screen.getByLabelText('Locations');
+    expect(locationsLink).toHaveAttribute('aria-current', 'page');
   });
 });

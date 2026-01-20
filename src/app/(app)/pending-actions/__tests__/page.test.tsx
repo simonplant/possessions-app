@@ -45,7 +45,7 @@ const mockActions = [
     id: 'action-2',
     actionType: 'MOVE_ITEM' as const,
     status: 'CONFIRMED' as const,
-    data: { itemName: 'Existing Item', toBuildingId: 'building-123' },
+    data: { itemName: 'Existing Item', toLocationId: 'location-123' },
     agentMessage: 'Move this item',
     userFeedback: 'Approved',
     resultResourceId: 'item-456',

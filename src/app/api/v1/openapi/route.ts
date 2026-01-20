@@ -79,15 +79,15 @@ const openApiSpec = {
           estimatedValue: { type: 'string', nullable: true },
           purchaseDate: { type: 'string', format: 'date-time', nullable: true },
           notes: { type: 'string', nullable: true },
-          buildingId: { type: 'string', format: 'uuid', nullable: true },
           locationId: { type: 'string', format: 'uuid', nullable: true },
+          areaId: { type: 'string', format: 'uuid', nullable: true },
           containerId: { type: 'string', format: 'uuid', nullable: true },
           photoUrls: { type: 'array', items: { type: 'string' } },
           createdAt: { type: 'string', format: 'date-time' },
           updatedAt: { type: 'string', format: 'date-time' },
         },
       },
-      Building: {
+      Location: {
         type: 'object',
         properties: {
           id: { type: 'string', format: 'uuid' },
@@ -101,13 +101,13 @@ const openApiSpec = {
           updatedAt: { type: 'string', format: 'date-time' },
         },
       },
-      Location: {
+      Area: {
         type: 'object',
         properties: {
           id: { type: 'string', format: 'uuid' },
           name: { type: 'string' },
-          buildingId: { type: 'string', format: 'uuid' },
-          parentLocationId: { type: 'string', format: 'uuid', nullable: true },
+          locationId: { type: 'string', format: 'uuid' },
+          parentAreaId: { type: 'string', format: 'uuid', nullable: true },
           floor: { type: 'string', nullable: true },
           notes: { type: 'string', nullable: true },
           createdAt: { type: 'string', format: 'date-time' },
@@ -121,8 +121,8 @@ const openApiSpec = {
           name: { type: 'string' },
           type: { type: 'string' },
           state: { type: 'string' },
-          buildingId: { type: 'string', format: 'uuid', nullable: true },
           locationId: { type: 'string', format: 'uuid', nullable: true },
+          areaId: { type: 'string', format: 'uuid', nullable: true },
           qrCodeId: { type: 'string', nullable: true },
           notes: { type: 'string', nullable: true },
           createdAt: { type: 'string', format: 'date-time' },
@@ -191,8 +191,8 @@ const openApiSpec = {
           { name: 'limit', in: 'query', schema: { type: 'integer', default: 50, maximum: 100 } },
           { name: 'category', in: 'query', schema: { type: 'string' } },
           { name: 'state', in: 'query', schema: { type: 'string' } },
-          { name: 'buildingId', in: 'query', schema: { type: 'string', format: 'uuid' } },
           { name: 'locationId', in: 'query', schema: { type: 'string', format: 'uuid' } },
+          { name: 'areaId', in: 'query', schema: { type: 'string', format: 'uuid' } },
         ],
         responses: {
           '200': {
@@ -232,8 +232,8 @@ const openApiSpec = {
                   estimatedValue: { type: 'string' },
                   purchaseDate: { type: 'string', format: 'date' },
                   notes: { type: 'string' },
-                  buildingId: { type: 'string', format: 'uuid' },
                   locationId: { type: 'string', format: 'uuid' },
+                  areaId: { type: 'string', format: 'uuid' },
                   containerId: { type: 'string', format: 'uuid' },
                   photoUrls: { type: 'array', items: { type: 'string' } },
                 },
@@ -311,8 +311,8 @@ const openApiSpec = {
                   estimatedValue: { type: 'string' },
                   purchaseDate: { type: 'string', format: 'date' },
                   notes: { type: 'string' },
-                  buildingId: { type: 'string', format: 'uuid', nullable: true },
                   locationId: { type: 'string', format: 'uuid', nullable: true },
+                  areaId: { type: 'string', format: 'uuid', nullable: true },
                   containerId: { type: 'string', format: 'uuid', nullable: true },
                   photoUrls: { type: 'array', items: { type: 'string' } },
                 },
@@ -375,84 +375,12 @@ const openApiSpec = {
         },
       },
     },
-    '/buildings': {
-      get: {
-        summary: 'List buildings',
-        description: 'Get all buildings (properties) for the authenticated user',
-        operationId: 'listBuildings',
-        tags: ['Buildings'],
-        responses: {
-          '200': {
-            description: 'List of buildings',
-            content: {
-              'application/json': {
-                schema: {
-                  type: 'object',
-                  properties: {
-                    data: { type: 'array', items: { $ref: '#/components/schemas/Building' } },
-                  },
-                },
-              },
-            },
-          },
-          '401': { $ref: '#/components/responses/Unauthorized' },
-          '429': { $ref: '#/components/responses/RateLimited' },
-        },
-      },
-      post: {
-        summary: 'Create building',
-        description: 'Create a new building (property)',
-        operationId: 'createBuilding',
-        tags: ['Buildings'],
-        requestBody: {
-          required: true,
-          content: {
-            'application/json': {
-              schema: {
-                type: 'object',
-                required: ['name'],
-                properties: {
-                  name: { type: 'string' },
-                  type: { type: 'string', default: 'home' },
-                  address: { type: 'string' },
-                  notes: { type: 'string' },
-                  monthlyCost: { type: 'string' },
-                  costStartDate: { type: 'string', format: 'date' },
-                },
-              },
-            },
-          },
-        },
-        responses: {
-          '201': {
-            description: 'Created building',
-            content: {
-              'application/json': {
-                schema: {
-                  type: 'object',
-                  properties: {
-                    data: { $ref: '#/components/schemas/Building' },
-                  },
-                },
-              },
-            },
-          },
-          '400': { description: 'Bad request', content: { 'application/json': { schema: { $ref: '#/components/schemas/Error' } } } },
-          '401': { $ref: '#/components/responses/Unauthorized' },
-          '403': { $ref: '#/components/responses/Forbidden' },
-          '429': { $ref: '#/components/responses/RateLimited' },
-        },
-      },
-    },
     '/locations': {
       get: {
         summary: 'List locations',
-        description: 'Get all locations for the authenticated user, optionally filtered by building',
+        description: 'Get all locations (homes, storage units, offices) for the authenticated user',
         operationId: 'listLocations',
         tags: ['Locations'],
-        parameters: [
-          { name: 'buildingId', in: 'query', schema: { type: 'string', format: 'uuid' }, description: 'Filter by building ID' },
-        ],
         responses: {
           '200': {
             description: 'List of locations',
@@ -473,7 +401,7 @@ const openApiSpec = {
       },
       post: {
         summary: 'Create location',
-        description: 'Create a new location within a building',
+        description: 'Create a new location (home, storage unit, office)',
         operationId: 'createLocation',
         tags: ['Locations'],
         requestBody: {
@@ -482,13 +410,14 @@ const openApiSpec = {
             'application/json': {
               schema: {
                 type: 'object',
-                required: ['name', 'buildingId'],
+                required: ['name'],
                 properties: {
                   name: { type: 'string' },
-                  buildingId: { type: 'string', format: 'uuid' },
-                  parentLocationId: { type: 'string', format: 'uuid' },
-                  floor: { type: 'string' },
+                  type: { type: 'string', default: 'home' },
+                  address: { type: 'string' },
                   notes: { type: 'string' },
+                  monthlyCost: { type: 'string' },
+                  costStartDate: { type: 'string', format: 'date' },
                 },
               },
             },
@@ -515,6 +444,77 @@ const openApiSpec = {
         },
       },
     },
+    '/areas': {
+      get: {
+        summary: 'List areas',
+        description: 'Get all areas (rooms, zones) for the authenticated user, optionally filtered by location',
+        operationId: 'listAreas',
+        tags: ['Areas'],
+        parameters: [
+          { name: 'locationId', in: 'query', schema: { type: 'string', format: 'uuid' }, description: 'Filter by location ID' },
+        ],
+        responses: {
+          '200': {
+            description: 'List of areas',
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'object',
+                  properties: {
+                    data: { type: 'array', items: { $ref: '#/components/schemas/Area' } },
+                  },
+                },
+              },
+            },
+          },
+          '401': { $ref: '#/components/responses/Unauthorized' },
+          '429': { $ref: '#/components/responses/RateLimited' },
+        },
+      },
+      post: {
+        summary: 'Create area',
+        description: 'Create a new area (room, zone) within a location',
+        operationId: 'createArea',
+        tags: ['Areas'],
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                required: ['name', 'locationId'],
+                properties: {
+                  name: { type: 'string' },
+                  locationId: { type: 'string', format: 'uuid' },
+                  parentAreaId: { type: 'string', format: 'uuid' },
+                  floor: { type: 'string' },
+                  notes: { type: 'string' },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          '201': {
+            description: 'Created area',
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'object',
+                  properties: {
+                    data: { $ref: '#/components/schemas/Area' },
+                  },
+                },
+              },
+            },
+          },
+          '400': { description: 'Bad request', content: { 'application/json': { schema: { $ref: '#/components/schemas/Error' } } } },
+          '401': { $ref: '#/components/responses/Unauthorized' },
+          '403': { $ref: '#/components/responses/Forbidden' },
+          '429': { $ref: '#/components/responses/RateLimited' },
+        },
+      },
+    },
     '/containers': {
       get: {
         summary: 'List containers',
@@ -522,8 +522,8 @@ const openApiSpec = {
         operationId: 'listContainers',
         tags: ['Containers'],
         parameters: [
-          { name: 'buildingId', in: 'query', schema: { type: 'string', format: 'uuid' } },
           { name: 'locationId', in: 'query', schema: { type: 'string', format: 'uuid' } },
+          { name: 'areaId', in: 'query', schema: { type: 'string', format: 'uuid' } },
         ],
         responses: {
           '200': {
@@ -558,8 +558,8 @@ const openApiSpec = {
                 properties: {
                   name: { type: 'string' },
                   type: { type: 'string', default: 'box' },
-                  buildingId: { type: 'string', format: 'uuid' },
                   locationId: { type: 'string', format: 'uuid' },
+                  areaId: { type: 'string', format: 'uuid' },
                   notes: { type: 'string' },
                 },
               },
@@ -590,8 +590,8 @@ const openApiSpec = {
   },
   tags: [
     { name: 'Items', description: 'Manage inventory items' },
-    { name: 'Buildings', description: 'Manage properties/buildings' },
-    { name: 'Locations', description: 'Manage locations within buildings' },
+    { name: 'Locations', description: 'Manage locations (homes, storage units, offices)' },
+    { name: 'Areas', description: 'Manage areas (rooms, zones) within locations' },
     { name: 'Containers', description: 'Manage containers/boxes' },
   ],
 };

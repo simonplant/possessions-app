@@ -15,8 +15,8 @@ import {
   TEST_USER_ID,
   OTHER_USER_ID,
   TEST_ITEM_ID,
-  TEST_BUILDING_ID,
   TEST_LOCATION_ID,
+  TEST_AREA_ID,
 } from '@/lib/test-utils/api-route';
 
 // Mock services
@@ -99,16 +99,16 @@ describe('POST /api/items/[id]/verify', () => {
       itemId: TEST_ITEM_ID,
       actorId: TEST_USER_ID,
       status: 'confirmed',
+      newAreaId: undefined,
       newLocationId: undefined,
-      newBuildingId: undefined,
       evidencePhotoUrl: undefined,
       notes: undefined,
     });
   });
 
-  it('should record moved verification with new location', async () => {
+  it('should record moved verification with new area', async () => {
     const mockItem = createMockItem({ id: TEST_ITEM_ID, userId: TEST_USER_ID });
-    const verifiedItem = { ...mockItem, currentLocationId: TEST_LOCATION_ID };
+    const verifiedItem = { ...mockItem, currentAreaId: TEST_AREA_ID };
 
     mockInventoryService.getItem.mockResolvedValueOnce(mockItem);
     mockDataCurrencyService.recordVerification.mockResolvedValueOnce(verifiedItem);
@@ -116,8 +116,8 @@ describe('POST /api/items/[id]/verify', () => {
     const { POST } = await import('../route');
     const request = createPostRequest(`/api/items/${TEST_ITEM_ID}/verify`, {
       status: 'moved',
+      newAreaId: TEST_AREA_ID,
       newLocationId: TEST_LOCATION_ID,
-      newBuildingId: TEST_BUILDING_ID,
     });
     const response = await POST(request, { params: Promise.resolve({ id: TEST_ITEM_ID }) });
 
@@ -127,8 +127,8 @@ describe('POST /api/items/[id]/verify', () => {
     expect(mockDataCurrencyService.recordVerification).toHaveBeenCalledWith(
       expect.objectContaining({
         status: 'moved',
+        newAreaId: TEST_AREA_ID,
         newLocationId: TEST_LOCATION_ID,
-        newBuildingId: TEST_BUILDING_ID,
       })
     );
   });

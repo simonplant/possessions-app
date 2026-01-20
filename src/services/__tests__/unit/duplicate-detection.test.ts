@@ -46,8 +46,8 @@ describe('DuplicateDetectionService', () => {
           images: [],
           value: '1000',
           state: 'ACTIVE',
-          currentBuildingId: 'bld-1',
-          currentLocationId: 'loc-1',
+          currentLocationId: 'bld-1',
+          currentAreaId: 'loc-1',
           createdAt: new Date(),
         },
       ]);
@@ -67,8 +67,8 @@ describe('DuplicateDetectionService', () => {
           images: [],
           value: '500',
           state: 'ACTIVE',
-          currentBuildingId: 'bld-1',
-          currentLocationId: 'loc-1',
+          currentLocationId: 'bld-1',
+          currentAreaId: 'loc-1',
           createdAt: new Date(),
         },
         {
@@ -78,8 +78,8 @@ describe('DuplicateDetectionService', () => {
           images: [],
           value: '500',
           state: 'ACTIVE',
-          currentBuildingId: 'bld-1',
-          currentLocationId: 'loc-2',
+          currentLocationId: 'bld-1',
+          currentAreaId: 'loc-2',
           createdAt: new Date(),
         },
       ]);
@@ -100,8 +100,8 @@ describe('DuplicateDetectionService', () => {
           images: [],
           value: '200',
           state: 'ACTIVE',
-          currentBuildingId: null,
           currentLocationId: null,
+          currentAreaId: null,
           createdAt: new Date(),
         },
         {
@@ -111,8 +111,8 @@ describe('DuplicateDetectionService', () => {
           images: [],
           value: '200',
           state: 'ACTIVE',
-          currentBuildingId: null,
           currentLocationId: null,
+          currentAreaId: null,
           createdAt: new Date(),
         },
       ]);
@@ -132,8 +132,8 @@ describe('DuplicateDetectionService', () => {
           images: [],
           value: '800',
           state: 'ACTIVE',
-          currentBuildingId: 'bld-1',
-          currentLocationId: 'loc-1',
+          currentLocationId: 'bld-1',
+          currentAreaId: 'loc-1',
           createdAt: new Date(),
         },
         {
@@ -143,8 +143,8 @@ describe('DuplicateDetectionService', () => {
           images: [],
           value: '800',
           state: 'ACTIVE',
-          currentBuildingId: 'bld-1',
-          currentLocationId: 'loc-2',
+          currentLocationId: 'bld-1',
+          currentAreaId: 'loc-2',
           createdAt: new Date(),
         },
       ]);
@@ -165,8 +165,8 @@ describe('DuplicateDetectionService', () => {
           images: [],
           value: '100',
           state: 'SOLD',
-          currentBuildingId: null,
           currentLocationId: null,
+          currentAreaId: null,
           createdAt: new Date(),
         },
         {
@@ -176,8 +176,8 @@ describe('DuplicateDetectionService', () => {
           images: [],
           value: '100',
           state: 'ACTIVE',
-          currentBuildingId: 'bld-1',
-          currentLocationId: 'loc-1',
+          currentLocationId: 'bld-1',
+          currentAreaId: 'loc-1',
           createdAt: new Date(),
         },
       ]);
@@ -198,8 +198,8 @@ describe('DuplicateDetectionService', () => {
           images: [],
           value: '50',
           state: 'ACTIVE',
-          currentBuildingId: null,
           currentLocationId: null,
+          currentAreaId: null,
           createdAt: new Date(),
         },
         {
@@ -209,8 +209,8 @@ describe('DuplicateDetectionService', () => {
           images: [],
           value: '50',
           state: 'ACTIVE',
-          currentBuildingId: null,
           currentLocationId: null,
+          currentAreaId: null,
           createdAt: new Date(),
         },
         {
@@ -220,8 +220,8 @@ describe('DuplicateDetectionService', () => {
           images: [],
           value: '50',
           state: 'ACTIVE',
-          currentBuildingId: null,
           currentLocationId: null,
+          currentAreaId: null,
           createdAt: new Date(),
         },
       ]);
@@ -248,8 +248,8 @@ describe('DuplicateDetectionService', () => {
           images: [],
           value: '30',
           state: 'ACTIVE',
-          currentBuildingId: null,
           currentLocationId: null,
+          currentAreaId: null,
           createdAt: new Date(),
         },
         {
@@ -259,8 +259,8 @@ describe('DuplicateDetectionService', () => {
           images: [],
           value: '30',
           state: 'ACTIVE',
-          currentBuildingId: null,
           currentLocationId: null,
+          currentAreaId: null,
           createdAt: new Date(),
         },
       ]);
@@ -280,8 +280,8 @@ describe('DuplicateDetectionService', () => {
         images: [],
         value: '10',
         state: 'ACTIVE',
-        currentBuildingId: null,
         currentLocationId: null,
+        currentAreaId: null,
         createdAt: new Date(),
       }));
 
@@ -321,8 +321,8 @@ describe('DuplicateDetectionService', () => {
           images: [],
           value: '100',
           state: 'ACTIVE',
-          currentBuildingId: 'bld-1',
-          currentLocationId: 'loc-same', // Same location
+          currentLocationId: 'bld-1',
+          currentAreaId: 'loc-same', // Same area
           createdAt: new Date(),
         },
         {
@@ -332,8 +332,8 @@ describe('DuplicateDetectionService', () => {
           images: [],
           value: '100',
           state: 'ACTIVE',
-          currentBuildingId: 'bld-1',
-          currentLocationId: 'loc-same', // Same location
+          currentLocationId: 'bld-1',
+          currentAreaId: 'loc-same', // Same area
           createdAt: new Date(),
         },
       ]);
@@ -356,8 +356,8 @@ describe('DuplicateDetectionService', () => {
           images: [],
           value: '50',
           state: 'ACTIVE',
-          currentBuildingId: null,
           currentLocationId: null,
+          currentAreaId: null,
           createdAt: new Date(),
         },
         {
@@ -367,8 +367,8 @@ describe('DuplicateDetectionService', () => {
           images: [],
           value: '50',
           state: 'ACTIVE',
-          currentBuildingId: null,
-          currentLocationId: 'loc-2',
+          currentLocationId: null,
+          currentAreaId: 'loc-2',
           createdAt: new Date(),
         },
       ];
@@ -384,8 +384,8 @@ describe('DuplicateDetectionService', () => {
           images: [],
           value: '50',
           state: 'ACTIVE',
-          currentBuildingId: null,
           currentLocationId: null,
+          currentAreaId: null,
           createdAt: new Date(),
         },
         {
@@ -395,8 +395,8 @@ describe('DuplicateDetectionService', () => {
           images: [],
           value: '50',
           state: 'ACTIVE',
-          currentBuildingId: null,
-          currentLocationId: 'loc-2',
+          currentLocationId: null,
+          currentAreaId: 'loc-2',
           createdAt: new Date(),
         },
       ];
@@ -421,8 +421,8 @@ describe('DuplicateDetectionService', () => {
           images: [],
           value: '30',
           state: 'ACTIVE',
-          currentBuildingId: null,
           currentLocationId: null,
+          currentAreaId: null,
           createdAt: new Date(),
         },
         {
@@ -432,8 +432,8 @@ describe('DuplicateDetectionService', () => {
           images: [],
           value: '30',
           state: 'ACTIVE',
-          currentBuildingId: null,
           currentLocationId: null,
+          currentAreaId: null,
           createdAt: new Date(),
         },
       ]);
@@ -452,8 +452,8 @@ describe('DuplicateDetectionService', () => {
           images: [],
           value: '10',
           state: 'ACTIVE',
-          currentBuildingId: null,
           currentLocationId: null,
+          currentAreaId: null,
           createdAt: new Date(),
         },
       ]);
@@ -472,8 +472,8 @@ describe('DuplicateDetectionService', () => {
           images: [],
           value: null,
           state: 'ACTIVE',
-          currentBuildingId: null,
           currentLocationId: null,
+          currentAreaId: null,
           createdAt: new Date(),
         },
         {
@@ -483,8 +483,8 @@ describe('DuplicateDetectionService', () => {
           images: [],
           value: null,
           state: 'ACTIVE',
-          currentBuildingId: null,
           currentLocationId: null,
+          currentAreaId: null,
           createdAt: new Date(),
         },
       ]);
@@ -511,8 +511,8 @@ describe('DuplicateDetectionService', () => {
           images: [],
           value: null,
           state: 'ACTIVE',
-          currentBuildingId: null,
           currentLocationId: null,
+          currentAreaId: null,
           createdAt: new Date(),
         },
         {
@@ -522,8 +522,8 @@ describe('DuplicateDetectionService', () => {
           images: [],
           value: null,
           state: 'ACTIVE',
-          currentBuildingId: null,
           currentLocationId: null,
+          currentAreaId: null,
           createdAt: new Date(),
         },
       ]);
@@ -544,8 +544,8 @@ describe('DuplicateDetectionService', () => {
           images: [],
           value: null,
           state: 'ACTIVE',
-          currentBuildingId: null,
           currentLocationId: null,
+          currentAreaId: null,
           createdAt: new Date(),
         },
         {
@@ -555,8 +555,8 @@ describe('DuplicateDetectionService', () => {
           images: [],
           value: null,
           state: 'ACTIVE',
-          currentBuildingId: null,
           currentLocationId: null,
+          currentAreaId: null,
           createdAt: new Date(),
         },
       ]);
@@ -576,8 +576,8 @@ describe('DuplicateDetectionService', () => {
           images: [],
           value: null,
           state: 'ACTIVE',
-          currentBuildingId: null,
           currentLocationId: null,
+          currentAreaId: null,
           createdAt: new Date(),
         },
         {
@@ -587,8 +587,8 @@ describe('DuplicateDetectionService', () => {
           images: [],
           value: null,
           state: 'ACTIVE',
-          currentBuildingId: null,
           currentLocationId: null,
+          currentAreaId: null,
           createdAt: new Date(),
         },
       ]);
@@ -608,8 +608,8 @@ describe('DuplicateDetectionService', () => {
           images: [],
           value: null,
           state: 'ACTIVE',
-          currentBuildingId: null,
           currentLocationId: null,
+          currentAreaId: null,
           createdAt: new Date(),
         },
         {
@@ -619,8 +619,8 @@ describe('DuplicateDetectionService', () => {
           images: [],
           value: null,
           state: 'ACTIVE',
-          currentBuildingId: null,
           currentLocationId: null,
+          currentAreaId: null,
           createdAt: new Date(),
         },
       ]);
@@ -641,8 +641,8 @@ describe('DuplicateDetectionService', () => {
           images: [],
           value: null,
           state: 'ACTIVE',
-          currentBuildingId: null,
           currentLocationId: null,
+          currentAreaId: null,
           createdAt: new Date(),
         },
         {
@@ -652,8 +652,8 @@ describe('DuplicateDetectionService', () => {
           images: [],
           value: null,
           state: 'ACTIVE',
-          currentBuildingId: null,
           currentLocationId: null,
+          currentAreaId: null,
           createdAt: new Date(),
         },
       ]);
@@ -676,8 +676,8 @@ describe('DuplicateDetectionService', () => {
           images: ['photo1.jpg'],
           value: null,
           state: 'ACTIVE',
-          currentBuildingId: null,
           currentLocationId: null,
+          currentAreaId: null,
           createdAt: new Date(),
         },
         {
@@ -687,8 +687,8 @@ describe('DuplicateDetectionService', () => {
           images: ['photo2.jpg'],
           value: null,
           state: 'ACTIVE',
-          currentBuildingId: null,
           currentLocationId: null,
+          currentAreaId: null,
           createdAt: new Date(),
         },
       ]);
@@ -710,8 +710,8 @@ describe('DuplicateDetectionService', () => {
           images: ['desk1.jpg'],
           value: null,
           state: 'ACTIVE',
-          currentBuildingId: null,
           currentLocationId: null,
+          currentAreaId: null,
           createdAt: new Date(),
         },
         {
@@ -721,8 +721,8 @@ describe('DuplicateDetectionService', () => {
           images: ['desk2.jpg'],
           value: null,
           state: 'ACTIVE',
-          currentBuildingId: null,
           currentLocationId: null,
+          currentAreaId: null,
           createdAt: new Date(),
         },
       ]);
@@ -750,8 +750,8 @@ describe('DuplicateDetectionService', () => {
           images: ['img1.jpg', 'img2.jpg'],
           value: '150.50',
           state: 'ACTIVE',
-          currentBuildingId: 'bld-1',
-          currentLocationId: 'loc-1',
+          currentLocationId: 'bld-1',
+          currentAreaId: 'loc-1',
           createdAt: new Date('2024-01-01'),
         },
         {
@@ -761,8 +761,8 @@ describe('DuplicateDetectionService', () => {
           images: null,
           value: null,
           state: 'PACKED',
-          currentBuildingId: null,
           currentLocationId: null,
+          currentAreaId: null,
           createdAt: new Date('2024-01-02'),
         },
       ]);
@@ -780,15 +780,15 @@ describe('DuplicateDetectionService', () => {
       expect(item1.images).toEqual(['img1.jpg', 'img2.jpg']);
       expect(item1.value).toBe('150.50');
       expect(item1.state).toBe('ACTIVE');
-      expect(item1.currentBuildingId).toBe('bld-1');
-      expect(item1.currentLocationId).toBe('loc-1');
+      expect(item1.currentLocationId).toBe('bld-1');
+      expect(item1.currentAreaId).toBe('loc-1');
       expect(item1.createdAt).toBeInstanceOf(Date);
 
       // Check item2 with null values
       expect(item2.id).toBe('item-2');
       expect(item2.images).toEqual([]); // null converted to []
       expect(item2.value).toBeNull();
-      expect(item2.currentBuildingId).toBeNull();
+      expect(item2.currentLocationId).toBeNull();
     });
   });
 
@@ -802,8 +802,8 @@ describe('DuplicateDetectionService', () => {
           images: [],
           value: null,
           state: 'ACTIVE',
-          currentBuildingId: null,
           currentLocationId: null,
+          currentAreaId: null,
           createdAt: new Date(),
         },
         {
@@ -813,8 +813,8 @@ describe('DuplicateDetectionService', () => {
           images: [],
           value: null,
           state: 'ACTIVE',
-          currentBuildingId: null,
           currentLocationId: null,
+          currentAreaId: null,
           createdAt: new Date(),
         },
       ]);
@@ -856,8 +856,8 @@ describe('DuplicateDetectionService', () => {
         images: [],
         value: '10',
         state: 'ACTIVE',
-        currentBuildingId: null,
         currentLocationId: null,
+        currentAreaId: null,
         createdAt: new Date(),
       }));
 
@@ -881,8 +881,8 @@ describe('DuplicateDetectionService', () => {
           images: [],
           value: null,
           state: 'ACTIVE',
-          currentBuildingId: null,
           currentLocationId: null,
+          currentAreaId: null,
           createdAt: new Date(),
         },
         {
@@ -892,8 +892,8 @@ describe('DuplicateDetectionService', () => {
           images: [],
           value: null,
           state: 'ACTIVE',
-          currentBuildingId: null,
           currentLocationId: null,
+          currentAreaId: null,
           createdAt: new Date(),
         },
       ]);
@@ -916,8 +916,8 @@ describe('DuplicateDetectionService', () => {
           images: ['macbook1.jpg'],
           value: '2000',
           state: 'ACTIVE',
-          currentBuildingId: 'home-1',
-          currentLocationId: 'office',
+          currentLocationId: 'home-1',
+          currentAreaId: 'office',
           createdAt: new Date('2024-01-01'),
         },
         {
@@ -927,8 +927,8 @@ describe('DuplicateDetectionService', () => {
           images: ['macbook2.jpg'],
           value: '2000',
           state: 'ACTIVE',
-          currentBuildingId: 'home-1',
-          currentLocationId: 'bedroom',
+          currentLocationId: 'home-1',
+          currentAreaId: 'bedroom',
           createdAt: new Date('2024-03-01'),
         },
         {
@@ -938,8 +938,8 @@ describe('DuplicateDetectionService', () => {
           images: [],
           value: '300',
           state: 'ACTIVE',
-          currentBuildingId: 'home-1',
-          currentLocationId: 'office',
+          currentLocationId: 'home-1',
+          currentAreaId: 'office',
           createdAt: new Date('2024-02-01'),
         },
         {
@@ -949,8 +949,8 @@ describe('DuplicateDetectionService', () => {
           images: [],
           value: '500',
           state: 'SOLD', // Terminal state - should be excluded
-          currentBuildingId: null,
           currentLocationId: null,
+          currentAreaId: null,
           createdAt: new Date('2023-01-01'),
         },
       ]);

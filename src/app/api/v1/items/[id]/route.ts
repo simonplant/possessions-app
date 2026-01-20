@@ -44,8 +44,8 @@ export const GET = withApiKey(
       value: item.value,
       purchaseDate: item.purchaseDate,
       notes: item.notes,
-      buildingId: item.currentBuildingId,
       locationId: item.currentLocationId,
+      areaId: item.currentAreaId,
       containerId: item.currentContainerId,
       images: item.images,
       createdAt: item.createdAt,
@@ -73,8 +73,8 @@ export const PUT = withApiKey(
       value?: string;
       purchaseDate?: string;
       notes?: string;
-      buildingId?: string | null;
       locationId?: string | null;
+      areaId?: string | null;
       containerId?: string | null;
       images?: string[];
     }>(request);
@@ -88,11 +88,11 @@ export const PUT = withApiKey(
       return ApiV1Error.badRequest('name must be a non-empty string');
     }
 
-    // Validate buildingId ownership if provided
-    if (body.buildingId) {
-      const buildings = await inventoryService.getUserBuildings(userId);
-      if (!buildings.some((b) => b.id === body.buildingId)) {
-        return ApiV1Error.badRequest('Invalid buildingId - building not found or not owned');
+    // Validate locationId ownership if provided
+    if (body.locationId) {
+      const locations = await inventoryService.getUserLocations(userId);
+      if (!locations.some((l) => l.id === body.locationId)) {
+        return ApiV1Error.badRequest('Invalid locationId - location not found or not owned');
       }
     }
 
@@ -104,8 +104,8 @@ export const PUT = withApiKey(
         value: body.value,
         purchaseDate: body.purchaseDate,
         notes: body.notes,
-        currentBuildingId: body.buildingId,
         currentLocationId: body.locationId,
+        currentAreaId: body.areaId,
         currentContainerId: body.containerId,
         images: body.images,
       });
@@ -118,8 +118,8 @@ export const PUT = withApiKey(
         value: item.value,
         purchaseDate: item.purchaseDate,
         notes: item.notes,
-        buildingId: item.currentBuildingId,
         locationId: item.currentLocationId,
+        areaId: item.currentAreaId,
         containerId: item.currentContainerId,
         images: item.images,
         createdAt: item.createdAt,

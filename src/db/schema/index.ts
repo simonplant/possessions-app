@@ -4,8 +4,8 @@ export * from './auth';
 export * from './items';
 
 // Core schema
-export * from './buildings';
 export * from './locations';
+export * from './areas';
 export * from './containers';
 export * from './item-history';
 

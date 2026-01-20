@@ -9,7 +9,7 @@ const BULK_OPERATION_LIMIT = 1000;
 
 /**
  * GET /api/items/reconcile
- * Get items with unknown/null location for reconciliation
+ * Get items with unknown/null area for reconciliation
  * Query params:
  * - limit: number (default 50)
  * - offset: number (default 0)
@@ -30,8 +30,8 @@ export const GET = withAuth(async (request, { userId }) => {
   const reconciliationService = factory.getReconciliationService();
 
   const [items, totalCount] = await Promise.all([
-    reconciliationService.getItemsWithUnknownLocation(userId, { limit, offset }),
-    reconciliationService.getUnknownLocationCount(userId),
+    reconciliationService.getItemsWithUnknownArea(userId, { limit, offset }),
+    reconciliationService.getUnknownAreaCount(userId),
   ]);
 
   return NextResponse.json({
@@ -47,24 +47,24 @@ export const GET = withAuth(async (request, { userId }) => {
 
 /**
  * POST /api/items/reconcile
- * Assign location to item(s) during reconciliation
+ * Assign area to item(s) during reconciliation
  * Body:
  * - itemIds: string[] - array of item IDs to reconcile
- * - buildingId: string - target building ID
  * - locationId: string - target location ID
+ * - areaId: string - target area ID
  * - notes?: string - optional notes
  */
 export const POST = withAuth(async (request, { userId }) => {
   const parsed = await parseJsonBody<{
     itemIds: string[];
-    buildingId: string;
     locationId: string;
+    areaId: string;
     notes?: string;
   }>(request);
 
   if (!parsed.success) return parsed.response;
 
-  const { itemIds, buildingId, locationId, notes } = parsed.data;
+  const { itemIds, locationId, areaId, notes } = parsed.data;
 
   // Validate required fields
   if (!itemIds || !Array.isArray(itemIds) || itemIds.length === 0) {
@@ -76,48 +76,48 @@ export const POST = withAuth(async (request, { userId }) => {
       `Bulk operations are limited to ${BULK_OPERATION_LIMIT} items per request`
     );
   }
-  if (!buildingId || typeof buildingId !== 'string') {
-    return ApiError.badRequest('buildingId is required');
-  }
   if (!locationId || typeof locationId !== 'string') {
     return ApiError.badRequest('locationId is required');
+  }
+  if (!areaId || typeof areaId !== 'string') {
+    return ApiError.badRequest('areaId is required');
   }
 
   const reconciliationService = factory.getReconciliationService();
 
   // Single item vs bulk
   if (itemIds.length === 1) {
-    const result = await reconciliationService.assignLocation({
+    const result = await reconciliationService.assignArea({
       itemId: itemIds[0],
       userId,
-      buildingId,
       locationId,
+      areaId,
       actorId: userId,
       notes,
     });
 
     if (!result.success) {
-      return ApiError.badRequest(result.error ?? 'Failed to assign location');
+      return ApiError.badRequest(result.error ?? 'Failed to assign area');
     }
 
     return NextResponse.json({
       data: result,
-      message: 'Location assigned successfully',
+      message: 'Area assigned successfully',
     });
   }
 
   // Bulk assignment
-  const result = await reconciliationService.bulkAssignLocation({
+  const result = await reconciliationService.bulkAssignArea({
     itemIds,
     userId,
-    buildingId,
     locationId,
+    areaId,
     actorId: userId,
     notes,
   });
 
   if (result.failed > 0 && result.success === 0) {
-    return ApiError.badRequest(result.results[0]?.error ?? 'Failed to assign locations');
+    return ApiError.badRequest(result.results[0]?.error ?? 'Failed to assign areas');
   }
 
   return NextResponse.json({
@@ -126,6 +126,6 @@ export const POST = withAuth(async (request, { userId }) => {
       failed: result.failed,
       results: result.results,
     },
-    message: `Assigned location to ${result.success} item(s)`,
+    message: `Assigned area to ${result.success} item(s)`,
   });
 });

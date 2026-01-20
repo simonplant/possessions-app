@@ -26,14 +26,14 @@ describe('MoveDayChecklistService', () => {
     description: 'Moving to new house',
     status: 'planning',
     moveDate: new Date(),
-    fromBuildingId: 'building-1',
-    toBuildingId: 'building-2',
+    fromLocationId: 'building-1',
+    toLocationId: 'building-2',
     isArchived: false,
     notes: null,
     updatedAt: new Date(),
     tasks: [],
-    fromBuilding: { id: 'building-1', name: 'Old House' },
-    toBuilding: { id: 'building-2', name: 'New House' },
+    fromLocation: { id: 'building-1', name: 'Old House' },
+    toLocation: { id: 'building-2', name: 'New House' },
     ...overrides,
   });
 
@@ -58,7 +58,7 @@ describe('MoveDayChecklistService', () => {
     userId: mockUserId,
     name: 'Box 1',
     description: 'Kitchen items',
-    currentBuildingId: 'building-1',
+    currentLocationId: 'building-1',
     isSealed: false,
     ...overrides,
   });
@@ -621,7 +621,7 @@ describe('MoveDayChecklistService', () => {
   describe('Edge cases', () => {
     it('should handle empty data gracefully', async () => {
       mockDb.query.movingProjects.findFirst.mockResolvedValue(
-        createMockProject({ tasks: null, fromBuildingId: null })
+        createMockProject({ tasks: null, fromLocationId: null })
       );
       mockDb.query.containers.findMany.mockResolvedValue([]);
 

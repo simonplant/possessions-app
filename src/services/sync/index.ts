@@ -13,8 +13,8 @@ import {
   getLocalDB,
   generateLocalId,
   type LocalItem,
-  type LocalProperty,
   type LocalLocation,
+  type LocalArea,
   type LocalContainer,
   type LocalItemHistory,
 } from '@/lib/local-db';
@@ -561,7 +561,7 @@ export class SyncService {
       case 'item':
         return `${base}/items/${entityId}`;
       case 'property':
-        return `${base}/buildings/${entityId}`;
+        return `${base}/locations/${entityId}`;
       case 'location':
         return `${base}/locations/${entityId}`;
       case 'container':
@@ -582,7 +582,7 @@ export class SyncService {
       case 'item':
         return `${base}/items`;
       case 'property':
-        return `${base}/buildings`;
+        return `${base}/locations`;
       case 'location':
         return `${base}/locations`;
       case 'container':
@@ -616,16 +616,16 @@ export class SyncService {
     entityType: SyncEntityType,
     id: string
   ): Promise<
-    LocalItem | LocalProperty | LocalLocation | LocalContainer | LocalItemHistory | undefined
+    LocalItem | LocalLocation | LocalArea | LocalContainer | LocalItemHistory | undefined
   > {
     if (!db) return undefined;
     switch (entityType) {
       case 'item':
         return db.items.get(id);
       case 'property':
-        return db.properties.get(id);
-      case 'location':
         return db.locations.get(id);
+      case 'location':
+        return db.areas.get(id);
       case 'container':
         return db.containers.get(id);
       case 'itemHistory':
@@ -655,10 +655,10 @@ export class SyncService {
         await db.items.add(record as LocalItem);
         break;
       case 'property':
-        await db.properties.add(record as LocalProperty);
+        await db.locations.add(record as LocalLocation);
         break;
       case 'location':
-        await db.locations.add(record as LocalLocation);
+        await db.areas.add(record as LocalArea);
         break;
       case 'container':
         await db.containers.add(record as LocalContainer);
@@ -670,10 +670,10 @@ export class SyncService {
           eventType: data.eventType as string,
           timestamp: new Date((data.timestamp as string) || Date.now()),
           actorId: data.actorId as string | undefined,
-          fromPropertyId: data.fromPropertyId as string | undefined,
-          toPropertyId: data.toPropertyId as string | undefined,
           fromLocationId: data.fromLocationId as string | undefined,
           toLocationId: data.toLocationId as string | undefined,
+          fromAreaId: data.fromAreaId as string | undefined,
+          toAreaId: data.toAreaId as string | undefined,
           fromContainerId: data.fromContainerId as string | undefined,
           toContainerId: data.toContainerId as string | undefined,
           fromState: data.fromState as string | undefined,
@@ -708,10 +708,10 @@ export class SyncService {
         await db.items.put(record as LocalItem);
         break;
       case 'property':
-        await db.properties.put(record as LocalProperty);
+        await db.locations.put(record as LocalLocation);
         break;
       case 'location':
-        await db.locations.put(record as LocalLocation);
+        await db.areas.put(record as LocalArea);
         break;
       case 'container':
         await db.containers.put(record as LocalContainer);
@@ -723,10 +723,10 @@ export class SyncService {
           eventType: data.eventType as string,
           timestamp: new Date((data.timestamp as string) || Date.now()),
           actorId: data.actorId as string | undefined,
-          fromPropertyId: data.fromPropertyId as string | undefined,
-          toPropertyId: data.toPropertyId as string | undefined,
           fromLocationId: data.fromLocationId as string | undefined,
           toLocationId: data.toLocationId as string | undefined,
+          fromAreaId: data.fromAreaId as string | undefined,
+          toAreaId: data.toAreaId as string | undefined,
           fromContainerId: data.fromContainerId as string | undefined,
           toContainerId: data.toContainerId as string | undefined,
           fromState: data.fromState as string | undefined,

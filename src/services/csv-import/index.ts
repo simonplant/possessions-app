@@ -1,5 +1,5 @@
 import { Database } from '@/db/client';
-import { items, buildings, locations } from '@/db/schema';
+import { items, locations, areas } from '@/db/schema';
 import { eq, and } from 'drizzle-orm';
 import { HistoryService } from '@/services/history';
 import { ItemState } from '@/db/schema/items';
@@ -26,8 +26,8 @@ export type ImportableField =
   | 'purchaseDate'
   | 'purchasePrice'
   | 'notes'
-  | 'buildingName'
   | 'locationName'
+  | 'areaName'
   | 'containerName';
 
 /**
@@ -43,8 +43,8 @@ export const IMPORTABLE_FIELD_LABELS: Record<ImportableField, string> = {
   purchaseDate: 'Purchase Date',
   purchasePrice: 'Purchase Price',
   notes: 'Notes',
-  buildingName: 'Building',
-  locationName: 'Room/Location',
+  locationName: 'Location',
+  areaName: 'Room/Area',
   containerName: 'Container',
 };
 
@@ -61,8 +61,8 @@ export const IMPORTABLE_FIELDS: ImportableField[] = [
   'purchaseDate',
   'purchasePrice',
   'notes',
-  'buildingName',
   'locationName',
+  'areaName',
   'containerName',
 ];
 
@@ -219,8 +219,8 @@ export class CSVImportService {
       purchaseDate: [/^purchase\s*date$/i, /^bought\s*on$/i, /^acquired$/i, /^date$/i],
       purchasePrice: [/^purchase\s*price$/i, /^original\s*price$/i, /^paid$/i],
       notes: [/^notes?$/i, /^comments?$/i, /^remarks?$/i],
-      buildingName: [/^building$/i, /^property$/i, /^home$/i, /^house$/i],
-      locationName: [/^location$/i, /^room$/i, /^area$/i, /^place$/i],
+      locationName: [/^location$/i, /^building$/i, /^property$/i, /^home$/i, /^house$/i],
+      areaName: [/^area$/i, /^room$/i, /^place$/i],
       containerName: [/^container$/i, /^box$/i, /^bin$/i, /^storage$/i],
     };
 
@@ -280,8 +280,8 @@ export class CSVImportService {
       };
 
       const name = getValue('name');
-      const building = getValue('buildingName');
       const location = getValue('locationName');
+      const area = getValue('areaName');
 
       // Validate required fields
       if (!name) {
@@ -289,7 +289,7 @@ export class CSVImportService {
       }
 
       // Build location display string
-      const locationParts = [building, location].filter(Boolean);
+      const locationParts = [location, area].filter(Boolean);
       const locationDisplay = locationParts.length > 0 ? locationParts.join(' > ') : 'Unknown';
 
       previewRows.push({
@@ -329,9 +329,9 @@ export class CSVImportService {
       }
     }
 
-    // Get or create "Unknown" building for unmapped locations
-    const unknownBuilding = await this.getOrCreateUnknownBuilding(userId);
-    const unknownLocation = await this.getOrCreateUnknownLocation(unknownBuilding.id);
+    // Get or create "Unknown" location for unmapped areas
+    const unknownLocation = await this.getOrCreateUnknownLocation(userId);
+    const unknownArea = await this.getOrCreateUnknownArea(unknownLocation.id);
 
     for (const row of rows) {
       try {
@@ -353,27 +353,27 @@ export class CSVImportService {
           continue;
         }
 
-        // Resolve building and location
-        const buildingName = getValue('buildingName');
+        // Resolve location and area
         const locationName = getValue('locationName');
-        let buildingId: string | undefined;
+        const areaName = getValue('areaName');
         let locationId: string | undefined;
+        let areaId: string | undefined;
 
-        if (buildingName) {
-          const building = await this.findBuildingByName(userId, buildingName);
-          if (building) {
-            buildingId = building.id;
-            if (locationName) {
-              const location = await this.findLocationByName(building.id, locationName);
-              locationId = location?.id;
+        if (locationName) {
+          const location = await this.findLocationByName(userId, locationName);
+          if (location) {
+            locationId = location.id;
+            if (areaName) {
+              const area = await this.findAreaByName(location.id, areaName);
+              areaId = area?.id;
             }
           }
         }
 
-        // Use Unknown location if not mapped
-        if (!buildingId) {
-          buildingId = unknownBuilding.id;
+        // Use Unknown area if not mapped
+        if (!locationId) {
           locationId = unknownLocation.id;
+          areaId = unknownArea.id;
         }
 
         // Parse numeric values
@@ -398,8 +398,8 @@ export class CSVImportService {
             purchasePrice: purchasePrice?.toString() || null,
             purchaseDate: purchaseDate || null,
             notes: getValue('notes') || null,
-            currentBuildingId: buildingId,
             currentLocationId: locationId,
+            currentAreaId: areaId,
             state: ItemState.ACTIVE,
           })
           .returning();
@@ -408,8 +408,8 @@ export class CSVImportService {
         await this.historyService.recordCreated({
           itemId: item.id,
           actorId: userId,
-          buildingId: item.currentBuildingId || undefined,
           locationId: item.currentLocationId || undefined,
+          areaId: item.currentAreaId || undefined,
           state: item.state || undefined,
         });
 
@@ -440,53 +440,29 @@ export class CSVImportService {
   }
 
   /**
-   * Find building by name for a user
+   * Find location by name for a user
    */
-  private async findBuildingByName(userId: string, name: string) {
-    return this.db.query.buildings.findFirst({
-      where: and(eq(buildings.userId, userId), eq(buildings.name, name)),
-    });
-  }
-
-  /**
-   * Find location by name within a building
-   */
-  private async findLocationByName(buildingId: string, name: string) {
+  private async findLocationByName(userId: string, name: string) {
     return this.db.query.locations.findFirst({
-      where: and(eq(locations.buildingId, buildingId), eq(locations.name, name)),
+      where: and(eq(locations.userId, userId), eq(locations.name, name)),
     });
   }
 
   /**
-   * Get or create "Unknown" building for unmapped items
+   * Find area by name within a location
    */
-  private async getOrCreateUnknownBuilding(userId: string) {
-    const existing = await this.db.query.buildings.findFirst({
-      where: and(eq(buildings.userId, userId), eq(buildings.name, 'Unknown')),
+  private async findAreaByName(locationId: string, name: string) {
+    return this.db.query.areas.findFirst({
+      where: and(eq(areas.locationId, locationId), eq(areas.name, name)),
     });
-
-    if (existing) {
-      return existing;
-    }
-
-    const [building] = await this.db
-      .insert(buildings)
-      .values({
-        userId,
-        name: 'Unknown',
-        type: 'other',
-      })
-      .returning();
-
-    return building;
   }
 
   /**
-   * Get or create "Unknown" location within a building
+   * Get or create "Unknown" location for unmapped items
    */
-  private async getOrCreateUnknownLocation(buildingId: string) {
+  private async getOrCreateUnknownLocation(userId: string) {
     const existing = await this.db.query.locations.findFirst({
-      where: and(eq(locations.buildingId, buildingId), eq(locations.name, 'Unknown')),
+      where: and(eq(locations.userId, userId), eq(locations.name, 'Unknown')),
     });
 
     if (existing) {
@@ -496,13 +472,37 @@ export class CSVImportService {
     const [location] = await this.db
       .insert(locations)
       .values({
-        buildingId,
+        userId,
         name: 'Unknown',
         type: 'other',
       })
       .returning();
 
     return location;
+  }
+
+  /**
+   * Get or create "Unknown" area within a location
+   */
+  private async getOrCreateUnknownArea(locationId: string) {
+    const existing = await this.db.query.areas.findFirst({
+      where: and(eq(areas.locationId, locationId), eq(areas.name, 'Unknown')),
+    });
+
+    if (existing) {
+      return existing;
+    }
+
+    const [area] = await this.db
+      .insert(areas)
+      .values({
+        locationId,
+        name: 'Unknown',
+        type: 'other',
+      })
+      .returning();
+
+    return area;
   }
 
   /**

@@ -46,8 +46,8 @@ const mockLoanedItems = [
     loanedTo: 'John Smith',
     loanedDate: '2026-01-01',
     expectedReturnDate: '2026-02-01',
-    currentBuilding: { id: 'b1', name: 'Home' },
-    currentLocation: { id: 'l1', name: 'Living Room' },
+    currentLocation: { id: 'l1', name: 'Home' },
+    currentArea: { id: 'a1', name: 'Living Room' },
   },
   {
     id: 'item-2',
@@ -57,8 +57,8 @@ const mockLoanedItems = [
     loanedTo: 'Alice Brown',
     loanedDate: '2025-12-15',
     expectedReturnDate: '2025-12-30',
-    currentBuilding: { id: 'b1', name: 'Home' },
-    currentLocation: null,
+    currentLocation: { id: 'l1', name: 'Home' },
+    currentArea: null,
   },
   {
     id: 'item-3',
@@ -68,8 +68,8 @@ const mockLoanedItems = [
     loanedTo: 'Bob Wilson',
     loanedDate: '2026-01-05',
     expectedReturnDate: null,
-    currentBuilding: null,
     currentLocation: null,
+    currentArea: null,
   },
 ];
 

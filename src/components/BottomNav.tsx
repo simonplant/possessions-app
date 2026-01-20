@@ -9,7 +9,7 @@ const navItems = [
   { href: '/', label: 'Home', icon: Home },
   { href: '/search', label: 'Search', icon: Search },
   { href: '/items/new', label: 'Add', icon: Plus, isAction: true },
-  { href: '/buildings', label: 'Buildings', icon: MapPin },
+  { href: '/locations', label: 'Locations', icon: MapPin },
   { href: '/settings', label: 'Settings', icon: Settings },
 ];
 

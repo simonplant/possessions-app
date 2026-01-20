@@ -34,8 +34,8 @@ interface Draft {
   createdAt: string;
   isOld: boolean;
   daysOld: number;
-  currentBuilding: { id: string; name: string } | null;
   currentLocation: { id: string; name: string } | null;
+  currentArea: { id: string; name: string } | null;
   currentContainer: { id: string; name: string } | null;
 }
 
@@ -408,10 +408,10 @@ export function DraftsList({ initialDrafts }: DraftsListProps) {
                         </div>
 
                         {/* Location info */}
-                        {(draft.currentBuilding || draft.currentLocation) && (
+                        {(draft.currentLocation || draft.currentArea) && (
                           <div className="flex items-center gap-1 text-sm text-muted-foreground">
                             <MapPin className="h-3 w-3" />
-                            {[draft.currentBuilding?.name, draft.currentLocation?.name]
+                            {[draft.currentLocation?.name, draft.currentArea?.name]
                               .filter(Boolean)
                               .join(' → ')}
                           </div>

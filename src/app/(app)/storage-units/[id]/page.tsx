@@ -306,7 +306,7 @@ export default function StorageUnitDetailPage() {
         <CardContent>
           <div className="flex flex-wrap gap-3">
             <Button variant="outline" asChild>
-              <Link href={`/buildings/${params.id}/locations/setup`}>
+              <Link href={`/locations/${params.id}/areas/setup`}>
                 <Plus className="h-4 w-4 mr-2" />
                 Add Zone
               </Link>
@@ -394,7 +394,7 @@ export default function StorageUnitDetailPage() {
               {zones.map((zone) => (
                 <Link
                   key={zone.zoneId}
-                  href={`/buildings/${params.id}/locations/${zone.zoneId}`}
+                  href={`/locations/${params.id}/areas/${zone.zoneId}`}
                   className="block border rounded-lg p-4 hover:bg-accent/50 transition-colors min-h-[44px]"
                 >
                   <div className="flex items-start gap-3">

@@ -8,13 +8,13 @@ const insuranceService = factory.getInsuranceService();
 // GET /api/insurance/report - Generate insurance inventory report
 export const GET = withAuth(async (request, { userId }) => {
   const { searchParams } = new URL(request.url);
-  const buildingId = searchParams.get('buildingId');
+  const locationId = searchParams.get('locationId');
   const categoryFilter = searchParams.get('category');
   const minValue = searchParams.get('minValue');
   const policyId = searchParams.get('policyId');
 
   const report = await insuranceService.generateInventoryReport(userId, {
-    buildingId: buildingId || undefined,
+    locationId: locationId || undefined,
     categoryFilter: categoryFilter || undefined,
     minValue: minValue ? parseFloat(minValue) : undefined,
     policyId: policyId || undefined,

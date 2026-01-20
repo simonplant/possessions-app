@@ -21,7 +21,6 @@ const mockInventoryService = {
   updateItem: jest.fn(),
   updateContainer: jest.fn(),
   updateLocation: jest.fn(),
-  updateBuilding: jest.fn(),
 };
 
 const mockHistoryService = {

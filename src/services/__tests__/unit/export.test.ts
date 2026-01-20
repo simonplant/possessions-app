@@ -57,11 +57,11 @@ describe('ExportService', () => {
 
     it('should include location hierarchy fields', () => {
       expect(CSV_HEADERS).toContain('locationPath');
-      expect(CSV_HEADERS).toContain('buildingName');
-      expect(CSV_HEADERS).toContain('buildingType');
-      expect(CSV_HEADERS).toContain('buildingAddress');
       expect(CSV_HEADERS).toContain('locationName');
       expect(CSV_HEADERS).toContain('locationType');
+      expect(CSV_HEADERS).toContain('locationAddress');
+      expect(CSV_HEADERS).toContain('areaName');
+      expect(CSV_HEADERS).toContain('areaType');
     });
 
     it('should include container relationship fields', () => {
@@ -192,8 +192,8 @@ describe('ExportService', () => {
       lastVerifiedAt: new Date('2024-06-01'),
       createdAt: new Date('2024-01-01'),
       updatedAt: new Date('2024-06-15'),
-      currentBuilding: { name: 'Home', type: 'home', address: '123 Main St' },
-      currentLocation: { name: 'Office', type: 'room' },
+      currentLocation: { name: 'Home', type: 'home', address: '123 Main St' },
+      currentArea: { name: 'Office', type: 'room' },
       currentContainer: null,
     };
 
@@ -246,8 +246,8 @@ describe('ExportService', () => {
       mockFindMany.mockResolvedValueOnce([
         {
           ...mockItem,
-          currentBuilding: null,
           currentLocation: null,
+          currentArea: null,
           currentContainer: null,
         },
       ]);
@@ -348,8 +348,8 @@ describe('ExportService', () => {
       lastVerifiedAt: null,
       createdAt: new Date(),
       updatedAt: new Date(),
-      currentBuilding: null,
       currentLocation: null,
+      currentArea: null,
       currentContainer: null,
     }));
 
@@ -483,11 +483,11 @@ describe('ExportService', () => {
         value: '',
         state: 'ACTIVE',
         locationPath: '',
-        buildingName: '',
-        buildingType: '',
-        buildingAddress: '',
         locationName: '',
         locationType: '',
+        locationAddress: '',
+        areaName: '',
+        areaType: '',
         containerName: '',
         containerType: '',
         dimensions: '',
@@ -552,8 +552,8 @@ describe('ExportService', () => {
           lastVerifiedAt: null,
           createdAt: new Date(),
           updatedAt: new Date(),
-          currentBuilding: null,
           currentLocation: null,
+          currentArea: null,
           currentContainer: null,
         },
       ]);
@@ -595,8 +595,8 @@ describe('ExportService', () => {
           lastVerifiedAt: null,
           createdAt: new Date(),
           updatedAt: new Date(),
-          currentBuilding: null,
           currentLocation: null,
+          currentArea: null,
           currentContainer: null,
         },
       ]);
@@ -639,8 +639,8 @@ describe('ExportService', () => {
           lastVerifiedAt: null,
           createdAt: new Date(),
           updatedAt: new Date(),
-          currentBuilding: { name: 'Home, Sweet Home', type: 'home', address: null },
-          currentLocation: null,
+          currentLocation: { name: 'Home, Sweet Home', type: 'home', address: null },
+          currentArea: null,
           currentContainer: null,
         },
       ]);
@@ -688,8 +688,8 @@ describe('ExportService', () => {
           lastVerifiedAt: testDate,
           createdAt: testDate,
           updatedAt: testDate,
-          currentBuilding: null,
           currentLocation: null,
+          currentArea: null,
           currentContainer: null,
         },
       ]);

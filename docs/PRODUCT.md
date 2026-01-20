@@ -754,7 +754,7 @@ Natural language is a powerful interface for querying and managing inventory —
 // Query operations (read-only, immediate)
 possessions.search({ query: string, filters?: object }) → Item[]
 possessions.getItem({ id: string }) → Item
-possessions.listByLocation({ propertyId?: string, locationId?: string }) → Item[]
+possessions.listByLocation({ locationId?: string, areaId?: string }) → Item[]
 possessions.getStats() → { totalItems, totalValue, staleCount, loansOutstanding, ... }
 possessions.getLoans() → Loan[]
 
@@ -858,8 +858,8 @@ possessions.getPendingActions() → PendingAction[]
 ```
 User
   └── Household (shared inventory context)
-       └── Property (Home, Storage Unit, Office, Vehicle)
-            └── Location (Room, Zone, Shelf)
+       └── Location (Home, Storage Unit, Office, Vehicle)
+            └── Area (Room, Zone, Shelf)
                  └── Container (Box, Bin, Bag) [optional]
                       └── Item
                            └── ItemHistory (append-only audit log)
@@ -907,8 +907,8 @@ User
 | User          | Individual account          | email, preferences, subscription                                                 |
 | Household     | Shared inventory context    | name, members[], permissions                                                     |
 | FamilyNetwork | Cross-household connections | households[], permissions                                                        |
-| Property      | Physical location           | name, type, address, householdId                                                 |
-| Location      | Subdivision                 | name, propertyId, parentId                                                       |
+| Location      | Physical location           | name, type, address, householdId                                                 |
+| Area          | Subdivision                 | name, locationId, parentId                                                       |
 | Container     | Movable storage             | name, locationId, qrCode, nfcId, trackerId, state                                |
 | Item          | Possession (digital twin)   | name, category, state, location, value, photos[], provenance, barcode, condition |
 | ItemHistory   | Audit log                   | itemId, event, actor, timestamp, evidence, metadata                              |
@@ -1061,10 +1061,10 @@ User
 
 | Tier         | Price            | Limits                        | Features                                                            |
 | ------------ | ---------------- | ----------------------------- | ------------------------------------------------------------------- |
-| **Free**     | $0               | 50 items, 1 property          | Core capture, search, basic export                                  |
-| **Personal** | $49.99 one-time  | Unlimited items, 3 properties | All workflows, PDF reports, QR codes                                |
+| **Free**     | $0               | 50 items, 1 location          | Core capture, search, basic export                                  |
+| **Personal** | $49.99 one-time  | Unlimited items, 3 locations  | All workflows, PDF reports, QR codes                                |
 | **Premium**  | $99.99 one-time  | Unlimited everything          | Priority AI, Bluetooth tracking, NFC, API access, agent integration |
-| **Family**   | $149.99 one-time | 5 users, unlimited properties | Multi-household, family network, heir management                    |
+| **Family**   | $149.99 one-time | 5 users, unlimited locations  | Multi-household, family network, heir management                    |
 | **Business** | $19.99/month     | Teams                         | Multi-user, cost basis, business reports (Future)                   |
 
 **Note**: Business tier not in MVP scope. Defined for architecture planning only.
@@ -1152,7 +1152,7 @@ Build order that maximizes real utility early:
 - Photo capture component (mobile-optimized)
 - Claude Vision integration
 - Basic item CRUD
-- Location hierarchy (Property → Location → Container → Item)
+- Location hierarchy (Location → Area → Container → Item)
 - Local storage (IndexedDB)
 - QR code scanning (basic)
 
@@ -1335,8 +1335,8 @@ Build order that maximizes real utility early:
 | **Digital Twin**              | Digital representation of a physical possession with photos, metadata, location, history          |
 | **Physical World Bridge**     | The app's role in connecting physical objects to digital records via camera, Bluetooth, NFC, etc. |
 | **Location Truth**            | Reliable, evidence-backed understanding of where items are — the core value proposition           |
-| **Property**                  | Physical location containing possessions (home, storage unit, office, vehicle)                    |
-| **Location**                  | Subdivision within property (room, zone, shelf)                                                   |
+| **Location**                  | Physical location containing possessions (home, storage unit, office, vehicle)                    |
+| **Area**                      | Subdivision within location (room, zone, shelf)                                                   |
 | **Container**                 | Movable storage unit (box, bin, case, suitcase) — a first-class object                            |
 | **Item**                      | Individual possession being tracked                                                               |
 | **Household**                 | Group of users sharing an inventory context                                                       |
@@ -1614,8 +1614,8 @@ possessions.getItem({ id: string }) → Item
 
 // List items by location
 possessions.listByLocation({
-  propertyId?: string,
   locationId?: string,
+  areaId?: string,
   containerId?: string,
   includeContents?: boolean,  // Recurse into containers
 }) → Item[]

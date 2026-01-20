@@ -24,8 +24,8 @@ type MovingProject = {
   moveDate?: string;
   startDate?: string;
   completionDate?: string;
-  fromProperty?: { id: string; name: string };
-  toProperty?: { id: string; name: string };
+  fromLocation?: { id: string; name: string };
+  toLocation?: { id: string; name: string };
   tasks?: MovingTask[];
   progress?: number;
 };
@@ -190,22 +190,22 @@ export default function MoveDetailPage() {
               <h2 className="text-lg font-bold text-foreground mb-4">Move Details</h2>
 
               <div className="space-y-4">
-                {project.fromProperty && (
+                {project.fromLocation && (
                   <div>
                     <div className="text-sm text-muted-foreground mb-1">From</div>
                     <div className="flex items-center gap-2 text-foreground">
                       <MapPin className="w-4 h-4" />
-                      <span>{project.fromProperty.name}</span>
+                      <span>{project.fromLocation.name}</span>
                     </div>
                   </div>
                 )}
 
-                {project.toProperty && (
+                {project.toLocation && (
                   <div>
                     <div className="text-sm text-muted-foreground mb-1">To</div>
                     <div className="flex items-center gap-2 text-foreground">
                       <MapPin className="w-4 h-4" />
-                      <span>{project.toProperty.name}</span>
+                      <span>{project.toLocation.name}</span>
                     </div>
                   </div>
                 )}

@@ -21,8 +21,8 @@ export type OnboardingStep =
   | 'signup_form'
   | 'account_created'
   | 'dashboard_loaded'
-  | 'building_started'
-  | 'building_created'
+  | 'location_started'
+  | 'location_created'
   | 'item_started'
   | 'item_saved';
 
@@ -30,7 +30,7 @@ export type OnboardingStep =
 export type DropOffEvent =
   | 'privacy_declined'
   | 'signup_abandoned'
-  | 'building_abandoned'
+  | 'location_abandoned'
   | 'item_abandoned'
   | 'session_timeout'
   | 'navigation_away';
@@ -382,8 +382,8 @@ export function getStepDisplayName(step: OnboardingStep): string {
     signup_form: 'Sign Up Form',
     account_created: 'Account Created',
     dashboard_loaded: 'Dashboard Loaded',
-    building_started: 'Building Setup Started',
-    building_created: 'Building Created',
+    location_started: 'Location Setup Started',
+    location_created: 'Location Created',
     item_started: 'Item Entry Started',
     item_saved: 'First Item Saved',
   };

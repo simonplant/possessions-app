@@ -10,7 +10,7 @@ import {
   cleanDatabase,
   closeTestDb,
   createTestUser,
-  createTestBuilding,
+  createTestLocation,
   createTestItem,
 } from '@/lib/test-utils/database';
 import { subMonths } from 'date-fns';
@@ -36,14 +36,14 @@ describe('AnalyticsService', () => {
 
   describe('Monthly Cost Calculations', () => {
     it('should calculate total monthly costs correctly', async () => {
-      await createTestBuilding(testUserId, {
+      await createTestLocation(testUserId, {
         name: 'Storage Unit A',
         type: 'storage_unit',
         monthlyCost: '100.00',
         costStartDate: subMonths(new Date(), 6).toISOString().split('T')[0],
       });
 
-      await createTestBuilding(testUserId, {
+      await createTestLocation(testUserId, {
         name: 'Storage Unit B',
         type: 'storage_unit',
         monthlyCost: '150.00',
@@ -53,19 +53,19 @@ describe('AnalyticsService', () => {
       const result = await service.getMonthlyStorageCosts(testUserId);
 
       expect(result.total).toBe(250);
-      expect(result.byBuilding).toHaveLength(2);
-      expect(result.byBuilding[0].monthlyCost).toBe(100);
-      expect(result.byBuilding[1].monthlyCost).toBe(150);
+      expect(result.byLocation).toHaveLength(2);
+      expect(result.byLocation[0].monthlyCost).toBe(100);
+      expect(result.byLocation[1].monthlyCost).toBe(150);
     });
 
     it('should handle properties with zero cost', async () => {
-      await createTestBuilding(testUserId, {
+      await createTestLocation(testUserId, {
         name: 'Home',
         type: 'home',
         monthlyCost: '0',
       });
 
-      await createTestBuilding(testUserId, {
+      await createTestLocation(testUserId, {
         name: 'Storage',
         type: 'storage_unit',
         monthlyCost: '100.00',
@@ -75,11 +75,11 @@ describe('AnalyticsService', () => {
       const result = await service.getMonthlyStorageCosts(testUserId);
 
       expect(result.total).toBe(100);
-      expect(result.byBuilding).toHaveLength(1);
+      expect(result.byLocation).toHaveLength(1);
     });
 
     it('should handle properties with null costs', async () => {
-      await createTestBuilding(testUserId, {
+      await createTestLocation(testUserId, {
         name: 'Home',
         type: 'home',
       });
@@ -87,32 +87,32 @@ describe('AnalyticsService', () => {
       const result = await service.getMonthlyStorageCosts(testUserId);
 
       expect(result.total).toBe(0);
-      expect(result.byBuilding).toHaveLength(0);
+      expect(result.byLocation).toHaveLength(0);
     });
 
-    it('should group costs by building type', async () => {
-      await createTestBuilding(testUserId, {
+    it('should group costs by location type', async () => {
+      await createTestLocation(testUserId, {
         name: 'Storage A',
         type: 'storage_unit',
         monthlyCost: '100.00',
         costStartDate: subMonths(new Date(), 6).toISOString().split('T')[0],
       });
 
-      await createTestBuilding(testUserId, {
+      await createTestLocation(testUserId, {
         name: 'Storage B',
         type: 'storage_unit',
         monthlyCost: '150.00',
         costStartDate: subMonths(new Date(), 3).toISOString().split('T')[0],
       });
 
-      await createTestBuilding(testUserId, {
+      await createTestLocation(testUserId, {
         name: 'Office',
         type: 'office',
         monthlyCost: '50.00',
         costStartDate: subMonths(new Date(), 1).toISOString().split('T')[0],
       });
 
-      const result = await service.getCostsByBuildingType(testUserId);
+      const result = await service.getCostsByLocationType(testUserId);
 
       expect(result.byType).toHaveLength(2);
 
@@ -132,7 +132,7 @@ describe('AnalyticsService', () => {
     it('should calculate cumulative costs from costStartDate', async () => {
       const sixMonthsAgo = subMonths(new Date(), 6);
 
-      await createTestBuilding(testUserId, {
+      await createTestLocation(testUserId, {
         name: 'Storage',
         type: 'storage_unit',
         monthlyCost: '100.00',
@@ -141,12 +141,12 @@ describe('AnalyticsService', () => {
 
       const result = await service.getMonthlyStorageCosts(testUserId);
 
-      expect(result.byBuilding[0].monthsActive).toBe(6);
-      expect(result.byBuilding[0].cumulativeCost).toBe(600);
+      expect(result.byLocation[0].monthsActive).toBe(6);
+      expect(result.byLocation[0].cumulativeCost).toBe(600);
     });
 
     it('should handle missing costStartDate', async () => {
-      await createTestBuilding(testUserId, {
+      await createTestLocation(testUserId, {
         name: 'Storage',
         type: 'storage_unit',
         monthlyCost: '100.00',
@@ -154,14 +154,14 @@ describe('AnalyticsService', () => {
 
       const result = await service.getMonthlyStorageCosts(testUserId);
 
-      expect(result.byBuilding[0].monthsActive).toBe(0);
-      expect(result.byBuilding[0].cumulativeCost).toBe(0);
+      expect(result.byLocation[0].monthsActive).toBe(0);
+      expect(result.byLocation[0].cumulativeCost).toBe(0);
     });
   });
 
   describe('Cost Trends', () => {
     it('should generate monthly cost trends', async () => {
-      await createTestBuilding(testUserId, {
+      await createTestLocation(testUserId, {
         name: 'Storage',
         type: 'storage_unit',
         monthlyCost: '100.00',
@@ -172,11 +172,11 @@ describe('AnalyticsService', () => {
 
       expect(result.months).toHaveLength(3);
       expect(result.months[2].totalCost).toBe(100);
-      expect(result.months[2].buildingsWithCost).toBe(1);
+      expect(result.months[2].locationsWithCost).toBe(1);
     });
 
     it('should handle different time ranges', async () => {
-      await createTestBuilding(testUserId, {
+      await createTestLocation(testUserId, {
         name: 'Storage',
         type: 'storage_unit',
         monthlyCost: '100.00',
@@ -213,7 +213,7 @@ describe('AnalyticsService', () => {
 
   describe('Net Worth Calculations', () => {
     it('should calculate total value correctly', async () => {
-      const building = await createTestBuilding(testUserId, {
+      const location = await createTestLocation(testUserId, {
         name: 'Home',
         type: 'home',
       });
@@ -221,13 +221,13 @@ describe('AnalyticsService', () => {
       await createTestItem(testUserId, {
         name: 'Laptop',
         value: '1000.00',
-        currentBuildingId: building.id,
+        currentLocationId: location.id,
       });
 
       await createTestItem(testUserId, {
         name: 'Phone',
         value: '500.00',
-        currentBuildingId: building.id,
+        currentLocationId: location.id,
       });
 
       const result = await service.getTotalValue(testUserId);
@@ -236,13 +236,13 @@ describe('AnalyticsService', () => {
       expect(result.itemCount).toBe(2);
     });
 
-    it('should group value by building', async () => {
-      const building1 = await createTestBuilding(testUserId, {
+    it('should group value by location', async () => {
+      const location1 = await createTestLocation(testUserId, {
         name: 'Home',
         type: 'home',
       });
 
-      const building2 = await createTestBuilding(testUserId, {
+      const location2 = await createTestLocation(testUserId, {
         name: 'Storage',
         type: 'storage_unit',
       });
@@ -250,29 +250,29 @@ describe('AnalyticsService', () => {
       await createTestItem(testUserId, {
         name: 'Laptop',
         value: '1000.00',
-        currentBuildingId: building1.id,
+        currentLocationId: location1.id,
       });
 
       await createTestItem(testUserId, {
         name: 'Old Books',
         value: '200.00',
-        currentBuildingId: building2.id,
+        currentLocationId: location2.id,
       });
 
       const result = await service.getTotalValue(testUserId);
 
-      expect(result.byBuilding).toHaveLength(2);
+      expect(result.byLocation).toHaveLength(2);
 
-      const homeBuilding = result.byBuilding.find((b) => b.buildingId === building1.id);
-      expect(homeBuilding?.totalValue).toBe(1000);
-      expect(homeBuilding?.itemCount).toBe(1);
+      const homeLocation = result.byLocation.find((b) => b.locationId === location1.id);
+      expect(homeLocation?.totalValue).toBe(1000);
+      expect(homeLocation?.itemCount).toBe(1);
 
-      const storageBuilding = result.byBuilding.find((b) => b.buildingId === building2.id);
-      expect(storageBuilding?.totalValue).toBe(200);
+      const storageLocation = result.byLocation.find((b) => b.locationId === location2.id);
+      expect(storageLocation?.totalValue).toBe(200);
     });
 
     it('should group value by category', async () => {
-      const building = await createTestBuilding(testUserId, {
+      const location = await createTestLocation(testUserId, {
         name: 'Home',
         type: 'home',
       });
@@ -281,21 +281,21 @@ describe('AnalyticsService', () => {
         name: 'Laptop',
         value: '1000.00',
         category: 'Electronics',
-        currentBuildingId: building.id,
+        currentLocationId: location.id,
       });
 
       await createTestItem(testUserId, {
         name: 'Phone',
         value: '500.00',
         category: 'Electronics',
-        currentBuildingId: building.id,
+        currentLocationId: location.id,
       });
 
       await createTestItem(testUserId, {
         name: 'Book',
         value: '50.00',
         category: 'Books',
-        currentBuildingId: building.id,
+        currentLocationId: location.id,
       });
 
       const result = await service.getTotalValue(testUserId);
@@ -314,14 +314,14 @@ describe('AnalyticsService', () => {
     });
 
     it('should handle missing values', async () => {
-      const building = await createTestBuilding(testUserId, {
+      const location = await createTestLocation(testUserId, {
         name: 'Home',
         type: 'home',
       });
 
       await createTestItem(testUserId, {
         name: 'Unknown Item',
-        currentBuildingId: building.id,
+        currentLocationId: location.id,
       });
 
       const result = await service.getTotalValue(testUserId);
@@ -333,7 +333,7 @@ describe('AnalyticsService', () => {
 
   describe('Cost Efficiency', () => {
     it('should calculate cost efficiency ratio correctly', async () => {
-      const building = await createTestBuilding(testUserId, {
+      const location = await createTestLocation(testUserId, {
         name: 'Storage',
         type: 'storage_unit',
         monthlyCost: '100.00',
@@ -343,7 +343,7 @@ describe('AnalyticsService', () => {
       await createTestItem(testUserId, {
         name: 'Laptop',
         value: '2000.00',
-        currentBuildingId: building.id,
+        currentLocationId: location.id,
       });
 
       const result = await service.getCostEfficiency(testUserId);
@@ -355,7 +355,7 @@ describe('AnalyticsService', () => {
     });
 
     it('should provide appropriate recommendations', async () => {
-      const building = await createTestBuilding(testUserId, {
+      const location = await createTestLocation(testUserId, {
         name: 'Storage',
         type: 'storage_unit',
         monthlyCost: '100.00',
@@ -365,7 +365,7 @@ describe('AnalyticsService', () => {
       await createTestItem(testUserId, {
         name: 'Laptop',
         value: '2000.00',
-        currentBuildingId: building.id,
+        currentLocationId: location.id,
       });
 
       const result = await service.getCostEfficiency(testUserId);
@@ -375,7 +375,7 @@ describe('AnalyticsService', () => {
     });
 
     it('should handle zero item value', async () => {
-      const building = await createTestBuilding(testUserId, {
+      const location = await createTestLocation(testUserId, {
         name: 'Storage',
         type: 'storage_unit',
         monthlyCost: '100.00',
@@ -384,7 +384,7 @@ describe('AnalyticsService', () => {
 
       await createTestItem(testUserId, {
         name: 'Item',
-        currentBuildingId: building.id,
+        currentLocationId: location.id,
       });
 
       const result = await service.getCostEfficiency(testUserId);

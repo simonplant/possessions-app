@@ -17,7 +17,7 @@ import {
   parseResponse,
   TEST_USER_ID,
   TEST_ITEM_ID,
-  TEST_BUILDING_ID,
+  TEST_LOCATION_ID,
 } from '@/lib/test-utils/api-route';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -106,7 +106,7 @@ describe('/api/items', () => {
       const newItem = createMockItem({
         name: 'New Test Item',
         description: 'A new item',
-        currentBuildingId: TEST_BUILDING_ID,
+        currentLocationId: TEST_LOCATION_ID,
       });
       mockInventoryService.createItem.mockResolvedValueOnce(newItem);
 
@@ -114,7 +114,7 @@ describe('/api/items', () => {
       const request = createPostRequest('/api/items', {
         name: 'New Test Item',
         description: 'A new item',
-        currentBuildingId: TEST_BUILDING_ID,
+        currentLocationId: TEST_LOCATION_ID,
       });
       const response = await POST(request);
 

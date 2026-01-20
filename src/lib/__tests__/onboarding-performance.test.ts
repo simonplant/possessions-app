@@ -433,8 +433,8 @@ describe('onboarding-performance', () => {
       expect(getStepDisplayName('signup_form')).toBe('Sign Up Form');
       expect(getStepDisplayName('account_created')).toBe('Account Created');
       expect(getStepDisplayName('dashboard_loaded')).toBe('Dashboard Loaded');
-      expect(getStepDisplayName('building_started')).toBe('Building Setup Started');
-      expect(getStepDisplayName('building_created')).toBe('Building Created');
+      expect(getStepDisplayName('location_started')).toBe('Location Setup Started');
+      expect(getStepDisplayName('location_created')).toBe('Location Created');
       expect(getStepDisplayName('item_started')).toBe('Item Entry Started');
       expect(getStepDisplayName('item_saved')).toBe('First Item Saved');
     });

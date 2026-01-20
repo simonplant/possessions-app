@@ -1,30 +1,30 @@
-import { pgTable, text, timestamp, uuid, varchar } from 'drizzle-orm/pg-core';
-import { buildings } from './buildings';
+import { pgTable, text, timestamp, uuid, varchar, numeric, date } from 'drizzle-orm/pg-core';
 
 /**
- * Locations Table
+ * Locations Table (formerly Buildings)
  *
- * Fixed areas within buildings (rooms, zones, shelves, sections)
- * PRD: "Location — Fixed area within a Building"
+ * Unified table for all user locations (homes, storage units, offices, etc.)
  *
- * Examples:
- * - Home: Living Room, Master Bedroom, Garage
- * - Storage Unit: Shelf A, Zone 1, Back Wall
- * - Office: Desk Area, Filing Cabinet
+ * PRD Requirement: Location → Area → Container → Item hierarchy
  */
 export const locations = pgTable('locations', {
   id: uuid('id').defaultRandom().primaryKey(),
-  buildingId: uuid('building_id')
-    .notNull()
-    .references(() => buildings.id, { onDelete: 'cascade' }),
+  userId: text('user_id').notNull(),
 
   // Basic info
   name: varchar('name', { length: 255 }).notNull(),
-  type: varchar('type', { length: 50 }), // 'room', 'zone', 'shelf', 'section'
-  description: text('description'),
+  type: varchar('type', { length: 50 }).notNull(), // 'home', 'storage_unit', 'office'
+  address: text('address'),
+  notes: text('notes'),
 
-  // Optional positioning info for visualization
-  floor: varchar('floor', { length: 50 }), // '1st Floor', 'Basement', etc.
+  // Storage unit specific fields (A3-001)
+  facilityName: varchar('facility_name', { length: 255 }), // Storage facility company name
+  unitNumber: varchar('unit_number', { length: 50 }), // Unit identifier within facility
+  accessCode: varchar('access_code', { length: 100 }), // Gate/door access code
+
+  // Storage cost tracking (Phase 3)
+  monthlyCost: numeric('monthly_cost', { precision: 10, scale: 2 }),
+  costStartDate: date('cost_start_date'),
 
   // Timestamps
   createdAt: timestamp('created_at').defaultNow().notNull(),
@@ -32,22 +32,19 @@ export const locations = pgTable('locations', {
 });
 
 /**
- * Location type enum for type safety
+ * Location type enum for type safety (formerly BuildingType)
  */
 export const LocationType = {
-  ROOM: 'room',
-  ZONE: 'zone',
-  SHELF: 'shelf',
-  SECTION: 'section',
-  CLOSET: 'closet',
-  GARAGE_BAY: 'garage_bay',
+  HOME: 'home',
+  STORAGE_UNIT: 'storage_unit',
+  OFFICE: 'office',
   OTHER: 'other',
 } as const;
 
 export type LocationType = (typeof LocationType)[keyof typeof LocationType];
 
 /**
- * TypeScript types inferred from Drizzle schema
+ * TypeScript type inferred from Drizzle schema
  */
 export type Location = typeof locations.$inferSelect;
 export type NewLocation = typeof locations.$inferInsert;

@@ -262,29 +262,29 @@ export class InsuranceService {
     covered: number;
     uncovered: number;
     coveragePercent: number;
-    byBuilding: Record<string, { total: number; covered: number }>;
+    byLocation: Record<string, { total: number; covered: number }>;
   }> {
     const userItems = await this.db.query.items.findMany({
       where: eq(items.userId, userId),
       with: {
         insurance: true,
-        currentBuilding: true,
+        currentLocation: true,
       },
     });
 
     let total = 0;
     let covered = 0;
-    const byBuilding: Record<string, { total: number; covered: number }> = {};
+    const byLocation: Record<string, { total: number; covered: number }> = {};
 
     for (const item of userItems) {
       const value = parseFloat(item.currentValue?.toString() || item.value?.toString() || '0');
       total += value;
 
-      const buildingName = item.currentBuilding?.name || 'No Building';
-      if (!byBuilding[buildingName]) {
-        byBuilding[buildingName] = { total: 0, covered: 0 };
+      const locationName = item.currentLocation?.name || 'No Location';
+      if (!byLocation[locationName]) {
+        byLocation[locationName] = { total: 0, covered: 0 };
       }
-      byBuilding[buildingName].total += value;
+      byLocation[locationName].total += value;
 
       if (item.insurance && item.insurance.length > 0) {
         // Use the covered value from insurance, or fall back to item value
@@ -292,7 +292,7 @@ export class InsuranceService {
           return sum + parseFloat(ins.coveredValue?.toString() || value.toString());
         }, 0);
         covered += coveredValue;
-        byBuilding[buildingName].covered += coveredValue;
+        byLocation[locationName].covered += coveredValue;
       }
     }
 
@@ -301,7 +301,7 @@ export class InsuranceService {
       covered: Math.round(covered * 100) / 100,
       uncovered: Math.round((total - covered) * 100) / 100,
       coveragePercent: total > 0 ? Math.round((covered / total) * 100) : 0,
-      byBuilding,
+      byLocation,
     };
   }
 
@@ -315,7 +315,7 @@ export class InsuranceService {
   async generateInventoryReport(
     userId: string,
     options?: {
-      buildingId?: string;
+      locationId?: string;
       categoryFilter?: string;
       minValue?: number;
       policyId?: string;
@@ -332,14 +332,14 @@ export class InsuranceService {
       purchaseDate: string | null;
       purchasePrice: number | null;
       condition: string | null;
-      location: string;
+      area: string;
       images: string[];
       serialNumber: string | null;
       insuranceStatus: 'covered' | 'uncovered';
     }>;
     summary: {
       byCategory: Record<string, { count: number; value: number }>;
-      byLocation: Record<string, { count: number; value: number }>;
+      byArea: Record<string, { count: number; value: number }>;
     };
   }> {
     // Build query conditions
@@ -348,8 +348,8 @@ export class InsuranceService {
     const userItems = await this.db.query.items.findMany({
       where: and(...whereConditions),
       with: {
-        currentBuilding: true,
         currentLocation: true,
+        currentArea: true,
         currentContainer: true,
         insurance: true,
       },
@@ -358,8 +358,8 @@ export class InsuranceService {
     // Apply filters
     let filteredItems = userItems;
 
-    if (options?.buildingId) {
-      filteredItems = filteredItems.filter((i) => i.currentBuildingId === options.buildingId);
+    if (options?.locationId) {
+      filteredItems = filteredItems.filter((i) => i.currentLocationId === options.locationId);
     }
 
     if (options?.categoryFilter) {
@@ -382,7 +382,7 @@ export class InsuranceService {
     // Build report data
     let totalValue = 0;
     const byCategory: Record<string, { count: number; value: number }> = {};
-    const byLocation: Record<string, { count: number; value: number }> = {};
+    const byArea: Record<string, { count: number; value: number }> = {};
 
     const reportItems = filteredItems.map((item) => {
       const value = parseFloat(item.currentValue?.toString() || item.value?.toString() || '0');
@@ -396,17 +396,17 @@ export class InsuranceService {
       byCategory[category].count++;
       byCategory[category].value += value;
 
-      // Location summary
-      const location =
-        [item.currentBuilding?.name, item.currentLocation?.name, item.currentContainer?.name]
+      // Area summary
+      const area =
+        [item.currentLocation?.name, item.currentArea?.name, item.currentContainer?.name]
           .filter(Boolean)
           .join(' > ') || 'Unknown';
 
-      if (!byLocation[location]) {
-        byLocation[location] = { count: 0, value: 0 };
+      if (!byArea[area]) {
+        byArea[area] = { count: 0, value: 0 };
       }
-      byLocation[location].count++;
-      byLocation[location].value += value;
+      byArea[area].count++;
+      byArea[area].value += value;
 
       return {
         name: item.name,
@@ -416,7 +416,7 @@ export class InsuranceService {
         purchaseDate: item.purchaseDate,
         purchasePrice: item.purchasePrice ? parseFloat(item.purchasePrice) : null,
         condition: (item.aiExtractedData?.condition as string) || null,
-        location,
+        area,
         images: (item.images as string[]) || [],
         serialNumber: (item.aiExtractedData?.serialNumber as string) || null,
         insuranceStatus:
@@ -433,7 +433,7 @@ export class InsuranceService {
       items: reportItems,
       summary: {
         byCategory,
-        byLocation,
+        byArea,
       },
     };
   }

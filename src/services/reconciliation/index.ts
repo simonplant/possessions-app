@@ -1,12 +1,12 @@
 import { Database } from '@/db/client';
-import { items, ItemState, locations } from '@/db/schema';
+import { items, ItemState, areas } from '@/db/schema';
 import { eq, and, or, isNull, desc, inArray } from 'drizzle-orm';
 import { HistoryService } from '@/services/history';
 
 /**
- * Item with unknown location details for reconciliation
+ * Item with unknown area details for reconciliation
  */
-export interface UnknownLocationItem {
+export interface UnknownAreaItem {
   id: string;
   name: string;
   category: string | null;
@@ -14,8 +14,8 @@ export interface UnknownLocationItem {
   state: ItemState;
   value: string | null;
   createdAt: Date;
-  currentBuildingId: string | null;
   currentLocationId: string | null;
+  currentAreaId: string | null;
 }
 
 /**
@@ -24,8 +24,8 @@ export interface UnknownLocationItem {
 export interface ReconciliationResult {
   itemId: string;
   success: boolean;
+  newAreaId?: string;
   newLocationId?: string;
-  newBuildingId?: string;
   error?: string;
 }
 
@@ -40,8 +40,8 @@ export interface ReconciliationProgress {
 
 /**
  * Reconciliation Service
- * Handles querying and updating items with unknown/null locations
- * Core feature: Help users clean up items that don't have a known location
+ * Handles querying and updating items with unknown/null areas
+ * Core feature: Help users clean up items that don't have a known area
  */
 export class ReconciliationService {
   private historyService: HistoryService;
@@ -51,18 +51,18 @@ export class ReconciliationService {
   }
 
   /**
-   * Get items with unknown or null location for reconciliation
+   * Get items with unknown or null area for reconciliation
    * Returns items where:
    * - state is UNKNOWN, OR
-   * - currentLocationId is null (and state is not terminal)
+   * - currentAreaId is null (and state is not terminal)
    */
-  async getItemsWithUnknownLocation(
+  async getItemsWithUnknownArea(
     userId: string,
     options?: {
       limit?: number;
       offset?: number;
     }
-  ): Promise<UnknownLocationItem[]> {
+  ): Promise<UnknownAreaItem[]> {
     const limit = options?.limit ?? 50;
     const offset = options?.offset ?? 0;
 
@@ -75,8 +75,8 @@ export class ReconciliationService {
         state: items.state,
         value: items.value,
         createdAt: items.createdAt,
-        currentBuildingId: items.currentBuildingId,
         currentLocationId: items.currentLocationId,
+        currentAreaId: items.currentAreaId,
       })
       .from(items)
       .where(
@@ -85,9 +85,9 @@ export class ReconciliationService {
           or(
             // Items explicitly marked as UNKNOWN state
             eq(items.state, 'UNKNOWN'),
-            // Items with null location that aren't in terminal states
+            // Items with null area that aren't in terminal states
             and(
-              isNull(items.currentLocationId),
+              isNull(items.currentAreaId),
               // SQL: state NOT IN ('SOLD', 'DONATED', 'DISPOSED')
               // Use a condition that excludes terminal states
               or(
@@ -118,7 +118,7 @@ export class ReconciliationService {
   /**
    * Get total count of items needing reconciliation
    */
-  async getUnknownLocationCount(userId: string): Promise<number> {
+  async getUnknownAreaCount(userId: string): Promise<number> {
     const unknownItems = await this.db
       .select({ id: items.id })
       .from(items)
@@ -128,7 +128,7 @@ export class ReconciliationService {
           or(
             eq(items.state, 'UNKNOWN'),
             and(
-              isNull(items.currentLocationId),
+              isNull(items.currentAreaId),
               or(
                 eq(items.state, 'ACTIVE'),
                 eq(items.state, 'PACKED'),
@@ -150,7 +150,7 @@ export class ReconciliationService {
    * Get reconciliation progress for a user
    */
   async getProgress(userId: string): Promise<ReconciliationProgress> {
-    const totalUnknown = await this.getUnknownLocationCount(userId);
+    const totalUnknown = await this.getUnknownAreaCount(userId);
 
     return {
       totalUnknown,
@@ -160,14 +160,14 @@ export class ReconciliationService {
   }
 
   /**
-   * Assign a location to a single item during reconciliation
-   * Updates location and logs history event
+   * Assign an area to a single item during reconciliation
+   * Updates area and logs history event
    */
-  async assignLocation(params: {
+  async assignArea(params: {
     itemId: string;
     userId: string;
-    buildingId: string;
     locationId: string;
+    areaId: string;
     actorId: string;
     notes?: string;
   }): Promise<ReconciliationResult> {
@@ -184,17 +184,17 @@ export class ReconciliationService {
       };
     }
 
-    // Verify location exists and belongs to user via building
-    const location = await this.db.query.locations.findFirst({
-      where: eq(locations.id, params.locationId),
-      with: { building: true },
+    // Verify area exists and belongs to user via location
+    const area = await this.db.query.areas.findFirst({
+      where: eq(areas.id, params.areaId),
+      with: { location: true },
     });
 
-    if (!location || location.building?.userId !== params.userId) {
+    if (!area || area.location?.userId !== params.userId) {
       return {
         itemId: params.itemId,
         success: false,
-        error: 'Location not found or not owned by user',
+        error: 'Area not found or not owned by user',
       };
     }
 
@@ -205,20 +205,20 @@ export class ReconciliationService {
     await this.historyService.recordMoved({
       itemId: params.itemId,
       actorId: params.actorId,
-      fromBuildingId: item.currentBuildingId ?? undefined,
       fromLocationId: item.currentLocationId ?? undefined,
-      toBuildingId: params.buildingId,
+      fromAreaId: item.currentAreaId ?? undefined,
       toLocationId: params.locationId,
-      notes: params.notes ?? 'Location assigned during reconciliation',
+      toAreaId: params.areaId,
+      notes: params.notes ?? 'Area assigned during reconciliation',
     });
 
     // Update item
     await this.db
       .update(items)
       .set({
-        currentBuildingId: params.buildingId,
         currentLocationId: params.locationId,
-        currentContainerId: null, // Clear container when assigning to location
+        currentAreaId: params.areaId,
+        currentContainerId: null, // Clear container when assigning to area
         state: newState,
         lastVerifiedAt: new Date(),
         needsReview: false,
@@ -229,20 +229,20 @@ export class ReconciliationService {
     return {
       itemId: params.itemId,
       success: true,
+      newAreaId: params.areaId,
       newLocationId: params.locationId,
-      newBuildingId: params.buildingId,
     };
   }
 
   /**
-   * Bulk assign location to multiple items
-   * More efficient than calling assignLocation repeatedly
+   * Bulk assign area to multiple items
+   * More efficient than calling assignArea repeatedly
    */
-  async bulkAssignLocation(params: {
+  async bulkAssignArea(params: {
     itemIds: string[];
     userId: string;
-    buildingId: string;
     locationId: string;
+    areaId: string;
     actorId: string;
     notes?: string;
   }): Promise<{ success: number; failed: number; results: ReconciliationResult[] }> {
@@ -267,20 +267,20 @@ export class ReconciliationService {
       };
     }
 
-    // Verify location ownership
-    const location = await this.db.query.locations.findFirst({
-      where: eq(locations.id, params.locationId),
-      with: { building: true },
+    // Verify area ownership
+    const area = await this.db.query.areas.findFirst({
+      where: eq(areas.id, params.areaId),
+      with: { location: true },
     });
 
-    if (!location || location.building?.userId !== params.userId) {
+    if (!area || area.location?.userId !== params.userId) {
       return {
         success: 0,
         failed: params.itemIds.length,
         results: params.itemIds.map((id) => ({
           itemId: id,
           success: false,
-          error: 'Location not found or not owned by user',
+          error: 'Area not found or not owned by user',
         })),
       };
     }
@@ -291,11 +291,11 @@ export class ReconciliationService {
         this.historyService.recordMoved({
           itemId: item.id,
           actorId: params.actorId,
-          fromBuildingId: item.currentBuildingId ?? undefined,
           fromLocationId: item.currentLocationId ?? undefined,
-          toBuildingId: params.buildingId,
+          fromAreaId: item.currentAreaId ?? undefined,
           toLocationId: params.locationId,
-          notes: params.notes ?? 'Location assigned during bulk reconciliation',
+          toAreaId: params.areaId,
+          notes: params.notes ?? 'Area assigned during bulk reconciliation',
         })
       )
     );
@@ -304,8 +304,8 @@ export class ReconciliationService {
     await this.db
       .update(items)
       .set({
-        currentBuildingId: params.buildingId,
         currentLocationId: params.locationId,
+        currentAreaId: params.areaId,
         currentContainerId: null,
         state: 'ACTIVE', // Reset state to ACTIVE for all reconciled items
         lastVerifiedAt: new Date(),
@@ -320,8 +320,8 @@ export class ReconciliationService {
       results: params.itemIds.map((id) => ({
         itemId: id,
         success: true,
+        newAreaId: params.areaId,
         newLocationId: params.locationId,
-        newBuildingId: params.buildingId,
       })),
     };
   }

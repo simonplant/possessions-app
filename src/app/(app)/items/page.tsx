@@ -1,6 +1,6 @@
 import { auth } from '@/lib/auth/config';
 import { db } from '@/db/client';
-import { items, buildings, containers, ItemState } from '@/db/schema';
+import { items, locations, containers, ItemState } from '@/db/schema';
 import { eq, ilike, and, or, notInArray, sql } from 'drizzle-orm';
 import Link from 'next/link';
 import { ExportButton } from './ExportButton';
@@ -25,8 +25,8 @@ export default async function ItemsPage({
     search?: string;
     state?: string;
     category?: string;
-    buildingId?: string;
     locationId?: string;
+    areaId?: string;
     containerId?: string;
     showArchived?: string;
   }>;
@@ -68,12 +68,12 @@ export default async function ItemsPage({
     conditions.push(eq(items.category, params.category));
   }
 
-  if (params.buildingId) {
-    conditions.push(eq(items.currentBuildingId, params.buildingId));
-  }
-
   if (params.locationId) {
     conditions.push(eq(items.currentLocationId, params.locationId));
+  }
+
+  if (params.areaId) {
+    conditions.push(eq(items.currentAreaId, params.areaId));
   }
 
   if (params.containerId) {
@@ -84,8 +84,8 @@ export default async function ItemsPage({
     where: and(...conditions),
     orderBy: (items, { desc }) => [desc(items.createdAt)],
     with: {
-      currentBuilding: true,
       currentLocation: true,
+      currentArea: true,
       currentContainer: true,
     },
   });
@@ -97,9 +97,9 @@ export default async function ItemsPage({
   const categories = [...new Set(allUserItems.map((i) => i.category).filter(Boolean))];
   const states = [...new Set(allUserItems.map((i) => i.state).filter(Boolean))];
 
-  const userBuildings = await db.query.buildings.findMany({
-    where: eq(buildings.userId, userId),
-    with: { locations: true },
+  const userLocations = await db.query.locations.findMany({
+    where: eq(locations.userId, userId),
+    with: { areas: true },
   });
 
   const userContainers = await db.query.containers.findMany({
@@ -115,8 +115,8 @@ export default async function ItemsPage({
         where: and(eq(items.userId, userId), eq(items.state, DRAFT_STATE)),
         orderBy: (items, { desc }) => [desc(items.createdAt)],
         with: {
-          currentBuilding: true,
           currentLocation: true,
+          currentArea: true,
           currentContainer: true,
         },
       })
@@ -220,22 +220,8 @@ export default async function ItemsPage({
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="border-l-2 border-blue-500 pl-3 space-y-2">
-                <p className="text-xs font-medium text-muted-foreground">Building Location</p>
+                <p className="text-xs font-medium text-muted-foreground">Location</p>
                 <div className="grid grid-cols-2 gap-2">
-                  <select
-                    name="buildingId"
-                    id="buildingId"
-                    defaultValue={params.buildingId || ''}
-                    className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-                  >
-                    <option value="">Any Building</option>
-                    {userBuildings.map((building) => (
-                      <option key={building.id} value={building.id}>
-                        {building.name}
-                      </option>
-                    ))}
-                  </select>
-
                   <select
                     name="locationId"
                     id="locationId"
@@ -243,11 +229,25 @@ export default async function ItemsPage({
                     className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                   >
                     <option value="">Any Location</option>
-                    {userBuildings
-                      .flatMap((building) => building.locations || [])
-                      .map((location) => (
-                        <option key={location.id} value={location.id}>
-                          {location.name}
+                    {userLocations.map((location) => (
+                      <option key={location.id} value={location.id}>
+                        {location.name}
+                      </option>
+                    ))}
+                  </select>
+
+                  <select
+                    name="areaId"
+                    id="areaId"
+                    defaultValue={params.areaId || ''}
+                    className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                  >
+                    <option value="">Any Area</option>
+                    {userLocations
+                      .flatMap((location) => location.areas || [])
+                      .map((area) => (
+                        <option key={area.id} value={area.id}>
+                          {area.name}
                         </option>
                       ))}
                   </select>
@@ -313,13 +313,13 @@ export default async function ItemsPage({
             </p>
           </CardHeader>
           <CardContent className="pt-0">
-            <ItemsList items={draftItems} buildings={userBuildings} containers={userContainers} />
+            <ItemsList items={draftItems} locations={userLocations} containers={userContainers} />
           </CardContent>
         </Card>
       )}
 
       {/* Items List */}
-      <ItemsList items={allItems} buildings={userBuildings} containers={userContainers} />
+      <ItemsList items={allItems} locations={userLocations} containers={userContainers} />
 
       {allItems.length === 0 && (
         <Card className="animate-fade-slide-up">

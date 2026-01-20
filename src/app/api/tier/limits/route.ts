@@ -17,16 +17,16 @@ export const GET = withAuth(async (_request, { userId }) => {
   const subscription = await stripeService.getUserSubscription(userId);
 
   // Get current counts
-  const [itemCount, propertyCount] = await Promise.all([
+  const [itemCount, locationCount] = await Promise.all([
     inventoryService.getUserItemCount(userId),
-    inventoryService.getUserBuildingCount(userId),
+    inventoryService.getUserLocationCount(userId),
   ]);
 
   const tierConfig = TIER_CONFIGS[subscription.tier];
 
   // Calculate limits info
   const itemLimit = tierConfig.itemLimit;
-  const propertyLimit = tierConfig.propertyLimit;
+  const locationLimit = tierConfig.propertyLimit;
 
   return NextResponse.json({
     tier: subscription.tier,
@@ -41,13 +41,13 @@ export const GET = withAuth(async (_request, { userId }) => {
         percentage: itemLimit === -1 ? 0 : Math.round((itemCount / itemLimit) * 100),
         canCreate: itemLimit === -1 || itemCount < itemLimit,
       },
-      properties: {
-        current: propertyCount,
-        limit: propertyLimit,
-        unlimited: propertyLimit === -1,
-        remaining: propertyLimit === -1 ? null : Math.max(0, propertyLimit - propertyCount),
-        percentage: propertyLimit === -1 ? 0 : Math.round((propertyCount / propertyLimit) * 100),
-        canCreate: propertyLimit === -1 || propertyCount < propertyLimit,
+      locations: {
+        current: locationCount,
+        limit: locationLimit,
+        unlimited: locationLimit === -1,
+        remaining: locationLimit === -1 ? null : Math.max(0, locationLimit - locationCount),
+        percentage: locationLimit === -1 ? 0 : Math.round((locationCount / locationLimit) * 100),
+        canCreate: locationLimit === -1 || locationCount < locationLimit,
       },
     },
     features: tierConfig.features,

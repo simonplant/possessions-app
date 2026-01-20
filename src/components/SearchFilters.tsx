@@ -28,13 +28,13 @@ import {
  * Filter state for search (D1-004)
  */
 export interface SearchFilterState {
-  buildingId?: string;
+  locationId?: string;
   category?: string;
   minValue?: number;
   maxValue?: number;
 }
 
-interface Building {
+interface Location {
   id: string;
   name: string;
 }
@@ -54,7 +54,7 @@ interface SearchFiltersProps {
  * SearchFilters component - Filter panel for search results (D1-004)
  *
  * Features:
- * - Filter by location (building)
+ * - Filter by location (homes, storage units, offices)
  * - Filter by category
  * - Filter by value range (min/max)
  * - Show active filter count badge
@@ -66,7 +66,7 @@ export function SearchFilters({
   activeFilterCount,
 }: SearchFiltersProps) {
   const [open, setOpen] = useState(false);
-  const [buildings, setBuildings] = useState<Building[]>([]);
+  const [locations, setLocations] = useState<Location[]>([]);
   const [categories, setCategories] = useState<CategoryStat[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -78,21 +78,21 @@ export function SearchFilters({
     setLocalFilters(filters);
   }, [filters]);
 
-  // Fetch buildings and categories when sheet opens
+  // Fetch locations and categories when sheet opens
   useEffect(() => {
     if (!open) return;
 
     async function fetchFilterOptions() {
       setIsLoading(true);
       try {
-        const [buildingsRes, categoriesRes] = await Promise.all([
-          fetch('/api/buildings'),
+        const [locationsRes, categoriesRes] = await Promise.all([
+          fetch('/api/locations'),
           fetch('/api/categories'),
         ]);
 
-        if (buildingsRes.ok) {
-          const data = await buildingsRes.json();
-          setBuildings(data.data || []);
+        if (locationsRes.ok) {
+          const data = await locationsRes.json();
+          setLocations(data.data || []);
         }
 
         if (categoriesRes.ok) {
@@ -111,7 +111,7 @@ export function SearchFilters({
 
   // Count active filters in local state
   const localFilterCount = [
-    localFilters.buildingId,
+    localFilters.locationId,
     localFilters.category,
     localFilters.minValue !== undefined,
     localFilters.maxValue !== undefined,
@@ -189,23 +189,23 @@ export function SearchFilters({
           {/* Location Filter */}
           <div className="space-y-2">
             <Label
-              htmlFor="building-filter"
+              htmlFor="location-filter"
               className="flex items-center gap-2 text-sm font-medium"
             >
               <Building2 className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
               Location
             </Label>
             <Select
-              value={localFilters.buildingId || '__all__'}
+              value={localFilters.locationId || '__all__'}
               onValueChange={(value) =>
                 value !== '__all__'
-                  ? setLocalFilters((prev) => ({ ...prev, buildingId: value }))
-                  : clearFilter('buildingId')
+                  ? setLocalFilters((prev) => ({ ...prev, locationId: value }))
+                  : clearFilter('locationId')
               }
               disabled={isLoading}
             >
               <SelectTrigger
-                id="building-filter"
+                id="location-filter"
                 className="min-h-[44px]"
                 aria-label="Select location to filter by"
               >
@@ -213,19 +213,19 @@ export function SearchFilters({
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="__all__">All locations</SelectItem>
-                {buildings.map((building) => (
-                  <SelectItem key={building.id} value={building.id}>
-                    {building.name}
+                {locations.map((location) => (
+                  <SelectItem key={location.id} value={location.id}>
+                    {location.name}
                   </SelectItem>
                 ))}
               </SelectContent>
             </Select>
-            {localFilters.buildingId && (
+            {localFilters.locationId && (
               <Button
                 variant="ghost"
                 size="sm"
                 className="h-8 px-2 text-xs text-muted-foreground hover:text-foreground"
-                onClick={() => clearFilter('buildingId')}
+                onClick={() => clearFilter('locationId')}
                 aria-label="Clear location filter"
               >
                 <X className="h-3 w-3 mr-1" aria-hidden="true" />
@@ -362,13 +362,13 @@ export function SearchFilters({
                 </Button>
               </div>
               <div className="flex flex-wrap gap-1" role="list" aria-label="Active filters">
-                {localFilters.buildingId && (
+                {localFilters.locationId && (
                   <Badge variant="secondary" className="gap-1" role="listitem">
                     <MapPin className="h-3 w-3" aria-hidden="true" />
-                    {buildings.find((b) => b.id === localFilters.buildingId)?.name ||
+                    {locations.find((l) => l.id === localFilters.locationId)?.name ||
                       'Location'}
                     <button
-                      onClick={() => clearFilter('buildingId')}
+                      onClick={() => clearFilter('locationId')}
                       className="ml-1 rounded-full hover:bg-muted p-0.5"
                       aria-label="Remove location filter"
                     >
@@ -449,17 +449,17 @@ interface ActiveFilterBadgesProps {
   filters: SearchFilterState;
   onClearFilter: (key: keyof SearchFilterState) => void;
   onClearAll: () => void;
-  buildings?: Building[];
+  locations?: Location[];
 }
 
 export function ActiveFilterBadges({
   filters,
   onClearFilter,
   onClearAll,
-  buildings = [],
+  locations = [],
 }: ActiveFilterBadgesProps) {
   const hasFilters =
-    filters.buildingId ||
+    filters.locationId ||
     filters.category ||
     filters.minValue !== undefined ||
     filters.maxValue !== undefined;
@@ -473,12 +473,12 @@ export function ActiveFilterBadges({
       aria-label="Active search filters"
     >
       <span className="text-sm text-muted-foreground">Filtered by:</span>
-      {filters.buildingId && (
+      {filters.locationId && (
         <Badge variant="secondary" className="gap-1 pr-1">
           <MapPin className="h-3 w-3" aria-hidden="true" />
-          {buildings.find((b) => b.id === filters.buildingId)?.name || 'Location'}
+          {locations.find((l) => l.id === filters.locationId)?.name || 'Location'}
           <button
-            onClick={() => onClearFilter('buildingId')}
+            onClick={() => onClearFilter('locationId')}
             className="ml-1 rounded-full hover:bg-muted p-0.5 min-w-[22px] min-h-[22px] flex items-center justify-center"
             aria-label="Remove location filter"
           >

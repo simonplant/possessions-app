@@ -36,8 +36,8 @@ export async function cleanDatabase() {
   await db.delete(schema.movingTasks);
   await db.delete(schema.movingProjects);
   await db.delete(schema.containers);
+  await db.delete(schema.areas);
   await db.delete(schema.locations);
-  await db.delete(schema.buildings);
   await db.delete(schema.users);
 }
 
@@ -72,39 +72,19 @@ export async function createTestUser(overrides?: Partial<typeof schema.users.$in
 }
 
 /**
- * Create a test building
- */
-export async function createTestBuilding(
-  userId: string,
-  overrides?: Partial<typeof schema.buildings.$inferInsert>
-) {
-  const db = getTestDb();
-  const [building] = await db
-    .insert(schema.buildings)
-    .values({
-      userId,
-      name: 'Test Building',
-      type: 'home',
-      ...overrides,
-    })
-    .returning();
-  return building;
-}
-
-/**
  * Create a test location
  */
 export async function createTestLocation(
-  buildingId: string,
+  userId: string,
   overrides?: Partial<typeof schema.locations.$inferInsert>
 ) {
   const db = getTestDb();
   const [location] = await db
     .insert(schema.locations)
     .values({
-      buildingId,
+      userId,
       name: 'Test Location',
-      type: 'room',
+      type: 'home',
       ...overrides,
     })
     .returning();
@@ -112,11 +92,31 @@ export async function createTestLocation(
 }
 
 /**
+ * Create a test area
+ */
+export async function createTestArea(
+  locationId: string,
+  overrides?: Partial<typeof schema.areas.$inferInsert>
+) {
+  const db = getTestDb();
+  const [area] = await db
+    .insert(schema.areas)
+    .values({
+      locationId,
+      name: 'Test Area',
+      type: 'room',
+      ...overrides,
+    })
+    .returning();
+  return area;
+}
+
+/**
  * Create a test container
  */
 export async function createTestContainer(
   userId: string,
-  buildingId: string,
+  locationId: string,
   overrides?: Partial<typeof schema.containers.$inferInsert>
 ) {
   const db = getTestDb();
@@ -124,7 +124,7 @@ export async function createTestContainer(
     .insert(schema.containers)
     .values({
       userId,
-      currentBuildingId: buildingId,
+      currentLocationId: locationId,
       name: 'Test Container',
       type: 'box',
       ...overrides,

@@ -575,19 +575,19 @@ describe('InsuranceService', () => {
         {
           id: 'item-1',
           currentValue: '1000',
-          currentBuilding: { name: 'Home' },
+          currentLocation: { name: 'Home' },
           insurance: [{ coveredValue: '1000' }],
         },
         {
           id: 'item-2',
           currentValue: '500',
-          currentBuilding: { name: 'Home' },
+          currentLocation: { name: 'Home' },
           insurance: [],
         },
         {
           id: 'item-3',
           currentValue: '250',
-          currentBuilding: { name: 'Office' },
+          currentLocation: { name: 'Office' },
           insurance: [{ coveredValue: '250' }],
         },
       ];
@@ -602,18 +602,18 @@ describe('InsuranceService', () => {
       expect(result.coveragePercent).toBe(71);
     });
 
-    it('groups values by building', async () => {
+    it('groups values by location', async () => {
       const mockItems = [
         {
           id: 'item-1',
           currentValue: '1000',
-          currentBuilding: { name: 'Home' },
+          currentLocation: { name: 'Home' },
           insurance: [{ coveredValue: '1000' }],
         },
         {
           id: 'item-2',
           currentValue: '500',
-          currentBuilding: { name: 'Office' },
+          currentLocation: { name: 'Office' },
           insurance: [],
         },
       ];
@@ -622,16 +622,16 @@ describe('InsuranceService', () => {
 
       const result = await service.calculateReplacementCost('user-1');
 
-      expect(result.byBuilding['Home']).toEqual({ total: 1000, covered: 1000 });
-      expect(result.byBuilding['Office']).toEqual({ total: 500, covered: 0 });
+      expect(result.byLocation['Home']).toEqual({ total: 1000, covered: 1000 });
+      expect(result.byLocation['Office']).toEqual({ total: 500, covered: 0 });
     });
 
-    it('handles items without building', async () => {
+    it('handles items without location', async () => {
       const mockItems = [
         {
           id: 'item-1',
           currentValue: '1000',
-          currentBuilding: null,
+          currentLocation: null,
           insurance: [],
         },
       ];
@@ -640,7 +640,7 @@ describe('InsuranceService', () => {
 
       const result = await service.calculateReplacementCost('user-1');
 
-      expect(result.byBuilding['No Building']).toEqual({ total: 1000, covered: 0 });
+      expect(result.byLocation['No Location']).toEqual({ total: 1000, covered: 0 });
     });
 
     it('returns 0 coverage percent when no items', async () => {
@@ -659,7 +659,7 @@ describe('InsuranceService', () => {
         {
           id: 'item-1',
           currentValue: '1000',
-          currentBuilding: { name: 'Home' },
+          currentLocation: { name: 'Home' },
           insurance: [{ coveredValue: null }],
         },
       ];
@@ -676,7 +676,7 @@ describe('InsuranceService', () => {
         {
           id: 'item-1',
           currentValue: '5000',
-          currentBuilding: { name: 'Home' },
+          currentLocation: { name: 'Home' },
           insurance: [{ coveredValue: '2500' }, { coveredValue: '2500' }],
         },
       ];
@@ -693,7 +693,7 @@ describe('InsuranceService', () => {
         {
           id: 'item-1',
           currentValue: '100.335',
-          currentBuilding: { name: 'Home' },
+          currentLocation: { name: 'Home' },
           insurance: [{ coveredValue: '50.775' }],
         },
       ];
@@ -724,9 +724,9 @@ describe('InsuranceService', () => {
         purchasePrice: '2500',
         aiExtractedData: { condition: 'Good', serialNumber: 'ABC123' },
         images: ['https://example.com/laptop.jpg'],
-        currentBuildingId: 'building-1',
-        currentBuilding: { name: 'Home' },
-        currentLocation: { name: 'Office' },
+        currentLocationId: 'location-1',
+        currentLocation: { name: 'Home' },
+        currentArea: { name: 'Office' },
         currentContainer: { name: 'Desk Drawer' },
         insurance: [{ id: 'ii-1', policyId: 'policy-1' }],
       },
@@ -740,9 +740,9 @@ describe('InsuranceService', () => {
         purchasePrice: null,
         aiExtractedData: null,
         images: [],
-        currentBuildingId: 'building-1',
-        currentBuilding: { name: 'Home' },
-        currentLocation: null,
+        currentLocationId: 'location-1',
+        currentLocation: { name: 'Home' },
+        currentArea: null,
         currentContainer: null,
         insurance: [],
       },
@@ -773,7 +773,7 @@ describe('InsuranceService', () => {
         purchaseDate: '2023-01-15',
         purchasePrice: 2500,
         condition: 'Good',
-        location: 'Home > Office > Desk Drawer',
+        area: 'Home > Office > Desk Drawer',
         images: ['https://example.com/laptop.jpg'],
         serialNumber: 'ABC123',
         insuranceStatus: 'covered',
@@ -803,36 +803,36 @@ describe('InsuranceService', () => {
       });
     });
 
-    it('generates location summary', async () => {
+    it('generates area summary', async () => {
       mockDb.query.items.findMany.mockResolvedValue(mockItemsData);
 
       const result = await service.generateInventoryReport('user-1');
 
-      expect(result.summary.byLocation['Home > Office > Desk Drawer']).toEqual({
+      expect(result.summary.byArea['Home > Office > Desk Drawer']).toEqual({
         count: 1,
         value: 2000,
       });
-      expect(result.summary.byLocation['Home']).toEqual({
+      expect(result.summary.byArea['Home']).toEqual({
         count: 1,
         value: 1500,
       });
     });
 
-    it('filters by buildingId', async () => {
+    it('filters by locationId', async () => {
       mockDb.query.items.findMany.mockResolvedValue(mockItemsData);
 
       const result = await service.generateInventoryReport('user-1', {
-        buildingId: 'building-1',
+        locationId: 'location-1',
       });
 
       expect(result.totalItems).toBe(2);
     });
 
-    it('filters by buildingId excludes non-matching', async () => {
+    it('filters by locationId excludes non-matching', async () => {
       mockDb.query.items.findMany.mockResolvedValue(mockItemsData);
 
       const result = await service.generateInventoryReport('user-1', {
-        buildingId: 'building-other',
+        locationId: 'location-other',
       });
 
       expect(result.totalItems).toBe(0);
@@ -846,7 +846,7 @@ describe('InsuranceService', () => {
           name: 'Couch',
           category: 'Furniture',
           currentValue: '800',
-          currentBuilding: { name: 'Home' },
+          currentLocation: { name: 'Home' },
           insurance: [],
         },
       ];
@@ -889,8 +889,8 @@ describe('InsuranceService', () => {
           id: 'item-1',
           name: 'Lost Item',
           currentValue: '100',
-          currentBuilding: null,
           currentLocation: null,
+          currentArea: null,
           currentContainer: null,
           insurance: [],
         },
@@ -900,7 +900,7 @@ describe('InsuranceService', () => {
 
       const result = await service.generateInventoryReport('user-1');
 
-      expect(result.items[0].location).toBe('Unknown');
+      expect(result.items[0].area).toBe('Unknown');
     });
 
     it('handles items without aiExtractedData', async () => {
@@ -910,7 +910,7 @@ describe('InsuranceService', () => {
           name: 'Basic Item',
           currentValue: '100',
           aiExtractedData: null,
-          currentBuilding: { name: 'Home' },
+          currentLocation: { name: 'Home' },
           insurance: [],
         },
       ];
@@ -930,7 +930,7 @@ describe('InsuranceService', () => {
           name: 'Mystery Item',
           category: null,
           currentValue: '100',
-          currentBuilding: { name: 'Home' },
+          currentLocation: { name: 'Home' },
           insurance: [],
         },
       ];
@@ -952,8 +952,8 @@ describe('InsuranceService', () => {
           name: 'Expensive Electronics',
           category: 'Electronics',
           currentValue: '5000',
-          currentBuildingId: 'building-1',
-          currentBuilding: { name: 'Home' },
+          currentLocationId: 'location-1',
+          currentLocation: { name: 'Home' },
           insurance: [{ policyId: 'policy-1' }],
         },
         {
@@ -961,8 +961,8 @@ describe('InsuranceService', () => {
           name: 'Cheap Electronics',
           category: 'Electronics',
           currentValue: '50',
-          currentBuildingId: 'building-1',
-          currentBuilding: { name: 'Home' },
+          currentLocationId: 'location-1',
+          currentLocation: { name: 'Home' },
           insurance: [],
         },
       ];
@@ -970,7 +970,7 @@ describe('InsuranceService', () => {
       mockDb.query.items.findMany.mockResolvedValue(items);
 
       const result = await service.generateInventoryReport('user-1', {
-        buildingId: 'building-1',
+        locationId: 'location-1',
         categoryFilter: 'Electronics',
         minValue: 100,
         policyId: 'policy-1',
@@ -986,14 +986,14 @@ describe('InsuranceService', () => {
           id: 'item-1',
           name: 'Item 1',
           currentValue: '100.333',
-          currentBuilding: { name: 'Home' },
+          currentLocation: { name: 'Home' },
           insurance: [],
         },
         {
           id: 'item-2',
           name: 'Item 2',
           currentValue: '100.339',
-          currentBuilding: { name: 'Home' },
+          currentLocation: { name: 'Home' },
           insurance: [],
         },
       ];

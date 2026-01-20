@@ -13,8 +13,8 @@ export default async function DraftsPage() {
   const drafts = await db.query.items.findMany({
     where: and(eq(items.userId, session.user.id), eq(items.state, ItemState.DRAFT)),
     with: {
-      currentBuilding: true,
       currentLocation: true,
+      currentArea: true,
       currentContainer: true,
     },
     orderBy: [desc(items.createdAt)],
@@ -40,11 +40,11 @@ export default async function DraftsPage() {
       createdAt: draft.createdAt.toISOString(),
       isOld: draft.createdAt < sevenDaysAgo,
       daysOld: Math.floor((nowMs - draft.createdAt.getTime()) / (1000 * 60 * 60 * 24)),
-      currentBuilding: draft.currentBuilding
-        ? { id: draft.currentBuilding.id, name: draft.currentBuilding.name }
-        : null,
       currentLocation: draft.currentLocation
         ? { id: draft.currentLocation.id, name: draft.currentLocation.name }
+        : null,
+      currentArea: draft.currentArea
+        ? { id: draft.currentArea.id, name: draft.currentArea.name }
         : null,
       currentContainer: draft.currentContainer
         ? { id: draft.currentContainer.id, name: draft.currentContainer.name }

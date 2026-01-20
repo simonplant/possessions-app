@@ -45,7 +45,7 @@ const mockProperties: BatchReviewProperty[] = [
   {
     id: 'prop-1',
     name: 'Home',
-    locations: [
+    areas: [
       { id: 'loc-1', name: 'Living Room' },
       { id: 'loc-2', name: 'Kitchen' },
     ],
@@ -53,7 +53,7 @@ const mockProperties: BatchReviewProperty[] = [
   {
     id: 'prop-2',
     name: 'Office',
-    locations: [{ id: 'loc-3', name: 'Desk Area' }],
+    areas: [{ id: 'loc-3', name: 'Desk Area' }],
   },
 ];
 
@@ -163,10 +163,10 @@ describe('BatchReviewScreen', () => {
           items={mockItems}
           properties={mockProperties}
           initialLocation={{
-            buildingId: 'prop-1',
-            buildingName: 'Home',
-            locationId: 'loc-1',
-            locationName: 'Living Room',
+            locationId: 'prop-1',
+            locationName: 'Home',
+            areaId: 'loc-1',
+            areaName: 'Living Room',
           }}
           onSave={mockOnSave}
           onCancel={mockOnCancel}
@@ -193,7 +193,7 @@ describe('BatchReviewScreen', () => {
       });
     });
 
-    it('shows property dropdown in location picker', async () => {
+    it('shows location dropdown in location picker', async () => {
       render(
         <BatchReviewScreen
           items={mockItems}
@@ -206,7 +206,7 @@ describe('BatchReviewScreen', () => {
       fireEvent.click(screen.getByRole('button', { name: /Set location for all items/i }));
 
       await waitFor(() => {
-        expect(screen.getByLabelText('Property')).toBeInTheDocument();
+        expect(screen.getByLabelText('Location')).toBeInTheDocument();
       });
     });
 

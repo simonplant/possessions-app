@@ -35,7 +35,7 @@ AI-first items are in `aishore/plan/backlog.json` (items prefixed with `AI-`).
 
 ### Completed Features
 
-✅ **Core Schema**: buildings → locations → containers → items with history tracking
+✅ **Core Schema**: locations → areas → containers → items with history tracking
 ✅ **Moving Workflow**: Project and task management for moves
 ✅ **API Layer**: 158 RESTful endpoints with authentication
 ✅ **UI Pages**: 44 pages covering inventory, analytics, insurance, and workflows
@@ -80,11 +80,11 @@ AI-first items are in `aishore/plan/backlog.json` (items prefixed with `AI-`).
 ### Core Hierarchy
 
 ```
-User → Building → Location → Item
-                         ↓
-                   Container → Item
-                         ↓
-                  ItemHistory (audit log)
+User → Location → Area → Item
+                    ↓
+              Container → Item
+                    ↓
+             ItemHistory (audit log)
 
 MovingProject → MovingTask
 InsurancePolicy → PolicyItem
@@ -95,8 +95,8 @@ Item → Valuation (history)
 
 **Core Inventory:**
 - **users** - User accounts, authentication, and subscription info
-- **buildings** - Homes, storage units, offices (unified)
-- **locations** - Fixed areas within buildings (rooms, zones, shelves)
+- **locations** - Homes, storage units, offices (unified)
+- **areas** - Fixed areas within locations (rooms, zones, shelves)
 - **containers** - Movable storage units (boxes, bins, suitcases)
 - **items** - Possessions with state tracking
 - **item_history** - Immutable event log (append-only)
@@ -136,7 +136,7 @@ Item → Valuation (history)
 - **DRAFT** - Item saved with minimal data, needs completion (photo-only capture)
 - **ACTIVE** - Item is accessible in known location
 - **PACKED** - Item is inside a closed container
-- **IN_TRANSIT** - Item is moving between buildings
+- **IN_TRANSIT** - Item is moving between locations
 - **STORED** - Item is in long-term storage
 - **LOANED** - Item is temporarily assigned to a person
 - **LISTED** - Item is listed for sale
@@ -154,7 +154,7 @@ Item → Valuation (history)
 Services handle all business logic (47 services):
 
 **Core Inventory:**
-- **InventoryService** - Buildings, locations, containers, items CRUD
+- **InventoryService** - Locations, areas, containers, items CRUD
 - **HistoryService** - Immutable event logging ("Truth Over Time")
 - **MovingService** - Moving projects and tasks
 - **PhotoService** - Photo upload and management
@@ -237,8 +237,8 @@ Next.js API routes act as API Gateway with 158 endpoints:
 
 **Core Resources:**
 
-- `/api/buildings` - Building CRUD, `/api/buildings/[id]/locations` - Nested locations
-- `/api/locations/[id]` - Location management
+- `/api/locations` - Location CRUD, `/api/locations/[id]/areas` - Nested areas
+- `/api/areas/[id]` - Area management
 - `/api/containers` - Container CRUD, batch-create, seal/unseal, move
 - `/api/items` - Item CRUD, bulk operations
 - `/api/categories` - Category management
@@ -313,7 +313,7 @@ Next.js API routes act as API Gateway with 158 endpoints:
 
 **Public API (v1):**
 
-- `/api/v1/buildings`, `/containers`, `/items`, `/locations` - External API
+- `/api/v1/locations`, `/areas`, `/containers`, `/items` - External API
 - `/api/v1/openapi` - OpenAPI specification
 
 **Utilities:**
@@ -523,7 +523,7 @@ The `aishore/plan/` directory contains the prioritized backlog:
 
 ```typescript
 await inventoryService.createItemWithHistory({
-  itemData: { name, currentBuildingId, state: 'ACTIVE', ... },
+  itemData: { name, currentLocationId, state: 'ACTIVE', ... },
   actorId: session.user.id,
   evidencePhotoUrl: 'https://...',
 });
@@ -534,8 +534,8 @@ await inventoryService.createItemWithHistory({
 ```typescript
 await inventoryService.moveItem({
   itemId,
-  toBuildingId,
   toLocationId,
+  toAreaId,
   actorId: session.user.id,
   evidencePhotoUrl: 'https://...',
   notes: 'Moved for renovation',
@@ -684,7 +684,7 @@ scripts/                    # Project-specific scripts
 src/
 ├── app/
 │   ├── (app)/              # Authenticated pages (37 pages)
-│   │   ├── buildings/      # Buildings UI
+│   │   ├── locations/      # Locations UI (including areas)
 │   │   ├── containers/     # Containers UI (including quick-create)
 │   │   ├── items/          # Items UI
 │   │   ├── search/         # Search page
@@ -702,9 +702,9 @@ src/
 │   │   ├── error.tsx       # Page-level error boundary
 │   │   └── __tests__/      # Page tests
 │   ├── api/                # API routes (158 endpoints)
-│   │   ├── buildings/      # Buildings endpoints
-│   │   ├── containers/     # Containers (CRUD, batch, seal/unseal)
 │   │   ├── locations/      # Locations endpoints
+│   │   ├── areas/          # Areas endpoints
+│   │   ├── containers/     # Containers (CRUD, batch, seal/unseal)
 │   │   ├── items/          # Items (CRUD, workflows, bulk)
 │   │   ├── moves/          # Moving endpoints
 │   │   ├── tasks/          # Task endpoints
@@ -740,7 +740,7 @@ src/
 │   ├── BiometricGate.tsx   # Biometric auth gate
 │   ├── BiometricLockScreen.tsx # Biometric lock UI
 │   ├── CategoryPicker.tsx  # Category selection
-│   ├── LocationPicker.tsx  # Location selection
+│   ├── AreaPicker.tsx      # Area selection (within locations)
 │   ├── ContainerCard.tsx   # Container display card
 │   ├── ContainerLabel.tsx  # Container label printing
 │   ├── ItemCard.tsx        # Item display card

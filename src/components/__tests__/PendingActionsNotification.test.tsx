@@ -47,7 +47,7 @@ const mockPendingActions = [
     id: 'action-2',
     actionType: 'MOVE_ITEM' as const,
     status: 'PENDING' as const,
-    data: { itemName: 'Coffee Table', toBuildingId: 'building-123' },
+    data: { itemName: 'Coffee Table', toLocationId: 'building-123' },
     agentMessage: 'Move coffee table to the garage',
     createdAt: new Date().toISOString(),
     expiresAt: new Date(Date.now() + 6 * 60 * 60 * 1000).toISOString(), // 6 hours from now

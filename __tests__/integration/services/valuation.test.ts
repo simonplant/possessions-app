@@ -9,7 +9,7 @@ import { drizzle } from 'drizzle-orm/postgres-js';
 import postgres from 'postgres';
 import { ValuationService } from '@/services/valuation';
 import * as schema from '@/db/schema';
-import { users, items, buildings, valuations } from '@/db/schema';
+import { users, items, locations, valuations } from '@/db/schema';
 import { eq, like, inArray } from 'drizzle-orm';
 
 // Unique prefix for this test run to avoid conflicts with parallel tests
@@ -20,7 +20,7 @@ describe('ValuationService', () => {
   let connection: ReturnType<typeof postgres>;
   let valuationService: ValuationService;
   let testUserId: string;
-  let testBuildingId: string;
+  let testLocationId: string;
   let testItemId: string;
 
   beforeAll(async () => {
@@ -48,7 +48,7 @@ describe('ValuationService', () => {
 
       // Delete in order respecting foreign keys
       await db.delete(items).where(like(items.userId, `${TEST_PREFIX}%`));
-      await db.delete(buildings).where(like(buildings.userId, `${TEST_PREFIX}%`));
+      await db.delete(locations).where(like(locations.userId, `${TEST_PREFIX}%`));
       await db.delete(users).where(like(users.id, `${TEST_PREFIX}%`));
     } catch {
       // Ignore cleanup errors - test DB will be reset anyway
@@ -65,16 +65,16 @@ describe('ValuationService', () => {
       name: 'Test User',
     });
 
-    // Create test building
-    const [building] = await db
-      .insert(buildings)
+    // Create test location
+    const [location] = await db
+      .insert(locations)
       .values({
         userId: testUserId,
-        name: 'Test Building',
+        name: 'Test Location',
         type: 'home',
       })
       .returning();
-    testBuildingId = building.id;
+    testLocationId = location.id;
 
     // Create test item
     const [item] = await db
@@ -82,7 +82,7 @@ describe('ValuationService', () => {
       .values({
         userId: testUserId,
         name: 'Test Item',
-        currentBuildingId: testBuildingId,
+        currentLocationId: testLocationId,
         value: '1000.00',
         currentValue: '1000.00',
         state: 'ACTIVE',
@@ -300,14 +300,14 @@ describe('ValuationService', () => {
       await db.insert(items).values({
         userId: testUserId,
         name: 'Item 2',
-        currentBuildingId: testBuildingId,
+        currentLocationId: testLocationId,
         currentValue: '500.00',
         state: 'ACTIVE',
       });
       await db.insert(items).values({
         userId: testUserId,
         name: 'Item 3',
-        currentBuildingId: testBuildingId,
+        currentLocationId: testLocationId,
         currentValue: '2500.00',
         state: 'ACTIVE',
       });

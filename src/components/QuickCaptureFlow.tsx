@@ -35,8 +35,8 @@ interface QuickCaptureFlowProps {
   isOpen: boolean;
   onClose: () => void;
   onSuccess?: (itemId: string) => void;
-  defaultBuildingId?: string;
   defaultLocationId?: string;
+  defaultAreaId?: string;
 }
 
 type FlowState = 'camera' | 'analyzing' | 'confirm' | 'saving' | 'success' | 'offline-queued';
@@ -59,8 +59,8 @@ export function QuickCaptureFlow({
   isOpen,
   onClose,
   onSuccess,
-  defaultBuildingId,
   defaultLocationId,
+  defaultAreaId,
 }: QuickCaptureFlowProps) {
   const router = useRouter();
   const [flowState, setFlowState] = useState<FlowState>('camera');
@@ -129,7 +129,7 @@ export function QuickCaptureFlow({
         // Check if online
         if (!navigator.onLine) {
           // Queue for later
-          await queueOfflineCapture(finalData, defaultBuildingId, defaultLocationId);
+          await queueOfflineCapture(finalData, defaultLocationId, defaultAreaId);
           setFlowState('offline-queued');
           return;
         }
@@ -175,7 +175,7 @@ export function QuickCaptureFlow({
       };
       reader.readAsDataURL(file);
     },
-    [onClose, defaultBuildingId, defaultLocationId]
+    [onClose, defaultLocationId, defaultAreaId]
   );
 
   const handleConfirm = useCallback(async () => {
@@ -211,8 +211,8 @@ export function QuickCaptureFlow({
           subCategory: detectedItem.subCategory,
           value: detectedItem.estimatedValue,
           condition: detectedItem.condition,
-          currentBuildingId: defaultBuildingId,
           currentLocationId: defaultLocationId,
+          currentAreaId: defaultAreaId,
           images: imageUrl ? [imageUrl] : [],
           aiExtractedData: {
             ...detectedItem,
@@ -244,7 +244,7 @@ export function QuickCaptureFlow({
       setError(err instanceof Error ? err.message : 'Failed to save item');
       setFlowState('confirm');
     }
-  }, [detectedItem, capturedImage, defaultBuildingId, defaultLocationId, onSuccess]);
+  }, [detectedItem, capturedImage, defaultLocationId, defaultAreaId, onSuccess]);
 
   const handleEdit = useCallback(() => {
     // Navigate to full edit form with pre-filled data
@@ -375,7 +375,7 @@ export function QuickCaptureFlow({
                 </div>
               )}
 
-              {(defaultBuildingId || defaultLocationId) && (
+              {(defaultLocationId || defaultAreaId) && (
                 <div className="flex items-center gap-2 text-sm">
                   <MapPin className="h-4 w-4 text-muted-foreground" />
                   <span className="text-muted-foreground">Will be saved to current location</span>
@@ -499,8 +499,8 @@ export function QuickCaptureFlow({
  */
 async function queueOfflineCapture(
   imageData: string,
-  buildingId?: string,
-  locationId?: string
+  locationId?: string,
+  areaId?: string
 ): Promise<void> {
   try {
     // Dynamic import to avoid SSR issues
@@ -513,8 +513,8 @@ async function queueOfflineCapture(
 
     await db.pendingCaptures.add({
       imageData,
-      buildingId,
       locationId,
+      areaId,
       capturedAt: new Date().toISOString(),
       status: 'pending',
     });

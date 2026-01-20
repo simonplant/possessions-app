@@ -39,10 +39,10 @@ interface UpdateChain {
  * chained method calls like select().from().where().limit()
  */
 function createMockDb(options: {
-  locationResult?: unknown[];
+  areaResult?: unknown[];
   itemsResult?: unknown[];
 } = {}) {
-  const { locationResult = [], itemsResult = [] } = options;
+  const { areaResult = [], itemsResult = [] } = options;
 
   // Track call count to return different results for location vs items queries
   let selectCallCount = 0;
@@ -70,9 +70,9 @@ function createMockDb(options: {
   return {
     select: jest.fn(() => {
       selectCallCount++;
-      // First select is for location check (if location update), second is for items
-      if (selectCallCount === 1 && locationResult.length > 0) {
-        return createSelectChain(locationResult);
+      // First select is for area check (if area update), second is for items
+      if (selectCallCount === 1 && areaResult.length > 0) {
+        return createSelectChain(areaResult);
       }
       return createSelectChain(itemsResult);
     }),
@@ -112,28 +112,28 @@ describe('BulkEditService', () => {
         expect(result.results[0].error).toBe('No changes specified');
       });
 
-      it('validates location exists when changing location', async () => {
-        // Location query returns empty (not found)
-        const mockDb = createMockDb({ locationResult: [] });
+      it('validates area exists when changing area', async () => {
+        // Area query returns empty (not found)
+        const mockDb = createMockDb({ areaResult: [] });
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const service = new BulkEditService(mockDb as any);
 
         const result = await service.bulkUpdate(
           ['item-1'],
-          { currentLocationId: 'invalid-location' },
+          { currentAreaId: 'invalid-area' },
           userId
         );
 
         expect(result.successCount).toBe(0);
         expect(result.failureCount).toBe(1);
-        expect(result.results[0].error).toBe('Invalid location ID');
+        expect(result.results[0].error).toBe('Invalid area ID');
       });
     });
 
     describe('ownership validation', () => {
       it('fails for items not found', async () => {
         const mockDb = createMockDb({
-          locationResult: [{ buildingId: 'building-1' }],
+          areaResult: [{ locationId: 'location-1' }],
           itemsResult: [], // Items not found
         });
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -141,7 +141,7 @@ describe('BulkEditService', () => {
 
         const result = await service.bulkUpdate(
           ['item-1', 'item-2'],
-          { currentLocationId: 'location-1' },
+          { currentAreaId: 'area-1' },
           userId
         );
 
@@ -152,14 +152,14 @@ describe('BulkEditService', () => {
 
       it('fails for items not owned by user', async () => {
         const mockDb = createMockDb({
-          locationResult: [{ buildingId: 'building-1' }],
+          areaResult: [{ locationId: 'location-1' }],
           itemsResult: [
             {
               id: 'item-1',
               userId: 'different-user',
               category: 'Books',
+              currentAreaId: null,
               currentLocationId: null,
-              currentBuildingId: null,
               aiExtractedData: null,
             },
           ],
@@ -169,7 +169,7 @@ describe('BulkEditService', () => {
 
         const result = await service.bulkUpdate(
           ['item-1'],
-          { currentLocationId: 'location-1' },
+          { currentAreaId: 'area-1' },
           userId
         );
 
@@ -183,8 +183,8 @@ describe('BulkEditService', () => {
         id: 'item-1',
         userId: 'user-123',
         category: 'Books',
+        currentAreaId: 'old-area',
         currentLocationId: 'old-location',
-        currentBuildingId: 'old-building',
         aiExtractedData: { tags: ['old-tag'] },
       };
 
@@ -200,9 +200,9 @@ describe('BulkEditService', () => {
         expect(result.undoOperationId).toBe('undo-op-1');
       });
 
-      it('successfully updates location', async () => {
+      it('successfully updates area', async () => {
         const mockDb = createMockDb({
-          locationResult: [{ buildingId: 'new-building' }],
+          areaResult: [{ locationId: 'new-location' }],
           itemsResult: [mockItem],
         });
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -210,7 +210,7 @@ describe('BulkEditService', () => {
 
         const result = await service.bulkUpdate(
           ['item-1'],
-          { currentLocationId: 'new-location' },
+          { currentAreaId: 'new-area' },
           userId
         );
 
@@ -236,7 +236,7 @@ describe('BulkEditService', () => {
 
       it('returns undo operation ID', async () => {
         const mockDb = createMockDb({
-          locationResult: [{ buildingId: 'new-building' }],
+          areaResult: [{ locationId: 'new-location' }],
           itemsResult: [mockItem],
         });
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -244,7 +244,7 @@ describe('BulkEditService', () => {
 
         const result = await service.bulkUpdate(
           ['item-1'],
-          { currentLocationId: 'new-location' },
+          { currentAreaId: 'new-area' },
           userId,
           actorId
         );
@@ -260,16 +260,16 @@ describe('BulkEditService', () => {
           id: 'item-1',
           userId: 'user-123',
           category: 'Books',
+          currentAreaId: null,
           currentLocationId: null,
-          currentBuildingId: null,
           aiExtractedData: null,
         };
         const wrongOwnerItem = {
           id: 'item-2',
           userId: 'other-user',
           category: 'Books',
+          currentAreaId: null,
           currentLocationId: null,
-          currentBuildingId: null,
           aiExtractedData: null,
         };
 
@@ -305,20 +305,20 @@ describe('BulkEditService', () => {
   describe('BulkUpdateChanges type', () => {
     it('accepts valid change combinations', () => {
       const categoryOnly: BulkUpdateChanges = { category: 'Electronics' };
-      const locationOnly: BulkUpdateChanges = { currentLocationId: 'loc-1' };
+      const areaOnly: BulkUpdateChanges = { currentAreaId: 'area-1' };
       const tagsOnly: BulkUpdateChanges = { tags: ['tag1', 'tag2'] };
       const allChanges: BulkUpdateChanges = {
         category: 'Electronics',
-        currentLocationId: 'loc-1',
+        currentAreaId: 'area-1',
         tags: ['tag1'],
       };
 
       // Type checks - these would fail at compile time if types are wrong
       expect(categoryOnly.category).toBe('Electronics');
-      expect(locationOnly.currentLocationId).toBe('loc-1');
+      expect(areaOnly.currentAreaId).toBe('area-1');
       expect(tagsOnly.tags).toEqual(['tag1', 'tag2']);
       expect(allChanges.category).toBeDefined();
-      expect(allChanges.currentLocationId).toBeDefined();
+      expect(allChanges.currentAreaId).toBeDefined();
       expect(allChanges.tags).toBeDefined();
     });
   });

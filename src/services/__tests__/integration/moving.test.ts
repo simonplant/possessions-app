@@ -10,7 +10,7 @@ import {
   cleanDatabase,
   closeTestDb,
   createTestUser,
-  createTestBuilding,
+  createTestLocation,
 } from '@/lib/test-utils/database';
 
 describe('MovingService', () => {
@@ -34,15 +34,15 @@ describe('MovingService', () => {
 
   describe('Moving Project Operations', () => {
     it('should create a moving project', async () => {
-      const fromBuilding = await createTestBuilding(testUserId, { name: 'Old Home' });
-      const toBuilding = await createTestBuilding(testUserId, { name: 'New Home' });
+      const fromLocation = await createTestLocation(testUserId, { name: 'Old Home' });
+      const toLocation = await createTestLocation(testUserId, { name: 'New Home' });
 
       const project = await service.createProject({
         userId: testUserId,
         name: 'Move to Seattle',
         description: 'Moving across the country',
-        fromBuildingId: fromBuilding.id,
-        toBuildingId: toBuilding.id,
+        fromLocationId: fromLocation.id,
+        toLocationId: toLocation.id,
         moveDate: '2026-02-15',
         status: 'planning',
       });
@@ -51,8 +51,8 @@ describe('MovingService', () => {
         userId: testUserId,
         name: 'Move to Seattle',
         description: 'Moving across the country',
-        fromBuildingId: fromBuilding.id,
-        toBuildingId: toBuilding.id,
+        fromLocationId: fromLocation.id,
+        toLocationId: toLocation.id,
         moveDate: '2026-02-15',
         status: 'planning',
         isArchived: false,
@@ -444,7 +444,7 @@ describe('MovingService', () => {
       expect(taskTitles).toContain('Research moving companies');
       expect(taskTitles).toContain('Order packing supplies');
       expect(taskTitles).toContain('Schedule utility disconnection');
-      expect(taskTitles).toContain('Deep clean old building');
+      expect(taskTitles).toContain('Deep clean old property');
     });
   });
 
@@ -530,14 +530,14 @@ describe('MovingService', () => {
   describe('Realistic Moving Workflow', () => {
     it('should support a complete moving workflow lifecycle', async () => {
       // 1. Create project in planning stage
-      const fromHome = await createTestBuilding(testUserId, { name: 'Old Home' });
-      const toHome = await createTestBuilding(testUserId, { name: 'New Home' });
+      const oldHome = await createTestLocation(testUserId, { name: 'Old Home' });
+      const newHome = await createTestLocation(testUserId, { name: 'New Home' });
 
       const project = await service.createProjectWithDefaultTasks({
         userId: testUserId,
         name: 'Move to New City',
-        fromBuildingId: fromHome.id,
-        toBuildingId: toHome.id,
+        fromLocationId: oldHome.id,
+        toLocationId: newHome.id,
         moveDate: '2026-03-01',
       });
 

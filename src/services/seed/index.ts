@@ -1,6 +1,6 @@
 import { Database } from '@/db/client';
-import { buildings } from '@/db/schema/buildings';
 import { locations } from '@/db/schema/locations';
+import { areas } from '@/db/schema/areas';
 import { containers } from '@/db/schema/containers';
 import { items, ItemState } from '@/db/schema/items';
 import { itemHistory, ItemEventType } from '@/db/schema/item-history';
@@ -18,14 +18,14 @@ function formatDateString(date: Date): string {
  *
  * Provides self-contained demo data for testing and demos.
  * Creates realistic items across multiple categories with proper
- * building/location/container hierarchy.
+ * location/area/container hierarchy.
  */
 export class SeedService {
   constructor(private db: Database) {}
 
   /**
    * Seed demo data for a user
-   * Creates 2 properties with multiple locations, containers, and items
+   * Creates 2 locations with multiple areas, containers, and items
    * spanning various states (ACTIVE, PACKED, STORED, LOANED)
    *
    * @param userId - User ID to create seed data for
@@ -34,37 +34,37 @@ export class SeedService {
   async seedDemoData(userId: string): Promise<SeedResult> {
     const startTime = Date.now();
 
-    // Create buildings
-    const [home, storageUnit] = await this.createBuildings(userId);
+    // Create locations
+    const [home, storageUnit] = await this.createLocations(userId);
 
-    // Create locations for each building
-    const homeLocations = await this.createHomeLocations(home.id);
-    const storageLocations = await this.createStorageLocations(storageUnit.id);
+    // Create areas for each location
+    const homeAreas = await this.createHomeAreas(home.id);
+    const storageAreas = await this.createStorageAreas(storageUnit.id);
 
     // Create containers
     const containerResults = await this.createContainers(
       userId,
       home.id,
       storageUnit.id,
-      homeLocations,
-      storageLocations
+      homeAreas,
+      storageAreas
     );
 
-    // Create items across various states and locations
+    // Create items across various states and areas
     const itemResults = await this.createItems(
       userId,
       home.id,
       storageUnit.id,
-      homeLocations,
-      storageLocations,
+      homeAreas,
+      storageAreas,
       containerResults
     );
 
     const elapsedMs = Date.now() - startTime;
 
     return {
-      buildings: 2,
-      locations: homeLocations.length + storageLocations.length,
+      locations: 2,
+      areas: homeAreas.length + storageAreas.length,
       containers: containerResults.length,
       items: itemResults.length,
       elapsedMs,
@@ -83,17 +83,17 @@ export class SeedService {
     await this.db.delete(items).where(eq(items.userId, userId));
     await this.db.delete(containers).where(eq(containers.userId, userId));
 
-    // Delete locations for user's buildings
-    const userBuildings = await this.db
-      .select({ id: buildings.id })
-      .from(buildings)
-      .where(eq(buildings.userId, userId));
+    // Delete areas for user's locations
+    const userLocations = await this.db
+      .select({ id: locations.id })
+      .from(locations)
+      .where(eq(locations.userId, userId));
 
-    for (const building of userBuildings) {
-      await this.db.delete(locations).where(eq(locations.buildingId, building.id));
+    for (const location of userLocations) {
+      await this.db.delete(areas).where(eq(areas.locationId, location.id));
     }
 
-    await this.db.delete(buildings).where(eq(buildings.userId, userId));
+    await this.db.delete(locations).where(eq(locations.userId, userId));
 
     // Re-seed with demo data
     return this.seedDemoData(userId);
@@ -104,17 +104,17 @@ export class SeedService {
    */
   async hasSeedData(userId: string): Promise<boolean> {
     const result = await this.db
-      .select({ id: buildings.id })
-      .from(buildings)
-      .where(eq(buildings.userId, userId))
+      .select({ id: locations.id })
+      .from(locations)
+      .where(eq(locations.userId, userId))
       .limit(1);
     return result.length > 0;
   }
 
   // ============ Private Methods ============
 
-  private async createBuildings(userId: string) {
-    const buildingsData = [
+  private async createLocations(userId: string) {
+    const locationsData = [
       {
         userId,
         name: 'Home',
@@ -135,44 +135,44 @@ export class SeedService {
       },
     ];
 
-    const results = await this.db.insert(buildings).values(buildingsData).returning();
+    const results = await this.db.insert(locations).values(locationsData).returning();
     return results;
   }
 
-  private async createHomeLocations(buildingId: string) {
-    const locationsData = [
-      { buildingId, name: 'Living Room', type: 'room', floor: '1' },
-      { buildingId, name: 'Master Bedroom', type: 'room', floor: '2' },
-      { buildingId, name: 'Kitchen', type: 'room', floor: '1' },
-      { buildingId, name: 'Garage', type: 'room', floor: '1' },
-      { buildingId, name: 'Home Office', type: 'room', floor: '2' },
-      { buildingId, name: 'Guest Bedroom', type: 'room', floor: '2' },
+  private async createHomeAreas(locationId: string) {
+    const areasData = [
+      { locationId, name: 'Living Room', type: 'room', floor: '1' },
+      { locationId, name: 'Master Bedroom', type: 'room', floor: '2' },
+      { locationId, name: 'Kitchen', type: 'room', floor: '1' },
+      { locationId, name: 'Garage', type: 'room', floor: '1' },
+      { locationId, name: 'Home Office', type: 'room', floor: '2' },
+      { locationId, name: 'Guest Bedroom', type: 'room', floor: '2' },
     ];
 
-    return this.db.insert(locations).values(locationsData).returning();
+    return this.db.insert(areas).values(areasData).returning();
   }
 
-  private async createStorageLocations(buildingId: string) {
-    const locationsData = [
-      { buildingId, name: 'Front Section', type: 'zone', description: 'Near door, easy access' },
-      { buildingId, name: 'Back Wall', type: 'zone', description: 'Large items storage' },
-      { buildingId, name: 'Left Shelf', type: 'shelf', description: '3-tier metal shelving' },
+  private async createStorageAreas(locationId: string) {
+    const areasData = [
+      { locationId, name: 'Front Section', type: 'zone', description: 'Near door, easy access' },
+      { locationId, name: 'Back Wall', type: 'zone', description: 'Large items storage' },
+      { locationId, name: 'Left Shelf', type: 'shelf', description: '3-tier metal shelving' },
     ];
 
-    return this.db.insert(locations).values(locationsData).returning();
+    return this.db.insert(areas).values(areasData).returning();
   }
 
   private async createContainers(
     userId: string,
     homeId: string,
     storageId: string,
-    homeLocations: { id: string; name: string }[],
-    storageLocations: { id: string; name: string }[]
+    homeAreas: { id: string; name: string }[],
+    storageAreas: { id: string; name: string }[]
   ) {
-    const garage = homeLocations.find((l) => l.name === 'Garage');
-    const frontSection = storageLocations.find((l) => l.name === 'Front Section');
-    const backWall = storageLocations.find((l) => l.name === 'Back Wall');
-    const leftShelf = storageLocations.find((l) => l.name === 'Left Shelf');
+    const garage = homeAreas.find((l) => l.name === 'Garage');
+    const frontSection = storageAreas.find((l) => l.name === 'Front Section');
+    const backWall = storageAreas.find((l) => l.name === 'Back Wall');
+    const leftShelf = storageAreas.find((l) => l.name === 'Left Shelf');
 
     const containersData = [
       // Containers at home
@@ -181,8 +181,8 @@ export class SeedService {
         name: 'Holiday Decorations Box',
         type: 'box',
         description: 'Christmas and Halloween decorations',
-        currentBuildingId: homeId,
-        currentLocationId: garage?.id,
+        currentLocationId: homeId,
+        currentAreaId: garage?.id,
         label: 'HOLIDAY-001',
         isSealed: false,
         isPacked: true,
@@ -192,8 +192,8 @@ export class SeedService {
         name: 'Tool Box',
         type: 'box',
         description: 'Hand tools and hardware',
-        currentBuildingId: homeId,
-        currentLocationId: garage?.id,
+        currentLocationId: homeId,
+        currentAreaId: garage?.id,
         label: 'TOOLS-001',
         isSealed: false,
         isPacked: false,
@@ -204,8 +204,8 @@ export class SeedService {
         name: 'Winter Clothes Bin',
         type: 'bin',
         description: 'Off-season winter clothing',
-        currentBuildingId: storageId,
-        currentLocationId: frontSection?.id,
+        currentLocationId: storageId,
+        currentAreaId: frontSection?.id,
         label: 'CLOTHES-W01',
         isSealed: true,
         isPacked: true,
@@ -215,8 +215,8 @@ export class SeedService {
         name: 'College Memories Box',
         type: 'box',
         description: 'Yearbooks, photos, memorabilia',
-        currentBuildingId: storageId,
-        currentLocationId: leftShelf?.id,
+        currentLocationId: storageId,
+        currentAreaId: leftShelf?.id,
         label: 'MEMORIES-001',
         isSealed: true,
         isPacked: true,
@@ -226,8 +226,8 @@ export class SeedService {
         name: 'Camping Gear Tote',
         type: 'tote',
         description: 'Tent, sleeping bags, cooking equipment',
-        currentBuildingId: storageId,
-        currentLocationId: backWall?.id,
+        currentLocationId: storageId,
+        currentAreaId: backWall?.id,
         label: 'CAMPING-001',
         isSealed: false,
         isPacked: true,
@@ -237,8 +237,8 @@ export class SeedService {
         name: 'Electronics Backup',
         type: 'box',
         description: 'Old phones, cables, chargers',
-        currentBuildingId: storageId,
-        currentLocationId: leftShelf?.id,
+        currentLocationId: storageId,
+        currentAreaId: leftShelf?.id,
         label: 'TECH-001',
         isSealed: false,
         isPacked: true,
@@ -252,18 +252,18 @@ export class SeedService {
     userId: string,
     homeId: string,
     storageId: string,
-    homeLocations: { id: string; name: string }[],
-    storageLocations: { id: string; name: string }[],
+    homeAreas: { id: string; name: string }[],
+    storageAreas: { id: string; name: string }[],
     allContainers: { id: string; name: string }[]
   ) {
-    const livingRoom = homeLocations.find((l) => l.name === 'Living Room');
-    const masterBedroom = homeLocations.find((l) => l.name === 'Master Bedroom');
-    const kitchen = homeLocations.find((l) => l.name === 'Kitchen');
-    const garage = homeLocations.find((l) => l.name === 'Garage');
-    const homeOffice = homeLocations.find((l) => l.name === 'Home Office');
-    const guestBedroom = homeLocations.find((l) => l.name === 'Guest Bedroom');
+    const livingRoom = homeAreas.find((l) => l.name === 'Living Room');
+    const masterBedroom = homeAreas.find((l) => l.name === 'Master Bedroom');
+    const kitchen = homeAreas.find((l) => l.name === 'Kitchen');
+    const garage = homeAreas.find((l) => l.name === 'Garage');
+    const homeOffice = homeAreas.find((l) => l.name === 'Home Office');
+    const guestBedroom = homeAreas.find((l) => l.name === 'Guest Bedroom');
 
-    const frontSection = storageLocations.find((l) => l.name === 'Front Section');
+    const frontSection = storageAreas.find((l) => l.name === 'Front Section');
 
     const holidayBox = allContainers.find((c) => c.name === 'Holiday Decorations Box');
     const toolBox = allContainers.find((c) => c.name === 'Tool Box');
@@ -281,8 +281,8 @@ export class SeedService {
       name: string;
       description?: string;
       category?: string;
-      currentBuildingId: string;
-      currentLocationId?: string;
+      currentLocationId: string;
+      currentAreaId?: string;
       currentContainerId?: string;
       state: ItemState;
       value?: string;
@@ -300,8 +300,8 @@ export class SeedService {
         name: '65" Samsung QLED TV',
         description: 'Samsung QN65Q80C - Main living room television',
         category: 'Electronics',
-        currentBuildingId: homeId,
-        currentLocationId: livingRoom?.id,
+        currentLocationId: homeId,
+        currentAreaId: livingRoom?.id,
         state: ItemState.ACTIVE,
         value: '1200.00',
         purchasePrice: '1499.00',
@@ -312,8 +312,8 @@ export class SeedService {
         name: 'Leather Sectional Sofa',
         description: 'West Elm L-shaped brown leather sectional',
         category: 'Furniture',
-        currentBuildingId: homeId,
-        currentLocationId: livingRoom?.id,
+        currentLocationId: homeId,
+        currentAreaId: livingRoom?.id,
         state: ItemState.ACTIVE,
         value: '2500.00',
         purchasePrice: '3200.00',
@@ -324,8 +324,8 @@ export class SeedService {
         name: 'Sony Soundbar HT-A7000',
         description: 'Dolby Atmos soundbar with subwoofer',
         category: 'Electronics',
-        currentBuildingId: homeId,
-        currentLocationId: livingRoom?.id,
+        currentLocationId: homeId,
+        currentAreaId: livingRoom?.id,
         state: ItemState.ACTIVE,
         value: '450.00',
         purchasePrice: '599.00',
@@ -338,8 +338,8 @@ export class SeedService {
         name: 'Article Nera King Bed Frame',
         description: 'Walnut wood platform bed',
         category: 'Furniture',
-        currentBuildingId: homeId,
-        currentLocationId: masterBedroom?.id,
+        currentLocationId: homeId,
+        currentAreaId: masterBedroom?.id,
         state: ItemState.ACTIVE,
         value: '800.00',
         purchasePrice: '1100.00',
@@ -350,8 +350,8 @@ export class SeedService {
         name: 'Casper Wave Hybrid Mattress',
         description: 'King size memory foam mattress',
         category: 'Furniture',
-        currentBuildingId: homeId,
-        currentLocationId: masterBedroom?.id,
+        currentLocationId: homeId,
+        currentAreaId: masterBedroom?.id,
         state: ItemState.ACTIVE,
         value: '1000.00',
         purchasePrice: '1495.00',
@@ -364,8 +364,8 @@ export class SeedService {
         name: 'KitchenAid Stand Mixer',
         description: 'KSM150PSER Artisan series, Empire Red',
         category: 'Appliances',
-        currentBuildingId: homeId,
-        currentLocationId: kitchen?.id,
+        currentLocationId: homeId,
+        currentAreaId: kitchen?.id,
         state: ItemState.ACTIVE,
         value: '350.00',
         purchasePrice: '449.00',
@@ -376,8 +376,8 @@ export class SeedService {
         name: 'Breville Espresso Machine',
         description: 'BES870XL Barista Express with grinder',
         category: 'Appliances',
-        currentBuildingId: homeId,
-        currentLocationId: kitchen?.id,
+        currentLocationId: homeId,
+        currentAreaId: kitchen?.id,
         state: ItemState.ACTIVE,
         value: '500.00',
         purchasePrice: '699.00',
@@ -388,8 +388,8 @@ export class SeedService {
         name: 'Le Creuset Dutch Oven',
         description: '5.5 qt round, Flame Orange',
         category: 'Kitchen',
-        currentBuildingId: homeId,
-        currentLocationId: kitchen?.id,
+        currentLocationId: homeId,
+        currentAreaId: kitchen?.id,
         state: ItemState.ACTIVE,
         value: '300.00',
         purchasePrice: '380.00',
@@ -402,8 +402,8 @@ export class SeedService {
         name: 'MacBook Pro 16" M3 Max',
         description: '64GB RAM, 1TB SSD',
         category: 'Electronics',
-        currentBuildingId: homeId,
-        currentLocationId: homeOffice?.id,
+        currentLocationId: homeId,
+        currentAreaId: homeOffice?.id,
         state: ItemState.ACTIVE,
         value: '3200.00',
         purchasePrice: '3499.00',
@@ -414,8 +414,8 @@ export class SeedService {
         name: 'Herman Miller Aeron Chair',
         description: 'Size B, Graphite, Remastered',
         category: 'Furniture',
-        currentBuildingId: homeId,
-        currentLocationId: homeOffice?.id,
+        currentLocationId: homeId,
+        currentAreaId: homeOffice?.id,
         state: ItemState.ACTIVE,
         value: '1200.00',
         purchasePrice: '1595.00',
@@ -426,8 +426,8 @@ export class SeedService {
         name: 'LG 34" Ultrawide Monitor',
         description: '34GP83A-B Curved gaming monitor',
         category: 'Electronics',
-        currentBuildingId: homeId,
-        currentLocationId: homeOffice?.id,
+        currentLocationId: homeId,
+        currentAreaId: homeOffice?.id,
         state: ItemState.ACTIVE,
         value: '600.00',
         purchasePrice: '799.00',
@@ -440,8 +440,8 @@ export class SeedService {
         name: 'Weber Genesis E-325s Grill',
         description: 'Gas grill with 3 burners',
         category: 'Outdoor',
-        currentBuildingId: homeId,
-        currentLocationId: garage?.id,
+        currentLocationId: homeId,
+        currentAreaId: garage?.id,
         state: ItemState.ACTIVE,
         value: '700.00',
         purchasePrice: '899.00',
@@ -452,8 +452,8 @@ export class SeedService {
         name: 'Trek Marlin 7 Mountain Bike',
         description: 'Size Large',
         category: 'Sports',
-        currentBuildingId: homeId,
-        currentLocationId: garage?.id,
+        currentLocationId: homeId,
+        currentAreaId: garage?.id,
         state: ItemState.ACTIVE,
         value: '800.00',
         purchasePrice: '1049.00',
@@ -466,8 +466,8 @@ export class SeedService {
         name: 'Instant Pot Duo 8Qt',
         description: '8 Quart pressure cooker',
         category: 'Appliances',
-        currentBuildingId: homeId,
-        currentLocationId: kitchen?.id,
+        currentLocationId: homeId,
+        currentAreaId: kitchen?.id,
         state: ItemState.LOANED,
         value: '80.00',
         purchasePrice: '99.00',
@@ -482,8 +482,8 @@ export class SeedService {
         name: 'DeWalt Drill Set DCD771C2',
         description: '20V cordless drill with case',
         category: 'Tools',
-        currentBuildingId: homeId,
-        currentLocationId: garage?.id,
+        currentLocationId: homeId,
+        currentAreaId: garage?.id,
         state: ItemState.LOANED,
         value: '150.00',
         purchasePrice: '199.00',
@@ -500,8 +500,8 @@ export class SeedService {
         name: 'Christmas Tree (Artificial)',
         description: '7.5ft pre-lit Douglas Fir',
         category: 'Seasonal',
-        currentBuildingId: homeId,
-        currentLocationId: garage?.id,
+        currentLocationId: homeId,
+        currentAreaId: garage?.id,
         currentContainerId: holidayBox?.id,
         state: ItemState.PACKED,
         value: '200.00',
@@ -513,8 +513,8 @@ export class SeedService {
         name: 'Christmas Ornaments Collection',
         description: '50+ ornaments, family heirlooms',
         category: 'Seasonal',
-        currentBuildingId: homeId,
-        currentLocationId: garage?.id,
+        currentLocationId: homeId,
+        currentAreaId: garage?.id,
         currentContainerId: holidayBox?.id,
         state: ItemState.PACKED,
         value: '150.00',
@@ -525,8 +525,8 @@ export class SeedService {
         name: 'String Lights Set',
         description: 'LED multicolor, 300ft total',
         category: 'Seasonal',
-        currentBuildingId: homeId,
-        currentLocationId: garage?.id,
+        currentLocationId: homeId,
+        currentAreaId: garage?.id,
         currentContainerId: holidayBox?.id,
         state: ItemState.PACKED,
         value: '75.00',
@@ -540,8 +540,8 @@ export class SeedService {
         name: 'Craftsman Socket Set',
         description: '230-piece mechanics tool set',
         category: 'Tools',
-        currentBuildingId: homeId,
-        currentLocationId: garage?.id,
+        currentLocationId: homeId,
+        currentAreaId: garage?.id,
         currentContainerId: toolBox?.id,
         state: ItemState.ACTIVE,
         value: '120.00',
@@ -553,8 +553,8 @@ export class SeedService {
         name: 'Hammer Collection',
         description: 'Claw, ball peen, rubber mallet',
         category: 'Tools',
-        currentBuildingId: homeId,
-        currentLocationId: garage?.id,
+        currentLocationId: homeId,
+        currentAreaId: garage?.id,
         currentContainerId: toolBox?.id,
         state: ItemState.ACTIVE,
         value: '60.00',
@@ -567,8 +567,8 @@ export class SeedService {
         name: 'North Face Parka',
         description: "Men's XL, Black",
         category: 'Clothing',
-        currentBuildingId: storageId,
-        currentLocationId: frontSection?.id,
+        currentLocationId: storageId,
+        currentAreaId: frontSection?.id,
         currentContainerId: winterClothes?.id,
         state: ItemState.STORED,
         value: '200.00',
@@ -580,8 +580,8 @@ export class SeedService {
         name: 'Wool Sweaters (5)',
         description: 'Assorted colors, cashmere blend',
         category: 'Clothing',
-        currentBuildingId: storageId,
-        currentLocationId: frontSection?.id,
+        currentLocationId: storageId,
+        currentAreaId: frontSection?.id,
         currentContainerId: winterClothes?.id,
         state: ItemState.STORED,
         value: '300.00',
@@ -591,8 +591,8 @@ export class SeedService {
         name: 'Sorel Caribou Snow Boots',
         description: 'Size 11',
         category: 'Clothing',
-        currentBuildingId: storageId,
-        currentLocationId: frontSection?.id,
+        currentLocationId: storageId,
+        currentAreaId: frontSection?.id,
         currentContainerId: winterClothes?.id,
         state: ItemState.STORED,
         value: '120.00',
@@ -606,7 +606,7 @@ export class SeedService {
         name: 'College Yearbooks',
         description: '4 years of yearbooks, 2010-2014',
         category: 'Books',
-        currentBuildingId: storageId,
+        currentLocationId: storageId,
         currentContainerId: collegeMemories?.id,
         state: ItemState.STORED,
         value: '50.00',
@@ -617,7 +617,7 @@ export class SeedService {
         name: 'Photo Albums',
         description: 'Pre-digital era family photos',
         category: 'Photos',
-        currentBuildingId: storageId,
+        currentLocationId: storageId,
         currentContainerId: collegeMemories?.id,
         state: ItemState.STORED,
         value: '0.00',
@@ -628,7 +628,7 @@ export class SeedService {
         name: 'Diploma and Certificates',
         description: 'BA and various awards',
         category: 'Documents',
-        currentBuildingId: storageId,
+        currentLocationId: storageId,
         currentContainerId: collegeMemories?.id,
         state: ItemState.STORED,
         value: '0.00',
@@ -640,7 +640,7 @@ export class SeedService {
         name: 'REI Half Dome 4 Plus Tent',
         description: '4-person, 3-season tent',
         category: 'Outdoor',
-        currentBuildingId: storageId,
+        currentLocationId: storageId,
         currentContainerId: campingGear?.id,
         state: ItemState.STORED,
         value: '250.00',
@@ -652,7 +652,7 @@ export class SeedService {
         name: 'Marmot Sleeping Bags (2)',
         description: '30°F rated',
         category: 'Outdoor',
-        currentBuildingId: storageId,
+        currentLocationId: storageId,
         currentContainerId: campingGear?.id,
         state: ItemState.STORED,
         value: '200.00',
@@ -664,7 +664,7 @@ export class SeedService {
         name: 'Coleman Camp Stove',
         description: '2-burner propane',
         category: 'Outdoor',
-        currentBuildingId: storageId,
+        currentLocationId: storageId,
         currentContainerId: campingGear?.id,
         state: ItemState.STORED,
         value: '60.00',
@@ -678,7 +678,7 @@ export class SeedService {
         name: 'iPhone 11 Pro',
         description: 'Previous phone, factory reset',
         category: 'Electronics',
-        currentBuildingId: storageId,
+        currentLocationId: storageId,
         currentContainerId: electronicsBackup?.id,
         state: ItemState.STORED,
         value: '200.00',
@@ -690,7 +690,7 @@ export class SeedService {
         name: 'iPad Air 3rd Gen',
         description: 'Backup tablet, good condition',
         category: 'Electronics',
-        currentBuildingId: storageId,
+        currentLocationId: storageId,
         currentContainerId: electronicsBackup?.id,
         state: ItemState.STORED,
         value: '250.00',
@@ -702,7 +702,7 @@ export class SeedService {
         name: 'Assorted Cables Box',
         description: 'USB-C, Lightning, HDMI, DisplayPort',
         category: 'Electronics',
-        currentBuildingId: storageId,
+        currentLocationId: storageId,
         currentContainerId: electronicsBackup?.id,
         state: ItemState.STORED,
         value: '50.00',
@@ -714,8 +714,8 @@ export class SeedService {
         name: 'Queen Bed Frame',
         description: 'Simple metal frame with headboard',
         category: 'Furniture',
-        currentBuildingId: homeId,
-        currentLocationId: guestBedroom?.id,
+        currentLocationId: homeId,
+        currentAreaId: guestBedroom?.id,
         state: ItemState.ACTIVE,
         value: '200.00',
         purchasePrice: '299.00',
@@ -726,8 +726,8 @@ export class SeedService {
         name: 'Nightstands (2)',
         description: 'Matching white oak',
         category: 'Furniture',
-        currentBuildingId: homeId,
-        currentLocationId: guestBedroom?.id,
+        currentLocationId: homeId,
+        currentAreaId: guestBedroom?.id,
         state: ItemState.ACTIVE,
         value: '150.00',
         purchasePrice: '198.00',
@@ -743,8 +743,8 @@ export class SeedService {
       eventType: ItemEventType.CREATED,
       actorId: userId,
       newState: item.state,
-      newBuildingId: item.currentBuildingId,
       newLocationId: item.currentLocationId,
+      newAreaId: item.currentAreaId,
       newContainerId: item.currentContainerId,
       notes: 'Initial seed data',
     }));
@@ -759,8 +759,8 @@ export class SeedService {
  * Result summary from seed operations
  */
 export interface SeedResult {
-  buildings: number;
   locations: number;
+  areas: number;
   containers: number;
   items: number;
   elapsedMs: number;

@@ -29,7 +29,7 @@ export default async function StorageUnitsPage() {
           </p>
         </div>
         <Button asChild>
-          <Link href="/buildings/new">
+          <Link href="/locations/new">
             <Plus className="h-4 w-4 mr-2" />
             New Storage Unit
           </Link>
@@ -46,7 +46,7 @@ export default async function StorageUnitsPage() {
               Add your first storage unit to track items in external storage
             </p>
             <Button asChild>
-              <Link href="/buildings/new">
+              <Link href="/locations/new">
                 <Plus className="h-4 w-4 mr-2" />
                 Add Storage Unit
               </Link>
@@ -80,7 +80,7 @@ export default async function StorageUnitsPage() {
                     <div className="flex items-center gap-3 text-muted-foreground">
                       <span className="flex items-center gap-1">
                         <MapPin className="h-3.5 w-3.5" />
-                        {unit.locations?.length || 0} zone{unit.locations?.length !== 1 ? 's' : ''}
+                        {unit.areas?.length || 0} zone{unit.areas?.length !== 1 ? 's' : ''}
                       </span>
                     </div>
                     {unit.monthlyCost && (
@@ -88,16 +88,16 @@ export default async function StorageUnitsPage() {
                     )}
                   </div>
 
-                  {unit.locations && unit.locations.length > 0 && (
+                  {unit.areas && unit.areas.length > 0 && (
                     <div className="mt-3 flex flex-wrap gap-1">
-                      {unit.locations.slice(0, 3).map((loc) => (
-                        <Badge key={loc.id} variant="secondary" className="text-xs">
-                          {loc.name}
+                      {unit.areas.slice(0, 3).map((area) => (
+                        <Badge key={area.id} variant="secondary" className="text-xs">
+                          {area.name}
                         </Badge>
                       ))}
-                      {unit.locations.length > 3 && (
+                      {unit.areas.length > 3 && (
                         <Badge variant="outline" className="text-xs">
-                          +{unit.locations.length - 3}
+                          +{unit.areas.length - 3}
                         </Badge>
                       )}
                     </div>

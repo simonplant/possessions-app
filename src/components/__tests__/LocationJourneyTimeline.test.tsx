@@ -16,10 +16,10 @@ jest.mock('@/lib/error-logger', () => ({
 
 const mockJourneyData = [
   {
-    buildingId: 'building-1',
-    buildingName: 'Home',
-    locationId: 'loc-1',
-    locationName: 'Living Room',
+    locationId: 'location-1',
+    locationName: 'Home',
+    areaId: 'area-1',
+    areaName: 'Living Room',
     containerId: null,
     containerName: null,
     arrivedAt: '2024-01-01T10:00:00.000Z',
@@ -30,10 +30,10 @@ const mockJourneyData = [
     verifications: [],
   },
   {
-    buildingId: 'building-2',
-    buildingName: 'Office',
-    locationId: 'loc-2',
-    locationName: 'Desk',
+    locationId: 'location-2',
+    locationName: 'Office',
+    areaId: 'area-2',
+    areaName: 'Desk',
     containerId: null,
     containerName: null,
     arrivedAt: '2024-01-15T14:00:00.000Z',
@@ -228,10 +228,10 @@ describe('LocationJourneyTimeline', () => {
     it('shows container name when item is in container', async () => {
       const containerData = [
         {
-          buildingId: 'building-1',
-          buildingName: 'Storage',
-          locationId: 'loc-1',
-          locationName: 'Unit A',
+          locationId: 'location-1',
+          locationName: 'Storage',
+          areaId: 'area-1',
+          areaName: 'Unit A',
           containerId: 'container-1',
           containerName: 'Box 5',
           arrivedAt: '2024-01-01T10:00:00.000Z',

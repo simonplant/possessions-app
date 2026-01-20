@@ -36,10 +36,10 @@ export interface CapturedPhoto {
  * Default location setting for entire batch
  */
 export interface BatchLocation {
-  buildingId?: string;
-  buildingName?: string;
   locationId?: string;
   locationName?: string;
+  areaId?: string;
+  areaName?: string;
 }
 
 interface BatchCaptureModeProps {
@@ -49,11 +49,11 @@ interface BatchCaptureModeProps {
   onCancel: (photos: CapturedPhoto[], location: BatchLocation) => void;
   /** Optional initial location for the batch */
   initialLocation?: BatchLocation;
-  /** Available properties for location picker */
-  properties?: Array<{
+  /** Available locations for location picker */
+  locations?: Array<{
     id: string;
     name: string;
-    locations?: Array<{ id: string; name: string }>;
+    areas?: Array<{ id: string; name: string }>;
   }>;
   /** Enable AI processing for each photo (default: true) */
   enableAIProcessing?: boolean;
@@ -199,7 +199,7 @@ export function BatchCaptureMode({
   onComplete,
   onCancel,
   initialLocation,
-  properties = [],
+  locations = [],
   enableAIProcessing = true,
   targetSizeKB = 500,
 }: BatchCaptureModeProps) {
@@ -422,30 +422,30 @@ export function BatchCaptureMode({
   }, []);
 
   // Handle location selection
-  const handlePropertyChange = useCallback(
-    (buildingId: string) => {
-      const property = properties.find((p) => p.id === buildingId);
-      setLocation({
-        buildingId,
-        buildingName: property?.name,
-        locationId: undefined,
-        locationName: undefined,
-      });
-    },
-    [properties]
-  );
-
   const handleLocationChange = useCallback(
     (locationId: string) => {
-      const property = properties.find((p) => p.id === location.buildingId);
-      const loc = property?.locations?.find((l) => l.id === locationId);
-      setLocation((prev) => ({
-        ...prev,
+      const loc = locations.find((l) => l.id === locationId);
+      setLocation({
         locationId,
         locationName: loc?.name,
+        areaId: undefined,
+        areaName: undefined,
+      });
+    },
+    [locations]
+  );
+
+  const handleAreaChange = useCallback(
+    (areaId: string) => {
+      const loc = locations.find((l) => l.id === location.locationId);
+      const area = loc?.areas?.find((a) => a.id === areaId);
+      setLocation((prev) => ({
+        ...prev,
+        areaId,
+        areaName: area?.name,
       }));
     },
-    [properties, location.buildingId]
+    [locations, location.locationId]
   );
 
   // Handle batch completion
@@ -477,8 +477,8 @@ export function BatchCaptureMode({
     [photos, location, onCancel]
   );
 
-  // Get selected property data
-  const selectedBuilding = properties.find((p) => p.id === location.buildingId);
+  // Get selected location data
+  const selectedLocation = locations.find((l) => l.id === location.locationId);
 
   // Count photos in different states
   const pendingCount = photos.filter(
@@ -540,10 +540,10 @@ export function BatchCaptureMode({
         >
           <MapPin className="w-5 h-5 text-blue-400" />
           <span className="flex-1 text-left text-sm">
-            {location.buildingName
-              ? location.locationName
-                ? `${location.buildingName} → ${location.locationName}`
-                : location.buildingName
+            {location.locationName
+              ? location.areaName
+                ? `${location.locationName} → ${location.areaName}`
+                : location.locationName
               : 'Set location for all items...'}
           </span>
         </button>
@@ -693,50 +693,50 @@ export function BatchCaptureMode({
             </div>
 
             <div className="p-4 space-y-4 overflow-y-auto">
-              {/* Property select */}
+              {/* Location select */}
               <div>
                 <label
-                  htmlFor="batch-property"
+                  htmlFor="batch-location"
                   className="block text-sm font-medium text-muted-foreground mb-2"
                 >
-                  Property
+                  Location
                 </label>
                 <select
-                  id="batch-property"
-                  value={location.buildingId || ''}
-                  onChange={(e) => handlePropertyChange(e.target.value)}
+                  id="batch-location"
+                  value={location.locationId || ''}
+                  onChange={(e) => handleLocationChange(e.target.value)}
                   className="w-full min-h-[44px] px-3 py-2 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
                 >
-                  <option value="">Select property...</option>
-                  {properties.map((property) => (
-                    <option key={property.id} value={property.id}>
-                      {property.name}
+                  <option value="">Select location...</option>
+                  {locations.map((loc) => (
+                    <option key={loc.id} value={loc.id}>
+                      {loc.name}
                     </option>
                   ))}
                 </select>
               </div>
 
-              {/* Location select (if property selected) */}
-              {selectedBuilding &&
-                selectedBuilding.locations &&
-                selectedBuilding.locations.length > 0 && (
+              {/* Area select (if location selected) */}
+              {selectedLocation &&
+                selectedLocation.areas &&
+                selectedLocation.areas.length > 0 && (
                   <div>
                     <label
-                      htmlFor="batch-location"
+                      htmlFor="batch-area"
                       className="block text-sm font-medium text-muted-foreground mb-2"
                     >
                       Room / Area
                     </label>
                     <select
-                      id="batch-location"
-                      value={location.locationId || ''}
-                      onChange={(e) => handleLocationChange(e.target.value)}
+                      id="batch-area"
+                      value={location.areaId || ''}
+                      onChange={(e) => handleAreaChange(e.target.value)}
                       className="w-full min-h-[44px] px-3 py-2 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
                     >
-                      <option value="">Select location...</option>
-                      {selectedBuilding.locations.map((loc) => (
-                        <option key={loc.id} value={loc.id}>
-                          {loc.name}
+                      <option value="">Select area...</option>
+                      {selectedLocation.areas.map((area) => (
+                        <option key={area.id} value={area.id}>
+                          {area.name}
                         </option>
                       ))}
                     </select>

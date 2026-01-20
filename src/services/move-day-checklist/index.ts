@@ -101,7 +101,7 @@ export class MoveDayChecklistService {
       where: and(eq(movingProjects.id, projectId), eq(movingProjects.userId, userId)),
       with: {
         tasks: true,
-        fromBuilding: true,
+        fromLocation: true,
       },
     });
 
@@ -185,7 +185,7 @@ export class MoveDayChecklistService {
     });
 
     // 4. Add loading priority items from containers
-    const loadingContainers = await this.getContainersForLoading(userId, project.fromBuildingId);
+    const loadingContainers = await this.getContainersForLoading(userId, project.fromLocationId);
     let loadingOrder = 1;
     for (const container of loadingContainers) {
       // Skip essentials containers - they're handled separately
@@ -501,10 +501,10 @@ export class MoveDayChecklistService {
 
   private async getContainersForLoading(
     userId: string,
-    fromBuildingId?: string | null
+    fromLocationId?: string | null
   ): Promise<{ id: string; name: string; description: string | null; isSealed: boolean }[]> {
-    const whereClause = fromBuildingId
-      ? and(eq(containers.userId, userId), eq(containers.currentBuildingId, fromBuildingId))
+    const whereClause = fromLocationId
+      ? and(eq(containers.userId, userId), eq(containers.currentLocationId, fromLocationId))
       : eq(containers.userId, userId);
 
     const results = await this.db.query.containers.findMany({

@@ -70,8 +70,8 @@ const mockContainer: ContainerCardData = {
   label: 'possessions://container/cont-1',
   isSealed: false,
   isPacked: false,
-  currentBuilding: { id: 'prop-1', name: 'Home' },
-  currentLocation: { id: 'loc-1', name: 'Kitchen' },
+  currentLocation: { id: 'loc-1', name: 'Home' },
+  currentArea: { id: 'area-1', name: 'Kitchen' },
   items: [
     { id: 'item-1', name: 'Blender', category: 'Appliances' },
     { id: 'item-2', name: 'Toaster', category: 'Appliances' },
@@ -86,8 +86,8 @@ const mockSealedContainer: ContainerCardData = {
   type: 'bin',
   isSealed: true,
   isPacked: true,
-  currentBuilding: { id: 'prop-1', name: 'Home' },
-  currentLocation: { id: 'loc-2', name: 'Garage' },
+  currentLocation: { id: 'loc-1', name: 'Home' },
+  currentArea: { id: 'area-2', name: 'Garage' },
   items: [],
   itemCount: 0,
 };
@@ -98,7 +98,7 @@ const mockPackedContainer: ContainerCardData = {
   type: 'box',
   isSealed: false,
   isPacked: true,
-  currentBuilding: { id: 'prop-1', name: 'Home' },
+  currentLocation: { id: 'loc-1', name: 'Home' },
   items: [],
   itemCount: 5,
 };
@@ -133,7 +133,7 @@ const mockContainerWithPhoto: ContainerCardData = {
   isSealed: true,
   isPacked: true,
   externalPhotoUrl: '/uploads/container-photo-123.jpg',
-  currentBuilding: { id: 'prop-1', name: 'Home' },
+  currentLocation: { id: 'loc-1', name: 'Home' },
   items: [],
   itemCount: 3,
 };
@@ -440,16 +440,16 @@ describe('ContainerCard', () => {
   });
 
   describe('Location string building', () => {
-    it('shows only property when location is null', () => {
+    it('shows only location when area is null', () => {
       const container: ContainerCardData = {
         ...mockMinimalContainer,
-        currentBuilding: { id: 'p1', name: 'Home' },
+        currentLocation: { id: 'loc-1', name: 'Home' },
       };
       render(<ContainerCard container={container} />);
       expect(screen.getByText('Home')).toBeInTheDocument();
     });
 
-    it('shows property and location when both present', () => {
+    it('shows location and area when both present', () => {
       render(<ContainerCard container={mockContainer} />);
       expect(screen.getByText('Home → Kitchen')).toBeInTheDocument();
     });

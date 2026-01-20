@@ -16,10 +16,10 @@ import { logError, logWarning } from '@/lib/error-logger';
 
 type Step = 'photo' | 'info' | 'analyzing' | 'review';
 
-type Property = {
+type Location = {
   id: string;
   name: string;
-  locations?: { id: string; name: string }[];
+  areas?: { id: string; name: string }[];
 };
 
 /**
@@ -53,12 +53,12 @@ export default function QuickCreateContainerPage() {
   // Container info
   const [containerName, setContainerName] = useState('');
   const [containerType, setContainerType] = useState('box');
-  const [selectedBuildingId, setSelectedPropertyId] = useState('');
   const [selectedLocationId, setSelectedLocationId] = useState('');
+  const [selectedAreaId, setSelectedAreaId] = useState('');
 
   // Pre-fetched data
-  const [properties, setProperties] = useState<Property[]>([]);
-  const [isLoadingProperties, setIsLoadingProperties] = useState(true);
+  const [locations, setLocations] = useState<Location[]>([]);
+  const [isLoadingLocations, setIsLoadingLocations] = useState(true);
 
   // Detected items
   const [detectedItems, setDetectedItems] = useState<ReviewableItem[]>([]);
@@ -71,23 +71,23 @@ export default function QuickCreateContainerPage() {
   const metricsRef = useRef<CaptureMetrics | null>(null);
   const [captureTime, setCaptureTime] = useState<number | null>(null);
 
-  // Pre-fetch properties/locations on mount for faster capture flow
+  // Pre-fetch locations on mount for faster capture flow
   useEffect(() => {
-    const fetchBuildings = async () => {
+    const fetchLocations = async () => {
       try {
-        const response = await fetch('/api/buildings');
+        const response = await fetch('/api/locations');
         if (response.ok) {
           const data = await response.json();
-          setProperties(data.data || []);
+          setLocations(data.data || []);
         }
       } catch {
-        logWarning('Failed to pre-fetch properties', { componentName: 'QuickCreate' });
+        logWarning('Failed to pre-fetch locations', { componentName: 'QuickCreate' });
       } finally {
-        setIsLoadingProperties(false);
+        setIsLoadingLocations(false);
       }
     };
 
-    fetchBuildings();
+    fetchLocations();
   }, []);
 
   const handlePhotoCapture = async (base64Data: string) => {
@@ -172,8 +172,8 @@ export default function QuickCreateContainerPage() {
         body: JSON.stringify({
           containerName,
           containerType,
-          buildingId: selectedBuildingId || undefined,
           locationId: selectedLocationId || undefined,
+          areaId: selectedAreaId || undefined,
           items, // User-reviewed items
         }),
       });
@@ -206,7 +206,7 @@ export default function QuickCreateContainerPage() {
     router.push('/containers');
   };
 
-  const selectedBuilding = properties.find((p) => p.id === selectedBuildingId);
+  const selectedLocation = locations.find((l) => l.id === selectedLocationId);
 
   return (
     <div className="min-h-screen bg-muted py-8 px-4">
@@ -299,39 +299,39 @@ export default function QuickCreateContainerPage() {
                 <p className="text-sm font-medium text-muted-foreground">Location (Optional)</p>
 
                 <div>
-                  <label className="block text-xs text-muted-foreground mb-1">Property</label>
+                  <label className="block text-xs text-muted-foreground mb-1">Location</label>
                   <select
-                    value={selectedBuildingId}
+                    value={selectedLocationId}
                     onChange={(e) => {
-                      setSelectedPropertyId(e.target.value);
-                      setSelectedLocationId('');
+                      setSelectedLocationId(e.target.value);
+                      setSelectedAreaId('');
                     }}
-                    disabled={isLoadingProperties}
+                    disabled={isLoadingLocations}
                     className="w-full px-3 py-2 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring text-sm disabled:bg-muted"
                   >
-                    <option value="">Select property...</option>
-                    {properties.map((property) => (
-                      <option key={property.id} value={property.id}>
-                        {property.name}
+                    <option value="">Select location...</option>
+                    {locations.map((location) => (
+                      <option key={location.id} value={location.id}>
+                        {location.name}
                       </option>
                     ))}
                   </select>
                 </div>
 
-                {selectedBuilding &&
-                  selectedBuilding.locations &&
-                  selectedBuilding.locations.length > 0 && (
+                {selectedLocation &&
+                  selectedLocation.areas &&
+                  selectedLocation.areas.length > 0 && (
                     <div>
-                      <label className="block text-xs text-muted-foreground mb-1">Room/Area</label>
+                      <label className="block text-xs text-muted-foreground mb-1">Area</label>
                       <select
-                        value={selectedLocationId}
-                        onChange={(e) => setSelectedLocationId(e.target.value)}
+                        value={selectedAreaId}
+                        onChange={(e) => setSelectedAreaId(e.target.value)}
                         className="w-full px-3 py-2 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring text-sm"
                       >
-                        <option value="">Select location...</option>
-                        {selectedBuilding.locations.map((location) => (
-                          <option key={location.id} value={location.id}>
-                            {location.name}
+                        <option value="">Select area...</option>
+                        {selectedLocation.areas.map((area) => (
+                          <option key={area.id} value={area.id}>
+                            {area.name}
                           </option>
                         ))}
                       </select>

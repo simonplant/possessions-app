@@ -28,8 +28,8 @@ export interface ContainerCardData {
   isSealed: boolean;
   isPacked: boolean;
   externalPhotoUrl?: string | null;
-  currentBuilding?: { id: string; name: string } | null;
   currentLocation?: { id: string; name: string } | null;
+  currentArea?: { id: string; name: string } | null;
   items?: ContainerItemPreview[];
   itemCount?: number;
 }
@@ -56,12 +56,12 @@ export interface ContainerCardProps {
 function buildLocationString(container: ContainerCardData): string | null {
   const parts: string[] = [];
 
-  if (container.currentBuilding?.name) {
-    parts.push(container.currentBuilding.name);
-  }
-
   if (container.currentLocation?.name) {
     parts.push(container.currentLocation.name);
+  }
+
+  if (container.currentArea?.name) {
+    parts.push(container.currentArea.name);
   }
 
   return parts.length > 0 ? parts.join(' → ') : null;

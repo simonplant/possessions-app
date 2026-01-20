@@ -11,10 +11,10 @@ import {
 } from '@/components/BatchReviewScreen';
 import { Loader2 } from 'lucide-react';
 
-type Property = {
+type Location = {
   id: string;
   name: string;
-  locations?: Array<{ id: string; name: string }>;
+  areas?: Array<{ id: string; name: string }>;
 };
 
 type Step = 'capture' | 'review';
@@ -43,8 +43,8 @@ type Step = 'capture' | 'review';
 export default function BatchCapturePage() {
   const router = useRouter();
   const [step, setStep] = useState<Step>('capture');
-  const [properties, setProperties] = useState<Property[]>([]);
-  const [isLoadingProperties, setIsLoadingProperties] = useState(true);
+  const [locations, setLocations] = useState<Location[]>([]);
+  const [isLoadingLocations, setIsLoadingLocations] = useState(true);
 
   // Captured data from batch mode
   const [capturedPhotos, setCapturedPhotos] = useState<CapturedPhoto[]>([]);
@@ -56,23 +56,23 @@ export default function BatchCapturePage() {
   // Saving state
   const [isSaving, setIsSaving] = useState(false);
 
-  // Pre-fetch properties on mount
+  // Pre-fetch locations on mount
   useEffect(() => {
-    const fetchBuildings = async () => {
+    const fetchLocations = async () => {
       try {
-        const response = await fetch('/api/buildings');
+        const response = await fetch('/api/locations');
         if (response.ok) {
           const data = await response.json();
-          setProperties(data.data || []);
+          setLocations(data.data || []);
         }
       } catch {
-        logWarning('Failed to pre-fetch properties', { componentName: 'BatchCapture' });
+        logWarning('Failed to pre-fetch locations', { componentName: 'BatchCapture' });
       } finally {
-        setIsLoadingProperties(false);
+        setIsLoadingLocations(false);
       }
     };
 
-    fetchBuildings();
+    fetchLocations();
   }, []);
 
   // Convert captured photos to review items
@@ -167,8 +167,8 @@ export default function BatchCapturePage() {
               category: item.category,
               value: item.estimatedValue,
               quantity: 1,
-              currentBuildingId: location.buildingId,
               currentLocationId: location.locationId,
+              currentAreaId: location.areaId,
               images: imageUrl ? [imageUrl] : [],
               state: 'ACTIVE',
             }),
@@ -216,7 +216,7 @@ export default function BatchCapturePage() {
   if (step === 'capture') {
     return (
       <div className="fixed inset-0 z-50 bg-gray-900">
-        {isLoadingProperties ? (
+        {isLoadingLocations ? (
           <div className="flex items-center justify-center h-full">
             <Loader2 className="w-8 h-8 text-blue-400 animate-spin" />
           </div>
@@ -224,7 +224,7 @@ export default function BatchCapturePage() {
           <BatchCaptureMode
             onComplete={handleCaptureComplete}
             onCancel={handleCaptureCancel}
-            properties={properties}
+            locations={locations}
             enableAIProcessing={true}
           />
         )}
@@ -237,12 +237,12 @@ export default function BatchCapturePage() {
     <BatchReviewScreen
       items={reviewItems}
       initialLocation={{
-        buildingId: batchLocation.buildingId,
-        buildingName: batchLocation.buildingName,
         locationId: batchLocation.locationId,
         locationName: batchLocation.locationName,
+        areaId: batchLocation.areaId,
+        areaName: batchLocation.areaName,
       }}
-      properties={properties}
+      properties={locations}
       onSave={handleSaveItems}
       onCancel={handleReviewCancel}
       isSaving={isSaving}

@@ -21,18 +21,18 @@ const inventoryService = factory.getInventoryService();
 export const GET = withApiKey(
   async (request, { userId }) => {
     const { searchParams } = request.nextUrl;
-    const buildingId = searchParams.get('buildingId') || undefined;
     const locationId = searchParams.get('locationId') || undefined;
+    const areaId = searchParams.get('areaId') || undefined;
 
     const containers = await inventoryService.getUserContainers(userId);
 
-    // Filter by buildingId or locationId if provided
+    // Filter by locationId or areaId if provided
     let filteredContainers = containers;
-    if (buildingId) {
-      filteredContainers = filteredContainers.filter((c) => c.currentBuildingId === buildingId);
-    }
     if (locationId) {
       filteredContainers = filteredContainers.filter((c) => c.currentLocationId === locationId);
+    }
+    if (areaId) {
+      filteredContainers = filteredContainers.filter((c) => c.currentAreaId === areaId);
     }
 
     const data = filteredContainers.map((container) => ({
@@ -41,8 +41,8 @@ export const GET = withApiKey(
       type: container.type,
       isSealed: container.isSealed,
       isPacked: container.isPacked,
-      buildingId: container.currentBuildingId,
       locationId: container.currentLocationId,
+      areaId: container.currentAreaId,
       label: container.label,
       description: container.description,
       createdAt: container.createdAt,
@@ -60,8 +60,8 @@ export const POST = withApiKey(
     const parsed = await parseV1JsonBody<{
       name: string;
       type?: string;
-      buildingId?: string;
       locationId?: string;
+      areaId?: string;
       notes?: string;
     }>(request);
 
@@ -74,11 +74,11 @@ export const POST = withApiKey(
       return ApiV1Error.badRequest('name is required and must be a non-empty string');
     }
 
-    // Verify building ownership if provided
-    if (body.buildingId) {
-      const buildings = await inventoryService.getUserBuildings(userId);
-      if (!buildings.some((b) => b.id === body.buildingId)) {
-        return ApiV1Error.badRequest('Invalid buildingId - building not found or not owned');
+    // Verify location ownership if provided
+    if (body.locationId) {
+      const locations = await inventoryService.getUserLocations(userId);
+      if (!locations.some((l) => l.id === body.locationId)) {
+        return ApiV1Error.badRequest('Invalid locationId - location not found or not owned');
       }
     }
 
@@ -87,8 +87,8 @@ export const POST = withApiKey(
         userId,
         name: body.name.trim(),
         type: body.type || 'box',
-        currentBuildingId: body.buildingId || null,
         currentLocationId: body.locationId || null,
+        currentAreaId: body.areaId || null,
         description: body.notes || null,
       });
 
@@ -99,8 +99,8 @@ export const POST = withApiKey(
           type: container.type,
           isSealed: container.isSealed,
           isPacked: container.isPacked,
-          buildingId: container.currentBuildingId,
           locationId: container.currentLocationId,
+          areaId: container.currentAreaId,
           label: container.label,
           description: container.description,
           createdAt: container.createdAt,

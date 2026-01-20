@@ -37,7 +37,7 @@ interface LocalModeContextValue {
   // Stats
   stats: {
     itemCount: number;
-    propertyCount: number;
+    locationCount: number;
     containerCount: number;
     firstUseDate: Date | null;
   } | null;

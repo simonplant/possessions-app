@@ -5,7 +5,7 @@
  * Tests for all 6 MCP tools:
  * - search: Search items by query
  * - getItem: Get item details by ID
- * - listByLocation: List items by building/location/container
+ * - listByLocation: List items by location/area/container
  * - generateReport: Generate inventory reports
  * - requestAdd: Create pending action to add item
  * - requestMove: Create pending action to move item
@@ -47,8 +47,8 @@ const mockItems = [
     state: 'ACTIVE',
     value: '599.99',
     images: ['sofa.jpg'],
-    currentBuildingId: 'building-1',
-    currentLocationId: 'location-1',
+    currentLocationId: 'building-1',
+    currentAreaId: 'location-1',
     currentContainerId: null,
     userId: mockUserId,
     createdAt: new Date('2024-01-01'),
@@ -63,8 +63,8 @@ const mockItems = [
     state: 'ACTIVE',
     value: '799.99',
     images: ['tv.jpg'],
-    currentBuildingId: 'building-1',
-    currentLocationId: 'location-2',
+    currentLocationId: 'building-1',
+    currentAreaId: 'location-2',
     currentContainerId: null,
     userId: mockUserId,
     createdAt: new Date('2024-01-05'),
@@ -79,8 +79,8 @@ const mockItems = [
     state: 'ACTIVE',
     value: '1299.99',
     images: ['camera.jpg'],
-    currentBuildingId: 'building-1',
-    currentLocationId: 'location-1',
+    currentLocationId: 'building-1',
+    currentAreaId: 'location-1',
     currentContainerId: 'container-1',
     userId: mockUserId,
     createdAt: new Date('2024-01-08'),
@@ -95,8 +95,8 @@ const mockItems = [
     state: 'STORED',
     value: '2500.00',
     images: [],
-    currentBuildingId: 'building-2',
-    currentLocationId: null,
+    currentLocationId: 'building-2',
+    currentAreaId: null,
     currentContainerId: null,
     userId: mockUserId,
     createdAt: new Date('2023-12-01'),
@@ -204,8 +204,8 @@ const getItemInputSchema = z.object({
 });
 
 const listByLocationInputSchema = z.object({
-  buildingId: z.string().uuid().optional(),
   locationId: z.string().uuid().optional(),
+  areaId: z.string().uuid().optional(),
   containerId: z.string().uuid().optional(),
   includeEmpty: z.boolean().optional().default(false),
   limit: z.number().optional().default(50),
@@ -220,8 +220,8 @@ const requestAddInputSchema = z.object({
   name: z.string(),
   category: z.string().optional(),
   description: z.string().optional(),
-  buildingId: z.string().uuid().optional(),
   locationId: z.string().uuid().optional(),
+  areaId: z.string().uuid().optional(),
   containerId: z.string().uuid().optional(),
   notes: z.string().optional(),
   reason: z.string().optional(),
@@ -229,8 +229,8 @@ const requestAddInputSchema = z.object({
 
 const requestMoveInputSchema = z.object({
   itemId: z.string().uuid(),
-  toBuildingId: z.string().uuid(),
-  toLocationId: z.string().uuid().optional(),
+  toLocationId: z.string().uuid(),
+  toAreaId: z.string().uuid().optional(),
   toContainerId: z.string().uuid().optional(),
   reason: z.string().optional(),
 });
@@ -288,8 +288,8 @@ describe('MCP Server', () => {
     });
 
     describe('listByLocation schema', () => {
-      it('should accept valid building ID', () => {
-        const input = { buildingId: '550e8400-e29b-41d4-a716-446655440000' };
+      it('should accept valid location ID', () => {
+        const input = { locationId: '550e8400-e29b-41d4-a716-446655440000' };
         const result = listByLocationInputSchema.safeParse(input);
         expect(result.success).toBe(true);
       });
@@ -302,8 +302,8 @@ describe('MCP Server', () => {
 
       it('should accept multiple location filters', () => {
         const input = {
-          buildingId: '550e8400-e29b-41d4-a716-446655440000',
-          locationId: '550e8400-e29b-41d4-a716-446655440001',
+          locationId: '550e8400-e29b-41d4-a716-446655440000',
+          areaId: '550e8400-e29b-41d4-a716-446655440001',
           limit: 25,
         };
         const result = listByLocationInputSchema.safeParse(input);
@@ -338,7 +338,7 @@ describe('MCP Server', () => {
         const input = {
           name: 'New Item',
           category: 'Electronics',
-          buildingId: '550e8400-e29b-41d4-a716-446655440000',
+          locationId: '550e8400-e29b-41d4-a716-446655440000',
           reason: 'User requested to add',
         };
         const result = requestAddInputSchema.safeParse(input);
@@ -362,25 +362,25 @@ describe('MCP Server', () => {
       it('should accept valid move request', () => {
         const input = {
           itemId: '550e8400-e29b-41d4-a716-446655440000',
-          toBuildingId: '550e8400-e29b-41d4-a716-446655440001',
+          toLocationId: '550e8400-e29b-41d4-a716-446655440001',
         };
         const result = requestMoveInputSchema.safeParse(input);
         expect(result.success).toBe(true);
       });
 
-      it('should require itemId and toBuildingId', () => {
+      it('should require itemId and toLocationId', () => {
         const input1 = { itemId: '550e8400-e29b-41d4-a716-446655440000' };
-        const input2 = { toBuildingId: '550e8400-e29b-41d4-a716-446655440001' };
+        const input2 = { toLocationId: '550e8400-e29b-41d4-a716-446655440001' };
 
         expect(requestMoveInputSchema.safeParse(input1).success).toBe(false);
         expect(requestMoveInputSchema.safeParse(input2).success).toBe(false);
       });
 
-      it('should accept optional destination location and container', () => {
+      it('should accept optional destination area and container', () => {
         const input = {
           itemId: '550e8400-e29b-41d4-a716-446655440000',
-          toBuildingId: '550e8400-e29b-41d4-a716-446655440001',
-          toLocationId: '550e8400-e29b-41d4-a716-446655440002',
+          toLocationId: '550e8400-e29b-41d4-a716-446655440001',
+          toAreaId: '550e8400-e29b-41d4-a716-446655440002',
           toContainerId: '550e8400-e29b-41d4-a716-446655440003',
           reason: 'Reorganizing',
         };
@@ -466,10 +466,10 @@ describe('MCP Server', () => {
   });
 
   describe('ListByLocation Tool Logic', () => {
-    it('should prioritize container filter over location', () => {
+    it('should prioritize container filter over area', () => {
       const args = {
-        buildingId: 'building-1',
-        locationId: 'location-1',
+        locationId: 'building-1',
+        areaId: 'location-1',
         containerId: 'container-1',
       };
 
@@ -477,29 +477,29 @@ describe('MCP Server', () => {
       let filterType = 'all';
       if (args.containerId) {
         filterType = 'container';
+      } else if (args.areaId) {
+        filterType = 'area';
       } else if (args.locationId) {
         filterType = 'location';
-      } else if (args.buildingId) {
-        filterType = 'building';
       }
 
       expect(filterType).toBe('container');
     });
 
-    it('should use location filter when no container specified', () => {
+    it('should use area filter when no container specified', () => {
       const args = {
-        buildingId: 'building-1',
-        locationId: 'location-1',
+        locationId: 'building-1',
+        areaId: 'location-1',
       };
 
       let filterType = 'all';
-      if (args.locationId) {
+      if (args.areaId) {
+        filterType = 'area';
+      } else if (args.locationId) {
         filterType = 'location';
-      } else if (args.buildingId) {
-        filterType = 'building';
       }
 
-      expect(filterType).toBe('location');
+      expect(filterType).toBe('area');
     });
 
     it('should limit results to maximum of 200', () => {
@@ -607,7 +607,7 @@ describe('MCP Server', () => {
       const args = {
         name: 'New Laptop',
         category: 'Electronics',
-        buildingId: 'building-1',
+        locationId: 'building-1',
         notes: 'Work laptop',
       };
 
@@ -615,8 +615,8 @@ describe('MCP Server', () => {
         name: args.name,
         category: args.category,
         description: undefined,
-        buildingId: args.buildingId,
-        locationId: undefined,
+        locationId: args.locationId,
+        areaId: undefined,
         containerId: undefined,
         notes: args.notes,
       };
@@ -657,16 +657,16 @@ describe('MCP Server', () => {
       const pendingData = {
         itemId: item.id,
         itemName: item.name,
-        fromBuildingId: item.currentBuildingId ?? undefined,
         fromLocationId: item.currentLocationId ?? undefined,
+        fromAreaId: item.currentAreaId ?? undefined,
         fromContainerId: item.currentContainerId ?? undefined,
-        toBuildingId: 'building-2',
-        toLocationId: undefined,
+        toLocationId: 'building-2',
+        toAreaId: undefined,
         toContainerId: undefined,
       };
 
-      expect(pendingData.fromBuildingId).toBe('building-1');
-      expect(pendingData.fromLocationId).toBe('location-1');
+      expect(pendingData.fromLocationId).toBe('building-1');
+      expect(pendingData.fromAreaId).toBe('location-1');
       expect(pendingData.fromContainerId).toBeUndefined();
     });
   });
@@ -929,33 +929,33 @@ describe('Pending Actions Schema', () => {
         name: 'New Item',
         category: 'Electronics',
         description: 'A new electronic device',
-        buildingId: 'building-1',
-        locationId: 'location-1',
+        locationId: 'building-1',
+        areaId: 'location-1',
         containerId: undefined,
         notes: 'Test notes',
       };
 
       expect(addItemData).toHaveProperty('name');
       expect(addItemData).toHaveProperty('category');
-      expect(addItemData).toHaveProperty('buildingId');
+      expect(addItemData).toHaveProperty('locationId');
     });
 
     it('should include all required fields for MOVE_ITEM', () => {
       const moveItemData = {
         itemId: 'item-1',
         itemName: 'Blue Sofa',
-        fromBuildingId: 'building-1',
-        fromLocationId: 'location-1',
+        fromLocationId: 'building-1',
+        fromAreaId: 'location-1',
         fromContainerId: undefined,
-        toBuildingId: 'building-2',
-        toLocationId: 'location-3',
+        toLocationId: 'building-2',
+        toAreaId: 'location-3',
         toContainerId: undefined,
         reason: 'Moving to storage',
       };
 
       expect(moveItemData).toHaveProperty('itemId');
-      expect(moveItemData).toHaveProperty('fromBuildingId');
-      expect(moveItemData).toHaveProperty('toBuildingId');
+      expect(moveItemData).toHaveProperty('fromLocationId');
+      expect(moveItemData).toHaveProperty('toLocationId');
     });
   });
 

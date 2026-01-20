@@ -7,8 +7,8 @@ import { eq, count, and, gte, lte, SQL } from 'drizzle-orm';
  */
 export interface CSVExportOptions {
   userId: string;
-  scope?: 'all' | 'building' | 'category';
-  buildingId?: string;
+  scope?: 'all' | 'location' | 'category';
+  locationId?: string;
   category?: string;
   dateFrom?: string;
   dateTo?: string;
@@ -30,11 +30,11 @@ export interface CSVItemRow {
 
   // Location hierarchy as path string
   locationPath: string;
-  buildingName: string;
-  buildingType: string;
-  buildingAddress: string;
   locationName: string;
   locationType: string;
+  locationAddress: string;
+  areaName: string;
+  areaType: string;
 
   // Container relationship
   containerName: string;
@@ -88,11 +88,11 @@ export const CSV_HEADERS: (keyof CSVItemRow)[] = [
   'value',
   'state',
   'locationPath',
-  'buildingName',
-  'buildingType',
-  'buildingAddress',
   'locationName',
   'locationType',
+  'locationAddress',
+  'areaName',
+  'areaType',
   'containerName',
   'containerType',
   'dimensions',
@@ -132,11 +132,11 @@ export const CSV_HEADER_LABELS: Record<keyof CSVItemRow, string> = {
   value: 'Value',
   state: 'Status',
   locationPath: 'Location Path',
-  buildingName: 'Building',
-  buildingType: 'Building Type',
-  buildingAddress: 'Address',
-  locationName: 'Room/Location',
+  locationName: 'Location',
   locationType: 'Location Type',
+  locationAddress: 'Address',
+  areaName: 'Room/Area',
+  areaType: 'Area Type',
   containerName: 'Container',
   containerType: 'Container Type',
   dimensions: 'Dimensions',
@@ -185,11 +185,11 @@ export class ExportService {
    * Build filter conditions from export options
    */
   private buildFilterConditions(options: CSVExportOptions): SQL[] {
-    const { userId, scope, buildingId, category, dateFrom, dateTo } = options;
+    const { userId, scope, locationId, category, dateFrom, dateTo } = options;
     const conditions: SQL[] = [eq(items.userId, userId)];
 
-    if (scope === 'building' && buildingId) {
-      conditions.push(eq(items.currentBuildingId, buildingId));
+    if (scope === 'location' && locationId) {
+      conditions.push(eq(items.currentLocationId, locationId));
     }
 
     if (scope === 'category' && category) {
@@ -286,13 +286,13 @@ export class ExportService {
    * Build location path string from hierarchy
    */
   private buildLocationPath(
-    building: { name: string; type: string } | null,
-    location: { name: string } | null,
+    location: { name: string; type: string } | null,
+    area: { name: string } | null,
     container: { name: string } | null
   ): string {
     const parts: string[] = [];
-    if (building) parts.push(building.name);
     if (location) parts.push(location.name);
+    if (area) parts.push(area.name);
     if (container) parts.push(`[${container.name}]`);
     return parts.join(' > ');
   }
@@ -331,8 +331,8 @@ export class ExportService {
     lastVerifiedAt: Date | null;
     createdAt: Date;
     updatedAt: Date;
-    currentBuilding: { name: string; type: string; address: string | null } | null;
-    currentLocation: { name: string; type: string | null } | null;
+    currentLocation: { name: string; type: string; address: string | null } | null;
+    currentArea: { name: string; type: string | null } | null;
     currentContainer: { name: string; type: string | null } | null;
   }): CSVItemRow {
     return {
@@ -345,15 +345,15 @@ export class ExportService {
       value: item.value || '',
       state: item.state,
       locationPath: this.buildLocationPath(
-        item.currentBuilding,
         item.currentLocation,
+        item.currentArea,
         item.currentContainer
       ),
-      buildingName: item.currentBuilding?.name || '',
-      buildingType: item.currentBuilding?.type || '',
-      buildingAddress: item.currentBuilding?.address || '',
       locationName: item.currentLocation?.name || '',
       locationType: item.currentLocation?.type || '',
+      locationAddress: item.currentLocation?.address || '',
+      areaName: item.currentArea?.name || '',
+      areaType: item.currentArea?.type || '',
       containerName: item.currentContainer?.name || '',
       containerType: item.currentContainer?.type || '',
       dimensions: this.formatDimensions(item.dimensions),
@@ -407,8 +407,8 @@ export class ExportService {
     const userItems = await this.db.query.items.findMany({
       where: and(...conditions),
       with: {
-        currentBuilding: true,
         currentLocation: true,
+        currentArea: true,
         currentContainer: true,
       },
       orderBy: (items, { asc }) => [asc(items.name)],
@@ -452,8 +452,8 @@ export class ExportService {
       const batch = await this.db.query.items.findMany({
         where: eq(items.userId, userId),
         with: {
-          currentBuilding: true,
           currentLocation: true,
+          currentArea: true,
           currentContainer: true,
         },
         orderBy: (items, { asc }) => [asc(items.name)],

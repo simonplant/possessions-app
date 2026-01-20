@@ -42,7 +42,7 @@ export type UndoOperationType = (typeof UndoOperationType)[keyof typeof UndoOper
  * Pre-change state for a single entity (item, container, etc.)
  */
 export interface EntityState {
-  entityType: 'item' | 'container' | 'location' | 'property';
+  entityType: 'item' | 'container' | 'area' | 'location';
   entityId: string;
   data: Record<string, unknown>;
 }

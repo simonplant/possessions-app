@@ -1,6 +1,6 @@
 import { eq, and } from 'drizzle-orm';
 import type { Database } from '@/db/client';
-import { buildings, locations, items, BuildingType } from '@/db/schema';
+import { locations, areas, items, LocationType } from '@/db/schema';
 import { HistoryService } from '@/services/history';
 
 /**
@@ -36,11 +36,11 @@ export class StorageUnitService {
     costStartDate?: string;
   }) {
     const [storageUnit] = await this.db
-      .insert(buildings)
+      .insert(locations)
       .values({
         userId: params.userId,
         name: params.name,
-        type: BuildingType.STORAGE_UNIT,
+        type: LocationType.STORAGE_UNIT,
         facilityName: params.facilityName,
         unitNumber: params.unitNumber,
         address: params.address,
@@ -58,16 +58,16 @@ export class StorageUnitService {
    * Get storage unit by ID with all related data
    */
   async getStorageUnit(id: string, userId: string) {
-    const storageUnit = await this.db.query.buildings.findFirst({
-      where: and(eq(buildings.id, id), eq(buildings.userId, userId)),
+    const storageUnit = await this.db.query.locations.findFirst({
+      where: and(eq(locations.id, id), eq(locations.userId, userId)),
       with: {
-        locations: true,
+        areas: true,
         containers: true,
         items: true,
       },
     });
 
-    if (!storageUnit || storageUnit.type !== BuildingType.STORAGE_UNIT) {
+    if (!storageUnit || storageUnit.type !== LocationType.STORAGE_UNIT) {
       return null;
     }
 
@@ -78,10 +78,10 @@ export class StorageUnitService {
    * Get all storage units for a user
    */
   async getUserStorageUnits(userId: string) {
-    return await this.db.query.buildings.findMany({
-      where: and(eq(buildings.userId, userId), eq(buildings.type, BuildingType.STORAGE_UNIT)),
+    return await this.db.query.locations.findMany({
+      where: and(eq(locations.userId, userId), eq(locations.type, LocationType.STORAGE_UNIT)),
       with: {
-        locations: true,
+        areas: true,
       },
     });
   }
@@ -109,9 +109,9 @@ export class StorageUnitService {
     }
 
     const [updated] = await this.db
-      .update(buildings)
+      .update(locations)
       .set({ ...data, updatedAt: new Date() })
-      .where(eq(buildings.id, id))
+      .where(eq(locations.id, id))
       .returning();
 
     return updated;
@@ -136,17 +136,17 @@ export class StorageUnitService {
       );
     }
 
-    await this.db.delete(buildings).where(eq(buildings.id, id));
+    await this.db.delete(locations).where(eq(locations.id, id));
     return { success: true };
   }
 
   // ========================================
-  // Zone Management (Locations within storage units)
+  // Zone Management (Areas within storage units)
   // ========================================
 
   /**
    * Create a zone within a storage unit
-   * Zones are specialized locations for storage units (shelves, rows, sections)
+   * Zones are specialized areas for storage units (shelves, rows, sections)
    */
   async createZone(params: {
     storageUnitId: string;
@@ -163,9 +163,9 @@ export class StorageUnitService {
     }
 
     const [zone] = await this.db
-      .insert(locations)
+      .insert(areas)
       .values({
-        buildingId: params.storageUnitId,
+        locationId: params.storageUnitId,
         name: params.name,
         type: params.type || 'zone',
         description: params.description,
@@ -186,8 +186,8 @@ export class StorageUnitService {
       throw new Error('Storage unit not found');
     }
 
-    return await this.db.query.locations.findMany({
-      where: eq(locations.buildingId, storageUnitId),
+    return await this.db.query.areas.findMany({
+      where: eq(areas.locationId, storageUnitId),
       with: {
         containers: true,
         items: true,
@@ -208,22 +208,22 @@ export class StorageUnitService {
       floor?: string;
     }
   ) {
-    // Get the zone and verify ownership via parent building
-    const zone = await this.db.query.locations.findFirst({
-      where: eq(locations.id, zoneId),
+    // Get the zone and verify ownership via parent location
+    const zone = await this.db.query.areas.findFirst({
+      where: eq(areas.id, zoneId),
       with: {
-        building: true,
+        location: true,
       },
     });
 
-    if (!zone || zone.building?.userId !== userId) {
+    if (!zone || zone.location?.userId !== userId) {
       throw new Error('Zone not found');
     }
 
     const [updated] = await this.db
-      .update(locations)
+      .update(areas)
       .set({ ...data, updatedAt: new Date() })
-      .where(eq(locations.id, zoneId))
+      .where(eq(areas.id, zoneId))
       .returning();
 
     return updated;
@@ -233,16 +233,16 @@ export class StorageUnitService {
    * Delete a zone (if empty)
    */
   async deleteZone(zoneId: string, userId: string) {
-    const zone = await this.db.query.locations.findFirst({
-      where: eq(locations.id, zoneId),
+    const zone = await this.db.query.areas.findFirst({
+      where: eq(areas.id, zoneId),
       with: {
-        building: true,
+        location: true,
         items: true,
         containers: true,
       },
     });
 
-    if (!zone || zone.building?.userId !== userId) {
+    if (!zone || zone.location?.userId !== userId) {
       throw new Error('Zone not found');
     }
 
@@ -253,7 +253,7 @@ export class StorageUnitService {
       throw new Error(`Cannot delete zone with ${zone.containers.length} container(s)`);
     }
 
-    await this.db.delete(locations).where(eq(locations.id, zoneId));
+    await this.db.delete(areas).where(eq(areas.id, zoneId));
     return { success: true };
   }
 
@@ -288,11 +288,11 @@ export class StorageUnitService {
       itemId: params.itemId,
       eventType: 'moved',
       actorId: params.actorId,
-      fromBuildingId: item.currentBuildingId || undefined,
       fromLocationId: item.currentLocationId || undefined,
+      fromAreaId: item.currentAreaId || undefined,
       fromContainerId: item.currentContainerId || undefined,
-      toBuildingId: params.storageUnitId,
-      toLocationId: params.zoneId,
+      toLocationId: params.storageUnitId,
+      toAreaId: params.zoneId,
       toContainerId: params.containerId,
       previousState: item.state || 'ACTIVE',
       newState: 'STORED',
@@ -305,8 +305,8 @@ export class StorageUnitService {
     const [updated] = await this.db
       .update(items)
       .set({
-        currentBuildingId: params.storageUnitId,
-        currentLocationId: params.zoneId || null,
+        currentLocationId: params.storageUnitId,
+        currentAreaId: params.zoneId || null,
         currentContainerId: params.containerId || null,
         state: 'STORED',
         updatedAt: new Date(),
@@ -323,8 +323,8 @@ export class StorageUnitService {
    */
   async retrieveItem(params: {
     itemId: string;
-    toBuildingId: string;
-    toLocationId?: string;
+    toLocationId: string;
+    toAreaId?: string;
     actorId?: string;
     evidencePhotoUrl?: string;
     notes?: string;
@@ -347,11 +347,11 @@ export class StorageUnitService {
       itemId: params.itemId,
       eventType: 'moved',
       actorId: params.actorId,
-      fromBuildingId: item.currentBuildingId || undefined,
       fromLocationId: item.currentLocationId || undefined,
+      fromAreaId: item.currentAreaId || undefined,
       fromContainerId: item.currentContainerId || undefined,
-      toBuildingId: params.toBuildingId,
       toLocationId: params.toLocationId,
+      toAreaId: params.toAreaId,
       previousState: 'STORED',
       newState: 'ACTIVE',
       evidencePhotoUrl: params.evidencePhotoUrl,
@@ -363,8 +363,8 @@ export class StorageUnitService {
     const [updated] = await this.db
       .update(items)
       .set({
-        currentBuildingId: params.toBuildingId,
-        currentLocationId: params.toLocationId || null,
+        currentLocationId: params.toLocationId,
+        currentAreaId: params.toAreaId || null,
         currentContainerId: null,
         state: 'ACTIVE',
         updatedAt: new Date(),
@@ -408,9 +408,9 @@ export class StorageUnitService {
 
     // Items not in any zone (directly in storage unit)
     const unzonedItemCount =
-      storageUnit.items?.filter((i) => !i.currentLocationId).length || 0;
+      storageUnit.items?.filter((i) => !i.currentAreaId).length || 0;
     const unzonedContainerCount =
-      storageUnit.containers?.filter((c) => !c.currentLocationId).length || 0;
+      storageUnit.containers?.filter((c) => !c.currentAreaId).length || 0;
 
     return {
       storageUnit: {

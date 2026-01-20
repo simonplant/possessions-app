@@ -25,18 +25,18 @@ import {
   markOnboardingCompleted,
 } from '@/lib/onboarding-performance';
 
-type Property = {
+type Location = {
   id: string;
   name: string;
   type: string;
-  locations?: { id: string; name: string }[];
+  areas?: { id: string; name: string }[];
 };
 
 type Container = {
   id: string;
   name: string;
-  currentBuildingId?: string;
   currentLocationId?: string;
+  currentAreaId?: string;
 };
 
 function NewItemPageContent() {
@@ -75,9 +75,9 @@ function NewItemPageContent() {
   const [uploadedImages, setUploadedImages] = useState<string[]>([]);
   const [uploading, setUploading] = useState(false);
 
-  const [properties, setProperties] = useState<Property[]>([]);
+  const [locations, setLocations] = useState<Location[]>([]);
   const [containers, setContainers] = useState<Container[]>([]);
-  const [selectedBuilding, setSelectedProperty] = useState('');
+  const [selectedLocation, setSelectedLocation] = useState('');
   const [selectedContainer, setSelectedContainer] = useState('');
 
   // Barcode scanner state
@@ -95,10 +95,10 @@ function NewItemPageContent() {
 
   // Location suggestion state (AI-CAP-003)
   interface LocationSuggestion {
-    buildingId: string;
-    buildingName: string;
     locationId: string;
     locationName: string;
+    areaId: string;
+    areaName: string;
     confidence: number;
     reason: string;
     matchDetails?: string;
@@ -112,18 +112,18 @@ function NewItemPageContent() {
   const subCategoryRef = useRef<HTMLInputElement>(null);
   const valueRef = useRef<HTMLInputElement>(null);
 
-  // Load properties and containers on mount
+  // Load locations and containers on mount
   useEffect(() => {
     Promise.all([
-      fetch('/api/buildings').then((r) => r.json()),
+      fetch('/api/locations').then((r) => r.json()),
       fetch('/api/containers').then((r) => r.json()),
     ])
-      .then(([propsData, containersData]) => {
-        setProperties(propsData.data || propsData || []);
+      .then(([locationsData, containersData]) => {
+        setLocations(locationsData.data || locationsData || []);
         setContainers(containersData.data || containersData || []);
       })
       .catch((err) => {
-        logError(err, { route: '/items/new', userAction: 'loadBuildingsContainers' });
+        logError(err, { route: '/items/new', userAction: 'loadLocationsContainers' });
       });
   }, []);
 
@@ -253,13 +253,13 @@ function NewItemPageContent() {
     }
   };
 
-  // Get all available locations from all properties (CAP-003)
-  const allLocations = properties.flatMap((property) =>
-    (property.locations || []).map((loc) => ({
-      id: loc.id,
-      name: loc.name,
-      buildingId: property.id,
-      buildingName: property.name,
+  // Get all available areas from all locations (CAP-003)
+  const allAreas = locations.flatMap((location) =>
+    (location.areas || []).map((area) => ({
+      id: area.id,
+      name: area.name,
+      locationId: location.id,
+      locationName: location.name,
     }))
   );
 
@@ -270,9 +270,9 @@ function NewItemPageContent() {
       const parsed = parseVoiceInput(transcript);
       setParsedVoiceInput(parsed);
 
-      // Try to match location
+      // Try to match area
       if (parsed.hasLocation && parsed.locationName) {
-        const matchedLoc = findMatchingLocation(parsed.locationName, allLocations);
+        const matchedLoc = findMatchingLocation(parsed.locationName, allAreas);
         setVoiceMatchedLocation(matchedLoc);
       } else {
         setVoiceMatchedLocation(null);
@@ -280,7 +280,7 @@ function NewItemPageContent() {
 
       setShowVoiceConfirmation(true);
     },
-    [allLocations]
+    [allAreas]
   );
 
   // Handle voice capture error (CAP-003)
@@ -298,22 +298,22 @@ function NewItemPageContent() {
 
   // Handle voice confirmation (CAP-003)
   const handleVoiceConfirm = useCallback(
-    (itemName: string, locationId: string | null) => {
+    (itemName: string, areaId: string | null) => {
       // Pre-fill form with voice input
       if (nameRef.current) {
         nameRef.current.value = itemName;
       }
 
-      // Set location if matched
-      if (locationId) {
-        const matchedLocation = allLocations.find((loc) => loc.id === locationId);
-        if (matchedLocation) {
-          setSelectedProperty(matchedLocation.buildingId);
-          // Need to wait for the location select to populate
+      // Set area if matched
+      if (areaId) {
+        const matchedArea = allAreas.find((area) => area.id === areaId);
+        if (matchedArea) {
+          setSelectedLocation(matchedArea.locationId);
+          // Need to wait for the area select to populate
           setTimeout(() => {
-            const locationSelect = document.getElementById('locationId') as HTMLSelectElement;
-            if (locationSelect) {
-              locationSelect.value = locationId;
+            const areaSelect = document.getElementById('areaId') as HTMLSelectElement;
+            if (areaSelect) {
+              areaSelect.value = areaId;
             }
           }, 100);
         }
@@ -323,7 +323,7 @@ function NewItemPageContent() {
       setParsedVoiceInput(null);
       setVoiceMatchedLocation(null);
     },
-    [allLocations]
+    [allAreas]
   );
 
   // Handle voice cancel (CAP-003)
@@ -346,7 +346,7 @@ function NewItemPageContent() {
       valueRef.current.value = defaults.value.toFixed(2);
     }
 
-    // Fetch location suggestion based on template (AI-CAP-003)
+    // Fetch area suggestion based on template (AI-CAP-003)
     setSuggestionApplied(false);
     const params = new URLSearchParams();
     params.set('itemName', defaults.name);
@@ -354,7 +354,7 @@ function NewItemPageContent() {
     if (defaults.templateId) params.set('templateId', defaults.templateId);
     params.set('limit', '1');
 
-    fetch(`/api/locations/suggest?${params}`)
+    fetch(`/api/areas/suggest?${params}`)
       .then((res) => res.ok ? res.json() : null)
       .then((data) => {
         if (data?.data?.[0]) {
@@ -362,7 +362,7 @@ function NewItemPageContent() {
         }
       })
       .catch((err) => {
-        logError(err, { componentName: 'NewItemPage', userAction: 'fetchLocationSuggestion' });
+        logError(err, { componentName: 'NewItemPage', userAction: 'fetchAreaSuggestion' });
       });
   }, []);
 
@@ -370,14 +370,14 @@ function NewItemPageContent() {
   const applyLocationSuggestion = useCallback(() => {
     if (!locationSuggestion) return;
 
-    // Set property
-    setSelectedProperty(locationSuggestion.buildingId);
+    // Set location
+    setSelectedLocation(locationSuggestion.locationId);
 
-    // Wait for locations to load then set location
+    // Wait for areas to load then set area
     setTimeout(() => {
-      const locationSelect = document.getElementById('locationId') as HTMLSelectElement;
-      if (locationSelect) {
-        locationSelect.value = locationSuggestion.locationId;
+      const areaSelect = document.getElementById('areaId') as HTMLSelectElement;
+      if (areaSelect) {
+        areaSelect.value = locationSuggestion.areaId;
       }
     }, 100);
 
@@ -448,8 +448,8 @@ function NewItemPageContent() {
       quantity: formData.get('quantity'),
       value: formData.get('value'),
       state: formData.get('state'),
-      currentBuildingId: formData.get('buildingId') || null,
       currentLocationId: formData.get('locationId') || null,
+      currentAreaId: formData.get('areaId') || null,
       currentContainerId: formData.get('containerId') || null,
       customLocation: formData.get('customLocation'),
       notes: formData.get('notes'),
@@ -471,24 +471,24 @@ function NewItemPageContent() {
       const result = await response.json();
       const newItemId = result.data?.id;
 
-      // AI-CAP-003: Record location for suggestion learning
-      if (newItemId && data.currentBuildingId && data.currentLocationId) {
+      // AI-CAP-003: Record area for suggestion learning
+      if (newItemId && data.currentLocationId && data.currentAreaId) {
         try {
-          await fetch('/api/locations/suggest', {
+          await fetch('/api/areas/suggest', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
               itemId: newItemId,
-              buildingId: data.currentBuildingId,
               locationId: data.currentLocationId,
-              suggestedLocationId: locationSuggestion?.locationId,
+              areaId: data.currentAreaId,
+              suggestedAreaId: locationSuggestion?.locationId,
               category: data.category,
               templateId: selectedTemplate?.templateId,
             }),
           });
         } catch (err) {
           // Non-critical, don't block the main flow
-          logError(err, { componentName: 'NewItemPage', userAction: 'recordLocationForSuggestion' });
+          logError(err, { componentName: 'NewItemPage', userAction: 'recordAreaForSuggestion' });
         }
       }
 
@@ -515,7 +515,7 @@ function NewItemPageContent() {
     }
   };
 
-  const selectedBuildingData = properties.find((p) => p.id === selectedBuilding);
+  const selectedLocationData = locations.find((l) => l.id === selectedLocation);
 
   return (
     <div className="max-w-2xl mx-auto space-y-6">
@@ -534,7 +534,7 @@ function NewItemPageContent() {
         open={showVoiceConfirmation}
         onOpenChange={setShowVoiceConfirmation}
         parsedInput={parsedVoiceInput}
-        availableLocations={allLocations}
+        availableLocations={allAreas}
         matchedLocation={voiceMatchedLocation}
         onConfirm={handleVoiceConfirm}
         onCancel={handleVoiceCancel}
@@ -764,7 +764,7 @@ function NewItemPageContent() {
                         Put in {locationSuggestion.locationName}?
                       </p>
                       <p className="text-xs text-muted-foreground mt-0.5">
-                        {locationSuggestion.matchDetails || `Like your other items in ${locationSuggestion.buildingName}`}
+                        {locationSuggestion.matchDetails || `Like your other items in ${locationSuggestion.locationName}`}
                       </p>
                     </div>
                     <Button
@@ -785,45 +785,45 @@ function NewItemPageContent() {
                 <div className="p-3 bg-green-500/10 border border-green-500/30 rounded-lg">
                   <div className="flex items-center gap-2 text-sm text-green-700 dark:text-green-400">
                     <Check className="h-4 w-4" />
-                    <span>Location set to {locationSuggestion.buildingName} → {locationSuggestion.locationName}</span>
+                    <span>Location set to {locationSuggestion.locationName} → {locationSuggestion.areaName}</span>
                   </div>
                 </div>
               )}
 
-              {/* Property & Location */}
+              {/* Location & Area */}
               <div className="p-4 bg-primary/5 rounded-lg border-l-4 border-primary">
-                <p className="text-xs font-medium text-muted-foreground mb-3">Property Location</p>
+                <p className="text-xs font-medium text-muted-foreground mb-3">Location</p>
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div className="space-y-2">
-                    <Label htmlFor="buildingId">Property</Label>
+                    <Label htmlFor="locationId">Location</Label>
                     <select
-                      name="buildingId"
-                      id="buildingId"
-                      value={selectedBuilding}
-                      onChange={(e) => setSelectedProperty(e.target.value)}
+                      name="locationId"
+                      id="locationId"
+                      value={selectedLocation}
+                      onChange={(e) => setSelectedLocation(e.target.value)}
                       className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                     >
                       <option value="">None</option>
-                      {properties.map((property) => (
-                        <option key={property.id} value={property.id}>
-                          {property.name} ({property.type})
+                      {locations.map((location) => (
+                        <option key={location.id} value={location.id}>
+                          {location.name} ({location.type})
                         </option>
                       ))}
                     </select>
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="locationId">Location</Label>
+                    <Label htmlFor="areaId">Area</Label>
                     <select
-                      name="locationId"
-                      id="locationId"
-                      disabled={!selectedBuilding}
+                      name="areaId"
+                      id="areaId"
+                      disabled={!selectedLocation}
                       className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-50"
                     >
                       <option value="">None</option>
-                      {selectedBuildingData?.locations?.map((location) => (
-                        <option key={location.id} value={location.id}>
-                          {location.name}
+                      {selectedLocationData?.areas?.map((area) => (
+                        <option key={area.id} value={area.id}>
+                          {area.name}
                         </option>
                       ))}
                     </select>

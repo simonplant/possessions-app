@@ -30,10 +30,10 @@ export interface LoadingContainer {
 export interface LoadingVerificationState {
   projectId: string;
   projectName: string;
-  fromBuildingId: string | null;
-  fromBuildingName: string;
-  toBuildingId: string | null;
-  toBuildingName: string;
+  fromLocationId: string | null;
+  fromLocationName: string;
+  toLocationId: string | null;
+  toLocationName: string;
   moveDate: string | null;
   containers: LoadingContainer[];
   loadedCount: number;
@@ -60,8 +60,8 @@ export interface LoadingManifestEntry {
 export interface LoadingManifest {
   projectId: string;
   projectName: string;
-  fromBuilding: string;
-  toBuilding: string;
+  fromLocation: string;
+  toLocation: string;
   moveDate: string | null;
   generatedAt: Date;
   containers: LoadingManifestEntry[];
@@ -100,8 +100,8 @@ export class LoadingVerificationService {
     const project = await this.db.query.movingProjects.findFirst({
       where: and(eq(movingProjects.id, projectId), eq(movingProjects.userId, userId)),
       with: {
-        fromBuilding: true,
-        toBuilding: true,
+        fromLocation: true,
+        toLocation: true,
       },
     });
 
@@ -109,8 +109,8 @@ export class LoadingVerificationService {
       return null;
     }
 
-    // Get containers from source building
-    const sourceContainers = await this.getSourceContainers(userId, project.fromBuildingId);
+    // Get containers from source location
+    const sourceContainers = await this.getSourceContainers(userId, project.fromLocationId);
 
     // Load persisted state
     const persistedState = this.parseLoadingStateFromNotes(project.notes);
@@ -140,10 +140,10 @@ export class LoadingVerificationService {
     return {
       projectId: project.id,
       projectName: project.name,
-      fromBuildingId: project.fromBuildingId,
-      fromBuildingName: project.fromBuilding?.name || 'Unknown',
-      toBuildingId: project.toBuildingId,
-      toBuildingName: project.toBuilding?.name || 'Unknown',
+      fromLocationId: project.fromLocationId,
+      fromLocationName: project.fromLocation?.name || 'Unknown',
+      toLocationId: project.toLocationId,
+      toLocationName: project.toLocation?.name || 'Unknown',
       moveDate: project.moveDate,
       containers: loadingContainers,
       loadedCount,
@@ -345,8 +345,8 @@ export class LoadingVerificationService {
     return {
       projectId: state.projectId,
       projectName: state.projectName,
-      fromBuilding: state.fromBuildingName,
-      toBuilding: state.toBuildingName,
+      fromLocation: state.fromLocationName,
+      toLocation: state.toLocationName,
       moveDate: state.moveDate,
       generatedAt: new Date(),
       containers: loadedContainers.map((c) => ({
@@ -432,11 +432,11 @@ export class LoadingVerificationService {
       return { found: false, error: 'Container not found' };
     }
 
-    // Check if container is at source building
-    if (project.fromBuildingId && container.currentBuildingId !== project.fromBuildingId) {
+    // Check if container is at source location
+    if (project.fromLocationId && container.currentLocationId !== project.fromLocationId) {
       return {
         found: false,
-        error: 'Container is not at the source building for this move',
+        error: 'Container is not at the source location for this move',
       };
     }
 
@@ -468,7 +468,7 @@ export class LoadingVerificationService {
 
   private async getSourceContainers(
     userId: string,
-    fromBuildingId?: string | null
+    fromLocationId?: string | null
   ): Promise<
     {
       id: string;
@@ -479,8 +479,8 @@ export class LoadingVerificationService {
       itemCount: number;
     }[]
   > {
-    const whereClause = fromBuildingId
-      ? and(eq(containers.userId, userId), eq(containers.currentBuildingId, fromBuildingId))
+    const whereClause = fromLocationId
+      ? and(eq(containers.userId, userId), eq(containers.currentLocationId, fromLocationId))
       : eq(containers.userId, userId);
 
     const results = await this.db.query.containers.findMany({

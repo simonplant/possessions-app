@@ -143,8 +143,8 @@ export class DuplicateMergeService {
 
     // Location
     if (fieldSelections.location === 'item2') {
-      mergedData.currentBuildingId = item2.currentBuildingId;
       mergedData.currentLocationId = item2.currentLocationId;
+      mergedData.currentAreaId = item2.currentAreaId;
       mergedData.currentContainerId = item2.currentContainerId;
       mergedFields.push('location');
     }
@@ -282,8 +282,8 @@ export class DuplicateMergeService {
     return this.db.query.items.findMany({
       where: and(eq(items.userId, userId), inArray(items.id, itemIds)),
       with: {
-        currentBuilding: true,
         currentLocation: true,
+        currentArea: true,
         currentContainer: true,
       },
     });

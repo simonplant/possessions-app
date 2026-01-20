@@ -415,8 +415,8 @@ export default function SettingsPage() {
                     <div className="text-xs text-muted-foreground">Items</div>
                   </div>
                   <div className="text-center p-3 bg-muted rounded-lg">
-                    <div className="text-2xl font-bold">{stats.propertyCount}</div>
-                    <div className="text-xs text-muted-foreground">Properties</div>
+                    <div className="text-2xl font-bold">{stats.locationCount}</div>
+                    <div className="text-xs text-muted-foreground">Locations</div>
                   </div>
                   <div className="text-center p-3 bg-muted rounded-lg">
                     <div className="text-2xl font-bold">{stats.containerCount}</div>

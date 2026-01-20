@@ -95,19 +95,19 @@ describe('LocationSuggestionService', () => {
   describe('LocationSuggestion interface', () => {
     it('should have correct structure', () => {
       const suggestion: LocationSuggestion = {
-        buildingId: 'building-1',
-        buildingName: 'Home',
-        locationId: 'location-1',
-        locationName: 'Office',
+        locationId: 'building-1',
+        locationName: 'Home',
+        areaId: 'location-1',
+        areaName: 'Office',
         confidence: 0.85,
         reason: 'category_pattern',
         matchDetails: '5 Electronics items here (80%)',
       };
 
-      expect(suggestion.buildingId).toBe('building-1');
-      expect(suggestion.buildingName).toBe('Home');
-      expect(suggestion.locationId).toBe('location-1');
-      expect(suggestion.locationName).toBe('Office');
+      expect(suggestion.locationId).toBe('building-1');
+      expect(suggestion.locationName).toBe('Home');
+      expect(suggestion.areaId).toBe('location-1');
+      expect(suggestion.areaName).toBe('Office');
       expect(suggestion.confidence).toBe(0.85);
       expect(suggestion.reason).toBe('category_pattern');
       expect(suggestion.matchDetails).toBeDefined();
@@ -142,10 +142,10 @@ describe('LocationSuggestionService', () => {
 
       testCases.forEach(({ confidence, expected }) => {
         const suggestion: LocationSuggestion = {
-          buildingId: 'b1',
-          buildingName: 'Building',
-          locationId: 'l1',
-          locationName: 'Location',
+          locationId: 'b1',
+          locationName: 'Building',
+          areaId: 'l1',
+          areaName: 'Location',
           confidence,
           reason: 'recent',
         };

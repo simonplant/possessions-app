@@ -22,7 +22,7 @@ export default async function CostAnalyticsPage({
 
   const [monthlyCosts, , trends, efficiency, longTermItems] = await Promise.all([
     analyticsService.getMonthlyStorageCosts(userId),
-    analyticsService.getCostsByBuildingType(userId),
+    analyticsService.getCostsByLocationType(userId),
     analyticsService.getCostTrends(userId, range),
     analyticsService.getCostEfficiency(userId),
     analyticsService.getLongTermStorageItems(userId),
@@ -143,31 +143,31 @@ export default async function CostAnalyticsPage({
           </div>
         )}
 
-        {/* Cost by Building */}
-        {monthlyCosts.byBuilding.length > 0 ? (
+        {/* Cost by Location */}
+        {monthlyCosts.byLocation.length > 0 ? (
           <div className="bg-background rounded-lg border border-border p-6">
-            <h2 className="text-lg font-semibold text-foreground mb-4">Monthly Cost by Building</h2>
+            <h2 className="text-lg font-semibold text-foreground mb-4">Monthly Cost by Location</h2>
             <div className="space-y-4">
-              {monthlyCosts.byBuilding.map((building) => (
-                <div key={building.buildingId}>
+              {monthlyCosts.byLocation.map((location) => (
+                <div key={location.locationId}>
                   <div className="flex items-center justify-between mb-2">
                     <div className="flex items-center gap-3">
                       <Link
-                        href={`/buildings/${building.buildingId}`}
+                        href={`/locations/${location.locationId}`}
                         className="font-medium text-foreground hover:text-primary"
                       >
-                        {building.buildingName}
+                        {location.locationName}
                       </Link>
                       <span className="text-xs px-2 py-1 bg-muted text-muted-foreground rounded">
-                        {building.buildingType.replace('_', ' ')}
+                        {location.locationType.replace('_', ' ')}
                       </span>
                     </div>
                     <div className="text-right">
                       <p className="text-sm font-semibold text-foreground">
-                        ${building.monthlyCost.toFixed(2)}/mo
+                        ${location.monthlyCost.toFixed(2)}/mo
                       </p>
                       <p className="text-xs text-muted-foreground">
-                        ${building.cumulativeCost.toFixed(2)} total
+                        ${location.cumulativeCost.toFixed(2)} total
                       </p>
                     </div>
                   </div>
@@ -175,7 +175,7 @@ export default async function CostAnalyticsPage({
                     <div
                       className="bg-primary h-2 rounded-full"
                       style={{
-                        width: `${(building.monthlyCost / monthlyCosts.total) * 100}%`,
+                        width: `${(location.monthlyCost / monthlyCosts.total) * 100}%`,
                       }}
                     />
                   </div>
@@ -185,9 +185,9 @@ export default async function CostAnalyticsPage({
           </div>
         ) : (
           <div className="bg-background rounded-lg border border-border p-6">
-            <h2 className="text-lg font-semibold text-foreground mb-4">Monthly Cost by Building</h2>
+            <h2 className="text-lg font-semibold text-foreground mb-4">Monthly Cost by Location</h2>
             <p className="text-muted-foreground text-center py-8">
-              No buildings with cost tracking configured yet.
+              No locations with cost tracking configured yet.
             </p>
           </div>
         )}
@@ -206,7 +206,7 @@ export default async function CostAnalyticsPage({
                         ${month.totalCost.toFixed(2)}
                       </span>
                       <span className="text-xs text-muted-foreground">
-                        ({month.buildingsWithCost} buildings)
+                        ({month.locationsWithCost} locations)
                       </span>
                     </div>
                   </div>
@@ -239,7 +239,7 @@ export default async function CostAnalyticsPage({
                   <div>
                     <p className="font-medium text-foreground">{item.itemName}</p>
                     <p className="text-sm text-muted-foreground">
-                      {item.buildingName || 'No building'} • {item.state}
+                      {item.locationName || 'No location'} • {item.state}
                     </p>
                   </div>
                   <div className="text-right">

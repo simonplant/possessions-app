@@ -38,8 +38,8 @@ describe('HistoryService.getLocationJourney', () => {
           id: 'event-1',
           itemId: 'item-1',
           eventType: 'updated',
-          toBuildingId: null,
           toLocationId: null,
+          toAreaId: null,
           toContainerId: null,
           createdAt: new Date('2024-01-01'),
         },
@@ -58,11 +58,11 @@ describe('HistoryService.getLocationJourney', () => {
           id: 'event-1',
           itemId: 'item-1',
           eventType: 'created',
-          toBuildingId: 'building-1',
-          toLocationId: 'loc-1',
+          toLocationId: 'building-1',
+          toAreaId: 'loc-1',
           toContainerId: null,
-          toBuilding: { name: 'Home' },
-          toLocation: { name: 'Living Room' },
+          toLocation: { name: 'Home' },
+          toArea: { name: 'Living Room' },
           toContainer: null,
           metadata: null,
           evidencePhotoUrl: null,
@@ -76,8 +76,8 @@ describe('HistoryService.getLocationJourney', () => {
       const journey = await service.getLocationJourney('item-1');
 
       expect(journey).toHaveLength(1);
-      expect(journey[0].buildingName).toBe('Home');
-      expect(journey[0].locationName).toBe('Living Room');
+      expect(journey[0].locationName).toBe('Home');
+      expect(journey[0].areaName).toBe('Living Room');
       expect(journey[0].isCurrent).toBe(true);
       expect(journey[0].arrivalEventType).toBe('created');
     });
@@ -90,11 +90,11 @@ describe('HistoryService.getLocationJourney', () => {
           id: 'event-1',
           itemId: 'item-1',
           eventType: 'created',
-          toBuildingId: 'building-1',
-          toLocationId: 'loc-1',
+          toLocationId: 'building-1',
+          toAreaId: 'loc-1',
           toContainerId: null,
-          toBuilding: { name: 'Home' },
-          toLocation: { name: 'Living Room' },
+          toLocation: { name: 'Home' },
+          toArea: { name: 'Living Room' },
           toContainer: null,
           metadata: null,
           evidencePhotoUrl: null,
@@ -105,11 +105,11 @@ describe('HistoryService.getLocationJourney', () => {
           id: 'event-2',
           itemId: 'item-1',
           eventType: 'moved',
-          toBuildingId: 'building-1',
-          toLocationId: 'loc-2',
+          toLocationId: 'building-1',
+          toAreaId: 'loc-2',
           toContainerId: null,
-          toBuilding: { name: 'Home' },
-          toLocation: { name: 'Bedroom' },
+          toLocation: { name: 'Home' },
+          toArea: { name: 'Bedroom' },
           toContainer: null,
           metadata: null,
           evidencePhotoUrl: null,
@@ -120,11 +120,11 @@ describe('HistoryService.getLocationJourney', () => {
           id: 'event-3',
           itemId: 'item-1',
           eventType: 'moved',
-          toBuildingId: 'building-2',
-          toLocationId: 'loc-3',
+          toLocationId: 'building-2',
+          toAreaId: 'loc-3',
           toContainerId: null,
-          toBuilding: { name: 'Office' },
-          toLocation: { name: 'Desk' },
+          toLocation: { name: 'Office' },
+          toArea: { name: 'Desk' },
           toContainer: null,
           metadata: null,
           evidencePhotoUrl: null,
@@ -140,19 +140,19 @@ describe('HistoryService.getLocationJourney', () => {
       expect(journey).toHaveLength(3);
 
       // First location
-      expect(journey[0].buildingName).toBe('Home');
-      expect(journey[0].locationName).toBe('Living Room');
+      expect(journey[0].locationName).toBe('Home');
+      expect(journey[0].areaName).toBe('Living Room');
       expect(journey[0].isCurrent).toBe(false);
       expect(journey[0].departedAt).toBe('2024-01-15T14:00:00.000Z');
 
       // Second location
-      expect(journey[1].buildingName).toBe('Home');
-      expect(journey[1].locationName).toBe('Bedroom');
+      expect(journey[1].locationName).toBe('Home');
+      expect(journey[1].areaName).toBe('Bedroom');
       expect(journey[1].isCurrent).toBe(false);
 
       // Current location
-      expect(journey[2].buildingName).toBe('Office');
-      expect(journey[2].locationName).toBe('Desk');
+      expect(journey[2].locationName).toBe('Office');
+      expect(journey[2].areaName).toBe('Desk');
       expect(journey[2].isCurrent).toBe(true);
       expect(journey[2].departedAt).toBeNull();
     });
@@ -163,11 +163,11 @@ describe('HistoryService.getLocationJourney', () => {
           id: 'event-1',
           itemId: 'item-1',
           eventType: 'created',
-          toBuildingId: 'building-1',
-          toLocationId: 'loc-1',
+          toLocationId: 'building-1',
+          toAreaId: 'loc-1',
           toContainerId: null,
-          toBuilding: { name: 'Home' },
-          toLocation: { name: 'Living Room' },
+          toLocation: { name: 'Home' },
+          toArea: { name: 'Living Room' },
           toContainer: null,
           metadata: null,
           evidencePhotoUrl: null,
@@ -178,11 +178,11 @@ describe('HistoryService.getLocationJourney', () => {
           id: 'event-2',
           itemId: 'item-1',
           eventType: 'moved',
-          toBuildingId: 'building-1',
-          toLocationId: 'loc-2',
+          toLocationId: 'building-1',
+          toAreaId: 'loc-2',
           toContainerId: null,
-          toBuilding: { name: 'Home' },
-          toLocation: { name: 'Bedroom' },
+          toLocation: { name: 'Home' },
+          toArea: { name: 'Bedroom' },
           toContainer: null,
           metadata: null,
           evidencePhotoUrl: null,
@@ -207,11 +207,11 @@ describe('HistoryService.getLocationJourney', () => {
           id: 'event-1',
           itemId: 'item-1',
           eventType: 'created',
-          toBuildingId: 'building-1',
-          toLocationId: 'loc-1',
+          toLocationId: 'building-1',
+          toAreaId: 'loc-1',
           toContainerId: 'container-1',
-          toBuilding: { name: 'Home' },
-          toLocation: { name: 'Storage' },
+          toLocation: { name: 'Home' },
+          toArea: { name: 'Storage' },
           toContainer: { name: 'Box A' },
           metadata: null,
           evidencePhotoUrl: null,
@@ -235,11 +235,11 @@ describe('HistoryService.getLocationJourney', () => {
           id: 'event-1',
           itemId: 'item-1',
           eventType: 'created',
-          toBuildingId: 'building-1',
-          toLocationId: null,
+          toLocationId: 'building-1',
+          toAreaId: null,
           toContainerId: 'container-1',
-          toBuilding: { name: 'Home' },
-          toLocation: null,
+          toLocation: { name: 'Home' },
+          toArea: null,
           toContainer: { name: 'Moving Box' },
           metadata: null,
           evidencePhotoUrl: null,
@@ -250,11 +250,11 @@ describe('HistoryService.getLocationJourney', () => {
           id: 'event-2',
           itemId: 'item-1',
           eventType: 'unpacked',
-          toBuildingId: 'building-1',
-          toLocationId: 'loc-1',
+          toLocationId: 'building-1',
+          toAreaId: 'loc-1',
           toContainerId: null,
-          toBuilding: { name: 'Home' },
-          toLocation: { name: 'Kitchen' },
+          toLocation: { name: 'Home' },
+          toArea: { name: 'Kitchen' },
           toContainer: null,
           metadata: null,
           evidencePhotoUrl: null,
@@ -270,7 +270,7 @@ describe('HistoryService.getLocationJourney', () => {
       expect(journey).toHaveLength(2);
       expect(journey[0].containerName).toBe('Moving Box');
       expect(journey[0].arrivalEventType).toBe('created');
-      expect(journey[1].locationName).toBe('Kitchen');
+      expect(journey[1].areaName).toBe('Kitchen');
       expect(journey[1].arrivalEventType).toBe('unpacked');
     });
   });
@@ -282,11 +282,11 @@ describe('HistoryService.getLocationJourney', () => {
           id: 'event-1',
           itemId: 'item-1',
           eventType: 'created',
-          toBuildingId: 'building-1',
-          toLocationId: 'loc-1',
+          toLocationId: 'building-1',
+          toAreaId: 'loc-1',
           toContainerId: null,
-          toBuilding: { name: 'Home' },
-          toLocation: { name: 'Living Room' },
+          toLocation: { name: 'Home' },
+          toArea: { name: 'Living Room' },
           toContainer: null,
           metadata: null,
           evidencePhotoUrl: null,
@@ -297,11 +297,11 @@ describe('HistoryService.getLocationJourney', () => {
           id: 'event-2',
           itemId: 'item-1',
           eventType: 'verified',
-          toBuildingId: 'building-1',
-          toLocationId: 'loc-1',
+          toLocationId: 'building-1',
+          toAreaId: 'loc-1',
           toContainerId: null,
-          toBuilding: { name: 'Home' },
-          toLocation: { name: 'Living Room' },
+          toLocation: { name: 'Home' },
+          toArea: { name: 'Living Room' },
           toContainer: null,
           metadata: { verificationStatus: 'confirmed' },
           evidencePhotoUrl: 'https://example.com/photo.jpg',
@@ -312,11 +312,11 @@ describe('HistoryService.getLocationJourney', () => {
           id: 'event-3',
           itemId: 'item-1',
           eventType: 'verified',
-          toBuildingId: 'building-1',
-          toLocationId: 'loc-1',
+          toLocationId: 'building-1',
+          toAreaId: 'loc-1',
           toContainerId: null,
-          toBuilding: { name: 'Home' },
-          toLocation: { name: 'Living Room' },
+          toLocation: { name: 'Home' },
+          toArea: { name: 'Living Room' },
           toContainer: null,
           metadata: { verificationStatus: 'confirmed' },
           evidencePhotoUrl: null,
@@ -342,11 +342,11 @@ describe('HistoryService.getLocationJourney', () => {
           id: 'event-1',
           itemId: 'item-1',
           eventType: 'created',
-          toBuildingId: 'building-1',
-          toLocationId: 'loc-1',
+          toLocationId: 'building-1',
+          toAreaId: 'loc-1',
           toContainerId: null,
-          toBuilding: { name: 'Home' },
-          toLocation: { name: 'Living Room' },
+          toLocation: { name: 'Home' },
+          toArea: { name: 'Living Room' },
           toContainer: null,
           metadata: null,
           evidencePhotoUrl: null,
@@ -357,11 +357,11 @@ describe('HistoryService.getLocationJourney', () => {
           id: 'event-2',
           itemId: 'item-1',
           eventType: 'verified',
-          toBuildingId: 'building-1',
-          toLocationId: 'loc-1',
+          toLocationId: 'building-1',
+          toAreaId: 'loc-1',
           toContainerId: null,
-          toBuilding: { name: 'Home' },
-          toLocation: { name: 'Living Room' },
+          toLocation: { name: 'Home' },
+          toArea: { name: 'Living Room' },
           toContainer: null,
           metadata: null,
           evidencePhotoUrl: null,
@@ -387,11 +387,11 @@ describe('HistoryService.getLocationJourney', () => {
           id: 'event-1',
           itemId: 'item-1',
           eventType: 'created',
-          toBuildingId: 'building-1',
-          toLocationId: 'loc-1',
+          toLocationId: 'building-1',
+          toAreaId: 'loc-1',
           toContainerId: null,
-          toBuilding: { name: 'Home' },
-          toLocation: { name: 'Living Room' },
+          toLocation: { name: 'Home' },
+          toArea: { name: 'Living Room' },
           toContainer: null,
           metadata: null,
           evidencePhotoUrl: null,
@@ -402,11 +402,11 @@ describe('HistoryService.getLocationJourney', () => {
           id: 'event-2',
           itemId: 'item-1',
           eventType: 'returned',
-          toBuildingId: 'building-1',
-          toLocationId: 'loc-2',
+          toLocationId: 'building-1',
+          toAreaId: 'loc-2',
           toContainerId: null,
-          toBuilding: { name: 'Home' },
-          toLocation: { name: 'Office' },
+          toLocation: { name: 'Home' },
+          toArea: { name: 'Office' },
           toContainer: null,
           metadata: null,
           evidencePhotoUrl: null,
@@ -421,7 +421,7 @@ describe('HistoryService.getLocationJourney', () => {
 
       expect(journey).toHaveLength(2);
       expect(journey[1].arrivalEventType).toBe('returned');
-      expect(journey[1].locationName).toBe('Office');
+      expect(journey[1].areaName).toBe('Office');
     });
   });
 
@@ -432,11 +432,11 @@ describe('HistoryService.getLocationJourney', () => {
           id: 'event-1',
           itemId: 'item-1',
           eventType: 'created',
-          toBuildingId: 'building-1',
-          toLocationId: null,
+          toLocationId: 'building-1',
+          toAreaId: null,
           toContainerId: null,
-          toBuilding: { name: 'Storage Unit' },
-          toLocation: null,
+          toLocation: { name: 'Storage Unit' },
+          toArea: null,
           toContainer: null,
           metadata: null,
           evidencePhotoUrl: null,
@@ -450,8 +450,8 @@ describe('HistoryService.getLocationJourney', () => {
       const journey = await service.getLocationJourney('item-1');
 
       expect(journey).toHaveLength(1);
-      expect(journey[0].buildingName).toBe('Storage Unit');
-      expect(journey[0].locationName).toBeNull();
+      expect(journey[0].locationName).toBe('Storage Unit');
+      expect(journey[0].areaName).toBeNull();
     });
 
     it('handles null building/location names gracefully', async () => {
@@ -460,11 +460,11 @@ describe('HistoryService.getLocationJourney', () => {
           id: 'event-1',
           itemId: 'item-1',
           eventType: 'created',
-          toBuildingId: 'building-1',
-          toLocationId: 'loc-1',
+          toLocationId: 'building-1',
+          toAreaId: 'loc-1',
           toContainerId: null,
-          toBuilding: null, // Deleted building
-          toLocation: null, // Deleted location
+          toLocation: null, // Deleted building
+          toArea: null, // Deleted location
           toContainer: null,
           metadata: null,
           evidencePhotoUrl: null,
@@ -478,10 +478,10 @@ describe('HistoryService.getLocationJourney', () => {
       const journey = await service.getLocationJourney('item-1');
 
       expect(journey).toHaveLength(1);
-      expect(journey[0].buildingName).toBeNull();
       expect(journey[0].locationName).toBeNull();
-      expect(journey[0].buildingId).toBe('building-1');
-      expect(journey[0].locationId).toBe('loc-1');
+      expect(journey[0].areaName).toBeNull();
+      expect(journey[0].locationId).toBe('building-1');
+      expect(journey[0].areaId).toBe('loc-1');
     });
   });
 });

@@ -12,7 +12,7 @@ import { safeParseISO8601DateOptional } from '@/lib/validation';
 export const GET = withAuth(async (request: NextRequest, { userId }) => {
   const url = new URL(request.url);
   const scope = url.searchParams.get('scope') || 'all';
-  const buildingId = url.searchParams.get('buildingId');
+  const locationId = url.searchParams.get('locationId');
   const category = url.searchParams.get('category');
   const dateFromParam = url.searchParams.get('dateFrom');
   const dateToParam = url.searchParams.get('dateTo');
@@ -31,8 +31,8 @@ export const GET = withAuth(async (request: NextRequest, { userId }) => {
   // Build where conditions
   const conditions = [eq(items.userId, userId)];
 
-  if (scope === 'building' && buildingId) {
-    conditions.push(eq(items.currentBuildingId, buildingId));
+  if (scope === 'location' && locationId) {
+    conditions.push(eq(items.currentLocationId, locationId));
   }
 
   if (scope === 'category' && category) {

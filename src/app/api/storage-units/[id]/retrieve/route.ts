@@ -17,8 +17,8 @@ export const POST = withAuth<RouteParams>(async (request, { userId }, params) =>
   if (!body.itemId || typeof body.itemId !== 'string') {
     return ApiError.badRequest('Item ID is required');
   }
-  if (!body.toBuildingId || typeof body.toBuildingId !== 'string') {
-    return ApiError.badRequest('Destination building ID is required');
+  if (!body.toLocationId || typeof body.toLocationId !== 'string') {
+    return ApiError.badRequest('Destination location ID is required');
   }
 
   // Verify item ownership and that it's in this storage unit
@@ -27,7 +27,7 @@ export const POST = withAuth<RouteParams>(async (request, { userId }, params) =>
   if (!item || item.userId !== userId) {
     return ApiError.notFound('Item not found');
   }
-  if (item.currentBuildingId !== params!.id) {
+  if (item.currentLocationId !== params!.id) {
     return ApiError.badRequest('Item is not in this storage unit');
   }
 
@@ -39,17 +39,17 @@ export const POST = withAuth<RouteParams>(async (request, { userId }, params) =>
     return ApiError.notFound('Storage unit not found');
   }
 
-  // Verify destination building ownership
-  const destBuilding = await inventoryService.getBuilding(body.toBuildingId);
-  if (!destBuilding || destBuilding.userId !== userId) {
-    return ApiError.notFound('Destination building not found');
+  // Verify destination location ownership
+  const destLocation = await inventoryService.getLocation(body.toLocationId);
+  if (!destLocation || destLocation.userId !== userId) {
+    return ApiError.notFound('Destination location not found');
   }
 
   try {
     const updatedItem = await storageUnitService.retrieveItem({
       itemId: body.itemId,
-      toBuildingId: body.toBuildingId,
-      toLocationId: body.toLocationId as string | undefined,
+      toLocationId: body.toLocationId,
+      toAreaId: body.toAreaId as string | undefined,
       actorId: userId,
       evidencePhotoUrl: body.evidencePhotoUrl as string | undefined,
       notes: body.notes as string | undefined,

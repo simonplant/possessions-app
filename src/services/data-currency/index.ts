@@ -182,7 +182,7 @@ export class DataCurrencyService {
     options?: {
       limit?: number;
       minStaleness?: number;
-      buildingId?: string;
+      locationId?: string;
     }
   ): Promise<
     Array<{
@@ -195,10 +195,10 @@ export class DataCurrencyService {
     const limit = options?.limit || 20;
     const minStaleness = options?.minStaleness || 30;
 
-    // Get all user items (optionally filtered by building)
+    // Get all user items (optionally filtered by location)
     const whereConditions = [eq(items.userId, userId)];
-    if (options?.buildingId) {
-      whereConditions.push(eq(items.currentBuildingId, options.buildingId));
+    if (options?.locationId) {
+      whereConditions.push(eq(items.currentLocationId, options.locationId));
     }
 
     const userItems = await this.db.query.items.findMany({
@@ -245,8 +245,8 @@ export class DataCurrencyService {
     itemId: string;
     actorId: string;
     status: 'confirmed' | 'moved' | 'not_found' | 'details_wrong';
+    newAreaId?: string;
     newLocationId?: string;
-    newBuildingId?: string;
     evidencePhotoUrl?: string;
     notes?: string;
   }): Promise<typeof items.$inferSelect> {
@@ -286,8 +286,8 @@ export class DataCurrencyService {
       updateData.state = 'UNKNOWN';
       updateData.needsReview = true;
     } else if (params.status === 'moved') {
-      if (params.newBuildingId) updateData.currentBuildingId = params.newBuildingId;
       if (params.newLocationId) updateData.currentLocationId = params.newLocationId;
+      if (params.newAreaId) updateData.currentAreaId = params.newAreaId;
     } else if (params.status === 'details_wrong') {
       updateData.needsReview = true;
     }
@@ -522,12 +522,12 @@ export class DataCurrencyService {
   }
 
   /**
-   * Get data quality score for a specific location (CURRENCY-001)
-   * Returns score 0-100 based on item freshness within the location
+   * Get data quality score for a specific area (CURRENCY-001)
+   * Returns score 0-100 based on item freshness within the area
    */
-  async getLocationDataQualityScore(
+  async getAreaDataQualityScore(
     userId: string,
-    locationId: string
+    areaId: string
   ): Promise<{
     score: number;
     totalItems: number;
@@ -535,11 +535,11 @@ export class DataCurrencyService {
     staleItems: number;
     unknownItems: number;
   }> {
-    const locationItems = await this.db.query.items.findMany({
-      where: and(eq(items.userId, userId), eq(items.currentLocationId, locationId)),
+    const areaItems = await this.db.query.items.findMany({
+      where: and(eq(items.userId, userId), eq(items.currentAreaId, areaId)),
     });
 
-    if (locationItems.length === 0) {
+    if (areaItems.length === 0) {
       return {
         score: 100,
         totalItems: 0,
@@ -559,7 +559,7 @@ export class DataCurrencyService {
     let totalWeightedScore = 0;
     let totalWeight = 0;
 
-    for (const item of locationItems) {
+    for (const item of areaItems) {
       const lastVerified = item.lastVerifiedAt || item.createdAt;
       const verifiedAt = new Date(lastVerified).getTime();
 
@@ -584,7 +584,7 @@ export class DataCurrencyService {
 
     return {
       score: Math.max(0, Math.min(100, score)),
-      totalItems: locationItems.length,
+      totalItems: areaItems.length,
       verifiedRecently,
       staleItems,
       unknownItems,

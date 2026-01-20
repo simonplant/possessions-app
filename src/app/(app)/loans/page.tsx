@@ -23,8 +23,8 @@ interface LoanedItem {
   loanedTo: string | null;
   loanedDate: string | null;
   expectedReturnDate: string | null;
-  currentBuilding: { id: string; name: string } | null;
   currentLocation: { id: string; name: string } | null;
+  currentArea: { id: string; name: string } | null;
 }
 
 type SortField = 'loanedDate' | 'expectedReturnDate' | 'name' | 'loanedTo';

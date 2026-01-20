@@ -23,7 +23,7 @@ jest.mock('next/navigation', () => ({
 jest.mock('@/components/LocationPicker', () => ({
   LocationPicker: ({ open, onChange, onOpenChange }: {
     open: boolean;
-    onChange: (location: { property: { id: string; name: string }; location: { id: string; name: string } }) => void;
+    onChange: (location: { location: { id: string; name: string }; area: { id: string; name: string } }) => void;
     onOpenChange: (open: boolean) => void;
   }) => {
 
@@ -34,8 +34,8 @@ jest.mock('@/components/LocationPicker', () => ({
         <button
           onClick={() => {
             onChange({
-              property: { id: 'prop-1', name: 'Home' },
-              location: { id: 'loc-1', name: 'Kitchen' },
+              location: { id: 'loc-1', name: 'Home' },
+              area: { id: 'area-1', name: 'Kitchen' },
             });
           }}
           data-testid="select-kitchen"
@@ -63,8 +63,8 @@ const mockReconciliationItems = [
     state: 'UNKNOWN',
     value: '250.00',
     createdAt: new Date('2025-06-01'),
-    currentBuildingId: null,
     currentLocationId: null,
+    currentAreaId: null,
   },
   {
     id: 'item-2',
@@ -74,8 +74,8 @@ const mockReconciliationItems = [
     state: 'ACTIVE',
     value: '150.00',
     createdAt: new Date('2025-09-01'),
-    currentBuildingId: null,
     currentLocationId: null,
+    currentAreaId: null,
   },
   {
     id: 'item-3',
@@ -85,8 +85,8 @@ const mockReconciliationItems = [
     state: 'UNKNOWN',
     value: null,
     createdAt: new Date('2025-11-01'),
-    currentBuildingId: null,
     currentLocationId: null,
+    currentAreaId: null,
   },
 ];
 

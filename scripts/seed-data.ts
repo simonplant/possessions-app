@@ -18,7 +18,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { eq } from 'drizzle-orm';
 import * as schema from '../src/db/schema';
-import { buildings, containers, items, ItemState } from '../src/db/schema';
+import { locations, containers, items, ItemState } from '../src/db/schema';
 
 // Target user ID - update this to match your user
 const USER_ID = '1a2ac92b-9f25-4e77-8a2e-b3d22c7fbd00';
@@ -88,20 +88,20 @@ async function seedData() {
     console.log('--force flag detected. Clearing existing data...');
     await db.delete(items).where(eq(items.userId, USER_ID));
     await db.delete(containers).where(eq(containers.userId, USER_ID));
-    await db.delete(buildings).where(eq(buildings.userId, USER_ID));
+    await db.delete(locations).where(eq(locations.userId, USER_ID));
   }
 
-  // 1. Import buildings
-  console.log('\n1. Importing buildings...');
-  const buildingsCsv = fs.readFileSync(path.join(dataDir, 'buildings.csv'), 'utf-8');
-  const buildingRows = parseCsv<{ name: string; type: string; address: string; notes: string }>(
-    buildingsCsv
+  // 1. Import locations
+  console.log('\n1. Importing locations...');
+  const locationsCsv = fs.readFileSync(path.join(dataDir, 'locations.csv'), 'utf-8');
+  const locationRows = parseCsv<{ name: string; type: string; address: string; notes: string }>(
+    locationsCsv
   );
 
-  const buildingMap: Record<string, string> = {};
-  for (const row of buildingRows) {
+  const locationMap: Record<string, string> = {};
+  for (const row of locationRows) {
     const [inserted] = await db
-      .insert(buildings)
+      .insert(locations)
       .values({
         userId: USER_ID,
         name: row.name,
@@ -111,18 +111,18 @@ async function seedData() {
       })
       .returning();
 
-    buildingMap[row.name] = inserted.id;
+    locationMap[row.name] = inserted.id;
     console.log(`   + ${row.name} (${row.type})`);
   }
 
   // 2. Import containers
   console.log('\n2. Importing containers...');
   const containersCsv = fs.readFileSync(path.join(dataDir, 'containers.csv'), 'utf-8');
-  const containerRows = parseCsv<{ name: string; type: string; building: string }>(containersCsv);
+  const containerRows = parseCsv<{ name: string; type: string; location: string }>(containersCsv);
 
   const containerMap: Record<string, string> = {};
   for (const row of containerRows) {
-    const buildingId = row.building ? buildingMap[row.building] : undefined;
+    const locationId = row.location ? locationMap[row.location] : undefined;
 
     const [inserted] = await db
       .insert(containers)
@@ -130,7 +130,7 @@ async function seedData() {
         userId: USER_ID,
         name: row.name,
         type: row.type || 'box',
-        currentBuildingId: buildingId,
+        currentLocationId: locationId,
         isPacked: true,
       })
       .returning();
@@ -151,7 +151,7 @@ async function seedData() {
     quantity: string;
     notes: string;
     destination: string;
-    building: string;
+    location: string;
     container: string;
   }>(itemsCsv);
 
@@ -159,7 +159,7 @@ async function seedData() {
   for (const row of itemRows) {
     if (!row.name) continue;
 
-    const buildingId = row.building ? buildingMap[row.building] : undefined;
+    const locationId = row.location ? locationMap[row.location] : undefined;
     const containerId = row.container ? containerMap[row.container] : undefined;
     const value = row.value ? parseFloat(row.value) : undefined;
     const quantity = parseInt(row.quantity) || 1;
@@ -169,7 +169,7 @@ async function seedData() {
       name: row.name,
       category: row.category || undefined,
       subCategory: row.sub_category || undefined,
-      currentBuildingId: buildingId,
+      currentLocationId: locationId,
       currentContainerId: containerId,
       state: (row.state as ItemState) || 'ACTIVE',
       quantity: quantity.toString(),
@@ -187,7 +187,7 @@ async function seedData() {
   // Summary
   console.log('\n========================================');
   console.log('Seed complete!');
-  console.log(`   Buildings: ${Object.keys(buildingMap).length}`);
+  console.log(`   Locations: ${Object.keys(locationMap).length}`);
   console.log(`   Containers: ${Object.keys(containerMap).length}`);
   console.log(`   Items: ${count}`);
   console.log('========================================\n');

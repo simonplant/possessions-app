@@ -43,11 +43,11 @@ interface HistoryEvent {
   eventType: string;
   previousState: string | null;
   newState: string | null;
-  fromBuildingId: string | null;
   fromLocationId: string | null;
+  fromAreaId: string | null;
   fromContainerId: string | null;
-  toBuildingId: string | null;
   toLocationId: string | null;
+  toAreaId: string | null;
   toContainerId: string | null;
   actorId: string | null;
   actorType: string;

@@ -6,18 +6,18 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
 
-type Property = {
+type Location = {
   id: string;
   name: string;
   type: string;
-  locations?: { id: string; name: string }[];
+  areas?: { id: string; name: string }[];
 };
 
 type Container = {
   id: string;
   name: string;
-  currentBuildingId?: string;
   currentLocationId?: string;
+  currentAreaId?: string;
 };
 
 type Item = {
@@ -29,8 +29,8 @@ type Item = {
   quantity: number | null;
   value: string | null;
   state: string;
-  currentBuildingId: string | null;
   currentLocationId: string | null;
+  currentAreaId: string | null;
   currentContainerId: string | null;
   notes: string | null;
   images: string[] | null;
@@ -45,28 +45,28 @@ export default function EditItemPage({ params }: { params: Promise<{ id: string 
   const [uploading, setUploading] = useState(false);
   const [item, setItem] = useState<Item | null>(null);
 
-  const [properties, setProperties] = useState<Property[]>([]);
+  const [locations, setLocations] = useState<Location[]>([]);
   const [containers, setContainers] = useState<Container[]>([]);
-  const [selectedBuilding, setSelectedProperty] = useState('');
+  const [selectedLocation, setSelectedLocation] = useState('');
   const [selectedContainer, setSelectedContainer] = useState('');
 
-  // Load item data, properties, and containers on mount
+  // Load item data, locations, and containers on mount
   useEffect(() => {
     Promise.all([
       fetch(`/api/items/${id}`).then((r) => r.json()),
-      fetch('/api/buildings').then((r) => r.json()),
+      fetch('/api/locations').then((r) => r.json()),
       fetch('/api/containers').then((r) => r.json()),
     ])
-      .then(([itemData, propsData, containersData]) => {
+      .then(([itemData, locationsData, containersData]) => {
         const loadedItem = itemData.item || itemData;
         setItem(loadedItem);
         setUploadedImages(loadedItem.images || []);
-        setProperties(propsData.data || propsData || []);
+        setLocations(locationsData.data || locationsData || []);
         setContainers(containersData.data || containersData || []);
 
-        // Set selected property/container based on item's current location
-        if (loadedItem.currentBuildingId) {
-          setSelectedProperty(loadedItem.currentBuildingId);
+        // Set selected location/container based on item's current location
+        if (loadedItem.currentLocationId) {
+          setSelectedLocation(loadedItem.currentLocationId);
         }
         if (loadedItem.currentContainerId) {
           setSelectedContainer(loadedItem.currentContainerId);
@@ -131,8 +131,8 @@ export default function EditItemPage({ params }: { params: Promise<{ id: string 
       quantity: formData.get('quantity'),
       value: formData.get('value'),
       state: formData.get('state'),
-      currentBuildingId: formData.get('buildingId') || null,
       currentLocationId: formData.get('locationId') || null,
+      currentAreaId: formData.get('areaId') || null,
       currentContainerId: formData.get('containerId') || null,
       notes: formData.get('notes'),
       images: uploadedImages,
@@ -158,7 +158,7 @@ export default function EditItemPage({ params }: { params: Promise<{ id: string 
     }
   };
 
-  const selectedBuildingData = properties.find((p) => p.id === selectedBuilding);
+  const selectedLocationData = locations.find((l) => l.id === selectedLocation);
 
   if (!item) {
     return (
@@ -367,33 +367,10 @@ export default function EditItemPage({ params }: { params: Promise<{ id: string 
           <div className="space-y-4">
             <h3 className="text-sm font-medium text-muted-foreground">Location</h3>
 
-            {/* Property & Location */}
+            {/* Location & Area */}
             <div className="p-4 bg-blue-50 rounded-lg border-l-4 border-blue-500">
-              <p className="text-xs font-medium text-muted-foreground mb-3">🏠 Property Location</p>
+              <p className="text-xs font-medium text-muted-foreground mb-3">Location</p>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div>
-                  <label
-                    htmlFor="buildingId"
-                    className="block text-sm font-medium text-muted-foreground mb-1"
-                  >
-                    Property
-                  </label>
-                  <select
-                    name="buildingId"
-                    id="buildingId"
-                    value={selectedBuilding}
-                    onChange={(e) => setSelectedProperty(e.target.value)}
-                    className="w-full px-3 py-2 border border-border rounded-md text-foreground focus:outline-none focus:ring-ring focus:border-ring"
-                  >
-                    <option value="">None</option>
-                    {properties.map((property) => (
-                      <option key={property.id} value={property.id}>
-                        {property.name} ({property.type})
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
                 <div>
                   <label
                     htmlFor="locationId"
@@ -404,14 +381,37 @@ export default function EditItemPage({ params }: { params: Promise<{ id: string 
                   <select
                     name="locationId"
                     id="locationId"
-                    disabled={!selectedBuilding}
-                    defaultValue={item.currentLocationId || ''}
+                    value={selectedLocation}
+                    onChange={(e) => setSelectedLocation(e.target.value)}
+                    className="w-full px-3 py-2 border border-border rounded-md text-foreground focus:outline-none focus:ring-ring focus:border-ring"
+                  >
+                    <option value="">None</option>
+                    {locations.map((location) => (
+                      <option key={location.id} value={location.id}>
+                        {location.name} ({location.type})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="areaId"
+                    className="block text-sm font-medium text-muted-foreground mb-1"
+                  >
+                    Area
+                  </label>
+                  <select
+                    name="areaId"
+                    id="areaId"
+                    disabled={!selectedLocation}
+                    defaultValue={item.currentAreaId || ''}
                     className="w-full px-3 py-2 border border-border rounded-md text-foreground focus:outline-none focus:ring-ring focus:border-ring disabled:bg-muted"
                   >
                     <option value="">None</option>
-                    {selectedBuildingData?.locations?.map((location) => (
-                      <option key={location.id} value={location.id}>
-                        {location.name}
+                    {selectedLocationData?.areas?.map((area) => (
+                      <option key={area.id} value={area.id}>
+                        {area.name}
                       </option>
                     ))}
                   </select>

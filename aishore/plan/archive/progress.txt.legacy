@@ -2126,7 +2126,7 @@ None - perfect sprint execution
 **Items Completed:**
 1. D1-004 - Search filters - Filter by location, category, value
    - Size: M | Cycle: 5 min | Attempts: 1
-   - Key changes: Implemented search filters enabling users to narrow search results by location (building/property), category (21 predefined + custom), and value range (min/max with presets). Created SearchFilters component (531 lines) with collapsible filter panel, filter badges showing active count, individual and bulk clear options. Enhanced /api/search route with filter parameters (buildingId, category, minValue, maxValue). Updated search page (183 lines modified) to integrate filters with existing search functionality. Created comprehensive unit tests (659 lines, integrated into 1648 total tests). All acceptance criteria met.
+   - Key changes: Implemented search filters enabling users to narrow search results by location (building/property), category (21 predefined + custom), and value range (min/max with presets). Created SearchFilters component (531 lines) with collapsible filter panel, filter badges showing active count, individual and bulk clear options. Enhanced /api/search route with filter parameters (locationId, category, minValue, maxValue). Updated search page (183 lines modified) to integrate filters with existing search functionality. Created comprehensive unit tests (659 lines, integrated into 1648 total tests). All acceptance criteria met.
 
 **Items Failed:**
 None - perfect sprint execution
@@ -2145,7 +2145,7 @@ None - perfect sprint execution
 
 **Notes for next sprint:**
 - SearchFilters component at src/components/SearchFilters.tsx with full filter panel
-- API enhanced: GET /api/search now accepts buildingId, category, minValue, maxValue query params
+- API enhanced: GET /api/search now accepts locationId, category, minValue, maxValue query params
 - Value range presets: Under $50, $50-$200, $200-$1000, Over $1000
 - Filter badge shows count of active filters (e.g., "3 filters")
 - 1648 tests now passing (up from 1555 in sprint-028)
@@ -2335,7 +2335,7 @@ None - perfect sprint execution
 
 **Notes for next sprint:**
 - Export options page at /settings/export with full format/scope selection
-- Estimate endpoint: GET /api/export/estimate?scope=...&buildingId=...
+- Estimate endpoint: GET /api/export/estimate?scope=...&locationId=...
 - Integrates with existing ExportService and PdfReportService
 - 1360 tests now passing (up from 1335 in previous sprint)
 - Full export feature set complete: CSV, PDF, JSON formats with scope filtering

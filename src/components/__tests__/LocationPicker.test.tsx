@@ -28,61 +28,62 @@ const mockLocalStorage = (() => {
 })();
 Object.defineProperty(window, 'localStorage', { value: mockLocalStorage });
 
-// Sample data
-const mockProperties = [
-  { id: 'prop-1', name: 'Home', type: 'home' },
-  { id: 'prop-2', name: 'Storage Unit', type: 'storage_unit' },
-  { id: 'prop-3', name: 'Office', type: 'office' },
+// Sample data - locations are the top level (home, storage unit, office)
+const mockLocations = [
+  { id: 'loc-1', name: 'Home', type: 'home' },
+  { id: 'loc-2', name: 'Storage Unit', type: 'storage_unit' },
+  { id: 'loc-3', name: 'Office', type: 'office' },
 ];
 
-const mockLocations: Record<
+// Areas are nested within locations (rooms, zones, etc.)
+const mockAreas: Record<
   string,
-  { id: string; name: string; buildingId: string; floor?: string }[]
+  { id: string; name: string; locationId: string; floor?: string }[]
 > = {
-  'prop-1': [
-    { id: 'loc-1', name: 'Living Room', buildingId: 'prop-1', floor: '1st Floor' },
-    { id: 'loc-2', name: 'Kitchen', buildingId: 'prop-1', floor: '1st Floor' },
-    { id: 'loc-3', name: 'Master Bedroom', buildingId: 'prop-1', floor: '2nd Floor' },
+  'loc-1': [
+    { id: 'area-1', name: 'Living Room', locationId: 'loc-1', floor: '1st Floor' },
+    { id: 'area-2', name: 'Kitchen', locationId: 'loc-1', floor: '1st Floor' },
+    { id: 'area-3', name: 'Master Bedroom', locationId: 'loc-1', floor: '2nd Floor' },
   ],
-  'prop-2': [
-    { id: 'loc-4', name: 'Shelf A', buildingId: 'prop-2' },
-    { id: 'loc-5', name: 'Shelf B', buildingId: 'prop-2' },
+  'loc-2': [
+    { id: 'area-4', name: 'Shelf A', locationId: 'loc-2' },
+    { id: 'area-5', name: 'Shelf B', locationId: 'loc-2' },
   ],
-  'prop-3': [{ id: 'loc-6', name: 'Desk Area', buildingId: 'prop-3' }],
+  'loc-3': [{ id: 'area-6', name: 'Desk Area', locationId: 'loc-3' }],
 };
 
 // Helper to set up fetch mock
 const setupFetchMock = () => {
   mockFetch.mockImplementation((url: string, options?: RequestInit) => {
-    if (url === '/api/buildings') {
+    if (url === '/api/locations') {
       return Promise.resolve({
         ok: true,
-        json: () => Promise.resolve({ data: mockProperties }),
+        json: () => Promise.resolve({ data: mockLocations }),
       });
     }
 
-    const locationMatch = url.match(/\/api\/buildings\/([^/]+)\/locations/);
-    if (locationMatch) {
-      const buildingId = locationMatch[1];
+    const areaMatch = url.match(/\/api\/locations\/([^/]+)\/areas/);
+    if (areaMatch) {
+      const locationId = areaMatch[1];
 
-      // POST request - create location
+      // POST request - create area
       if (options?.method === 'POST') {
         const body = JSON.parse(options.body as string);
-        const newLocation = {
-          id: `loc-new-${Date.now()}`,
+        const newArea = {
+          id: `area-new-${Date.now()}`,
           name: body.name,
-          buildingId,
+          locationId,
         };
         return Promise.resolve({
           ok: true,
-          json: () => Promise.resolve({ data: newLocation }),
+          json: () => Promise.resolve({ data: newArea }),
         });
       }
 
-      // GET request - list locations
+      // GET request - list areas
       return Promise.resolve({
         ok: true,
-        json: () => Promise.resolve({ data: mockLocations[buildingId] || [] }),
+        json: () => Promise.resolve({ data: mockAreas[locationId] || [] }),
       });
     }
 
@@ -111,7 +112,7 @@ describe('LocationPicker', () => {
     );
 
     expect(screen.getByRole('dialog')).toBeInTheDocument();
-    expect(screen.getByText('Select Location')).toBeInTheDocument();
+    expect(screen.getByText('Select Area')).toBeInTheDocument();
   });
 
   it('does not render dialog when open is false', () => {
@@ -127,7 +128,7 @@ describe('LocationPicker', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
-  it('loads properties from API when opened', async () => {
+  it('loads locations from API when opened', async () => {
     render(
       <LocationPicker
         value={null}
@@ -138,7 +139,7 @@ describe('LocationPicker', () => {
     );
 
     await waitFor(() => {
-      expect(mockFetch).toHaveBeenCalledWith('/api/buildings');
+      expect(mockFetch).toHaveBeenCalledWith('/api/locations');
     });
 
     await waitFor(() => {
@@ -148,7 +149,7 @@ describe('LocationPicker', () => {
     });
   });
 
-  it('shows loading state while fetching properties', async () => {
+  it('shows loading state while fetching locations', async () => {
     mockFetch.mockImplementation(() => new Promise(() => {}));
 
     render(
@@ -163,7 +164,7 @@ describe('LocationPicker', () => {
     expect(screen.getByText('Loading locations...')).toBeInTheDocument();
   });
 
-  it('displays properties with correct hierarchy icons', async () => {
+  it('displays locations with correct hierarchy icons', async () => {
     render(
       <LocationPicker
         value={null}
@@ -177,13 +178,13 @@ describe('LocationPicker', () => {
       expect(screen.getByText('All Locations')).toBeInTheDocument();
     });
 
-    // All properties should be displayed
+    // All locations should be displayed
     expect(screen.getByText('Home')).toBeInTheDocument();
     expect(screen.getByText('Storage Unit')).toBeInTheDocument();
     expect(screen.getByText('Office')).toBeInTheDocument();
   });
 
-  it('expands property to show locations when clicked', async () => {
+  it('expands location to show areas when clicked', async () => {
     const user = userEvent.setup();
 
     render(
@@ -203,9 +204,9 @@ describe('LocationPicker', () => {
     const homeButton = screen.getByRole('button', { name: /Home.*expand/i });
     await user.click(homeButton);
 
-    // Wait for locations to load
+    // Wait for areas to load
     await waitFor(() => {
-      expect(mockFetch).toHaveBeenCalledWith('/api/buildings/prop-1/locations');
+      expect(mockFetch).toHaveBeenCalledWith('/api/locations/loc-1/areas');
     });
 
     await waitFor(() => {
@@ -240,7 +241,7 @@ describe('LocationPicker', () => {
     });
   });
 
-  it('calls onChange and closes dialog when location is selected', async () => {
+  it('calls onChange and closes dialog when area is selected', async () => {
     const user = userEvent.setup();
 
     render(
@@ -267,18 +268,18 @@ describe('LocationPicker', () => {
     await user.click(screen.getByRole('option', { name: /Home.*Living Room/i }));
 
     expect(mockOnChange).toHaveBeenCalledWith({
-      property: expect.objectContaining({ id: 'prop-1', name: 'Home' }),
-      location: expect.objectContaining({ id: 'loc-1', name: 'Living Room' }),
+      location: expect.objectContaining({ id: 'loc-1', name: 'Home' }),
+      area: expect.objectContaining({ id: 'area-1', name: 'Living Room' }),
     });
     expect(mockOnOpenChange).toHaveBeenCalledWith(false);
   });
 
-  it('highlights currently selected location', async () => {
+  it('highlights currently selected area', async () => {
     const user = userEvent.setup();
 
     const selectedValue: LocationPath = {
-      property: { id: 'prop-1', name: 'Home', type: 'home' },
-      location: { id: 'loc-1', name: 'Living Room', buildingId: 'prop-1' },
+      location: { id: 'loc-1', name: 'Home', type: 'home' },
+      area: { id: 'area-1', name: 'Living Room', locationId: 'loc-1' },
     };
 
     render(
@@ -294,13 +295,13 @@ describe('LocationPicker', () => {
       expect(screen.getByText('Home')).toBeInTheDocument();
     });
 
-    // Expand Home (click the property header)
+    // Expand Home (click the location header)
     await user.click(screen.getByText('Home'));
 
     await waitFor(() => {
-      // Look for Living Room in the locations list (not the recent list)
-      const locationOptions = screen.getAllByRole('option');
-      const livingRoomOption = locationOptions.find((opt) =>
+      // Look for Living Room in the areas list (not the recent list)
+      const areaOptions = screen.getAllByRole('option');
+      const livingRoomOption = areaOptions.find((opt) =>
         opt.getAttribute('aria-label')?.includes('Living Room')
       );
       expect(livingRoomOption).toBeDefined();
@@ -309,10 +310,10 @@ describe('LocationPicker', () => {
     });
   });
 
-  it('filters locations based on search query', async () => {
+  it('filters areas based on search query', async () => {
     const user = userEvent.setup();
 
-    // Pre-load locations by expanding properties first
+    // Pre-load areas by expanding locations first
     render(
       <LocationPicker
         value={null}
@@ -326,14 +327,14 @@ describe('LocationPicker', () => {
       expect(screen.getByText('Home')).toBeInTheDocument();
     });
 
-    // Expand to load locations
+    // Expand to load areas
     await user.click(screen.getByRole('button', { name: /Home.*expand/i }));
     await waitFor(() => {
       expect(screen.getByText('Living Room')).toBeInTheDocument();
     });
 
     // Search for "Kitchen"
-    const searchInput = screen.getByPlaceholderText('Search locations...');
+    const searchInput = screen.getByPlaceholderText('Search areas...');
     await user.type(searchInput, 'Kitchen');
 
     // Kitchen should be visible, Living Room should not
@@ -341,7 +342,7 @@ describe('LocationPicker', () => {
     expect(screen.queryByText('Living Room')).not.toBeInTheDocument();
   });
 
-  it('filters properties by name in search', async () => {
+  it('filters locations by name in search', async () => {
     const user = userEvent.setup();
 
     render(
@@ -358,7 +359,7 @@ describe('LocationPicker', () => {
     });
 
     // Search for "Storage"
-    const searchInput = screen.getByPlaceholderText('Search locations...');
+    const searchInput = screen.getByPlaceholderText('Search areas...');
     await user.type(searchInput, 'Storage');
 
     // Storage Unit should be visible, Home should not
@@ -382,13 +383,13 @@ describe('LocationPicker', () => {
       expect(screen.getByText('Home')).toBeInTheDocument();
     });
 
-    const searchInput = screen.getByPlaceholderText('Search locations...');
+    const searchInput = screen.getByPlaceholderText('Search areas...');
     await user.type(searchInput, 'xyz123nonexistent');
 
-    expect(screen.getByText(/No locations found/)).toBeInTheDocument();
+    expect(screen.getByText(/No areas found/)).toBeInTheDocument();
   });
 
-  it('allows creating new location inline', async () => {
+  it('allows creating new area inline', async () => {
     const user = userEvent.setup();
 
     render(
@@ -411,22 +412,22 @@ describe('LocationPicker', () => {
       expect(screen.getByText('Living Room')).toBeInTheDocument();
     });
 
-    // Click "Add location"
-    await user.click(screen.getByRole('button', { name: /Create new location in Home/i }));
+    // Click "Add area"
+    await user.click(screen.getByRole('button', { name: /Create new area in Home/i }));
 
     // Form should appear
-    expect(screen.getByPlaceholderText('Enter location name...')).toBeInTheDocument();
+    expect(screen.getByPlaceholderText('Enter area name...')).toBeInTheDocument();
 
-    // Type new location name and submit
-    const input = screen.getByPlaceholderText('Enter location name...');
+    // Type new area name and submit
+    const input = screen.getByPlaceholderText('Enter area name...');
     await user.type(input, 'Garage');
 
     await user.click(screen.getByRole('button', { name: 'Create' }));
 
-    // Should call the API to create location
+    // Should call the API to create area
     await waitFor(() => {
       expect(mockFetch).toHaveBeenCalledWith(
-        '/api/buildings/prop-1/locations',
+        '/api/locations/loc-1/areas',
         expect.objectContaining({
           method: 'POST',
           body: JSON.stringify({ name: 'Garage' }),
@@ -434,13 +435,13 @@ describe('LocationPicker', () => {
       );
     });
 
-    // Should call onChange with the new location
+    // Should call onChange with the new area
     await waitFor(() => {
       expect(mockOnChange).toHaveBeenCalled();
     });
   });
 
-  it('cancels location creation when cancel is clicked', async () => {
+  it('cancels area creation when cancel is clicked', async () => {
     const user = userEvent.setup();
 
     render(
@@ -463,20 +464,20 @@ describe('LocationPicker', () => {
       expect(screen.getByText('Living Room')).toBeInTheDocument();
     });
 
-    // Click "Add location"
-    await user.click(screen.getByRole('button', { name: /Create new location in Home/i }));
+    // Click "Add area"
+    await user.click(screen.getByRole('button', { name: /Create new area in Home/i }));
 
     // Cancel
     await user.click(screen.getByRole('button', { name: 'Cancel' }));
 
     // Form should be hidden, add button should reappear
-    expect(screen.queryByPlaceholderText('Enter location name...')).not.toBeInTheDocument();
+    expect(screen.queryByPlaceholderText('Enter area name...')).not.toBeInTheDocument();
     expect(
-      screen.getByRole('button', { name: /Create new location in Home/i })
+      screen.getByRole('button', { name: /Create new area in Home/i })
     ).toBeInTheDocument();
   });
 
-  it('saves selected location to recent list', async () => {
+  it('saves selected area to recent list', async () => {
     const user = userEvent.setup();
 
     render(
@@ -503,34 +504,34 @@ describe('LocationPicker', () => {
 
     expect(mockLocalStorage.setItem).toHaveBeenCalled();
     const setItemCall = mockLocalStorage.setItem.mock.calls.find(
-      (call: [string, string]) => call[0] === 'possessions_recent_locations'
+      (call: [string, string]) => call[0] === 'possessions_recent_areas'
     );
     expect(setItemCall).toBeDefined();
     const savedRecent = JSON.parse(setItemCall![1]);
     expect(savedRecent[0]).toMatchObject({
-      buildingId: 'prop-1',
       locationId: 'loc-1',
-      buildingName: 'Home',
-      locationName: 'Living Room',
+      areaId: 'area-1',
+      locationName: 'Home',
+      areaName: 'Living Room',
     });
   });
 
-  it('shows recently used locations section when available', async () => {
+  it('shows recently used areas section when available', async () => {
     mockLocalStorage.getItem.mockReturnValue(
       JSON.stringify([
         {
-          buildingId: 'prop-1',
-          buildingName: 'Home',
           locationId: 'loc-1',
-          locationName: 'Living Room',
-          propertyType: 'home',
+          locationName: 'Home',
+          areaId: 'area-1',
+          areaName: 'Living Room',
+          locationType: 'home',
         },
         {
-          buildingId: 'prop-2',
-          buildingName: 'Storage Unit',
-          locationId: 'loc-4',
-          locationName: 'Shelf A',
-          propertyType: 'storage_unit',
+          locationId: 'loc-2',
+          locationName: 'Storage Unit',
+          areaId: 'area-4',
+          areaName: 'Shelf A',
+          locationType: 'storage_unit',
         },
       ])
     );
@@ -549,17 +550,17 @@ describe('LocationPicker', () => {
     });
   });
 
-  it('selects location from recent list', async () => {
+  it('selects area from recent list', async () => {
     const user = userEvent.setup();
 
     mockLocalStorage.getItem.mockReturnValue(
       JSON.stringify([
         {
-          buildingId: 'prop-1',
-          buildingName: 'Home',
           locationId: 'loc-1',
-          locationName: 'Living Room',
-          propertyType: 'home',
+          locationName: 'Home',
+          areaId: 'area-1',
+          areaName: 'Living Room',
+          locationType: 'home',
         },
       ])
     );
@@ -577,15 +578,15 @@ describe('LocationPicker', () => {
       expect(screen.getByText('Recently Used')).toBeInTheDocument();
     });
 
-    // Click on the recent location
+    // Click on the recent area
     const recentSection = screen.getByText('Recently Used').closest('div')!.parentElement!;
     const recentButton = within(recentSection).getByRole('option', { name: /Home.*Living Room/i });
     await user.click(recentButton);
 
     expect(mockOnChange).toHaveBeenCalledWith(
       expect.objectContaining({
-        property: expect.objectContaining({ id: 'prop-1' }),
         location: expect.objectContaining({ id: 'loc-1' }),
+        area: expect.objectContaining({ id: 'area-1' }),
       })
     );
   });
@@ -594,25 +595,25 @@ describe('LocationPicker', () => {
     mockLocalStorage.getItem.mockReturnValue(
       JSON.stringify([
         {
-          buildingId: 'prop-1',
-          buildingName: 'Home',
           locationId: 'loc-1',
-          locationName: 'Living Room',
-          propertyType: 'home',
+          locationName: 'Home',
+          areaId: 'area-1',
+          areaName: 'Living Room',
+          locationType: 'home',
         },
         {
-          buildingId: 'prop-2',
-          buildingName: 'Storage Unit',
-          locationId: 'loc-4',
-          locationName: 'Shelf A',
-          propertyType: 'storage_unit',
+          locationId: 'loc-2',
+          locationName: 'Storage Unit',
+          areaId: 'area-4',
+          areaName: 'Shelf A',
+          locationType: 'storage_unit',
         },
       ])
     );
 
     const selectedValue: LocationPath = {
-      property: { id: 'prop-1', name: 'Home', type: 'home' },
-      location: { id: 'loc-1', name: 'Living Room', buildingId: 'prop-1' },
+      location: { id: 'loc-1', name: 'Home', type: 'home' },
+      area: { id: 'area-1', name: 'Living Room', locationId: 'loc-1' },
     };
 
     render(
@@ -647,14 +648,14 @@ describe('LocationPicker', () => {
       />
     );
 
-    const searchInput = screen.getByLabelText('Search locations');
+    const searchInput = screen.getByLabelText('Search areas');
     expect(searchInput).toBeInTheDocument();
     expect(searchInput).toHaveAttribute('type', 'text');
   });
 
-  it('location buttons have minimum 44px touch targets', async () => {
+  it('area buttons have minimum 44px touch targets', async () => {
     const user = userEvent.setup();
-    // Clear localStorage to avoid recent locations showing duplicate "Home"
+    // Clear localStorage to avoid recent areas showing duplicate "Home"
     mockLocalStorage.getItem.mockReturnValue(null);
 
     render(
@@ -670,28 +671,28 @@ describe('LocationPicker', () => {
       expect(screen.getByText('All Locations')).toBeInTheDocument();
     });
 
-    // Property button (get by its aria label pattern)
+    // Location button (get by its aria label pattern)
     const homeButtons = screen.getAllByText('Home');
-    const propertyButton = homeButtons
+    const locationButton = homeButtons
       .find((el) => el.closest('button[aria-expanded]'))
       ?.closest('button');
-    expect(propertyButton).toBeDefined();
-    expect(propertyButton).toHaveClass('min-h-[44px]');
+    expect(locationButton).toBeDefined();
+    expect(locationButton).toHaveClass('min-h-[44px]');
 
-    // Expand and check location buttons
-    await user.click(propertyButton!);
+    // Expand and check area buttons
+    await user.click(locationButton!);
 
     await waitFor(() => {
       expect(screen.getByText('Living Room')).toBeInTheDocument();
     });
 
-    // Get location buttons and check they have min-h-[44px]
-    const locationOptions = screen.getAllByRole('option');
-    const locationButton = locationOptions.find((opt) =>
+    // Get area buttons and check they have min-h-[44px]
+    const areaOptions = screen.getAllByRole('option');
+    const areaButton = areaOptions.find((opt) =>
       opt.getAttribute('aria-label')?.includes('Living Room')
     );
-    expect(locationButton).toBeDefined();
-    expect(locationButton).toHaveClass('min-h-[44px]');
+    expect(areaButton).toBeDefined();
+    expect(areaButton).toHaveClass('min-h-[44px]');
   });
 
   it('handles API error gracefully', async () => {
@@ -715,7 +716,7 @@ describe('LocationPicker', () => {
     });
   });
 
-  it('shows no properties message when there are none', async () => {
+  it('shows no locations message when there are none', async () => {
     mockFetch.mockResolvedValue({
       ok: true,
       json: () => Promise.resolve({ data: [] }),
@@ -731,14 +732,14 @@ describe('LocationPicker', () => {
     );
 
     await waitFor(() => {
-      expect(screen.getByText('No properties found.')).toBeInTheDocument();
+      expect(screen.getByText('No locations found.')).toBeInTheDocument();
     });
   });
 
   it('shows current selection at bottom of dialog', async () => {
     const selectedValue: LocationPath = {
-      property: { id: 'prop-1', name: 'Home', type: 'home' },
-      location: { id: 'loc-1', name: 'Living Room', buildingId: 'prop-1' },
+      location: { id: 'loc-1', name: 'Home', type: 'home' },
+      area: { id: 'area-1', name: 'Living Room', locationId: 'loc-1' },
     };
 
     render(
@@ -754,16 +755,16 @@ describe('LocationPicker', () => {
       expect(screen.getByText('Selected:')).toBeInTheDocument();
     });
 
-    // The selected display should show both property and location names
+    // The selected display should show both location and area names
     const selectedSection = screen.getByText('Selected:').parentElement!;
-    // Look for the property and location names in the selected section
+    // Look for the location and area names in the selected section
     expect(selectedSection.textContent).toContain('Home');
     expect(selectedSection.textContent).toContain('Living Room');
   });
 
-  it('collapses expanded property when clicked again', async () => {
+  it('collapses expanded location when clicked again', async () => {
     const user = userEvent.setup();
-    // Clear localStorage to avoid recent locations showing duplicate "Home"
+    // Clear localStorage to avoid recent areas showing duplicate "Home"
     mockLocalStorage.getItem.mockReturnValue(null);
 
     render(
@@ -779,24 +780,24 @@ describe('LocationPicker', () => {
       expect(screen.getByText('All Locations')).toBeInTheDocument();
     });
 
-    // Get the Home property button with aria-expanded attribute
+    // Get the Home location button with aria-expanded attribute
     const homeButtons = screen.getAllByText('Home');
-    const propertyButton = homeButtons
+    const locationButton = homeButtons
       .find((el) => el.closest('button[aria-expanded]'))
       ?.closest('button');
-    expect(propertyButton).toBeDefined();
+    expect(locationButton).toBeDefined();
 
     // Expand Home
-    await user.click(propertyButton!);
+    await user.click(locationButton!);
 
     await waitFor(() => {
       expect(screen.getByText('Living Room')).toBeInTheDocument();
     });
 
     // Collapse Home (click again)
-    await user.click(propertyButton!);
+    await user.click(locationButton!);
 
-    // Locations should be hidden
+    // Areas should be hidden
     await waitFor(() => {
       expect(screen.queryByText('Living Room')).not.toBeInTheDocument();
     });
@@ -813,7 +814,7 @@ describe('LocationPickerTrigger', () => {
   it('renders with placeholder when no value is selected', () => {
     render(<LocationPickerTrigger value={null} onClick={mockOnClick} />);
 
-    expect(screen.getByText('Select location...')).toBeInTheDocument();
+    expect(screen.getByText('Select area...')).toBeInTheDocument();
   });
 
   it('renders with custom placeholder', () => {
@@ -826,8 +827,8 @@ describe('LocationPickerTrigger', () => {
 
   it('renders with location path when value is selected', () => {
     const value: LocationPath = {
-      property: { id: 'prop-1', name: 'Home', type: 'home' },
-      location: { id: 'loc-1', name: 'Living Room', buildingId: 'prop-1' },
+      location: { id: 'loc-1', name: 'Home', type: 'home' },
+      area: { id: 'area-1', name: 'Living Room', locationId: 'loc-1' },
     };
 
     render(<LocationPickerTrigger value={value} onClick={mockOnClick} />);
@@ -849,20 +850,20 @@ describe('LocationPickerTrigger', () => {
   it('has accessible label when no value selected', () => {
     render(<LocationPickerTrigger value={null} onClick={mockOnClick} />);
 
-    expect(screen.getByRole('button')).toHaveAttribute('aria-label', 'Select a location');
+    expect(screen.getByRole('button')).toHaveAttribute('aria-label', 'Select an area');
   });
 
   it('has accessible label when value is selected', () => {
     const value: LocationPath = {
-      property: { id: 'prop-1', name: 'Home', type: 'home' },
-      location: { id: 'loc-1', name: 'Living Room', buildingId: 'prop-1' },
+      location: { id: 'loc-1', name: 'Home', type: 'home' },
+      area: { id: 'area-1', name: 'Living Room', locationId: 'loc-1' },
     };
 
     render(<LocationPickerTrigger value={value} onClick={mockOnClick} />);
 
     expect(screen.getByRole('button')).toHaveAttribute(
       'aria-label',
-      'Location: Home, Living Room. Click to change.'
+      'Area: Home, Living Room. Click to change.'
     );
   });
 
@@ -884,10 +885,10 @@ describe('LocationPickerTrigger', () => {
     expect(screen.getByRole('button')).toHaveClass('custom-class');
   });
 
-  it('renders appropriate icon for home property type', () => {
+  it('renders appropriate icon for home location type', () => {
     const value: LocationPath = {
-      property: { id: 'prop-1', name: 'Home', type: 'home' },
-      location: { id: 'loc-1', name: 'Living Room', buildingId: 'prop-1' },
+      location: { id: 'loc-1', name: 'Home', type: 'home' },
+      area: { id: 'area-1', name: 'Living Room', locationId: 'loc-1' },
     };
 
     render(<LocationPickerTrigger value={value} onClick={mockOnClick} />);
@@ -897,10 +898,10 @@ describe('LocationPickerTrigger', () => {
     expect(screen.getByText('Home')).toBeInTheDocument();
   });
 
-  it('renders appropriate icon for storage_unit property type', () => {
+  it('renders appropriate icon for storage_unit location type', () => {
     const value: LocationPath = {
-      property: { id: 'prop-2', name: 'Storage Unit', type: 'storage_unit' },
-      location: { id: 'loc-4', name: 'Shelf A', buildingId: 'prop-2' },
+      location: { id: 'loc-2', name: 'Storage Unit', type: 'storage_unit' },
+      area: { id: 'area-4', name: 'Shelf A', locationId: 'loc-2' },
     };
 
     render(<LocationPickerTrigger value={value} onClick={mockOnClick} />);
@@ -909,10 +910,10 @@ describe('LocationPickerTrigger', () => {
     expect(screen.getByText('Shelf A')).toBeInTheDocument();
   });
 
-  it('renders default icon for unknown property type', () => {
+  it('renders default icon for unknown location type', () => {
     const value: LocationPath = {
-      property: { id: 'prop-x', name: 'Custom Place', type: 'unknown' },
-      location: { id: 'loc-x', name: 'Some Area', buildingId: 'prop-x' },
+      location: { id: 'loc-x', name: 'Custom Place', type: 'unknown' },
+      area: { id: 'area-x', name: 'Some Area', locationId: 'loc-x' },
     };
 
     render(<LocationPickerTrigger value={value} onClick={mockOnClick} />);

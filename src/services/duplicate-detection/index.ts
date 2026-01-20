@@ -23,8 +23,8 @@ export interface DuplicateItemInfo {
   images: string[];
   value: string | null;
   state: string | null;
-  currentBuildingId: string | null;
   currentLocationId: string | null;
+  currentAreaId: string | null;
   createdAt: Date;
 }
 
@@ -114,8 +114,8 @@ export class DuplicateDetectionService {
         images: items.images,
         value: items.value,
         state: items.state,
-        currentBuildingId: items.currentBuildingId,
         currentLocationId: items.currentLocationId,
+        currentAreaId: items.currentAreaId,
         createdAt: items.createdAt,
       })
       .from(items)
@@ -200,20 +200,20 @@ export class DuplicateDetectionService {
    * - Medium name similarity (>60%): 50-69
    * - Photo similarity bonus (future): +10-20
    * - Same category bonus: +5
-   * - Same location penalty: -10 (different items at same spot)
+   * - Same area penalty: -10 (different items at same spot)
    */
   private calculateDuplicateConfidence(
     item1: {
       name: string;
       category: string | null;
       images: unknown;
-      currentLocationId: string | null;
+      currentAreaId: string | null;
     },
     item2: {
       name: string;
       category: string | null;
       images: unknown;
-      currentLocationId: string | null;
+      currentAreaId: string | null;
     },
     includePhotoSimilarity: boolean
   ): { confidence: number; reasons: DuplicateReason[] } {
@@ -284,12 +284,12 @@ export class DuplicateDetectionService {
       baseScore = Math.min(100, baseScore + 5);
     }
 
-    // Location penalty: items at the exact same location are less likely to be duplicates
+    // Area penalty: items at the exact same area are less likely to be duplicates
     // (user would notice if two identical items are next to each other)
     if (
-      item1.currentLocationId &&
-      item2.currentLocationId &&
-      item1.currentLocationId === item2.currentLocationId
+      item1.currentAreaId &&
+      item2.currentAreaId &&
+      item1.currentAreaId === item2.currentAreaId
     ) {
       baseScore = Math.max(0, baseScore - 10);
     }
@@ -409,8 +409,8 @@ export class DuplicateDetectionService {
     images: unknown;
     value: string | null;
     state: string | null;
-    currentBuildingId: string | null;
     currentLocationId: string | null;
+    currentAreaId: string | null;
     createdAt: Date;
   }): DuplicateItemInfo {
     return {
@@ -420,8 +420,8 @@ export class DuplicateDetectionService {
       images: (item.images as string[]) ?? [],
       value: item.value?.toString() ?? null,
       state: item.state,
-      currentBuildingId: item.currentBuildingId,
       currentLocationId: item.currentLocationId,
+      currentAreaId: item.currentAreaId,
       createdAt: item.createdAt,
     };
   }

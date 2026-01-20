@@ -57,7 +57,7 @@ class UniqueConstraintError extends Error {
 
 class ForeignKeyConstraintError extends Error {
   code = '23503';
-  constraint = 'items_building_id_fkey';
+  constraint = 'items_area_id_fkey';
   constructor(message: string = 'insert or update on table violates foreign key constraint') {
     super(message);
     this.name = 'ForeignKeyConstraintError';
@@ -127,11 +127,11 @@ function createMockDb() {
         findFirst: jest.fn(),
         findMany: jest.fn(),
       },
-      buildings: {
+      locations: {
         findFirst: jest.fn(),
         findMany: jest.fn(),
       },
-      locations: {
+      areas: {
         findFirst: jest.fn(),
         findMany: jest.fn(),
       },
@@ -259,7 +259,7 @@ describe('InventoryService Error Paths', () => {
           userId: 'user-id',
           name: 'Test Item',
           state: 'ACTIVE',
-          currentBuildingId: 'non-existent-building',
+          currentAreaId: 'non-existent-area',
         } as never)
       ).rejects.toThrow();
     });
@@ -297,7 +297,7 @@ describe('InventoryService Error Paths', () => {
       await expect(
         service.moveItem({
           itemId: 'non-existent-id',
-          toBuildingId: 'building-id',
+          toLocationId: 'location-id',
         })
       ).rejects.toThrow('Item not found');
     });
@@ -312,7 +312,7 @@ describe('InventoryService Error Paths', () => {
       await expect(
         service.moveContainer({
           containerId: 'non-existent-id',
-          toBuildingId: 'building-id',
+          toLocationId: 'location-id',
         })
       ).rejects.toThrow('Container not found');
     });
@@ -654,7 +654,7 @@ describe('ChatService Error Paths', () => {
       const { ChatService } = await import('@/services/chat');
       const mockDb = createMockDb();
       mockDb.query.items.findMany.mockResolvedValue([]);
-      mockDb.query.buildings.findMany.mockResolvedValue([]);
+      mockDb.query.locations.findMany.mockResolvedValue([]);
 
       const service = new ChatService(mockDb as never, 'test-api-key');
 

@@ -32,7 +32,7 @@ const mockDb = {
     users: {
       findFirst: mockFindFirst,
     },
-    buildings: {
+    locations: {
       findMany: mockFindMany,
     },
   },
@@ -212,27 +212,27 @@ describe('AccountDeletionService', () => {
       expect(result.tablesCleared).toContain('moving_projects');
       expect(result.tablesCleared).toContain('insurance_policies');
       expect(result.tablesCleared).toContain('containers');
-      expect(result.tablesCleared).toContain('buildings');
       expect(result.tablesCleared).toContain('locations');
+      expect(result.tablesCleared).toContain('areas');
       expect(result.tablesCleared).toContain('users');
       expect(result.tablesCleared).toContain('items');
     });
 
-    it('should delete buildings and locations in order', async () => {
-      const buildingId = 'building-123';
+    it('should delete locations and areas in order', async () => {
+      const locationId = 'location-123';
       mockFindFirst.mockResolvedValue({
         id: userId,
         email: 'test@example.com',
         stripeCustomerId: null,
         stripeSubscriptionId: null,
       });
-      mockFindMany.mockResolvedValue([{ id: buildingId }]);
+      mockFindMany.mockResolvedValue([{ id: locationId }]);
 
       const result = await service.deleteAllUserData(userId);
 
       expect(result.success).toBe(true);
+      expect(result.tablesCleared).toContain('areas');
       expect(result.tablesCleared).toContain('locations');
-      expect(result.tablesCleared).toContain('buildings');
     });
 
     it('should handle deletion without Stripe configured', async () => {

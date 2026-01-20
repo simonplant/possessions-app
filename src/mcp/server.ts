@@ -8,7 +8,7 @@
  * Tools provided:
  * - search: Search for items by query
  * - getItem: Get details of a specific item
- * - listByLocation: List items in a building/location/container
+ * - listByArea: List items in a location/area/container
  * - generateReport: Generate inventory summaries
  * - requestAdd: Request to add a new item (creates pending action)
  * - requestMove: Request to move an item (creates pending action)
@@ -36,7 +36,7 @@ import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { z } from 'zod';
 
 import { db } from '@/db/client';
-import { items, buildings, locations, containers, pendingActions } from '@/db/schema';
+import { items, locations, areas, containers, pendingActions } from '@/db/schema';
 import { eq, and, desc, sql, gte } from 'drizzle-orm';
 import { logError, logWarning } from '@/lib/error-logger';
 
@@ -198,8 +198,8 @@ server.registerTool(
           state: items.state,
           value: items.value,
           notes: items.notes,
-          buildingId: items.currentBuildingId,
           locationId: items.currentLocationId,
+          areaId: items.currentAreaId,
           containerId: items.currentContainerId,
           images: items.images,
           createdAt: items.createdAt,
@@ -223,18 +223,9 @@ server.registerTool(
       // Get location names for results
       const resultWithLocations = await Promise.all(
         results.map(async (item) => {
-          let buildingName: string | null = null;
           let locationName: string | null = null;
+          let areaName: string | null = null;
           let containerName: string | null = null;
-
-          if (item.buildingId) {
-            const [building] = await db
-              .select({ name: buildings.name })
-              .from(buildings)
-              .where(eq(buildings.id, item.buildingId))
-              .limit(1);
-            buildingName = building?.name ?? null;
-          }
 
           if (item.locationId) {
             const [location] = await db
@@ -243,6 +234,15 @@ server.registerTool(
               .where(eq(locations.id, item.locationId))
               .limit(1);
             locationName = location?.name ?? null;
+          }
+
+          if (item.areaId) {
+            const [area] = await db
+              .select({ name: areas.name })
+              .from(areas)
+              .where(eq(areas.id, item.areaId))
+              .limit(1);
+            areaName = area?.name ?? null;
           }
 
           if (item.containerId) {
@@ -256,10 +256,10 @@ server.registerTool(
 
           return {
             ...item,
-            buildingName,
             locationName,
+            areaName,
             containerName,
-            location: [buildingName, locationName, containerName]
+            location: [locationName, areaName, containerName]
               .filter(Boolean)
               .join(' > '),
           };
@@ -330,18 +330,9 @@ server.registerTool(
       }
 
       // Get location details
-      let buildingName: string | null = null;
       let locationName: string | null = null;
+      let areaName: string | null = null;
       let containerName: string | null = null;
-
-      if (item.currentBuildingId) {
-        const [building] = await db
-          .select({ name: buildings.name })
-          .from(buildings)
-          .where(eq(buildings.id, item.currentBuildingId))
-          .limit(1);
-        buildingName = building?.name ?? null;
-      }
 
       if (item.currentLocationId) {
         const [location] = await db
@@ -350,6 +341,15 @@ server.registerTool(
           .where(eq(locations.id, item.currentLocationId))
           .limit(1);
         locationName = location?.name ?? null;
+      }
+
+      if (item.currentAreaId) {
+        const [area] = await db
+          .select({ name: areas.name })
+          .from(areas)
+          .where(eq(areas.id, item.currentAreaId))
+          .limit(1);
+        areaName = area?.name ?? null;
       }
 
       if (item.currentContainerId) {
@@ -368,10 +368,10 @@ server.registerTool(
             text: JSON.stringify(
               {
                 ...item,
-                buildingName,
                 locationName,
+                areaName,
                 containerName,
-                location: [buildingName, locationName, containerName]
+                location: [locationName, areaName, containerName]
                   .filter(Boolean)
                   .join(' > '),
               },
@@ -397,22 +397,22 @@ server.registerTool(
 );
 
 // ============================================================================
-// Tool: listByLocation
+// Tool: listByArea
 // ============================================================================
 server.registerTool(
-  'listByLocation',
+  'listByArea',
   {
     description:
-      'List all items in a specific building, location, or container. Use this to browse inventory by physical location.',
+      'List all items in a specific location, area, or container. Use this to browse inventory by physical location.',
     inputSchema: z.object({
-      buildingId: z.string().uuid().optional().describe('Filter by building ID'),
       locationId: z.string().uuid().optional().describe('Filter by location ID'),
+      areaId: z.string().uuid().optional().describe('Filter by area ID'),
       containerId: z.string().uuid().optional().describe('Filter by container ID'),
       includeEmpty: z
         .boolean()
         .optional()
         .default(false)
-        .describe('Include empty locations/containers'),
+        .describe('Include empty areas/containers'),
       limit: z
         .number()
         .optional()
@@ -422,12 +422,12 @@ server.registerTool(
   },
   async (args) => {
     // Rate limit check
-    if (!checkRateLimit('listByLocation')) {
-      return rateLimitResponse('listByLocation');
+    if (!checkRateLimit('listByArea')) {
+      return rateLimitResponse('listByArea');
     }
 
     try {
-      const { buildingId, locationId, containerId, limit = 50 } = args;
+      const { locationId, areaId, containerId, limit = 50 } = args;
       const actualLimit = Math.min(Math.max(1, limit), 200);
 
       // Build conditions
@@ -435,10 +435,10 @@ server.registerTool(
 
       if (containerId) {
         conditions.push(eq(items.currentContainerId, containerId));
+      } else if (areaId) {
+        conditions.push(eq(items.currentAreaId, areaId));
       } else if (locationId) {
         conditions.push(eq(items.currentLocationId, locationId));
-      } else if (buildingId) {
-        conditions.push(eq(items.currentBuildingId, buildingId));
       }
 
       // Get items at the specified location
@@ -450,7 +450,7 @@ server.registerTool(
           state: items.state,
           value: items.value,
           containerId: items.currentContainerId,
-          locationId: items.currentLocationId,
+          areaId: items.currentAreaId,
         })
         .from(items)
         .where(and(...conditions))
@@ -458,30 +458,30 @@ server.registerTool(
         .limit(actualLimit);
 
       // Get location hierarchy info
-      let buildingInfo = null;
       let locationInfo = null;
+      let areaInfo = null;
       let containerInfo = null;
-
-      if (buildingId) {
-        const [building] = await db
-          .select({ id: buildings.id, name: buildings.name, type: buildings.type })
-          .from(buildings)
-          .where(eq(buildings.id, buildingId))
-          .limit(1);
-        buildingInfo = building;
-      }
 
       if (locationId) {
         const [location] = await db
-          .select({
-            id: locations.id,
-            name: locations.name,
-            buildingId: locations.buildingId,
-          })
+          .select({ id: locations.id, name: locations.name, type: locations.type })
           .from(locations)
           .where(eq(locations.id, locationId))
           .limit(1);
         locationInfo = location;
+      }
+
+      if (areaId) {
+        const [area] = await db
+          .select({
+            id: areas.id,
+            name: areas.name,
+            locationId: areas.locationId,
+          })
+          .from(areas)
+          .where(eq(areas.id, areaId))
+          .limit(1);
+        areaInfo = area;
       }
 
       if (containerId) {
@@ -490,7 +490,7 @@ server.registerTool(
             id: containers.id,
             name: containers.name,
             isSealed: containers.isSealed,
-            locationId: containers.currentLocationId,
+            areaId: containers.currentAreaId,
           })
           .from(containers)
           .where(eq(containers.id, containerId))
@@ -498,19 +498,19 @@ server.registerTool(
         containerInfo = container;
       }
 
-      // Get list of sub-locations and containers if browsing a building/location
-      let subLocations: { id: string; name: string }[] = [];
+      // Get list of sub-areas and containers if browsing a location/area
+      let subAreas: { id: string; name: string }[] = [];
       let subContainers: { id: string; name: string; isSealed: boolean }[] = [];
 
-      if (buildingId && !locationId) {
-        subLocations = await db
-          .select({ id: locations.id, name: locations.name })
-          .from(locations)
-          .where(eq(locations.buildingId, buildingId))
-          .orderBy(locations.name);
+      if (locationId && !areaId) {
+        subAreas = await db
+          .select({ id: areas.id, name: areas.name })
+          .from(areas)
+          .where(eq(areas.locationId, locationId))
+          .orderBy(areas.name);
       }
 
-      if (locationId && !containerId) {
+      if (areaId && !containerId) {
         subContainers = await db
           .select({
             id: containers.id,
@@ -518,7 +518,7 @@ server.registerTool(
             isSealed: containers.isSealed,
           })
           .from(containers)
-          .where(eq(containers.currentLocationId, locationId))
+          .where(eq(containers.currentAreaId, areaId))
           .orderBy(containers.name);
       }
 
@@ -528,10 +528,10 @@ server.registerTool(
             type: 'text' as const,
             text: JSON.stringify(
               {
-                building: buildingInfo,
                 location: locationInfo,
+                area: areaInfo,
                 container: containerInfo,
-                subLocations,
+                subAreas,
                 subContainers,
                 itemCount: itemsList.length,
                 items: itemsList,
@@ -545,7 +545,7 @@ server.registerTool(
     } catch (error) {
       logError(error, {
         componentName: 'MCP Server',
-        userAction: 'listByLocation',
+        userAction: 'listByArea',
         userId: userId!,
         metadata: args,
       });
@@ -606,10 +606,10 @@ server.registerTool(
             .where(eq(items.userId, userId!))
             .groupBy(items.state);
 
-          const buildingCount = await db
+          const locationCount = await db
             .select({ count: sql<number>`count(*)` })
-            .from(buildings)
-            .where(eq(buildings.userId, userId!));
+            .from(locations)
+            .where(eq(locations.userId, userId!));
 
           return {
             content: [
@@ -620,7 +620,7 @@ server.registerTool(
                     reportType: 'summary',
                     totalItems: Number(totalCount[0]?.count ?? 0),
                     totalValue: Number(totalValue[0]?.sum ?? 0),
-                    totalBuildings: Number(buildingCount[0]?.count ?? 0),
+                    totalLocations: Number(locationCount[0]?.count ?? 0),
                     itemsByState: byState.map((s) => ({
                       state: s.state,
                       count: Number(s.count),
@@ -668,17 +668,17 @@ server.registerTool(
         }
 
         case 'byLocation': {
-          const byBuilding = await db
+          const byLocation = await db
             .select({
-              buildingId: items.currentBuildingId,
-              buildingName: buildings.name,
+              locationId: items.currentLocationId,
+              locationName: locations.name,
               count: sql<number>`count(*)`,
               totalValue: sql<string>`COALESCE(SUM(${items.value}), 0)`,
             })
             .from(items)
-            .leftJoin(buildings, eq(items.currentBuildingId, buildings.id))
+            .leftJoin(locations, eq(items.currentLocationId, locations.id))
             .where(eq(items.userId, userId!))
-            .groupBy(items.currentBuildingId, buildings.name)
+            .groupBy(items.currentLocationId, locations.name)
             .orderBy(sql`count(*) DESC`);
 
           return {
@@ -688,11 +688,11 @@ server.registerTool(
                 text: JSON.stringify(
                   {
                     reportType: 'byLocation',
-                    locations: byBuilding.map((b) => ({
-                      buildingId: b.buildingId,
-                      buildingName: b.buildingName ?? 'Unknown',
-                      count: Number(b.count),
-                      totalValue: Number(b.totalValue),
+                    locations: byLocation.map((l) => ({
+                      locationId: l.locationId,
+                      locationName: l.locationName ?? 'Unknown',
+                      count: Number(l.count),
+                      totalValue: Number(l.totalValue),
                     })),
                   },
                   null,
@@ -745,7 +745,7 @@ server.registerTool(
               category: items.category,
               value: items.value,
               state: items.state,
-              buildingId: items.currentBuildingId,
+              locationId: items.currentLocationId,
             })
             .from(items)
             .where(
@@ -818,12 +818,12 @@ server.registerTool(
       name: z.string().describe('Name of the item to add'),
       category: z.string().optional().describe('Category of the item'),
       description: z.string().optional().describe('Description of the item'),
-      buildingId: z.string().uuid().optional().describe('Building to place the item in'),
-      locationId: z
+      locationId: z.string().uuid().optional().describe('Location to place the item in'),
+      areaId: z
         .string()
         .uuid()
         .optional()
-        .describe('Location within building to place the item'),
+        .describe('Area within location to place the item'),
       containerId: z.string().uuid().optional().describe('Container to place the item in'),
       notes: z.string().optional().describe('Notes about the item'),
       reason: z
@@ -839,7 +839,7 @@ server.registerTool(
     }
 
     try {
-      const { name, category, description, buildingId, locationId, containerId, notes, reason } =
+      const { name, category, description, locationId, areaId, containerId, notes, reason } =
         args;
 
       // Calculate expiration (24 hours from now)
@@ -855,8 +855,8 @@ server.registerTool(
             name,
             category,
             description,
-            buildingId,
             locationId,
+            areaId,
             containerId,
             notes,
           },
@@ -879,8 +879,8 @@ server.registerTool(
                 data: {
                   name,
                   category,
-                  buildingId,
                   locationId,
+                  areaId,
                   containerId,
                 },
               },
@@ -917,8 +917,8 @@ server.registerTool(
       'Request to move an item to a different location. Creates a pending action that the user must confirm in the app before the item is moved.',
     inputSchema: z.object({
       itemId: z.string().uuid().describe('ID of the item to move'),
-      toBuildingId: z.string().uuid().describe('Destination building ID'),
-      toLocationId: z.string().uuid().optional().describe('Destination location ID'),
+      toLocationId: z.string().uuid().describe('Destination location ID'),
+      toAreaId: z.string().uuid().optional().describe('Destination area ID'),
       toContainerId: z.string().uuid().optional().describe('Destination container ID'),
       reason: z
         .string()
@@ -933,15 +933,15 @@ server.registerTool(
     }
 
     try {
-      const { itemId, toBuildingId, toLocationId, toContainerId, reason } = args;
+      const { itemId, toLocationId, toAreaId, toContainerId, reason } = args;
 
       // Get the current item to verify it exists and capture current location
       const [item] = await db
         .select({
           id: items.id,
           name: items.name,
-          currentBuildingId: items.currentBuildingId,
           currentLocationId: items.currentLocationId,
+          currentAreaId: items.currentAreaId,
           currentContainerId: items.currentContainerId,
         })
         .from(items)
@@ -969,11 +969,11 @@ server.registerTool(
           data: {
             itemId,
             itemName: item.name,
-            fromBuildingId: item.currentBuildingId ?? undefined,
             fromLocationId: item.currentLocationId ?? undefined,
+            fromAreaId: item.currentAreaId ?? undefined,
             fromContainerId: item.currentContainerId ?? undefined,
-            toBuildingId,
             toLocationId,
+            toAreaId,
             toContainerId,
             reason,
           },
@@ -996,9 +996,9 @@ server.registerTool(
                 data: {
                   itemId,
                   itemName: item.name,
-                  fromBuildingId: item.currentBuildingId,
-                  toBuildingId,
+                  fromLocationId: item.currentLocationId,
                   toLocationId,
+                  toAreaId,
                   toContainerId,
                 },
               },

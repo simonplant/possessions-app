@@ -15,8 +15,8 @@ import {
   TEST_USER_ID,
   OTHER_USER_ID,
   TEST_ITEM_ID,
-  TEST_BUILDING_ID,
   TEST_LOCATION_ID,
+  TEST_AREA_ID,
 } from '@/lib/test-utils/api-route';
 
 // Mock services
@@ -83,32 +83,10 @@ describe('POST /api/items/[id]/return', () => {
     expect(mockInventoryService.returnItem).toHaveBeenCalledWith({
       itemId: TEST_ITEM_ID,
       actorId: TEST_USER_ID,
-      toBuildingId: undefined,
       toLocationId: undefined,
+      toAreaId: undefined,
       notes: undefined,
     });
-  });
-
-  it('should return item to specific building', async () => {
-    const loanedItem = createMockItem({ id: TEST_ITEM_ID, userId: TEST_USER_ID, state: 'LOANED' });
-    const returnedItem = { ...loanedItem, state: 'ACTIVE', currentBuildingId: TEST_BUILDING_ID };
-
-    mockInventoryService.getItem.mockResolvedValueOnce(loanedItem);
-    mockInventoryService.returnItem.mockResolvedValueOnce(returnedItem);
-
-    const { POST } = await import('../route');
-    const request = createPostRequest(`/api/items/${TEST_ITEM_ID}/return`, {
-      toBuildingId: TEST_BUILDING_ID,
-    });
-    const response = await POST(request, { params: Promise.resolve({ id: TEST_ITEM_ID }) });
-
-    const { status } = await parseResponse(response);
-    expect(status).toBe(200);
-    expect(mockInventoryService.returnItem).toHaveBeenCalledWith(
-      expect.objectContaining({
-        toBuildingId: TEST_BUILDING_ID,
-      })
-    );
   });
 
   it('should return item to specific location', async () => {
@@ -129,6 +107,28 @@ describe('POST /api/items/[id]/return', () => {
     expect(mockInventoryService.returnItem).toHaveBeenCalledWith(
       expect.objectContaining({
         toLocationId: TEST_LOCATION_ID,
+      })
+    );
+  });
+
+  it('should return item to specific area', async () => {
+    const loanedItem = createMockItem({ id: TEST_ITEM_ID, userId: TEST_USER_ID, state: 'LOANED' });
+    const returnedItem = { ...loanedItem, state: 'ACTIVE', currentAreaId: TEST_AREA_ID };
+
+    mockInventoryService.getItem.mockResolvedValueOnce(loanedItem);
+    mockInventoryService.returnItem.mockResolvedValueOnce(returnedItem);
+
+    const { POST } = await import('../route');
+    const request = createPostRequest(`/api/items/${TEST_ITEM_ID}/return`, {
+      toAreaId: TEST_AREA_ID,
+    });
+    const response = await POST(request, { params: Promise.resolve({ id: TEST_ITEM_ID }) });
+
+    const { status } = await parseResponse(response);
+    expect(status).toBe(200);
+    expect(mockInventoryService.returnItem).toHaveBeenCalledWith(
+      expect.objectContaining({
+        toAreaId: TEST_AREA_ID,
       })
     );
   });

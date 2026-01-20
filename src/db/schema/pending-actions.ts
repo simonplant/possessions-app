@@ -42,8 +42,8 @@ export interface AddItemActionData {
   name: string;
   category?: string;
   description?: string;
-  buildingId?: string;
   locationId?: string;
+  areaId?: string;
   containerId?: string;
   notes?: string;
   images?: string[];
@@ -52,11 +52,11 @@ export interface AddItemActionData {
 export interface MoveItemActionData {
   itemId: string;
   itemName: string;
-  fromBuildingId?: string;
   fromLocationId?: string;
+  fromAreaId?: string;
   fromContainerId?: string;
-  toBuildingId: string;
-  toLocationId?: string;
+  toLocationId: string;
+  toAreaId?: string;
   toContainerId?: string;
   reason?: string;
 }

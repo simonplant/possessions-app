@@ -43,31 +43,31 @@ describe('End-to-End Workflow Integration Tests', () => {
   });
 
   // =============================================================================
-  // Workflow 1: Building -> Location -> Item Creation
+  // Workflow 1: Location -> Area -> Item Creation
   // =============================================================================
-  describe('Workflow 1: Building -> Location -> Item Creation', () => {
-    it('should complete full building setup workflow with proper history', async () => {
-      // Step 1: User creates a building (e.g., their home)
-      const building = await inventoryService.createBuilding({
+  describe('Workflow 1: Location -> Area -> Item Creation', () => {
+    it('should complete full location setup workflow with proper history', async () => {
+      // Step 1: User creates a location (e.g., their home)
+      const location = await inventoryService.createLocation({
         userId: testUserId,
         name: 'My Home',
         type: 'home',
         address: '123 Main St',
       });
 
-      expect(building).toBeDefined();
-      expect(building.name).toBe('My Home');
-      expect(building.type).toBe('home');
+      expect(location).toBeDefined();
+      expect(location.name).toBe('My Home');
+      expect(location.type).toBe('home');
 
-      // Step 2: User creates locations within the building
-      const livingRoom = await inventoryService.createLocation({
-        buildingId: building.id,
+      // Step 2: User creates areas within the location
+      const livingRoom = await inventoryService.createArea({
+        locationId: location.id,
         name: 'Living Room',
         type: 'room',
       });
 
-      const kitchen = await inventoryService.createLocation({
-        buildingId: building.id,
+      const kitchen = await inventoryService.createArea({
+        locationId: location.id,
         name: 'Kitchen',
         type: 'room',
       });
@@ -75,14 +75,14 @@ describe('End-to-End Workflow Integration Tests', () => {
       expect(livingRoom).toBeDefined();
       expect(kitchen).toBeDefined();
 
-      // Step 3: User creates items in the locations with history tracking
+      // Step 3: User creates items in the areas with history tracking
       const tv = await inventoryService.createItemWithHistory({
         itemData: {
           userId: testUserId,
           name: '55" Smart TV',
           description: 'Samsung 4K TV',
-          currentBuildingId: building.id,
-          currentLocationId: livingRoom.id,
+          currentLocationId: location.id,
+          currentAreaId: livingRoom.id,
           state: 'ACTIVE',
           category: 'Electronics',
           purchasePrice: '800',
@@ -94,8 +94,8 @@ describe('End-to-End Workflow Integration Tests', () => {
         itemData: {
           userId: testUserId,
           name: 'Vitamix Blender',
-          currentBuildingId: building.id,
-          currentLocationId: kitchen.id,
+          currentLocationId: location.id,
+          currentAreaId: kitchen.id,
           state: 'ACTIVE',
           category: 'Kitchen Appliances',
         },
@@ -103,44 +103,44 @@ describe('End-to-End Workflow Integration Tests', () => {
       });
 
       // Verify items were created with proper locations
-      expect(tv.currentBuildingId).toBe(building.id);
-      expect(tv.currentLocationId).toBe(livingRoom.id);
-      expect(blender.currentLocationId).toBe(kitchen.id);
+      expect(tv.currentLocationId).toBe(location.id);
+      expect(tv.currentAreaId).toBe(livingRoom.id);
+      expect(blender.currentAreaId).toBe(kitchen.id);
 
       // Verify history trail was created for both items
       const tvHistory = await historyService.getItemHistory(tv.id);
       expect(tvHistory).toHaveLength(1);
       expect(tvHistory[0].eventType).toBe('created');
-      expect(tvHistory[0].toBuildingId).toBe(building.id);
-      expect(tvHistory[0].toLocationId).toBe(livingRoom.id);
+      expect(tvHistory[0].toLocationId).toBe(location.id);
+      expect(tvHistory[0].toAreaId).toBe(livingRoom.id);
       expect(tvHistory[0].actorId).toBe(testUserId);
 
       const blenderHistory = await historyService.getItemHistory(blender.id);
       expect(blenderHistory).toHaveLength(1);
       expect(blenderHistory[0].eventType).toBe('created');
 
-      // Verify data integrity - fetch building with relations
-      const fetchedBuilding = await inventoryService.getBuilding(building.id);
-      expect(fetchedBuilding?.locations).toHaveLength(2);
-      expect(fetchedBuilding?.items).toHaveLength(2);
+      // Verify data integrity - fetch location with relations
+      const fetchedLocation = await inventoryService.getLocation(location.id);
+      expect(fetchedLocation?.areas).toHaveLength(2);
+      expect(fetchedLocation?.items).toHaveLength(2);
     });
 
-    it('should handle item movement between locations with history', async () => {
-      // Setup: Create building, locations, and item
-      const building = await inventoryService.createBuilding({
+    it('should handle item movement between areas with history', async () => {
+      // Setup: Create location, areas, and item
+      const location = await inventoryService.createLocation({
         userId: testUserId,
         name: 'Home',
         type: 'home',
       });
 
-      const bedroom = await inventoryService.createLocation({
-        buildingId: building.id,
+      const bedroom = await inventoryService.createArea({
+        locationId: location.id,
         name: 'Bedroom',
         type: 'room',
       });
 
-      const office = await inventoryService.createLocation({
-        buildingId: building.id,
+      const office = await inventoryService.createArea({
+        locationId: location.id,
         name: 'Home Office',
         type: 'room',
       });
@@ -149,8 +149,8 @@ describe('End-to-End Workflow Integration Tests', () => {
         itemData: {
           userId: testUserId,
           name: 'MacBook Pro',
-          currentBuildingId: building.id,
-          currentLocationId: bedroom.id,
+          currentLocationId: location.id,
+          currentAreaId: bedroom.id,
           state: 'ACTIVE',
         },
         actorId: testUserId,
@@ -159,14 +159,14 @@ describe('End-to-End Workflow Integration Tests', () => {
       // Action: Move laptop from bedroom to office
       const movedLaptop = await inventoryService.moveItem({
         itemId: laptop.id,
-        toBuildingId: building.id,
-        toLocationId: office.id,
+        toLocationId: location.id,
+        toAreaId: office.id,
         actorId: testUserId,
         notes: 'Setting up home office',
       });
 
       // Verify move was successful
-      expect(movedLaptop.currentLocationId).toBe(office.id);
+      expect(movedLaptop.currentAreaId).toBe(office.id);
 
       // Verify history trail includes the move
       const laptopHistory = await historyService.getItemHistory(laptop.id);
@@ -174,8 +174,8 @@ describe('End-to-End Workflow Integration Tests', () => {
 
       // History is in reverse chronological order
       expect(laptopHistory[0].eventType).toBe('moved');
-      expect(laptopHistory[0].fromLocationId).toBe(bedroom.id);
-      expect(laptopHistory[0].toLocationId).toBe(office.id);
+      expect(laptopHistory[0].fromAreaId).toBe(bedroom.id);
+      expect(laptopHistory[0].toAreaId).toBe(office.id);
       expect(laptopHistory[0].notes).toBe('Setting up home office');
 
       expect(laptopHistory[1].eventType).toBe('created');
@@ -187,15 +187,15 @@ describe('End-to-End Workflow Integration Tests', () => {
   // =============================================================================
   describe('Workflow 2: Container Packing Workflow', () => {
     it('should complete container packing workflow: create -> add items -> seal', async () => {
-      // Setup: Create building, location, and items
-      const building = await inventoryService.createBuilding({
+      // Setup: Create location, area, and items
+      const location = await inventoryService.createLocation({
         userId: testUserId,
         name: 'Home',
         type: 'home',
       });
 
-      const garage = await inventoryService.createLocation({
-        buildingId: building.id,
+      const garage = await inventoryService.createArea({
+        locationId: location.id,
         name: 'Garage',
         type: 'room',
       });
@@ -205,8 +205,8 @@ describe('End-to-End Workflow Integration Tests', () => {
         itemData: {
           userId: testUserId,
           name: 'Programming Book',
-          currentBuildingId: building.id,
-          currentLocationId: garage.id,
+          currentLocationId: location.id,
+          currentAreaId: garage.id,
           state: 'ACTIVE',
         },
         actorId: testUserId,
@@ -216,8 +216,8 @@ describe('End-to-End Workflow Integration Tests', () => {
         itemData: {
           userId: testUserId,
           name: 'History Book',
-          currentBuildingId: building.id,
-          currentLocationId: garage.id,
+          currentLocationId: location.id,
+          currentAreaId: garage.id,
           state: 'ACTIVE',
         },
         actorId: testUserId,
@@ -228,8 +228,8 @@ describe('End-to-End Workflow Integration Tests', () => {
         userId: testUserId,
         name: 'Books Box #1',
         type: 'box',
-        currentBuildingId: building.id,
-        currentLocationId: garage.id,
+        currentLocationId: location.id,
+        currentAreaId: garage.id,
         description: 'Books for moving',
       });
 
@@ -239,7 +239,7 @@ describe('End-to-End Workflow Integration Tests', () => {
       // Step 2: Pack items into the container with history
       const packedBook1 = await inventoryService.moveItem({
         itemId: book1.id,
-        toBuildingId: building.id,
+        toLocationId: location.id,
         toContainerId: box.id,
         actorId: testUserId,
         notes: 'Packing for move',
@@ -254,7 +254,7 @@ describe('End-to-End Workflow Integration Tests', () => {
 
       const packedBook2 = await inventoryService.moveItem({
         itemId: book2.id,
-        toBuildingId: building.id,
+        toLocationId: location.id,
         toContainerId: box.id,
         actorId: testUserId,
       });
@@ -293,14 +293,14 @@ describe('End-to-End Workflow Integration Tests', () => {
 
     it('should handle container unsealing and unpacking workflow', async () => {
       // Setup: Create sealed container with items
-      const building = await inventoryService.createBuilding({
+      const location = await inventoryService.createLocation({
         userId: testUserId,
         name: 'New Home',
         type: 'home',
       });
 
-      const livingRoom = await inventoryService.createLocation({
-        buildingId: building.id,
+      const livingRoom = await inventoryService.createArea({
+        locationId: location.id,
         name: 'Living Room',
         type: 'room',
       });
@@ -309,7 +309,7 @@ describe('End-to-End Workflow Integration Tests', () => {
         userId: testUserId,
         name: 'Electronics Box',
         type: 'box',
-        currentBuildingId: building.id,
+        currentLocationId: location.id,
         isSealed: true,
         isPacked: true,
       });
@@ -318,7 +318,7 @@ describe('End-to-End Workflow Integration Tests', () => {
         itemData: {
           userId: testUserId,
           name: 'Bluetooth Speaker',
-          currentBuildingId: building.id,
+          currentLocationId: location.id,
           currentContainerId: box.id,
           state: 'PACKED',
         },
@@ -329,11 +329,11 @@ describe('End-to-End Workflow Integration Tests', () => {
       const unsealedBox = await inventoryService.unsealContainer(box.id);
       expect(unsealedBox.isSealed).toBe(false);
 
-      // Step 2: Unpack item to a location
+      // Step 2: Unpack item to an area
       await inventoryService.moveItem({
         itemId: speaker.id,
-        toBuildingId: building.id,
-        toLocationId: livingRoom.id,
+        toLocationId: location.id,
+        toAreaId: livingRoom.id,
         toContainerId: undefined,
         actorId: testUserId,
         notes: 'Unpacking at new home',
@@ -345,9 +345,9 @@ describe('End-to-End Workflow Integration Tests', () => {
         actorId: testUserId,
       });
 
-      // Verify item is now in location, not container
+      // Verify item is now in area, not container
       const unpackedSpeaker = await inventoryService.getItem(speaker.id);
-      expect(unpackedSpeaker?.currentLocationId).toBe(livingRoom.id);
+      expect(unpackedSpeaker?.currentAreaId).toBe(livingRoom.id);
       expect(unpackedSpeaker?.currentContainerId).toBeNull();
       expect(unpackedSpeaker?.state).toBe('ACTIVE');
 
@@ -365,15 +365,15 @@ describe('End-to-End Workflow Integration Tests', () => {
   // =============================================================================
   describe('Workflow 3: Moving Project Workflow', () => {
     it('should complete moving project workflow: create -> tasks -> complete', async () => {
-      // Setup: Create source and destination buildings
-      const sourceBuilding = await inventoryService.createBuilding({
+      // Setup: Create source and destination locations
+      const sourceLocation = await inventoryService.createLocation({
         userId: testUserId,
         name: 'Old Apartment',
         type: 'home',
         address: '100 Old St',
       });
 
-      const destBuilding = await inventoryService.createBuilding({
+      const destLocation = await inventoryService.createLocation({
         userId: testUserId,
         name: 'New House',
         type: 'home',
@@ -385,8 +385,8 @@ describe('End-to-End Workflow Integration Tests', () => {
         userId: testUserId,
         name: 'Move to New House',
         description: 'Moving from apartment to house',
-        fromBuildingId: sourceBuilding.id,
-        toBuildingId: destBuilding.id,
+        fromLocationId: sourceLocation.id,
+        toLocationId: destLocation.id,
         moveDate: '2026-02-01',
       });
 
@@ -441,16 +441,16 @@ describe('End-to-End Workflow Integration Tests', () => {
 
     it('should handle task uncomplete for error correction', async () => {
       // Setup: Create project with tasks
-      const building = await inventoryService.createBuilding({
+      const location = await inventoryService.createLocation({
         userId: testUserId,
-        name: 'Test Building',
+        name: 'Test Location',
         type: 'home',
       });
 
       const project = await movingService.createProjectWithDefaultTasks({
         userId: testUserId,
         name: 'Test Move',
-        fromBuildingId: building.id,
+        fromLocationId: location.id,
       });
 
       const tasks = await movingService.getProjectTasks(project.id);
@@ -476,14 +476,14 @@ describe('End-to-End Workflow Integration Tests', () => {
   describe('Workflow 4: Item Verification Workflow', () => {
     it('should complete item verification workflow with history tracking', async () => {
       // Setup: Create items that need verification
-      const building = await inventoryService.createBuilding({
+      const location = await inventoryService.createLocation({
         userId: testUserId,
         name: 'Storage Unit',
         type: 'storage',
       });
 
-      const location = await inventoryService.createLocation({
-        buildingId: building.id,
+      const area = await inventoryService.createArea({
+        locationId: location.id,
         name: 'Unit A',
         type: 'zone',
       });
@@ -492,8 +492,8 @@ describe('End-to-End Workflow Integration Tests', () => {
         itemData: {
           userId: testUserId,
           name: 'Antique Vase',
-          currentBuildingId: building.id,
           currentLocationId: location.id,
+          currentAreaId: area.id,
           state: 'STORED',
           lastVerifiedAt: null,
         },
@@ -505,8 +505,8 @@ describe('End-to-End Workflow Integration Tests', () => {
         itemId: item.id,
         actorId: testUserId,
         status: 'confirmed',
-        buildingId: building.id,
         locationId: location.id,
+        areaId: area.id,
         notes: 'Item confirmed in storage unit A',
       });
 
@@ -529,20 +529,20 @@ describe('End-to-End Workflow Integration Tests', () => {
 
     it('should handle verification with item not found (moved)', async () => {
       // Setup
-      const building = await inventoryService.createBuilding({
+      const location = await inventoryService.createLocation({
         userId: testUserId,
         name: 'Warehouse',
         type: 'storage',
       });
 
-      const shelfA = await inventoryService.createLocation({
-        buildingId: building.id,
+      const shelfA = await inventoryService.createArea({
+        locationId: location.id,
         name: 'Shelf A',
         type: 'shelf',
       });
 
-      const shelfB = await inventoryService.createLocation({
-        buildingId: building.id,
+      const shelfB = await inventoryService.createArea({
+        locationId: location.id,
         name: 'Shelf B',
         type: 'shelf',
       });
@@ -551,35 +551,35 @@ describe('End-to-End Workflow Integration Tests', () => {
         itemData: {
           userId: testUserId,
           name: 'Box of Documents',
-          currentBuildingId: building.id,
-          currentLocationId: shelfA.id,
+          currentLocationId: location.id,
+          currentAreaId: shelfA.id,
           state: 'STORED',
         },
         actorId: testUserId,
       });
 
-      // Verification finds item in different location - record and update
+      // Verification finds item in different area - record and update
       await historyService.recordVerified({
         itemId: item.id,
         actorId: testUserId,
         status: 'moved',
-        buildingId: building.id,
-        locationId: shelfB.id,
+        locationId: location.id,
+        areaId: shelfB.id,
         notes: 'Found on Shelf B, not Shelf A as recorded',
       });
 
       // Update item location to match reality
       await inventoryService.moveItem({
         itemId: item.id,
-        toBuildingId: building.id,
-        toLocationId: shelfB.id,
+        toLocationId: location.id,
+        toAreaId: shelfB.id,
         actorId: testUserId,
         notes: 'Corrected location after verification',
       });
 
       // Verify the correction was recorded
       const updatedItem = await inventoryService.getItem(item.id);
-      expect(updatedItem?.currentLocationId).toBe(shelfB.id);
+      expect(updatedItem?.currentAreaId).toBe(shelfB.id);
 
       const history = await historyService.getItemHistory(item.id);
       expect(history.filter((h) => h.eventType === 'verified')).toHaveLength(1);
@@ -593,14 +593,14 @@ describe('End-to-End Workflow Integration Tests', () => {
   describe('Workflow 5: Loan and Return Workflow', () => {
     it('should complete full loan lifecycle: ACTIVE -> LOANED -> ACTIVE', async () => {
       // Setup
-      const building = await inventoryService.createBuilding({
+      const location = await inventoryService.createLocation({
         userId: testUserId,
         name: 'Home',
         type: 'home',
       });
 
-      const location = await inventoryService.createLocation({
-        buildingId: building.id,
+      const area = await inventoryService.createArea({
+        locationId: location.id,
         name: 'Living Room',
         type: 'room',
       });
@@ -609,8 +609,8 @@ describe('End-to-End Workflow Integration Tests', () => {
         itemData: {
           userId: testUserId,
           name: 'Power Drill',
-          currentBuildingId: building.id,
           currentLocationId: location.id,
+          currentAreaId: area.id,
           state: 'ACTIVE',
         },
         actorId: testUserId,
@@ -640,8 +640,8 @@ describe('End-to-End Workflow Integration Tests', () => {
       const returnedItem = await inventoryService.returnItem({
         itemId: item.id,
         actorId: testUserId,
-        toBuildingId: building.id,
         toLocationId: location.id,
+        toAreaId: area.id,
         notes: 'Returned in good condition',
       });
 
@@ -658,7 +658,7 @@ describe('End-to-End Workflow Integration Tests', () => {
     });
 
     it('should prevent loaning items that are not ACTIVE', async () => {
-      const building = await inventoryService.createBuilding({
+      const location = await inventoryService.createLocation({
         userId: testUserId,
         name: 'Home',
         type: 'home',
@@ -668,7 +668,7 @@ describe('End-to-End Workflow Integration Tests', () => {
         itemData: {
           userId: testUserId,
           name: 'Packed Item',
-          currentBuildingId: building.id,
+          currentLocationId: location.id,
           state: 'PACKED',
         },
         actorId: testUserId,
@@ -685,7 +685,7 @@ describe('End-to-End Workflow Integration Tests', () => {
     });
 
     it('should prevent returning items that are not LOANED', async () => {
-      const building = await inventoryService.createBuilding({
+      const location = await inventoryService.createLocation({
         userId: testUserId,
         name: 'Home',
         type: 'home',
@@ -695,7 +695,7 @@ describe('End-to-End Workflow Integration Tests', () => {
         itemData: {
           userId: testUserId,
           name: 'Active Item',
-          currentBuildingId: building.id,
+          currentLocationId: location.id,
           state: 'ACTIVE',
         },
         actorId: testUserId,
@@ -717,7 +717,7 @@ describe('End-to-End Workflow Integration Tests', () => {
   describe('Workflow 6: Selling and Disposal Workflow', () => {
     it('should complete selling workflow: ACTIVE -> LISTED -> SOLD', async () => {
       // Setup
-      const building = await inventoryService.createBuilding({
+      const location = await inventoryService.createLocation({
         userId: testUserId,
         name: 'Home',
         type: 'home',
@@ -727,7 +727,7 @@ describe('End-to-End Workflow Integration Tests', () => {
         itemData: {
           userId: testUserId,
           name: 'Old Couch',
-          currentBuildingId: building.id,
+          currentLocationId: location.id,
           state: 'ACTIVE',
           purchasePrice: '500',
         },
@@ -778,7 +778,7 @@ describe('End-to-End Workflow Integration Tests', () => {
 
     it('should complete unlist workflow: LISTED -> ACTIVE', async () => {
       // Setup: Create and list item
-      const building = await inventoryService.createBuilding({
+      const location = await inventoryService.createLocation({
         userId: testUserId,
         name: 'Home',
         type: 'home',
@@ -788,7 +788,7 @@ describe('End-to-End Workflow Integration Tests', () => {
         itemData: {
           userId: testUserId,
           name: 'Desk Lamp',
-          currentBuildingId: building.id,
+          currentLocationId: location.id,
           state: 'ACTIVE',
         },
         actorId: testUserId,
@@ -820,7 +820,7 @@ describe('End-to-End Workflow Integration Tests', () => {
     });
 
     it('should complete donation workflow: ACTIVE -> DONATED', async () => {
-      const building = await inventoryService.createBuilding({
+      const location = await inventoryService.createLocation({
         userId: testUserId,
         name: 'Home',
         type: 'home',
@@ -830,7 +830,7 @@ describe('End-to-End Workflow Integration Tests', () => {
         itemData: {
           userId: testUserId,
           name: 'Old Clothes',
-          currentBuildingId: building.id,
+          currentLocationId: location.id,
           state: 'ACTIVE',
         },
         actorId: testUserId,
@@ -856,7 +856,7 @@ describe('End-to-End Workflow Integration Tests', () => {
     });
 
     it('should complete disposal workflow: ACTIVE -> DISPOSED', async () => {
-      const building = await inventoryService.createBuilding({
+      const location = await inventoryService.createLocation({
         userId: testUserId,
         name: 'Home',
         type: 'home',
@@ -866,7 +866,7 @@ describe('End-to-End Workflow Integration Tests', () => {
         itemData: {
           userId: testUserId,
           name: 'Broken Toaster',
-          currentBuildingId: building.id,
+          currentLocationId: location.id,
           state: 'ACTIVE',
         },
         actorId: testUserId,
@@ -901,9 +901,9 @@ describe('End-to-End Workflow Integration Tests', () => {
       // This tests that if one operation fails, previous successful operations
       // remain intact and don't corrupt data
 
-      const building = await inventoryService.createBuilding({
+      const location = await inventoryService.createLocation({
         userId: testUserId,
-        name: 'Test Building',
+        name: 'Test Location',
         type: 'home',
       });
 
@@ -911,7 +911,7 @@ describe('End-to-End Workflow Integration Tests', () => {
         itemData: {
           userId: testUserId,
           name: 'Test Item',
-          currentBuildingId: building.id,
+          currentLocationId: location.id,
           state: 'ACTIVE',
         },
         actorId: testUserId,
@@ -945,9 +945,9 @@ describe('End-to-End Workflow Integration Tests', () => {
     });
 
     it('should maintain data integrity after failed operations', async () => {
-      const building = await inventoryService.createBuilding({
+      const location = await inventoryService.createLocation({
         userId: testUserId,
-        name: 'Test Building',
+        name: 'Test Location',
         type: 'home',
       });
 
@@ -955,7 +955,7 @@ describe('End-to-End Workflow Integration Tests', () => {
         itemData: {
           userId: testUserId,
           name: 'Test Item',
-          currentBuildingId: building.id,
+          currentLocationId: location.id,
           state: 'ACTIVE',
         },
         actorId: testUserId,
@@ -975,7 +975,7 @@ describe('End-to-End Workflow Integration Tests', () => {
       await expect(
         inventoryService.moveItem({
           itemId: nonExistentId,
-          toBuildingId: building.id,
+          toLocationId: location.id,
           actorId: testUserId,
         })
       ).rejects.toThrow('Item not found');
@@ -983,13 +983,13 @@ describe('End-to-End Workflow Integration Tests', () => {
       // Original item should be unchanged
       const originalItem = await inventoryService.getItem(item.id);
       expect(originalItem?.state).toBe('ACTIVE');
-      expect(originalItem?.currentBuildingId).toBe(building.id);
+      expect(originalItem?.currentLocationId).toBe(location.id);
     });
 
     it('should allow recovery from invalid state transitions', async () => {
-      const building = await inventoryService.createBuilding({
+      const location = await inventoryService.createLocation({
         userId: testUserId,
-        name: 'Test Building',
+        name: 'Test Location',
         type: 'home',
       });
 
@@ -997,7 +997,7 @@ describe('End-to-End Workflow Integration Tests', () => {
         itemData: {
           userId: testUserId,
           name: 'Test Item',
-          currentBuildingId: building.id,
+          currentLocationId: location.id,
           state: 'STORED',
         },
         actorId: testUserId,
@@ -1040,14 +1040,14 @@ describe('End-to-End Workflow Integration Tests', () => {
   describe('Workflow 7: Draft Item Workflow', () => {
     it('should complete draft workflow: DRAFT -> ACTIVE', async () => {
       // Setup
-      const building = await inventoryService.createBuilding({
+      const location = await inventoryService.createLocation({
         userId: testUserId,
         name: 'Home',
         type: 'home',
       });
 
-      const location = await inventoryService.createLocation({
-        buildingId: building.id,
+      const area = await inventoryService.createArea({
+        locationId: location.id,
         name: 'Living Room',
         type: 'room',
       });
@@ -1057,8 +1057,8 @@ describe('End-to-End Workflow Integration Tests', () => {
         itemData: {
           userId: testUserId,
           name: 'Unlabeled item', // Default name for drafts
-          currentBuildingId: building.id,
           currentLocationId: location.id,
+          currentAreaId: area.id,
           state: 'DRAFT',
           images: ['https://example.com/photo.jpg'],
           aiExtractedData: { name: 'Blue Ceramic Vase', category: 'Art & Decor' },
@@ -1103,7 +1103,7 @@ describe('End-to-End Workflow Integration Tests', () => {
     });
 
     it('should prevent completing draft without a proper name', async () => {
-      const building = await inventoryService.createBuilding({
+      const location = await inventoryService.createLocation({
         userId: testUserId,
         name: 'Home',
         type: 'home',
@@ -1114,7 +1114,7 @@ describe('End-to-End Workflow Integration Tests', () => {
         itemData: {
           userId: testUserId,
           name: 'Unlabeled item',
-          currentBuildingId: building.id,
+          currentLocationId: location.id,
           state: 'DRAFT',
         },
         actorId: testUserId,
@@ -1128,7 +1128,7 @@ describe('End-to-End Workflow Integration Tests', () => {
     });
 
     it('should support deleting old drafts', async () => {
-      const building = await inventoryService.createBuilding({
+      const location = await inventoryService.createLocation({
         userId: testUserId,
         name: 'Home',
         type: 'home',
@@ -1139,7 +1139,7 @@ describe('End-to-End Workflow Integration Tests', () => {
         itemData: {
           userId: testUserId,
           name: 'Unlabeled item',
-          currentBuildingId: building.id,
+          currentLocationId: location.id,
           state: 'DRAFT',
         },
         actorId: testUserId,
@@ -1149,7 +1149,7 @@ describe('End-to-End Workflow Integration Tests', () => {
         itemData: {
           userId: testUserId,
           name: 'Unlabeled item',
-          currentBuildingId: building.id,
+          currentLocationId: location.id,
           state: 'DRAFT',
         },
         actorId: testUserId,
@@ -1169,7 +1169,7 @@ describe('End-to-End Workflow Integration Tests', () => {
     });
 
     it('should allow updating draft with AI suggestions', async () => {
-      const building = await inventoryService.createBuilding({
+      const location = await inventoryService.createLocation({
         userId: testUserId,
         name: 'Home',
         type: 'home',
@@ -1180,7 +1180,7 @@ describe('End-to-End Workflow Integration Tests', () => {
         itemData: {
           userId: testUserId,
           name: 'Unlabeled item',
-          currentBuildingId: building.id,
+          currentLocationId: location.id,
           state: 'DRAFT',
           aiExtractedData: { name: 'Sony Headphones', category: 'Electronics' },
         },
@@ -1208,7 +1208,7 @@ describe('End-to-End Workflow Integration Tests', () => {
     });
 
     it('should track draft creation timestamp for 7-day prompt', async () => {
-      const building = await inventoryService.createBuilding({
+      const location = await inventoryService.createLocation({
         userId: testUserId,
         name: 'Home',
         type: 'home',
@@ -1218,7 +1218,7 @@ describe('End-to-End Workflow Integration Tests', () => {
         itemData: {
           userId: testUserId,
           name: 'Unlabeled item',
-          currentBuildingId: building.id,
+          currentLocationId: location.id,
           state: 'DRAFT',
         },
         actorId: testUserId,
@@ -1244,15 +1244,15 @@ describe('End-to-End Workflow Integration Tests', () => {
   // =============================================================================
   describe('Data Integrity Verification', () => {
     it('should maintain referential integrity across workflow operations', async () => {
-      // Create hierarchy: building -> location -> container -> item
-      const building = await inventoryService.createBuilding({
+      // Create hierarchy: location -> area -> container -> item
+      const location = await inventoryService.createLocation({
         userId: testUserId,
         name: 'Home',
         type: 'home',
       });
 
-      const location = await inventoryService.createLocation({
-        buildingId: building.id,
+      const area = await inventoryService.createArea({
+        locationId: location.id,
         name: 'Garage',
         type: 'room',
       });
@@ -1261,16 +1261,16 @@ describe('End-to-End Workflow Integration Tests', () => {
         userId: testUserId,
         name: 'Storage Box',
         type: 'box',
-        currentBuildingId: building.id,
         currentLocationId: location.id,
+        currentAreaId: area.id,
       });
 
       const item = await inventoryService.createItemWithHistory({
         itemData: {
           userId: testUserId,
           name: 'Tools',
-          currentBuildingId: building.id,
           currentLocationId: location.id,
+          currentAreaId: area.id,
           currentContainerId: container.id,
           state: 'PACKED',
         },
@@ -1278,40 +1278,40 @@ describe('End-to-End Workflow Integration Tests', () => {
       });
 
       // Verify all relations are correct
-      const fetchedBuilding = await inventoryService.getBuilding(building.id);
-      expect(fetchedBuilding?.locations).toHaveLength(1);
-      expect(fetchedBuilding?.containers).toHaveLength(1);
-
       const fetchedLocation = await inventoryService.getLocation(location.id);
-      expect(fetchedLocation?.building?.id).toBe(building.id);
+      expect(fetchedLocation?.areas).toHaveLength(1);
       expect(fetchedLocation?.containers).toHaveLength(1);
 
+      const fetchedArea = await inventoryService.getArea(area.id);
+      expect(fetchedArea?.location?.id).toBe(location.id);
+      expect(fetchedArea?.containers).toHaveLength(1);
+
       const fetchedContainer = await inventoryService.getContainer(container.id);
-      expect(fetchedContainer?.currentBuilding?.id).toBe(building.id);
       expect(fetchedContainer?.currentLocation?.id).toBe(location.id);
+      expect(fetchedContainer?.currentArea?.id).toBe(area.id);
       expect(fetchedContainer?.items).toHaveLength(1);
 
       const fetchedItem = await inventoryService.getItem(item.id);
-      expect(fetchedItem?.currentBuildingId).toBe(building.id);
       expect(fetchedItem?.currentLocationId).toBe(location.id);
+      expect(fetchedItem?.currentAreaId).toBe(area.id);
       expect(fetchedItem?.currentContainerId).toBe(container.id);
     });
 
     it('should verify history completeness across complex workflows', async () => {
-      const building = await inventoryService.createBuilding({
+      const location = await inventoryService.createLocation({
         userId: testUserId,
         name: 'Home',
         type: 'home',
       });
 
-      const locationA = await inventoryService.createLocation({
-        buildingId: building.id,
+      const areaA = await inventoryService.createArea({
+        locationId: location.id,
         name: 'Room A',
         type: 'room',
       });
 
-      const locationB = await inventoryService.createLocation({
-        buildingId: building.id,
+      const areaB = await inventoryService.createArea({
+        locationId: location.id,
         name: 'Room B',
         type: 'room',
       });
@@ -1321,18 +1321,18 @@ describe('End-to-End Workflow Integration Tests', () => {
         itemData: {
           userId: testUserId,
           name: 'Complex Journey Item',
-          currentBuildingId: building.id,
-          currentLocationId: locationA.id,
+          currentLocationId: location.id,
+          currentAreaId: areaA.id,
           state: 'ACTIVE',
         },
         actorId: testUserId,
       });
 
-      // Move to location B
+      // Move to area B
       await inventoryService.moveItem({
         itemId: item.id,
-        toBuildingId: building.id,
-        toLocationId: locationB.id,
+        toLocationId: location.id,
+        toAreaId: areaB.id,
         actorId: testUserId,
       });
 
@@ -1347,8 +1347,8 @@ describe('End-to-End Workflow Integration Tests', () => {
       await inventoryService.returnItem({
         itemId: item.id,
         actorId: testUserId,
-        toBuildingId: building.id,
-        toLocationId: locationB.id,
+        toLocationId: location.id,
+        toAreaId: areaB.id,
       });
 
       // List for sale

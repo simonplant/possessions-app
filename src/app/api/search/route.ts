@@ -14,8 +14,8 @@ const searchService = new SearchService(db);
  * - limit: number (1-100, default 20)
  * - includeState: string (comma-separated states to include)
  * - fuzzyThreshold: number (0.0-1.0, default 0.4)
- * - buildingId: string - Filter by building ID (location filter)
  * - locationId: string - Filter by location ID
+ * - areaId: string - Filter by area ID
  * - containerId: string - Filter by container ID
  * - category: string - Filter by category
  * - minValue: number - Minimum estimated value
@@ -80,15 +80,15 @@ export const GET = withAuth(async (request: NextRequest, { userId }) => {
   const filters: SearchFilters = {};
   let activeFilterCount = 0;
 
-  const buildingId = searchParams.get('buildingId');
-  if (buildingId) {
-    filters.buildingId = buildingId;
-    activeFilterCount++;
-  }
-
   const locationId = searchParams.get('locationId');
   if (locationId) {
     filters.locationId = locationId;
+    activeFilterCount++;
+  }
+
+  const areaId = searchParams.get('areaId');
+  if (areaId) {
+    filters.areaId = areaId;
     activeFilterCount++;
   }
 

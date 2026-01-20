@@ -62,11 +62,11 @@ function createMockDb() {
         findMany: jest.fn().mockResolvedValue([]),
         findFirst: jest.fn().mockResolvedValue(null),
       },
-      buildings: {
+      locations: {
         findMany: jest.fn().mockResolvedValue([]),
         findFirst: jest.fn().mockResolvedValue(null),
       },
-      locations: {
+      areas: {
         findMany: jest.fn().mockResolvedValue([]),
       },
       containers: {
@@ -134,7 +134,7 @@ describe('ChatService', () => {
       it('should return response with token usage for simple query', async () => {
         mockCreate.mockResolvedValueOnce(mockSimpleResponse);
         mockDb.query.items.findMany.mockResolvedValue([]);
-        mockDb.query.buildings.findMany.mockResolvedValue([]);
+        mockDb.query.locations.findMany.mockResolvedValue([]);
 
         const result = await service.query('user-123', 'How many items do I have?');
 
@@ -151,7 +151,7 @@ describe('ChatService', () => {
       it('should include system prompt with inventory context', async () => {
         mockCreate.mockResolvedValueOnce(mockSimpleResponse);
         mockDb.query.items.findMany.mockResolvedValue([{ id: '1' }, { id: '2' }]);
-        mockDb.query.buildings.findMany.mockResolvedValue([{ id: 'b1', name: 'Home' }]);
+        mockDb.query.locations.findMany.mockResolvedValue([{ id: 'l1', name: 'Home' }]);
 
         await service.query('user-123', 'Hello');
 
@@ -205,8 +205,8 @@ describe('ChatService', () => {
             category: 'electronics',
             state: 'ACTIVE',
             value: 1500,
-            currentBuilding: { name: 'Home' },
-            currentLocation: { name: 'Office' },
+            currentLocation: { name: 'Home' },
+            currentArea: { name: 'Office' },
             currentContainer: null,
             lastVerifiedAt: new Date(),
           },
@@ -232,8 +232,8 @@ describe('ChatService', () => {
             category: 'electronics',
             state: 'ACTIVE',
             value: 1500,
-            currentBuilding: { name: 'Home' },
-            currentLocation: { name: 'Office' },
+            currentLocation: { name: 'Home' },
+            currentArea: { name: 'Office' },
             currentContainer: null,
           },
           {
@@ -242,8 +242,8 @@ describe('ChatService', () => {
             category: 'electronics',
             state: 'ACTIVE',
             value: 50,
-            currentBuilding: { name: 'Home' },
-            currentLocation: { name: 'Office' },
+            currentLocation: { name: 'Home' },
+            currentArea: { name: 'Office' },
             currentContainer: null,
           },
         ]);
@@ -280,8 +280,8 @@ describe('ChatService', () => {
           state: 'STORED',
           value: 500,
           quantity: 1,
-          currentBuilding: { id: 'b1', name: 'Storage Unit' },
-          currentLocation: { id: 'l1', name: 'Shelf A' },
+          currentLocation: { id: 'b1', name: 'Storage Unit' },
+          currentArea: { id: 'l1', name: 'Shelf A' },
           currentContainer: null,
           purchaseDate: null,
           purchasePrice: null,
@@ -417,7 +417,7 @@ describe('ChatService', () => {
         mockDb.query.items.findMany
           .mockResolvedValueOnce([]) // for buildSystemPrompt
           .mockRejectedValueOnce(new Error('Database error')); // for tool execution
-        mockDb.query.buildings.findMany.mockResolvedValue([]);
+        mockDb.query.locations.findMany.mockResolvedValue([]);
 
         const result = await service.query('user-123', 'Find my items');
 
@@ -463,49 +463,49 @@ describe('ChatService', () => {
         expect(result.itemLinks).toEqual([]);
       });
 
-      it('list_buildings should return user buildings', async () => {
-        const listBuildingsToolUse: Anthropic.Message = {
-          ...mockToolUseResponse,
-          content: [createToolUseBlock('list_buildings', {})],
-        };
-        mockCreate.mockResolvedValueOnce(listBuildingsToolUse);
-        mockCreate.mockResolvedValueOnce(mockToolResultResponse);
-
-        mockDb.query.buildings.findMany.mockResolvedValue([
-          { id: 'b1', name: 'Home', type: 'residence', address: '123 Main St', monthlyCost: null },
-          { id: 'b2', name: 'Storage', type: 'storage', address: '456 Oak Ave', monthlyCost: 100 },
-        ]);
-
-        const resultPromise = service.query('user-123', 'List my properties');
-                await resultPromise;
-
-        expect(mockDb.query.buildings.findMany).toHaveBeenCalled();
-      });
-
-      it('list_locations should verify building ownership', async () => {
+      it('list_locations should return user locations', async () => {
         const listLocationsToolUse: Anthropic.Message = {
           ...mockToolUseResponse,
-          content: [createToolUseBlock('list_locations', { building_id: 'b1' })],
+          content: [createToolUseBlock('list_locations', {})],
         };
         mockCreate.mockResolvedValueOnce(listLocationsToolUse);
         mockCreate.mockResolvedValueOnce(mockToolResultResponse);
 
-        // Building not found = not owned
-        mockDb.query.buildings.findFirst.mockResolvedValue(null);
+        mockDb.query.locations.findMany.mockResolvedValue([
+          { id: 'l1', name: 'Home', type: 'residence', address: '123 Main St', monthlyCost: null },
+          { id: 'l2', name: 'Storage', type: 'storage', address: '456 Oak Ave', monthlyCost: 100 },
+        ]);
 
-        const resultPromise = service.query('user-123', 'List locations in building');
+        const resultPromise = service.query('user-123', 'List my locations');
                 await resultPromise;
 
-        expect(mockDb.query.buildings.findFirst).toHaveBeenCalled();
+        expect(mockDb.query.locations.findMany).toHaveBeenCalled();
       });
 
-      it('get_items_in_location should filter by location', async () => {
+      it('list_areas should verify location ownership', async () => {
+        const listAreasToolUse: Anthropic.Message = {
+          ...mockToolUseResponse,
+          content: [createToolUseBlock('list_areas', { location_id: 'l1' })],
+        };
+        mockCreate.mockResolvedValueOnce(listAreasToolUse);
+        mockCreate.mockResolvedValueOnce(mockToolResultResponse);
+
+        // Location not found = not owned
+        mockDb.query.locations.findFirst.mockResolvedValue(null);
+
+        const resultPromise = service.query('user-123', 'List areas in location');
+                await resultPromise;
+
+        expect(mockDb.query.locations.findFirst).toHaveBeenCalled();
+      });
+
+      it('get_items_in_location should filter by area', async () => {
         const getItemsToolUse: Anthropic.Message = {
           ...mockToolUseResponse,
           content: [
             createToolUseBlock('get_items_in_location', {
-              building_id: 'b1',
               location_id: 'l1',
+              area_id: 'a1',
             }),
           ],
         };
@@ -542,13 +542,13 @@ describe('ChatService', () => {
           { id: '2', category: 'electronics', state: 'ACTIVE', value: 500 },
           { id: '3', category: 'furniture', state: 'STORED', value: 300 },
         ]);
-        mockDb.query.buildings.findMany.mockResolvedValue([{ id: 'b1' }, { id: 'b2' }]);
+        mockDb.query.locations.findMany.mockResolvedValue([{ id: 'l1' }, { id: 'l2' }]);
 
         const resultPromise = service.query('user-123', 'Summary of my inventory');
                 await resultPromise;
 
         expect(mockDb.query.items.findMany).toHaveBeenCalled();
-        expect(mockDb.query.buildings.findMany).toHaveBeenCalled();
+        expect(mockDb.query.locations.findMany).toHaveBeenCalled();
       });
 
       it('should handle unknown tool gracefully', async () => {

@@ -110,16 +110,16 @@ export default async function MovesPage() {
                 <div className="p-6 space-y-4">
                   {/* Locations */}
                   <div className="space-y-2 text-sm">
-                    {project.fromBuilding && (
+                    {project.fromLocation && (
                       <div className="flex items-center gap-2 text-muted-foreground">
                         <MapPin className="w-4 h-4 flex-shrink-0" />
-                        <span className="truncate">From: {project.fromBuilding.name}</span>
+                        <span className="truncate">From: {project.fromLocation.name}</span>
                       </div>
                     )}
-                    {project.toBuilding && (
+                    {project.toLocation && (
                       <div className="flex items-center gap-2 text-muted-foreground">
                         <MapPin className="w-4 h-4 flex-shrink-0" />
-                        <span className="truncate">To: {project.toBuilding.name}</span>
+                        <span className="truncate">To: {project.toLocation.name}</span>
                       </div>
                     )}
                   </div>

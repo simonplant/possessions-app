@@ -144,7 +144,7 @@ export const householdActivity = pgTable(
     // Action type (created, updated, moved, packed, etc.)
     action: varchar('action', { length: 50 }).notNull(),
 
-    // Resource type (item, container, location, building)
+    // Resource type (item, container, area, location)
     resourceType: varchar('resource_type', { length: 50 }).notNull(),
 
     // Resource ID

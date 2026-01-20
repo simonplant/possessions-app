@@ -41,8 +41,8 @@ export interface ContainerWithNfc {
   name: string;
   type: string | null;
   description: string | null;
-  currentBuildingId: string | null;
   currentLocationId: string | null;
+  currentAreaId: string | null;
   nfcTagId: string | null;
   isSealed: boolean;
   isPacked: boolean;
@@ -197,8 +197,8 @@ export class NfcService {
       name: container.name,
       type: container.type,
       description: container.description,
-      currentBuildingId: container.currentBuildingId,
       currentLocationId: container.currentLocationId,
+      currentAreaId: container.currentAreaId,
       nfcTagId: container.nfcTagId,
       isSealed: container.isSealed,
       isPacked: container.isPacked,

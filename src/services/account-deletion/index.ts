@@ -11,8 +11,8 @@ import { Database } from '@/db/client';
 import { logError, logWarning } from '@/lib/error-logger';
 import {
   users,
-  buildings,
   locations,
+  areas,
   containers,
   movingProjects,
   movingTasks,
@@ -180,23 +180,23 @@ export class AccountDeletionService {
       await this.db.delete(containers).where(eq(containers.userId, userId));
       tablesCleared.push('containers');
 
-      // 7. Delete locations (references buildings, cascade)
-      // Will be handled by building deletion cascade
+      // 7. Delete areas (references locations, cascade)
+      // Will be handled by location deletion cascade
 
-      // 8. Delete buildings (references user, no cascade)
-      // First get building IDs to delete locations
-      const userBuildings = await this.db.query.buildings.findMany({
-        where: eq(buildings.userId, userId),
+      // 8. Delete locations (references user, no cascade)
+      // First get location IDs to delete areas
+      const userLocations = await this.db.query.locations.findMany({
+        where: eq(locations.userId, userId),
         columns: { id: true },
       });
 
-      for (const building of userBuildings) {
-        await this.db.delete(locations).where(eq(locations.buildingId, building.id));
+      for (const location of userLocations) {
+        await this.db.delete(areas).where(eq(areas.locationId, location.id));
       }
-      tablesCleared.push('locations');
+      tablesCleared.push('areas');
 
-      await this.db.delete(buildings).where(eq(buildings.userId, userId));
-      tablesCleared.push('buildings');
+      await this.db.delete(locations).where(eq(locations.userId, userId));
+      tablesCleared.push('locations');
 
       // 9. Delete user (cascades to: items, projects, accounts, sessions, search_index, undo_operations)
       // The following are deleted by cascade:

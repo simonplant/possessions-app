@@ -1,6 +1,6 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { Database } from '@/db/client';
-import { items, buildings, locations, containers } from '@/db/schema';
+import { items, locations, areas, containers } from '@/db/schema';
 import { eq, ilike, or, and } from 'drizzle-orm';
 import { logError } from '@/lib/error-logger';
 import { AI_MODELS } from '@/lib/ai-models';
@@ -84,7 +84,7 @@ export class ChatService {
       {
         name: 'get_item_details',
         description:
-          'Get detailed information about a specific item including its full location path (building → room → container), photo URL for visual confirmation, value, and verification status.',
+          'Get detailed information about a specific item including its full location path (location → area → container), photo URL for visual confirmation, value, and verification status.',
         input_schema: {
           type: 'object' as const,
           properties: {
@@ -97,8 +97,8 @@ export class ChatService {
         },
       },
       {
-        name: 'list_buildings',
-        description: 'List all buildings (homes, storage units, etc.) the user has registered.',
+        name: 'list_locations',
+        description: 'List all locations (homes, storage units, etc.) the user has registered.',
         input_schema: {
           type: 'object' as const,
           properties: {},
@@ -106,33 +106,33 @@ export class ChatService {
         },
       },
       {
-        name: 'list_locations',
-        description: 'List all locations (rooms, areas) within a specific building.',
+        name: 'list_areas',
+        description: 'List all areas (rooms, zones) within a specific location.',
         input_schema: {
           type: 'object' as const,
           properties: {
-            building_id: {
+            location_id: {
               type: 'string',
-              description: 'The ID of the building to list locations for',
+              description: 'The ID of the location to list areas for',
             },
           },
-          required: ['building_id'],
+          required: ['location_id'],
         },
       },
       {
         name: 'list_containers',
         description:
-          'List all containers (boxes, bins, cases) the user has, optionally filtered by building or location.',
+          'List all containers (boxes, bins, cases) the user has, optionally filtered by location or area.',
         input_schema: {
           type: 'object' as const,
           properties: {
-            building_id: {
-              type: 'string',
-              description: 'Optional building filter',
-            },
             location_id: {
               type: 'string',
               description: 'Optional location filter',
+            },
+            area_id: {
+              type: 'string',
+              description: 'Optional area filter',
             },
           },
           required: [],
@@ -141,17 +141,17 @@ export class ChatService {
       {
         name: 'get_items_in_location',
         description:
-          'Get all items in a specific building, room/location, or container. Use for questions like "What\'s in the garage?" or "What\'s in that box?". Returns items with their full location paths for context.',
+          'Get all items in a specific location, room/area, or container. Use for questions like "What\'s in the garage?" or "What\'s in that box?". Returns items with their full location paths for context.',
         input_schema: {
           type: 'object' as const,
           properties: {
-            building_id: {
-              type: 'string',
-              description: 'Building ID to filter by',
-            },
             location_id: {
               type: 'string',
               description: 'Location ID to filter by',
+            },
+            area_id: {
+              type: 'string',
+              description: 'Area ID to filter by',
             },
             container_id: {
               type: 'string',
@@ -191,19 +191,19 @@ export class ChatService {
           );
         case 'get_item_details':
           return await this.toolGetItemDetails(userId, toolInput as { item_id: string });
-        case 'list_buildings':
-          return await this.toolListBuildings(userId);
         case 'list_locations':
-          return await this.toolListLocations(userId, toolInput as { building_id: string });
+          return await this.toolListLocations(userId);
+        case 'list_areas':
+          return await this.toolListAreas(userId, toolInput as { location_id: string });
         case 'list_containers':
           return await this.toolListContainers(
             userId,
-            toolInput as { building_id?: string; location_id?: string }
+            toolInput as { location_id?: string; area_id?: string }
           );
         case 'get_items_in_location':
           return await this.toolGetItemsInLocation(
             userId,
-            toolInput as { building_id?: string; location_id?: string; container_id?: string }
+            toolInput as { location_id?: string; area_id?: string; container_id?: string }
           );
         case 'get_inventory_summary':
           return await this.toolGetInventorySummary(userId);
@@ -217,17 +217,17 @@ export class ChatService {
   }
 
   /**
-   * Format location path as "Building → Location → Container"
+   * Format location path as "Location → Area → Container"
    * AI-FIND-001: Provides clear location hierarchy for conversational answers
    */
   private formatLocationPath(
-    building?: { name: string } | null,
     location?: { name: string } | null,
+    area?: { name: string } | null,
     container?: { name: string } | null
   ): string {
     const parts: string[] = [];
-    if (building?.name) parts.push(building.name);
     if (location?.name) parts.push(location.name);
+    if (area?.name) parts.push(area.name);
     if (container?.name) parts.push(container.name);
     return parts.length > 0 ? parts.join(' → ') : 'Unknown location';
   }
@@ -265,8 +265,8 @@ export class ChatService {
       where: and(...whereConditions),
       limit,
       with: {
-        currentBuilding: true,
         currentLocation: true,
+        currentArea: true,
         currentContainer: true,
       },
     });
@@ -289,12 +289,12 @@ export class ChatService {
         value: item.value,
         // AI-FIND-001: Include full location path for direct answers
         locationPath: this.formatLocationPath(
-          item.currentBuilding,
           item.currentLocation,
+          item.currentArea,
           item.currentContainer
         ),
-        building: item.currentBuilding?.name,
         location: item.currentLocation?.name,
+        area: item.currentArea?.name,
         container: item.currentContainer?.name,
         // AI-FIND-001: Include first photo URL for visual confirmation
         imageUrl: item.images && item.images.length > 0 ? item.images[0] : null,
@@ -312,8 +312,8 @@ export class ChatService {
     const item = await this.db.query.items.findFirst({
       where: and(eq(items.id, input.item_id), eq(items.userId, userId)),
       with: {
-        currentBuilding: true,
         currentLocation: true,
+        currentArea: true,
         currentContainer: true,
       },
     });
@@ -333,15 +333,15 @@ export class ChatService {
       quantity: item.quantity,
       // AI-FIND-001: Include formatted location path for direct answers
       locationPath: this.formatLocationPath(
-        item.currentBuilding,
         item.currentLocation,
+        item.currentArea,
         item.currentContainer
       ),
-      building: item.currentBuilding
-        ? { id: item.currentBuilding.id, name: item.currentBuilding.name }
-        : null,
       location: item.currentLocation
         ? { id: item.currentLocation.id, name: item.currentLocation.name }
+        : null,
+      area: item.currentArea
+        ? { id: item.currentArea.id, name: item.currentArea.name }
         : null,
       container: item.currentContainer
         ? { id: item.currentContainer.id, name: item.currentContainer.name }
@@ -359,48 +359,48 @@ export class ChatService {
   }
 
   /**
-   * Tool: List buildings
+   * Tool: List locations
    */
-  private async toolListBuildings(userId: string): Promise<string> {
-    const userBuildings = await this.db.query.buildings.findMany({
-      where: eq(buildings.userId, userId),
+  private async toolListLocations(userId: string): Promise<string> {
+    const userLocations = await this.db.query.locations.findMany({
+      where: eq(locations.userId, userId),
     });
 
     return JSON.stringify({
-      buildings: userBuildings.map((b) => ({
-        id: b.id,
-        name: b.name,
-        type: b.type,
-        address: b.address,
-        monthlyCost: b.monthlyCost,
+      locations: userLocations.map((l) => ({
+        id: l.id,
+        name: l.name,
+        type: l.type,
+        address: l.address,
+        monthlyCost: l.monthlyCost,
       })),
     });
   }
 
   /**
-   * Tool: List locations in a building
+   * Tool: List areas in a location
    */
-  private async toolListLocations(userId: string, input: { building_id: string }): Promise<string> {
-    // Verify building belongs to user
-    const building = await this.db.query.buildings.findFirst({
-      where: and(eq(buildings.id, input.building_id), eq(buildings.userId, userId)),
+  private async toolListAreas(userId: string, input: { location_id: string }): Promise<string> {
+    // Verify location belongs to user
+    const location = await this.db.query.locations.findFirst({
+      where: and(eq(locations.id, input.location_id), eq(locations.userId, userId)),
     });
 
-    if (!building) {
-      return JSON.stringify({ error: 'Building not found' });
+    if (!location) {
+      return JSON.stringify({ error: 'Location not found' });
     }
 
-    const buildingLocations = await this.db.query.locations.findMany({
-      where: eq(locations.buildingId, input.building_id),
+    const locationAreas = await this.db.query.areas.findMany({
+      where: eq(areas.locationId, input.location_id),
     });
 
     return JSON.stringify({
-      building: building.name,
-      locations: buildingLocations.map((l) => ({
-        id: l.id,
-        name: l.name,
-        type: l.type,
-        description: l.description,
+      location: location.name,
+      areas: locationAreas.map((a) => ({
+        id: a.id,
+        name: a.name,
+        type: a.type,
+        description: a.description,
       })),
     });
   }
@@ -410,22 +410,22 @@ export class ChatService {
    */
   private async toolListContainers(
     userId: string,
-    input: { building_id?: string; location_id?: string }
+    input: { location_id?: string; area_id?: string }
   ): Promise<string> {
     const whereConditions = [eq(containers.userId, userId)];
 
-    if (input.building_id) {
-      whereConditions.push(eq(containers.currentBuildingId, input.building_id));
-    }
     if (input.location_id) {
       whereConditions.push(eq(containers.currentLocationId, input.location_id));
+    }
+    if (input.area_id) {
+      whereConditions.push(eq(containers.currentAreaId, input.area_id));
     }
 
     const userContainers = await this.db.query.containers.findMany({
       where: and(...whereConditions),
       with: {
-        currentBuilding: true,
         currentLocation: true,
+        currentArea: true,
       },
     });
 
@@ -436,8 +436,8 @@ export class ChatService {
         type: c.type,
         isSealed: c.isSealed,
         isPacked: c.isPacked,
-        building: c.currentBuilding?.name,
         location: c.currentLocation?.name,
+        area: c.currentArea?.name,
       })),
     });
   }
@@ -448,15 +448,15 @@ export class ChatService {
    */
   private async toolGetItemsInLocation(
     userId: string,
-    input: { building_id?: string; location_id?: string; container_id?: string }
+    input: { location_id?: string; area_id?: string; container_id?: string }
   ): Promise<string> {
     const whereConditions = [eq(items.userId, userId)];
 
-    if (input.building_id) {
-      whereConditions.push(eq(items.currentBuildingId, input.building_id));
-    }
     if (input.location_id) {
       whereConditions.push(eq(items.currentLocationId, input.location_id));
+    }
+    if (input.area_id) {
+      whereConditions.push(eq(items.currentAreaId, input.area_id));
     }
     if (input.container_id) {
       whereConditions.push(eq(items.currentContainerId, input.container_id));
@@ -465,8 +465,8 @@ export class ChatService {
     const locationItems = await this.db.query.items.findMany({
       where: and(...whereConditions),
       with: {
-        currentBuilding: true,
         currentLocation: true,
+        currentArea: true,
         currentContainer: true,
       },
     });
@@ -482,8 +482,8 @@ export class ChatService {
         value: item.value,
         // AI-FIND-001: Include full location path for context
         locationPath: this.formatLocationPath(
-          item.currentBuilding,
           item.currentLocation,
+          item.currentArea,
           item.currentContainer
         ),
         container: item.currentContainer?.name,
@@ -502,8 +502,8 @@ export class ChatService {
       where: eq(items.userId, userId),
     });
 
-    const allBuildings = await this.db.query.buildings.findMany({
-      where: eq(buildings.userId, userId),
+    const allLocations = await this.db.query.locations.findMany({
+      where: eq(locations.userId, userId),
     });
 
     // Calculate totals
@@ -529,7 +529,7 @@ export class ChatService {
     return JSON.stringify({
       totalItems: allItems.length,
       totalValue: totalValue.toFixed(2),
-      totalBuildings: allBuildings.length,
+      totalLocations: allLocations.length,
       categoryBreakdown,
       stateBreakdown,
     });
@@ -546,18 +546,18 @@ export class ChatService {
       columns: { id: true },
     });
 
-    const buildingCount = await this.db.query.buildings.findMany({
-      where: eq(buildings.userId, userId),
+    const locationCount = await this.db.query.locations.findMany({
+      where: eq(locations.userId, userId),
       columns: { id: true, name: true },
     });
 
-    const buildingNames = buildingCount.map((b) => b.name).join(', ');
+    const locationNames = locationCount.map((l) => l.name).join(', ');
 
     return `You are a helpful assistant for a personal possession inventory app. Your job is to give DIRECT ANSWERS to questions about the user's possessions.
 
 The user has:
 - ${itemCount.length} items in their inventory
-- ${buildingCount.length} buildings${buildingNames ? ` (${buildingNames})` : ''}
+- ${locationCount.length} locations${locationNames ? ` (${locationNames})` : ''}
 
 ## Response Style: DIRECT ANSWERS
 
@@ -577,7 +577,7 @@ When users ask "What's in [location]?", list items directly:
 
 1. **Direct answers first** - State the answer immediately, then add details
 2. **Include photos** - If an item has a photo (check imageUrl field), mention "I can show you a photo" so the user knows visual confirmation is available
-3. **Location paths** - Always show full path: Building → Location → Container (if applicable)
+3. **Location paths** - Always show full path: Location → Area → Container (if applicable)
 4. **Fuzzy matching** - Handle vague descriptions by searching description, category, and attributes
 5. **Be concise** - 1-3 sentences for simple queries, bullet lists for multiple items
 6. **Verification notes** - Only mention if lastVerifiedAt is very old (>6 months)
@@ -585,9 +585,9 @@ When users ask "What's in [location]?", list items directly:
 ## Available Tools
 - search_items: Find items by name, category, description, color, or fuzzy terms
 - get_item_details: Get full details including photo and exact location
-- list_buildings: See all properties
-- list_locations: See rooms/areas in a building
-- get_items_in_location: List everything in a building, room, or container
+- list_locations: See all properties (homes, storage units)
+- list_areas: See rooms/zones within a location
+- get_items_in_location: List everything in a location, area, or container
 - get_inventory_summary: Overview stats about the inventory`;
   }
 
@@ -788,7 +788,7 @@ When users ask "What's in [location]?", list items directly:
       // Generic error fallback
       return {
         response:
-          "I'm having trouble connecting to the AI service right now. You can still search for items using the search page, or browse your buildings and locations directly.",
+          "I'm having trouble connecting to the AI service right now. You can still search for items using the search page, or browse your locations and areas directly.",
         toolsUsed,
         tokenUsage: {
           inputTokens: totalInputTokens,

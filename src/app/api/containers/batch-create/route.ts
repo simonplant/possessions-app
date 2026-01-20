@@ -9,8 +9,8 @@ interface BatchCreateRequest {
   imageData?: string;
   containerName?: string;
   containerType?: string;
-  buildingId?: string;
   locationId?: string;
+  areaId?: string;
   items?: Array<{
     name: string;
     category?: string;
@@ -30,8 +30,8 @@ export const POST = withAuth(async (request, { userId }) => {
     imageData,
     containerName,
     containerType,
-    buildingId,
     locationId,
+    areaId,
     items: providedItems,
   } = parsed.data;
 
@@ -45,7 +45,7 @@ export const POST = withAuth(async (request, { userId }) => {
   if (!detectedItems && imageData) {
     detectedItems = await visionService.analyzeContainerContents(imageData, 'image/jpeg', {
       containerType,
-      location: locationId ? 'specified location' : undefined,
+      location: areaId ? 'specified location' : undefined,
     });
   }
 
@@ -64,8 +64,8 @@ export const POST = withAuth(async (request, { userId }) => {
     userId,
     name: containerName || `Container ${new Date().toISOString().slice(0, 10)}`,
     type: containerType || 'box',
-    currentBuildingId: buildingId,
     currentLocationId: locationId,
+    currentAreaId: areaId,
     isPacked: true,
   });
 
@@ -80,8 +80,8 @@ export const POST = withAuth(async (request, { userId }) => {
         subCategory: detectedItem.subCategory,
         quantity: String(detectedItem.quantity || 1),
         value: String(detectedItem.estimatedValue || 0),
-        currentBuildingId: buildingId,
         currentLocationId: locationId,
+        currentAreaId: areaId,
         currentContainerId: container.id,
         state: 'PACKED',
         notes: detectedItem.features?.join(', '),

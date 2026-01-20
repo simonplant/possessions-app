@@ -26,8 +26,8 @@ export const GET = withApiKey(
     const limit = Math.min(100, Math.max(1, parseInt(searchParams.get('limit') || '50', 10)));
     const category = searchParams.get('category') || undefined;
     const state = searchParams.get('state') || undefined;
-    const buildingId = searchParams.get('buildingId') || undefined;
     const locationId = searchParams.get('locationId') || undefined;
+    const areaId = searchParams.get('areaId') || undefined;
 
     // Get items with offset pagination
     const allItems = await inventoryService.getUserItems(userId);
@@ -40,11 +40,11 @@ export const GET = withApiKey(
     if (state) {
       filteredItems = filteredItems.filter((item) => item.state === state);
     }
-    if (buildingId) {
-      filteredItems = filteredItems.filter((item) => item.currentBuildingId === buildingId);
-    }
     if (locationId) {
       filteredItems = filteredItems.filter((item) => item.currentLocationId === locationId);
+    }
+    if (areaId) {
+      filteredItems = filteredItems.filter((item) => item.currentAreaId === areaId);
     }
 
     const total = filteredItems.length;
@@ -60,8 +60,8 @@ export const GET = withApiKey(
       value: item.value,
       purchaseDate: item.purchaseDate,
       notes: item.notes,
-      buildingId: item.currentBuildingId,
       locationId: item.currentLocationId,
+      areaId: item.currentAreaId,
       containerId: item.currentContainerId,
       images: item.images,
       createdAt: item.createdAt,
@@ -88,8 +88,8 @@ export const POST = withApiKey(
       value?: string;
       purchaseDate?: string;
       notes?: string;
-      buildingId?: string;
       locationId?: string;
+      areaId?: string;
       containerId?: string;
       images?: string[];
     }>(request);
@@ -103,11 +103,11 @@ export const POST = withApiKey(
       return ApiV1Error.badRequest('name is required and must be a non-empty string');
     }
 
-    // Validate buildingId ownership if provided
-    if (body.buildingId) {
-      const buildings = await inventoryService.getUserBuildings(userId);
-      if (!buildings.some((b) => b.id === body.buildingId)) {
-        return ApiV1Error.badRequest('Invalid buildingId - building not found or not owned');
+    // Validate locationId ownership if provided
+    if (body.locationId) {
+      const locations = await inventoryService.getUserLocations(userId);
+      if (!locations.some((l) => l.id === body.locationId)) {
+        return ApiV1Error.badRequest('Invalid locationId - location not found or not owned');
       }
     }
 
@@ -120,8 +120,8 @@ export const POST = withApiKey(
         value: body.value || null,
         purchaseDate: body.purchaseDate || null,
         notes: body.notes || null,
-        currentBuildingId: body.buildingId || null,
         currentLocationId: body.locationId || null,
+        currentAreaId: body.areaId || null,
         currentContainerId: body.containerId || null,
         images: body.images || [],
       });
@@ -135,8 +135,8 @@ export const POST = withApiKey(
           value: item.value,
           purchaseDate: item.purchaseDate,
           notes: item.notes,
-          buildingId: item.currentBuildingId,
           locationId: item.currentLocationId,
+          areaId: item.currentAreaId,
           containerId: item.currentContainerId,
           images: item.images,
           createdAt: item.createdAt,

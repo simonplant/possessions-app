@@ -12,7 +12,7 @@ const inventoryService = factory.getInventoryService();
 const BULK_OPERATION_LIMIT = 1000;
 
 // Valid bulk actions - validated before processing to prevent input echoing in errors
-const VALID_BULK_ACTIONS = ['delete', 'updateState', 'moveToLocation', 'assignCategory'] as const;
+const VALID_BULK_ACTIONS = ['delete', 'updateState', 'moveToArea', 'assignCategory'] as const;
 type BulkAction = (typeof VALID_BULK_ACTIONS)[number];
 
 // POST /api/items/bulk - Bulk operations on items
@@ -28,7 +28,7 @@ export const POST = withAuth(async (request, { userId }) => {
 
   // Validate action against allowed values before processing (SEC-009: prevents input echoing)
   if (!VALID_BULK_ACTIONS.includes(action as BulkAction)) {
-    return ApiError.badRequest('Invalid action. Use: delete, updateState, moveToLocation, or assignCategory');
+    return ApiError.badRequest('Invalid action. Use: delete, updateState, moveToArea, or assignCategory');
   }
 
   if (itemIds.length > BULK_OPERATION_LIMIT) {
@@ -67,48 +67,48 @@ export const POST = withAuth(async (request, { userId }) => {
       result = { updated: itemIds.length };
       break;
 
-    case 'moveToLocation': {
-      const locationData = data as Record<string, unknown>;
-      if (!locationData?.locationType) {
-        return ApiError.badRequest('Location type is required for moveToLocation action');
+    case 'moveToArea': {
+      const areaData = data as Record<string, unknown>;
+      if (!areaData?.locationType) {
+        return ApiError.badRequest('Location type is required for moveToArea action');
       }
 
       const updateData: Record<string, unknown> = { updatedAt: new Date() };
 
-      if (locationData.locationType === 'location') {
-        if (!locationData.locationId) {
-          return ApiError.badRequest('locationId is required for location');
+      if (areaData.locationType === 'area') {
+        if (!areaData.areaId) {
+          return ApiError.badRequest('areaId is required for area');
         }
-        // Validate target location belongs to user (security: prevent cross-user access)
-        const targetLocation = await inventoryService.getLocation(
-          locationData.locationId as string
+        // Validate target area belongs to user (security: prevent cross-user access)
+        const targetArea = await inventoryService.getArea(
+          areaData.areaId as string
         );
-        if (!targetLocation || targetLocation.building?.userId !== userId) {
-          return ApiError.forbidden('Cannot move items to a location you do not own');
+        if (!targetArea || targetArea.location?.userId !== userId) {
+          return ApiError.forbidden('Cannot move items to an area you do not own');
         }
-        updateData.currentLocationId = locationData.locationId;
+        updateData.currentAreaId = areaData.areaId;
         updateData.currentContainerId = null;
         updateData.customLocation = null;
-      } else if (locationData.locationType === 'container') {
-        if (!locationData.containerId) {
+      } else if (areaData.locationType === 'container') {
+        if (!areaData.containerId) {
           return ApiError.badRequest('containerId is required for container');
         }
         // Validate target container belongs to user (security: prevent cross-user access)
         const targetContainer = await inventoryService.getContainer(
-          locationData.containerId as string
+          areaData.containerId as string
         );
         if (!targetContainer || targetContainer.userId !== userId) {
           return ApiError.forbidden('Cannot move items to a container you do not own');
         }
-        updateData.currentContainerId = locationData.containerId;
-        updateData.currentLocationId = null;
+        updateData.currentContainerId = areaData.containerId;
+        updateData.currentAreaId = null;
         updateData.customLocation = null;
-      } else if (locationData.locationType === 'custom') {
-        if (!locationData.customLocation) {
+      } else if (areaData.locationType === 'custom') {
+        if (!areaData.customLocation) {
           return ApiError.badRequest('customLocation is required for custom location');
         }
-        updateData.customLocation = locationData.customLocation;
-        updateData.currentLocationId = null;
+        updateData.customLocation = areaData.customLocation;
+        updateData.currentAreaId = null;
         updateData.currentContainerId = null;
       }
 

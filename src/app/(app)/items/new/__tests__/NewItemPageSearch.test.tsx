@@ -46,7 +46,7 @@ describe('New Item Page - Quick Add from Search (WF-016)', () => {
 
     // Default fetch mocks
     mockFetch.mockImplementation((url: string) => {
-      if (url === '/api/buildings') {
+      if (url === '/api/locations') {
         return Promise.resolve({
           ok: true,
           json: () =>
@@ -236,7 +236,7 @@ describe('New Item Page - Quick Add from Search (WF-016)', () => {
 
       // Mock API to return response without ID
       mockFetch.mockImplementation((url: string) => {
-        if (url === '/api/buildings') {
+        if (url === '/api/locations') {
           return Promise.resolve({
             ok: true,
             json: () => Promise.resolve({ data: [] }),
@@ -300,7 +300,7 @@ describe('New Item Page - Quick Add from Search (WF-016)', () => {
 
       // Delay the API response
       mockFetch.mockImplementation((url: string) => {
-        if (url === '/api/buildings') {
+        if (url === '/api/locations') {
           return Promise.resolve({
             ok: true,
             json: () => Promise.resolve({ data: [] }),
@@ -344,7 +344,7 @@ describe('New Item Page - Quick Add from Search (WF-016)', () => {
       mockSearchParams = new URLSearchParams('name=Test&returnTo=search');
 
       mockFetch.mockImplementation((url: string) => {
-        if (url === '/api/buildings') {
+        if (url === '/api/locations') {
           return Promise.resolve({
             ok: true,
             json: () => Promise.resolve({ data: [] }),

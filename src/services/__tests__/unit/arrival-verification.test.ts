@@ -47,13 +47,13 @@ describe('ArrivalVerificationService', () => {
     id: mockProjectId,
     name: 'Test Move',
     userId: mockUserId,
-    fromBuildingId: 'from-building-1',
-    toBuildingId: 'to-building-1',
+    fromLocationId: 'from-location-1',
+    toLocationId: 'to-location-1',
     moveDate: '2026-01-17',
     status: 'in_transit',
     notes: `[LOADING_STATE:${JSON.stringify(mockLoadingState)}]`,
-    fromBuilding: { id: 'from-building-1', name: 'Old House' },
-    toBuilding: { id: 'to-building-1', name: 'New House' },
+    fromLocation: { id: 'from-location-1', name: 'Old House' },
+    toLocation: { id: 'to-location-1', name: 'New House' },
   };
 
   const mockContainers = [
@@ -212,7 +212,7 @@ describe('ArrivalVerificationService', () => {
       expect(result.container?.arrivedAt).toBeDefined();
     });
 
-    it('updates container location to destination building', async () => {
+    it('updates container location to destination location', async () => {
       mockDb.query.movingProjects.findFirst.mockResolvedValue(mockProject);
       mockDb.query.containers.findFirst.mockResolvedValue(mockContainers[0]);
       mockDb.query.items.findMany.mockResolvedValue([]);
@@ -223,7 +223,7 @@ describe('ArrivalVerificationService', () => {
       expect(mockDb.update).toHaveBeenCalled();
       expect(mockDb.set).toHaveBeenCalledWith(
         expect.objectContaining({
-          currentBuildingId: 'to-building-1',
+          currentLocationId: 'to-location-1',
         })
       );
     });
@@ -521,7 +521,7 @@ describe('ArrivalVerificationService', () => {
       expect(result.success).toBe(true);
     });
 
-    it('reverts arrived containers back to source building', async () => {
+    it('reverts arrived containers back to source location', async () => {
       const projectWithArrival = {
         ...mockProject,
         notes: `${mockProject.notes}\n[ARRIVAL_STATE:${JSON.stringify({
@@ -539,7 +539,7 @@ describe('ArrivalVerificationService', () => {
 
       expect(mockDb.set).toHaveBeenCalledWith(
         expect.objectContaining({
-          currentBuildingId: 'from-building-1',
+          currentLocationId: 'from-location-1',
         })
       );
     });
@@ -733,34 +733,34 @@ describe('ArrivalVerificationService', () => {
       expect(result?.progress).toBe(0);
     });
 
-    it('handles project with null fromBuildingId', async () => {
-      const projectWithNullBuilding = {
+    it('handles project with null fromLocationId', async () => {
+      const projectWithNullLocation = {
         ...mockProject,
-        fromBuildingId: null,
-        fromBuilding: null,
+        fromLocationId: null,
+        fromLocation: null,
       };
 
-      mockDb.query.movingProjects.findFirst.mockResolvedValue(projectWithNullBuilding);
+      mockDb.query.movingProjects.findFirst.mockResolvedValue(projectWithNullLocation);
       mockDb.query.containers.findMany.mockResolvedValue(mockContainers);
 
       const result = await service.getArrivalState(mockProjectId, mockUserId);
 
-      expect(result?.fromBuildingName).toBe('Unknown');
+      expect(result?.fromLocationName).toBe('Unknown');
     });
 
-    it('handles project with null toBuildingId', async () => {
-      const projectWithNullBuilding = {
+    it('handles project with null toLocationId', async () => {
+      const projectWithNullLocation = {
         ...mockProject,
-        toBuildingId: null,
-        toBuilding: null,
+        toLocationId: null,
+        toLocation: null,
       };
 
-      mockDb.query.movingProjects.findFirst.mockResolvedValue(projectWithNullBuilding);
+      mockDb.query.movingProjects.findFirst.mockResolvedValue(projectWithNullLocation);
       mockDb.query.containers.findMany.mockResolvedValue(mockContainers);
 
       const result = await service.getArrivalState(mockProjectId, mockUserId);
 
-      expect(result?.toBuildingName).toBe('Unknown');
+      expect(result?.toLocationName).toBe('Unknown');
     });
 
     it('handles containers with no items', async () => {

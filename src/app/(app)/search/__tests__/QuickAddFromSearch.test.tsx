@@ -60,7 +60,7 @@ describe('Quick Add from Search (WF-016)', () => {
           json: () => Promise.resolve({ items: [] }),
         });
       }
-      if (url === '/api/buildings') {
+      if (url === '/api/locations') {
         return Promise.resolve({
           ok: true,
           json: () => Promise.resolve({ data: [] }),
@@ -184,7 +184,7 @@ describe('Quick Add from Search (WF-016)', () => {
             json: () => Promise.resolve({ items: [] }),
           });
         }
-        if (url === '/api/buildings') {
+        if (url === '/api/locations') {
           return Promise.resolve({
             ok: true,
             json: () => Promise.resolve({ data: [] }),
@@ -253,7 +253,7 @@ describe('Quick Add from Search (WF-016)', () => {
               }),
           });
         }
-        if (url === '/api/buildings') {
+        if (url === '/api/locations') {
           return Promise.resolve({
             ok: true,
             json: () => Promise.resolve({ data: [] }),

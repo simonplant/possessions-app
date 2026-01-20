@@ -47,10 +47,10 @@ type ArrivalContainer = {
 type ArrivalState = {
   projectId: string;
   projectName: string;
-  fromBuildingId: string | null;
-  fromBuildingName: string;
-  toBuildingId: string | null;
-  toBuildingName: string;
+  fromLocationId: string | null;
+  fromLocationName: string;
+  toLocationId: string | null;
+  toLocationName: string;
   moveDate: string | null;
   containers: ArrivalContainer[];
   arrivedCount: number;
@@ -64,8 +64,8 @@ type ArrivalState = {
 type ArrivalReport = {
   projectId: string;
   projectName: string;
-  fromBuilding: string;
-  toBuilding: string;
+  fromLocation: string;
+  toLocation: string;
   moveDate: string | null;
   generatedAt: string;
   summary: {
@@ -370,10 +370,10 @@ export default function ArrivalVerificationPage() {
           {/* Move Info */}
           <div className="flex items-center gap-2 text-sm text-muted-foreground mb-4">
             <Package className="w-4 h-4" />
-            <span>{state.fromBuildingName}</span>
+            <span>{state.fromLocationName}</span>
             <span>→</span>
             <MapPin className="w-4 h-4" />
-            <span>{state.toBuildingName}</span>
+            <span>{state.toLocationName}</span>
           </div>
 
           {/* Progress Bar */}
@@ -681,7 +681,7 @@ export default function ArrivalVerificationPage() {
           <DialogHeader>
             <DialogTitle>Arrival Report</DialogTitle>
             <DialogDescription>
-              {report?.projectName} - {report?.fromBuilding} → {report?.toBuilding}
+              {report?.projectName} - {report?.fromLocation} → {report?.toLocation}
             </DialogDescription>
           </DialogHeader>
 

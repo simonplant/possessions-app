@@ -37,11 +37,11 @@ export class HistoryService {
         actorType: event.actorType || 'user',
         previousState: event.previousState,
         newState: event.newState,
-        fromBuildingId: event.fromBuildingId,
         fromLocationId: event.fromLocationId,
+        fromAreaId: event.fromAreaId,
         fromContainerId: event.fromContainerId,
-        toBuildingId: event.toBuildingId,
         toLocationId: event.toLocationId,
+        toAreaId: event.toAreaId,
         toContainerId: event.toContainerId,
         evidencePhotoUrl: event.evidencePhotoUrl,
         metadata: event.metadata || {},
@@ -162,8 +162,8 @@ export class HistoryService {
   async recordCreated(params: {
     itemId: string;
     actorId?: string;
-    buildingId?: string;
     locationId?: string;
+    areaId?: string;
     containerId?: string;
     state?: string;
     evidencePhotoUrl?: string;
@@ -173,8 +173,8 @@ export class HistoryService {
       eventType: 'created',
       actorId: params.actorId,
       newState: params.state,
-      toBuildingId: params.buildingId,
       toLocationId: params.locationId,
+      toAreaId: params.areaId,
       toContainerId: params.containerId,
       evidencePhotoUrl: params.evidencePhotoUrl,
     });
@@ -186,11 +186,11 @@ export class HistoryService {
   async recordMoved(params: {
     itemId: string;
     actorId?: string;
-    fromBuildingId?: string;
     fromLocationId?: string;
+    fromAreaId?: string;
     fromContainerId?: string;
-    toBuildingId?: string;
     toLocationId?: string;
+    toAreaId?: string;
     toContainerId?: string;
     evidencePhotoUrl?: string;
     notes?: string;
@@ -199,11 +199,11 @@ export class HistoryService {
       itemId: params.itemId,
       eventType: 'moved',
       actorId: params.actorId,
-      fromBuildingId: params.fromBuildingId,
       fromLocationId: params.fromLocationId,
+      fromAreaId: params.fromAreaId,
       fromContainerId: params.fromContainerId,
-      toBuildingId: params.toBuildingId,
       toLocationId: params.toLocationId,
+      toAreaId: params.toAreaId,
       toContainerId: params.toContainerId,
       evidencePhotoUrl: params.evidencePhotoUrl,
       notes: params.notes,
@@ -260,8 +260,8 @@ export class HistoryService {
     itemId: string;
     actorId?: string;
     containerId: string;
-    toBuildingId?: string;
     toLocationId?: string;
+    toAreaId?: string;
     evidencePhotoUrl?: string;
   }): Promise<ItemHistory> {
     return this.recordEvent({
@@ -271,8 +271,8 @@ export class HistoryService {
       previousState: 'PACKED',
       newState: 'ACTIVE',
       fromContainerId: params.containerId,
-      toBuildingId: params.toBuildingId,
       toLocationId: params.toLocationId,
+      toAreaId: params.toAreaId,
       evidencePhotoUrl: params.evidencePhotoUrl,
     });
   }
@@ -308,8 +308,8 @@ export class HistoryService {
   async recordReturned(params: {
     itemId: string;
     actorId?: string;
-    buildingId?: string;
     locationId?: string;
+    areaId?: string;
     notes?: string;
   }): Promise<ItemHistory> {
     return this.recordEvent({
@@ -318,8 +318,8 @@ export class HistoryService {
       actorId: params.actorId,
       previousState: 'LOANED',
       newState: 'ACTIVE',
-      toBuildingId: params.buildingId,
       toLocationId: params.locationId,
+      toAreaId: params.areaId,
       notes: params.notes,
     });
   }
@@ -442,8 +442,8 @@ export class HistoryService {
     itemId: string;
     actorId?: string;
     status?: 'confirmed' | 'moved' | 'not_found' | 'details_wrong';
-    buildingId?: string;
     locationId?: string;
+    areaId?: string;
     containerId?: string;
     evidencePhotoUrl?: string;
     notes?: string;
@@ -452,8 +452,8 @@ export class HistoryService {
       itemId: params.itemId,
       eventType: 'verified',
       actorId: params.actorId,
-      toBuildingId: params.buildingId,
       toLocationId: params.locationId,
+      toAreaId: params.areaId,
       toContainerId: params.containerId,
       evidencePhotoUrl: params.evidencePhotoUrl,
       metadata: params.status ? { verificationStatus: params.status } : undefined,
@@ -496,11 +496,11 @@ export class HistoryService {
     const events = await this.db.query.itemHistory.findMany({
       where: eq(itemHistory.itemId, itemId),
       with: {
-        toBuilding: true,
         toLocation: true,
+        toArea: true,
         toContainer: true,
-        fromBuilding: true,
         fromLocation: true,
+        fromArea: true,
         fromContainer: true,
       },
       orderBy: [itemHistory.createdAt],
@@ -511,7 +511,7 @@ export class HistoryService {
     const locationEvents = events.filter(
       (e) =>
         locationEventTypes.has(e.eventType) &&
-        (e.toBuildingId || e.toLocationId || e.toContainerId)
+        (e.toLocationId || e.toAreaId || e.toContainerId)
     );
 
     if (locationEvents.length === 0) {
@@ -527,8 +527,8 @@ export class HistoryService {
 
       // Build location key to detect changes
       const locationKey = buildLocationKey(
-        event.toBuildingId,
         event.toLocationId,
+        event.toAreaId,
         event.toContainerId
       );
 
@@ -536,8 +536,8 @@ export class HistoryService {
       const locationInfo = buildLocationInfo(event);
 
       if (!currentEntry || buildLocationKey(
-        currentEntry.buildingId,
         currentEntry.locationId,
+        currentEntry.areaId,
         currentEntry.containerId
       ) !== locationKey) {
         // Close previous entry
@@ -549,10 +549,10 @@ export class HistoryService {
 
         // Start new entry
         currentEntry = {
-          buildingId: event.toBuildingId,
-          buildingName: locationInfo.buildingName,
           locationId: event.toLocationId,
           locationName: locationInfo.locationName,
+          areaId: event.toAreaId,
+          areaName: locationInfo.areaName,
           containerId: event.toContainerId,
           containerName: locationInfo.containerName,
           arrivedAt: new Date(event.createdAt).toISOString(),
@@ -590,10 +590,10 @@ export class HistoryService {
  * Location journey entry representing a stay at a location
  */
 export interface LocationJourneyEntry {
-  buildingId: string | null;
-  buildingName: string | null;
   locationId: string | null;
   locationName: string | null;
+  areaId: string | null;
+  areaName: string | null;
   containerId: string | null;
   containerName: string | null;
   arrivedAt: string;
@@ -618,28 +618,28 @@ export interface VerificationEvent {
  * Build a unique key for a location combination
  */
 function buildLocationKey(
-  buildingId: string | null | undefined,
   locationId: string | null | undefined,
+  areaId: string | null | undefined,
   containerId: string | null | undefined
 ): string {
-  return `${buildingId || ''}-${locationId || ''}-${containerId || ''}`;
+  return `${locationId || ''}-${areaId || ''}-${containerId || ''}`;
 }
 
 /**
  * Extract location names from event with relations
  */
 function buildLocationInfo(event: ItemHistory & {
-  toBuilding?: { name: string } | null;
   toLocation?: { name: string } | null;
+  toArea?: { name: string } | null;
   toContainer?: { name: string } | null;
 }): {
-  buildingName: string | null;
   locationName: string | null;
+  areaName: string | null;
   containerName: string | null;
 } {
   return {
-    buildingName: event.toBuilding?.name ?? null,
     locationName: event.toLocation?.name ?? null,
+    areaName: event.toArea?.name ?? null,
     containerName: event.toContainer?.name ?? null,
   };
 }

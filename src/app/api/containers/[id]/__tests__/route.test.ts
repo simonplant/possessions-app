@@ -21,8 +21,8 @@ import {
   TEST_USER_ID,
   OTHER_USER_ID,
   TEST_CONTAINER_ID,
-  TEST_BUILDING_ID,
   TEST_LOCATION_ID,
+  TEST_AREA_ID,
   INVALID_UUID,
   NONEXISTENT_UUID,
 } from '@/lib/test-utils/api-route';
@@ -190,24 +190,24 @@ describe('/api/containers/[id]', () => {
       const existingContainer = createMockContainer({ id: TEST_CONTAINER_ID, userId: TEST_USER_ID });
       const updatedContainer = {
         ...existingContainer,
-        currentBuildingId: TEST_BUILDING_ID,
         currentLocationId: TEST_LOCATION_ID,
+        currentAreaId: TEST_AREA_ID,
       };
       mockInventoryService.getContainer.mockResolvedValueOnce(existingContainer);
       mockInventoryService.updateContainer.mockResolvedValueOnce(updatedContainer);
 
       const { PUT } = await import('../route');
       const request = createPutRequest(`/api/containers/${TEST_CONTAINER_ID}`, {
-        currentBuildingId: TEST_BUILDING_ID,
         currentLocationId: TEST_LOCATION_ID,
+        currentAreaId: TEST_AREA_ID,
       });
       await PUT(request, { params: Promise.resolve({ id: TEST_CONTAINER_ID }) });
 
       expect(mockInventoryService.updateContainer).toHaveBeenCalledWith(
         TEST_CONTAINER_ID,
         expect.objectContaining({
-          currentBuildingId: TEST_BUILDING_ID,
           currentLocationId: TEST_LOCATION_ID,
+          currentAreaId: TEST_AREA_ID,
         })
       );
     });

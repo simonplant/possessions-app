@@ -64,9 +64,9 @@ describe('QuickCaptureWrapper', () => {
     expect(screen.queryByText('Take a photo to add an item')).not.toBeInTheDocument();
   });
 
-  it('passes defaultBuildingId and defaultLocationId to the flow', () => {
+  it('passes defaultLocationId and defaultAreaId to the flow', () => {
     render(
-      <QuickCaptureWrapper defaultBuildingId="building-123" defaultLocationId="location-456" />
+      <QuickCaptureWrapper defaultLocationId="location-123" defaultAreaId="area-456" />
     );
 
     const fab = screen.getByRole('button', { name: /quick capture/i });

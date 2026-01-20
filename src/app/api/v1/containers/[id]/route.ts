@@ -42,8 +42,8 @@ export const GET = withApiKey(
       type: container.type,
       isSealed: container.isSealed,
       isPacked: container.isPacked,
-      buildingId: container.currentBuildingId,
       locationId: container.currentLocationId,
+      areaId: container.currentAreaId,
       label: container.label,
       description: container.description,
       createdAt: container.createdAt,
@@ -67,8 +67,8 @@ export const PUT = withApiKey(
     const parsed = await parseV1JsonBody<{
       name?: string;
       type?: string;
-      buildingId?: string | null;
       locationId?: string | null;
+      areaId?: string | null;
       notes?: string;
     }>(request);
 
@@ -81,11 +81,11 @@ export const PUT = withApiKey(
       return ApiV1Error.badRequest('name must be a non-empty string');
     }
 
-    // Verify building ownership if provided
-    if (body.buildingId) {
-      const buildings = await inventoryService.getUserBuildings(userId);
-      if (!buildings.some((b) => b.id === body.buildingId)) {
-        return ApiV1Error.badRequest('Invalid buildingId - building not found or not owned');
+    // Verify location ownership if provided
+    if (body.locationId) {
+      const locations = await inventoryService.getUserLocations(userId);
+      if (!locations.some((l) => l.id === body.locationId)) {
+        return ApiV1Error.badRequest('Invalid locationId - location not found or not owned');
       }
     }
 
@@ -93,8 +93,8 @@ export const PUT = withApiKey(
       const container = await inventoryService.updateContainer(id, {
         name: body.name?.trim(),
         type: body.type,
-        currentBuildingId: body.buildingId,
         currentLocationId: body.locationId,
+        currentAreaId: body.areaId,
         description: body.notes,
       });
 
@@ -104,8 +104,8 @@ export const PUT = withApiKey(
         type: container.type,
         isSealed: container.isSealed,
         isPacked: container.isPacked,
-        buildingId: container.currentBuildingId,
         locationId: container.currentLocationId,
+        areaId: container.currentAreaId,
         label: container.label,
         description: container.description,
         createdAt: container.createdAt,

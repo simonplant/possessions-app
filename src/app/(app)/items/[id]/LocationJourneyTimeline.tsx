@@ -25,10 +25,10 @@ interface VerificationEvent {
 }
 
 interface LocationJourneyEntry {
-  buildingId: string | null;
-  buildingName: string | null;
   locationId: string | null;
   locationName: string | null;
+  areaId: string | null;
+  areaName: string | null;
   containerId: string | null;
   containerName: string | null;
   arrivedAt: string;
@@ -84,11 +84,11 @@ function formatDuration(ms: number | null): string {
 function buildLocationDisplay(entry: LocationJourneyEntry): string {
   const parts: string[] = [];
 
-  if (entry.buildingName) {
-    parts.push(entry.buildingName);
-  }
   if (entry.locationName) {
     parts.push(entry.locationName);
+  }
+  if (entry.areaName) {
+    parts.push(entry.areaName);
   }
   if (entry.containerName) {
     parts.push(`in ${entry.containerName}`);
@@ -222,7 +222,7 @@ export function LocationJourneyTimeline({ itemId }: LocationJourneyTimelineProps
                                   entry.isCurrent ? 'text-green-600' : 'text-primary'
                                 }`}
                               />
-                            ) : entry.locationId ? (
+                            ) : entry.areaId ? (
                               <MapPin
                                 className={`h-5 w-5 ${
                                   entry.isCurrent ? 'text-green-600' : 'text-primary'

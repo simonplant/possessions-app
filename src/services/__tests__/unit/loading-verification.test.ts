@@ -41,17 +41,17 @@ describe('LoadingVerificationService', () => {
       expect(result).toBeNull();
     });
 
-    it('returns loading state with containers from source building', async () => {
+    it('returns loading state with containers from source location', async () => {
       const mockProject = {
         id: 'project-1',
         userId: 'user-1',
         name: 'My Move',
-        fromBuildingId: 'building-1',
-        toBuildingId: 'building-2',
+        fromLocationId: 'location-1',
+        toLocationId: 'location-2',
         moveDate: '2026-02-01',
         notes: null,
-        fromBuilding: { id: 'building-1', name: 'Old House' },
-        toBuilding: { id: 'building-2', name: 'New House' },
+        fromLocation: { id: 'location-1', name: 'Old House' },
+        toLocation: { id: 'location-2', name: 'New House' },
       };
 
       const mockContainers = [
@@ -81,8 +81,8 @@ describe('LoadingVerificationService', () => {
       expect(result).not.toBeNull();
       expect(result!.projectId).toBe('project-1');
       expect(result!.projectName).toBe('My Move');
-      expect(result!.fromBuildingName).toBe('Old House');
-      expect(result!.toBuildingName).toBe('New House');
+      expect(result!.fromLocationName).toBe('Old House');
+      expect(result!.toLocationName).toBe('New House');
       expect(result!.containers).toHaveLength(2);
       expect(result!.containers[0].status).toBe('pending');
       expect(result!.containers[0].itemCount).toBe(2);
@@ -96,12 +96,12 @@ describe('LoadingVerificationService', () => {
         id: 'project-1',
         userId: 'user-1',
         name: 'My Move',
-        fromBuildingId: 'building-1',
-        toBuildingId: 'building-2',
+        fromLocationId: 'location-1',
+        toLocationId: 'location-2',
         moveDate: '2026-02-01',
         notes: '[LOADING_STATE:{"loadedContainerIds":["container-1"],"loadedTimestamps":{"container-1":"2026-01-15T10:00:00.000Z"},"startedAt":"2026-01-15T09:00:00.000Z"}]',
-        fromBuilding: { id: 'building-1', name: 'Old House' },
-        toBuilding: { id: 'building-2', name: 'New House' },
+        fromLocation: { id: 'location-1', name: 'Old House' },
+        toLocation: { id: 'location-2', name: 'New House' },
       };
 
       const mockContainers = [
@@ -243,12 +243,12 @@ describe('LoadingVerificationService', () => {
         id: 'project-1',
         userId: 'user-1',
         name: 'My Move',
-        fromBuildingId: 'building-1',
-        toBuildingId: 'building-2',
+        fromLocationId: 'location-1',
+        toLocationId: 'location-2',
         moveDate: '2026-02-01',
         notes: '[LOADING_STATE:{"loadedContainerIds":["container-1"],"loadedTimestamps":{"container-1":"2026-01-15T10:00:00.000Z"}}]',
-        fromBuilding: { id: 'building-1', name: 'Old House' },
-        toBuilding: { id: 'building-2', name: 'New House' },
+        fromLocation: { id: 'location-1', name: 'Old House' },
+        toLocation: { id: 'location-2', name: 'New House' },
       };
 
       const mockContainers = [
@@ -277,8 +277,8 @@ describe('LoadingVerificationService', () => {
 
       expect(result).not.toBeNull();
       expect(result!.projectName).toBe('My Move');
-      expect(result!.fromBuilding).toBe('Old House');
-      expect(result!.toBuilding).toBe('New House');
+      expect(result!.fromLocation).toBe('Old House');
+      expect(result!.toLocation).toBe('New House');
       expect(result!.totalContainers).toBe(2);
       expect(result!.loadedContainers).toBe(1);
       expect(result!.missingContainers).toEqual(['Box 2']);
@@ -331,7 +331,7 @@ describe('LoadingVerificationService', () => {
       mockDb.query.movingProjects.findFirst.mockResolvedValue({
         id: 'project-1',
         userId: 'user-1',
-        fromBuildingId: 'building-1',
+        fromLocationId: 'location-1',
         notes: null,
       });
       mockDb.query.containers.findFirst.mockResolvedValue(null);
@@ -342,17 +342,17 @@ describe('LoadingVerificationService', () => {
       expect(result.error).toBe('Container not found');
     });
 
-    it('returns error if container is not at source building', async () => {
+    it('returns error if container is not at source location', async () => {
       mockDb.query.movingProjects.findFirst.mockResolvedValue({
         id: 'project-1',
         userId: 'user-1',
-        fromBuildingId: 'building-1',
+        fromLocationId: 'location-1',
         notes: null,
       });
       mockDb.query.containers.findFirst.mockResolvedValue({
         id: 'container-1',
         userId: 'user-1',
-        currentBuildingId: 'building-2', // Different building
+        currentLocationId: 'location-2', // Different location
         name: 'Box 1',
         items: [],
       });
@@ -360,20 +360,20 @@ describe('LoadingVerificationService', () => {
       const result = await service.getContainerByQRScan('project-1', 'container-1', 'user-1');
 
       expect(result.found).toBe(false);
-      expect(result.error).toBe('Container is not at the source building for this move');
+      expect(result.error).toBe('Container is not at the source location for this move');
     });
 
     it('returns container info for valid QR scan', async () => {
       mockDb.query.movingProjects.findFirst.mockResolvedValue({
         id: 'project-1',
         userId: 'user-1',
-        fromBuildingId: 'building-1',
+        fromLocationId: 'location-1',
         notes: null,
       });
       mockDb.query.containers.findFirst.mockResolvedValue({
         id: 'container-1',
         userId: 'user-1',
-        currentBuildingId: 'building-1',
+        currentLocationId: 'location-1',
         name: 'Box 1',
         type: 'box',
         description: 'Kitchen items',

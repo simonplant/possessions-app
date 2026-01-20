@@ -13,7 +13,7 @@ import { z } from 'zod';
  */
 
 const resolveConflictSchema = z.object({
-  entityType: z.enum(['item', 'container', 'location', 'building']),
+  entityType: z.enum(['item', 'container', 'area', 'location']),
   entityId: z.string().uuid(),
   resolution: z.enum(['local', 'cloud']),
   localVersion: z.record(z.string(), z.unknown()),
@@ -73,7 +73,7 @@ export const POST = withAuth(async (request: NextRequest, { userId }) => {
         break;
       }
 
-      case 'location': {
+      case 'area': {
         const updateData: Record<string, unknown> = {};
         const allowedFields = ['name', 'description', 'locationType'];
         for (const field of allowedFields) {
@@ -88,7 +88,7 @@ export const POST = withAuth(async (request: NextRequest, { userId }) => {
         break;
       }
 
-      case 'building': {
+      case 'location': {
         const updateData: Record<string, unknown> = {};
         const allowedFields = ['name', 'address', 'type'];
         for (const field of allowedFields) {
@@ -98,7 +98,7 @@ export const POST = withAuth(async (request: NextRequest, { userId }) => {
         }
 
         if (Object.keys(updateData).length > 0) {
-          await inventoryService.updateBuilding(entityId, updateData);
+          await inventoryService.updateLocation(entityId, updateData);
         }
         break;
       }

@@ -451,7 +451,7 @@ This is a **new prototype application** - not a legacy system migration.
 ### Applied to This Project
 
 - No existing users or data to migrate
-- Clean schema from day one (properties → locations → containers → items)
+- Clean schema from day one (locations → areas → containers → items)
 - Build clean, simple, production-ready features
 
 ---

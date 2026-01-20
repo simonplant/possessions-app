@@ -19,10 +19,10 @@ const mockFindFirst = jest.fn();
 
 const mockDb = {
   query: {
-    buildings: {
+    locations: {
       findFirst: mockFindFirst,
     },
-    locations: {
+    areas: {
       findFirst: mockFindFirst,
     },
   },
@@ -69,8 +69,8 @@ describe('CSVImportService', () => {
     });
 
     it('should include location fields', () => {
-      expect(IMPORTABLE_FIELDS).toContain('buildingName');
       expect(IMPORTABLE_FIELDS).toContain('locationName');
+      expect(IMPORTABLE_FIELDS).toContain('areaName');
       expect(IMPORTABLE_FIELDS).toContain('containerName');
     });
 
@@ -102,8 +102,8 @@ describe('CSVImportService', () => {
     it('should use proper labels', () => {
       expect(IMPORTABLE_FIELD_LABELS.name).toBe('Name');
       expect(IMPORTABLE_FIELD_LABELS.description).toBe('Description');
-      expect(IMPORTABLE_FIELD_LABELS.buildingName).toBe('Building');
-      expect(IMPORTABLE_FIELD_LABELS.locationName).toBe('Room/Location');
+      expect(IMPORTABLE_FIELD_LABELS.locationName).toBe('Location');
+      expect(IMPORTABLE_FIELD_LABELS.areaName).toBe('Room/Area');
     });
   });
 
@@ -238,16 +238,16 @@ describe('CSVImportService', () => {
       expect(mappings.find((m) => m.csvColumn === 'Cost')?.itemField).toBe('value');
     });
 
-    it('should suggest location mapping', () => {
-      const mappings = service.suggestMappings(['Location', 'Room', 'Area']);
-      expect(mappings.find((m) => m.csvColumn === 'Location')?.itemField).toBe('locationName');
-      expect(mappings.find((m) => m.csvColumn === 'Room')?.itemField).toBe('locationName');
+    it('should suggest area mapping', () => {
+      const mappings = service.suggestMappings(['Area', 'Room', 'Zone']);
+      expect(mappings.find((m) => m.csvColumn === 'Area')?.itemField).toBe('areaName');
+      expect(mappings.find((m) => m.csvColumn === 'Room')?.itemField).toBe('areaName');
     });
 
-    it('should suggest building mapping', () => {
-      const mappings = service.suggestMappings(['Building', 'Property', 'Home']);
-      expect(mappings.find((m) => m.csvColumn === 'Building')?.itemField).toBe('buildingName');
-      expect(mappings.find((m) => m.csvColumn === 'Home')?.itemField).toBe('buildingName');
+    it('should suggest location mapping', () => {
+      const mappings = service.suggestMappings(['Location', 'Property', 'Home']);
+      expect(mappings.find((m) => m.csvColumn === 'Location')?.itemField).toBe('locationName');
+      expect(mappings.find((m) => m.csvColumn === 'Home')?.itemField).toBe('locationName');
     });
 
     it('should suggest notes mapping', () => {
@@ -278,8 +278,8 @@ describe('CSVImportService', () => {
           Name: `Item ${i + 1}`,
           Description: `Desc ${i + 1}`,
           Category: 'Electronics',
-          Building: 'Home',
-          Location: 'Office',
+          Location: 'Home',
+          Area: 'Office',
           Value: `${(i + 1) * 100}`,
         },
       }));
@@ -288,8 +288,8 @@ describe('CSVImportService', () => {
       { csvColumn: 'Name', itemField: 'name' },
       { csvColumn: 'Description', itemField: 'description' },
       { csvColumn: 'Category', itemField: 'category' },
-      { csvColumn: 'Building', itemField: 'buildingName' },
       { csvColumn: 'Location', itemField: 'locationName' },
+      { csvColumn: 'Area', itemField: 'areaName' },
       { csvColumn: 'Value', itemField: 'value' },
     ];
 
@@ -444,17 +444,17 @@ describe('CSVImportService', () => {
     ];
 
     beforeEach(() => {
-      // Mock Unknown building creation
+      // Mock Unknown location creation
       mockFindFirst.mockResolvedValue(null);
       mockReturning.mockResolvedValue([
-        { id: 'unknown-building-id', name: 'Unknown' },
+        { id: 'unknown-location-id', name: 'Unknown' },
       ]);
     });
 
     it('should import items successfully', async () => {
       mockReturning
-        .mockResolvedValueOnce([{ id: 'unknown-building-id', name: 'Unknown' }])
         .mockResolvedValueOnce([{ id: 'unknown-location-id', name: 'Unknown' }])
+        .mockResolvedValueOnce([{ id: 'unknown-area-id', name: 'Unknown' }])
         .mockResolvedValueOnce([{ id: 'item-1', name: 'Test Item' }]);
 
       const summary = await service.importItems('user-123', createMockRows(), mappings);
@@ -481,37 +481,37 @@ describe('CSVImportService', () => {
       expect(summary.results[0].error).toBe('Name is required');
     });
 
-    it('should use Unknown building for unmapped locations', async () => {
+    it('should use Unknown location for unmapped locations', async () => {
       mockFindFirst.mockResolvedValue(null);
       mockReturning
-        .mockResolvedValueOnce([{ id: 'unknown-building-id', name: 'Unknown' }])
         .mockResolvedValueOnce([{ id: 'unknown-location-id', name: 'Unknown' }])
+        .mockResolvedValueOnce([{ id: 'unknown-area-id', name: 'Unknown' }])
         .mockResolvedValueOnce([{ id: 'item-1', name: 'Test Item' }]);
 
       await service.importItems('user-123', createMockRows(), mappings);
 
-      // Should have created or found Unknown building and location
+      // Should have created or found Unknown location and area
       expect(mockInsert).toHaveBeenCalled();
     });
 
-    it('should reuse existing Unknown building', async () => {
-      // Return existing Unknown building on first call
+    it('should reuse existing Unknown location', async () => {
+      // Return existing Unknown location on first call
       mockFindFirst.mockResolvedValueOnce({ id: 'existing-unknown-id', name: 'Unknown' });
       mockFindFirst.mockResolvedValue(null);
       mockReturning
-        .mockResolvedValueOnce([{ id: 'unknown-location-id', name: 'Unknown' }])
+        .mockResolvedValueOnce([{ id: 'unknown-area-id', name: 'Unknown' }])
         .mockResolvedValueOnce([{ id: 'item-1', name: 'Test Item' }]);
 
       await service.importItems('user-123', createMockRows(), mappings);
 
-      // Should not create new Unknown building
-      // First insert should be for location, not building
+      // Should not create new Unknown location
+      // First insert should be for area, not location
     });
 
     it('should handle import errors gracefully', async () => {
       mockReturning
-        .mockResolvedValueOnce([{ id: 'unknown-building-id', name: 'Unknown' }])
         .mockResolvedValueOnce([{ id: 'unknown-location-id', name: 'Unknown' }])
+        .mockResolvedValueOnce([{ id: 'unknown-area-id', name: 'Unknown' }])
         .mockRejectedValueOnce(new Error('Database error'));
 
       const summary = await service.importItems('user-123', createMockRows(), mappings);
@@ -542,8 +542,8 @@ describe('CSVImportService', () => {
       ];
 
       mockReturning
-        .mockResolvedValueOnce([{ id: 'unknown-building-id', name: 'Unknown' }])
         .mockResolvedValueOnce([{ id: 'unknown-location-id', name: 'Unknown' }])
+        .mockResolvedValueOnce([{ id: 'unknown-area-id', name: 'Unknown' }])
         .mockResolvedValueOnce([{ id: 'item-1', name: 'Test Item' }]);
 
       await service.importItems('user-123', rows, mappingsWithNumbers);
@@ -574,8 +574,8 @@ describe('CSVImportService', () => {
       ];
 
       mockReturning
-        .mockResolvedValueOnce([{ id: 'unknown-building-id', name: 'Unknown' }])
         .mockResolvedValueOnce([{ id: 'unknown-location-id', name: 'Unknown' }])
+        .mockResolvedValueOnce([{ id: 'unknown-area-id', name: 'Unknown' }])
         .mockResolvedValueOnce([{ id: 'item-1', name: 'Test Item' }]);
 
       await service.importItems('user-123', rows, mappingsWithDate);
@@ -589,8 +589,8 @@ describe('CSVImportService', () => {
 
     it('should include importedAt timestamp in summary', async () => {
       mockReturning
-        .mockResolvedValueOnce([{ id: 'unknown-building-id', name: 'Unknown' }])
         .mockResolvedValueOnce([{ id: 'unknown-location-id', name: 'Unknown' }])
+        .mockResolvedValueOnce([{ id: 'unknown-area-id', name: 'Unknown' }])
         .mockResolvedValueOnce([{ id: 'item-1', name: 'Test Item' }]);
 
       const summary = await service.importItems('user-123', createMockRows(), mappings);
@@ -611,8 +611,8 @@ describe('CSVImportService', () => {
       ];
 
       mockReturning
-        .mockResolvedValueOnce([{ id: 'unknown-building-id' }])
         .mockResolvedValueOnce([{ id: 'unknown-location-id' }])
+        .mockResolvedValueOnce([{ id: 'unknown-area-id' }])
         .mockResolvedValueOnce([{ id: 'item-1', name: 'Test' }]);
 
       await service.importItems(

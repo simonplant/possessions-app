@@ -1,5 +1,5 @@
 import { Database } from '@/db/client';
-import { movingProjects, movingTasks, MovingProjectStatus } from '@/db/schema/moving-projects';
+import { movingProjects, movingTasks, MovingProjectStatus } from '@/db/schema';
 import { eq, and, desc } from 'drizzle-orm';
 
 /**
@@ -24,8 +24,8 @@ export class MovingService {
     return await this.db.query.movingProjects.findFirst({
       where: eq(movingProjects.id, id),
       with: {
-        fromBuilding: true,
-        toBuilding: true,
+        fromLocation: true,
+        toLocation: true,
         tasks: {
           orderBy: (tasks, { asc }) => [asc(tasks.dueDate), asc(tasks.createdAt)],
         },
@@ -41,8 +41,8 @@ export class MovingService {
     return await this.db.query.movingProjects.findMany({
       where,
       with: {
-        fromBuilding: true,
-        toBuilding: true,
+        fromLocation: true,
+        toLocation: true,
         tasks: true,
       },
       orderBy: [desc(movingProjects.createdAt)],
@@ -53,8 +53,8 @@ export class MovingService {
     return await this.db.query.movingProjects.findMany({
       where: and(eq(movingProjects.userId, userId), eq(movingProjects.isArchived, false)),
       with: {
-        fromBuilding: true,
-        toBuilding: true,
+        fromLocation: true,
+        toLocation: true,
         tasks: true,
       },
       orderBy: [desc(movingProjects.moveDate)],
@@ -150,8 +150,8 @@ export class MovingService {
     userId: string;
     name: string;
     description?: string;
-    fromBuildingId?: string;
-    toBuildingId?: string;
+    fromLocationId?: string;
+    toLocationId?: string;
     moveDate?: string;
   }) {
     const project = await this.createProject({
