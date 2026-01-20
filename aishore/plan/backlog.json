@@ -1829,30 +1829,34 @@
       "phase": 1,
       "priority": "must",
       "steps": [
-        "Add floating camera FAB on dashboard and item list",
-        "Tap opens native camera directly (not file picker)",
-        "After photo, AI analyzes in <3 seconds",
-        "Show pre-filled card: Name, Category, Value estimate, Suggested location",
-        "User taps Confirm or Edit (80% should just confirm)",
-        "Save immediately, AI enriches in background (brand, model, specs)",
-        "Success animation, offer 'Add another' for batch mode"
+        "CRITICAL: Make AI capture the PRIMARY add-item experience, not a hidden alternative",
+        "When user taps 'Add Item' button, open camera directly (or QuickCaptureFlow)",
+        "After photo capture, call Vision API to analyze image",
+        "Pre-fill the item form with AI-detected: name, category, subcategory, estimated value",
+        "Show confidence indicators for AI-filled fields",
+        "User reviews pre-filled form and taps Save (most fields already filled)",
+        "Provide 'Add manually' escape hatch for users who prefer the empty form",
+        "On /items/new: auto-trigger AI analysis when image is uploaded/captured"
       ],
       "acceptanceCriteria": [
-        "Camera opens in <500ms from tap",
-        "AI analysis completes in <3 seconds",
-        "Pre-filled accuracy >80% for common items",
-        "Confirm-to-save is single tap",
-        "Total flow: photo to saved <10 seconds",
-        "Works offline (queues for AI when online)",
-        "Batch mode allows 10+ items in 2 minutes"
+        "Primary 'Add Item' button triggers camera/AI flow, NOT empty form",
+        "Uploading image on /items/new automatically calls Vision API",
+        "Form fields (name, category, value) are populated from AI response",
+        "AI analysis completes in <5 seconds",
+        "User can override any AI-filled field before saving",
+        "'Add manually' option available for users who want empty form",
+        "Works on both dashboard and items list",
+        "Mobile: camera opens directly; Desktop: file picker acceptable"
       ],
-      "status": "done",
-      "passes": true,
-      "readyForSprint": false,
-      "groomedAt": "2026-01-19",
-      "groomingNotes": "COMPLETED in sprint-106 on 2026-01-19.",
+      "status": "todo",
+      "passes": false,
+      "readyForSprint": true,
+      "groomedAt": "2026-01-20",
+      "groomingNotes": "REOPENED: Sprint-106 implementation created separate QuickCaptureFlow that bypasses the form entirely. The actual /items/new form does NOT auto-populate from photos. Users clicking 'Add Item' still see an empty 15-field form. Core promise of 'photo → AI fills form → confirm' was never delivered. VisionService exists and works, but is not wired to the primary add-item UX.",
       "dependencies": [],
-      "useCase": "AI-UX"
+      "useCase": "AI-UX",
+      "lastFailedAt": "2026-01-20T11:37:13-07:00",
+      "lastFailureReason": "Max attempts exceeded"
     },
     {
       "id": "AI-CAP-002",
@@ -2776,7 +2780,9 @@
         "Handle permission denied gracefully"
       ],
       "passes": false,
-      "dependencies": ["UX-021"],
+      "dependencies": [
+        "UX-021"
+      ],
       "acceptanceCriteria": [
         "Microphone button visible in search input",
         "Speech recognition triggers on button click",

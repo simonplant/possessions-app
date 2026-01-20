@@ -21,7 +21,7 @@ import * as schema from '../src/db/schema';
 import { locations, containers, items, ItemState } from '../src/db/schema';
 
 // Target user ID - update this to match your user
-const USER_ID = '1a2ac92b-9f25-4e77-8a2e-b3d22c7fbd00';
+const USER_ID = 'a1b2c3d4-e5f6-7890-abcd-ef1234567890';
 
 // Simple CSV parser
 function parseCsv<T extends Record<string, string>>(content: string): T[] {

@@ -1,42 +1,51 @@
 {
-  "sprintId": "sprint-114",
-  "startedAt": "2026-01-19T20:15:00Z",
-  "completedAt": "2026-01-19T20:22:00Z",
-  "status": "completed",
-  "goal": "Fix dark mode support in CameraCapture by replacing hardcoded colors with theme variables",
+  "sprintId": "sprint-115",
+  "startedAt": "2026-01-20T15:30:00Z",
+  "completedAt": null,
+  "status": "in_progress",
+  "goal": "Make AI-powered capture the primary add-item experience by wiring Vision API to auto-fill the item form from photos",
   "item": {
-    "id": "FIX-011",
-    "title": "Fix hardcoded colors in CameraCapture component",
-    "description": "Replace hardcoded gray color classes with theme variables to support dark mode",
-    "sourceBacklog": "bugs.json",
-    "size": "XS",
+    "id": "AI-CAP-001",
+    "title": "One-tap AI capture - Photo to complete item in 10 seconds",
+    "description": "Make AI capture the PRIMARY add-item experience. When user taps 'Add Item', open camera, analyze photo with Vision API, and pre-fill the item form with AI-detected name, category, and value.",
+    "sourceBacklog": "backlog.json",
+    "size": "M",
     "steps": [
-      "Replace bg-gray-100 with bg-muted",
-      "Replace text-gray-700 with text-muted-foreground",
-      "Replace bg-white with bg-background",
-      "Replace hover:bg-gray-200 with hover:bg-accent",
-      "Test in light and dark modes"
+      "CRITICAL: Make AI capture the PRIMARY add-item experience, not a hidden alternative",
+      "When user taps 'Add Item' button, open camera directly (or QuickCaptureFlow)",
+      "After photo capture, call Vision API to analyze image",
+      "Pre-fill the item form with AI-detected: name, category, subcategory, estimated value",
+      "Show confidence indicators for AI-filled fields",
+      "User reviews pre-filled form and taps Save (most fields already filled)",
+      "Provide 'Add manually' escape hatch for users who prefer the empty form",
+      "On /items/new: auto-trigger AI analysis when image is uploaded/captured"
     ],
     "acceptanceCriteria": [
-      "No hardcoded gray color classes",
-      "All colors use theme variables",
-      "Component works in light mode",
-      "Component works in dark mode"
+      "Primary 'Add Item' button triggers camera/AI flow, NOT empty form",
+      "Uploading image on /items/new automatically calls Vision API",
+      "Form fields (name, category, value) are populated from AI response",
+      "AI analysis completes in <5 seconds",
+      "User can override any AI-filled field before saving",
+      "'Add manually' option available for users who want empty form",
+      "Works on both dashboard and items list",
+      "Mobile: camera opens directly; Desktop: file picker acceptable"
     ],
-    "status": "passed",
-    "attempts": 0,
+    "status": "failed",
+    "attempts": 1,
     "maxAttempts": 2,
     "rejectionNotes": null,
-    "selectedAt": "2026-01-19T20:15:00Z",
-    "startedAt": "2026-01-19T13:18:58-07:00",
-    "completedAt": "2026-01-19T20:15:50-07:00",
-    "cycleTimeMinutes": 417
+    "selectedAt": "2026-01-20T15:30:00Z",
+    "startedAt": "2026-01-20T11:32:13-07:00",
+    "completedAt": null,
+    "cycleTimeMinutes": null,
+    "failedAt": "2026-01-20T11:37:13-07:00"
   },
   "flow": [
     "start",
     "implement",
+    "review",
     "validate",
     "close"
   ],
-  "notes": null
+  "notes": "Reopened item - previous sprint-106 created QuickCaptureFlow but didn't wire AI to the main /items/new form. Core infrastructure (VisionService) exists and works."
 }

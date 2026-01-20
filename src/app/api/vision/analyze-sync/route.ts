@@ -5,7 +5,8 @@ import { logError } from '@/lib/error-logger';
 import type { DetectedItem } from '@/services/vision';
 
 interface AnalyzeSyncRequest {
-  imageData: string;
+  imageData?: string;
+  imageUrl?: string;
   mode?: 'container' | 'single';
   context?: {
     containerType?: string;
@@ -30,10 +31,26 @@ export const POST = withAuth(async (request) => {
   const parsed = await parseJsonBody<AnalyzeSyncRequest>(request);
   if (!parsed.success) return parsed.response;
 
-  const { imageData, mode = 'container', context } = parsed.data;
+  const { imageData, imageUrl, mode = 'container', context } = parsed.data;
 
-  if (!imageData) {
-    return ApiError.badRequest('imageData is required');
+  if (!imageData && !imageUrl) {
+    return ApiError.badRequest('imageData or imageUrl is required');
+  }
+
+  // AI-CAP-001: Fetch and convert imageUrl to base64 if provided
+  let resolvedImageData = imageData;
+  if (!resolvedImageData && imageUrl) {
+    try {
+      const imageResponse = await fetch(imageUrl);
+      if (!imageResponse.ok) {
+        return ApiError.badRequest('Failed to fetch image from URL');
+      }
+      const arrayBuffer = await imageResponse.arrayBuffer();
+      resolvedImageData = Buffer.from(arrayBuffer).toString('base64');
+    } catch (err) {
+      logError(err, { route: '/api/vision/analyze-sync', userAction: 'fetchImageUrl' });
+      return ApiError.badRequest('Failed to fetch image from URL');
+    }
   }
 
   const factory = ServiceFactory.getInstance();
@@ -44,11 +61,11 @@ export const POST = withAuth(async (request) => {
 
     if (mode === 'single') {
       // Single item quick capture
-      const item = await visionService.quickItemCapture(imageData);
+      const item = await visionService.quickItemCapture(resolvedImageData!);
       items = item ? [item] : [];
     } else {
       // Container contents analysis (multiple items)
-      items = await visionService.analyzeContainerContents(imageData, 'image/jpeg', {
+      items = await visionService.analyzeContainerContents(resolvedImageData!, 'image/jpeg', {
         containerType: context?.containerType,
         location: context?.location,
         hint: context?.hint,

@@ -9,9 +9,10 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Package, Plus, Search, Filter, X, FileEdit } from 'lucide-react';
+import { Search, Filter, X, FileEdit } from 'lucide-react';
 import { QuickCaptureWrapper } from '@/components/QuickCaptureWrapper';
 import { EmptyState } from '@/components/EmptyState';
+import { AddItemButton } from '@/components/AddItemButton';
 
 // Terminal states that should be hidden by default
 const TERMINAL_STATES: ItemState[] = ['SOLD', 'DONATED', 'DISPOSED'];
@@ -148,12 +149,7 @@ export default async function ItemsPage({
         </div>
         <div className="flex items-center gap-2">
           <ExportButton />
-          <Button asChild>
-            <Link href="/items/new">
-              <Plus className="h-4 w-4 mr-2" />
-              Add Item
-            </Link>
-          </Button>
+          <AddItemButton />
         </div>
       </div>
 

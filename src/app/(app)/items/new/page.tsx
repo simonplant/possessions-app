@@ -9,7 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { ArrowLeft, Upload, X, AlertCircle, ScanBarcode, Zap, Sparkles, Check } from 'lucide-react';
+import { ArrowLeft, Upload, X, AlertCircle, ScanBarcode, Zap, Sparkles, Check, Loader2, Wand2 } from 'lucide-react';
 import { BarcodeScanner, type BarcodeScanResult } from '@/components/BarcodeScanner';
 import { TemplatePicker, type TemplateDefaults } from '@/components/TemplatePicker';
 import { VoiceCaptureButton } from '@/components/VoiceCaptureButton';
@@ -92,6 +92,14 @@ function NewItemPageContent() {
 
   // Template state (AI-CAP-002)
   const [selectedTemplate, setSelectedTemplate] = useState<TemplateDefaults | null>(null);
+
+  // AI analysis state (AI-CAP-001)
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [aiFilledFields, setAiFilledFields] = useState<{
+    name?: { value: string; confidence: number };
+    category?: { value: string; confidence: number };
+    value?: { value: number; confidence: number };
+  }>({});
 
   // Location suggestion state (AI-CAP-003)
   interface LocationSuggestion {
@@ -395,6 +403,101 @@ function NewItemPageContent() {
     setVoiceMatchedLocation(null);
   }, [parsedVoiceInput]);
 
+  // AI-CAP-001: Analyze image with Vision API and pre-fill form
+  const analyzeImageWithAI = useCallback(async (imageUrl: string) => {
+    // Skip if form already has values (don't overwrite user input)
+    if (nameRef.current?.value && categoryRef.current?.value) {
+      return;
+    }
+
+    setIsAnalyzing(true);
+    try {
+      const visionResponse = await fetch('/api/vision/analyze-sync', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ imageUrl, mode: 'single' }),
+      });
+
+      if (!visionResponse.ok) {
+        return; // Silent fail - AI is optional enhancement
+      }
+
+      const visionData = await visionResponse.json();
+      const detected = Array.isArray(visionData.data) ? visionData.data[0] : visionData.data;
+
+      if (detected) {
+        const newAiFields: typeof aiFilledFields = {};
+
+        // AI-CAP-002: If AI detected a template match, use template defaults
+        if (detected.suggestedTemplate?.template) {
+          const template = detected.suggestedTemplate.template;
+          try {
+            const defaultsResponse = await fetch('/api/templates/defaults', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ templateId: template.id }),
+            });
+            if (defaultsResponse.ok) {
+              const { data: defaults } = await defaultsResponse.json();
+              handleTemplateSelect(defaults);
+              // Track AI-filled fields with confidence
+              newAiFields.name = { value: defaults.name, confidence: detected.suggestedTemplate.score || 0.8 };
+              newAiFields.category = { value: defaults.category, confidence: detected.suggestedTemplate.score || 0.8 };
+              if (defaults.value) {
+                newAiFields.value = { value: defaults.value, confidence: 0.7 };
+              }
+              setAiFilledFields(newAiFields);
+              return; // Template handled everything
+            }
+          } catch {
+            // Fall through to basic AI detection
+          }
+        }
+
+        // No template match - use raw AI detection
+        if (detected.name && nameRef.current && !nameRef.current.value) {
+          nameRef.current.value = detected.name;
+          newAiFields.name = { value: detected.name, confidence: detected.confidence || 0.7 };
+        }
+        if (detected.category && categoryRef.current && !categoryRef.current.value) {
+          categoryRef.current.value = detected.category;
+          newAiFields.category = { value: detected.category, confidence: detected.confidence || 0.6 };
+        }
+        if (detected.estimatedValue && valueRef.current && !valueRef.current.value) {
+          valueRef.current.value = detected.estimatedValue.toFixed(2);
+          newAiFields.value = { value: detected.estimatedValue, confidence: 0.5 };
+        }
+
+        setAiFilledFields(newAiFields);
+
+        // AI-CAP-003: Fetch area suggestion based on detected item
+        if (detected.name || detected.category) {
+          const params = new URLSearchParams();
+          if (detected.name) params.set('itemName', detected.name);
+          if (detected.category) params.set('category', detected.category);
+          params.set('limit', '1');
+
+          fetch(`/api/areas/suggest?${params}`)
+            .then((res) => res.ok ? res.json() : null)
+            .then((data) => {
+              if (data?.data?.[0]) {
+                setLocationSuggestion(data.data[0]);
+                setSuggestionApplied(false);
+              }
+            })
+            .catch((err) => {
+              logError(err, { componentName: 'NewItemPage', userAction: 'fetchAreaSuggestionFromAI' });
+            });
+        }
+      }
+    } catch (err) {
+      logError(err, { route: '/items/new', userAction: 'autoAIAnalysis' });
+      // Silent fail - AI is optional enhancement
+    } finally {
+      setIsAnalyzing(false);
+    }
+  }, [handleTemplateSelect]);
+
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
     if (!files || files.length === 0) return;
@@ -423,6 +526,11 @@ function NewItemPageContent() {
 
       const urls = await Promise.all(uploadPromises);
       setUploadedImages((prev) => [...prev, ...urls]);
+
+      // AI-CAP-001: Auto-trigger AI analysis on first uploaded image
+      if (urls.length > 0 && uploadedImages.length === 0) {
+        analyzeImageWithAI(urls[0]);
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'An error occurred');
     } finally {
@@ -565,9 +673,57 @@ function NewItemPageContent() {
           )}
 
           <form onSubmit={handleSubmit} className="space-y-6">
+            {/* AI Analysis Status Banner (AI-CAP-001) */}
+            {isAnalyzing && (
+              <div className="p-3 bg-primary/10 border border-primary/30 rounded-lg">
+                <div className="flex items-center gap-3">
+                  <Loader2 className="h-5 w-5 text-primary animate-spin" />
+                  <div>
+                    <p className="text-sm font-medium text-foreground">Analyzing image...</p>
+                    <p className="text-xs text-muted-foreground">AI is detecting item details</p>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* AI Pre-fill Success Banner (AI-CAP-001) */}
+            {Object.keys(aiFilledFields).length > 0 && !isAnalyzing && (
+              <div className="p-3 bg-green-500/10 border border-green-500/30 rounded-lg">
+                <div className="flex items-center gap-3">
+                  <Wand2 className="h-5 w-5 text-green-600 dark:text-green-400" />
+                  <div className="flex-1">
+                    <p className="text-sm font-medium text-foreground">AI filled {Object.keys(aiFilledFields).length} fields</p>
+                    <p className="text-xs text-muted-foreground">Review and edit as needed before saving</p>
+                  </div>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => {
+                      setAiFilledFields({});
+                      if (nameRef.current) nameRef.current.value = '';
+                      if (categoryRef.current) categoryRef.current.value = '';
+                      if (valueRef.current) valueRef.current.value = '';
+                    }}
+                    className="text-xs"
+                  >
+                    Clear AI fields
+                  </Button>
+                </div>
+              </div>
+            )}
+
             {/* Name */}
             <div className="space-y-2">
-              <Label htmlFor="name">Name *</Label>
+              <Label htmlFor="name" className="flex items-center gap-2">
+                Name *
+                {aiFilledFields.name && (
+                  <span className="inline-flex items-center gap-1 text-xs text-green-600 dark:text-green-400 font-normal">
+                    <Wand2 className="h-3 w-3" />
+                    AI detected
+                  </span>
+                )}
+              </Label>
               <Input
                 ref={nameRef}
                 type="text"
@@ -576,8 +732,18 @@ function NewItemPageContent() {
                 required
                 defaultValue={prefilledName}
                 placeholder="e.g., Living Room Couch"
+                className={aiFilledFields.name ? 'border-green-500/50 focus:border-green-500' : ''}
+                onChange={() => {
+                  // Clear AI indicator when user edits
+                  if (aiFilledFields.name) {
+                    setAiFilledFields((prev) => {
+                      const { name: _, ...rest } = prev;
+                      return rest;
+                    });
+                  }
+                }}
               />
-              {prefilledName && !scannedProduct && !selectedTemplate && (
+              {prefilledName && !scannedProduct && !selectedTemplate && !aiFilledFields.name && (
                 <p className="text-xs text-muted-foreground">
                   Pre-filled from search
                 </p>
@@ -611,10 +777,10 @@ function NewItemPageContent() {
               <Label>Images</Label>
               <div className="mb-4 flex flex-wrap gap-2">
                 <label className="cursor-pointer">
-                  <Button type="button" variant="outline" asChild disabled={uploading}>
+                  <Button type="button" variant="outline" asChild disabled={uploading || isAnalyzing}>
                     <span>
                       <Upload className="h-4 w-4 mr-2" />
-                      {uploading ? 'Uploading...' : 'Upload Images'}
+                      {uploading ? 'Uploading...' : isAnalyzing ? 'Analyzing...' : 'Upload Photo'}
                     </span>
                   </Button>
                   <input
@@ -622,7 +788,7 @@ function NewItemPageContent() {
                     accept="image/jpeg,image/jpg,image/png,image/webp,image/heic"
                     multiple
                     onChange={handleImageUpload}
-                    disabled={uploading}
+                    disabled={uploading || isAnalyzing}
                     className="hidden"
                   />
                 </label>
@@ -651,7 +817,7 @@ function NewItemPageContent() {
                 />
               </div>
               <p className="text-sm text-muted-foreground">
-                JPEG, PNG, WebP, or HEIC. Max 10MB per image. Use Quick Add for common items, scan a barcode, or voice: &ldquo;Add toaster to kitchen&rdquo;.
+                Upload a photo and AI will detect item details automatically. Or use Quick Add for common items, scan a barcode, or voice: &ldquo;Add toaster to kitchen&rdquo;.
               </p>
               {/* Voice error message (CAP-003) */}
               {voiceError && (
@@ -689,13 +855,30 @@ function NewItemPageContent() {
             {/* Category & Sub-category */}
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-2">
-                <Label htmlFor="category">Category</Label>
+                <Label htmlFor="category" className="flex items-center gap-2">
+                  Category
+                  {aiFilledFields.category && (
+                    <span className="inline-flex items-center gap-1 text-xs text-green-600 dark:text-green-400 font-normal">
+                      <Wand2 className="h-3 w-3" />
+                      AI detected
+                    </span>
+                  )}
+                </Label>
                 <Input
                   ref={categoryRef}
                   type="text"
                   name="category"
                   id="category"
                   placeholder="e.g., Furniture"
+                  className={aiFilledFields.category ? 'border-green-500/50 focus:border-green-500' : ''}
+                  onChange={() => {
+                    if (aiFilledFields.category) {
+                      setAiFilledFields((prev) => {
+                        const { category: _, ...rest } = prev;
+                        return rest;
+                      });
+                    }
+                  }}
                 />
               </div>
 
@@ -719,7 +902,15 @@ function NewItemPageContent() {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="value">Value ($)</Label>
+                <Label htmlFor="value" className="flex items-center gap-2">
+                  Value ($)
+                  {aiFilledFields.value && (
+                    <span className="inline-flex items-center gap-1 text-xs text-green-600 dark:text-green-400 font-normal">
+                      <Wand2 className="h-3 w-3" />
+                      AI estimated
+                    </span>
+                  )}
+                </Label>
                 <Input
                   ref={valueRef}
                   type="number"
@@ -728,6 +919,15 @@ function NewItemPageContent() {
                   min="0"
                   step="0.01"
                   placeholder="0.00"
+                  className={aiFilledFields.value ? 'border-green-500/50 focus:border-green-500' : ''}
+                  onChange={() => {
+                    if (aiFilledFields.value) {
+                      setAiFilledFields((prev) => {
+                        const { value: _, ...rest } = prev;
+                        return rest;
+                      });
+                    }
+                  }}
                 />
               </div>
             </div>

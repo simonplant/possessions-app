@@ -11,7 +11,7 @@ import Link from 'next/link';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Package, DollarSign, Home, Archive, Plus, Camera, ArrowRight } from 'lucide-react';
+import { Package, DollarSign, Home, Archive, Camera, ArrowRight } from 'lucide-react';
 import { PendingActionsNotification } from '@/components/PendingActionsNotification';
 import { OnboardingDashboardTracker } from '@/components/OnboardingDashboardTracker';
 import { DataCurrencyScoreCard } from '@/components/DataCurrencyScoreCard';
@@ -20,6 +20,7 @@ import { MoveRemindersSection } from '@/components/MoveRemindersSection';
 import { QuickCaptureWrapper } from '@/components/QuickCaptureWrapper';
 import { SmartAlertsCard } from '@/components/SmartAlertsCard';
 import { EmptyState } from '@/components/EmptyState';
+import { AddItemButton } from '@/components/AddItemButton';
 
 export default async function Dashboard() {
   const session = await auth();
@@ -307,12 +308,7 @@ export default async function Dashboard() {
             role="group"
             aria-labelledby="quick-actions-heading"
           >
-            <Button asChild className="min-h-[44px]">
-              <Link href="/items/new">
-                <Plus className="mr-2 h-4 w-4" aria-hidden="true" />
-                Add Item
-              </Link>
-            </Button>
+            <AddItemButton className="min-h-[44px]" />
             <Button variant="outline" asChild className="min-h-[44px]">
               <Link href="/locations/new?type=home">
                 <Home className="mr-2 h-4 w-4" aria-hidden="true" />
