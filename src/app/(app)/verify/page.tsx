@@ -1,6 +1,5 @@
 import { auth } from '@/lib/auth/config';
 import { db } from '@/db/client';
-import { CheckCircle } from 'lucide-react';
 import { DataCurrencyService } from '@/services/data-currency';
 import { VerificationQueue } from './VerificationQueue';
 import { Card } from '@/components/ui/card';
@@ -60,7 +59,7 @@ export default async function VerifyPage() {
       ) : (
         <Card className="animate-fade-slide-up">
           <EmptyState
-            icon={CheckCircle}
+            icon="check-circle"
             title="All caught up!"
             description="No items need verification right now. Great job keeping your inventory current!"
             variant="success"

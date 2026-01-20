@@ -1,6 +1,5 @@
 import { auth } from '@/lib/auth/config';
 import { db } from '@/db/client';
-import { CheckCircle } from 'lucide-react';
 import { ReconciliationService } from '@/services/reconciliation';
 import { ReconciliationQueue } from './ReconciliationQueue';
 import { Card } from '@/components/ui/card';
@@ -52,7 +51,7 @@ export default async function ReconcilePage() {
       ) : (
         <Card className="animate-fade-slide-up">
           <EmptyState
-            icon={CheckCircle}
+            icon="check-circle"
             title="All items have locations!"
             description="No items need reconciliation right now. Great job keeping your inventory organized!"
             variant="success"

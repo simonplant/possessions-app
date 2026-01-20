@@ -1,13 +1,35 @@
 'use client';
 
 import * as React from 'react';
-import { LucideIcon, Sparkles } from 'lucide-react';
+import {
+  Sparkles,
+  Package,
+  Plus,
+  Home,
+  Camera,
+  CheckCircle,
+  type LucideIcon,
+} from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 
+/**
+ * Icon names that can be passed from server components
+ * Add new icons here as needed
+ */
+const iconMap: Record<string, LucideIcon> = {
+  package: Package,
+  plus: Plus,
+  home: Home,
+  camera: Camera,
+  'check-circle': CheckCircle,
+};
+
+export type EmptyStateIconName = keyof typeof iconMap;
+
 export interface EmptyStateProps {
-  /** Main icon to display */
-  icon: LucideIcon;
+  /** Main icon to display (string name for server component compatibility) */
+  icon: EmptyStateIconName;
   /** Primary heading text */
   title: string;
   /** Supporting description text */
@@ -17,7 +39,7 @@ export interface EmptyStateProps {
     label: string;
     href?: string;
     onClick?: () => void;
-    icon?: LucideIcon;
+    icon?: EmptyStateIconName;
   };
   /** Visual variant */
   variant?: 'default' | 'success' | 'minimal';
@@ -37,14 +59,15 @@ export interface EmptyStateProps {
  * - Respects reduced motion preferences
  */
 export function EmptyState({
-  icon: Icon,
+  icon,
   title,
   description,
   action,
   variant = 'default',
   className,
 }: EmptyStateProps) {
-  const ActionIcon = action?.icon;
+  const Icon = iconMap[icon] || Package;
+  const ActionIcon = action?.icon ? iconMap[action.icon] : undefined;
 
   // Success variant uses different colors
   const isSuccess = variant === 'success';

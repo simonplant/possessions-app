@@ -53,13 +53,13 @@ export default async function ContainersPage() {
       {containers.length === 0 ? (
         <Card className="animate-fade-slide-up">
           <EmptyState
-            icon={Package}
+            icon="package"
             title="No containers yet"
             description="Create containers to organize items in boxes, bins, or storage units."
             action={{
               label: 'Quick Create Container',
               href: '/containers/quick-create',
-              icon: Camera,
+              icon: 'camera',
             }}
           />
         </Card>

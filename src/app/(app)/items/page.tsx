@@ -324,7 +324,7 @@ export default async function ItemsPage({
       {allItems.length === 0 && (
         <Card className="animate-fade-slide-up">
           <EmptyState
-            icon={Package}
+            icon="package"
             title="No items found"
             description={
               params.search || params.state || params.category
@@ -334,7 +334,7 @@ export default async function ItemsPage({
             action={{
               label: 'Add Item',
               href: '/items/new',
-              icon: Plus,
+              icon: 'plus',
             }}
           />
         </Card>

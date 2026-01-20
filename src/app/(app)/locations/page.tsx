@@ -55,13 +55,13 @@ export default async function LocationsPage() {
       {locations.length === 0 ? (
         <Card className="animate-fade-slide-up">
           <EmptyState
-            icon={Home}
+            icon="home"
             title="No locations yet"
             description="Add your first location to start organizing your possessions by area."
             action={{
               label: 'Add Location',
               href: '/locations/new',
-              icon: Plus,
+              icon: 'plus',
             }}
           />
         </Card>

@@ -552,13 +552,13 @@ export default async function Dashboard() {
       {itemsCount.count === 0 && (
         <Card className="animate-fade-slide-up">
           <EmptyState
-            icon={Package}
+            icon="package"
             title="No items yet"
             description="Get started by adding your first item to track. Take a photo or enter details manually."
             action={{
               label: 'Add Your First Item',
               href: '/items/new',
-              icon: Plus,
+              icon: 'plus',
             }}
           />
         </Card>
