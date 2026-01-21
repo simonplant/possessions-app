@@ -1612,6 +1612,402 @@
       "readyForSprint": true,
       "groomedAt": "2026-01-18",
       "groomingNotes": "Low priority. M item. DRY improvement for scanner components."
+    },
+    {
+      "id": "CONSIST-001",
+      "category": "schema",
+      "description": "Fix documents.ts userId type mismatch (uuid vs text)",
+      "phase": 8,
+      "useCase": null,
+      "priority": "must",
+      "steps": [
+        "Change userId in src/db/schema/documents.ts:28 from uuid to text",
+        "Verify foreign key references users.id correctly",
+        "Run db:push to apply schema change",
+        "Verify no data corruption in existing documents"
+      ],
+      "passes": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "documents.userId type is text (matching users.id)",
+        "Foreign key constraint works correctly",
+        "Schema passes TypeScript compilation",
+        "Existing document data preserved"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-20",
+      "groomingNotes": "CRITICAL. XS item. Foreign key type mismatch will cause constraint failures."
+    },
+    {
+      "id": "CONSIST-002",
+      "category": "schema",
+      "description": "Fix projects.ts metadata field - should be jsonb not text",
+      "phase": 8,
+      "useCase": null,
+      "priority": "must",
+      "steps": [
+        "Change metadata in src/db/schema/projects.ts:69 from text to jsonb",
+        "Add proper $type annotation for TypeScript",
+        "Run db:push to apply schema change",
+        "Migrate any existing text metadata to JSON format"
+      ],
+      "passes": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "projects.metadata type is jsonb with proper TypeScript type",
+        "Metadata can be queried with JSON operators",
+        "Existing metadata migrated correctly",
+        "Schema passes TypeScript compilation"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-20",
+      "groomingNotes": "CRITICAL. S item. Text prevents proper JSON querying of metadata."
+    },
+    {
+      "id": "CONSIST-003",
+      "category": "service",
+      "description": "Fix race condition in ValuationService - wrap in transaction",
+      "phase": 8,
+      "useCase": null,
+      "priority": "must",
+      "steps": [
+        "Review ValuationService recordValuation method (lines 26-47)",
+        "Wrap valuation insert and item update in db.transaction()",
+        "Handle transaction rollback on failure",
+        "Add unit test for concurrent valuation scenario"
+      ],
+      "passes": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "Valuation insert and item update are atomic",
+        "Failed insert does not leave item in inconsistent state",
+        "Transaction rolls back on any failure",
+        "Unit test verifies atomicity"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-20",
+      "groomingNotes": "CRITICAL. S item. Race condition can cause data inconsistency."
+    },
+    {
+      "id": "CONSIST-004",
+      "category": "api",
+      "description": "Fix search route duplicate data in response",
+      "phase": 8,
+      "useCase": null,
+      "priority": "should",
+      "steps": [
+        "Review src/app/api/search/route.ts lines 153-168",
+        "Remove duplicate fields (results at root AND in data)",
+        "Standardize to { data, meta } envelope",
+        "Update any frontend code consuming old format"
+      ],
+      "passes": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "Search response uses standard { data, meta } envelope",
+        "No duplicate fields in response",
+        "Frontend search functionality still works",
+        "Response size reduced"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-20",
+      "groomingNotes": "HIGH. S item. Response contains duplicate data, inconsistent with API standards."
+    },
+    {
+      "id": "CONSIST-005",
+      "category": "schema",
+      "description": "Add missing CASCADE deletes for userId foreign keys",
+      "phase": 8,
+      "useCase": null,
+      "priority": "should",
+      "steps": [
+        "Add onDelete: 'cascade' to locations.ts:12 userId FK",
+        "Add onDelete: 'cascade' to containers.ts:24 userId FK",
+        "Add onDelete: 'cascade' to api-keys table userId FK",
+        "Add onDelete: 'cascade' to moving-projects table userId FK",
+        "Run db:push to apply schema changes",
+        "Verify cascade behavior with test data"
+      ],
+      "passes": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "All user-owned tables cascade delete when user deleted",
+        "No orphaned records after user deletion",
+        "Schema passes TypeScript compilation",
+        "Account deletion flow works correctly"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-20",
+      "groomingNotes": "HIGH. M item. Missing cascades leave orphaned data on user deletion."
+    },
+    {
+      "id": "CONSIST-006",
+      "category": "schema",
+      "description": "Add missing userId indexes for query performance",
+      "phase": 8,
+      "useCase": null,
+      "priority": "should",
+      "steps": [
+        "Add userId index to moving-projects table",
+        "Add userId index to api-keys table",
+        "Review other tables for missing user query indexes",
+        "Run db:push to apply index changes"
+      ],
+      "passes": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "moving_projects has userId index",
+        "api_keys has userId index",
+        "User-scoped queries use indexes",
+        "Query performance improved for user data access"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-20",
+      "groomingNotes": "HIGH. S item. Missing indexes slow user-scoped queries."
+    },
+    {
+      "id": "CONSIST-007",
+      "category": "api",
+      "description": "Standardize API response envelopes across all endpoints",
+      "phase": 8,
+      "useCase": null,
+      "priority": "should",
+      "steps": [
+        "Audit all API routes returning { item, message } pattern",
+        "Convert to standard { data: item } envelope",
+        "Ensure DELETE operations return { success: true }",
+        "Update frontend API calls if needed",
+        "Document standard in CLAUDE.md API section"
+      ],
+      "passes": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "All GET endpoints return { data: ... }",
+        "All POST/PUT endpoints return { data: ... } or { success, message }",
+        "All DELETE endpoints return { success: true }",
+        "No mixed { item, message } patterns remain",
+        "Frontend handles responses consistently"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-20",
+      "groomingNotes": "HIGH. L item. 12+ endpoints use non-standard response format."
+    },
+    {
+      "id": "CONSIST-008",
+      "category": "service",
+      "description": "Standardize service method naming conventions",
+      "phase": 8,
+      "useCase": null,
+      "priority": "should",
+      "steps": [
+        "Document naming convention: get*, create*, update*, delete*",
+        "Audit services for non-standard names (find*, add*, remove*)",
+        "Create migration plan for gradual rename",
+        "Update CLAUDE.md with method naming standards"
+      ],
+      "passes": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "Method naming convention documented",
+        "New services follow convention",
+        "Migration plan created for existing services",
+        "No new non-standard method names added"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-20",
+      "groomingNotes": "HIGH. M item. 15+ inconsistent method names across services."
+    },
+    {
+      "id": "CONSIST-009",
+      "category": "api",
+      "description": "Add withErrorHandling to API routes systematically",
+      "phase": 8,
+      "useCase": null,
+      "priority": "should",
+      "steps": [
+        "Audit API routes missing withErrorHandling wrapper",
+        "Prioritize routes with external calls (chat, vision, stripe)",
+        "Add wrapper to high-risk routes first",
+        "Ensure all errors logged with proper context"
+      ],
+      "passes": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "All API routes use withErrorHandling or withAuth",
+        "No unhandled exceptions return generic 500s",
+        "All errors logged with route and userAction context",
+        "Error responses follow standard format"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-20",
+      "groomingNotes": "HIGH. L item. Many routes lack comprehensive error handling."
+    },
+    {
+      "id": "CONSIST-010",
+      "category": "service",
+      "description": "Standardize service return types (null vs undefined)",
+      "phase": 8,
+      "useCase": null,
+      "priority": "could",
+      "steps": [
+        "Document convention: return null for 'not found', undefined for optional",
+        "Audit services returning undefined for not-found cases",
+        "Update services to follow convention",
+        "Add TypeScript return type annotations"
+      ],
+      "passes": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "Convention documented: null = not found, undefined = optional/omitted",
+        "Services consistently return null for not-found",
+        "TypeScript return types explicit",
+        "Callers can rely on null checks"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-20",
+      "groomingNotes": "MEDIUM. M item. Inconsistent null vs undefined confuses callers."
+    },
+    {
+      "id": "CONSIST-011",
+      "category": "ui",
+      "description": "Standardize loading state patterns across components",
+      "phase": 8,
+      "useCase": null,
+      "priority": "could",
+      "steps": [
+        "Document loading state convention: Skeleton for lists, Loader2 for actions",
+        "Audit components using text 'Loading...' patterns",
+        "Replace text loading with appropriate Skeleton or Loader2",
+        "Create shared loading components if needed"
+      ],
+      "passes": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "Loading convention documented",
+        "List components use Skeleton",
+        "Action buttons use Loader2 spinner",
+        "No plain text 'Loading...' in user-facing UI"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-20",
+      "groomingNotes": "MEDIUM. M item. Mixed loading patterns create inconsistent UX."
+    },
+    {
+      "id": "CONSIST-012",
+      "category": "ui",
+      "description": "Convert default exports to named exports for consistency",
+      "phase": 8,
+      "useCase": null,
+      "priority": "could",
+      "steps": [
+        "Convert ContainerLabel.tsx default export to named export",
+        "Convert OfflineBanner.tsx default export to named export",
+        "Convert TemplatePicker.tsx default export to named export",
+        "Convert SyncStatusIndicator.tsx default export to named export",
+        "Convert OfflineBannerProvider.tsx default export to named export",
+        "Update all imports in consuming files"
+      ],
+      "passes": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "All 5 components use named exports",
+        "All imports updated to use named imports",
+        "No broken imports in build",
+        "Consistent export pattern across components"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-20",
+      "groomingNotes": "MEDIUM. S item. 5 components use default exports while 95% use named."
+    },
+    {
+      "id": "CONSIST-013",
+      "category": "schema",
+      "description": "Standardize numeric precision for confidence scores",
+      "phase": 8,
+      "useCase": null,
+      "priority": "could",
+      "steps": [
+        "Document convention: confidence scores use numeric(3,2)",
+        "Update ai-analytics.ts confidence from doublePrecision to numeric(3,2)",
+        "Update product-cache.ts confidence from doublePrecision to numeric(3,2)",
+        "Run db:push to apply schema changes"
+      ],
+      "passes": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "All confidence scores use numeric(3,2) type",
+        "Consistent precision across all tables",
+        "No floating point comparison issues",
+        "Schema passes TypeScript compilation"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-20",
+      "groomingNotes": "MEDIUM. S item. Mixed numeric precision causes inconsistent comparisons."
+    },
+    {
+      "id": "CONSIST-014",
+      "category": "service",
+      "description": "Add type imports where missing (import type)",
+      "phase": 8,
+      "useCase": null,
+      "priority": "could",
+      "steps": [
+        "Audit services importing Database without 'type' keyword",
+        "Update chat/index.ts:2 to use 'import type { Database }'",
+        "Search for other type-only imports missing 'type' keyword",
+        "Add ESLint rule to enforce import type for type-only imports"
+      ],
+      "passes": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "All type-only imports use 'import type' syntax",
+        "No runtime imports of types",
+        "ESLint rule enforces pattern",
+        "Bundle size not affected by type imports"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-20",
+      "groomingNotes": "MEDIUM. S item. Type imports should use import type for clarity."
+    },
+    {
+      "id": "CONSIST-015",
+      "category": "schema",
+      "description": "Rename undone boolean to isUndone for consistency",
+      "phase": 8,
+      "useCase": null,
+      "priority": "could",
+      "steps": [
+        "Rename undone to isUndone in undo-operations.ts:93",
+        "Update all references in UndoService",
+        "Update any API responses including this field",
+        "Run db:push to apply schema change"
+      ],
+      "passes": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "Boolean field named isUndone (not undone)",
+        "All references updated",
+        "Schema passes TypeScript compilation",
+        "Consistent with other boolean fields (isSealed, isPacked, etc.)"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-20",
+      "groomingNotes": "LOW. XS item. All other booleans use is* prefix."
     }
   ]
 }
