@@ -517,6 +517,37 @@ validate_plan_files() {
 # Unified wrapper for running Claude CLI agents with timeout, logging, and
 # state management. Used by architect.sh, product-owner.sh, and can be used
 # by aishore.sh gates.
+#
+# Uses process groups (setsid) to ensure all child processes are killed on
+# timeout, preventing orphaned claude processes.
+
+# Track agent PIDs for cleanup on script exit (shared state)
+declare -g AISHORE_COMMON_AGENT_PIDS=()
+
+# Kill an agent and all its children by PID
+_kill_agent_tree() {
+    local pid="$1"
+    local signal="${2:-TERM}"
+
+    # First try to kill process group (if process is group leader from setsid)
+    kill -"$signal" -"$pid" 2>/dev/null && return 0
+
+    # Fallback: kill the process directly
+    kill -"$signal" "$pid" 2>/dev/null
+}
+
+# Cleanup function for orphaned agents - register this with trap in your script
+cleanup_orphaned_agents() {
+    for pid in "${AISHORE_COMMON_AGENT_PIDS[@]}"; do
+        if kill -0 "$pid" 2>/dev/null; then
+            log_warning "Killing orphaned agent process $pid"
+            _kill_agent_tree "$pid" TERM
+            sleep 1
+            _kill_agent_tree "$pid" KILL
+        fi
+    done
+    AISHORE_COMMON_AGENT_PIDS=()
+}
 
 run_claude_agent() {
     local agent_name="$1"
@@ -524,7 +555,7 @@ run_claude_agent() {
     local allowed_tools="$3"
     local prompt="$4"
     local context_files="$5"
-    local timeout="${6:-$AISHORE_AGENT_TIMEOUT}"
+    local timeout_secs="${6:-$AISHORE_AGENT_TIMEOUT}"
 
     # Reset state
     AISHORE_LAST_OUTPUT=""
@@ -547,23 +578,46 @@ run_claude_agent() {
         done
     fi
 
-    log_agent "$agent_name" "Starting (model: $model, timeout: ${timeout}s)"
+    log_agent "$agent_name" "Starting (model: $model, timeout: ${timeout_secs}s)"
 
     local start_time
     start_time=$(date +%s)
 
-    # Run with timeout, capturing output
-    if run_with_timeout "$timeout" bash -c "$cmd" <<< "$prompt" > "$output_file" 2>&1; then
-        AISHORE_LAST_EXIT=0
-    else
-        AISHORE_LAST_EXIT=$?
-        # Exit code 124 = timeout (from GNU timeout)
-        # Exit code 137 = killed (SIGKILL after --kill-after)
-        if [[ $AISHORE_LAST_EXIT -eq 124 || $AISHORE_LAST_EXIT -eq 137 ]]; then
+    # Run in a new session (setsid) so we can kill entire process group on timeout
+    # This prevents orphaned child processes
+    setsid bash -c "$cmd" <<< "$prompt" > "$output_file" 2>&1 &
+
+    local agent_pid=$!
+    AISHORE_COMMON_AGENT_PIDS+=("$agent_pid")
+
+    # Monitor with timeout
+    local elapsed=0
+    local check_interval=5
+    while kill -0 "$agent_pid" 2>/dev/null; do
+        sleep "$check_interval"
+        elapsed=$((elapsed + check_interval))
+
+        if [[ $elapsed -ge $timeout_secs ]]; then
             AISHORE_AGENT_TIMED_OUT=true
-            log_warning "Agent $agent_name timed out after ${timeout}s"
+            log_warning "Agent $agent_name timed out after ${timeout_secs}s - killing process group"
+
+            # Kill entire process group (setsid makes agent the group leader)
+            _kill_agent_tree "$agent_pid" TERM
+            sleep 2
+            # Force kill if still running
+            if kill -0 "$agent_pid" 2>/dev/null; then
+                _kill_agent_tree "$agent_pid" KILL
+            fi
+            break
         fi
-    fi
+    done
+
+    # Wait for process and get exit code
+    wait "$agent_pid" 2>/dev/null
+    AISHORE_LAST_EXIT=$?
+
+    # Remove from tracked PIDs
+    AISHORE_COMMON_AGENT_PIDS=("${AISHORE_COMMON_AGENT_PIDS[@]/$agent_pid}")
 
     local end_time
     end_time=$(date +%s)
