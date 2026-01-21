@@ -155,9 +155,9 @@
         "Large dataset export tested (1000+ items)"
       ],
       "status": "todo",
-      "readyForSprint": false,
-      "groomedAt": "2026-01-10",
-      "groomingNotes": "NOT READY - Blocked by: K1-001, HW-002"
+      "readyForSprint": true,
+      "groomedAt": "2026-01-21",
+      "groomingNotes": "Ready for sprint. K1-001 and HW-002 now complete."
     },
     {
       "id": "L3-001",
@@ -193,9 +193,9 @@
         "Unauthorized access returns 403 with appropriate message"
       ],
       "status": "todo",
-      "readyForSprint": false,
-      "groomedAt": "2026-01-10",
-      "groomingNotes": "NOT READY - Blocked by: DATA-004"
+      "readyForSprint": true,
+      "groomedAt": "2026-01-21",
+      "groomingNotes": "Ready for sprint. DATA-004 now complete."
     },
     {
       "id": "I2-001",
@@ -635,9 +635,9 @@
         "Error handling for API failures with user-friendly messages"
       ],
       "status": "todo",
-      "readyForSprint": false,
-      "groomedAt": "2026-01-10",
-      "groomingNotes": "NOT READY - Blocked by: INTEG-002, K1-001"
+      "readyForSprint": true,
+      "groomedAt": "2026-01-21",
+      "groomingNotes": "Ready for sprint. INTEG-002, WF-001, and K1-001 now complete."
     },
     {
       "id": "MOV-INT-005",
@@ -998,9 +998,9 @@
         "Error handling for API failures with user-friendly messages"
       ],
       "status": "todo",
-      "readyForSprint": false,
-      "groomedAt": "2026-01-10",
-      "groomingNotes": "NOT READY - Blocked by: INTEG-002, PROD-INT-001"
+      "readyForSprint": true,
+      "groomedAt": "2026-01-21",
+      "groomingNotes": "Ready for sprint. INTEG-002 and PROD-INT-001 now complete."
     },
     {
       "id": "HW-INT-001",
@@ -1370,9 +1370,9 @@
         "Component tests verify dashboard renders with mock data"
       ],
       "status": "todo",
-      "readyForSprint": false,
-      "groomedAt": "2026-01-10",
-      "groomingNotes": "NOT READY - Blocked by: CURRENCY-001"
+      "readyForSprint": true,
+      "groomedAt": "2026-01-21",
+      "groomingNotes": "Ready for sprint. CURRENCY-001 and UI-002 now complete."
     },
     {
       "id": "ONBOARD-002",
