@@ -54,7 +54,7 @@ export const PATCH = withAuth<RouteParams>(async (request: NextRequest, { userId
     name?: string;
     description?: string;
     status?: string;
-    metadata?: string;
+    metadata?: Record<string, unknown>;
   }>(request);
   if (!parsed.success) return parsed.response;
 

@@ -523,10 +523,10 @@ describe('ProjectsService', () => {
     it('should support optional metadata', () => {
       const projectWithMetadata = {
         id: 'test-id',
-        metadata: '{"key":"value"}',
+        metadata: { key: 'value' },
       };
 
-      expect(JSON.parse(projectWithMetadata.metadata)).toEqual({ key: 'value' });
+      expect(projectWithMetadata.metadata).toEqual({ key: 'value' });
     });
   });
 

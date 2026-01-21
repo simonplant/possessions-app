@@ -149,7 +149,7 @@ export class ProjectsService {
           type: data.type,
           description: data.description,
           status: 'active',
-          metadata: data.metadata ? JSON.stringify(data.metadata) : null,
+          metadata: data.metadata ?? null,
           totalItems: 0,
           processedItems: 0,
         })
@@ -289,8 +289,7 @@ export class ProjectsService {
         }
       }
       if (data.metadata !== undefined) {
-        updateData.metadata =
-          typeof data.metadata === 'string' ? data.metadata : JSON.stringify(data.metadata);
+        updateData.metadata = data.metadata;
       }
 
       const [updated] = await this.db

@@ -1653,7 +1653,7 @@
         "Run db:push to apply schema change",
         "Migrate any existing text metadata to JSON format"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [],
       "acceptanceCriteria": [
         "projects.metadata type is jsonb with proper TypeScript type",
@@ -1661,10 +1661,11 @@
         "Existing metadata migrated correctly",
         "Schema passes TypeScript compilation"
       ],
-      "status": "todo",
+      "status": "done",
       "readyForSprint": true,
       "groomedAt": "2026-01-20",
-      "groomingNotes": "CRITICAL. S item. Text prevents proper JSON querying of metadata."
+      "groomingNotes": "CRITICAL. S item. Text prevents proper JSON querying of metadata.",
+      "completedAt": "2026-01-20T18:41:42-07:00"
     },
     {
       "id": "CONSIST-003",

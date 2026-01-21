@@ -7,6 +7,7 @@ import {
   boolean,
   integer,
   index,
+  jsonb,
 } from 'drizzle-orm/pg-core';
 import { users } from './users';
 import { items } from './items';
@@ -66,7 +67,7 @@ export const projects = pgTable(
     archivedAt: timestamp('archived_at'),
 
     // Metadata
-    metadata: text('metadata').$type<string>(), // JSON string for type-specific data
+    metadata: jsonb('metadata').$type<Record<string, unknown>>(), // Type-specific data
 
     // Timestamps
     createdAt: timestamp('created_at').defaultNow().notNull(),

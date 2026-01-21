@@ -1,35 +1,35 @@
 {
-  "sprintId": "sprint-116",
-  "startedAt": "2026-01-20T16:15:00Z",
-  "completedAt": "2026-01-21T01:01:26Z",
+  "sprintId": "sprint-117",
+  "startedAt": "2026-01-21T01:10:00Z",
+  "completedAt": "2026-01-21T01:41:25Z",
   "status": "completed",
-  "goal": "Fix critical schema type mismatch in documents table to prevent foreign key constraint failures",
+  "goal": "Fix projects.ts metadata field type from text to jsonb to enable proper JSON querying",
   "item": {
-    "id": "CONSIST-001",
-    "title": "Fix documents.ts userId type mismatch (uuid vs text)",
-    "description": "Change userId in documents.ts from uuid to text to match users.id type, preventing foreign key constraint failures.",
+    "id": "CONSIST-002",
+    "title": "Fix projects.ts metadata field - should be jsonb not text",
+    "description": "Change metadata in src/db/schema/projects.ts from text to jsonb to enable proper JSON querying and type safety.",
     "sourceBacklog": "bugs.json",
-    "size": "XS",
+    "size": "S",
     "steps": [
-      "Change userId in src/db/schema/documents.ts:28 from uuid to text",
-      "Verify foreign key references users.id correctly",
+      "Change metadata in src/db/schema/projects.ts:69 from text to jsonb",
+      "Add proper $type annotation for TypeScript",
       "Run db:push to apply schema change",
-      "Verify no data corruption in existing documents"
+      "Migrate any existing text metadata to JSON format"
     ],
     "acceptanceCriteria": [
-      "documents.userId type is text (matching users.id)",
-      "Foreign key constraint works correctly",
-      "Schema passes TypeScript compilation",
-      "Existing document data preserved"
+      "projects.metadata type is jsonb with proper TypeScript type",
+      "Metadata can be queried with JSON operators",
+      "Existing metadata migrated correctly",
+      "Schema passes TypeScript compilation"
     ],
     "status": "passed",
     "attempts": 0,
     "maxAttempts": 2,
     "rejectionNotes": null,
-    "selectedAt": "2026-01-20T16:15:00Z",
-    "startedAt": "2026-01-20T17:57:37-07:00",
-    "completedAt": "2026-01-20T18:00:28-07:00",
-    "cycleTimeMinutes": 3
+    "selectedAt": "2026-01-21T01:10:00Z",
+    "startedAt": "2026-01-20T18:23:26-07:00",
+    "completedAt": "2026-01-21T01:41:25Z",
+    "cycleTimeMinutes": 18
   },
   "flow": [
     "start",
@@ -37,5 +37,5 @@
     "validate",
     "close"
   ],
-  "notes": "Critical schema fix - foreign key type mismatch between documents.userId (uuid) and users.id (text)"
+  "notes": "Continuing codebase consistency work - schema fix for proper JSON field type"
 }

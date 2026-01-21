@@ -153,8 +153,28 @@ check_checkpoint() {
 }
 
 # ============================================================================
-# AGENT RUNNER (with timeout and context optimization)
+# AGENT RUNNER (with timeout, process group management, and context optimization)
 # ============================================================================
+
+# Track agent PIDs for cleanup on script exit
+declare -g AISHORE_AGENT_PIDS=()
+
+# Cleanup function for orphaned agents - called on script exit
+_cleanup_agents() {
+    for pid in "${AISHORE_AGENT_PIDS[@]}"; do
+        if kill -0 "$pid" 2>/dev/null; then
+            log_warning "Killing orphaned agent process $pid"
+            # Kill entire process group (negative PID)
+            kill -TERM -"$pid" 2>/dev/null || kill -TERM "$pid" 2>/dev/null
+            sleep 1
+            kill -KILL -"$pid" 2>/dev/null || kill -KILL "$pid" 2>/dev/null
+        fi
+    done
+    AISHORE_AGENT_PIDS=()
+}
+
+# Register cleanup on script exit (append to existing trap)
+trap '_cleanup_agents; _aishore_cleanup' EXIT
 
 get_agent_model() {
     case "$1" in
@@ -163,6 +183,18 @@ get_agent_model() {
         validator) echo "${AISHORE_MODEL_VALIDATOR:-$MODEL_SONNET}" ;;
         *) echo "$MODEL_OPUS" ;;
     esac
+}
+
+# Kill an agent and all its children by PID
+kill_agent_tree() {
+    local pid="$1"
+    local signal="${2:-TERM}"
+
+    # First try to kill process group (if process is group leader)
+    kill -"$signal" -"$pid" 2>/dev/null && return 0
+
+    # Fallback: kill the process directly
+    kill -"$signal" "$pid" 2>/dev/null
 }
 
 run_agent() {
@@ -175,7 +207,7 @@ run_agent() {
     AISHORE_AGENT_TIMED_OUT=false
     local start_time=$(date +%s)
     local model=$(get_agent_model "$agent_name")
-    local timeout="${AISHORE_AGENT_TIMEOUT:-600}"
+    local timeout_secs="${AISHORE_AGENT_TIMEOUT:-600}"
 
     local prompt_file="$AGENTS_DIR/${agent_name}.md"
     [[ ! -f "$prompt_file" ]] && { log_error "Agent not found: $prompt_file"; return 1; }
@@ -190,26 +222,52 @@ $mode"
 ## Context
 $extra"
 
-    log_agent "$agent_name" "Starting (mode: $mode, model: $model, timeout: ${timeout}s)"
+    log_agent "$agent_name" "Starting (mode: $mode, model: $model, timeout: ${timeout_secs}s)"
 
-    if command -v timeout &> /dev/null; then
-        timeout --signal=TERM --kill-after=30 "$timeout" \
-            env -u CLAUDECODE -u CLAUDE_CODE_ENTRYPOINT \
-            claude --model "$model" --permission-mode acceptEdits \
-            --allowedTools "Bash(git:*),Edit,Write" --output-format text \
-            -p "$context
-$prompt" 2>&1 | tee "$AISHORE_LAST_OUTPUT"
-        AISHORE_LAST_EXIT="${PIPESTATUS[0]}"
-    else
-        env -u CLAUDECODE -u CLAUDE_CODE_ENTRYPOINT \
-            claude --model "$model" --permission-mode acceptEdits \
-            --allowedTools "Bash(git:*),Edit,Write" --output-format text \
-            -p "$context
-$prompt" 2>&1 | tee "$AISHORE_LAST_OUTPUT"
-        AISHORE_LAST_EXIT="${PIPESTATUS[0]}"
+    # Run claude in a new session (setsid) so we can kill entire process group on timeout
+    # This prevents orphaned child processes
+    setsid env -u CLAUDECODE -u CLAUDE_CODE_ENTRYPOINT \
+        claude --model "$model" --permission-mode acceptEdits \
+        --allowedTools "Bash(git:*),Edit,Write" --output-format text \
+        -p "$context
+$prompt" > "$AISHORE_LAST_OUTPUT" 2>&1 &
+
+    local agent_pid=$!
+    AISHORE_AGENT_PIDS+=("$agent_pid")
+
+    # Monitor with timeout
+    local elapsed=0
+    local check_interval=5
+    while kill -0 "$agent_pid" 2>/dev/null; do
+        sleep "$check_interval"
+        elapsed=$((elapsed + check_interval))
+
+        if [[ $elapsed -ge $timeout_secs ]]; then
+            AISHORE_AGENT_TIMED_OUT=true
+            log_warning "Agent $agent_name timed out after ${timeout_secs}s - killing process group"
+
+            # Kill entire process group (setsid makes agent the group leader)
+            kill_agent_tree "$agent_pid" TERM
+            sleep 2
+            # Force kill if still running
+            if kill -0 "$agent_pid" 2>/dev/null; then
+                kill_agent_tree "$agent_pid" KILL
+            fi
+            break
+        fi
+    done
+
+    # Wait for process and get exit code
+    wait "$agent_pid" 2>/dev/null
+    AISHORE_LAST_EXIT=$?
+
+    # Remove from tracked PIDs
+    AISHORE_AGENT_PIDS=("${AISHORE_AGENT_PIDS[@]/$agent_pid}")
+
+    # Display output (was captured to file)
+    if [[ -s "$AISHORE_LAST_OUTPUT" ]]; then
+        cat "$AISHORE_LAST_OUTPUT"
     fi
-
-    [[ "$AISHORE_LAST_EXIT" -eq 124 ]] && AISHORE_AGENT_TIMED_OUT=true
 
     local duration=$(( $(date +%s) - start_time ))
     AISHORE_LAST_DURATION=$duration
