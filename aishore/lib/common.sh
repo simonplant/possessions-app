@@ -455,3 +455,130 @@ git_has_staged_changes() {
 git_staged_files() {
     git diff --cached --name-only 2>/dev/null
 }
+
+# ============================================================================
+# LOG ROTATION
+# ============================================================================
+
+rotate_log() {
+    local log_file="$1"
+    local max_lines="${2:-1000}"
+
+    if [[ -f "$log_file" ]]; then
+        local current_lines
+        current_lines=$(wc -l < "$log_file" 2>/dev/null | tr -d ' ')
+        if [[ $current_lines -gt $max_lines ]]; then
+            local keep_lines=$((max_lines * 80 / 100))  # Keep 80% after rotation
+            tail -n "$keep_lines" "$log_file" > "${log_file}.tmp" && mv "${log_file}.tmp" "$log_file"
+            log_info "Rotated $log_file: $current_lines -> $keep_lines lines"
+        fi
+    fi
+}
+
+# ============================================================================
+# JSON VALIDATION
+# ============================================================================
+
+validate_json_file() {
+    local file="$1"
+    local description="${2:-JSON file}"
+
+    if [[ ! -f "$file" ]]; then
+        log_warning "$description not found: $file"
+        return 1
+    fi
+
+    if ! jq empty "$file" 2>/dev/null; then
+        log_error "$description is invalid JSON: $file"
+        return 1
+    fi
+
+    return 0
+}
+
+validate_plan_files() {
+    local plan_dir="$1"
+    local errors=0
+
+    validate_json_file "$plan_dir/backlog.json" "Backlog" || ((errors++))
+    validate_json_file "$plan_dir/bugs.json" "Bugs" || ((errors++))
+
+    # Optional files - warn but don't fail
+    [[ -f "$plan_dir/icebox.json" ]] && { validate_json_file "$plan_dir/icebox.json" "Icebox" || true; }
+    [[ -f "$plan_dir/sprint.json" ]] && { validate_json_file "$plan_dir/sprint.json" "Sprint" || true; }
+
+    [[ $errors -gt 0 ]] && return 1
+    return 0
+}
+
+# ============================================================================
+# CLAUDE AGENT RUNNER
+# ============================================================================
+# Unified wrapper for running Claude CLI agents with timeout, logging, and
+# state management. Used by architect.sh, product-owner.sh, and can be used
+# by aishore.sh gates.
+
+run_claude_agent() {
+    local agent_name="$1"
+    local model="$2"
+    local allowed_tools="$3"
+    local prompt="$4"
+    local context_files="$5"
+    local timeout="${6:-$AISHORE_AGENT_TIMEOUT}"
+
+    # Reset state
+    AISHORE_LAST_OUTPUT=""
+    AISHORE_LAST_EXIT=0
+    AISHORE_LAST_DURATION=0
+    AISHORE_AGENT_TIMED_OUT=false
+
+    # Create output file
+    local output_file
+    output_file=$(create_temp_file)
+    AISHORE_LAST_OUTPUT="$output_file"
+
+    # Build claude command
+    local cmd="claude --model $model --allowedTools '$allowed_tools' --print"
+
+    # Add context files if provided
+    if [[ -n "$context_files" ]]; then
+        for ctx in $context_files; do
+            cmd="$cmd $ctx"
+        done
+    fi
+
+    log_agent "$agent_name" "Starting (model: $model, timeout: ${timeout}s)"
+
+    local start_time
+    start_time=$(date +%s)
+
+    # Run with timeout, capturing output
+    if run_with_timeout "$timeout" bash -c "$cmd" <<< "$prompt" > "$output_file" 2>&1; then
+        AISHORE_LAST_EXIT=0
+    else
+        AISHORE_LAST_EXIT=$?
+        # Exit code 124 = timeout (from GNU timeout)
+        # Exit code 137 = killed (SIGKILL after --kill-after)
+        if [[ $AISHORE_LAST_EXIT -eq 124 || $AISHORE_LAST_EXIT -eq 137 ]]; then
+            AISHORE_AGENT_TIMED_OUT=true
+            log_warning "Agent $agent_name timed out after ${timeout}s"
+        fi
+    fi
+
+    local end_time
+    end_time=$(date +%s)
+    AISHORE_LAST_DURATION=$((end_time - start_time))
+
+    log_agent "$agent_name" "Completed in ${AISHORE_LAST_DURATION}s (exit: $AISHORE_LAST_EXIT)"
+
+    # Log to agent-runs.log for metrics
+    local log_dir="${PLAN_DIR:-.}/.logs"
+    mkdir -p "$log_dir" 2>/dev/null || true
+    append_log "$log_dir/agent-runs.log" \
+        "$(iso_timestamp)|$agent_name|run|${AISHORE_LAST_DURATION}s|$model|exit:$AISHORE_LAST_EXIT|timeout:$AISHORE_AGENT_TIMED_OUT"
+
+    # Rotate log if needed
+    rotate_log "$log_dir/agent-runs.log" 1000
+
+    return $AISHORE_LAST_EXIT
+}

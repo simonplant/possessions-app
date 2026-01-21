@@ -1,7 +1,7 @@
 #!/bin/bash
 set -e
 
-# aiShore v0.4 - AI Engineering Team Orchestrator
+# aiShore v0.1 - AI Engineering Team Orchestrator
 #
 # Streamlined orchestration with:
 #   - Unified gate pattern (eliminates code duplication)
@@ -41,6 +41,8 @@ SKIP_PREFLIGHT=false
 BATCH_MODE=false
 BATCH_COUNT=5
 AUTO_COMMIT=false  # Now separate from batch mode
+DRY_RUN=false
+RETRY_FAILED=false
 
 # ============================================================================
 # CONTEXT DEFINITIONS (Optimized per agent)
@@ -443,7 +445,28 @@ determine_flow() {
 # SPRINT EXECUTION
 # ============================================================================
 
+check_ready_buffer() {
+    local ready_features=$(jq '[.items[] | select(.readyForSprint == true)] | length' "$PLAN_DIR/backlog.json" 2>/dev/null || echo 0)
+    local ready_bugs=$(jq '[.items[] | select(.readyForSprint == true)] | length' "$PLAN_DIR/bugs.json" 2>/dev/null || echo 0)
+    local total=$((ready_features + ready_bugs))
+
+    if [[ $total -lt 2 ]]; then
+        log_warning "Ready buffer low ($total items) - triggering Product Owner grooming"
+
+        # Check if product-owner.sh exists
+        if [[ -x "$SCRIPT_DIR/product-owner.sh" ]]; then
+            log_info "Running Product Owner groom pass..."
+            "$SCRIPT_DIR/product-owner.sh" --groom || log_warning "PO grooming had issues"
+        fi
+
+        # Then run Tech Lead grooming
+        log_info "Running Tech Lead groom pass..."
+        run_groom || log_warning "TL grooming had issues"
+    fi
+}
+
 run_sprint() {
+    check_ready_buffer
     run_start || return 1
 
     local item_id size
@@ -559,7 +582,7 @@ Co-Authored-By: Claude <noreply@anthropic.com>"
 
 show_help() {
     cat << 'EOF'
-aiShore v0.4 - AI Engineering Team Orchestrator
+aiShore v0.1 - AI Engineering Team Orchestrator
 
 Usage: aishore.sh [options]
 
@@ -572,6 +595,8 @@ Options:
   --timeout N      Agent timeout in seconds (default: 600)
   --batch [N]      Run N sprints (default: 5)
   --auto-commit    Auto-commit after sprint (can combine with --batch)
+  --dry-run        Show what would run without executing agents
+  --retry-failed   Resurrect a failed item back to backlog
   -h, --help       Show help
 
 Flow by size:
@@ -598,6 +623,151 @@ EOF
 }
 
 # ============================================================================
+# DRY RUN
+# ============================================================================
+
+run_dry_run() {
+    log_subheader "DRY RUN - No agents will execute"
+
+    echo ""
+    echo "Configuration:"
+    echo "  Timeout: ${AISHORE_AGENT_TIMEOUT}s"
+    echo "  Validation: $AISHORE_VALIDATE_CMD"
+    echo "  Models: Tech Lead=$MODEL_OPUS, Developer=$MODEL_OPUS, Validator=$MODEL_SONNET"
+    echo ""
+
+    # Check ready items
+    local ready_count=$(jq '[.items[] | select(.readyForSprint == true)] | length' "$PLAN_DIR/backlog.json" 2>/dev/null || echo 0)
+    local bugs_ready=$(jq '[.items[] | select(.readyForSprint == true)] | length' "$PLAN_DIR/bugs.json" 2>/dev/null || echo 0)
+    local total_ready=$((ready_count + bugs_ready))
+
+    echo "Ready buffer: $total_ready items ($ready_count features, $bugs_ready bugs)"
+
+    if [[ $total_ready -eq 0 ]]; then
+        echo -e "${COLOR_YELLOW}⚠ No items ready for sprint - would trigger grooming${COLOR_NC}"
+    else
+        # Show what would be selected
+        echo ""
+        echo "Next item candidates (top 3 ready):"
+        jq -r '.items[] | select(.readyForSprint == true) | "  - \(.id): \(.title // .description | .[0:60])"' "$PLAN_DIR/backlog.json" 2>/dev/null | head -3
+        jq -r '.items[] | select(.readyForSprint == true) | "  - \(.id): \(.title // .description | .[0:60])"' "$PLAN_DIR/bugs.json" 2>/dev/null | head -3
+    fi
+
+    echo ""
+    echo "Flow would be:"
+    if [[ "$QUICK_MODE" == "true" ]]; then
+        echo "  START → IMPLEMENT → VALIDATE → CLOSE (quick mode)"
+    elif [[ "$FULL_CEREMONY" == "true" ]]; then
+        echo "  START → DESIGN → REVIEW → IMPLEMENT → REVIEW → VALIDATE → CLOSE (full ceremony)"
+    else
+        echo "  START → IMPLEMENT → [REVIEW if M+] → VALIDATE → CLOSE (adaptive)"
+    fi
+
+    echo ""
+    echo "Git status:"
+    if git_is_clean; then
+        echo -e "  ${COLOR_GREEN}✓ Working tree clean${COLOR_NC}"
+    else
+        echo -e "  ${COLOR_YELLOW}⚠ Uncommitted changes present${COLOR_NC}"
+    fi
+
+    echo ""
+    log_success "Dry run complete - use without --dry-run to execute"
+}
+
+# ============================================================================
+# RETRY FAILED
+# ============================================================================
+
+run_retry_failed() {
+    local failed_file="$PLAN_DIR/archive/failed.jsonl"
+
+    if [[ ! -f "$failed_file" || ! -s "$failed_file" ]]; then
+        log_warning "No failed items to retry"
+        return 1
+    fi
+
+    log_subheader "FAILED ITEMS"
+
+    # Parse all entries using jq -s (handles both pretty-printed and single-line JSONL)
+    local items_json
+    items_json=$(jq -s '.' "$failed_file" 2>/dev/null)
+    local count=$(echo "$items_json" | jq 'length')
+
+    if [[ $count -eq 0 ]]; then
+        log_warning "No failed items found"
+        return 1
+    fi
+
+    # List failed items with numbers
+    local i=0
+    while [[ $i -lt $count ]]; do
+        local item_id=$(echo "$items_json" | jq -r ".[$i].itemId")
+        local title=$(echo "$items_json" | jq -r ".[$i].title // .[$i].itemId")
+        local reason=$(echo "$items_json" | jq -r ".[$i].reason // \"unknown\"")
+        local failed_at=$(echo "$items_json" | jq -r ".[$i].failedAt | split(\"T\")[0]")
+        echo "  $((i+1))) [$failed_at] $item_id: ${title:0:50} ($reason)"
+        ((i++)) || true  # Prevent set -e exit when i=0
+    done
+
+    echo ""
+    read -p "Enter number to retry (or 'q' to quit): " choice
+
+    [[ "$choice" == "q" || -z "$choice" ]] && { echo "Cancelled."; return 0; }
+
+    if ! [[ "$choice" =~ ^[0-9]+$ ]] || [[ $choice -lt 1 || $choice -gt $count ]]; then
+        log_error "Invalid choice"
+        return 1
+    fi
+
+    # Get the selected item (0-indexed)
+    local idx=$((choice - 1))
+    local item_id=$(echo "$items_json" | jq -r ".[$idx].itemId")
+    local source_backlog=$(echo "$items_json" | jq -r ".[$idx].sourceBacklog // \"backlog.json\"")
+
+    # Determine target backlog
+    [[ -z "$source_backlog" || "$source_backlog" == "null" ]] && source_backlog="backlog.json"
+    local target_file="$PLAN_DIR/$source_backlog"
+
+    if [[ ! -f "$target_file" ]]; then
+        log_error "Target backlog not found: $target_file"
+        return 1
+    fi
+
+    log_info "Restoring $item_id to $source_backlog..."
+
+    # Check if item already exists in backlog
+    local exists=$(jq --arg id "$item_id" '.items[] | select(.id == $id) | .id' "$target_file" 2>/dev/null)
+    if [[ -n "$exists" ]]; then
+        # Mark as ready for sprint again
+        atomic_json_update "$target_file" \
+            '(.items[] | select(.id == $id)) |= . + {readyForSprint: true, status: "todo", retryNote: "Retried from failed.jsonl"}' \
+            --arg id "$item_id"
+        log_success "Item $item_id re-enabled in $source_backlog"
+    else
+        log_warning "Item $item_id not found in $source_backlog - may have been removed"
+        echo "Would you like to add it back from the failed record? (limited info)"
+        read -p "[y/N] " confirm
+        if [[ "$confirm" == [yY] ]]; then
+            local title=$(echo "$items_json" | jq -r ".[$idx].title // .[$idx].itemId")
+            atomic_json_update "$target_file" \
+                '.items += [{id: $id, title: $title, status: "todo", readyForSprint: true, retryNote: "Restored from failed.jsonl"}]' \
+                --arg id "$item_id" --arg title "$title"
+            log_success "Item $item_id added to $source_backlog"
+        fi
+    fi
+
+    # Remove from failed.jsonl (handles both pretty-printed and single-line JSONL)
+    local tmp="${failed_file}.tmp"
+    jq -s --arg id "$item_id" '[.[] | select(.itemId != $id)] | .[]' "$failed_file" > "$tmp" 2>/dev/null || true
+    mv "$tmp" "$failed_file"
+    log_success "Item $item_id removed from failed.jsonl"
+
+    echo ""
+    echo "Item restored. Run a sprint to retry: ./aishore/bin/aishore.sh"
+}
+
+# ============================================================================
 # MAIN
 # ============================================================================
 
@@ -617,6 +787,8 @@ main() {
                 [[ -n "$2" && "$2" =~ ^[0-9]+$ ]] && { BATCH_COUNT="$2"; shift; }
                 shift ;;
             --auto-commit) AUTO_COMMIT=true; shift ;;
+            --dry-run) DRY_RUN=true; shift ;;
+            --retry-failed) RETRY_FAILED=true; shift ;;
             -h|--help) show_help; exit 0 ;;
             *) log_error "Unknown: $1"; show_help; exit 1 ;;
         esac
@@ -624,6 +796,12 @@ main() {
 
     check_aishore_deps || exit 1
     [[ ! -f "$PLAN_DIR/backlog.json" ]] && { log_error "backlog.json not found"; exit 1; }
+
+    # Validate JSON files before proceeding
+    if ! validate_plan_files "$PLAN_DIR"; then
+        log_error "Fix JSON errors before running sprint"
+        exit 1
+    fi
 
     cd "$PROJECT_ROOT"
 
@@ -637,7 +815,7 @@ main() {
         fi
     fi
 
-    log_header "aiShore v0.4"
+    log_header "aiShore v0.1"
     echo "Project: $PROJECT_ROOT"
     echo "Validation: $AISHORE_VALIDATE_CMD"
     echo ""
@@ -648,8 +826,16 @@ main() {
         exit 0
     fi
 
+    # Retry failed mode
+    if [[ "$RETRY_FAILED" == "true" ]]; then
+        run_retry_failed
+        exit 0
+    fi
+
     # Show mode
-    if [[ "$BATCH_MODE" == "true" ]]; then
+    if [[ "$DRY_RUN" == "true" ]]; then
+        echo -e "Mode: ${COLOR_YELLOW}DRY RUN${COLOR_NC}"
+    elif [[ "$BATCH_MODE" == "true" ]]; then
         echo "Mode: BATCH ($BATCH_COUNT sprints, auto-commit: $AUTO_COMMIT)"
     elif [[ "$QUICK_MODE" == "true" ]]; then
         echo "Mode: QUICK"
@@ -659,6 +845,12 @@ main() {
         echo "Mode: ADAPTIVE"
     fi
     echo ""
+
+    # Dry run: show what would happen and exit
+    if [[ "$DRY_RUN" == "true" ]]; then
+        run_dry_run
+        exit 0
+    fi
 
     # Batch mode
     if [[ "$BATCH_MODE" == "true" ]]; then
