@@ -255,7 +255,7 @@ Examples:
   ./aishore/bin/product-owner.sh --evolve     # Update PRODUCT.md with learnings
 
 Related:
-  ./aishore/bin/aishore.sh --groom            # Tech Lead: groom bugs, mark ready
+  ./aishore/bin/groom.sh                      # Tech Lead: groom bugs, mark ready
 EOF
 }
 

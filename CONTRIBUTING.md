@@ -289,39 +289,15 @@ No secrets required for CI - tests use mock API keys.
 
 ## aiShore Sprint Runner
 
-Simple AI sprint orchestration.
-
-### Running Sprints
+AI sprint orchestration for development automation.
 
 ```bash
 ./aishore/bin/aishore.sh        # Run 1 sprint
 ./aishore/bin/aishore.sh 5      # Run 5 sprints
 ./aishore/bin/groom.sh          # Prepare backlog items
-./aishore/bin/metrics.sh        # Sprint metrics
-./aishore/bin/architect.sh      # Architecture review
 ```
 
-### Flow
-
-```
-Pick Item → Developer → Validator → Done
-```
-
-### Agents
-
-| Agent         | Purpose                    |
-| ------------- | -------------------------- |
-| **Developer** | Implements features        |
-| **Validator** | Validates implementations  |
-| **Tech Lead** | Grooms bugs.json           |
-
-### Backlog
-
-- `aishore/plan/backlog.json` - Features
-- `aishore/plan/bugs.json` - Tech debt
-- `aishore/plan/archive/sprints.jsonl` - Sprint history
-
-Items need `readyForSprint: true` to be picked. Use `./groom.sh` to prepare items.
+See [aishore/README.md](./aishore/README.md) for full documentation.
 
 ## Best Practices
 

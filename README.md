@@ -62,17 +62,9 @@ docs/              # Architecture and product documentation
 | [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md)     | System architecture with C4 diagrams              |
 | [aishore/plan/definitions.md](./aishore/plan/definitions.md) | DoR, DoD, sizing guide                  |
 
-## aiShore Commands
+## aiShore
 
-```bash
-./aishore/bin/aishore.sh              # Run 1 adaptive sprint
-./aishore/bin/aishore.sh --batch 5    # Run 5 sprints in sequence
-./aishore/bin/aishore.sh --quick      # Fast mode (validation only)
-./aishore/bin/aishore.sh --full       # Full ceremony (design + review)
-./aishore/bin/aishore.sh --groom      # Standalone backlog grooming
-./aishore/bin/architect.sh            # Architecture review
-./aishore/bin/metrics.sh              # Sprint metrics
-```
+AI sprint orchestration for development automation. See [aishore/README.md](./aishore/README.md) for details.
 
 ## License
 

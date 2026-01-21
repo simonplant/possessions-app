@@ -10,6 +10,48 @@ A simple, reliable AI sprint orchestrator.
 ./aishore/bin/groom.sh          # Prepare backlog items
 ```
 
+## Command Reference
+
+### Sprint Execution
+
+```bash
+./aishore/bin/aishore.sh        # Run 1 sprint
+./aishore/bin/aishore.sh 5      # Run 5 sprints in sequence
+./aishore/bin/aishore.sh -h     # Show help
+```
+
+### Backlog Grooming
+
+```bash
+./aishore/bin/groom.sh          # Tech Lead grooms bugs.json
+./aishore/bin/product-owner.sh  # Product Owner grooms backlog.json (default)
+```
+
+### Product Direction
+
+```bash
+./aishore/bin/product-owner.sh --groom   # Groom backlog features (default)
+./aishore/bin/product-owner.sh --review  # Review recent sprint delivery
+./aishore/bin/product-owner.sh --evolve  # Evolve PRODUCT.md
+./aishore/bin/product-owner.sh --history # Show activity history
+```
+
+### Architecture Reviews
+
+```bash
+./aishore/bin/architect.sh                # Review since last review
+./aishore/bin/architect.sh --update-docs  # Review and allow doc updates
+./aishore/bin/architect.sh --since HEAD~5 # Review specific commit range
+./aishore/bin/architect.sh --history      # Show review history
+```
+
+### Metrics
+
+```bash
+./aishore/bin/metrics.sh        # Terminal dashboard
+./aishore/bin/metrics.sh --json # Export as JSON
+```
+
 ## How It Works
 
 ```
@@ -123,10 +165,3 @@ For other languages, edit `agents/validator.md`:
 - Go: `go test ./... && go vet ./...`
 - Rust: `cargo test && cargo clippy`
 
-## Metrics
-
-```bash
-./aishore/bin/metrics.sh
-```
-
-Shows completed sprints, cycle times, and backlog health.

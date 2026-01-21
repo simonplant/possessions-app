@@ -289,7 +289,7 @@ recommendations=()
 
 # Check ready buffer
 ready=$(jq '[.items[] | select(.readyForSprint == true)] | length' "$PLAN_DIR/backlog.json" 2>/dev/null || echo 0)
-[[ $ready -lt 3 ]] && recommendations+=("Run grooming: ./aishore/bin/aishore.sh --groom")
+[[ $ready -lt 3 ]] && recommendations+=("Run grooming: ./aishore/bin/groom.sh")
 
 # Check for high failure rate
 if [[ $total -gt 5 ]]; then
@@ -321,6 +321,7 @@ fi
 
 echo ""
 echo "Commands:"
-echo "  ./aishore/bin/aishore.sh              # Run sprint"
-echo "  ./aishore/bin/aishore.sh --batch 5    # Run 5 sprints"
-echo "  ./aishore/bin/metrics.sh --json       # Export metrics as JSON"
+echo "  ./aishore/bin/aishore.sh        # Run sprint"
+echo "  ./aishore/bin/aishore.sh 5      # Run 5 sprints"
+echo "  ./aishore/bin/groom.sh          # Backlog grooming"
+echo "  ./aishore/bin/metrics.sh --json # Export as JSON"

@@ -390,13 +390,22 @@ aiShore is an AI sprint runner. Simple and reliable.
 ./aishore/bin/aishore.sh 5      # Run 5 sprints
 
 # Backlog Grooming
-./aishore/bin/groom.sh          # Prepare items for sprints
+./aishore/bin/groom.sh          # Tech Lead grooms bugs.json
+./aishore/bin/product-owner.sh  # Product Owner grooms backlog.json
 
 # Metrics & Analysis
 ./aishore/bin/metrics.sh        # View sprint metrics
+./aishore/bin/metrics.sh --json # Export as JSON
 
 # Architecture Reviews
-./aishore/bin/architect.sh      # Read-only architecture review
+./aishore/bin/architect.sh               # Review since last review
+./aishore/bin/architect.sh --update-docs # Review and update docs
+./aishore/bin/architect.sh --since HEAD~5 # Review specific range
+
+# Product Direction
+./aishore/bin/product-owner.sh --groom   # Groom features (default)
+./aishore/bin/product-owner.sh --review  # Review recent sprints
+./aishore/bin/product-owner.sh --evolve  # Evolve PRODUCT.md
 ```
 
 ### aiShore Flow
@@ -412,11 +421,13 @@ Pick Item → Developer → Validator → Done
 
 **Agents:**
 
-| Agent     | Purpose                              |
-| --------- | ------------------------------------ |
-| Developer | Implements features                  |
-| Validator | Validates implementations            |
-| Tech Lead | Grooms bugs.json (via groom.sh)      |
+| Agent         | Script           | Purpose                          |
+| ------------- | ---------------- | -------------------------------- |
+| Developer     | aishore.sh       | Implements features              |
+| Validator     | aishore.sh       | Validates implementations        |
+| Tech Lead     | groom.sh         | Grooms bugs.json                 |
+| Product Owner | product-owner.sh | Grooms backlog.json, direction   |
+| Architect     | architect.sh     | Architecture reviews             |
 
 **Completion Contract:**
 
