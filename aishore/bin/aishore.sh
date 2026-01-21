@@ -177,7 +177,7 @@ $prompt" &
     local agent_pid=$!
 
     # Wait for completion (check result.json every 5s, timeout after 10min)
-    local timeout=6000
+    local timeout=3600
     local elapsed=0
 
     while [[ $elapsed -lt $timeout ]]; do
