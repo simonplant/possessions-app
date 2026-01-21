@@ -382,98 +382,49 @@ Tests run component and library tests only - no database needed. ~4300 tests in 
 
 ### aiShore Commands
 
-aiShore is a language-agnostic AI sprint orchestrator. Invoke directly via shell:
+aiShore is an AI sprint runner. Simple and reliable.
 
 ```bash
-# Sprint Execution (1 item per sprint, adaptive complexity)
-./aishore/bin/aishore.sh              # Run 1 adaptive sprint
-./aishore/bin/aishore.sh --quick      # Fast mode: validation only, no code review
-./aishore/bin/aishore.sh --review     # Force code review (even for XS/S items)
-./aishore/bin/aishore.sh --full       # Full ceremony: design proposal + code review
-./aishore/bin/aishore.sh --groom      # Standalone backlog grooming (no sprint)
-./aishore/bin/aishore.sh --batch 5    # Run 5 sprints in sequence
-./aishore/bin/aishore.sh --batch 10   # Run 10 sprints in sequence
+# Sprint Execution
+./aishore/bin/aishore.sh        # Run 1 sprint
+./aishore/bin/aishore.sh 5      # Run 5 sprints
+
+# Backlog Grooming
+./aishore/bin/groom.sh          # Prepare items for sprints
 
 # Metrics & Analysis
-./aishore/bin/metrics.sh              # View sprint metrics (cycle time, velocity)
+./aishore/bin/metrics.sh        # View sprint metrics
 
-# Architecture Reviews (periodic)
-./aishore/bin/architect.sh            # Read-only architecture review
-./aishore/bin/architect.sh --update-docs  # Review and update CLAUDE.md
+# Architecture Reviews
+./aishore/bin/architect.sh      # Read-only architecture review
 ```
 
-### aiShore v0.2 - AI Engineering Team
-
-Language-agnostic sprint orchestrator: 3 agents, 4 gates, adaptive complexity based on item size.
-
-**Team (3 agents):**
-
-| Agent     | Model  | Responsibility                                        |
-| --------- | ------ | ----------------------------------------------------- |
-| Tech Lead | Opus   | Pre-flight, item selection, code review, sprint close |
-| Developer | Opus   | Implements features following acceptance criteria     |
-| Validator | Sonnet | Runs validation, checks AC, updates backlog           |
-
-**Flow (4 gates):**
+### aiShore Flow
 
 ```
-┌─────────────────────────────────────────────────────────────────┐
-│  START (Tech Lead)                                              │
-│  • Pre-flight check (Docker, tests, clean tree)                 │
-│  • Select item + estimate size                                  │
-│  • Quick-groom if no ready items                                │
-└─────────────────────────────────────────────────────────────────┘
-                              │
-            ┌─────────────────┴─────────────────┐
-            │ XS/S                         M/L/XL│
-            ▼                                   ▼
-┌────────────────────┐          ┌────────────────────────────────┐
-│ IMPLEMENT          │          │ IMPLEMENT (+ design for L/XL)  │
-│ (Developer)        │          │ (Developer)                    │
-└────────────────────┘          └────────────────────────────────┘
-            │                                   │
-            │                      ┌────────────┘
-            │                      ▼
-            │              ┌──────────────────┐
-            │              │ CODE REVIEW      │
-            │              │ (Tech Lead)      │
-            │              └──────────────────┘
-            │                      │
-            ▼                      ▼
-┌─────────────────────────────────────────────────────────────────┐
-│  VALIDATE (Validator)                                           │
-│  • Run type-check, lint, test                                   │
-│  • Check acceptance criteria                                    │
-│  • Update backlog on pass                                       │
-└─────────────────────────────────────────────────────────────────┘
-                              │
-                              ▼
-┌─────────────────────────────────────────────────────────────────┐
-│  CLOSE (Tech Lead)                                              │
-│  • Integration check                                            │
-│  • Cycle time metrics                                           │
-│  • Append to archive/sprints.jsonl                              │
-│  • Mini retrospective                                           │
-└─────────────────────────────────────────────────────────────────┘
+Pick Item → Developer → Validator → Done
 ```
 
-**Adaptive Complexity (by item size):**
+1. **Pick** - Select first item with `readyForSprint: true`
+2. **Developer** - Implements the feature
+3. **Validator** - Runs checks, verifies acceptance criteria
+4. **Done** - Item marked complete, archived
 
-| Size | Flow                                                                 | Skip        |
-| ---- | -------------------------------------------------------------------- | ----------- |
-| XS/S | Start → Implement → Validate → Close                                 | Code review |
-| M    | Start → Implement → Code Review → Validate → Close                   | -           |
-| L/XL | Start → Design → Review → Implement → Code Review → Validate → Close | -           |
+**Agents:**
 
-**Options:**
+| Agent     | Purpose                              |
+| --------- | ------------------------------------ |
+| Developer | Implements features                  |
+| Validator | Validates implementations            |
+| Tech Lead | Grooms bugs.json (via groom.sh)      |
 
-- `--quick`: Skip code review and AC check (validation only)
-- `--review`: Force code review (even for XS/S)
-- `--full`: Full ceremony (design + review)
-- `--groom`: Standalone backlog grooming (no sprint)
-- `--batch [N]`: Run N sprints in sequence (default: 5), auto-commit each
-- `--auto-commit`: Auto-commit after successful sprint (no prompt)
-- `--skip-preflight`: Skip environment check
+**Completion Contract:**
+
+Agents write to `aishore/plan/.status/result.json`:
+```json
+{"status": "pass", "summary": "what was done"}
+{"status": "fail", "reason": "what went wrong"}
+```
 
 ---
 
@@ -649,27 +600,28 @@ if (isFeatureEnabled('ENABLE_HISTORY_TRACKING')) {
 ## 📂 Project Structure
 
 ```
-aishore/                    # AI Sprint Orchestrator (language-agnostic)
-├── bin/                    # Executable scripts
-│   ├── aishore.sh          # Sprint orchestrator v0.2
+aishore/                    # AI Sprint Runner
+├── bin/
+│   ├── aishore.sh          # Sprint runner (pick → develop → validate)
+│   ├── groom.sh            # Backlog preparation
 │   ├── architect.sh        # Architecture reviews
-│   └── metrics.sh          # Sprint metrics analyzer
-├── agents/                 # Agent prompts
-│   ├── tech-lead.md        # Start, code review, close
-│   ├── developer.md        # Feature implementation
-│   ├── validator.md        # Validation, AC checking
-│   └── architect.md        # Strategic reviews
-├── plan/                   # Backlog and sprint state
-│   ├── backlog.json        # ACTIVE - Work queue
-│   ├── bugs.json           # Bug fixes, tech debt
-│   ├── icebox.json         # Deferred/future ideas
-│   ├── sprint.json         # Active sprint state
-│   ├── definitions.md      # DoR, DoD, team standards
+│   ├── product-owner.sh    # Product direction
+│   └── metrics.sh          # Sprint metrics
+├── agents/
+│   ├── developer.md        # Implements features
+│   ├── validator.md        # Validates implementations
+│   ├── tech-lead.md        # Grooms bugs.json
+│   ├── architect.md        # Architecture reviews
+│   └── product-owner.md    # Product direction
+├── plan/
+│   ├── backlog.json        # Features (Product Owner owns)
+│   ├── bugs.json           # Tech debt (Tech Lead owns)
+│   ├── icebox.json         # Future ideas
+│   ├── sprint.json         # Current sprint
+│   ├── .status/            # Agent completion (result.json)
 │   └── archive/            # done.jsonl, sprints.jsonl
-├── lib/                    # Optional TypeScript libraries
-│   ├── ac-compiler/        # AC Compiler (parser, classifier)
-│   └── __tests__/          # Tests for lib code
-└── README.md               # aiShore documentation
+└── lib/
+    └── common.sh           # Shared utilities
 
 scripts/                    # Project-specific scripts
 ├── db-backup.sh
