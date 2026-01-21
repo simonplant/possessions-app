@@ -54,13 +54,13 @@ docs/              # Architecture and product documentation
 
 ## Documentation
 
-| Document                                           | Purpose                                           |
-| -------------------------------------------------- | ------------------------------------------------- |
-| [CLAUDE.md](./CLAUDE.md)                           | Technical reference (services, APIs, patterns)    |
-| [CONTRIBUTING.md](./CONTRIBUTING.md)               | Development setup, testing, code standards        |
-| [docs/PRODUCT.md](./docs/PRODUCT.md)               | Product specification and roadmap                 |
-| [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md)     | System architecture with C4 diagrams              |
-| [aishore/plan/definitions.md](./aishore/plan/definitions.md) | DoR, DoD, sizing guide                  |
+| Document                                                      | Purpose                              |
+| ------------------------------------------------------------- | ------------------------------------ |
+| [CLAUDE.md](./CLAUDE.md)                                      | Technical reference, dev workflow    |
+| [docs/PRODUCT.md](./docs/PRODUCT.md)                          | Product specification and roadmap    |
+| [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md)                | System architecture with C4 diagrams |
+| [aishore/README.md](./aishore/README.md)                      | AI sprint orchestration              |
+| [aishore/plan/definitions.md](./aishore/plan/definitions.md)  | DoR, DoD, sizing guide               |
 
 ## aiShore
 

@@ -380,6 +380,50 @@ npm run test:watch   # Watch mode for development
 
 Tests run component and library tests only - no database needed. ~4300 tests in ~4 seconds.
 
+**Test file locations:**
+
+- `src/components/__tests__/` - Component tests
+- `src/services/**/__tests__/` - Service tests
+- `src/app/api/**/__tests__/` - API route tests
+- `src/lib/__tests__/` - Library/utility tests
+
+### Git Workflow
+
+**Branch naming:**
+
+- `feat/description` - New features
+- `fix/description` - Bug fixes
+- `chore/description` - Maintenance
+
+**Commit convention:**
+
+```bash
+feat: add container sealing        # New feature
+fix: resolve state transition bug  # Bug fix
+docs: update API documentation     # Documentation
+refactor: simplify auth flow       # Refactoring
+test: add moving workflow tests    # Tests
+chore: update dependencies         # Maintenance
+```
+
+**Automated checks:**
+
+- Pre-commit: lint, format, type-check
+- Pre-push: full test suite (blocks on failure)
+
+### Troubleshooting
+
+```bash
+# Git hooks not running
+npm run prepare
+
+# Type errors after schema changes
+npm run db:push && rm -rf .next && npm run build
+
+# Tests failing
+npm run docker:up && npm test -- --verbose
+```
+
 ### aiShore Commands
 
 aiShore is an AI sprint runner. Simple and reliable.
