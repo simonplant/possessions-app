@@ -1,41 +1,35 @@
 {
-  "sprintId": "sprint-117",
-  "startedAt": "2026-01-21T01:10:00Z",
-  "completedAt": "2026-01-21T01:41:25Z",
+  "sprintId": "sprint-1769018115",
+  "startedAt": "2026-01-21T10:55:15-07:00",
   "status": "completed",
-  "goal": "Fix projects.ts metadata field type from text to jsonb to enable proper JSON querying",
+  "completedAt": "2026-01-21T12:30:00-07:00",
   "item": {
-    "id": "CONSIST-002",
-    "title": "Fix projects.ts metadata field - should be jsonb not text",
-    "description": "Change metadata in src/db/schema/projects.ts from text to jsonb to enable proper JSON querying and type safety.",
-    "sourceBacklog": "bugs.json",
-    "size": "S",
+    "id": "D5-001",
+    "title": "D5: Single item share - Proof for buyer/insurer",
+    "sourceBacklog": "backlog.json",
     "steps": [
-      "Change metadata in src/db/schema/projects.ts:69 from text to jsonb",
-      "Add proper $type annotation for TypeScript",
-      "Run db:push to apply schema change",
-      "Migrate any existing text metadata to JSON format"
+      "Add 'Share' action to item detail",
+      "Generate shareable PDF for single item",
+      "Include photos, details, timestamp",
+      "Create shareable link (optional, time-limited)",
+      "Track share events in history"
     ],
     "acceptanceCriteria": [
-      "projects.metadata type is jsonb with proper TypeScript type",
-      "Metadata can be queried with JSON operators",
-      "Existing metadata migrated correctly",
-      "Schema passes TypeScript compilation"
+      "Serial number field added to item detail",
+      "Model number field captures product model",
+      "Purchase date picker and price fields available",
+      "Warranty expiration date calculates or enters manually",
+      "Custom fields support user-defined attributes",
+      "Extended data exports in CSV and PDF reports",
+      "Export includes all user data for the selected scope",
+      "Large exports (>1000 items) show progress indicator",
+      "Export file is downloadable on mobile and desktop",
+      "Unit test coverage meets minimum 80% for new code",
+      "Export format validated against schema in tests",
+      "All code passes TypeScript strict mode without errors",
+      "Large dataset export tested (1000+ items)"
     ],
-    "status": "passed",
-    "attempts": 0,
-    "maxAttempts": 2,
-    "rejectionNotes": null,
-    "selectedAt": "2026-01-21T01:10:00Z",
-    "startedAt": "2026-01-20T18:23:26-07:00",
-    "completedAt": "2026-01-21T01:41:25Z",
-    "cycleTimeMinutes": 18
-  },
-  "flow": [
-    "start",
-    "implement",
-    "validate",
-    "close"
-  ],
-  "notes": "Continuing codebase consistency work - schema fix for proper JSON field type"
+    "startedAt": "2026-01-21T10:55:15-07:00",
+    "completedAt": "2026-01-21T12:30:00-07:00"
+  }
 }

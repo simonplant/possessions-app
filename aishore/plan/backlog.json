@@ -16,7 +16,7 @@
         "Create shareable link (optional, time-limited)",
         "Track share events in history"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "K2-001"
       ],
@@ -35,10 +35,11 @@
         "All code passes TypeScript strict mode without errors",
         "Large dataset export tested (1000+ items)"
       ],
-      "status": "todo",
+      "status": "done",
       "readyForSprint": true,
       "groomedAt": "2026-01-19",
-      "groomingNotes": "Ready for sprint. K2-001 now complete."
+      "groomingNotes": "Ready for sprint. K2-001 now complete.",
+      "completedAt": "2026-01-21T12:30:00-07:00"
     },
     {
       "id": "HW-005",
