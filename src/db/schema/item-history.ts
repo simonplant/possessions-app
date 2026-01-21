@@ -107,6 +107,8 @@ export const ItemEventType = {
   DISPOSED: 'disposed', // Item disposed/discarded (terminal)
   // Condition tracking events (C4-001)
   CONDITION_UPDATED: 'condition_updated', // Item condition changed
+  // Sharing events (D5-001)
+  SHARED: 'shared', // Item shared with external party
 } as const;
 
 export type ItemEventType = (typeof ItemEventType)[keyof typeof ItemEventType];

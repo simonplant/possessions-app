@@ -49,6 +49,7 @@ import {
 } from '@/services/performance-monitoring';
 import { ItemTemplateService } from '@/services/item-template';
 import { LocationSuggestionService } from '@/services/location-suggestion';
+import { ItemShareService } from '@/services/item-share';
 
 /**
  * Service Factory
@@ -264,5 +265,9 @@ export class ServiceFactory {
 
   getLocationSuggestionService(): LocationSuggestionService {
     return new LocationSuggestionService(this.database);
+  }
+
+  getItemShareService(): ItemShareService {
+    return new ItemShareService(this.database);
   }
 }

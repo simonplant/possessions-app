@@ -14,6 +14,7 @@ import { ItemActions } from './ItemActions';
 import { CompleteDraftButton } from './CompleteDraftButton';
 import { DocumentsSection } from './DocumentsSection';
 import { ConditionSection } from './ConditionSection';
+import { ShareItemButton } from './ShareItemButton';
 import type { ItemCondition } from '@/db/schema/items';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -98,6 +99,7 @@ export default async function ItemDetailPage({ params }: { params: Promise<{ id:
             {item.state === 'DRAFT' && (
               <CompleteDraftButton itemId={item.id} itemName={item.name} />
             )}
+            <ShareItemButton itemId={item.id} itemName={item.name} />
             <AnalyzeButton itemId={item.id} hasImages={hasImages} />
             <Button variant="outline" size="sm" asChild>
               <Link href={`/items/${item.id}/edit`}>

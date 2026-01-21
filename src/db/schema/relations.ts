@@ -17,6 +17,7 @@ import {
 } from './households';
 import { documents } from './documents';
 import { alerts, userAlertPreferences } from './alerts';
+import { itemShares } from './item-shares';
 
 // User relations
 export const usersRelations = relations(users, ({ many }) => ({
@@ -56,6 +57,7 @@ export const itemsRelations = relations(items, ({ one, many }) => ({
   insurance: many(itemInsurance),
   projectItems: many(projectItems),
   documents: many(documents),
+  shares: many(itemShares),
 }));
 
 // Location relations (formerly Building relations)

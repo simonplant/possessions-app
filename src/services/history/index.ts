@@ -484,6 +484,32 @@ export class HistoryService {
   }
 
   /**
+   * Helper: Record item shared (D5-001)
+   */
+  async recordShared(params: {
+    itemId: string;
+    actorId?: string;
+    shareId: string;
+    purpose?: string;
+    recipientEmail?: string;
+    expiresAt: Date;
+    notes?: string;
+  }): Promise<ItemHistory> {
+    return this.recordEvent({
+      itemId: params.itemId,
+      eventType: 'shared',
+      actorId: params.actorId,
+      metadata: {
+        shareId: params.shareId,
+        purpose: params.purpose,
+        recipientEmail: params.recipientEmail,
+        expiresAt: params.expiresAt.toISOString(),
+      },
+      notes: params.notes,
+    });
+  }
+
+  /**
    * Get location journey for an item (DATA-007)
    *
    * Extracts location changes from history events and builds a journey timeline

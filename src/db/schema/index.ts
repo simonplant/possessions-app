@@ -55,4 +55,7 @@ export * from './documents';
 // Proactive AI Alerts (AI-ASSIST-001)
 export * from './alerts';
 
+// Item Shares (D5-001)
+export * from './item-shares';
+
 export * from './relations';
