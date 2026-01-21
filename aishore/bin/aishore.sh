@@ -35,15 +35,19 @@ error()    { echo -e "${RED}✗${NC} $1"; }
 # ============================================================================
 
 pick_item() {
-    # Find first ready item from backlog.json or bugs.json
+    # Find highest priority ready item from backlog.json or bugs.json
+    # Priority order: must (0) > should (1) > could (2) > future (3)
     local item_json
 
     # Try backlog.json first
     item_json=$(jq -r '
-        .items[] |
+        [.items[] |
         select(.readyForSprint == true and (.passes == false or .passes == null) and (.status == "todo" or .status == null)) |
-        {id, title, description, steps, acceptanceCriteria, priority}
-    ' "$PLAN_DIR/backlog.json" 2>/dev/null | jq -s 'first // empty')
+        . + {_priorityOrder: (if .priority == "must" then 0 elif .priority == "should" then 1 elif .priority == "could" then 2 else 3 end)}] |
+        sort_by(._priorityOrder) |
+        first |
+        if . then {id, title, description, steps, acceptanceCriteria, priority} else empty end
+    ' "$PLAN_DIR/backlog.json" 2>/dev/null)
 
     if [[ -n "$item_json" && "$item_json" != "null" ]]; then
         ITEM_SOURCE="backlog.json"
@@ -53,10 +57,13 @@ pick_item() {
 
     # Try bugs.json
     item_json=$(jq -r '
-        .items[] |
+        [.items[] |
         select(.readyForSprint == true and (.passes == false or .passes == null) and (.status == "todo" or .status == null)) |
-        {id, title, description, steps, acceptanceCriteria, priority}
-    ' "$PLAN_DIR/bugs.json" 2>/dev/null | jq -s 'first // empty')
+        . + {_priorityOrder: (if .priority == "must" then 0 elif .priority == "should" then 1 elif .priority == "could" then 2 else 3 end)}] |
+        sort_by(._priorityOrder) |
+        first |
+        if . then {id, title, description, steps, acceptanceCriteria, priority} else empty end
+    ' "$PLAN_DIR/bugs.json" 2>/dev/null)
 
     if [[ -n "$item_json" && "$item_json" != "null" ]]; then
         ITEM_SOURCE="bugs.json"

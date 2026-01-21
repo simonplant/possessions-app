@@ -83,7 +83,7 @@ $prompt" &
 agent_pid=$!
 
 # Wait for completion
-timeout=600
+timeout=3600
 elapsed=0
 
 while [[ $elapsed -lt $timeout ]]; do
