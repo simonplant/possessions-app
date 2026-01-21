@@ -540,10 +540,10 @@ run_claude_agent() {
     # Build claude command
     local cmd="claude --model $model --allowedTools '$allowed_tools' --print"
 
-    # Add context files if provided
+    # Add context files if provided (quote to handle paths with spaces)
     if [[ -n "$context_files" ]]; then
         for ctx in $context_files; do
-            cmd="$cmd $ctx"
+            cmd="$cmd \"$ctx\""
         done
     fi
 

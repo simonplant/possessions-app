@@ -27,7 +27,8 @@ source "$AISHORE_ROOT/lib/common.sh"
 AGENTS_DIR="$AISHORE_ROOT/agents"
 PLAN_DIR="$AISHORE_ROOT/plan"
 LOG_DIR="$PLAN_DIR/.logs"
-mkdir -p "$LOG_DIR"
+ARCHIVE_DIR="$PLAN_DIR/archive"
+mkdir -p "$LOG_DIR" "$ARCHIVE_DIR"
 
 # ============================================================================
 # FLAGS
@@ -77,7 +78,7 @@ atomic_json_update() {
     shift 2
 
     local tmp="${file}.tmp.$$"
-    local bak="${file}.bak"
+    local bak="${file}.bak.$$"
 
     [[ ! -f "$file" ]] && { log_warning "File not found: $file"; return 1; }
 
@@ -758,10 +759,14 @@ run_retry_failed() {
     fi
 
     # Remove from failed.jsonl (handles both pretty-printed and single-line JSONL)
-    local tmp="${failed_file}.tmp"
-    jq -s --arg id "$item_id" '[.[] | select(.itemId != $id)] | .[]' "$failed_file" > "$tmp" 2>/dev/null || true
-    mv "$tmp" "$failed_file"
-    log_success "Item $item_id removed from failed.jsonl"
+    local tmp="${failed_file}.tmp.$$"
+    if jq -s --arg id "$item_id" '[.[] | select(.itemId != $id)] | .[]' "$failed_file" > "$tmp" 2>/dev/null; then
+        mv "$tmp" "$failed_file"
+        log_success "Item $item_id removed from failed.jsonl"
+    else
+        rm -f "$tmp" 2>/dev/null
+        log_warning "Could not update failed.jsonl (item may still be listed)"
+    fi
 
     echo ""
     echo "Item restored. Run a sprint to retry: ./aishore/bin/aishore.sh"

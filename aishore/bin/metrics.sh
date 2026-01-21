@@ -21,6 +21,7 @@ JSON_OUTPUT=false
 [[ "$1" == "--json" ]] && JSON_OUTPUT=true
 
 require_command "jq" "brew install jq / apt install jq" || exit 1
+require_command "bc" "brew install bc / apt install bc" || exit 1
 
 # ============================================================================
 # DATA COLLECTION
