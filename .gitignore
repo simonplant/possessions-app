@@ -46,3 +46,4 @@ coverage/
 
 # claude code
 .claude/
+aishore/plan/.logs/checkpoint.json
