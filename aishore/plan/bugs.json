@@ -1626,7 +1626,7 @@
         "Run db:push to apply schema change",
         "Verify no data corruption in existing documents"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [],
       "acceptanceCriteria": [
         "documents.userId type is text (matching users.id)",
@@ -1634,10 +1634,11 @@
         "Schema passes TypeScript compilation",
         "Existing document data preserved"
       ],
-      "status": "todo",
+      "status": "done",
       "readyForSprint": true,
       "groomedAt": "2026-01-20",
-      "groomingNotes": "CRITICAL. XS item. Foreign key type mismatch will cause constraint failures."
+      "groomingNotes": "CRITICAL. XS item. Foreign key type mismatch will cause constraint failures.",
+      "completedAt": "2026-01-20T18:00:58-07:00"
     },
     {
       "id": "CONSIST-002",

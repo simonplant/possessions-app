@@ -1,51 +1,41 @@
 {
-  "sprintId": "sprint-115",
-  "startedAt": "2026-01-20T15:30:00Z",
-  "completedAt": null,
-  "status": "in_progress",
-  "goal": "Make AI-powered capture the primary add-item experience by wiring Vision API to auto-fill the item form from photos",
+  "sprintId": "sprint-116",
+  "startedAt": "2026-01-20T16:15:00Z",
+  "completedAt": "2026-01-21T01:01:26Z",
+  "status": "completed",
+  "goal": "Fix critical schema type mismatch in documents table to prevent foreign key constraint failures",
   "item": {
-    "id": "AI-CAP-001",
-    "title": "One-tap AI capture - Photo to complete item in 10 seconds",
-    "description": "Make AI capture the PRIMARY add-item experience. When user taps 'Add Item', open camera, analyze photo with Vision API, and pre-fill the item form with AI-detected name, category, and value.",
-    "sourceBacklog": "backlog.json",
-    "size": "M",
+    "id": "CONSIST-001",
+    "title": "Fix documents.ts userId type mismatch (uuid vs text)",
+    "description": "Change userId in documents.ts from uuid to text to match users.id type, preventing foreign key constraint failures.",
+    "sourceBacklog": "bugs.json",
+    "size": "XS",
     "steps": [
-      "CRITICAL: Make AI capture the PRIMARY add-item experience, not a hidden alternative",
-      "When user taps 'Add Item' button, open camera directly (or QuickCaptureFlow)",
-      "After photo capture, call Vision API to analyze image",
-      "Pre-fill the item form with AI-detected: name, category, subcategory, estimated value",
-      "Show confidence indicators for AI-filled fields",
-      "User reviews pre-filled form and taps Save (most fields already filled)",
-      "Provide 'Add manually' escape hatch for users who prefer the empty form",
-      "On /items/new: auto-trigger AI analysis when image is uploaded/captured"
+      "Change userId in src/db/schema/documents.ts:28 from uuid to text",
+      "Verify foreign key references users.id correctly",
+      "Run db:push to apply schema change",
+      "Verify no data corruption in existing documents"
     ],
     "acceptanceCriteria": [
-      "Primary 'Add Item' button triggers camera/AI flow, NOT empty form",
-      "Uploading image on /items/new automatically calls Vision API",
-      "Form fields (name, category, value) are populated from AI response",
-      "AI analysis completes in <5 seconds",
-      "User can override any AI-filled field before saving",
-      "'Add manually' option available for users who want empty form",
-      "Works on both dashboard and items list",
-      "Mobile: camera opens directly; Desktop: file picker acceptable"
+      "documents.userId type is text (matching users.id)",
+      "Foreign key constraint works correctly",
+      "Schema passes TypeScript compilation",
+      "Existing document data preserved"
     ],
-    "status": "failed",
-    "attempts": 1,
+    "status": "passed",
+    "attempts": 0,
     "maxAttempts": 2,
     "rejectionNotes": null,
-    "selectedAt": "2026-01-20T15:30:00Z",
-    "startedAt": "2026-01-20T11:32:13-07:00",
-    "completedAt": null,
-    "cycleTimeMinutes": null,
-    "failedAt": "2026-01-20T11:37:13-07:00"
+    "selectedAt": "2026-01-20T16:15:00Z",
+    "startedAt": "2026-01-20T17:57:37-07:00",
+    "completedAt": "2026-01-20T18:00:28-07:00",
+    "cycleTimeMinutes": 3
   },
   "flow": [
     "start",
     "implement",
-    "review",
     "validate",
     "close"
   ],
-  "notes": "Reopened item - previous sprint-106 created QuickCaptureFlow but didn't wire AI to the main /items/new form. Core infrastructure (VisionService) exists and works."
+  "notes": "Critical schema fix - foreign key type mismatch between documents.userId (uuid) and users.id (text)"
 }

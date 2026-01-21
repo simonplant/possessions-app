@@ -1,5 +1,6 @@
 import { pgTable, uuid, text, integer, timestamp, varchar, jsonb } from 'drizzle-orm/pg-core';
 import { items } from './items';
+import { users } from './users';
 import { relations } from 'drizzle-orm';
 
 /**
@@ -25,7 +26,9 @@ export interface OcrExtractedData {
  */
 export const documents = pgTable('documents', {
   id: uuid('id').defaultRandom().primaryKey(),
-  userId: uuid('user_id').notNull(),
+  userId: text('user_id')
+    .notNull()
+    .references(() => users.id, { onDelete: 'cascade' }),
   itemId: uuid('item_id')
     .notNull()
     .references(() => items.id, { onDelete: 'cascade' }),
