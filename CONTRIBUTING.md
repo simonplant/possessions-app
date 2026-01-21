@@ -287,49 +287,41 @@ Stale runs are automatically cancelled when new commits are pushed.
 
 No secrets required for CI - tests use mock API keys.
 
-## aiShore Sprint Orchestrator
+## aiShore Sprint Runner
 
-AI sprint orchestration system with 4 agents.
+Simple AI sprint orchestration.
 
 ### Running Sprints
 
 ```bash
-./aishore/bin/aishore.sh              # Run 1 adaptive sprint
-./aishore/bin/aishore.sh --batch 5    # Run 5 sprints in sequence
-./aishore/bin/aishore.sh --quick      # Fast mode (validation only)
-./aishore/bin/aishore.sh --review     # Force code review
-./aishore/bin/aishore.sh --full       # Full ceremony (design + review)
-./aishore/bin/aishore.sh --groom      # Standalone backlog grooming
-./aishore/bin/product-owner.sh --groom  # Product Owner grooming
-./aishore/bin/architect.sh            # Architecture review
-./aishore/bin/metrics.sh              # Sprint metrics
+./aishore/bin/aishore.sh        # Run 1 sprint
+./aishore/bin/aishore.sh 5      # Run 5 sprints
+./aishore/bin/groom.sh          # Prepare backlog items
+./aishore/bin/metrics.sh        # Sprint metrics
+./aishore/bin/architect.sh      # Architecture review
 ```
 
-### Team (4 Agents)
+### Flow
 
-| Agent             | Responsibility                                        |
-| ----------------- | ----------------------------------------------------- |
-| **Tech Lead**     | Pre-flight, item selection, code review, sprint close |
-| **Developer**     | Feature implementation                                |
-| **Validator**     | Validation, acceptance criteria, backlog updates      |
-| **Product Owner** | User value alignment, backlog grooming                |
+```
+Pick Item → Developer → Validator → Done
+```
 
-### Adaptive Complexity
+### Agents
 
-- **XS/S**: Start → Implement → Validate → Close
-- **M**: Start → Implement → Code Review → Validate → Close
-- **L/XL**: Start → Design → Review → Implement → Code Review → Validate → Close
+| Agent         | Purpose                    |
+| ------------- | -------------------------- |
+| **Developer** | Implements features        |
+| **Validator** | Validates implementations  |
+| **Tech Lead** | Grooms bugs.json           |
 
-### Backlog Structure
+### Backlog
 
-- `aishore/plan/backlog.json` - Active work queue
-- `aishore/plan/bugs.json` - Bug fixes, tech debt
-- `aishore/plan/icebox.json` - Deferred/future ideas
+- `aishore/plan/backlog.json` - Features
+- `aishore/plan/bugs.json` - Tech debt
 - `aishore/plan/archive/sprints.jsonl` - Sprint history
 
-### Logs
-
-Agent run durations logged to `aishore/plan/.logs/agent-runs.log`.
+Items need `readyForSprint: true` to be picked. Use `./groom.sh` to prepare items.
 
 ## Best Practices
 
