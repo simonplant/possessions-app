@@ -38,6 +38,16 @@ global.fetch = mockFetch;
 
 // Import after mocks are set up
 import NewItemPage from '../page';
+import { UserPreferencesProvider } from '@/contexts/UserPreferencesContext';
+
+// Helper to render with required providers
+const renderWithProviders = (ui: React.ReactElement) => {
+  return render(
+    <UserPreferencesProvider>
+      {ui}
+    </UserPreferencesProvider>
+  );
+};
 
 describe('New Item Page - Quick Add from Search (WF-016)', () => {
   beforeEach(() => {
@@ -80,7 +90,7 @@ describe('New Item Page - Quick Add from Search (WF-016)', () => {
     it('pre-fills the name field from URL parameter', async () => {
       mockSearchParams = new URLSearchParams('name=Vintage%20Lamp');
 
-      render(<NewItemPage />);
+      renderWithProviders(<NewItemPage />);
 
       await waitFor(() => {
         const nameInput = screen.getByLabelText(/name/i);
@@ -91,7 +101,7 @@ describe('New Item Page - Quick Add from Search (WF-016)', () => {
     it('shows "Pre-filled from search" helper text', async () => {
       mockSearchParams = new URLSearchParams('name=Coffee%20Table');
 
-      render(<NewItemPage />);
+      renderWithProviders(<NewItemPage />);
 
       await waitFor(() => {
         expect(screen.getByText('Pre-filled from search')).toBeInTheDocument();
@@ -101,7 +111,7 @@ describe('New Item Page - Quick Add from Search (WF-016)', () => {
     it('does not show helper text when name is not pre-filled', async () => {
       mockSearchParams = new URLSearchParams();
 
-      render(<NewItemPage />);
+      renderWithProviders(<NewItemPage />);
 
       await waitFor(() => {
         expect(screen.queryByText('Pre-filled from search')).not.toBeInTheDocument();
@@ -114,7 +124,7 @@ describe('New Item Page - Quick Add from Search (WF-016)', () => {
       const user = userEvent.setup();
       mockSearchParams = new URLSearchParams('name=Lamp');
 
-      render(<NewItemPage />);
+      renderWithProviders(<NewItemPage />);
 
       await waitFor(() => {
         const nameInput = screen.getByLabelText(/name/i);
@@ -134,7 +144,7 @@ describe('New Item Page - Quick Add from Search (WF-016)', () => {
       const user = userEvent.setup();
       mockSearchParams = new URLSearchParams('name=Test%20Item&returnTo=search');
 
-      render(<NewItemPage />);
+      renderWithProviders(<NewItemPage />);
 
       await waitFor(() => {
         expect(screen.getByLabelText(/name/i)).toHaveValue('Test Item');
@@ -152,7 +162,7 @@ describe('New Item Page - Quick Add from Search (WF-016)', () => {
       const user = userEvent.setup();
       mockSearchParams = new URLSearchParams('name=Test%20Item');
 
-      render(<NewItemPage />);
+      renderWithProviders(<NewItemPage />);
 
       await waitFor(() => {
         expect(screen.getByLabelText(/name/i)).toHaveValue('Test Item');
@@ -171,7 +181,7 @@ describe('New Item Page - Quick Add from Search (WF-016)', () => {
     it('cancel button returns to search when returnTo=search', async () => {
       mockSearchParams = new URLSearchParams('name=Test&returnTo=search');
 
-      render(<NewItemPage />);
+      renderWithProviders(<NewItemPage />);
 
       await waitFor(() => {
         const cancelLink = screen.getByRole('link', { name: /cancel/i });
@@ -182,7 +192,7 @@ describe('New Item Page - Quick Add from Search (WF-016)', () => {
     it('cancel button returns to items when returnTo is not search', async () => {
       mockSearchParams = new URLSearchParams('name=Test');
 
-      render(<NewItemPage />);
+      renderWithProviders(<NewItemPage />);
 
       await waitFor(() => {
         const cancelLink = screen.getByRole('link', { name: /cancel/i });
@@ -195,7 +205,7 @@ describe('New Item Page - Quick Add from Search (WF-016)', () => {
     it('handles URL-encoded special characters in name param', async () => {
       mockSearchParams = new URLSearchParams('name=TV%20%26%20Sound%20System');
 
-      render(<NewItemPage />);
+      renderWithProviders(<NewItemPage />);
 
       await waitFor(() => {
         const nameInput = screen.getByLabelText(/name/i);
@@ -206,7 +216,7 @@ describe('New Item Page - Quick Add from Search (WF-016)', () => {
     it('handles quotes in name param', async () => {
       mockSearchParams = new URLSearchParams('name=%22The%20Chair%22');
 
-      render(<NewItemPage />);
+      renderWithProviders(<NewItemPage />);
 
       await waitFor(() => {
         const nameInput = screen.getByLabelText(/name/i);
@@ -219,7 +229,7 @@ describe('New Item Page - Quick Add from Search (WF-016)', () => {
     it('handles empty name parameter gracefully', async () => {
       mockSearchParams = new URLSearchParams('name=&returnTo=search');
 
-      render(<NewItemPage />);
+      renderWithProviders(<NewItemPage />);
 
       await waitFor(() => {
         const nameInput = screen.getByLabelText(/name/i);
@@ -257,7 +267,7 @@ describe('New Item Page - Quick Add from Search (WF-016)', () => {
         return Promise.resolve({ ok: false });
       });
 
-      render(<NewItemPage />);
+      renderWithProviders(<NewItemPage />);
 
       await waitFor(() => {
         expect(screen.getByLabelText(/name/i)).toHaveValue('Test');
@@ -277,7 +287,7 @@ describe('New Item Page - Quick Add from Search (WF-016)', () => {
       const user = userEvent.setup();
       mockSearchParams = new URLSearchParams('name=Vintage%20Lamp&returnTo=search');
 
-      render(<NewItemPage />);
+      renderWithProviders(<NewItemPage />);
 
       await waitFor(() => {
         expect(screen.getByLabelText(/name/i)).toHaveValue('Vintage Lamp');
@@ -327,7 +337,7 @@ describe('New Item Page - Quick Add from Search (WF-016)', () => {
         return Promise.resolve({ ok: false });
       });
 
-      render(<NewItemPage />);
+      renderWithProviders(<NewItemPage />);
 
       await waitFor(() => {
         expect(screen.getByLabelText(/name/i)).toHaveValue('Test');
@@ -365,7 +375,7 @@ describe('New Item Page - Quick Add from Search (WF-016)', () => {
         return Promise.resolve({ ok: false });
       });
 
-      render(<NewItemPage />);
+      renderWithProviders(<NewItemPage />);
 
       await waitFor(() => {
         expect(screen.getByLabelText(/name/i)).toHaveValue('Test');

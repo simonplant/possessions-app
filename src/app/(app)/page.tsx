@@ -21,6 +21,7 @@ import { QuickCaptureWrapper } from '@/components/QuickCaptureWrapper';
 import { SmartAlertsCard } from '@/components/SmartAlertsCard';
 import { EmptyState } from '@/components/EmptyState';
 import { AddItemButton } from '@/components/AddItemButton';
+import { NewUserWelcome } from '@/components/NewUserWelcome';
 
 export default async function Dashboard() {
   const session = await auth();
@@ -157,6 +158,10 @@ export default async function Dashboard() {
 
   // ONBOARD-001: Track if this is a new user (no items = likely onboarding)
   const isNewUser = itemsCount.count === 0;
+
+  // UX-SIMPLE-001: Progressive disclosure - show simplified dashboard for users with few items
+  // Threshold: 20 items = experienced user who benefits from advanced features
+  const showAdvancedDashboard = itemsCount.count >= 20;
 
   return (
     <div className="space-y-8">
@@ -331,7 +336,7 @@ export default async function Dashboard() {
         </CardContent>
       </Card>
 
-      {/* Insights Grid */}
+      {/* Insights Grid - UX-SIMPLE-001: Show simplified or full based on inventory size */}
       {itemsCount.count > 0 && (
         <section aria-label="Inventory insights" className="grid grid-cols-1 gap-6 lg:grid-cols-2 animate-stagger">
           {/* Location Breakdown */}
@@ -422,35 +427,37 @@ export default async function Dashboard() {
             </CardContent>
           </Card>
 
-          {/* State Breakdown */}
-          <Card>
-            <CardHeader>
-              <CardTitle id="state-breakdown-heading">Items by State</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div
-                className="flex flex-wrap gap-2"
-                role="list"
-                aria-labelledby="state-breakdown-heading"
-              >
-                {Object.entries(stateCounts)
-                  .sort((a, b) => b[1] - a[1])
-                  .map(([state, stateCount]) => (
-                    <Badge
-                      key={state}
-                      variant={getStateBadge(state)}
-                      className="text-sm py-1 px-3"
-                      role="listitem"
-                    >
-                      {state.replace('_', ' ').toLowerCase()}: {stateCount}
-                    </Badge>
-                  ))}
-              </div>
-            </CardContent>
-          </Card>
+          {/* UX-SIMPLE-001: State Breakdown - only shown for advanced users */}
+          {showAdvancedDashboard && (
+            <Card>
+              <CardHeader>
+                <CardTitle id="state-breakdown-heading">Items by State</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div
+                  className="flex flex-wrap gap-2"
+                  role="list"
+                  aria-labelledby="state-breakdown-heading"
+                >
+                  {Object.entries(stateCounts)
+                    .sort((a, b) => b[1] - a[1])
+                    .map(([state, stateCount]) => (
+                      <Badge
+                        key={state}
+                        variant={getStateBadge(state)}
+                        className="text-sm py-1 px-3"
+                        role="listitem"
+                      >
+                        {state.replace('_', ' ').toLowerCase()}: {stateCount}
+                      </Badge>
+                    ))}
+                </div>
+              </CardContent>
+            </Card>
+          )}
 
-          {/* Top Categories */}
-          {topCategories.length > 0 && (
+          {/* UX-SIMPLE-001: Top Categories - only shown for advanced users */}
+          {showAdvancedDashboard && topCategories.length > 0 && (
             <Card>
               <CardHeader>
                 <CardTitle id="top-categories-heading">Top Categories</CardTitle>
@@ -544,8 +551,11 @@ export default async function Dashboard() {
         </Card>
       )}
 
-      {/* Empty state */}
-      {itemsCount.count === 0 && (
+      {/* AI-ONBOARD-001: New user welcome with conversational onboarding */}
+      {itemsCount.count === 0 && locationsCount.count === 0 && <NewUserWelcome />}
+
+      {/* Empty state - shown when user has location but no items */}
+      {itemsCount.count === 0 && locationsCount.count > 0 && (
         <Card className="animate-fade-slide-up">
           <EmptyState
             icon="package"

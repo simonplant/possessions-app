@@ -1849,15 +1849,16 @@
         "Works on both dashboard and items list",
         "Mobile: camera opens directly; Desktop: file picker acceptable"
       ],
-      "status": "todo",
-      "passes": false,
-      "readyForSprint": true,
+      "status": "done",
+      "passes": true,
+      "readyForSprint": false,
       "groomedAt": "2026-01-20",
       "groomingNotes": "REOPENED: Sprint-106 implementation created separate QuickCaptureFlow that bypasses the form entirely. The actual /items/new form does NOT auto-populate from photos. Users clicking 'Add Item' still see an empty 15-field form. Core promise of 'photo → AI fills form → confirm' was never delivered. VisionService exists and works, but is not wired to the primary add-item UX.",
       "dependencies": [],
       "useCase": "AI-UX",
       "lastFailedAt": "2026-01-20T11:37:13-07:00",
-      "lastFailureReason": "Max attempts exceeded"
+      "lastFailureReason": "Max attempts exceeded",
+      "completedAt": "2026-01-21T11:46:20-07:00"
     },
     {
       "id": "AI-CAP-002",
@@ -2062,13 +2063,14 @@
         "Alerts are contextual (move alerts only during active move)",
         "Push notifications optional and configurable"
       ],
-      "status": "todo",
-      "readyForSprint": true,
+      "status": "done",
+      "readyForSprint": false,
       "groomedAt": "2026-01-19",
       "groomingNotes": "High priority. App should tell you what needs attention, not make you hunt.",
-      "passes": false,
+      "passes": true,
       "dependencies": [],
-      "useCase": "AI-UX"
+      "useCase": "AI-UX",
+      "completedAt": "2026-01-21T12:52:00-07:00"
     },
     {
       "id": "AI-ASSIST-002",
@@ -2213,13 +2215,14 @@
         "Onboarding completes in <3 minutes",
         "User understands value prop by end"
       ],
-      "status": "todo",
-      "readyForSprint": true,
+      "status": "done",
+      "readyForSprint": false,
       "groomedAt": "2026-01-19",
       "groomingNotes": "High priority. First impression sets the tone for entire experience.",
-      "passes": false,
+      "passes": true,
       "dependencies": [],
-      "useCase": "AI-UX"
+      "useCase": "AI-UX",
+      "completedAt": "2026-01-21T13:00:00-07:00"
     },
     {
       "id": "AI-ENRICH-001",
@@ -2273,13 +2276,14 @@
         "Power users can enable all features",
         "Settings clearly explain each mode"
       ],
-      "status": "todo",
-      "readyForSprint": true,
+      "status": "done",
+      "readyForSprint": false,
       "groomedAt": "2026-01-19",
       "groomingNotes": "High priority. Reduces overwhelming feeling for new users.",
-      "passes": false,
+      "passes": true,
       "dependencies": [],
-      "useCase": "AI-UX"
+      "useCase": "AI-UX",
+      "completedAt": "2026-01-21T13:10:00-07:00"
     },
     {
       "id": "UX-SIMPLE-002",
@@ -2720,7 +2724,7 @@
         "Fall back to standard search if query doesn't match conversational pattern",
         "Add voice input button next to search field"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [],
       "acceptanceCriteria": [
         "Search accepts natural language like 'Where is my passport?'",
@@ -2730,10 +2734,11 @@
         "Mobile-optimized with large touch targets",
         "All code passes TypeScript strict mode"
       ],
-      "status": "todo",
-      "readyForSprint": true,
+      "status": "done",
+      "readyForSprint": false,
       "groomedAt": "2026-01-19",
-      "groomingNotes": "Core PRODUCT.md principle. High priority for AI-first UX."
+      "groomingNotes": "Core PRODUCT.md principle. High priority for AI-first UX.",
+      "completedAt": "2026-01-21T13:17:00-07:00"
     },
     {
       "id": "UX-022",

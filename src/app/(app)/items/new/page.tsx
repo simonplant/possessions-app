@@ -9,12 +9,13 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { ArrowLeft, Upload, X, AlertCircle, ScanBarcode, Zap, Sparkles, Check, Loader2, Wand2 } from 'lucide-react';
+import { ArrowLeft, Upload, X, AlertCircle, ScanBarcode, Zap, Sparkles, Check, Loader2, Wand2, ChevronDown } from 'lucide-react';
 import { BarcodeScanner, type BarcodeScanResult } from '@/components/BarcodeScanner';
 import { TemplatePicker, type TemplateDefaults } from '@/components/TemplatePicker';
 import { VoiceCaptureButton } from '@/components/VoiceCaptureButton';
 import { VoiceConfirmationDialog } from '@/components/VoiceConfirmationDialog';
 import { parseVoiceInput, findMatchingLocation, type ParsedVoiceInput } from '@/lib/voice-input-parser';
+import { useUserPreferences } from '@/contexts/UserPreferencesContext';
 import type { ProductInfo } from '@/services/barcode';
 import type { SpeechRecognitionErrorType } from '@/hooks/useSpeechRecognition';
 import {
@@ -42,14 +43,23 @@ type Container = {
 function NewItemPageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const { powerUserMode } = useUserPreferences();
 
   // Pre-filled name from search (WF-016)
   const prefilledName = searchParams.get('name') || '';
   // Return URL after save (WF-016)
   const returnTo = searchParams.get('returnTo') || '';
+  // AI-CAP-001: Manual mode skips auto AI analysis when user explicitly wants empty form
+  const isManualMode = searchParams.get('mode') === 'manual';
+  // UX-SIMPLE-001: Show advanced fields expanded
+  const showAdvanced = searchParams.get('advanced') === 'true';
 
   const [loading, setLoading] = useState(false);
   const [isOnboarding, setIsOnboarding] = useState(false);
+
+  // UX-SIMPLE-001: Collapsible "More details" section state
+  // Default to expanded for power users or when advanced=true param is set
+  const [moreDetailsOpen, setMoreDetailsOpen] = useState(powerUserMode || showAdvanced);
 
   // ONBOARD-001: Track item creation step
   useEffect(() => {
@@ -527,8 +537,8 @@ function NewItemPageContent() {
       const urls = await Promise.all(uploadPromises);
       setUploadedImages((prev) => [...prev, ...urls]);
 
-      // AI-CAP-001: Auto-trigger AI analysis on first uploaded image
-      if (urls.length > 0 && uploadedImages.length === 0) {
+      // AI-CAP-001: Auto-trigger AI analysis on first uploaded image (skip in manual mode)
+      if (urls.length > 0 && uploadedImages.length === 0 && !isManualMode) {
         analyzeImageWithAI(urls[0]);
       }
     } catch (err) {
@@ -713,6 +723,11 @@ function NewItemPageContent() {
               </div>
             )}
 
+            {/* ========================================
+                UX-SIMPLE-001: ESSENTIAL FIELDS SECTION
+                Default view shows: Name, Photo, Location
+                ======================================== */}
+
             {/* Name */}
             <div className="space-y-2">
               <Label htmlFor="name" className="flex items-center gap-2">
@@ -758,18 +773,6 @@ function NewItemPageContent() {
                   Pre-filled from template &ldquo;{selectedTemplate.name}&rdquo; — typical value ${selectedTemplate.valueRange.typical}
                 </p>
               )}
-            </div>
-
-            {/* Description */}
-            <div className="space-y-2">
-              <Label htmlFor="description">Description</Label>
-              <textarea
-                name="description"
-                id="description"
-                rows={3}
-                className="flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-                placeholder="Add details about this item..."
-              />
             </div>
 
             {/* Images & Barcode Scanner */}
@@ -852,105 +855,7 @@ function NewItemPageContent() {
               )}
             </div>
 
-            {/* Category & Sub-category */}
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div className="space-y-2">
-                <Label htmlFor="category" className="flex items-center gap-2">
-                  Category
-                  {aiFilledFields.category && (
-                    <span className="inline-flex items-center gap-1 text-xs text-green-600 dark:text-green-400 font-normal">
-                      <Wand2 className="h-3 w-3" />
-                      AI detected
-                    </span>
-                  )}
-                </Label>
-                <Input
-                  ref={categoryRef}
-                  type="text"
-                  name="category"
-                  id="category"
-                  placeholder="e.g., Furniture"
-                  className={aiFilledFields.category ? 'border-green-500/50 focus:border-green-500' : ''}
-                  onChange={() => {
-                    if (aiFilledFields.category) {
-                      setAiFilledFields((prev) => {
-                        const { category: _, ...rest } = prev;
-                        return rest;
-                      });
-                    }
-                  }}
-                />
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="subCategory">Sub-category</Label>
-                <Input
-                  ref={subCategoryRef}
-                  type="text"
-                  name="subCategory"
-                  id="subCategory"
-                  placeholder="e.g., Seating"
-                />
-              </div>
-            </div>
-
-            {/* Quantity & Value */}
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div className="space-y-2">
-                <Label htmlFor="quantity">Quantity</Label>
-                <Input type="number" name="quantity" id="quantity" min="1" defaultValue="1" />
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="value" className="flex items-center gap-2">
-                  Value ($)
-                  {aiFilledFields.value && (
-                    <span className="inline-flex items-center gap-1 text-xs text-green-600 dark:text-green-400 font-normal">
-                      <Wand2 className="h-3 w-3" />
-                      AI estimated
-                    </span>
-                  )}
-                </Label>
-                <Input
-                  ref={valueRef}
-                  type="number"
-                  name="value"
-                  id="value"
-                  min="0"
-                  step="0.01"
-                  placeholder="0.00"
-                  className={aiFilledFields.value ? 'border-green-500/50 focus:border-green-500' : ''}
-                  onChange={() => {
-                    if (aiFilledFields.value) {
-                      setAiFilledFields((prev) => {
-                        const { value: _, ...rest } = prev;
-                        return rest;
-                      });
-                    }
-                  }}
-                />
-              </div>
-            </div>
-
-            {/* State */}
-            <div className="space-y-2">
-              <Label htmlFor="state">State</Label>
-              <select
-                name="state"
-                id="state"
-                defaultValue="ACTIVE"
-                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-              >
-                <option value="ACTIVE">Active</option>
-                <option value="STORED">Stored</option>
-                <option value="PACKED">Packed</option>
-                <option value="IN_TRANSIT">In Transit</option>
-                <option value="LOANED">Loaned</option>
-                <option value="UNKNOWN">Unknown</option>
-              </select>
-            </div>
-
-            {/* Location Assignment */}
+            {/* Location Assignment - Part of Essential Fields */}
             <div className="space-y-4">
               <Label>Location</Label>
 
@@ -1031,50 +936,184 @@ function NewItemPageContent() {
                 </div>
               </div>
 
-              {/* Container */}
-              <div className="p-4 bg-purple-500/5 rounded-lg border-l-4 border-purple-500">
-                <p className="text-xs font-medium text-muted-foreground mb-3">Container</p>
-                <div className="space-y-2">
-                  <Label htmlFor="containerId">Container</Label>
-                  <select
-                    name="containerId"
-                    id="containerId"
-                    value={selectedContainer}
-                    onChange={(e) => setSelectedContainer(e.target.value)}
-                    className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-                  >
-                    <option value="">None</option>
-                    {containers.map((container) => (
-                      <option key={container.id} value={container.id}>
-                        {container.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
-              {/* Custom Location */}
-              <div className="space-y-2">
-                <Label htmlFor="customLocation">Custom Location (Optional)</Label>
-                <Input
-                  type="text"
-                  name="customLocation"
-                  id="customLocation"
-                  placeholder="e.g., Top shelf, Back corner"
-                />
-              </div>
             </div>
 
-            {/* Notes */}
-            <div className="space-y-2">
-              <Label htmlFor="notes">Notes</Label>
-              <textarea
-                name="notes"
-                id="notes"
-                rows={3}
-                className="flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-                placeholder="Additional notes..."
-              />
+            {/* ========================================
+                UX-SIMPLE-001: MORE DETAILS SECTION
+                Collapsible section for advanced fields
+                ======================================== */}
+            <div className="border rounded-lg">
+              <button
+                type="button"
+                onClick={() => setMoreDetailsOpen(!moreDetailsOpen)}
+                className="flex w-full items-center justify-between px-4 py-3 text-sm font-medium hover:bg-accent/50 transition-colors rounded-t-lg"
+                aria-expanded={moreDetailsOpen}
+              >
+                <span>More details</span>
+                <ChevronDown
+                  className={`h-4 w-4 transition-transform duration-200 ${moreDetailsOpen ? 'rotate-180' : ''}`}
+                />
+              </button>
+              <div
+                className={`overflow-hidden transition-all duration-200 ${moreDetailsOpen ? 'max-h-[2000px] opacity-100' : 'max-h-0 opacity-0'}`}
+              >
+                <div className="px-4 pb-4 pt-2 space-y-6">
+                  {/* Description */}
+                  <div className="space-y-2">
+                    <Label htmlFor="description">Description</Label>
+                    <textarea
+                      name="description"
+                      id="description"
+                      rows={3}
+                      className="flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                      placeholder="Add details about this item..."
+                    />
+                  </div>
+
+                  {/* Category & Sub-category */}
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div className="space-y-2">
+                      <Label htmlFor="category" className="flex items-center gap-2">
+                        Category
+                        {aiFilledFields.category && (
+                          <span className="inline-flex items-center gap-1 text-xs text-green-600 dark:text-green-400 font-normal">
+                            <Wand2 className="h-3 w-3" />
+                            AI detected
+                          </span>
+                        )}
+                      </Label>
+                      <Input
+                        ref={categoryRef}
+                        type="text"
+                        name="category"
+                        id="category"
+                        placeholder="e.g., Furniture"
+                        className={aiFilledFields.category ? 'border-green-500/50 focus:border-green-500' : ''}
+                        onChange={() => {
+                          if (aiFilledFields.category) {
+                            setAiFilledFields((prev) => {
+                              const { category: _, ...rest } = prev;
+                              return rest;
+                            });
+                          }
+                        }}
+                      />
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label htmlFor="subCategory">Sub-category</Label>
+                      <Input
+                        ref={subCategoryRef}
+                        type="text"
+                        name="subCategory"
+                        id="subCategory"
+                        placeholder="e.g., Seating"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Quantity & Value */}
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div className="space-y-2">
+                      <Label htmlFor="quantity">Quantity</Label>
+                      <Input type="number" name="quantity" id="quantity" min="1" defaultValue="1" />
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label htmlFor="value" className="flex items-center gap-2">
+                        Value ($)
+                        {aiFilledFields.value && (
+                          <span className="inline-flex items-center gap-1 text-xs text-green-600 dark:text-green-400 font-normal">
+                            <Wand2 className="h-3 w-3" />
+                            AI estimated
+                          </span>
+                        )}
+                      </Label>
+                      <Input
+                        ref={valueRef}
+                        type="number"
+                        name="value"
+                        id="value"
+                        min="0"
+                        step="0.01"
+                        placeholder="0.00"
+                        className={aiFilledFields.value ? 'border-green-500/50 focus:border-green-500' : ''}
+                        onChange={() => {
+                          if (aiFilledFields.value) {
+                            setAiFilledFields((prev) => {
+                              const { value: _, ...rest } = prev;
+                              return rest;
+                            });
+                          }
+                        }}
+                      />
+                    </div>
+                  </div>
+
+                  {/* State */}
+                  <div className="space-y-2">
+                    <Label htmlFor="state">State</Label>
+                    <select
+                      name="state"
+                      id="state"
+                      defaultValue="ACTIVE"
+                      className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                    >
+                      <option value="ACTIVE">Active</option>
+                      <option value="STORED">Stored</option>
+                      <option value="PACKED">Packed</option>
+                      <option value="IN_TRANSIT">In Transit</option>
+                      <option value="LOANED">Loaned</option>
+                      <option value="UNKNOWN">Unknown</option>
+                    </select>
+                  </div>
+
+                  {/* Container */}
+                  <div className="p-4 bg-purple-500/5 rounded-lg border-l-4 border-purple-500">
+                    <p className="text-xs font-medium text-muted-foreground mb-3">Container</p>
+                    <div className="space-y-2">
+                      <Label htmlFor="containerId">Container</Label>
+                      <select
+                        name="containerId"
+                        id="containerId"
+                        value={selectedContainer}
+                        onChange={(e) => setSelectedContainer(e.target.value)}
+                        className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                      >
+                        <option value="">None</option>
+                        {containers.map((container) => (
+                          <option key={container.id} value={container.id}>
+                            {container.name}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+
+                  {/* Custom Location */}
+                  <div className="space-y-2">
+                    <Label htmlFor="customLocation">Custom Location (Optional)</Label>
+                    <Input
+                      type="text"
+                      name="customLocation"
+                      id="customLocation"
+                      placeholder="e.g., Top shelf, Back corner"
+                    />
+                  </div>
+
+                  {/* Notes */}
+                  <div className="space-y-2">
+                    <Label htmlFor="notes">Notes</Label>
+                    <textarea
+                      name="notes"
+                      id="notes"
+                      rows={3}
+                      className="flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                      placeholder="Additional notes..."
+                    />
+                  </div>
+                </div>
+              </div>
             </div>
 
             {/* Actions */}

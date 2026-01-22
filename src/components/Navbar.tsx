@@ -16,6 +16,8 @@ import {
   LogOut,
   Menu,
   Keyboard,
+  Search,
+  MoreHorizontal,
 } from 'lucide-react';
 import { SyncStatusIndicator } from '@/components/SyncStatusIndicator';
 import { PendingActionsBadge } from '@/components/PendingActionsBadge';
@@ -27,10 +29,12 @@ import {
   DropdownMenuSeparator,
 } from '@/components/ui/dropdown-menu';
 import { useKeyboardShortcutsContext } from '@/contexts/KeyboardShortcutsContext';
+import { useUserPreferences } from '@/contexts/UserPreferencesContext';
 
 export function Navbar({ user }: { user?: { name?: string | null; email?: string | null } }) {
   const pathname = usePathname();
   const { openHelp } = useKeyboardShortcutsContext();
+  const { powerUserMode } = useUserPreferences();
 
   const isActive = (path: string) => {
     if (path.startsWith('/analytics')) {
@@ -39,19 +43,40 @@ export function Navbar({ user }: { user?: { name?: string | null; email?: string
     if (path.startsWith('/insurance')) {
       return pathname?.startsWith('/insurance');
     }
+    if (path.startsWith('/moves')) {
+      return pathname?.startsWith('/moves');
+    }
+    if (path.startsWith('/chat')) {
+      return pathname?.startsWith('/chat');
+    }
+    if (path.startsWith('/containers')) {
+      return pathname?.startsWith('/containers');
+    }
     return pathname === path;
   };
 
-  const navItems = [
+  // UX-SIMPLE-001: Primary nav items shown in main bar (5 max)
+  const primaryNavItems = [
     { href: '/', label: 'Dashboard', icon: Home },
     { href: '/items', label: 'Items', icon: Package },
     { href: '/locations', label: 'Locations', icon: Building2 },
+    { href: '/search', label: 'Search', icon: Search },
+  ];
+
+  // UX-SIMPLE-001: Advanced nav items shown in "More" dropdown
+  const moreNavItems = [
     { href: '/containers', label: 'Containers', icon: Archive },
     { href: '/moves', label: 'Moves', icon: Truck },
     { href: '/insurance', label: 'Insurance', icon: Shield },
     { href: '/chat', label: 'Chat', icon: MessageSquare },
     { href: '/analytics/costs', label: 'Analytics', icon: BarChart3 },
   ];
+
+  // For mobile menu - show all items
+  const allNavItems = [...primaryNavItems, ...moreNavItems];
+
+  // Check if any "More" item is currently active
+  const isMoreActive = moreNavItems.some((item) => isActive(item.href));
 
   return (
     <nav
@@ -76,7 +101,8 @@ export function Navbar({ user }: { user?: { name?: string | null; email?: string
               role="menubar"
               aria-label="Main menu"
             >
-              {navItems.map((item) => {
+              {/* UX-SIMPLE-001: Primary navigation items */}
+              {primaryNavItems.map((item) => {
                 const Icon = item.icon;
                 const active = isActive(item.href);
                 return (
@@ -96,6 +122,67 @@ export function Navbar({ user }: { user?: { name?: string | null; email?: string
                   </Link>
                 );
               })}
+
+              {/* UX-SIMPLE-001: Power users see all nav items inline */}
+              {powerUserMode ? (
+                // Power user mode: show all items inline
+                moreNavItems.map((item) => {
+                  const Icon = item.icon;
+                  const active = isActive(item.href);
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      role="menuitem"
+                      aria-current={active ? 'page' : undefined}
+                      className={`flex items-center gap-2 px-3 py-2 text-sm font-medium rounded-md transition-colors min-h-[44px] ${
+                        active
+                          ? 'bg-accent text-accent-foreground'
+                          : 'text-muted-foreground hover:text-foreground hover:bg-accent/50'
+                      }`}
+                    >
+                      <Icon className="h-4 w-4" aria-hidden="true" />
+                      {item.label}
+                    </Link>
+                  );
+                })
+              ) : (
+                // Simplified mode: show "More" dropdown
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <button
+                      role="menuitem"
+                      aria-haspopup="true"
+                      className={`flex items-center gap-2 px-3 py-2 text-sm font-medium rounded-md transition-colors min-h-[44px] ${
+                        isMoreActive
+                          ? 'bg-accent text-accent-foreground'
+                          : 'text-muted-foreground hover:text-foreground hover:bg-accent/50'
+                      }`}
+                    >
+                      <MoreHorizontal className="h-4 w-4" aria-hidden="true" />
+                      More
+                    </button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="start" className="w-48">
+                    {moreNavItems.map((item) => {
+                      const Icon = item.icon;
+                      const active = isActive(item.href);
+                      return (
+                        <DropdownMenuItem key={item.href} asChild>
+                          <Link
+                            href={item.href}
+                            className="flex items-center gap-2"
+                            aria-current={active ? 'page' : undefined}
+                          >
+                            <Icon className="h-4 w-4" aria-hidden="true" />
+                            {item.label}
+                          </Link>
+                        </DropdownMenuItem>
+                      );
+                    })}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              )}
             </div>
           </div>
 
@@ -153,7 +240,7 @@ export function Navbar({ user }: { user?: { name?: string | null; email?: string
                     role="menu"
                     aria-label="Navigation menu"
                   >
-                    {navItems.map((item) => {
+                    {allNavItems.map((item) => {
                       const Icon = item.icon;
                       const active = isActive(item.href);
                       return (

@@ -257,6 +257,12 @@ export function QuickCaptureFlow({
     onClose();
   }, [router, savedItemId, onClose]);
 
+  // AI-CAP-001: "Add manually" escape hatch for users who prefer the empty form
+  const handleAddManually = useCallback(() => {
+    router.push('/items/new?mode=manual');
+    onClose();
+  }, [router, onClose]);
+
   const handleAddAnother = useCallback(() => {
     // Reset for batch mode
     setCapturedImage(null);
@@ -310,6 +316,16 @@ export function QuickCaptureFlow({
               Open Camera
             </Button>
             {error && <p className="text-sm text-destructive">{error}</p>}
+            {/* AI-CAP-001: Add manually escape hatch */}
+            <div className="pt-2">
+              <button
+                type="button"
+                onClick={handleAddManually}
+                className="text-sm text-muted-foreground hover:text-foreground underline-offset-4 hover:underline transition-colors"
+              >
+                or add manually without photo
+              </button>
+            </div>
           </div>
         )}
 

@@ -24,6 +24,7 @@ import {
   Lock,
   Accessibility,
   Monitor,
+  Zap,
 } from 'lucide-react';
 import Link from 'next/link';
 import { useSession, signOut } from 'next-auth/react';
@@ -50,6 +51,7 @@ import { useLocalMode } from '@/contexts/LocalModeContext';
 import { getSyncService, getSyncState, type SyncState } from '@/services/sync';
 import { useBiometric } from '@/contexts/BiometricContext';
 import { useReducedMotion } from '@/contexts/ReducedMotionContext';
+import { useUserPreferences } from '@/contexts/UserPreferencesContext';
 
 /**
  * Settings Page
@@ -367,6 +369,9 @@ export default function SettingsPage() {
 
       {/* Accessibility Section - A11-006: Reduced Motion Mode */}
       <AccessibilitySection />
+
+      {/* UX-SIMPLE-001: User Mode Section - Power User vs Simplified */}
+      <UserModeSection />
 
       {/* Backup / Sync Section */}
       <Card>
@@ -1126,6 +1131,94 @@ function AccessibilitySection() {
               ? 'Animations are always reduced, regardless of system settings.'
               : 'Animations are always enabled, regardless of system settings.'}
         </p>
+      </CardContent>
+    </Card>
+  );
+}
+
+/**
+ * User Mode Section Component
+ *
+ * UX-SIMPLE-001: Hide complexity - Show advanced features only when needed
+ *
+ * Allows users to toggle between:
+ * - Simplified mode (default): Progressive disclosure, essential features visible
+ * - Power user mode: All features visible, full navigation
+ */
+function UserModeSection() {
+  const { powerUserMode, togglePowerUserMode } = useUserPreferences();
+
+  return (
+    <Card>
+      <CardHeader>
+        <div className="flex items-center gap-3">
+          <Zap className="h-5 w-5 text-primary" />
+          <div>
+            <CardTitle>Interface Mode</CardTitle>
+            <CardDescription>Choose between simplified or full-featured interface</CardDescription>
+          </div>
+        </div>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        {/* Mode Toggle */}
+        <div className="flex items-center justify-between p-3 bg-muted rounded-lg">
+          <div className="flex items-center gap-3">
+            <Zap className="h-5 w-5 text-primary" />
+            <div>
+              <p className="font-medium">Power user mode</p>
+              <p className="text-sm text-muted-foreground">
+                Show all features and advanced options
+              </p>
+            </div>
+          </div>
+          <Button
+            variant={powerUserMode ? 'default' : 'outline'}
+            size="sm"
+            onClick={togglePowerUserMode}
+            className="min-h-[44px]"
+            aria-label={powerUserMode ? 'Disable power user mode' : 'Enable power user mode'}
+          >
+            {powerUserMode ? (
+              <>
+                <Check className="h-4 w-4 mr-2" />
+                On
+              </>
+            ) : (
+              'Off'
+            )}
+          </Button>
+        </div>
+
+        {/* Mode explanation */}
+        <div className="space-y-2 text-sm text-muted-foreground">
+          {powerUserMode ? (
+            <>
+              <p className="flex items-start gap-2">
+                <Check className="h-4 w-4 text-primary shrink-0 mt-0.5" />
+                <span>All navigation items shown in the top bar</span>
+              </p>
+              <p className="flex items-start gap-2">
+                <Check className="h-4 w-4 text-primary shrink-0 mt-0.5" />
+                <span>Advanced form fields expanded by default</span>
+              </p>
+              <p className="flex items-start gap-2">
+                <Check className="h-4 w-4 text-primary shrink-0 mt-0.5" />
+                <span>Full dashboard with all statistics visible</span>
+              </p>
+            </>
+          ) : (
+            <>
+              <p>
+                <strong>Simplified mode</strong> shows essential features first. Advanced options are
+                available in collapsible sections and the &quot;More&quot; menu.
+              </p>
+              <p>
+                As your inventory grows, more features will automatically become visible. Enable
+                power user mode to see everything at once.
+              </p>
+            </>
+          )}
+        </div>
       </CardContent>
     </Card>
   );

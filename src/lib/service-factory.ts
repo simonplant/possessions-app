@@ -50,6 +50,7 @@ import {
 import { ItemTemplateService } from '@/services/item-template';
 import { LocationSuggestionService } from '@/services/location-suggestion';
 import { ItemShareService } from '@/services/item-share';
+import { AlertService } from '@/services/alert';
 
 /**
  * Service Factory
@@ -269,5 +270,9 @@ export class ServiceFactory {
 
   getItemShareService(): ItemShareService {
     return new ItemShareService(this.database);
+  }
+
+  getAlertService(): AlertService {
+    return new AlertService(this.database);
   }
 }

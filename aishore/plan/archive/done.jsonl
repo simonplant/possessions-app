@@ -172,3 +172,8 @@
 {"id":"CONTAINER-002","category":"capture","description":"Container external photo - Capture sealed container appearance","completedAt":"2026-01-19T17:11:56Z","source":"backlog"}
 {"id":"SEC-013","category":"security","description":"Remove version info from unauthenticated /api/health","completedAt":"2026-01-19T17:12:04Z","source":"bugs"}
 {"id":"SEC-015","category":"security","description":"Add UUID validation on query parameters","completedAt":"2026-01-19T17:12:04Z","source":"bugs"}
+{"id":"AI-CAP-001","category":"ai-capture","description":"One-tap AI capture - Photo to complete item in 10 seconds","completedAt":"2026-01-21T18:46:20Z","source":"backlog"}
+{"id":"AI-ASSIST-001","category":"ai-assist","description":"Proactive AI alerts - Smart notifications about your inventory","completedAt":"2026-01-21T19:52:00Z","source":"backlog"}
+{"id":"AI-ONBOARD-001","category":"ai-onboarding","description":"AI onboarding - Conversational setup with smart defaults","completedAt":"2026-01-21T20:00:00Z","source":"backlog"}
+{"id":"UX-SIMPLE-001","category":"ux","description":"Hide complexity - Show advanced features only when needed","completedAt":"2026-01-21T20:10:00Z","source":"backlog"}
+{"id":"UX-021","category":"ux","description":"Conversational search - Natural language Where is my X? queries","completedAt":"2026-01-21T20:17:00Z","source":"backlog"}

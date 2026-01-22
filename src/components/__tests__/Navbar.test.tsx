@@ -6,6 +6,7 @@ import { render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { Navbar } from '../Navbar';
 import { KeyboardShortcutsProvider } from '@/contexts/KeyboardShortcutsContext';
+import { UserPreferencesProvider } from '@/contexts/UserPreferencesContext';
 
 // Mock next/navigation
 jest.mock('next/navigation', () => ({
@@ -31,7 +32,11 @@ import { usePathname } from 'next/navigation';
 
 // Wrapper to provide required context
 const renderWithContext = (ui: React.ReactElement) => {
-  return render(<KeyboardShortcutsProvider>{ui}</KeyboardShortcutsProvider>);
+  return render(
+    <UserPreferencesProvider>
+      <KeyboardShortcutsProvider>{ui}</KeyboardShortcutsProvider>
+    </UserPreferencesProvider>
+  );
 };
 
 const mockUsePathname = usePathname as jest.Mock;
@@ -101,18 +106,21 @@ describe('Navbar', () => {
       expect(itemsLink).not.toHaveAttribute('aria-current');
     });
 
-    it('handles nested analytics paths', () => {
+    // UX-SIMPLE-001: Analytics is in "More" menu - the "More" button shows active state
+    it('handles nested analytics paths by highlighting More menu', () => {
       mockUsePathname.mockReturnValue('/analytics/costs');
       renderWithContext(<Navbar user={mockUser} />);
-      const analyticsLink = screen.getByRole('menuitem', { name: /Analytics/i });
-      expect(analyticsLink).toHaveAttribute('aria-current', 'page');
+      const moreButton = screen.getByRole('menuitem', { name: /More/i });
+      // More button has active styling when any of its items are active
+      expect(moreButton).toHaveClass('bg-accent');
     });
 
-    it('handles nested insurance paths', () => {
+    // UX-SIMPLE-001: Insurance is in "More" menu - the "More" button shows active state
+    it('handles nested insurance paths by highlighting More menu', () => {
       mockUsePathname.mockReturnValue('/insurance/policies');
       renderWithContext(<Navbar user={mockUser} />);
-      const insuranceLink = screen.getByRole('menuitem', { name: /Insurance/i });
-      expect(insuranceLink).toHaveAttribute('aria-current', 'page');
+      const moreButton = screen.getByRole('menuitem', { name: /More/i });
+      expect(moreButton).toHaveClass('bg-accent');
     });
   });
 
@@ -184,21 +192,21 @@ describe('Navbar', () => {
   });
 
   describe('All Navigation Items Present', () => {
-    it('renders all 8 navigation items', () => {
+    // UX-SIMPLE-001: In simplified mode, only primary items + "More" are shown
+    it('renders primary navigation items and More menu', () => {
       renderWithContext(<Navbar user={mockUser} />);
-      const expectedItems = [
+      // Primary navigation items visible in simplified mode
+      const primaryItems = [
         'Dashboard',
         'Items',
         'Locations',
-        'Containers',
-        'Moves',
-        'Insurance',
-        'Chat',
-        'Analytics',
+        'Search',
       ];
-      expectedItems.forEach((label) => {
+      primaryItems.forEach((label) => {
         expect(screen.getByRole('menuitem', { name: new RegExp(label, 'i') })).toBeInTheDocument();
       });
+      // "More" button for additional items
+      expect(screen.getByRole('menuitem', { name: /More/i })).toBeInTheDocument();
     });
   });
 

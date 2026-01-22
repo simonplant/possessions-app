@@ -1,35 +1,30 @@
 {
-  "sprintId": "sprint-1769018115",
-  "startedAt": "2026-01-21T10:55:15-07:00",
+  "sprintId": "sprint-1769027975",
+  "startedAt": "2026-01-21T13:39:35-07:00",
   "status": "completed",
-  "completedAt": "2026-01-21T12:30:00-07:00",
   "item": {
-    "id": "D5-001",
-    "title": "D5: Single item share - Proof for buyer/insurer",
-    "sourceBacklog": "backlog.json",
+    "id": "UX-021",
+    "title": "Conversational search - Natural language 'Where is my X?' queries",
+    "sourceBacklog": "",
     "steps": [
-      "Add 'Share' action to item detail",
-      "Generate shareable PDF for single item",
-      "Include photos, details, timestamp",
-      "Create shareable link (optional, time-limited)",
-      "Track share events in history"
+      "Add conversational search input on search page with placeholder 'Where is my passport?'",
+      "Parse natural language queries to extract item name/description",
+      "Use existing ChatService for query interpretation",
+      "Return results with location context ('Your passport is in Office → Desk Drawer')",
+      "Fall back to standard search if query doesn't match conversational pattern",
+      "Add voice input button next to search field"
     ],
     "acceptanceCriteria": [
-      "Serial number field added to item detail",
-      "Model number field captures product model",
-      "Purchase date picker and price fields available",
-      "Warranty expiration date calculates or enters manually",
-      "Custom fields support user-defined attributes",
-      "Extended data exports in CSV and PDF reports",
-      "Export includes all user data for the selected scope",
-      "Large exports (>1000 items) show progress indicator",
-      "Export file is downloadable on mobile and desktop",
-      "Unit test coverage meets minimum 80% for new code",
-      "Export format validated against schema in tests",
-      "All code passes TypeScript strict mode without errors",
-      "Large dataset export tested (1000+ items)"
+      "Search accepts natural language like 'Where is my passport?'",
+      "Results show item with full location path",
+      "Voice input button triggers speech recognition",
+      "Standard keyword search still works",
+      "Mobile-optimized with large touch targets",
+      "All code passes TypeScript strict mode"
     ],
-    "startedAt": "2026-01-21T10:55:15-07:00",
-    "completedAt": "2026-01-21T12:30:00-07:00"
-  }
+    "startedAt": "2026-01-21T13:39:35-07:00",
+    "status": "passed",
+    "completedAt": "2026-01-21T13:46:03-07:00"
+  },
+  "completedAt": "2026-01-21T13:46:03-07:00"
 }

@@ -112,6 +112,18 @@ jest.mock('@/contexts/ReducedMotionContext', () => ({
   }),
 }));
 
+// Mock UserPreferencesContext - UX-SIMPLE-001
+jest.mock('@/contexts/UserPreferencesContext', () => ({
+  useUserPreferences: () => ({
+    powerUserMode: false,
+    hasSetPreference: false,
+    enablePowerUserMode: jest.fn(),
+    disablePowerUserMode: jest.fn(),
+    togglePowerUserMode: jest.fn(),
+    shouldShowAdvancedFeatures: jest.fn(() => false),
+  }),
+}));
+
 // Mock localStorage
 const mockLocalStorage = (() => {
   let store: Record<string, string> = {};
