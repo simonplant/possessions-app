@@ -430,8 +430,9 @@ aiShore is an AI sprint runner. Simple and reliable.
 
 ```bash
 # Sprint Execution
-./aishore/bin/aishore.sh        # Run 1 sprint
-./aishore/bin/aishore.sh 5      # Run 5 sprints
+./aishore/bin/aishore.sh                   # Run 1 sprint (prompt for commit)
+./aishore/bin/aishore.sh 5                 # Run 5 sprints (no commits)
+./aishore/bin/aishore.sh --auto-commit 5   # Run 5 sprints with auto-commit
 
 # Backlog Grooming
 ./aishore/bin/groom.sh          # Tech Lead grooms bugs.json

@@ -176,7 +176,7 @@
         "Show permission indicator on shared items",
         "Allow revoking permissions"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "DATA-004"
       ],
@@ -195,10 +195,11 @@
         "All code passes TypeScript strict mode without errors",
         "Unauthorized access returns 403 with appropriate message"
       ],
-      "status": "todo",
-      "readyForSprint": true,
+      "status": "done",
+      "readyForSprint": false,
       "groomedAt": "2026-01-21",
-      "groomingNotes": "Ready for sprint. DATA-004 now complete."
+      "groomingNotes": "Ready for sprint. DATA-004 now complete.",
+      "completedAt": "2026-01-21T19:45:00-07:00"
     },
     {
       "id": "I2-001",

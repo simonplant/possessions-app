@@ -1,12 +1,18 @@
 #!/bin/bash
-set -e
 
 # aishore.sh - Simplified sprint runner
 #
-# Usage: ./aishore.sh [count]
+# Usage: ./aishore.sh [options] [count]
 #   count: number of sprints to run (default: 1)
 #
-# Example: ./aishore.sh 5   # runs 5 sprints
+# Options:
+#   --auto-commit    Automatically commit after each successful sprint
+#   -h, --help       Show help
+#
+# Examples:
+#   ./aishore.sh              # Run 1 sprint, prompt for commit
+#   ./aishore.sh 5            # Run 5 sprints, no commits
+#   ./aishore.sh --auto-commit 5   # Run 5 sprints, auto-commit each
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 AISHORE_ROOT="$(dirname "$SCRIPT_DIR")"
@@ -37,7 +43,10 @@ error()    { echo -e "${RED}✗${NC} $1"; }
 pick_item() {
     # Find highest priority ready item from backlog.json or bugs.json
     # Priority order: must (0) > should (1) > could (2) > future (3)
+    #
+    # FIX: Write source to temp file to avoid subshell variable loss
     local item_json
+    local source_file="$STATUS_DIR/.item_source"
 
     # Try backlog.json first
     item_json=$(jq -r '
@@ -50,7 +59,7 @@ pick_item() {
     ' "$PLAN_DIR/backlog.json" 2>/dev/null)
 
     if [[ -n "$item_json" && "$item_json" != "null" ]]; then
-        ITEM_SOURCE="backlog.json"
+        echo "backlog.json" > "$source_file"
         echo "$item_json"
         return 0
     fi
@@ -66,12 +75,22 @@ pick_item() {
     ' "$PLAN_DIR/bugs.json" 2>/dev/null)
 
     if [[ -n "$item_json" && "$item_json" != "null" ]]; then
-        ITEM_SOURCE="bugs.json"
+        echo "bugs.json" > "$source_file"
         echo "$item_json"
         return 0
     fi
 
     return 1
+}
+
+# Read the item source after pick_item (avoids subshell variable loss)
+get_item_source() {
+    local source_file="$STATUS_DIR/.item_source"
+    if [[ -f "$source_file" ]]; then
+        cat "$source_file"
+    else
+        echo ""
+    fi
 }
 
 # ============================================================================
@@ -80,6 +99,7 @@ pick_item() {
 
 create_sprint() {
     local item_json="$1"
+    local source="$2"
     local item_id=$(echo "$item_json" | jq -r '.id')
     local title=$(echo "$item_json" | jq -r '.title // .description')
     local sprint_num=$(date +%s)
@@ -92,7 +112,7 @@ create_sprint() {
   "item": {
     "id": "$item_id",
     "title": $(echo "$title" | jq -R .),
-    "sourceBacklog": "$ITEM_SOURCE",
+    "sourceBacklog": "$source",
     "steps": $(echo "$item_json" | jq '.steps // []'),
     "acceptanceCriteria": $(echo "$item_json" | jq '.acceptanceCriteria // []'),
     "startedAt": "$(date -Iseconds)"
@@ -109,15 +129,27 @@ mark_complete() {
     local source="$2"
     local now=$(date -Iseconds)
 
+    # Validate source is not empty
+    if [[ -z "$source" ]]; then
+        error "Cannot mark complete: source backlog is empty"
+        return 1
+    fi
+
     # Update source backlog
     local tmp=$(mktemp)
-    jq --arg id "$item_id" --arg ts "$now" '
-        (.items[] | select(.id == $id)) |= . + {passes: true, status: "done", completedAt: $ts}
-    ' "$PLAN_DIR/$source" > "$tmp" && mv "$tmp" "$PLAN_DIR/$source"
+    if jq --arg id "$item_id" --arg ts "$now" '
+        (.items[] | select(.id == $id)) |= . + {passes: true, status: "done", readyForSprint: false, completedAt: $ts}
+    ' "$PLAN_DIR/$source" > "$tmp" 2>/dev/null; then
+        mv "$tmp" "$PLAN_DIR/$source"
+    else
+        rm -f "$tmp"
+        error "Failed to update $source"
+        return 1
+    fi
 
     # Update sprint.json
     tmp=$(mktemp)
-    jq --arg ts "$now" '.status = "completed" | .completedAt = $ts | .item.completedAt = $ts' \
+    jq --arg ts "$now" '.status = "completed" | .completedAt = $ts | .item.status = "passed" | .item.completedAt = $ts' \
         "$PLAN_DIR/sprint.json" > "$tmp" && mv "$tmp" "$PLAN_DIR/sprint.json"
 
     # Append to archive
@@ -136,15 +168,22 @@ EOF
 # AGENT EXECUTION
 # ============================================================================
 
+# Track completion state
+AGENT_COMPLETED_NORMALLY=false
+
 run_agent() {
     local agent_name="$1"
     local mode="$2"
 
     local prompt_file="$AGENTS_DIR/${agent_name}.md"
-    [[ ! -f "$prompt_file" ]] && { error "Agent not found: $agent_name"; return 1; }
+    if [[ ! -f "$prompt_file" ]]; then
+        error "Agent not found: $agent_name"
+        return 1
+    fi
 
-    # Clear previous result
+    # Clear previous result and state
     rm -f "$STATUS_DIR/result.json"
+    AGENT_COMPLETED_NORMALLY=false
 
     # Build prompt with mode
     local prompt=$(cat "$prompt_file")
@@ -183,20 +222,22 @@ $prompt" &
 
     local agent_pid=$!
 
-    # Wait for completion (check result.json every 5s, timeout after 10min)
+    # Wait for completion (check result.json every 5s, timeout after 1 hour)
     local timeout=3600
     local elapsed=0
 
     while [[ $elapsed -lt $timeout ]]; do
-        # Check if agent exited
+        # Check if agent exited on its own
         if ! kill -0 "$agent_pid" 2>/dev/null; then
+            AGENT_COMPLETED_NORMALLY=true
             break
         fi
 
-        # Check for result file
+        # Check for result file (agent signaled completion)
         if [[ -f "$STATUS_DIR/result.json" ]]; then
             # Give agent a moment to finish writing
             sleep 2
+            AGENT_COMPLETED_NORMALLY=true
             break
         fi
 
@@ -204,12 +245,13 @@ $prompt" &
         elapsed=$((elapsed + 5))
     done
 
-    # Kill if still running
+    # Kill if still running (actual timeout)
     if kill -0 "$agent_pid" 2>/dev/null; then
-        warn "Agent timed out, killing..."
+        warn "Agent timed out after ${timeout}s, killing..."
         kill -TERM -"$agent_pid" 2>/dev/null || kill -TERM "$agent_pid" 2>/dev/null
         sleep 2
         kill -KILL -"$agent_pid" 2>/dev/null || true
+        AGENT_COMPLETED_NORMALLY=false
     fi
 
     wait "$agent_pid" 2>/dev/null || true
@@ -238,11 +280,87 @@ check_result() {
 }
 
 # ============================================================================
+# COMMIT HELPERS
+# ============================================================================
+
+do_commit() {
+    local item_id="$1"
+
+    # Stage all changes
+    git add -A
+
+    # Check if there's anything to commit
+    if git diff --cached --quiet; then
+        log "No changes to commit"
+        return 0
+    fi
+
+    git commit -m "feat($item_id): implement sprint item
+
+Co-Authored-By: Claude <noreply@anthropic.com>"
+
+    success "Committed $item_id"
+}
+
+# ============================================================================
 # MAIN
 # ============================================================================
 
+show_help() {
+    cat <<'EOF'
+aishore - Simplified sprint runner
+
+Usage: ./aishore.sh [options] [count]
+
+Arguments:
+  count    Number of sprints to run (default: 1)
+
+Options:
+  --auto-commit    Automatically commit after each successful sprint
+  -h, --help       Show this help
+
+Examples:
+  ./aishore.sh                    # Run 1 sprint, prompt for commit
+  ./aishore.sh 5                  # Run 5 sprints, no commits
+  ./aishore.sh --auto-commit 5    # Run 5 sprints, auto-commit each
+
+The script will:
+  1. Pick the first ready item from backlog.json or bugs.json
+  2. Run the developer agent to implement
+  3. Run the validator agent to verify
+  4. Mark complete on success
+
+Use ./groom.sh to prepare items for sprints.
+EOF
+}
+
 main() {
-    local count=${1:-1}
+    local count=1
+    local auto_commit=false
+
+    # Parse arguments
+    while [[ $# -gt 0 ]]; do
+        case "$1" in
+            -h|--help)
+                show_help
+                exit 0
+                ;;
+            --auto-commit)
+                auto_commit=true
+                shift
+                ;;
+            *)
+                if [[ "$1" =~ ^[0-9]+$ ]]; then
+                    count="$1"
+                else
+                    error "Unknown argument: $1"
+                    show_help
+                    exit 1
+                fi
+                shift
+                ;;
+        esac
+    done
 
     cd "$PROJECT_ROOT"
 
@@ -252,6 +370,7 @@ main() {
     echo -e "${BLUE}════════════════════════════════════════${NC}"
     echo "Project: $PROJECT_ROOT"
     echo "Sprints: $count"
+    [[ "$auto_commit" == "true" ]] && echo "Auto-commit: enabled"
     echo ""
 
     local passed=0
@@ -270,15 +389,25 @@ main() {
             break
         fi
 
-        # Create sprint
-        create_sprint "$item_json"
+        # Get the source (from temp file, avoiding subshell issue)
+        local item_source
+        item_source=$(get_item_source)
+
+        if [[ -z "$item_source" ]]; then
+            error "Failed to determine item source"
+            break
+        fi
+
+        # Create sprint with source
+        create_sprint "$item_json" "$item_source"
 
         # Run developer
         run_agent "developer" "implement"
         if ! check_result; then
             error "Implementation failed"
-            ((failed++))
-            git reset HEAD 2>/dev/null || true
+            ((failed++)) || true
+            git checkout -- . 2>/dev/null || true
+            git clean -fd 2>/dev/null || true
             reset_sprint
             continue
         fi
@@ -287,27 +416,34 @@ main() {
         run_agent "validator" "validate"
         if ! check_result; then
             error "Validation failed"
-            ((failed++))
-            git reset HEAD 2>/dev/null || true
+            ((failed++)) || true
+            git checkout -- . 2>/dev/null || true
+            git clean -fd 2>/dev/null || true
             reset_sprint
             continue
         fi
 
         # Success - mark complete
-        mark_complete "$ITEM_ID" "$ITEM_SOURCE"
-        success "Sprint complete: $ITEM_ID"
-        ((passed++))
+        if mark_complete "$ITEM_ID" "$item_source"; then
+            success "Sprint complete: $ITEM_ID"
+            ((passed++)) || true
+        else
+            error "Failed to mark $ITEM_ID complete"
+            ((failed++)) || true
+            continue
+        fi
 
-        # Prompt for commit (unless running batch silently)
-        if [[ $count -eq 1 ]]; then
+        # Handle commits
+        if [[ "$auto_commit" == "true" ]]; then
+            do_commit "$ITEM_ID"
+        elif [[ $count -eq 1 ]]; then
+            # Interactive mode for single sprint
             echo ""
             git status --short
             echo ""
             read -p "Commit? [y/N] " c
             if [[ $c == [yY] ]]; then
-                git commit -m "feat: $ITEM_ID
-
-Co-Authored-By: Claude <noreply@anthropic.com>"
+                do_commit "$ITEM_ID"
             fi
         fi
     done
@@ -317,31 +453,15 @@ Co-Authored-By: Claude <noreply@anthropic.com>"
     echo -e "${BLUE}════════════════════════════════════════${NC}"
     echo "Results: $passed passed, $failed failed"
     echo -e "${BLUE}════════════════════════════════════════${NC}"
+
+    # Exit with appropriate code
+    if [[ $failed -gt 0 ]]; then
+        exit 1
+    elif [[ $passed -eq 0 ]]; then
+        exit 1
+    else
+        exit 0
+    fi
 }
-
-# Handle --help
-if [[ "${1:-}" == "-h" || "${1:-}" == "--help" ]]; then
-    cat <<'EOF'
-aishore - Simplified sprint runner
-
-Usage: ./aishore.sh [count]
-
-Arguments:
-  count    Number of sprints to run (default: 1)
-
-Examples:
-  ./aishore.sh        # Run 1 sprint
-  ./aishore.sh 5      # Run 5 sprints
-
-The script will:
-  1. Pick the first ready item from backlog.json or bugs.json
-  2. Run the developer agent to implement
-  3. Run the validator agent to verify
-  4. Mark complete on success
-
-Use ./groom.sh to prepare items for sprints.
-EOF
-    exit 0
-fi
 
 main "$@"
