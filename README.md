@@ -38,10 +38,10 @@ Open [http://localhost:3000](http://localhost:3000).
 
 ```
 src/
-├── app/           # Next.js pages (44) and API routes (158 endpoints)
-├── components/    # React components (16 shadcn/ui + 48 custom)
-├── services/      # Business logic layer (47 services)
-├── db/            # Database schema (24 tables)
+├── app/           # Next.js pages (48) and API routes (176 endpoints)
+├── components/    # React components (16 shadcn/ui + 61 custom)
+├── services/      # Business logic layer (54 services)
+├── db/            # Database schema (27 tables)
 └── lib/           # Utilities, middleware, queues
 
 aishore/           # AI sprint orchestrator

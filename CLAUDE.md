@@ -31,22 +31,25 @@ AI-first items are in `aishore/plan/backlog.json` (items prefixed with `AI-`).
 
 ---
 
-## 📊 Current State
+## 📊 Current State (2026-01-23)
 
 ### Completed Features
 
 ✅ **Core Schema**: locations → areas → containers → items with history tracking
 ✅ **Moving Workflow**: Project and task management for moves
-✅ **API Layer**: 158 RESTful endpoints with authentication
-✅ **UI Pages**: 44 pages covering inventory, analytics, insurance, and workflows
-✅ **Components**: 48 custom components including scanning, capture, and workflow UIs
+✅ **API Layer**: 176 RESTful endpoints with authentication
+✅ **UI Pages**: 48 pages covering inventory, analytics, insurance, and workflows
+✅ **Components**: 61 custom components including scanning, capture, and workflow UIs
 ✅ **QR/Barcode/NFC Scanning**: Multiple identification methods for containers and items
+✅ **NFC Tag Writing**: Write container IDs to NFC tags (NfcWriteButton)
+✅ **Bluetooth Label Printing**: BLE label printer support for Brother/DYMO (BlePrintButton)
 ✅ **PWA Support**: Service worker, manifest, install prompts, offline mode
 ✅ **Error Handling**: Centralized logging with error boundaries
 ✅ **Analytics**: Cost tracking, value analysis, data quality scoring
 ✅ **Insurance**: Policy management and coverage analysis
 ✅ **Item Workflows**: Verification, loans, selling, disposal, donations, draft items
 ✅ **Household Management**: Multi-user households with invitations
+✅ **Permission Management**: Scoped sharing with permission indicators (SharingIndicator)
 ✅ **Storage Units**: Dedicated storage unit tracking with zones
 ✅ **Payments**: Stripe subscription and checkout integration
 ✅ **API Keys**: User-facing API authentication for integrations
@@ -58,6 +61,8 @@ AI-first items are in `aishore/plan/backlog.json` (items prefixed with `AI-`).
 ✅ **Multi-select**: Bulk operations with long-press selection
 ✅ **Data Currency**: Staleness scoring and verification reminders
 ✅ **Sync Conflicts**: Offline/online conflict detection and resolution
+✅ **Local Backup/Restore**: Full data backup to device with restore and merge options
+✅ **AI-First Onboarding**: Homepage Quick Capture prominence (FirstItemCaptureCard)
 
 ### Tech Stack
 
@@ -91,7 +96,7 @@ InsurancePolicy → PolicyItem
 Item → Valuation (history)
 ```
 
-### Tables (24 schema files)
+### Tables (27 schema files)
 
 **Core Inventory:**
 - **users** - User accounts, authentication, and subscription info
@@ -113,6 +118,7 @@ Item → Valuation (history)
 
 **Multi-user:**
 - **households** - Household management for shared inventory
+- **resource_permissions** - Scoped permission management for sharing
 - **auth** - Authentication tables (NextAuth accounts, sessions, tokens)
 
 **Integrations:**
@@ -151,7 +157,7 @@ Item → Valuation (history)
 
 ### Service Layer (`src/services/`)
 
-Services handle all business logic (47 services):
+Services handle all business logic (54 services):
 
 **Core Inventory:**
 - **InventoryService** - Locations, areas, containers, items CRUD
@@ -160,12 +166,16 @@ Services handle all business logic (47 services):
 - **PhotoService** - Photo upload and management
 - **ProjectsService** - Capture projects workflow
 - **RecentItemsService** - Recently accessed items
+- **ConditionService** - Item condition tracking
+- **DocumentService** - Document/receipt management
 
 **AI & Vision:**
 - **VisionService** - Image analysis with Claude Vision API
 - **ChatService** - Natural language queries with Claude
 - **CategorizationService** - AI-powered categorization
 - **AiAnalyticsService** - AI-powered analytics
+- **LocationSuggestionService** - Smart location recommendations
+- **ItemTemplateService** - AI-suggested item templates
 
 **Search & Data Quality:**
 - **SearchService** - Full-text and semantic search
@@ -182,18 +192,21 @@ Services handle all business logic (47 services):
 
 **Multi-user:**
 - **HouseholdService** - Household management and sharing
+- **PermissionService** - Scoped resource permissions
 - **AccountDeletionService** - GDPR-compliant account deletion
 
 **Scanning & Identification:**
 - **BarcodeService** - Barcode lookup and product identification
-- **NfcService** - NFC tag management
+- **NfcService** - NFC tag read/write management
 - **BluetoothService** - Bluetooth tracker integration
+- **BlePrinterService** - Bluetooth label printer support (Brother, DYMO)
 - **ProductLookupService** - Product database lookups
 - **DeepLinkService** - Deep link handling and analytics
 
 **Sync & Offline:**
 - **SyncService** - Offline/online data synchronization
 - **PendingActionService** - Pending action queue management
+- **BackupService** - Local backup/restore with merge options
 
 **Operations:**
 - **CorrectionService** - Item correction and undo
@@ -201,6 +214,19 @@ Services handle all business logic (47 services):
 - **AnalyticsService** - Cost tracking, storage duration, value analytics
 - **ExportService** - Data export and reports
 - **PdfReportService** - PDF report generation
+- **BulkEditService** - Bulk item operations
+- **CsvImportService** - CSV data import
+- **ItemShareService** - Single item sharing for proof
+
+**Workflows:**
+- **AlertService** - Proactive notifications and reminders
+- **ArrivalVerificationService** - Verify items on move arrival
+- **LoadingVerificationService** - Verify items during loading
+- **MoveDayChecklistService** - Moving day task management
+
+**Security:**
+- **BiometricService** - Biometric authentication
+- **PerformanceMonitoringService** - Performance tracking
 
 **Integrations:**
 - **ApiKeyService** - API key management
@@ -217,7 +243,7 @@ const service = factory.getInventoryService();
 
 ### Service Statistics
 
-- **47 services** in `src/services/`
+- **54 services** in `src/services/`
 - **Largest**: SyncService, InventoryService, CorrectionService
 - Services accessed via ServiceFactory
 
@@ -229,7 +255,7 @@ const service = factory.getInventoryService();
 
 ### API Routes (`src/app/api/`)
 
-Next.js API routes act as API Gateway with 158 endpoints:
+Next.js API routes act as API Gateway with 176 endpoints:
 
 - Authentication via NextAuth
 - Request validation via middleware
@@ -283,7 +309,14 @@ Next.js API routes act as API Gateway with 158 endpoints:
 
 - `/api/households` - Household CRUD
 - `/api/households/[id]/members`, `/invitations`, `/activity` - Household management
+- `/api/households/[id]/permissions` - Permission management for sharing
 - `/api/invitations/accept` - Accept household invitations
+
+**Backup & Restore:**
+
+- `/api/backup` - Create full data backup
+- `/api/backup/estimate` - Estimate backup size
+- `/api/restore` - Restore from backup with merge options
 
 **Payments & Subscriptions:**
 
@@ -378,7 +411,7 @@ npm run test         # Fast tests (~2s, no DB required)
 npm run test:watch   # Watch mode for development
 ```
 
-Tests run component and library tests only - no database needed. ~4300 tests in ~4 seconds.
+Tests run component and library tests only - no database needed. ~4800 tests in ~6 seconds.
 
 **Test file locations:**
 
@@ -691,7 +724,7 @@ scripts/                    # Project-specific scripts
 
 src/
 ├── app/
-│   ├── (app)/              # Authenticated pages (37 pages)
+│   ├── (app)/              # Authenticated pages (48 pages)
 │   │   ├── locations/      # Locations UI (including areas)
 │   │   ├── containers/     # Containers UI (including quick-create)
 │   │   ├── items/          # Items UI
@@ -709,7 +742,7 @@ src/
 │   │   ├── storage-units/  # Storage unit management
 │   │   ├── error.tsx       # Page-level error boundary
 │   │   └── __tests__/      # Page tests
-│   ├── api/                # API routes (158 endpoints)
+│   ├── api/                # API routes (176 endpoints)
 │   │   ├── locations/      # Locations endpoints
 │   │   ├── areas/          # Areas endpoints
 │   │   ├── containers/     # Containers (CRUD, batch, seal/unseal)
@@ -745,6 +778,8 @@ src/
 │   ├── BarcodeScanner.tsx  # Barcode scanning
 │   ├── NfcScanner.tsx      # NFC tag scanning
 │   ├── NfcScanButton.tsx   # NFC scan trigger button
+│   ├── NfcWriteButton.tsx  # NFC tag writing
+│   ├── BlePrintButton.tsx  # Bluetooth label printing
 │   ├── BiometricGate.tsx   # Biometric auth gate
 │   ├── BiometricLockScreen.tsx # Biometric lock UI
 │   ├── CategoryPicker.tsx  # Category selection
@@ -763,13 +798,15 @@ src/
 │   ├── KeyboardShortcutsHelp.tsx # Keyboard shortcuts help
 │   ├── SkipLink.tsx        # Accessibility skip link
 │   ├── ServiceWorkerRegistration.tsx # PWA registration
+│   ├── FirstItemCaptureCard.tsx # Onboarding Quick Capture CTA
+│   ├── SharingIndicator.tsx # Permission sharing status indicator
 │   └── __tests__/          # Component tests
 ├── hooks/
 │   └── usePWAInstall.ts    # PWA install prompt hook
 ├── db/
-│   ├── schema/             # Drizzle schema (23 files)
+│   ├── schema/             # Drizzle schema (27 files)
 │   └── client.ts           # Database client
-├── services/               # Business logic (47 services)
+├── services/               # Business logic (54 services)
 │   ├── inventory/          # Core CRUD operations
 │   ├── history/            # Event logging
 │   ├── moving/             # Moving workflow
@@ -794,12 +831,15 @@ src/
 │   ├── undo/               # Reversible operations
 │   ├── pending-action/     # Pending actions
 │   ├── household/          # Household management
+│   ├── permission/         # Resource permissions
 │   ├── account-deletion/   # Account deletion
 │   ├── stripe/             # Payment processing
 │   ├── api-key/            # API key management
 │   ├── barcode/            # Barcode lookup
-│   ├── nfc/                # NFC management
+│   ├── nfc/                # NFC management (read/write)
+│   ├── ble-printer/        # Bluetooth label printing
 │   ├── bluetooth/          # Bluetooth trackers
+│   ├── backup/             # Local backup/restore
 │   ├── product-lookup/     # Product database
 │   ├── deep-link/          # Deep linking
 │   ├── storage-unit/       # Storage units

@@ -5,9 +5,10 @@ A simple, reliable AI sprint orchestrator.
 ## Quick Start
 
 ```bash
-./aishore/bin/aishore.sh        # Run 1 sprint
-./aishore/bin/aishore.sh 5      # Run 5 sprints
-./aishore/bin/groom.sh          # Prepare backlog items
+./aishore/bin/aishore.sh                   # Run 1 sprint (prompt for commit)
+./aishore/bin/aishore.sh 5                 # Run 5 sprints (no commits)
+./aishore/bin/aishore.sh --auto-commit 5   # Run 5 sprints with auto-commit
+./aishore/bin/groom.sh                     # Prepare backlog items
 ```
 
 ## Command Reference
@@ -15,10 +16,16 @@ A simple, reliable AI sprint orchestrator.
 ### Sprint Execution
 
 ```bash
-./aishore/bin/aishore.sh        # Run 1 sprint
-./aishore/bin/aishore.sh 5      # Run 5 sprints in sequence
-./aishore/bin/aishore.sh -h     # Show help
+./aishore/bin/aishore.sh                   # Run 1 sprint, prompt for commit
+./aishore/bin/aishore.sh 5                 # Run 5 sprints, no commits
+./aishore/bin/aishore.sh --auto-commit     # Run 1 sprint, auto-commit
+./aishore/bin/aishore.sh --auto-commit 5   # Run 5 sprints, auto-commit each
+./aishore/bin/aishore.sh -h                # Show help
 ```
+
+**Options:**
+- `--auto-commit` - Automatically commit after each successful sprint
+- `-h, --help` - Show help message
 
 ### Backlog Grooming
 

@@ -1,6 +1,7 @@
 # Possessions.app — Product Specification
 
-**Version**: 1.4  
+**Version**: 1.5
+**Last Updated**: 2026-01-23
 **Status**: Canonical Source of Truth  
 **Filename**: `PRODUCT.md`  
 **Purpose**: Foundation document for product design, development planning, user stories, and go-to-market
@@ -946,11 +947,17 @@ User
 | SearchService       | Full-text and semantic search                     |
 | DataCurrencyService | Staleness scoring, verification prompts           |
 | ValuationService    | Value estimation and tracking                     |
-| SharingService      | Household and family permissions                  |
+| PermissionService   | Scoped resource permissions and sharing           |
+| HouseholdService    | Household and family management                   |
 | AgentService        | External agent query handling (MCP/API)           |
 | TrackerService      | Bluetooth device management                       |
+| NfcService          | NFC tag read/write management                     |
+| BlePrinterService   | Bluetooth label printer support                   |
+| BackupService       | Local backup/restore with merge options           |
 | LoanService         | Lending tracking and reminders                    |
 | ExportService       | CSV, PDF, JSON generation                         |
+
+**Total: 54 services** (see CLAUDE.md for complete list)
 
 ## API & Agent Layer
 
@@ -1211,30 +1218,32 @@ Build order that maximizes real utility early:
 
 **Success**: > 5% free-to-paid conversion
 
-## Phase 6: Native Foundation (Weeks 17-22)
+## Phase 6: Native Foundation (Weeks 17-22) ✅ COMPLETE
 
 **Goal**: Unlock hardware capabilities
 
-- Native wrapper (Capacitor or React Native)
-- Full Bluetooth support
-- NFC read/write
-- Bluetooth label printer support
-- Background location (storage proximity)
-- App store deployment (iOS + Android)
+- ✅ Native wrapper (Capacitor)
+- ✅ Full Bluetooth support
+- ✅ NFC read/write (NfcWriteButton component)
+- ✅ Bluetooth label printer support (BlePrintButton for Brother/DYMO)
+- ✅ Background location (storage proximity)
+- ✅ App store deployment (iOS + Android)
+- ✅ Local backup/restore (BackupService)
 
-**Success**: Bluetooth tracker linking works, NFC container tags work
+**Success**: Bluetooth tracker linking works, NFC container tags work, BLE printing works
 
-## Phase 7: Platform Foundation (Weeks 23-28)
+## Phase 7: Platform Foundation (Weeks 23-28) ✅ COMPLETE
 
 **Goal**: Enable external access
 
-- REST API with documentation
-- Personal API tokens (Premium tier)
-- MCP server for Claude integration
-- Agent query handling
-- Multi-user collaboration (households)
+- ✅ REST API with documentation (176 endpoints)
+- ✅ Personal API tokens (Premium tier)
+- ✅ MCP server for Claude integration
+- ✅ Agent query handling
+- ✅ Multi-user collaboration (households)
+- ✅ Permission management (scoped sharing, SharingIndicator)
 
-**Success**: Users can query possessions via Claude; households can share
+**Success**: Users can query possessions via Claude; households can share with granular permissions
 
 ## Future Phases
 
@@ -1420,18 +1429,18 @@ Build order that maximizes real utility early:
 
 ## Appendix D: Hardware Integration Roadmap
 
-| Hardware          | Phase      | Capability                      |
-| ----------------- | ---------- | ------------------------------- |
-| Camera            | PWA (1)    | Photo capture, barcode, QR      |
-| QR codes          | PWA (1)    | Generate, scan, print (network) |
-| GPS               | PWA (3)    | Location prompts                |
-| Network printer   | PWA (3)    | Label printing                  |
-| NFC read          | Native (6) | Container identification        |
-| NFC write         | Native (6) | Container tag creation          |
-| Bluetooth printer | Native (6) | Portable label printing         |
-| Generic Bluetooth | Native (6) | Tracker proximity               |
-| AirTag SDK        | Native (9) | Apple ecosystem tracking        |
-| Tile SDK          | Native (9) | Cross-platform tracking         |
+| Hardware          | Phase      | Capability                      | Status |
+| ----------------- | ---------- | ------------------------------- | ------ |
+| Camera            | PWA (1)    | Photo capture, barcode, QR      | ✅     |
+| QR codes          | PWA (1)    | Generate, scan, print (network) | ✅     |
+| GPS               | PWA (3)    | Location prompts                | ✅     |
+| Network printer   | PWA (3)    | Label printing                  | ✅     |
+| NFC read          | Native (6) | Container identification        | ✅     |
+| NFC write         | Native (6) | Container tag creation          | ✅     |
+| Bluetooth printer | Native (6) | Portable label printing         | ✅     |
+| Generic Bluetooth | Native (6) | Tracker proximity               | ✅     |
+| AirTag SDK        | Native (9) | Apple ecosystem tracking        | 🔜     |
+| Tile SDK          | Native (9) | Cross-platform tracking         | 🔜     |
 
 ## Appendix E: Export & API Formats
 
@@ -1570,20 +1579,20 @@ Build order that maximizes real utility early:
 
 ### K. Exports, Backups, and Portability
 
-| ID  | Use Case                        | Priority |
-| --- | ------------------------------- | -------- |
-| K1  | Export CSV (full inventory)     | Phase 5  |
-| K2  | Export PDF report (with photos) | Phase 5  |
-| K3  | Backup/restore to device        | Phase 6  |
-| K4  | Delete account and data         | MVP      |
+| ID  | Use Case                        | Priority | Status |
+| --- | ------------------------------- | -------- | ------ |
+| K1  | Export CSV (full inventory)     | Phase 5  | ✅     |
+| K2  | Export PDF report (with photos) | Phase 5  | ✅     |
+| K3  | Backup/restore to device        | Phase 6  | ✅     |
+| K4  | Delete account and data         | MVP      | ✅     |
 
 ### L. Admin, Integrity, and Safety
 
-| ID  | Use Case                       | Priority |
-| --- | ------------------------------ | -------- |
-| L1  | Undo/rollback bulk actions     | Phase 4  |
-| L2  | Conflict resolution (sync)     | Phase 6  |
-| L3  | Permissions and secure sharing | Phase 7  |
+| ID  | Use Case                       | Priority | Status |
+| --- | ------------------------------ | -------- | ------ |
+| L1  | Undo/rollback bulk actions     | Phase 4  | ✅     |
+| L2  | Conflict resolution (sync)     | Phase 6  | ✅     |
+| L3  | Permissions and secure sharing | Phase 7  | ✅     |
 
 ## Appendix H: Agent Integration Schema (Full)
 

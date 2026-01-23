@@ -220,9 +220,10 @@ sequenceDiagram
 
 The application uses a **Service Factory pattern** for dependency injection:
 
-- Services are defined in `src/services/` (47 services)
+- Services are defined in `src/services/` (54 services)
 - ServiceFactory (`src/lib/service-factory.ts`) provides centralized instantiation
 - Services receive dependencies (database, API keys) via constructor injection
+- Key services include: InventoryService, VisionService, BackupService, PermissionService, BlePrinterService, NfcService
 
 ### API Gateway Pattern
 
