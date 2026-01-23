@@ -56,7 +56,7 @@
         "Confirm successful write",
         "Handle write errors gracefully"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "HW-004"
       ],
@@ -75,10 +75,11 @@
         "All code passes TypeScript strict mode without errors",
         "Fallback behavior when hardware unavailable"
       ],
-      "status": "todo",
-      "readyForSprint": true,
+      "status": "done",
+      "readyForSprint": false,
       "groomedAt": "2026-01-17",
-      "groomingNotes": "Ready for sprint. HW-004 now complete."
+      "groomingNotes": "Ready for sprint. HW-004 now complete.",
+      "completedAt": "2026-01-21T19:00:00-07:00"
     },
     {
       "id": "HW-006",
@@ -94,7 +95,7 @@
         "Handle print queue for batch printing",
         "Show print status feedback"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "HW-003",
         "WF-004"
@@ -114,10 +115,11 @@
         "All code passes TypeScript strict mode without errors",
         "Fallback behavior when hardware unavailable"
       ],
-      "status": "todo",
-      "readyForSprint": true,
+      "status": "done",
+      "readyForSprint": false,
       "groomedAt": "2026-01-17",
-      "groomingNotes": "Ready for sprint. HW-003 now complete."
+      "groomingNotes": "Ready for sprint. HW-003 now complete.",
+      "completedAt": "2026-01-21T19:15:00-07:00"
     },
     {
       "id": "K3-001",
@@ -134,7 +136,7 @@
         "Handle merge with existing data",
         "Show backup size and date"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "K1-001",
         "HW-002"
@@ -154,10 +156,11 @@
         "All code passes TypeScript strict mode without errors",
         "Large dataset export tested (1000+ items)"
       ],
-      "status": "todo",
-      "readyForSprint": true,
+      "status": "done",
+      "readyForSprint": false,
       "groomedAt": "2026-01-21",
-      "groomingNotes": "Ready for sprint. K1-001 and HW-002 now complete."
+      "groomingNotes": "Ready for sprint. K1-001 and HW-002 now complete.",
+      "completedAt": "2026-01-21T19:30:00-07:00"
     },
     {
       "id": "L3-001",
@@ -2817,7 +2820,7 @@
         "Show celebration/success state after first item captured",
         "Offer 'Add another' or 'View item' after capture"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [],
       "acceptanceCriteria": [
         "Empty dashboard prominently features Quick Capture CTA",
@@ -2827,10 +2830,11 @@
         "New users guided to AI flow, not manual form",
         "All code passes TypeScript strict mode"
       ],
-      "status": "todo",
-      "readyForSprint": true,
+      "status": "done",
+      "readyForSprint": false,
       "groomedAt": "2026-01-19",
-      "groomingNotes": "Critical for new user activation. AI-first principle."
+      "groomingNotes": "Critical for new user activation. AI-first principle.",
+      "completedAt": "2026-01-21T18:47:58-07:00"
     },
     {
       "id": "UX-025",

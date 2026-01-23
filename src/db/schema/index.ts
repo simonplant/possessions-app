@@ -58,4 +58,7 @@ export * from './alerts';
 // Item Shares (D5-001)
 export * from './item-shares';
 
+// Resource Permissions (L3-001)
+export * from './resource-permissions';
+
 export * from './relations';

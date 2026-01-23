@@ -13,6 +13,7 @@ import {
   Shield,
   RefreshCw,
   FileDown,
+  HardDrive,
   ExternalLink,
   Check,
   CloudOff,
@@ -25,6 +26,7 @@ import {
   Accessibility,
   Monitor,
   Zap,
+  Users,
 } from 'lucide-react';
 import Link from 'next/link';
 import { useSession, signOut } from 'next-auth/react';
@@ -514,6 +516,32 @@ export default function SettingsPage() {
         </CardContent>
       </Card>
 
+      {/* Backup & Restore Section */}
+      <Card>
+        <CardHeader>
+          <div className="flex items-center gap-3">
+            <HardDrive className="h-5 w-5 text-primary" />
+            <div>
+              <CardTitle>Backup & Restore</CardTitle>
+              <CardDescription>Download or restore your complete inventory</CardDescription>
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <p className="text-sm text-muted-foreground">
+            Download a full backup of your inventory data as a JSON file. You can restore from
+            this backup at any time to recover your data.
+          </p>
+
+          <Button className="w-full sm:w-auto min-h-[44px]" asChild>
+            <Link href="/settings/backup" aria-label="Go to backup and restore">
+              <HardDrive className="h-4 w-4 mr-2" />
+              Backup & Restore
+            </Link>
+          </Button>
+        </CardContent>
+      </Card>
+
       {/* Export Section */}
       <Card>
         <CardHeader>
@@ -561,6 +589,32 @@ export default function SettingsPage() {
             <Link href="/settings/api-tokens" aria-label="Manage API tokens">
               <Key className="h-4 w-4 mr-2" />
               Manage API Tokens
+            </Link>
+          </Button>
+        </CardContent>
+      </Card>
+
+      {/* Sharing & Permissions Section - L3-001 */}
+      <Card>
+        <CardHeader>
+          <div className="flex items-center gap-3">
+            <Users className="h-5 w-5 text-primary" />
+            <div>
+              <CardTitle>Sharing & Permissions</CardTitle>
+              <CardDescription>Control who can access your inventory</CardDescription>
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <p className="text-sm text-muted-foreground">
+            Manage household members and control access to your locations, containers, and items.
+            Grant specific permissions for fine-grained sharing control.
+          </p>
+
+          <Button variant="outline" className="w-full sm:w-auto min-h-[44px]" asChild>
+            <Link href="/settings/sharing" aria-label="Manage sharing and permissions">
+              <Users className="h-4 w-4 mr-2" />
+              Manage Sharing
             </Link>
           </Button>
         </CardContent>

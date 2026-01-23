@@ -18,6 +18,7 @@ import {
 import { documents } from './documents';
 import { alerts, userAlertPreferences } from './alerts';
 import { itemShares } from './item-shares';
+import { resourcePermissions } from './resource-permissions';
 
 // User relations
 export const usersRelations = relations(users, ({ many }) => ({
@@ -224,5 +225,23 @@ export const userAlertPreferencesRelations = relations(userAlertPreferences, ({ 
   user: one(users, {
     fields: [userAlertPreferences.userId],
     references: [users.id],
+  }),
+}));
+
+// Resource Permissions relations (L3-001)
+export const resourcePermissionsRelations = relations(resourcePermissions, ({ one }) => ({
+  household: one(households, {
+    fields: [resourcePermissions.householdId],
+    references: [households.id],
+  }),
+  grantedTo: one(users, {
+    fields: [resourcePermissions.grantedToUserId],
+    references: [users.id],
+    relationName: 'permissionGrantedTo',
+  }),
+  grantedBy: one(users, {
+    fields: [resourcePermissions.grantedByUserId],
+    references: [users.id],
+    relationName: 'permissionGrantedBy',
   }),
 }));

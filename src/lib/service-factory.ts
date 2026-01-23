@@ -51,6 +51,8 @@ import { ItemTemplateService } from '@/services/item-template';
 import { LocationSuggestionService } from '@/services/location-suggestion';
 import { ItemShareService } from '@/services/item-share';
 import { AlertService } from '@/services/alert';
+import { BackupService } from '@/services/backup';
+import { PermissionService } from '@/services/permission';
 
 /**
  * Service Factory
@@ -274,5 +276,13 @@ export class ServiceFactory {
 
   getAlertService(): AlertService {
     return new AlertService(this.database);
+  }
+
+  getBackupService(): BackupService {
+    return new BackupService(this.database);
+  }
+
+  getPermissionService(): PermissionService {
+    return new PermissionService(this.database);
   }
 }

@@ -19,9 +19,9 @@ import { DraftsAttentionCard } from '@/components/DraftsAttentionCard';
 import { MoveRemindersSection } from '@/components/MoveRemindersSection';
 import { QuickCaptureWrapper } from '@/components/QuickCaptureWrapper';
 import { SmartAlertsCard } from '@/components/SmartAlertsCard';
-import { EmptyState } from '@/components/EmptyState';
 import { AddItemButton } from '@/components/AddItemButton';
 import { NewUserWelcome } from '@/components/NewUserWelcome';
+import { FirstItemCaptureCard } from '@/components/FirstItemCaptureCard';
 
 export default async function Dashboard() {
   const session = await auth();
@@ -554,21 +554,8 @@ export default async function Dashboard() {
       {/* AI-ONBOARD-001: New user welcome with conversational onboarding */}
       {itemsCount.count === 0 && locationsCount.count === 0 && <NewUserWelcome />}
 
-      {/* Empty state - shown when user has location but no items */}
-      {itemsCount.count === 0 && locationsCount.count > 0 && (
-        <Card className="animate-fade-slide-up">
-          <EmptyState
-            icon="package"
-            title="No items yet"
-            description="Get started by adding your first item to track. Take a photo or enter details manually."
-            action={{
-              label: 'Add Your First Item',
-              href: '/items/new',
-              icon: 'plus',
-            }}
-          />
-        </Card>
-      )}
+      {/* UX-024: First item capture - shown when user has location but no items */}
+      {itemsCount.count === 0 && locationsCount.count > 0 && <FirstItemCaptureCard />}
 
       {/* AI-CAP-001: One-tap AI capture floating action button */}
       <QuickCaptureWrapper />

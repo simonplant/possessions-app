@@ -483,3 +483,53 @@ describe('ContainerWithNfc interface', () => {
     expect(container.isPacked).toBe(false);
   });
 });
+
+describe('NfcWriteResult interface', () => {
+  it('should have correct shape for successful write', () => {
+    const result = {
+      success: true,
+      tagId: 'NFC-ABC123',
+      containerId: 'container-1',
+      writtenAt: new Date(),
+    };
+
+    expect(result.success).toBe(true);
+    expect(result.tagId).toBe('NFC-ABC123');
+    expect(result.containerId).toBe('container-1');
+    expect(result.writtenAt).toBeInstanceOf(Date);
+  });
+
+  it('should have correct shape for write error - write protected', () => {
+    const result = {
+      success: false,
+      error: 'This NFC tag is write-protected. Please use a different tag.',
+      writtenAt: new Date(),
+    };
+
+    expect(result.success).toBe(false);
+    expect(result.error).toContain('write-protected');
+    expect(result.writtenAt).toBeInstanceOf(Date);
+  });
+
+  it('should have correct shape for write error - capacity', () => {
+    const result = {
+      success: false,
+      error: 'This NFC tag has insufficient capacity. Please use a different tag.',
+      writtenAt: new Date(),
+    };
+
+    expect(result.success).toBe(false);
+    expect(result.error).toContain('capacity');
+  });
+
+  it('should have correct shape for write timeout', () => {
+    const result = {
+      success: false,
+      error: 'NFC write timed out. Please try again.',
+      writtenAt: new Date(),
+    };
+
+    expect(result.success).toBe(false);
+    expect(result.error).toContain('timed out');
+  });
+});

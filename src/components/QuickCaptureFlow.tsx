@@ -37,6 +37,8 @@ interface QuickCaptureFlowProps {
   onSuccess?: (itemId: string) => void;
   defaultLocationId?: string;
   defaultAreaId?: string;
+  /** UX-024: Show enhanced celebration for first item capture */
+  isFirstItem?: boolean;
 }
 
 type FlowState = 'camera' | 'analyzing' | 'confirm' | 'saving' | 'success' | 'offline-queued';
@@ -61,6 +63,7 @@ export function QuickCaptureFlow({
   onSuccess,
   defaultLocationId,
   defaultAreaId,
+  isFirstItem = false,
 }: QuickCaptureFlowProps) {
   const router = useRouter();
   const [flowState, setFlowState] = useState<FlowState>('camera');
@@ -434,19 +437,55 @@ export function QuickCaptureFlow({
           </div>
         )}
 
-        {/* Success State */}
+        {/* Success State - UX-024: Enhanced celebration for first item */}
         {flowState === 'success' && (
           <div className="text-center space-y-6">
             <div className="relative">
-              <div className="h-20 w-20 mx-auto rounded-full bg-green-100 flex items-center justify-center animate-in zoom-in duration-300">
-                <Check className="h-10 w-10 text-green-600" />
+              <div
+                className={`h-20 w-20 mx-auto rounded-full flex items-center justify-center animate-in zoom-in duration-300 ${
+                  isFirstItem ? 'bg-primary/10' : 'bg-green-100'
+                }`}
+              >
+                {isFirstItem ? (
+                  <Sparkles className="h-10 w-10 text-primary" />
+                ) : (
+                  <Check className="h-10 w-10 text-green-600" />
+                )}
               </div>
               {/* Success animation ring */}
-              <div className="absolute inset-0 h-20 w-20 mx-auto rounded-full border-4 border-green-500 animate-ping opacity-25" />
+              <div
+                className={`absolute inset-0 h-20 w-20 mx-auto rounded-full border-4 animate-ping opacity-25 ${
+                  isFirstItem ? 'border-primary' : 'border-green-500'
+                }`}
+              />
+              {/* Extra celebration rings for first item */}
+              {isFirstItem && (
+                <>
+                  <div
+                    className="absolute -inset-2 h-24 w-24 mx-auto rounded-full border-2 border-primary/40 animate-ping opacity-30"
+                    style={{ animationDelay: '150ms' }}
+                  />
+                  <div
+                    className="absolute -inset-4 h-28 w-28 mx-auto rounded-full border border-primary/20 animate-ping opacity-20"
+                    style={{ animationDelay: '300ms' }}
+                  />
+                </>
+              )}
             </div>
 
             <div>
-              <h2 className="text-xl font-semibold text-green-700">Item Added!</h2>
+              <h2
+                className={`text-xl font-semibold ${
+                  isFirstItem ? 'text-primary' : 'text-green-700'
+                }`}
+              >
+                {isFirstItem ? "Congratulations! You're all set!" : 'Item Added!'}
+              </h2>
+              {isFirstItem && (
+                <p className="text-muted-foreground mt-2">
+                  Your first item has been added to your inventory.
+                </p>
+              )}
               {timings.total && (
                 <p className="text-sm text-muted-foreground mt-1">
                   Completed in {(timings.total / 1000).toFixed(1)}s
@@ -454,26 +493,27 @@ export function QuickCaptureFlow({
               )}
             </div>
 
-            <div className="flex gap-2">
-              <Button variant="outline" onClick={onClose}>
-                Done
-              </Button>
-              <Button onClick={handleAddAnother}>
+            <div className="flex gap-2 justify-center">
+              {savedItemId && (
+                <Button
+                  variant={isFirstItem ? 'default' : 'outline'}
+                  onClick={() => {
+                    router.push(`/items/${savedItemId}`);
+                    onClose();
+                  }}
+                >
+                  View Item
+                </Button>
+              )}
+              <Button variant={isFirstItem ? 'outline' : 'default'} onClick={handleAddAnother}>
                 <Plus className="h-4 w-4 mr-2" />
                 Add Another
               </Button>
             </div>
 
-            {savedItemId && (
-              <Button
-                variant="link"
-                className="text-sm"
-                onClick={() => {
-                  router.push(`/items/${savedItemId}`);
-                  onClose();
-                }}
-              >
-                View item details
+            {!isFirstItem && (
+              <Button variant="ghost" size="sm" onClick={onClose}>
+                Done
               </Button>
             )}
           </div>

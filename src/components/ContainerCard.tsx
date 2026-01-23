@@ -6,6 +6,7 @@ import Image from 'next/image';
 import { Package, MapPin, Lock, Unlock, ChevronDown, ChevronUp, QrCode } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
+import { SharingIndicator } from '@/components/SharingIndicator';
 
 /**
  * Item data for container contents preview
@@ -32,6 +33,10 @@ export interface ContainerCardData {
   currentArea?: { id: string; name: string } | null;
   items?: ContainerItemPreview[];
   itemCount?: number;
+  /** Whether this container is shared with other household members (L3-001) */
+  isShared?: boolean;
+  /** Number of people this container is shared with */
+  shareCount?: number;
 }
 
 /**
@@ -188,6 +193,9 @@ export const ContainerCard = React.memo(function ContainerCard({
           <h3 className="font-semibold truncate" id={`container-${container.id}-name`}>
             {container.name}
           </h3>
+          {container.isShared && (
+            <SharingIndicator isShared={true} shareCount={container.shareCount} size="sm" />
+          )}
           {container.isSealed ? (
             <Badge
               variant="outline"

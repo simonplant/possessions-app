@@ -1,30 +1,33 @@
 {
-  "sprintId": "sprint-1769027975",
-  "startedAt": "2026-01-21T13:39:35-07:00",
-  "status": "completed",
+  "sprintId": "sprint-1769050756",
+  "startedAt": "2026-01-21T19:59:16-07:00",
+  "status": "in_progress",
   "item": {
-    "id": "UX-021",
-    "title": "Conversational search - Natural language 'Where is my X?' queries",
+    "id": "L3-001",
+    "title": "L3: Permission management - Control sharing",
     "sourceBacklog": "",
     "steps": [
-      "Add conversational search input on search page with placeholder 'Where is my passport?'",
-      "Parse natural language queries to extract item name/description",
-      "Use existing ChatService for query interpretation",
-      "Return results with location context ('Your passport is in Office → Desk Drawer')",
-      "Fall back to standard search if query doesn't match conversational pattern",
-      "Add voice input button next to search field"
-    ],
+  "Create permission assignment UI",
+  "Support scoped sharing (location, collection)",
+  "Implement permission checks in services",
+  "Show permission indicator on shared items",
+  "Allow revoking permissions"
+],
     "acceptanceCriteria": [
-      "Search accepts natural language like 'Where is my passport?'",
-      "Results show item with full location path",
-      "Voice input button triggers speech recognition",
-      "Standard keyword search still works",
-      "Mobile-optimized with large touch targets",
-      "All code passes TypeScript strict mode"
-    ],
-    "startedAt": "2026-01-21T13:39:35-07:00",
-    "status": "passed",
-    "completedAt": "2026-01-21T13:46:03-07:00"
-  },
-  "completedAt": "2026-01-21T13:46:03-07:00"
+  "Permission assignment UI for household members",
+  "Scoped sharing by location or collection supported",
+  "Permission checks enforced in all service methods",
+  "Shared items show indicator of sharing status",
+  "Permissions can be revoked by owner/admin",
+  "Permission changes logged in history",
+  "Admin actions require confirmation for destructive operations",
+  "Changes are logged with actor and timestamp",
+  "Settings persist across sessions",
+  "Unit test coverage meets minimum 80% for new code",
+  "Permission checks verified in unit tests",
+  "All code passes TypeScript strict mode without errors",
+  "Unauthorized access returns 403 with appropriate message"
+],
+    "startedAt": "2026-01-21T19:59:16-07:00"
+  }
 }

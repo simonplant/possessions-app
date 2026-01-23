@@ -34,6 +34,22 @@ export interface NfcReadResult {
 }
 
 /**
+ * NFC write result
+ */
+export interface NfcWriteResult {
+  /** Whether the write was successful */
+  success: boolean;
+  /** Error message if write failed */
+  error?: string;
+  /** NFC tag serial number (hex string) - available on success */
+  tagId?: string;
+  /** Container ID that was written */
+  containerId?: string;
+  /** Timestamp of write */
+  writtenAt: Date;
+}
+
+/**
  * Container with NFC info
  */
 export interface ContainerWithNfc {
@@ -417,8 +433,188 @@ export class NfcScanner {
   }
 
   /**
+   * Write result with tagId for database storage
+   */
+  private writeCallback: ((result: NfcWriteResult) => void) | null = null;
+  private isWriting = false;
+  private writeListenerHandle: { remove: () => Promise<void> } | null = null;
+
+  /**
+   * Check if currently writing
+   */
+  getIsWriting(): boolean {
+    return this.isWriting;
+  }
+
+  /**
+   * Start an NFC write session to write container ID to a tag
+   * Returns immediately, callback is called when write completes
+   *
+   * @param containerId Container ID to encode on the tag
+   * @param onComplete Callback when write succeeds or fails
+   * @param timeout Optional timeout in ms (default: 60000 = 1 minute)
+   */
+  async startWriteSession(
+    containerId: string,
+    onComplete: (result: NfcWriteResult) => void,
+    timeout: number = 60000
+  ): Promise<{ success: boolean; error?: string }> {
+    if (this.isWriting) {
+      return { success: false, error: 'NFC write already in progress' };
+    }
+
+    if (this.isReading) {
+      return { success: false, error: 'NFC reading in progress. Please stop reading first.' };
+    }
+
+    try {
+      const plugin = await this.getPlugin();
+      if (!plugin) {
+        return {
+          success: false,
+          error: 'NFC not available on this device. Please use QR code labels instead.',
+        };
+      }
+
+      // Check if NFC is available and enabled
+      const { nfcAvailable, nfcEnabled } = await plugin.checkAvailability();
+      if (!nfcAvailable) {
+        return {
+          success: false,
+          error: 'NFC is not available on this device. Please use QR code labels instead.',
+        };
+      }
+      if (!nfcEnabled) {
+        return {
+          success: false,
+          error: 'NFC is disabled. Please enable NFC in your device settings.',
+        };
+      }
+
+      this.isWriting = true;
+      this.writeCallback = onComplete;
+
+      const payload = `possessions://container/${containerId}`;
+
+      // Set up tag listener to capture the tag ID when write completes
+      this.writeListenerHandle = await plugin.addListener('nfcTagScanned', async (event) => {
+        const tagId = event.tag?.id || event.serialNumber || '';
+
+        try {
+          // Write the NDEF record
+          await plugin.write({
+            records: [
+              {
+                recordType: 'text',
+                value: payload,
+              },
+            ],
+          });
+
+          // Success - return with tagId
+          if (this.writeCallback) {
+            this.writeCallback({
+              success: true,
+              tagId,
+              containerId,
+              writtenAt: new Date(),
+            });
+          }
+        } catch (writeError) {
+          const message = writeError instanceof Error ? writeError.message : 'Write failed';
+
+          // Check for common write errors
+          let errorMessage = `Failed to write NFC tag: ${message}`;
+          if (message.includes('read-only') || message.includes('locked')) {
+            errorMessage = 'This NFC tag is write-protected. Please use a different tag.';
+          } else if (message.includes('capacity') || message.includes('too large')) {
+            errorMessage = 'This NFC tag has insufficient capacity. Please use a different tag.';
+          }
+
+          if (this.writeCallback) {
+            this.writeCallback({
+              success: false,
+              error: errorMessage,
+              writtenAt: new Date(),
+            });
+          }
+        } finally {
+          this.stopWriteSession().catch(() => {});
+        }
+      });
+
+      // Start NFC session for writing
+      await plugin.startScanSession({
+        alertMessage: 'Hold your phone near the NFC tag to write',
+      });
+
+      // Auto-stop after timeout
+      setTimeout(() => {
+        if (this.isWriting) {
+          this.stopWriteSession().catch(() => {});
+          if (this.writeCallback) {
+            this.writeCallback({
+              success: false,
+              error: 'NFC write timed out. Please try again.',
+              writtenAt: new Date(),
+            });
+          }
+        }
+      }, timeout);
+
+      return { success: true };
+    } catch (error) {
+      this.isWriting = false;
+      this.writeCallback = null;
+      const message = error instanceof Error ? error.message : 'Unknown NFC error';
+
+      // Check for common error patterns
+      if (message.includes('permission') || message.includes('denied')) {
+        return {
+          success: false,
+          error: 'NFC permission denied. Please allow NFC access to write to tags.',
+        };
+      }
+
+      logError(error, {
+        componentName: 'NfcService',
+        userAction: 'startWriteSession',
+      });
+
+      return {
+        success: false,
+        error: `NFC error: ${message}`,
+      };
+    }
+  }
+
+  /**
+   * Stop the current NFC write session
+   */
+  async stopWriteSession(): Promise<void> {
+    if (!this.isWriting) return;
+
+    try {
+      const plugin = await this.getPlugin();
+      if (plugin) {
+        await plugin.stopScanSession();
+      }
+      if (this.writeListenerHandle) {
+        await this.writeListenerHandle.remove();
+        this.writeListenerHandle = null;
+      }
+    } catch {
+      // Ignore stop errors
+    } finally {
+      this.isWriting = false;
+      this.writeCallback = null;
+    }
+  }
+
+  /**
    * Write an NDEF message to a tag (for linking containers)
    * Format: possessions://container/{containerId}
+   * @deprecated Use startWriteSession for better control and tagId retrieval
    */
   async writeContainerTag(containerId: string): Promise<{ success: boolean; error?: string }> {
     try {
