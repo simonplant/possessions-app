@@ -2952,7 +2952,6 @@
         "Create systemd service for workers container",
         "Create VM startup script for auto-recovery"
       ],
-      "passes": false,
       "dependencies": [
         "GCP-002"
       ],
@@ -2964,10 +2963,12 @@
         "Script can be re-run to update workers image",
         "Health check script verifies Redis connectivity"
       ],
-      "status": "todo",
+      "status": "done",
+      "passes": true,
       "readyForSprint": false,
       "groomedAt": "2026-01-24",
-      "groomingNotes": "GCP migration item. Depends on GCP-002 for infrastructure."
+      "groomingNotes": "GCP migration item. Implemented with gcp-redis-setup.sh script.",
+      "completedAt": "2026-01-24T11:30:00-07:00"
     },
     {
       "id": "GCP-004",
@@ -2986,7 +2987,6 @@
         "Run database migrations",
         "Health check after deployment"
       ],
-      "passes": false,
       "dependencies": [
         "GCP-001",
         "GCP-002"
@@ -3000,10 +3000,12 @@
         "Deployment fails if health check fails",
         "Required secrets documented in workflow comments"
       ],
-      "status": "todo",
+      "status": "done",
+      "passes": true,
       "readyForSprint": false,
       "groomedAt": "2026-01-24",
-      "groomingNotes": "GCP migration item. Depends on GCP-001 and GCP-002."
+      "groomingNotes": "GCP migration item. Implemented with deploy-gcp.yml workflow.",
+      "completedAt": "2026-01-24T11:30:00-07:00"
     },
     {
       "id": "GCP-005",
@@ -3022,7 +3024,6 @@
         "Add cost breakdown",
         "Include architecture diagram"
       ],
-      "passes": false,
       "dependencies": [
         "GCP-001",
         "GCP-002",
@@ -3037,10 +3038,12 @@
         "Cost estimates for each GCP service included",
         "Manual deployment commands work as documented"
       ],
-      "status": "todo",
+      "status": "done",
+      "passes": true,
       "readyForSprint": false,
       "groomedAt": "2026-01-24",
-      "groomingNotes": "GCP migration item. Runs last - documents everything."
+      "groomingNotes": "GCP migration item. Complete with comprehensive DEPLOYMENT.md.",
+      "completedAt": "2026-01-24T11:45:00-07:00"
     },
     {
       "id": "GCP-006",
