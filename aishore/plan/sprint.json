@@ -1,32 +1,32 @@
 {
-  "sprintId": "sprint-1769274271",
-  "startedAt": "2026-01-24T10:04:31-07:00",
+  "sprintId": "sprint-1769274559",
+  "startedAt": "2026-01-24T10:09:19-07:00",
   "status": "completed",
   "item": {
-    "id": "GCP-001",
-    "title": "Add GCS Storage Provider - Google Cloud Storage for photo uploads",
+    "id": "GCP-002",
+    "title": "Create GCP Infrastructure Setup Script - Provision all GCP resources",
     "sourceBacklog": "backlog.json",
     "steps": [
-      "Add @google-cloud/storage to dependencies",
-      "Create src/lib/storage/provider.ts with storage abstraction interface",
-      "Create src/lib/storage/local.ts (refactor existing local logic)",
-      "Create src/lib/storage/gcs.ts with GCS implementation",
-      "Add 'gcs' to PhotoStorageConfig.provider type in src/services/photo/index.ts",
-      "Update src/app/api/upload/route.ts to use storage provider",
-      "Update src/lib/queue/workers.ts photoWorker to use storage provider",
-      "Add GCS environment variables to .env.example"
+      "Create scripts/gcp-setup.sh",
+      "Enable required APIs (run, sqladmin, compute, storage, artifactregistry)",
+      "Create Cloud SQL PostgreSQL instance (db-f1-micro)",
+      "Create GCE e2-micro VM in same region",
+      "Create Cloud Storage bucket with CORS",
+      "Create Artifact Registry repository",
+      "Create service account with minimal permissions",
+      "Output all connection strings and next steps"
     ],
     "acceptanceCriteria": [
-      "STORAGE_PROVIDER=gcs uploads photos to Cloud Storage bucket",
-      "STORAGE_PROVIDER=local continues working for development",
-      "Thumbnails upload to same bucket with _thumb suffix",
-      "Photo URLs are publicly accessible (or signed URLs)",
-      "Unit tests mock GCS client and verify upload calls",
-      "Type-check and lint pass"
+      "Script runs idempotently (safe to re-run)",
+      "--dry-run flag shows what would be created",
+      "All resources created in specified GCP_REGION",
+      "Connection strings output at end of script",
+      "Firewall rules allow Cloud Run to reach GCE (internal)",
+      "Script fails fast with clear error messages"
     ],
-    "startedAt": "2026-01-24T10:04:31-07:00",
+    "startedAt": "2026-01-24T10:09:19-07:00",
     "status": "passed",
-    "completedAt": "2026-01-24T10:09:19-07:00"
+    "completedAt": "2026-01-24T10:12:42-07:00"
   },
-  "completedAt": "2026-01-24T10:09:19-07:00"
+  "completedAt": "2026-01-24T10:12:42-07:00"
 }
