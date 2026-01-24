@@ -2884,7 +2884,7 @@
         "Update src/lib/queue/workers.ts photoWorker to use storage provider",
         "Add GCS environment variables to .env.example"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [],
       "acceptanceCriteria": [
         "STORAGE_PROVIDER=gcs uploads photos to Cloud Storage bucket",
@@ -2894,10 +2894,11 @@
         "Unit tests mock GCS client and verify upload calls",
         "Type-check and lint pass"
       ],
-      "status": "todo",
-      "readyForSprint": true,
+      "status": "done",
+      "readyForSprint": false,
       "groomedAt": "2026-01-24",
-      "groomingNotes": "GCP migration item. No dependencies - can start immediately."
+      "groomingNotes": "GCP migration item. No dependencies - can start immediately.",
+      "completedAt": "2026-01-24T10:09:19-07:00"
     },
     {
       "id": "GCP-002",
@@ -2948,7 +2949,9 @@
         "Create VM startup script for auto-recovery"
       ],
       "passes": false,
-      "dependencies": ["GCP-002"],
+      "dependencies": [
+        "GCP-002"
+      ],
       "acceptanceCriteria": [
         "Redis accessible from Cloud Run via internal IP",
         "Redis password set from environment variable",
@@ -2980,7 +2983,10 @@
         "Health check after deployment"
       ],
       "passes": false,
-      "dependencies": ["GCP-001", "GCP-002"],
+      "dependencies": [
+        "GCP-001",
+        "GCP-002"
+      ],
       "acceptanceCriteria": [
         "Push to main triggers deployment (after CI passes)",
         "Manual trigger with environment selection",
@@ -3013,7 +3019,12 @@
         "Include architecture diagram"
       ],
       "passes": false,
-      "dependencies": ["GCP-001", "GCP-002", "GCP-003", "GCP-004"],
+      "dependencies": [
+        "GCP-001",
+        "GCP-002",
+        "GCP-003",
+        "GCP-004"
+      ],
       "acceptanceCriteria": [
         "New developer can deploy from scratch following docs",
         "All environment variables documented with descriptions",

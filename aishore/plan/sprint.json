@@ -1,36 +1,32 @@
 {
-  "sprintId": "sprint-1769050756",
-  "startedAt": "2026-01-21T19:59:16-07:00",
+  "sprintId": "sprint-1769274271",
+  "startedAt": "2026-01-24T10:04:31-07:00",
   "status": "completed",
   "item": {
-    "id": "L3-001",
-    "title": "L3: Permission management - Control sharing",
-    "sourceBacklog": "",
+    "id": "GCP-001",
+    "title": "Add GCS Storage Provider - Google Cloud Storage for photo uploads",
+    "sourceBacklog": "backlog.json",
     "steps": [
-      "Create permission assignment UI",
-      "Support scoped sharing (location, collection)",
-      "Implement permission checks in services",
-      "Show permission indicator on shared items",
-      "Allow revoking permissions"
+      "Add @google-cloud/storage to dependencies",
+      "Create src/lib/storage/provider.ts with storage abstraction interface",
+      "Create src/lib/storage/local.ts (refactor existing local logic)",
+      "Create src/lib/storage/gcs.ts with GCS implementation",
+      "Add 'gcs' to PhotoStorageConfig.provider type in src/services/photo/index.ts",
+      "Update src/app/api/upload/route.ts to use storage provider",
+      "Update src/lib/queue/workers.ts photoWorker to use storage provider",
+      "Add GCS environment variables to .env.example"
     ],
     "acceptanceCriteria": [
-      "Permission assignment UI for household members",
-      "Scoped sharing by location or collection supported",
-      "Permission checks enforced in all service methods",
-      "Shared items show indicator of sharing status",
-      "Permissions can be revoked by owner/admin",
-      "Permission changes logged in history",
-      "Admin actions require confirmation for destructive operations",
-      "Changes are logged with actor and timestamp",
-      "Settings persist across sessions",
-      "Unit test coverage meets minimum 80% for new code",
-      "Permission checks verified in unit tests",
-      "All code passes TypeScript strict mode without errors",
-      "Unauthorized access returns 403 with appropriate message"
+      "STORAGE_PROVIDER=gcs uploads photos to Cloud Storage bucket",
+      "STORAGE_PROVIDER=local continues working for development",
+      "Thumbnails upload to same bucket with _thumb suffix",
+      "Photo URLs are publicly accessible (or signed URLs)",
+      "Unit tests mock GCS client and verify upload calls",
+      "Type-check and lint pass"
     ],
-    "startedAt": "2026-01-21T19:59:16-07:00",
+    "startedAt": "2026-01-24T10:04:31-07:00",
     "status": "passed",
-    "completedAt": "2026-01-21T20:03:19-07:00"
+    "completedAt": "2026-01-24T10:09:19-07:00"
   },
-  "completedAt": "2026-01-21T20:03:19-07:00"
+  "completedAt": "2026-01-24T10:09:19-07:00"
 }
