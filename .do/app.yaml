@@ -5,6 +5,7 @@
 # Before deploying:
 # 1. Generate AUTH_SECRET: openssl rand -base64 32
 # 2. Get your ANTHROPIC_API_KEY from console.anthropic.com
+# 3. Get DATABASE_URL and REDIS_URL from your database clusters
 
 name: possessions-app
 region: nyc
@@ -37,15 +38,17 @@ services:
       - key: PORT
         value: "3000"
       - key: DATABASE_URL
-        value: ${db.DATABASE_URL}
+        type: SECRET
+        value: CHANGE_ME
       - key: REDIS_URL
-        value: ${redis.REDIS_URL}
+        type: SECRET
+        value: CHANGE_ME
       - key: AUTH_SECRET
         type: SECRET
-        value: CHANGE_ME_GENERATE_WITH_OPENSSL
+        value: CHANGE_ME
       - key: ANTHROPIC_API_KEY
         type: SECRET
-        value: CHANGE_ME_YOUR_API_KEY
+        value: CHANGE_ME
       - key: NEXT_PUBLIC_APP_URL
         value: ${APP_URL}
 
@@ -65,12 +68,14 @@ workers:
       - key: NODE_ENV
         value: production
       - key: DATABASE_URL
-        value: ${db.DATABASE_URL}
+        type: SECRET
+        value: CHANGE_ME
       - key: REDIS_URL
-        value: ${redis.REDIS_URL}
+        type: SECRET
+        value: CHANGE_ME
       - key: ANTHROPIC_API_KEY
         type: SECRET
-        value: CHANGE_ME_YOUR_API_KEY
+        value: CHANGE_ME
 
 jobs:
   # Database migrations - runs before each deployment
@@ -85,23 +90,5 @@ jobs:
     instance_size_slug: basic-xxs
     envs:
       - key: DATABASE_URL
-        value: ${db.DATABASE_URL}
-
-databases:
-  # Managed PostgreSQL
-  - name: db
-    engine: PG
-    version: "16"
-    production: true
-    cluster_name: possessions-db
-    size: db-s-1vcpu-1gb
-    num_nodes: 1
-
-  # Managed Redis for BullMQ queues
-  - name: redis
-    engine: REDIS
-    version: "7"
-    production: true
-    cluster_name: possessions-redis
-    size: db-s-1vcpu-1gb
-    num_nodes: 1
+        type: SECRET
+        value: CHANGE_ME

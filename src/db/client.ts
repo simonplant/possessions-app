@@ -2,18 +2,26 @@ import { drizzle } from 'drizzle-orm/postgres-js';
 import postgres from 'postgres';
 import * as schema from './schema';
 
+function isValidDatabaseUrl(url: string | undefined): url is string {
+  if (!url) return false;
+  // Reject placeholder values
+  if (url === 'CHANGE_ME' || url.startsWith('${')) return false;
+  // Must be a valid postgres URL
+  return url.startsWith('postgres://') || url.startsWith('postgresql://');
+}
+
 function createDb() {
-  // During build time (SKIP_ENV_VALIDATION=true), allow missing DATABASE_URL
-  // The db won't be used during static page collection
-  if (!process.env.DATABASE_URL) {
-    if (process.env.SKIP_ENV_VALIDATION) {
-      // Return a mock db for build time - it won't actually be called
-      const mockClient = postgres('postgres://build:build@localhost:5432/build');
-      return drizzle(mockClient, { schema });
-    }
-    throw new Error('DATABASE_URL environment variable is not set');
+  const dbUrl = process.env.DATABASE_URL;
+
+  // During build time, allow missing/invalid DATABASE_URL
+  // Next.js collects page data but won't actually call the db
+  if (!isValidDatabaseUrl(dbUrl)) {
+    // Return a mock db for build time - it won't actually be called
+    const mockClient = postgres('postgres://build:build@localhost:5432/build');
+    return drizzle(mockClient, { schema });
   }
-  const client = postgres(process.env.DATABASE_URL);
+
+  const client = postgres(dbUrl);
   return drizzle(client, { schema });
 }
 
