@@ -8,7 +8,7 @@ import { logError } from '@/lib/error-logger';
 const factory = ServiceFactory.getInstance();
 const inventoryService = factory.getInventoryService();
 const documentService = factory.getDocumentService();
-const visionService = factory.getVisionService();
+// VisionService created lazily to avoid throwing during build when API key is not set
 
 type RouteParams = { id: string };
 
@@ -47,7 +47,8 @@ export const POST = withAuth<RouteParams>(async (request, { userId }, params) =>
     // Determine media type
     const mediaType = document.mimeType as 'image/jpeg' | 'image/png' | 'image/webp' | 'image/gif';
 
-    // Run OCR
+    // Run OCR - get service lazily
+    const visionService = factory.getVisionService();
     const ocrData = await visionService.extractReceiptData(
       base64Data,
       mediaType,
