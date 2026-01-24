@@ -1,33 +1,29 @@
 {
-  "sprintId": "sprint-1769289895",
-  "startedAt": "2026-01-24T14:24:55-07:00",
+  "sprintId": "sprint-1769290408",
+  "startedAt": "2026-01-24T14:33:28-07:00",
   "status": "completed",
   "item": {
-    "id": "AS-002-P2",
-    "title": "AC Compiler Phase 2: Test Generators",
+    "id": "F2-001",
+    "title": "F2: Generate packing plan - Room-by-room packing strategy with priorities",
     "sourceBacklog": "backlog.json",
     "steps": [
-      "Implement API response test generator",
-      "Implement UI presence test generator",
-      "Implement performance/benchmark test generator",
-      "Implement boilerplate test generator (coverage, lint, types)",
-      "Implement persistence test generator",
-      "Create generator registry for extensibility",
-      "Write unit tests for each generator"
+      "Create packing plan generator based on rooms/areas",
+      "Assign pack priority to areas (essentials last)",
+      "Generate recommended container count per room",
+      "Create printable packing checklist",
+      "Track packing progress by room"
     ],
     "acceptanceCriteria": [
-      "API generator produces valid Jest test code",
-      "UI generator produces React Testing Library tests",
-      "Performance generator produces benchmark tests",
-      "Boilerplate generator produces npm script invocations",
-      "Generated tests compile without errors",
-      "Generated tests run successfully on sample AC",
-      "Unit test coverage meets minimum 80% for new code",
-      "All code passes TypeScript strict mode without errors"
+      "Packing plan generated from existing areas",
+      "Areas have pack priority (1=pack first, 5=pack last)",
+      "Container count estimated per room",
+      "Printable checklist exportable as PDF",
+      "Progress tracked as rooms marked complete",
+      "Unit test coverage meets minimum 80%"
     ],
-    "startedAt": "2026-01-24T14:24:55-07:00",
+    "startedAt": "2026-01-24T14:33:28-07:00",
     "status": "passed",
-    "completedAt": "2026-01-24T14:33:28-07:00"
+    "completedAt": "2026-01-24T14:44:11-07:00"
   },
-  "completedAt": "2026-01-24T14:33:28-07:00"
+  "completedAt": "2026-01-24T14:44:11-07:00"
 }

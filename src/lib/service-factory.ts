@@ -55,6 +55,7 @@ import { BackupService } from '@/services/backup';
 import { PermissionService } from '@/services/permission';
 import { CoverageGapService } from '@/services/coverage-gap';
 import { TileService } from '@/services/tile';
+import { PackingPlanService } from '@/services/packing-plan';
 
 /**
  * Service Factory
@@ -294,5 +295,9 @@ export class ServiceFactory {
 
   getTileService(): TileService {
     return new TileService(this.database);
+  }
+
+  getPackingPlanService(): PackingPlanService {
+    return new PackingPlanService(this.database);
   }
 }

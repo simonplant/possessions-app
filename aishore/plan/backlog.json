@@ -3116,7 +3116,7 @@
         "Create printable packing checklist",
         "Track packing progress by room"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "F1-001"
       ],
@@ -3128,10 +3128,11 @@
         "Progress tracked as rooms marked complete",
         "Unit test coverage meets minimum 80%"
       ],
-      "status": "todo",
-      "readyForSprint": true,
+      "status": "done",
+      "readyForSprint": false,
       "groomedAt": "2026-01-24",
-      "groomingNotes": "Core moving workflow. F1-001 now complete. Ready for sprint."
+      "groomingNotes": "Core moving workflow. F1-001 now complete. Ready for sprint.",
+      "completedAt": "2026-01-24T14:44:11-07:00"
     },
     {
       "id": "F3-001",
