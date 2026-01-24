@@ -31,7 +31,7 @@ AI-first items are in `aishore/plan/backlog.json` (items prefixed with `AI-`).
 
 ---
 
-## 📊 Current State (2026-01-23)
+## 📊 Current State (2026-01-24)
 
 ### Completed Features
 
@@ -63,6 +63,7 @@ AI-first items are in `aishore/plan/backlog.json` (items prefixed with `AI-`).
 ✅ **Sync Conflicts**: Offline/online conflict detection and resolution
 ✅ **Local Backup/Restore**: Full data backup to device with restore and merge options
 ✅ **AI-First Onboarding**: Homepage Quick Capture prominence (FirstItemCaptureCard)
+✅ **GCP Deployment**: Cloud Run, Cloud SQL, GCS storage, automated CI/CD pipeline
 
 ### Tech Stack
 
@@ -444,6 +445,25 @@ chore: update dependencies         # Maintenance
 - Pre-commit: lint, format, type-check
 - Pre-push: full test suite (blocks on failure)
 
+### Deployment (GCP)
+
+See `DEPLOYMENT.md` for complete setup and operations guide.
+
+```bash
+# Initial GCP setup (run once)
+./scripts/gcp-setup.sh              # Provision Cloud SQL, GCE, Storage, etc.
+./scripts/gcp-redis-setup.sh        # Configure Redis + workers on GCE VM
+
+# Manual deployment
+gcloud run deploy possessions ...   # Deploy to Cloud Run
+ssh possessions-workers ...         # Update workers on GCE
+
+# Local development with Cloud SQL
+./.gcp/cloudsql-proxy.sh            # Start Cloud SQL Auth Proxy
+```
+
+Automated deployment via GitHub Actions: push to `main` triggers `deploy-gcp.yml`.
+
 ### Troubleshooting
 
 ```bash
@@ -715,12 +735,25 @@ aishore/                    # AI Sprint Runner
 scripts/                    # Project-specific scripts
 ├── db-backup.sh
 ├── db-restore.sh
+├── gcp-setup.sh            # GCP infrastructure provisioning
+├── gcp-redis-setup.sh      # GCE VM Redis + workers setup
 ├── generate-icons.ts
 ├── generate-native-icons.ts
 ├── reset-password.ts
 ├── run-migration.ts
 ├── seed-data.ts
 └── setup-test-db.ts
+
+.gcp/                       # GCP deployment configuration
+├── cloudrun.yaml           # Cloud Run service definition
+├── cloudsql-proxy.sh       # Local Cloud SQL proxy helper
+├── redis.conf              # Redis configuration for GCE VM
+├── workers.service         # Systemd unit for workers container
+└── README.md               # GCP configuration documentation
+
+.github/workflows/
+├── ci.yml                  # CI pipeline (lint, type-check, test)
+└── deploy-gcp.yml          # GCP deployment (Cloud Run + GCE)
 
 src/
 ├── app/
@@ -856,6 +889,7 @@ src/
     ├── feature-flags.ts    # Feature toggles
     ├── error-logger.ts     # Centralized error logging
     ├── capture-performance.ts  # Performance monitoring
+    ├── storage/            # Photo storage providers (local, GCS)
     ├── dexie/              # IndexedDB/offline storage
     └── test-utils/         # Testing utilities
 ```
