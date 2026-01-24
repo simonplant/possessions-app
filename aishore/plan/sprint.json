@@ -1,30 +1,36 @@
 {
-  "sprintId": "sprint-1769292312",
-  "startedAt": "2026-01-24T15:05:12-07:00",
+  "sprintId": "sprint-1769296122",
+  "startedAt": "2026-01-24T16:08:42-07:00",
   "status": "completed",
   "item": {
-    "id": "G2-001",
-    "title": "G2: Deposit workflow - Track what went in and where placed",
+    "id": "I2-001",
+    "title": "I2: Read-only sharing - Share inventory with trusted person",
     "sourceBacklog": "backlog.json",
     "steps": [
-      "Create deposit mode for storage unit",
-      "Scan/select containers being stored",
-      "Assign containers to zones/shelves",
-      "Photo evidence of placement",
-      "Update item states to STORED",
-      "Record deposit timestamp"
+      "Create shareable link with scope",
+      "Time-limit option for links",
+      "View-only access for link recipients",
+      "Track link access",
+      "Allow revoking links"
     ],
     "acceptanceCriteria": [
-      "Deposit mode available for storage units",
-      "Containers assignable to specific zones",
-      "Photo capture for placement evidence",
-      "Items transition to STORED state",
-      "Deposit event logged with timestamp",
-      "Unit test coverage meets minimum 80%"
+      "Shareable link generates with scope (item, location, all)",
+      "Time limit option expires link after duration",
+      "Link recipients see view-only inventory",
+      "Link access tracked (views, last accessed)",
+      "Link revocation immediately invalidates access",
+      "Link works without recipient needing account",
+      "Workflow state persists across app restarts",
+      "Incomplete workflow can be resumed later",
+      "User can cancel workflow with confirmation",
+      "Unit test coverage meets minimum 80% for new code",
+      "Workflow state transitions tested with unit tests",
+      "All code passes TypeScript strict mode without errors",
+      "Edge cases (empty data, invalid state) handled gracefully"
     ],
-    "startedAt": "2026-01-24T15:05:12-07:00",
+    "startedAt": "2026-01-24T16:08:42-07:00",
     "status": "passed",
-    "completedAt": "2026-01-24T15:11:05-07:00"
+    "completedAt": "2026-01-24T16:20:10-07:00"
   },
-  "completedAt": "2026-01-24T15:11:05-07:00"
+  "completedAt": "2026-01-24T16:20:10-07:00"
 }

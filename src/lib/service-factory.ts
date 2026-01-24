@@ -56,6 +56,7 @@ import { PermissionService } from '@/services/permission';
 import { CoverageGapService } from '@/services/coverage-gap';
 import { TileService } from '@/services/tile';
 import { PackingPlanService } from '@/services/packing-plan';
+import { InventoryShareService } from '@/services/inventory-share';
 
 /**
  * Service Factory
@@ -299,5 +300,9 @@ export class ServiceFactory {
 
   getPackingPlanService(): PackingPlanService {
     return new PackingPlanService(this.database);
+  }
+
+  getInventoryShareService(): InventoryShareService {
+    return new InventoryShareService(this.database);
   }
 }

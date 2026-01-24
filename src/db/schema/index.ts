@@ -64,4 +64,7 @@ export * from './resource-permissions';
 // OAuth Provider (INT-005)
 export * from './oauth';
 
+// Inventory Shares (I2-001)
+export * from './inventory-shares';
+
 export * from './relations';

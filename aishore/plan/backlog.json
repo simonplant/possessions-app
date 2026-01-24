@@ -209,7 +209,7 @@
         "Track link access",
         "Allow revoking links"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "DATA-004",
         "L3-001"
@@ -229,10 +229,11 @@
         "All code passes TypeScript strict mode without errors",
         "Edge cases (empty data, invalid state) handled gracefully"
       ],
-      "status": "todo",
-      "readyForSprint": true,
+      "status": "done",
+      "readyForSprint": false,
       "groomedAt": "2026-01-24",
-      "groomingNotes": "HIGH VALUE: Enables key estate/trust use cases. DATA-004 and L3-001 now complete. Ready for sprint."
+      "groomingNotes": "HIGH VALUE: Enables key estate/trust use cases. DATA-004 and L3-001 now complete. Ready for sprint.",
+      "completedAt": "2026-01-24T16:20:10-07:00"
     },
     {
       "id": "H3-001",
