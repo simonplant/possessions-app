@@ -1,6 +1,6 @@
 # Possessions.app — Website Design & Briefing Document
 
-**Version**: 1.1
+**Version**: 1.2
 **Created**: 2026-01-24
 **Updated**: 2026-01-24
 **Purpose**: Design and content brief for the public marketing website
@@ -11,19 +11,20 @@
 
 1. [Executive Summary](#1-executive-summary)
 2. [Technical Architecture Decision](#2-technical-architecture-decision)
-3. [Strategic Positioning](#3-strategic-positioning)
-4. [Target Audiences](#4-target-audiences)
-5. [Value Propositions](#5-value-propositions)
-6. [Feature Highlights](#6-feature-highlights)
-7. [Competitive Differentiation](#7-competitive-differentiation)
-8. [Pricing Strategy](#8-pricing-strategy)
-9. [Website Architecture](#9-website-architecture)
-10. [Page-by-Page Specifications](#10-page-by-page-specifications)
-11. [Messaging & Copy Guidelines](#11-messaging--copy-guidelines)
-12. [Visual Design Direction](#12-visual-design-direction)
-13. [Trust & Credibility Elements](#13-trust--credibility-elements)
-14. [Technical Requirements](#14-technical-requirements)
-15. [Success Metrics](#15-success-metrics)
+3. [Visitor Intelligence & Analytics](#3-visitor-intelligence--analytics)
+4. [Strategic Positioning](#4-strategic-positioning)
+5. [Target Audiences](#5-target-audiences)
+6. [Value Propositions](#6-value-propositions)
+7. [Feature Highlights](#7-feature-highlights)
+8. [Competitive Differentiation](#8-competitive-differentiation)
+9. [Pricing Strategy](#9-pricing-strategy)
+10. [Website Architecture](#10-website-architecture)
+11. [Page-by-Page Specifications](#11-page-by-page-specifications)
+12. [Messaging & Copy Guidelines](#12-messaging--copy-guidelines)
+13. [Visual Design Direction](#13-visual-design-direction)
+14. [Trust & Credibility Elements](#14-trust--credibility-elements)
+15. [Technical Requirements](#15-technical-requirements)
+16. [Success Metrics](#16-success-metrics)
 
 ---
 
@@ -146,7 +147,184 @@ Cloud CDN → Users
 
 ---
 
-## 3. Strategic Positioning
+## 3. Visitor Intelligence & Analytics
+
+### Decision: Build Our Own Stack (Not HubSpot)
+
+**The Question**: Should we use HubSpot or similar marketing automation platform?
+
+**The Answer**: No. Build a composable stack using PostHog + free tools.
+
+### Cost Comparison
+
+| Approach | Year 1 | Year 2 | 2-Year Total |
+|----------|--------|--------|--------------|
+| HubSpot Professional | $10,680 | $10,680 | **$21,360** |
+| DIY Stack (PostHog + free tools) | $0-240 | $240-600 | **$240-840** |
+| **Savings** | | | **$20,500+** |
+
+HubSpot's useful features (visitor profiling, lead scoring, behavioral tracking) require Professional tier at $890/month. That's $10,680/year — overkill for our stage.
+
+### Recommended Stack
+
+| Capability | Tool | Cost | Why |
+|------------|------|------|-----|
+| **Analytics** | PostHog | $0 | 1M events/mo free, self-hostable |
+| **Session Recording** | PostHog | Included | Watch real visitor behavior |
+| **A/B Testing** | PostHog | Included | Test headlines, CTAs, layouts |
+| **Feature Flags** | PostHog | Included | Personalize by behavior |
+| **Funnels** | PostHog | Included | Track conversion paths |
+| **Live Chat** | Crisp | $0 | 2 seats free, chatbot included |
+| **Email** | Resend | $0 | 3K emails/mo free |
+| **Forms** | Native | $0 | Built into static site |
+| **CRM** | Notion/Airtable | $0-10 | Simple lead tracking |
+
+**Total: $0-20/month**
+
+### Why PostHog is the Centerpiece
+
+PostHog provides 80% of HubSpot Professional's value:
+
+| HubSpot Feature ($890/mo) | PostHog Equivalent ($0) |
+|---------------------------|-------------------------|
+| Contact tracking | User identification |
+| Behavioral analytics | Event tracking + funnels |
+| Lead scoring | Custom properties + cohorts |
+| A/B testing | Experiments + feature flags |
+| Attribution | UTM tracking + sessions |
+| Session replay | Session recordings |
+
+### Visitor Intent Scoring Model
+
+Build a simple client-side scoring system:
+
+**Intent Signals & Weights**:
+
+| Signal | Points | Rationale |
+|--------|--------|-----------|
+| Viewed pricing page | +20 | High purchase intent |
+| Watched demo video | +25 | Engaged with value prop |
+| Clicked "Get Started" | +50 | Conversion intent |
+| Scrolled past 50% | +5 | Content engagement |
+| Time on site (per minute) | +1 (max 10) | Sustained interest |
+| Return visitor | +15 | Remembered us |
+| Multiple page views | +10 | Exploring |
+| Opened chat | +15 | Seeking help/info |
+
+**Lead Scoring Tiers**:
+
+| Score | Intent Level | Behavior | Automated Response |
+|-------|--------------|----------|-------------------|
+| 0-20 | **Browsing** | Landed, looked around | Standard experience |
+| 21-50 | **Interested** | Engaged with content | Soft email capture prompt |
+| 51-80 | **Evaluating** | Viewed pricing, watched demo | Show social proof, case studies |
+| 81+ | **Ready** | Clicked CTA, return visit | Direct conversion CTA, chat prompt |
+
+### Personalization with Feature Flags
+
+Use PostHog feature flags to adapt the experience:
+
+```javascript
+// Personalize CTA based on intent score
+if (intentScore > 50) {
+  // High intent: direct CTA
+  showCTA("Start Free — No Credit Card Required");
+  showElement("social-proof-banner");
+} else {
+  // Lower intent: softer approach
+  showCTA("See How It Works");
+  showElement("demo-video");
+}
+
+// Return visitor recognition
+if (posthog.isFeatureEnabled('return-visitor')) {
+  showMessage("Welcome back! Ready to get started?");
+}
+```
+
+### Event Tracking Plan
+
+**Page Events** (automatic):
+- `$pageview` — Every page load
+- `$pageleave` — Time on page
+
+**Custom Events** (implement these):
+
+| Event | Trigger | Properties |
+|-------|---------|------------|
+| `demo_video_started` | Video play clicked | `video_id`, `page` |
+| `demo_video_completed` | Video finished | `video_id`, `watch_time` |
+| `pricing_viewed` | Pricing section in viewport | `scroll_depth` |
+| `cta_clicked` | Any CTA button | `cta_text`, `cta_location`, `intent_score` |
+| `chat_opened` | Crisp chat opened | `page`, `intent_score` |
+| `email_captured` | Form submitted | `source`, `intent_score` |
+| `signup_started` | Redirected to app signup | `intent_score`, `session_pages` |
+
+### Funnel Definition
+
+**Primary Conversion Funnel**:
+```
+Homepage Visit
+    ↓ (target: 60% continue)
+Engaged (scroll >50% OR watch demo OR view pricing)
+    ↓ (target: 40% of engaged)
+CTA Clicked
+    ↓ (target: 70% complete signup)
+App Signup Started
+    ↓ (measured in app)
+First Item Created
+```
+
+### Implementation Phases
+
+**Phase 1: MVP Launch**
+- [ ] PostHog snippet installed
+- [ ] Basic page view tracking
+- [ ] UTM parameter capture
+- [ ] Simple contact form → Notion
+- [ ] Funnel: homepage → pricing → signup click
+
+**Phase 2: Intelligence (Week 2-4)**
+- [ ] Custom event tracking (demo video, CTA clicks)
+- [ ] Intent scoring implementation
+- [ ] Session recording review workflow
+- [ ] A/B test: headline variations
+- [ ] Crisp chat integration
+
+**Phase 3: Optimization (Month 2+)**
+- [ ] Feature flag personalization
+- [ ] Email capture for high-intent visitors
+- [ ] Behavioral cohorts
+- [ ] Automated Slack alerts for high-intent visitors
+- [ ] Weekly analytics review ritual
+
+### Dashboard & Reporting
+
+**Weekly Metrics to Track**:
+
+| Metric | Target | Tool |
+|--------|--------|------|
+| Unique visitors | Growth trend | PostHog |
+| Avg session duration | >2 min | PostHog |
+| Pricing page views | >30% of visitors | PostHog |
+| Demo video completion | >50% of starts | PostHog |
+| CTA click rate | >5% | PostHog |
+| Signup conversion | >3% of visitors | PostHog + App |
+| High-intent visitors (score 50+) | Track trend | PostHog |
+
+### When to Upgrade to HubSpot
+
+Graduate to paid tools **only when**:
+- ARR exceeds $100K
+- You hire a dedicated marketing person
+- DIY stack becomes a productivity bottleneck
+- You need B2B features (company identification, sales handoff)
+
+**Until then**: PostHog + free tools gives you enterprise-grade intelligence at indie-hacker prices.
+
+---
+
+## 4. Strategic Positioning
 
 ### Brand Positioning Statement
 
@@ -173,7 +351,7 @@ Replace anxiety and uncertainty with clarity and control — especially during l
 
 ---
 
-## 4. Target Audiences
+## 5. Target Audiences
 
 ### Primary: Movers (Acquisition)
 
@@ -262,7 +440,7 @@ Replace anxiety and uncertainty with clarity and control — especially during l
 
 ---
 
-## 5. Value Propositions
+## 6. Value Propositions
 
 ### Primary Value Proposition
 
@@ -291,7 +469,7 @@ Replace anxiety and uncertainty with clarity and control — especially during l
 
 ---
 
-## 6. Feature Highlights
+## 7. Feature Highlights
 
 ### Tier 1: Hero Features (Homepage prominence)
 
@@ -351,7 +529,7 @@ Replace anxiety and uncertainty with clarity and control — especially during l
 
 ---
 
-## 7. Competitive Differentiation
+## 8. Competitive Differentiation
 
 ### Competitive Landscape
 
@@ -385,7 +563,7 @@ Replace anxiety and uncertainty with clarity and control — especially during l
 
 ---
 
-## 8. Pricing Strategy
+## 9. Pricing Strategy
 
 ### Tier Structure
 
@@ -414,7 +592,7 @@ Replace anxiety and uncertainty with clarity and control — especially during l
 
 ---
 
-## 9. Website Architecture
+## 10. Website Architecture
 
 ### MVP Site Map (Launch)
 
@@ -482,7 +660,7 @@ possessions.app/
 
 ---
 
-## 10. Page-by-Page Specifications
+## 11. Page-by-Page Specifications
 
 ### Homepage
 
@@ -730,7 +908,7 @@ possessions.app/
 
 ---
 
-## 11. Messaging & Copy Guidelines
+## 12. Messaging & Copy Guidelines
 
 ### Voice & Tone
 
@@ -778,7 +956,7 @@ possessions.app/
 
 ---
 
-## 12. Visual Design Direction
+## 13. Visual Design Direction
 
 ### Brand Colors
 
@@ -819,7 +997,7 @@ possessions.app/
 
 ---
 
-## 13. Trust & Credibility Elements
+## 14. Trust & Credibility Elements
 
 ### Social Proof (Build Over Time)
 
@@ -857,7 +1035,7 @@ possessions.app/
 
 ---
 
-## 14. Technical Requirements
+## 15. Technical Requirements
 
 ### Platform (Static Site)
 
@@ -952,7 +1130,7 @@ Static hosting should easily exceed these:
 
 ---
 
-## 15. Success Metrics
+## 16. Success Metrics
 
 ### Primary KPIs
 
@@ -1072,167 +1250,7 @@ Static hosting should easily exceed these:
 
 ---
 
-## Appendix D: Visitor Intelligence Strategy
-
-### The Question: HubSpot vs. Build Your Own?
-
-**HubSpot Pricing Reality**:
-| Tier | Monthly Cost | Annual Cost | What You Get |
-|------|-------------|-------------|--------------|
-| Free | $0 | $0 | Basic CRM, forms, limited tracking |
-| Starter | $20 | $240 | Email marketing, basic automation |
-| Professional | $890 | $10,680 | Lead scoring, automation, attribution |
-| Enterprise | $3,600 | $43,200 | Advanced analytics, predictive scoring |
-
-The features you actually need (visitor profiling, intent detection, engagement scoring) require **Professional tier or higher** — that's $10K+/year.
-
-### Recommendation: Build Your Own Stack
-
-For a solo founder pre-revenue, **build a composable stack** using open-source and generous free tiers:
-
-#### Core Stack (Total: $0-50/month)
-
-| Capability | Tool | Cost | Notes |
-|------------|------|------|-------|
-| **Analytics + Session Recording** | PostHog | $0 (1M events/mo free) | Best-in-class, self-hostable |
-| **CRM** | Notion or Airtable | $0-10/mo | Simple lead tracking |
-| **Email** | Resend or Loops | $0 (3K emails/mo free) | Modern, developer-friendly |
-| **Forms** | Native or Formspree | $0 | Embed in static site |
-| **Chat** | Crisp | $0 (2 seats free) | Live chat + chatbot |
-| **A/B Testing** | PostHog | Included | Feature flags + experiments |
-
-**Total: $0-20/month** vs HubSpot Professional at $890/month
-
-#### Why PostHog is the Centerpiece
-
-PostHog gives you most of what HubSpot charges $890/mo for:
-
-- **Session Recordings** — Watch exactly what visitors do
-- **Event Tracking** — Custom events (viewed pricing, scrolled to CTA, etc.)
-- **Funnels** — Homepage → Pricing → Signup conversion
-- **User Identification** — Link anonymous visitors to signed-up users
-- **Feature Flags** — A/B test headlines, CTAs, layouts
-- **Cohorts** — Group visitors by behavior
-- **Retention Analysis** — Who comes back?
-
-**Free tier**: 1M events/month, 5K session recordings, unlimited feature flags
-
-#### Visitor Intent Profiling (Build This)
-
-Create a simple scoring model based on behavior:
-
-```typescript
-// Visitor intent scoring (client-side)
-const intentSignals = {
-  // Page engagement
-  viewedPricing: 20,        // High intent
-  viewedFeatures: 10,
-  scrolledPast50: 5,
-  timeOnSite: (seconds) => Math.min(seconds / 60, 10), // Up to 10 points
-
-  // Interaction signals
-  clickedDemo: 30,          // Very high intent
-  clickedGetStarted: 50,    // Conversion intent
-  openedChat: 15,
-
-  // Return visits
-  returnVisitor: 15,
-  multiplePageViews: 10,
-};
-
-// Track with PostHog
-posthog.capture('intent_score_updated', {
-  score: calculateScore(),
-  signals: activeSignals,
-});
-```
-
-#### Lead Scoring Tiers
-
-| Score | Intent Level | Action |
-|-------|--------------|--------|
-| 0-20 | Browsing | No action |
-| 21-50 | Interested | Soft CTA, capture email |
-| 51-80 | Evaluating | Show pricing, case studies |
-| 81+ | Ready to buy | Direct CTA, chat prompt |
-
-#### Engagement-Based Personalization
-
-Use PostHog feature flags to personalize experience:
-
-```typescript
-// Show different CTA based on engagement
-if (posthog.isFeatureEnabled('high-intent-cta') && intentScore > 50) {
-  showCTA('Start Free Trial — No Credit Card');
-} else {
-  showCTA('See How It Works');
-}
-```
-
-### What HubSpot Has That We'd Build Later
-
-| HubSpot Feature | DIY Equivalent | When to Build |
-|-----------------|----------------|---------------|
-| Company identification (reverse IP) | Clearbit Reveal ($99/mo) | When B2B matters |
-| Email sequences | Loops or Customer.io | When nurturing matters |
-| Marketing automation | n8n (self-hosted) | When workflows get complex |
-| Predictive lead scoring | Custom ML model | When you have enough data |
-| Attribution modeling | PostHog + UTMs | Already possible |
-
-### Implementation Phases
-
-**Phase 1: MVP (Launch)**
-- PostHog for analytics, session recording, basic events
-- UTM parameter tracking
-- Simple form → Airtable/Notion for leads
-- Crisp for chat (optional)
-
-**Phase 2: Optimization (Post-Launch)**
-- Implement intent scoring
-- A/B test headlines and CTAs with PostHog
-- Basic email capture with Resend/Loops
-- Funnel analysis and optimization
-
-**Phase 3: Sophisttic ation (With Traction)**
-- Custom lead scoring model
-- Behavioral email triggers
-- Chat automation
-- Consider paid tools if ROI justifies
-
-### Decision Framework
-
-**Use HubSpot if**:
-- You have marketing budget ($10K+/year for tools)
-- You need sales team CRM features
-- You're doing B2B with long sales cycles
-- You have a marketing person who knows HubSpot
-
-**Build your own if**:
-- You're bootstrapped/solo
-- You're technical and can implement tracking
-- Your funnel is simple (content → signup → app)
-- You want to understand your data deeply
-
-### Cost Comparison Over 2 Years
-
-| Approach | Year 1 | Year 2 | Total |
-|----------|--------|--------|-------|
-| HubSpot Professional | $10,680 | $10,680 | $21,360 |
-| DIY Stack | $0-240 | $240-600 | $240-840 |
-| **Savings** | | | **$20,500+** |
-
-### The Bottom Line
-
-**Start with PostHog + simple tools. Graduate to HubSpot only if:**
-1. You're making $100K+ ARR
-2. You have a dedicated marketing person
-3. The DIY stack becomes a bottleneck
-
-For Possessions.app at this stage: **DIY stack is the clear winner.**
-
----
-
-## Appendix E: Technical Setup Guide
+## Appendix D: Technical Setup Guide
 
 ### GCP Cloud Storage Hosting
 
