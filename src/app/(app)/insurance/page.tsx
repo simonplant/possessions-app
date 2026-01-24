@@ -110,7 +110,19 @@ export default async function InsurancePage() {
       </div>
 
       {/* Coverage Gaps Alert */}
-      {coverageGaps.length > 0 && <CoverageGapsAlert items={coverageGaps} />}
+      {coverageGaps.length > 0 && (
+        <>
+          <CoverageGapsAlert items={coverageGaps} />
+          <div className="flex justify-end -mt-4 mb-4">
+            <Link
+              href="/insurance/coverage-gaps"
+              className="text-sm text-primary hover:underline"
+            >
+              View detailed coverage gap report →
+            </Link>
+          </div>
+        </>
+      )}
 
       {/* Coverage by Location */}
       {Object.keys(replacementCost.byLocation).length > 0 && (

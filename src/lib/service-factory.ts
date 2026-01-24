@@ -53,6 +53,7 @@ import { ItemShareService } from '@/services/item-share';
 import { AlertService } from '@/services/alert';
 import { BackupService } from '@/services/backup';
 import { PermissionService } from '@/services/permission';
+import { CoverageGapService } from '@/services/coverage-gap';
 
 /**
  * Service Factory
@@ -284,5 +285,9 @@ export class ServiceFactory {
 
   getPermissionService(): PermissionService {
     return new PermissionService(this.database);
+  }
+
+  getCoverageGapService(): CoverageGapService {
+    return new CoverageGapService(this.database);
   }
 }

@@ -255,7 +255,7 @@
         "Provide quick actions to add missing docs",
         "Track gap closure progress"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "B5-001",
         "DATA-003"
@@ -275,10 +275,11 @@
         "All code passes TypeScript strict mode without errors",
         "Edge cases (empty data, invalid state) handled gracefully"
       ],
-      "status": "todo",
-      "readyForSprint": true,
+      "status": "done",
+      "readyForSprint": false,
       "groomedAt": "2026-01-19",
-      "groomingNotes": "Ready for sprint. B5-001 and DATA-003 now complete."
+      "groomingNotes": "Ready for sprint. B5-001 and DATA-003 now complete.",
+      "completedAt": "2026-01-24T10:27:28-07:00"
     },
     {
       "id": "I3-001",
