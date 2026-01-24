@@ -54,6 +54,7 @@ import { AlertService } from '@/services/alert';
 import { BackupService } from '@/services/backup';
 import { PermissionService } from '@/services/permission';
 import { CoverageGapService } from '@/services/coverage-gap';
+import { TileService } from '@/services/tile';
 
 /**
  * Service Factory
@@ -289,5 +290,9 @@ export class ServiceFactory {
 
   getCoverageGapService(): CoverageGapService {
     return new CoverageGapService(this.database);
+  }
+
+  getTileService(): TileService {
+    return new TileService(this.database);
   }
 }

@@ -416,7 +416,7 @@
         "Support 'Ring' action",
         "Handle Tile network features"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "HW-003"
       ],
@@ -435,10 +435,11 @@
         "All code passes TypeScript strict mode without errors",
         "Fallback behavior when hardware unavailable"
       ],
-      "status": "todo",
-      "readyForSprint": true,
+      "status": "done",
+      "readyForSprint": false,
       "groomedAt": "2026-01-19",
-      "groomingNotes": "Ready for sprint. HW-003 now complete."
+      "groomingNotes": "Ready for sprint. HW-003 now complete.",
+      "completedAt": "2026-01-24T10:53:25-07:00"
     },
     {
       "id": "INT-005",

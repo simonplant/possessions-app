@@ -1,26 +1,26 @@
 {
-  "sprintId": "sprint-1769275648",
-  "startedAt": "2026-01-24T10:27:28-07:00",
+  "sprintId": "sprint-1769276407",
+  "startedAt": "2026-01-24T10:40:07-07:00",
   "status": "completed",
   "item": {
-    "id": "HW-009",
-    "title": "AirTag SDK integration - Apple tracker support",
+    "id": "HW-010",
+    "title": "Tile SDK integration - Cross-platform tracker support",
     "sourceBacklog": "backlog.json",
     "steps": [
-      "Integrate Apple FindMy SDK",
-      "Discover linked AirTags",
-      "Associate AirTag with container/item",
-      "Show AirTag location in app",
-      "Handle 'Find' action through FindMy",
-      "Respect Apple's privacy requirements"
+      "Integrate Tile SDK",
+      "Discover linked Tile devices",
+      "Associate Tile with container/item",
+      "Show last known location",
+      "Support 'Ring' action",
+      "Handle Tile network features"
     ],
     "acceptanceCriteria": [
-      "Apple FindMy SDK integrated for AirTag discovery",
-      "User's AirTags discoverable through SDK",
-      "AirTag can associate with container or high-value item",
-      "AirTag location shows in app (when available from FindMy)",
-      "'Find' action opens FindMy app for tracking",
-      "Apple privacy requirements strictly followed",
+      "Tile SDK integrated for Tile tracker support",
+      "User's Tile devices discoverable after account linking",
+      "Tile associates with container or item",
+      "Last known location displays in item/container detail",
+      "'Ring' action triggers Tile audible alert",
+      "Tile network features supported for lost items",
       "Feature degrades gracefully when hardware unavailable",
       "Hardware permissions requested with clear purpose explanation",
       "Battery impact is minimized for background operations",
@@ -29,9 +29,9 @@
       "All code passes TypeScript strict mode without errors",
       "Fallback behavior when hardware unavailable"
     ],
-    "startedAt": "2026-01-24T10:27:28-07:00",
+    "startedAt": "2026-01-24T10:40:07-07:00",
     "status": "passed",
-    "completedAt": "2026-01-24T10:40:07-07:00"
+    "completedAt": "2026-01-24T10:53:25-07:00"
   },
-  "completedAt": "2026-01-24T10:40:07-07:00"
+  "completedAt": "2026-01-24T10:53:25-07:00"
 }
