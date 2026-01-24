@@ -3,9 +3,8 @@
 # Update with: doctl apps update YOUR_APP_ID --spec .do/app.yaml
 #
 # Before deploying:
-# 1. Replace simonplant with your GitHub username
-# 2. Generate AUTH_SECRET: openssl rand -base64 32
-# 3. Get your ANTHROPIC_API_KEY from console.anthropic.com
+# 1. Generate AUTH_SECRET: openssl rand -base64 32
+# 2. Get your ANTHROPIC_API_KEY from console.anthropic.com
 
 name: possessions-app
 region: nyc
@@ -93,6 +92,8 @@ databases:
   - name: db
     engine: PG
     version: "16"
+    production: true
+    cluster_name: possessions-db
     size: db-s-1vcpu-1gb
     num_nodes: 1
 
@@ -100,5 +101,7 @@ databases:
   - name: redis
     engine: REDIS
     version: "7"
+    production: true
+    cluster_name: possessions-redis
     size: db-s-1vcpu-1gb
     num_nodes: 1
