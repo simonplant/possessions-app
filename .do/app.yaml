@@ -85,7 +85,7 @@ jobs:
       repo: simonplant/possessions-app
       branch: main
     build_command: npm ci
-    run_command: npm run db:push
+    run_command: npm run db:push:prod
     environment_slug: node-js
     instance_size_slug: basic-xxs
     envs:
