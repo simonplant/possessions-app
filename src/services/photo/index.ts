@@ -49,7 +49,7 @@ export interface PendingPhotoUpload {
 
 // Storage configuration
 export interface PhotoStorageConfig {
-  provider: 'local' | 'supabase' | 's3';
+  provider: 'local' | 'gcs' | 'supabase' | 's3';
   basePath?: string;
   bucketName?: string;
   cdnBaseUrl?: string;

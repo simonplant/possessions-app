@@ -2,10 +2,9 @@ import { Worker, Job } from 'bullmq';
 import { redisConnection } from './connection';
 import { VisionJobData, ItemJobData, PhotoJobData, PhotoJobResult } from './queues';
 import { ServiceFactory } from '../service-factory';
-import { writeFile, mkdir } from 'fs/promises';
-import { join } from 'path';
 import { getPhotoService } from '@/services/photo';
 import { logWarning, logError } from '@/lib/error-logger';
+import { getStorageProvider } from '@/lib/storage';
 
 /**
  * Vision Worker
@@ -103,7 +102,6 @@ export const photoWorker = new Worker<PhotoJobData, PhotoJobResult>(
 
     const photoService = getPhotoService();
     const extension = photoService.getExtensionFromMimeType(mimeType);
-    const urls = photoService.generateUrls(photoId, extension);
 
     // Decode base64 image data
     const base64Data = imageData.includes(',') ? imageData.split(',')[1] : imageData;
@@ -111,21 +109,22 @@ export const photoWorker = new Worker<PhotoJobData, PhotoJobResult>(
 
     await job.updateProgress(10);
 
-    // Determine storage path
-    const uploadDir = join(process.cwd(), 'public', 'uploads');
+    // Get storage provider
+    const storage = await getStorageProvider();
 
-    // Ensure upload directory exists
-    await mkdir(uploadDir, { recursive: true });
-
-    // Save original image
-    const originalPath = join(uploadDir, `${photoId}.${extension}`);
-    await writeFile(originalPath, buffer);
+    // Upload original image
+    const originalFilename = `${photoId}.${extension}`;
+    const uploadResult = await storage.upload(originalFilename, buffer, {
+      contentType: mimeType,
+      public: true,
+    });
 
     await job.updateProgress(40);
 
     // Generate thumbnail using sharp (imported dynamically to avoid issues in environments without sharp)
     let originalWidth: number | undefined;
     let originalHeight: number | undefined;
+    let thumbnailUrl = storage.getUrl(`${photoId}_thumb.${extension}`);
 
     try {
       // Dynamic import of sharp
@@ -146,14 +145,19 @@ export const photoWorker = new Worker<PhotoJobData, PhotoJobResult>(
         .jpeg({ quality: 80 })
         .toBuffer();
 
-      // Save thumbnail (always as jpg for consistency)
-      const thumbnailPath = join(uploadDir, `${photoId}_thumb.jpg`);
-      await writeFile(thumbnailPath, thumbnailBuffer);
+      // Upload thumbnail (always as jpg for consistency)
+      await storage.upload(`${photoId}_thumb.jpg`, thumbnailBuffer, {
+        contentType: 'image/jpeg',
+        public: true,
+      });
+      thumbnailUrl = storage.getUrl(`${photoId}_thumb.jpg`);
     } catch (sharpError) {
-      // If sharp fails, create a copy as thumbnail (fallback)
+      // If sharp fails, upload original as thumbnail (fallback)
       logWarning('Sharp thumbnail generation failed, using original', { componentName: 'PhotoWorker', metadata: { photoId, error: String(sharpError) } });
-      const thumbnailPath = join(uploadDir, `${photoId}_thumb.${extension}`);
-      await writeFile(thumbnailPath, buffer);
+      await storage.upload(`${photoId}_thumb.${extension}`, buffer, {
+        contentType: mimeType,
+        public: true,
+      });
     }
 
     await job.updateProgress(80);
@@ -169,7 +173,7 @@ export const photoWorker = new Worker<PhotoJobData, PhotoJobResult>(
         if (item) {
           const currentImages = (item.images as string[]) || [];
           await inventoryService.updateItem(itemId, {
-            images: [...currentImages, urls.originalUrl],
+            images: [...currentImages, uploadResult.url],
           });
         }
       } catch (updateError) {
@@ -180,12 +184,9 @@ export const photoWorker = new Worker<PhotoJobData, PhotoJobResult>(
 
     await job.updateProgress(100);
 
-    // Adjust thumbnail URL extension if we generated a jpg thumbnail
-    const thumbnailUrl = urls.thumbnailUrl.replace(`.${extension}`, '.jpg');
-
     const result: PhotoJobResult = {
       photoId,
-      originalUrl: urls.originalUrl,
+      originalUrl: uploadResult.url,
       thumbnailUrl,
       size: buffer.length,
       mimeType,

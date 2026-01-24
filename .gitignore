@@ -47,3 +47,6 @@ coverage/
 # claude code
 .claude/
 aishore/plan/.logs/checkpoint.json
+
+# GCP credentials (never commit!)
+.gcp/*.json

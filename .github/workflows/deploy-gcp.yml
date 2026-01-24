@@ -1,0 +1,301 @@
+# GCP Deployment Workflow
+#
+# Deploys the Possessions App to Google Cloud Platform:
+# - Next.js app to Cloud Run
+# - Workers to GCE VM
+#
+# Triggers:
+# - Push to main (after CI passes)
+# - Manual dispatch with environment selection
+#
+# Required GitHub Secrets:
+# - GCP_PROJECT_ID: GCP project ID
+# - GCP_SA_KEY: Service account JSON key (base64 encoded)
+# - GCP_REGION: Deployment region (e.g., us-central1)
+# - GCE_SSH_KEY: SSH private key for GCE access
+# - APP_URL: Public URL of the app (e.g., https://possessions.example.com)
+#
+# Secrets managed in GCP Secret Manager:
+# - database-url: Cloud SQL connection string
+# - redis-url: Redis connection string
+# - auth-secret: NextAuth secret
+# - anthropic-api-key: Claude API key
+
+name: Deploy to GCP
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Deployment environment'
+        required: true
+        default: 'production'
+        type: choice
+        options:
+          - production
+          - staging
+      skip_migrations:
+        description: 'Skip database migrations'
+        required: false
+        default: false
+        type: boolean
+
+env:
+  GCP_PROJECT_ID: ${{ secrets.GCP_PROJECT_ID }}
+  GCP_REGION: ${{ secrets.GCP_REGION }}
+  APP_NAME: possessions
+  IMAGE_TAG: ${{ github.sha }}
+
+jobs:
+  # Run CI checks first (if triggered by push)
+  ci:
+    if: github.event_name == 'push'
+    uses: ./.github/workflows/ci.yml
+
+  # Build and push Docker images
+  build:
+    runs-on: ubuntu-latest
+    needs: [ci]
+    if: always() && (needs.ci.result == 'success' || github.event_name == 'workflow_dispatch')
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Authenticate to GCP
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.GCP_SA_KEY }}
+
+      - name: Set up Cloud SDK
+        uses: google-github-actions/setup-gcloud@v2
+        with:
+          project_id: ${{ env.GCP_PROJECT_ID }}
+
+      - name: Configure Docker for Artifact Registry
+        run: |
+          gcloud auth configure-docker ${{ env.GCP_REGION }}-docker.pkg.dev --quiet
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build and push app image
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: ./Dockerfile
+          push: true
+          tags: |
+            ${{ env.GCP_REGION }}-docker.pkg.dev/${{ env.GCP_PROJECT_ID }}/${{ env.APP_NAME }}/app:${{ env.IMAGE_TAG }}
+            ${{ env.GCP_REGION }}-docker.pkg.dev/${{ env.GCP_PROJECT_ID }}/${{ env.APP_NAME }}/app:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+          build-args: |
+            NEXT_PUBLIC_APP_URL=${{ secrets.APP_URL }}
+
+      - name: Build and push workers image
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: ./Dockerfile.workers
+          push: true
+          tags: |
+            ${{ env.GCP_REGION }}-docker.pkg.dev/${{ env.GCP_PROJECT_ID }}/${{ env.APP_NAME }}/workers:${{ env.IMAGE_TAG }}
+            ${{ env.GCP_REGION }}-docker.pkg.dev/${{ env.GCP_PROJECT_ID }}/${{ env.APP_NAME }}/workers:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  # Run database migrations
+  migrate:
+    runs-on: ubuntu-latest
+    needs: [build]
+    if: github.event.inputs.skip_migrations != 'true'
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Authenticate to GCP
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.GCP_SA_KEY }}
+
+      - name: Set up Cloud SDK
+        uses: google-github-actions/setup-gcloud@v2
+        with:
+          project_id: ${{ env.GCP_PROJECT_ID }}
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Cloud SQL Auth Proxy
+        run: |
+          curl -o cloud-sql-proxy https://storage.googleapis.com/cloud-sql-connectors/cloud-sql-proxy/v2.8.0/cloud-sql-proxy.linux.amd64
+          chmod +x cloud-sql-proxy
+
+      - name: Get database credentials from Secret Manager
+        id: secrets
+        run: |
+          DATABASE_URL=$(gcloud secrets versions access latest --secret=database-url)
+          echo "::add-mask::$DATABASE_URL"
+          echo "DATABASE_URL=$DATABASE_URL" >> $GITHUB_ENV
+
+      - name: Run migrations
+        run: |
+          # Start Cloud SQL proxy in background
+          ./cloud-sql-proxy "${{ env.GCP_PROJECT_ID }}:${{ env.GCP_REGION }}:${{ env.APP_NAME }}-db" &
+          PROXY_PID=$!
+
+          # Wait for proxy to be ready
+          sleep 5
+
+          # Run migrations (using localhost since proxy is running)
+          export DATABASE_URL="${DATABASE_URL/\/cloudsql\//localhost:5432}"
+          npm run db:push:prod
+
+          # Stop proxy
+          kill $PROXY_PID
+
+  # Deploy app to Cloud Run
+  deploy-app:
+    runs-on: ubuntu-latest
+    needs: [build, migrate]
+    if: always() && needs.build.result == 'success' && (needs.migrate.result == 'success' || needs.migrate.result == 'skipped')
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Authenticate to GCP
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.GCP_SA_KEY }}
+
+      - name: Set up Cloud SDK
+        uses: google-github-actions/setup-gcloud@v2
+        with:
+          project_id: ${{ env.GCP_PROJECT_ID }}
+
+      - name: Deploy to Cloud Run
+        run: |
+          # Get service account email
+          SA_EMAIL="${{ env.APP_NAME }}-sa@${{ env.GCP_PROJECT_ID }}.iam.gserviceaccount.com"
+
+          # Deploy using gcloud (simpler than YAML for env var substitution)
+          gcloud run deploy ${{ env.APP_NAME }}-app \
+            --image=${{ env.GCP_REGION }}-docker.pkg.dev/${{ env.GCP_PROJECT_ID }}/${{ env.APP_NAME }}/app:${{ env.IMAGE_TAG }} \
+            --region=${{ env.GCP_REGION }} \
+            --platform=managed \
+            --allow-unauthenticated \
+            --service-account=$SA_EMAIL \
+            --add-cloudsql-instances=${{ env.GCP_PROJECT_ID }}:${{ env.GCP_REGION }}:${{ env.APP_NAME }}-db \
+            --min-instances=0 \
+            --max-instances=10 \
+            --memory=512Mi \
+            --cpu=1 \
+            --timeout=300s \
+            --concurrency=80 \
+            --set-env-vars="NODE_ENV=production,NEXT_PUBLIC_APP_URL=${{ secrets.APP_URL }},STORAGE_PROVIDER=gcs,GCS_BUCKET_NAME=${{ env.GCP_PROJECT_ID }}-${{ env.APP_NAME }}-photos,GCP_PROJECT_ID=${{ env.GCP_PROJECT_ID }}" \
+            --set-secrets="DATABASE_URL=database-url:latest,REDIS_URL=redis-url:latest,AUTH_SECRET=auth-secret:latest,ANTHROPIC_API_KEY=anthropic-api-key:latest"
+
+      - name: Get Cloud Run URL
+        id: get-url
+        run: |
+          URL=$(gcloud run services describe ${{ env.APP_NAME }}-app \
+            --region=${{ env.GCP_REGION }} \
+            --format='value(status.url)')
+          echo "url=$URL" >> $GITHUB_OUTPUT
+          echo "Deployed to: $URL"
+
+      - name: Health check
+        run: |
+          URL="${{ steps.get-url.outputs.url }}"
+          echo "Waiting for deployment to be ready..."
+          sleep 10
+
+          for i in {1..30}; do
+            if curl -sf "${URL}/api/health" > /dev/null; then
+              echo "Health check passed!"
+              exit 0
+            fi
+            echo "Attempt $i/30 - waiting..."
+            sleep 5
+          done
+
+          echo "Health check failed after 30 attempts"
+          exit 1
+
+  # Deploy workers to GCE
+  deploy-workers:
+    runs-on: ubuntu-latest
+    needs: [build, migrate]
+    if: always() && needs.build.result == 'success' && (needs.migrate.result == 'success' || needs.migrate.result == 'skipped')
+
+    steps:
+      - name: Authenticate to GCP
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.GCP_SA_KEY }}
+
+      - name: Set up Cloud SDK
+        uses: google-github-actions/setup-gcloud@v2
+        with:
+          project_id: ${{ env.GCP_PROJECT_ID }}
+
+      - name: Update workers on GCE
+        run: |
+          ZONE="${{ env.GCP_REGION }}-a"
+          IMAGE="${{ env.GCP_REGION }}-docker.pkg.dev/${{ env.GCP_PROJECT_ID }}/${{ env.APP_NAME }}/workers:latest"
+
+          echo "Updating workers image on GCE..."
+
+          gcloud compute ssh ${{ env.APP_NAME }}-workers \
+            --zone=$ZONE \
+            --command="sudo docker pull $IMAGE && sudo systemctl restart possessions-workers"
+
+      - name: Verify workers are running
+        run: |
+          ZONE="${{ env.GCP_REGION }}-a"
+
+          echo "Checking workers status..."
+          sleep 10
+
+          gcloud compute ssh ${{ env.APP_NAME }}-workers \
+            --zone=$ZONE \
+            --command="sudo systemctl is-active possessions-workers"
+
+  # Summary
+  summary:
+    runs-on: ubuntu-latest
+    needs: [deploy-app, deploy-workers]
+    if: always()
+
+    steps:
+      - name: Deployment Summary
+        run: |
+          echo "## Deployment Summary" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+
+          if [ "${{ needs.deploy-app.result }}" == "success" ]; then
+            echo "- :white_check_mark: **App**: Deployed to Cloud Run" >> $GITHUB_STEP_SUMMARY
+          else
+            echo "- :x: **App**: Deployment failed" >> $GITHUB_STEP_SUMMARY
+          fi
+
+          if [ "${{ needs.deploy-workers.result }}" == "success" ]; then
+            echo "- :white_check_mark: **Workers**: Updated on GCE" >> $GITHUB_STEP_SUMMARY
+          else
+            echo "- :x: **Workers**: Update failed" >> $GITHUB_STEP_SUMMARY
+          fi
+
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "**Image Tag**: \`${{ env.IMAGE_TAG }}\`" >> $GITHUB_STEP_SUMMARY

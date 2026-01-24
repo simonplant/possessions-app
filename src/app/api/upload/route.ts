@@ -1,10 +1,9 @@
 import { NextResponse } from 'next/server';
-import { writeFile, mkdir } from 'fs/promises';
-import { join } from 'path';
 import { withAuth, ApiError } from '@/lib/api';
 import { getPhotoService } from '@/services/photo';
 import { photoQueue } from '@/lib/queue/queues';
 import { logWarning } from '@/lib/error-logger';
+import { getStorageProvider } from '@/lib/storage';
 
 // Allowed file types with clear message
 const ALLOWED_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/heic'];
@@ -97,16 +96,18 @@ export const POST = withAuth(async (request, { userId }) => {
     });
   }
 
-  // Synchronous upload (original behavior with enhancements)
-  const uploadDir = join(process.cwd(), 'public', 'uploads');
-  await mkdir(uploadDir, { recursive: true });
-
+  // Synchronous upload using storage provider
+  const storage = await getStorageProvider();
   const filename = `${photoId}.${extension}`;
-  const uploadPath = join(uploadDir, filename);
-  await writeFile(uploadPath, buffer);
+
+  // Upload original file
+  const uploadResult = await storage.upload(filename, buffer, {
+    contentType: file.type,
+    public: true,
+  });
 
   // Generate thumbnail synchronously using sharp
-  let thumbnailUrl = `/uploads/${photoId}_thumb.${extension}`;
+  let thumbnailUrl = storage.getUrl(`${photoId}_thumb.${extension}`);
   let width: number | undefined;
   let height: number | undefined;
 
@@ -128,19 +129,23 @@ export const POST = withAuth(async (request, { userId }) => {
       .jpeg({ quality: 80 })
       .toBuffer();
 
-    // Save thumbnail
-    const thumbnailPath = join(uploadDir, `${photoId}_thumb.jpg`);
-    await writeFile(thumbnailPath, thumbnailBuffer);
-    thumbnailUrl = `/uploads/${photoId}_thumb.jpg`;
+    // Upload thumbnail
+    await storage.upload(`${photoId}_thumb.jpg`, thumbnailBuffer, {
+      contentType: 'image/jpeg',
+      public: true,
+    });
+    thumbnailUrl = storage.getUrl(`${photoId}_thumb.jpg`);
   } catch (sharpError) {
     // Fallback: copy original as thumbnail
     logWarning('Sharp thumbnail generation failed, using original', { route: '/api/upload', metadata: { error: String(sharpError) } });
-    const thumbnailPath = join(uploadDir, `${photoId}_thumb.${extension}`);
-    await writeFile(thumbnailPath, buffer);
+    await storage.upload(`${photoId}_thumb.${extension}`, buffer, {
+      contentType: file.type,
+      public: true,
+    });
   }
 
   // Return URL path
-  const imageUrl = `/uploads/${filename}`;
+  const imageUrl = uploadResult.url;
 
   return NextResponse.json({
     data: {

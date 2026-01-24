@@ -2866,6 +2866,193 @@
       "groomedAt": "2026-01-19",
       "groomingNotes": "Quick fix for theme consistency. Part of design system cleanup.",
       "completedAt": "2026-01-19"
+    },
+    {
+      "id": "GCP-001",
+      "category": "infrastructure",
+      "description": "Add GCS Storage Provider - Google Cloud Storage for photo uploads",
+      "phase": 10,
+      "useCase": "gcp-migration",
+      "priority": "must",
+      "steps": [
+        "Add @google-cloud/storage to dependencies",
+        "Create src/lib/storage/provider.ts with storage abstraction interface",
+        "Create src/lib/storage/local.ts (refactor existing local logic)",
+        "Create src/lib/storage/gcs.ts with GCS implementation",
+        "Add 'gcs' to PhotoStorageConfig.provider type in src/services/photo/index.ts",
+        "Update src/app/api/upload/route.ts to use storage provider",
+        "Update src/lib/queue/workers.ts photoWorker to use storage provider",
+        "Add GCS environment variables to .env.example"
+      ],
+      "passes": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "STORAGE_PROVIDER=gcs uploads photos to Cloud Storage bucket",
+        "STORAGE_PROVIDER=local continues working for development",
+        "Thumbnails upload to same bucket with _thumb suffix",
+        "Photo URLs are publicly accessible (or signed URLs)",
+        "Unit tests mock GCS client and verify upload calls",
+        "Type-check and lint pass"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-24",
+      "groomingNotes": "GCP migration item. No dependencies - can start immediately."
+    },
+    {
+      "id": "GCP-002",
+      "category": "infrastructure",
+      "description": "Create GCP Infrastructure Setup Script - Provision all GCP resources",
+      "phase": 10,
+      "useCase": "gcp-migration",
+      "priority": "must",
+      "steps": [
+        "Create scripts/gcp-setup.sh",
+        "Enable required APIs (run, sqladmin, compute, storage, artifactregistry)",
+        "Create Cloud SQL PostgreSQL instance (db-f1-micro)",
+        "Create GCE e2-micro VM in same region",
+        "Create Cloud Storage bucket with CORS",
+        "Create Artifact Registry repository",
+        "Create service account with minimal permissions",
+        "Output all connection strings and next steps"
+      ],
+      "passes": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "Script runs idempotently (safe to re-run)",
+        "--dry-run flag shows what would be created",
+        "All resources created in specified GCP_REGION",
+        "Connection strings output at end of script",
+        "Firewall rules allow Cloud Run to reach GCE (internal)",
+        "Script fails fast with clear error messages"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-24",
+      "groomingNotes": "GCP migration item. No dependencies - can start immediately."
+    },
+    {
+      "id": "GCP-003",
+      "category": "infrastructure",
+      "description": "Create GCE Redis + Workers Setup - Configure VM with Redis and BullMQ workers",
+      "phase": 10,
+      "useCase": "gcp-migration",
+      "priority": "must",
+      "steps": [
+        "Create scripts/gcp-redis-setup.sh for SSH-based VM setup",
+        "Install Redis with systemd service",
+        "Configure Redis password authentication",
+        "Configure Redis persistence (RDB snapshots)",
+        "Install Docker on VM",
+        "Create systemd service for workers container",
+        "Create VM startup script for auto-recovery"
+      ],
+      "passes": false,
+      "dependencies": ["GCP-002"],
+      "acceptanceCriteria": [
+        "Redis accessible from Cloud Run via internal IP",
+        "Redis password set from environment variable",
+        "Redis data persists across VM restarts",
+        "Workers container auto-starts on VM boot",
+        "Script can be re-run to update workers image",
+        "Health check script verifies Redis connectivity"
+      ],
+      "status": "todo",
+      "readyForSprint": false,
+      "groomedAt": "2026-01-24",
+      "groomingNotes": "GCP migration item. Depends on GCP-002 for infrastructure."
+    },
+    {
+      "id": "GCP-004",
+      "category": "infrastructure",
+      "description": "Create GitHub Actions GCP Deployment Workflow - Automated deployment pipeline",
+      "phase": 10,
+      "useCase": "gcp-migration",
+      "priority": "must",
+      "steps": [
+        "Create .github/workflows/deploy-gcp.yml",
+        "Authenticate with GCP using Workload Identity or service account",
+        "Build and push Next.js image to Artifact Registry",
+        "Deploy to Cloud Run with secrets",
+        "Build and push workers image",
+        "SSH to GCE to pull and restart workers",
+        "Run database migrations",
+        "Health check after deployment"
+      ],
+      "passes": false,
+      "dependencies": ["GCP-001", "GCP-002"],
+      "acceptanceCriteria": [
+        "Push to main triggers deployment (after CI passes)",
+        "Manual trigger with environment selection",
+        "Cloud Run deployment with zero-downtime",
+        "Workers updated on GCE VM",
+        "Database migrations run before app deployment",
+        "Deployment fails if health check fails",
+        "Required secrets documented in workflow comments"
+      ],
+      "status": "todo",
+      "readyForSprint": false,
+      "groomedAt": "2026-01-24",
+      "groomingNotes": "GCP migration item. Depends on GCP-001 and GCP-002."
+    },
+    {
+      "id": "GCP-005",
+      "category": "infrastructure",
+      "description": "Create GCP Deployment Documentation - Complete setup and operations guide",
+      "phase": 10,
+      "useCase": "gcp-migration",
+      "priority": "must",
+      "steps": [
+        "Create DEPLOYMENT.md with GCP setup instructions",
+        "Document prerequisites (gcloud CLI, GCP project)",
+        "Document running setup scripts",
+        "Document GitHub secrets configuration",
+        "Document manual deployment steps",
+        "Add troubleshooting section",
+        "Add cost breakdown",
+        "Include architecture diagram"
+      ],
+      "passes": false,
+      "dependencies": ["GCP-001", "GCP-002", "GCP-003", "GCP-004"],
+      "acceptanceCriteria": [
+        "New developer can deploy from scratch following docs",
+        "All environment variables documented with descriptions",
+        "GitHub secrets listed with how to obtain each",
+        "Common errors have troubleshooting steps",
+        "Cost estimates for each GCP service included",
+        "Manual deployment commands work as documented"
+      ],
+      "status": "todo",
+      "readyForSprint": false,
+      "groomedAt": "2026-01-24",
+      "groomingNotes": "GCP migration item. Runs last - documents everything."
+    },
+    {
+      "id": "GCP-006",
+      "category": "infrastructure",
+      "description": "Create .gcp Configuration Directory - GCP-specific configuration files",
+      "phase": 10,
+      "useCase": "gcp-migration",
+      "priority": "must",
+      "steps": [
+        "Create .gcp/ directory",
+        "Create .gcp/cloudrun.yaml service definition",
+        "Create .gcp/cloudsql-proxy.sh for local development",
+        "Create .gcp/README.md explaining each file",
+        "Add .gcp/*.json to .gitignore for credentials"
+      ],
+      "passes": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        ".gcp/cloudrun.yaml is valid Cloud Run service YAML",
+        ".gcp/cloudsql-proxy.sh connects to Cloud SQL locally",
+        ".gcp/README.md explains purpose of directory",
+        "Credentials excluded from git (*.json in .gitignore)"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-24",
+      "groomingNotes": "GCP migration item. No dependencies - can start immediately."
     }
   ]
 }

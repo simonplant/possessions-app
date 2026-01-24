@@ -1,0 +1,50 @@
+# Systemd Service for BullMQ Workers Container
+#
+# Install to: /etc/systemd/system/possessions-workers.service
+#
+# Commands:
+#   sudo systemctl enable possessions-workers
+#   sudo systemctl start possessions-workers
+#   sudo systemctl status possessions-workers
+#   sudo journalctl -u possessions-workers -f
+
+[Unit]
+Description=Possessions App BullMQ Workers
+After=docker.service redis.service
+Requires=docker.service
+
+[Service]
+Type=simple
+Restart=always
+RestartSec=10
+
+# Environment file with secrets
+EnvironmentFile=/etc/possessions/workers.env
+
+# Pull latest image and run
+ExecStartPre=/usr/bin/docker pull ${GCP_REGION}-docker.pkg.dev/${GCP_PROJECT_ID}/possessions/workers:latest
+ExecStart=/usr/bin/docker run --rm \
+    --name possessions-workers \
+    --network host \
+    -e DATABASE_URL \
+    -e REDIS_URL \
+    -e ANTHROPIC_API_KEY \
+    -e STORAGE_PROVIDER \
+    -e GCS_BUCKET_NAME \
+    -e GCP_PROJECT_ID \
+    -e NODE_ENV=production \
+    ${GCP_REGION}-docker.pkg.dev/${GCP_PROJECT_ID}/possessions/workers:latest
+
+ExecStop=/usr/bin/docker stop possessions-workers
+
+# Resource limits
+MemoryLimit=384M
+CPUQuota=50%
+
+# Logging
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=possessions-workers
+
+[Install]
+WantedBy=multi-user.target

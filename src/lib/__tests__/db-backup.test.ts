@@ -185,8 +185,8 @@ describe('database backup scripts', () => {
       expect(docContent).toContain('### Backup Verification Checklist');
     });
 
-    it('documents Digital Ocean managed database backups', () => {
-      expect(docContent).toContain('Digital Ocean');
+    it('documents Cloud SQL managed database backups', () => {
+      expect(docContent).toContain('Cloud SQL');
       expect(docContent).toContain('Point-in-time recovery');
     });
 

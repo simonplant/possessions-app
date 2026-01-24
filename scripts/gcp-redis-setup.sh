@@ -1,0 +1,256 @@
+#!/bin/bash
+#
+# GCE Redis + Workers Setup Script
+#
+# This script configures the GCE VM with:
+# - Redis server with password authentication
+# - Docker for running workers container
+# - Systemd services for auto-start
+#
+# Usage:
+#   ./scripts/gcp-redis-setup.sh              # Configure VM via SSH
+#   ./scripts/gcp-redis-setup.sh --update     # Update workers image only
+#
+# Prerequisites:
+#   - GCP infrastructure created (run gcp-setup.sh first)
+#   - gcloud CLI authenticated with SSH access
+#
+# Environment variables (required):
+#   GCP_PROJECT_ID    - Your GCP project ID
+#   GCP_REGION        - Deployment region (e.g., us-central1)
+#   REDIS_PASSWORD    - Redis password
+#
+# Environment variables (optional for --update):
+#   DATABASE_URL      - PostgreSQL connection string
+#   ANTHROPIC_API_KEY - Claude API key
+#
+
+set -e
+
+# Colors for output
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[0;33m'
+BLUE='\033[0;34m'
+NC='\033[0m' # No Color
+
+# Default values
+GCE_INSTANCE="possessions-workers"
+
+# Parse arguments
+UPDATE_ONLY=false
+while [[ $# -gt 0 ]]; do
+  case $1 in
+    --update)
+      UPDATE_ONLY=true
+      shift
+      ;;
+    *)
+      echo -e "${RED}Unknown option: $1${NC}"
+      exit 1
+      ;;
+  esac
+done
+
+# Check required environment variables
+if [ -z "$GCP_PROJECT_ID" ]; then
+  echo -e "${RED}Error: GCP_PROJECT_ID environment variable is required${NC}"
+  exit 1
+fi
+
+if [ -z "$GCP_REGION" ]; then
+  echo -e "${RED}Error: GCP_REGION environment variable is required${NC}"
+  exit 1
+fi
+
+if [ -z "$REDIS_PASSWORD" ] && [ "$UPDATE_ONLY" = false ]; then
+  echo -e "${RED}Error: REDIS_PASSWORD environment variable is required${NC}"
+  exit 1
+fi
+
+ZONE="${GCP_REGION}-a"
+
+echo -e "${BLUE}======================================${NC}"
+echo -e "${BLUE}  GCE Redis + Workers Setup${NC}"
+echo -e "${BLUE}======================================${NC}"
+echo ""
+echo -e "Project:  ${GREEN}${GCP_PROJECT_ID}${NC}"
+echo -e "Instance: ${GREEN}${GCE_INSTANCE}${NC}"
+echo -e "Zone:     ${GREEN}${ZONE}${NC}"
+echo ""
+
+# Function to run commands on VM via SSH
+ssh_run() {
+  gcloud compute ssh "$GCE_INSTANCE" \
+    --zone="$ZONE" \
+    --project="$GCP_PROJECT_ID" \
+    --command="$1"
+}
+
+# Function to copy file to VM
+ssh_copy() {
+  gcloud compute scp "$1" "$GCE_INSTANCE:$2" \
+    --zone="$ZONE" \
+    --project="$GCP_PROJECT_ID"
+}
+
+if [ "$UPDATE_ONLY" = true ]; then
+  echo -e "${BLUE}Updating workers image...${NC}"
+
+  IMAGE="${GCP_REGION}-docker.pkg.dev/${GCP_PROJECT_ID}/possessions/workers:latest"
+
+  ssh_run "sudo docker pull $IMAGE && sudo systemctl restart possessions-workers"
+
+  echo -e "${GREEN}Workers updated successfully!${NC}"
+  exit 0
+fi
+
+echo -e "${BLUE}Step 1: Installing Redis${NC}"
+ssh_run "sudo apt-get update && sudo apt-get install -y redis-server"
+
+echo -e "${BLUE}Step 2: Configuring Redis${NC}"
+# Copy redis config
+ssh_copy ".gcp/redis.conf" "/tmp/redis.conf"
+ssh_run "sudo mv /tmp/redis.conf /etc/redis/redis.conf"
+
+# Create systemd override for password
+cat > /tmp/redis-override.conf << EOF
+[Service]
+ExecStart=
+ExecStart=/usr/bin/redis-server /etc/redis/redis.conf --requirepass ${REDIS_PASSWORD}
+EOF
+ssh_copy "/tmp/redis-override.conf" "/tmp/redis-override.conf"
+ssh_run "sudo mkdir -p /etc/systemd/system/redis.service.d && sudo mv /tmp/redis-override.conf /etc/systemd/system/redis.service.d/override.conf"
+rm /tmp/redis-override.conf
+
+# Create log directory
+ssh_run "sudo mkdir -p /var/log/redis && sudo chown redis:redis /var/log/redis"
+
+# Restart Redis
+ssh_run "sudo systemctl daemon-reload && sudo systemctl restart redis && sudo systemctl enable redis"
+
+echo -e "${BLUE}Step 3: Installing Docker${NC}"
+ssh_run "curl -fsSL https://get.docker.com | sudo sh"
+ssh_run "sudo usermod -aG docker \$USER"
+
+echo -e "${BLUE}Step 4: Configuring Docker authentication for Artifact Registry${NC}"
+ssh_run "gcloud auth configure-docker ${GCP_REGION}-docker.pkg.dev --quiet"
+
+echo -e "${BLUE}Step 5: Creating workers environment file${NC}"
+# Get GCE internal IP
+GCE_INTERNAL_IP=$(gcloud compute instances describe "$GCE_INSTANCE" \
+  --zone="$ZONE" \
+  --format='get(networkInterfaces[0].networkIP)' \
+  --project="$GCP_PROJECT_ID")
+
+# Get bucket name
+BUCKET_NAME="${GCP_PROJECT_ID}-possessions-photos"
+
+cat > /tmp/workers.env << EOF
+DATABASE_URL=${DATABASE_URL:-PLACEHOLDER_SET_VIA_SECRET_MANAGER}
+REDIS_URL=redis://:${REDIS_PASSWORD}@localhost:6379
+ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-PLACEHOLDER_SET_VIA_SECRET_MANAGER}
+STORAGE_PROVIDER=gcs
+GCS_BUCKET_NAME=${BUCKET_NAME}
+GCP_PROJECT_ID=${GCP_PROJECT_ID}
+NODE_ENV=production
+EOF
+
+ssh_run "sudo mkdir -p /etc/possessions"
+ssh_copy "/tmp/workers.env" "/tmp/workers.env"
+ssh_run "sudo mv /tmp/workers.env /etc/possessions/workers.env && sudo chmod 600 /etc/possessions/workers.env"
+rm /tmp/workers.env
+
+echo -e "${BLUE}Step 6: Installing workers systemd service${NC}"
+# Update service file with correct values
+cat > /tmp/possessions-workers.service << EOF
+[Unit]
+Description=Possessions App BullMQ Workers
+After=docker.service redis.service
+Requires=docker.service
+
+[Service]
+Type=simple
+Restart=always
+RestartSec=10
+EnvironmentFile=/etc/possessions/workers.env
+ExecStartPre=/usr/bin/docker pull ${GCP_REGION}-docker.pkg.dev/${GCP_PROJECT_ID}/possessions/workers:latest
+ExecStart=/usr/bin/docker run --rm \\
+    --name possessions-workers \\
+    --network host \\
+    -e DATABASE_URL \\
+    -e REDIS_URL \\
+    -e ANTHROPIC_API_KEY \\
+    -e STORAGE_PROVIDER \\
+    -e GCS_BUCKET_NAME \\
+    -e GCP_PROJECT_ID \\
+    -e NODE_ENV \\
+    ${GCP_REGION}-docker.pkg.dev/${GCP_PROJECT_ID}/possessions/workers:latest
+ExecStop=/usr/bin/docker stop possessions-workers
+MemoryLimit=384M
+CPUQuota=50%
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=possessions-workers
+
+[Install]
+WantedBy=multi-user.target
+EOF
+
+ssh_copy "/tmp/possessions-workers.service" "/tmp/possessions-workers.service"
+ssh_run "sudo mv /tmp/possessions-workers.service /etc/systemd/system/possessions-workers.service"
+rm /tmp/possessions-workers.service
+
+ssh_run "sudo systemctl daemon-reload && sudo systemctl enable possessions-workers"
+
+echo -e "${BLUE}Step 7: Creating health check script${NC}"
+cat > /tmp/health-check.sh << 'EOF'
+#!/bin/bash
+# Health check for Redis and Workers
+
+echo "Checking Redis..."
+if redis-cli -a "$REDIS_PASSWORD" ping | grep -q PONG; then
+  echo "  Redis: OK"
+else
+  echo "  Redis: FAILED"
+  exit 1
+fi
+
+echo "Checking Workers container..."
+if docker ps | grep -q possessions-workers; then
+  echo "  Workers: OK"
+else
+  echo "  Workers: NOT RUNNING"
+  exit 1
+fi
+
+echo "All checks passed!"
+EOF
+
+ssh_copy "/tmp/health-check.sh" "/tmp/health-check.sh"
+ssh_run "sudo mv /tmp/health-check.sh /usr/local/bin/possessions-health && sudo chmod +x /usr/local/bin/possessions-health"
+rm /tmp/health-check.sh
+
+echo ""
+echo -e "${BLUE}======================================${NC}"
+echo -e "${BLUE}  Setup Complete!${NC}"
+echo -e "${BLUE}======================================${NC}"
+echo ""
+echo -e "${GREEN}Redis is running and configured.${NC}"
+echo ""
+echo -e "Redis connection string:"
+echo -e "  redis://:${REDIS_PASSWORD}@${GCE_INTERNAL_IP}:6379"
+echo ""
+echo -e "${YELLOW}Next steps:${NC}"
+echo ""
+echo -e "1. Update /etc/possessions/workers.env with actual secrets:"
+echo -e "   gcloud compute ssh $GCE_INSTANCE --zone=$ZONE --command='sudo nano /etc/possessions/workers.env'"
+echo ""
+echo -e "2. After deploying workers image, start the service:"
+echo -e "   gcloud compute ssh $GCE_INSTANCE --zone=$ZONE --command='sudo systemctl start possessions-workers'"
+echo ""
+echo -e "3. Check health:"
+echo -e "   gcloud compute ssh $GCE_INSTANCE --zone=$ZONE --command='REDIS_PASSWORD=$REDIS_PASSWORD possessions-health'"
+echo ""
+echo -e "4. View worker logs:"
+echo -e "   gcloud compute ssh $GCE_INSTANCE --zone=$ZONE --command='sudo journalctl -u possessions-workers -f'"
