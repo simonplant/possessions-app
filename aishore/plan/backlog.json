@@ -3606,6 +3606,122 @@
       "readyForSprint": true,
       "groomedAt": "2026-01-24",
       "groomingNotes": "Platform expansion per PRODUCT.md. No dependencies."
+    },
+    {
+      "id": "TMPL-001",
+      "category": "ai",
+      "description": "Inventory template system - Curated item lists for life stage cohorts",
+      "phase": 3,
+      "useCase": "onboarding",
+      "priority": "should",
+      "steps": [
+        "Design template schema (name, cohort, items[], categories)",
+        "Create template data structure in database",
+        "Build admin UI for template management",
+        "Curate initial templates: college student, first job, moving in together, family home, downsizing",
+        "Create template browser UI for users",
+        "Add template selection to onboarding flow"
+      ],
+      "passes": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "Template schema supports cohort, items list, and categories",
+        "At least 5 curated templates available at launch",
+        "Templates browseable by users",
+        "Each template includes 20-50 common items for cohort",
+        "Template items include suggested categories and values",
+        "Unit test coverage meets minimum 80%"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-24",
+      "groomingNotes": "New feature - cohort-based inventory templates to guide item creation."
+    },
+    {
+      "id": "TMPL-002",
+      "category": "ai",
+      "description": "Cohort identification - Detect user's life stage from profile and inventory",
+      "phase": 3,
+      "useCase": "onboarding",
+      "priority": "should",
+      "steps": [
+        "Add life stage questions to onboarding (optional)",
+        "Create cohort inference from existing inventory patterns",
+        "Build AI prompt to suggest cohort from user context",
+        "Store user cohort preference",
+        "Allow manual cohort override"
+      ],
+      "passes": false,
+      "dependencies": ["TMPL-001"],
+      "acceptanceCriteria": [
+        "Users can self-select cohort during onboarding",
+        "AI can suggest cohort from inventory patterns",
+        "Cohort stored in user profile",
+        "Manual override available in settings",
+        "Cohort influences template recommendations",
+        "Unit test coverage meets minimum 80%"
+      ],
+      "status": "todo",
+      "readyForSprint": false,
+      "groomedAt": "2026-01-24",
+      "groomingNotes": "Depends on TMPL-001 for template system."
+    },
+    {
+      "id": "TMPL-003",
+      "category": "ai",
+      "description": "Template-guided capture - Use templates to suggest items during inventory creation",
+      "phase": 3,
+      "useCase": "capture",
+      "priority": "should",
+      "steps": [
+        "Show template items as suggestions during capture",
+        "Check off template items as user adds them",
+        "Track template completion progress",
+        "Suggest missing items from template",
+        "Integrate with moving workflow for packing guidance"
+      ],
+      "passes": false,
+      "dependencies": ["TMPL-001", "TMPL-002"],
+      "acceptanceCriteria": [
+        "Template items shown as capture suggestions",
+        "Progress indicator shows template completion",
+        "Missing items highlighted for user attention",
+        "Template suggestions work in batch capture mode",
+        "Moving workflow uses template for completeness check",
+        "Unit test coverage meets minimum 80%"
+      ],
+      "status": "todo",
+      "readyForSprint": false,
+      "groomedAt": "2026-01-24",
+      "groomingNotes": "Depends on TMPL-001 and TMPL-002 for template and cohort systems."
+    },
+    {
+      "id": "TMPL-004",
+      "category": "ai",
+      "description": "Template analytics - Track which templates drive engagement and completions",
+      "phase": 4,
+      "useCase": "analytics",
+      "priority": "could",
+      "steps": [
+        "Track template selection events",
+        "Measure template completion rates",
+        "Analyze which cohorts have highest engagement",
+        "Identify popular/unpopular template items",
+        "Build dashboard for template performance"
+      ],
+      "passes": false,
+      "dependencies": ["TMPL-003"],
+      "acceptanceCriteria": [
+        "Template selection tracked per user",
+        "Completion percentage calculated",
+        "Analytics dashboard shows template metrics",
+        "Data informs template curation decisions",
+        "Unit test coverage meets minimum 80%"
+      ],
+      "status": "todo",
+      "readyForSprint": false,
+      "groomedAt": "2026-01-24",
+      "groomingNotes": "Analytics for template system. Lower priority - depends on TMPL-003."
     }
   ]
 }
