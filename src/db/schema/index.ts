@@ -61,4 +61,7 @@ export * from './item-shares';
 // Resource Permissions (L3-001)
 export * from './resource-permissions';
 
+// OAuth Provider (INT-005)
+export * from './oauth';
+
 export * from './relations';

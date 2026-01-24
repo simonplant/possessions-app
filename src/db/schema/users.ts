@@ -33,6 +33,9 @@ export const users = pgTable('users', {
   subscriptionStatus: subscriptionStatusEnum('subscription_status'),
   subscriptionCurrentPeriodEnd: timestamp('subscription_current_period_end', { mode: 'date' }),
 
+  // Onboarding tracking (UX-001)
+  onboardingCompletedAt: timestamp('onboarding_completed_at', { mode: 'date' }),
+
   createdAt: timestamp('created_at').defaultNow().notNull(),
   updatedAt: timestamp('updated_at').defaultNow().notNull(),
 });

@@ -1,37 +1,36 @@
 {
-  "sprintId": "sprint-1769276407",
-  "startedAt": "2026-01-24T10:40:07-07:00",
+  "sprintId": "sprint-1769286187",
+  "startedAt": "2026-01-24T13:23:07-07:00",
   "status": "completed",
   "item": {
-    "id": "HW-010",
-    "title": "Tile SDK integration - Cross-platform tracker support",
+    "id": "UX-001",
+    "title": "Guided onboarding wizard - Walk new users through first building, room, and item",
     "sourceBacklog": "backlog.json",
     "steps": [
-      "Integrate Tile SDK",
-      "Discover linked Tile devices",
-      "Associate Tile with container/item",
-      "Show last known location",
-      "Support 'Ring' action",
-      "Handle Tile network features"
+      "Create OnboardingWizard component with step navigation",
+      "Step 1: Welcome screen explaining value prop (know what you own, where, worth)",
+      "Step 2: Create first building (home) with simplified form",
+      "Step 3: Add first room/location to building",
+      "Step 4: Capture first item with guided prompts",
+      "Step 5: Success screen showing what they achieved",
+      "Store onboarding completion state in user profile",
+      "Skip option for returning users or those who prefer exploration"
     ],
     "acceptanceCriteria": [
-      "Tile SDK integrated for Tile tracker support",
-      "User's Tile devices discoverable after account linking",
-      "Tile associates with container or item",
-      "Last known location displays in item/container detail",
-      "'Ring' action triggers Tile audible alert",
-      "Tile network features supported for lost items",
-      "Feature degrades gracefully when hardware unavailable",
-      "Hardware permissions requested with clear purpose explanation",
-      "Battery impact is minimized for background operations",
-      "Unit test coverage meets minimum 80% for new code",
-      "Hardware APIs mocked in unit tests",
-      "All code passes TypeScript strict mode without errors",
-      "Fallback behavior when hardware unavailable"
+      "New users see wizard on first login (not raw dashboard)",
+      "Wizard has clear progress indicator (step 1 of 5)",
+      "Each step is completable in under 30 seconds",
+      "Total wizard time under 3 minutes",
+      "Skip button available but not prominent",
+      "Completing wizard lands user on populated dashboard",
+      "Wizard state persists across page refreshes",
+      "Returning users bypass wizard automatically",
+      "Mobile-optimized layout for all steps",
+      "All code passes TypeScript strict mode"
     ],
-    "startedAt": "2026-01-24T10:40:07-07:00",
+    "startedAt": "2026-01-24T13:23:07-07:00",
     "status": "passed",
-    "completedAt": "2026-01-24T10:53:25-07:00"
+    "completedAt": "2026-01-24T13:34:00-07:00"
   },
-  "completedAt": "2026-01-24T10:53:25-07:00"
+  "completedAt": "2026-01-24T13:34:00-07:00"
 }

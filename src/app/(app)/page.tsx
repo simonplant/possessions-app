@@ -1,6 +1,6 @@
 import { auth } from '@/lib/auth/config';
 import { db } from '@/db/client';
-import { items, locations, ItemState } from '@/db/schema';
+import { items, locations, users, ItemState } from '@/db/schema';
 import { eq, count, and, lt, sql } from 'drizzle-orm';
 import { RecentItemsService } from '@/services/recent-items';
 import { PendingActionService } from '@/services/pending-action';
@@ -14,6 +14,7 @@ import { Badge } from '@/components/ui/badge';
 import { Package, DollarSign, Home, Archive, Camera, ArrowRight } from 'lucide-react';
 import { PendingActionsNotification } from '@/components/PendingActionsNotification';
 import { OnboardingDashboardTracker } from '@/components/OnboardingDashboardTracker';
+import { OnboardingWizardWrapper } from '@/components/OnboardingWizardWrapper';
 import { DataCurrencyScoreCard } from '@/components/DataCurrencyScoreCard';
 import { DraftsAttentionCard } from '@/components/DraftsAttentionCard';
 import { MoveRemindersSection } from '@/components/MoveRemindersSection';
@@ -156,17 +157,32 @@ export default async function Dashboard() {
     return variants[state] || 'outline';
   };
 
-  // ONBOARD-001: Track if this is a new user (no items = likely onboarding)
-  const isNewUser = itemsCount.count === 0;
+  // UX-001: Check if user has completed onboarding
+  const [user] = await db
+    .select({ onboardingCompletedAt: users.onboardingCompletedAt })
+    .from(users)
+    .where(eq(users.id, userId));
+
+  const hasCompletedOnboardingDb = !!user?.onboardingCompletedAt;
+
+  // ONBOARD-001: Track if this is a new user (no items and no locations = likely onboarding)
+  const isNewUser = itemsCount.count === 0 && locationsCount.count === 0;
 
   // UX-SIMPLE-001: Progressive disclosure - show simplified dashboard for users with few items
   // Threshold: 20 items = experienced user who benefits from advanced features
   const showAdvancedDashboard = itemsCount.count >= 20;
 
   return (
-    <div className="space-y-8">
-      {/* ONBOARD-001: Track dashboard load for onboarding timing */}
-      <OnboardingDashboardTracker isNewUser={isNewUser} />
+    <>
+      {/* UX-001: Show guided onboarding wizard for new users */}
+      <OnboardingWizardWrapper
+        isNewUser={isNewUser}
+        hasCompletedOnboardingDb={hasCompletedOnboardingDb}
+      />
+
+      <div className="space-y-8">
+        {/* ONBOARD-001: Track dashboard load for onboarding timing */}
+        <OnboardingDashboardTracker isNewUser={isNewUser} />
 
       {/* Header */}
       <div>
@@ -559,6 +575,7 @@ export default async function Dashboard() {
 
       {/* AI-CAP-001: One-tap AI capture floating action button */}
       <QuickCaptureWrapper />
-    </div>
+      </div>
+    </>
   );
 }

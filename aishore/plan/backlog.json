@@ -1464,7 +1464,7 @@
         "Store onboarding completion state in user profile",
         "Skip option for returning users or those who prefer exploration"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [],
       "acceptanceCriteria": [
         "New users see wizard on first login (not raw dashboard)",
@@ -1478,10 +1478,11 @@
         "Mobile-optimized layout for all steps",
         "All code passes TypeScript strict mode"
       ],
-      "status": "todo",
-      "readyForSprint": true,
+      "status": "done",
+      "readyForSprint": false,
       "groomedAt": "2026-01-24",
-      "groomingNotes": "CRITICAL: Upgraded to must priority. New users face empty dashboard - this is the #1 barrier to acquisition. PRODUCT.md 5.1 requires aha moment in <3 minutes. Consider splitting into 4 sub-items for incremental delivery."
+      "groomingNotes": "CRITICAL: Upgraded to must priority. New users face empty dashboard - this is the #1 barrier to acquisition. PRODUCT.md 5.1 requires aha moment in <3 minutes. Consider splitting into 4 sub-items for incremental delivery.",
+      "completedAt": "2026-01-24T13:34:00-07:00"
     },
     {
       "id": "UX-002",
@@ -3113,7 +3114,9 @@
         "Track packing progress by room"
       ],
       "passes": false,
-      "dependencies": ["F1-001"],
+      "dependencies": [
+        "F1-001"
+      ],
       "acceptanceCriteria": [
         "Packing plan generated from existing areas",
         "Areas have pack priority (1=pack first, 5=pack last)",
@@ -3143,7 +3146,9 @@
         "Support QR/NFC scanning for container identification"
       ],
       "passes": false,
-      "dependencies": ["F1-001"],
+      "dependencies": [
+        "F1-001"
+      ],
       "acceptanceCriteria": [
         "Packing mode shows room items to pack",
         "Container selection via scan or picker",
@@ -3173,7 +3178,9 @@
         "Include 'Unpack First' and 'Fragile' indicators"
       ],
       "passes": false,
-      "dependencies": ["F3-001"],
+      "dependencies": [
+        "F3-001"
+      ],
       "acceptanceCriteria": [
         "QR labels generated for each container in move",
         "Labels printable as PDF sheet",
@@ -3203,7 +3210,9 @@
         "Highlight 'Essentials Box' for immediate access"
       ],
       "passes": false,
-      "dependencies": ["F3-001"],
+      "dependencies": [
+        "F3-001"
+      ],
       "acceptanceCriteria": [
         "Unpacking mode shows containers sorted by priority",
         "Container scan reveals contents",
@@ -3233,7 +3242,9 @@
         "Create insurance-ready missing items list"
       ],
       "passes": false,
-      "dependencies": ["F5-001"],
+      "dependencies": [
+        "F5-001"
+      ],
       "acceptanceCriteria": [
         "Missing items report generated after move",
         "Items not verified post-move flagged",
@@ -3292,7 +3303,9 @@
         "Record deposit timestamp"
       ],
       "passes": false,
-      "dependencies": ["G1-001"],
+      "dependencies": [
+        "G1-001"
+      ],
       "acceptanceCriteria": [
         "Deposit mode available for storage units",
         "Containers assignable to specific zones",
@@ -3322,7 +3335,9 @@
         "Update container contents"
       ],
       "passes": false,
-      "dependencies": ["G2-001"],
+      "dependencies": [
+        "G2-001"
+      ],
       "acceptanceCriteria": [
         "Search finds items in storage with location",
         "Container zone/shelf position shown",
@@ -3352,7 +3367,9 @@
         "Generate audit report"
       ],
       "passes": false,
-      "dependencies": ["G2-001"],
+      "dependencies": [
+        "G2-001"
+      ],
       "acceptanceCriteria": [
         "Audit mode guides zone-by-zone verification",
         "Container scans confirm presence",
@@ -3413,7 +3430,9 @@
         "Generate ZIP download with all materials"
       ],
       "passes": false,
-      "dependencies": ["H1-001"],
+      "dependencies": [
+        "H1-001"
+      ],
       "acceptanceCriteria": [
         "Claim packet creatable for selected items",
         "Bundle includes photos, CSV, PDF summary",
@@ -3443,7 +3462,9 @@
         "Provide executor access instructions"
       ],
       "passes": false,
-      "dependencies": ["H1-001"],
+      "dependencies": [
+        "H1-001"
+      ],
       "acceptanceCriteria": [
         "Estate export selects relevant items",
         "Executor notes attachable",
@@ -3501,7 +3522,9 @@
         "Support multiple marketplace formats"
       ],
       "passes": false,
-      "dependencies": ["J1-001"],
+      "dependencies": [
+        "J1-001"
+      ],
       "acceptanceCriteria": [
         "Listing generated from item details",
         "Photos included in export",
@@ -3530,7 +3553,9 @@
         "Generate sale confirmation record"
       ],
       "passes": false,
-      "dependencies": ["J2-001"],
+      "dependencies": [
+        "J2-001"
+      ],
       "acceptanceCriteria": [
         "Sold action available on listed items",
         "Sale details captured (price, buyer, date)",
