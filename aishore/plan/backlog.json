@@ -232,7 +232,7 @@
       "status": "todo",
       "readyForSprint": true,
       "groomedAt": "2026-01-24",
-      "groomingNotes": "HIGH VALUE: Enables key estate/trust use cases. Users can share read-only inventory with executors, housesitters, insurance agents without giving account access. Directly supports PRODUCT.md Principle 7 (Trust, Privacy, Longevity). Ready for sprint."
+      "groomingNotes": "HIGH VALUE: Enables key estate/trust use cases. DATA-004 and L3-001 now complete. Ready for sprint."
     },
     {
       "id": "H3-001",
@@ -757,8 +757,8 @@
       ],
       "status": "todo",
       "readyForSprint": true,
-      "groomedAt": "2026-01-17",
-      "groomingNotes": "Ready for sprint. INTEG-002 now complete."
+      "groomedAt": "2026-01-24",
+      "groomingNotes": "DEPRIORITIZE: Per PRODUCT.md Part 12, integrations are 'Post-Scale' revenue. Storage workflow (G1-G5) should be proven first before adding finder integration."
     },
     {
       "id": "INS-INT-001",
@@ -798,8 +798,8 @@
       ],
       "status": "todo",
       "readyForSprint": true,
-      "groomedAt": "2026-01-17",
-      "groomingNotes": "Ready for sprint. INTEG-002 now complete."
+      "groomedAt": "2026-01-24",
+      "groomingNotes": "DEPRIORITIZE: Per PRODUCT.md Part 12, integrations are 'Post-Scale' revenue. Insurance report (H1-001) is complete - core insurance workflow proven. Integration adds revenue, not core value."
     },
     {
       "id": "SELL-INT-001",
@@ -2370,7 +2370,7 @@
         "Create generator registry for extensibility",
         "Write unit tests for each generator"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "AS-002-P1"
       ],
@@ -2384,10 +2384,11 @@
         "Unit test coverage meets minimum 80% for new code",
         "All code passes TypeScript strict mode without errors"
       ],
-      "status": "todo",
+      "status": "done",
       "readyForSprint": false,
-      "groomedAt": "2026-01-19",
-      "groomingNotes": "Phase 2 of AC Compiler. Blocked by Phase 1."
+      "groomedAt": "2026-01-24",
+      "groomingNotes": "Ready for sprint. AS-002-P1 (Parser & Classifier) now complete.",
+      "completedAt": "2026-01-24T14:33:28-07:00"
     },
     {
       "id": "AS-002-P3",
@@ -3128,9 +3129,9 @@
         "Unit test coverage meets minimum 80%"
       ],
       "status": "todo",
-      "readyForSprint": false,
+      "readyForSprint": true,
       "groomedAt": "2026-01-24",
-      "groomingNotes": "Core moving workflow. Depends on F1-001 for move project context."
+      "groomingNotes": "Core moving workflow. F1-001 now complete. Ready for sprint."
     },
     {
       "id": "F3-001",
@@ -3161,9 +3162,9 @@
         "Unit test coverage meets minimum 80%"
       ],
       "status": "todo",
-      "readyForSprint": false,
+      "readyForSprint": true,
       "groomedAt": "2026-01-24",
-      "groomingNotes": "Core moving workflow. Depends on F1-001."
+      "groomingNotes": "Core moving workflow. F1-001 now complete. Ready for sprint."
     },
     {
       "id": "F4-001",
@@ -3318,9 +3319,9 @@
         "Unit test coverage meets minimum 80%"
       ],
       "status": "todo",
-      "readyForSprint": false,
+      "readyForSprint": true,
       "groomedAt": "2026-01-24",
-      "groomingNotes": "Core storage workflow. Depends on G1-001 for storage structure."
+      "groomingNotes": "Core storage workflow. G1-001 now complete. Ready for sprint."
     },
     {
       "id": "G3-001",

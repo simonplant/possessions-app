@@ -1,31 +1,33 @@
 {
-  "sprintId": "sprint-1769288760",
-  "startedAt": "2026-01-24T14:06:00-07:00",
+  "sprintId": "sprint-1769289895",
+  "startedAt": "2026-01-24T14:24:55-07:00",
   "status": "completed",
   "item": {
-    "id": "H1-001",
-    "title": "H1: Insurance-ready inventory report - PDF with photos, values, serial numbers",
+    "id": "AS-002-P2",
+    "title": "AC Compiler Phase 2: Test Generators",
     "sourceBacklog": "backlog.json",
     "steps": [
-      "Create insurance report generator",
-      "Include item photos, names, categories",
-      "Add values and serial numbers where available",
-      "Group by location or category",
-      "Add timestamp and inventory summary",
-      "Generate professional PDF layout"
+      "Implement API response test generator",
+      "Implement UI presence test generator",
+      "Implement performance/benchmark test generator",
+      "Implement boilerplate test generator (coverage, lint, types)",
+      "Implement persistence test generator",
+      "Create generator registry for extensibility",
+      "Write unit tests for each generator"
     ],
     "acceptanceCriteria": [
-      "Insurance report generates from inventory",
-      "PDF includes photos for each item",
-      "Values and serial numbers included",
-      "Items grouped logically (by room or category)",
-      "Summary shows total count and value",
-      "Professional layout suitable for insurance submission",
-      "Unit test coverage meets minimum 80%"
+      "API generator produces valid Jest test code",
+      "UI generator produces React Testing Library tests",
+      "Performance generator produces benchmark tests",
+      "Boilerplate generator produces npm script invocations",
+      "Generated tests compile without errors",
+      "Generated tests run successfully on sample AC",
+      "Unit test coverage meets minimum 80% for new code",
+      "All code passes TypeScript strict mode without errors"
     ],
-    "startedAt": "2026-01-24T14:06:00-07:00",
+    "startedAt": "2026-01-24T14:24:55-07:00",
     "status": "passed",
-    "completedAt": "2026-01-24T14:14:33-07:00"
+    "completedAt": "2026-01-24T14:33:28-07:00"
   },
-  "completedAt": "2026-01-24T14:14:33-07:00"
+  "completedAt": "2026-01-24T14:33:28-07:00"
 }

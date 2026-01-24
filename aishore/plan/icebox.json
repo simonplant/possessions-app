@@ -296,12 +296,12 @@
         "CAP-002"
       ],
       "acceptanceCriteria": [
-        "Consumable items identified by category (food, batteries, etc.)",
-        "Purchase date and expected lifespan tracked",
-        "Reorder prompts at customizable threshold",
-        "Deep link to Amazon/retailer for repurchase",
-        "Reorder tracking logs purchases",
-        "Expiration alerts for perishables",
+        "Replace action available on archived (sold/donated/disposed) items",
+        "Archived item shows original specs, photos, and purchase details",
+        "Search query generated from item name, brand, model",
+        "Deep link to Amazon/retailer when barcode/UPC exists",
+        "New item created from archived template preserves category and notes",
+        "Provenance links new item to original ('Replacement for [original]')",
         "Workflow state persists across app restarts",
         "Incomplete workflow can be resumed later",
         "User can cancel workflow with confirmation",
@@ -312,8 +312,8 @@
       ],
       "status": "todo",
       "readyForSprint": true,
-      "groomedAt": "2026-01-12",
-      "groomingNotes": "Ready for sprint. E6-001 and CAP-002 now complete."
+      "groomedAt": "2026-01-24",
+      "groomingNotes": "AC CORRECTED: Previous AC was for consumable reordering, not replacement workflow. Now matches steps and PRODUCT.md J4 use case."
     },
     {
       "id": "HEIR-002",
