@@ -57,6 +57,7 @@ import { CoverageGapService } from '@/services/coverage-gap';
 import { TileService } from '@/services/tile';
 import { PackingPlanService } from '@/services/packing-plan';
 import { InventoryShareService } from '@/services/inventory-share';
+import { OAuthService } from '@/services/oauth';
 
 /**
  * Service Factory
@@ -304,5 +305,9 @@ export class ServiceFactory {
 
   getInventoryShareService(): InventoryShareService {
     return new InventoryShareService(this.database);
+  }
+
+  getOAuthService(): OAuthService {
+    return new OAuthService(this.database);
   }
 }

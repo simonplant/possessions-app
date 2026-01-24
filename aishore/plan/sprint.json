@@ -1,36 +1,39 @@
 {
-  "sprintId": "sprint-1769296122",
-  "startedAt": "2026-01-24T16:08:42-07:00",
+  "sprintId": "sprint-1769297674",
+  "startedAt": "2026-01-24T16:34:34-07:00",
   "status": "completed",
   "item": {
-    "id": "I2-001",
-    "title": "I2: Read-only sharing - Share inventory with trusted person",
+    "id": "INT-005",
+    "title": "OAuth provider - Third-party agent authorization",
     "sourceBacklog": "backlog.json",
     "steps": [
-      "Create shareable link with scope",
-      "Time-limit option for links",
-      "View-only access for link recipients",
-      "Track link access",
-      "Allow revoking links"
+      "Implement OAuth 2.0 authorization server",
+      "Create consent screen for agent permissions",
+      "Support scoped access (read-only, full)",
+      "Issue and manage access tokens",
+      "Implement token refresh flow",
+      "Log all OAuth grants"
     ],
     "acceptanceCriteria": [
-      "Shareable link generates with scope (item, location, all)",
-      "Time limit option expires link after duration",
-      "Link recipients see view-only inventory",
-      "Link access tracked (views, last accessed)",
-      "Link revocation immediately invalidates access",
-      "Link works without recipient needing account",
-      "Workflow state persists across app restarts",
-      "Incomplete workflow can be resumed later",
-      "User can cancel workflow with confirmation",
+      "OAuth 2.0 authorization server implemented",
+      "Consent screen shows requested permissions clearly",
+      "Scoped access supports read-only and full access",
+      "Access tokens issue on successful authorization",
+      "Token refresh flow extends access without re-auth",
+      "All OAuth grants logged for security audit",
+      "External API failures are handled with retry and fallback",
+      "API keys are stored securely (not in client code)",
+      "Rate limits are respected with backoff strategy",
+      "Passwords are never logged or exposed in error messages",
+      "Session tokens expire after 24 hours of inactivity",
       "Unit test coverage meets minimum 80% for new code",
-      "Workflow state transitions tested with unit tests",
+      "External API calls mocked in unit tests",
       "All code passes TypeScript strict mode without errors",
-      "Edge cases (empty data, invalid state) handled gracefully"
+      "Error handling for API failures with user-friendly messages"
     ],
-    "startedAt": "2026-01-24T16:08:42-07:00",
+    "startedAt": "2026-01-24T16:34:34-07:00",
     "status": "passed",
-    "completedAt": "2026-01-24T16:20:10-07:00"
+    "completedAt": "2026-01-24T16:44:47-07:00"
   },
-  "completedAt": "2026-01-24T16:20:10-07:00"
+  "completedAt": "2026-01-24T16:44:47-07:00"
 }

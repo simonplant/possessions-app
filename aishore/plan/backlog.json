@@ -451,7 +451,7 @@
         "Implement token refresh flow",
         "Log all OAuth grants"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "INT-001",
         "INT-002"
@@ -473,10 +473,11 @@
         "All code passes TypeScript strict mode without errors",
         "Error handling for API failures with user-friendly messages"
       ],
-      "status": "todo",
-      "readyForSprint": true,
+      "status": "done",
+      "readyForSprint": false,
       "groomedAt": "2026-01-17",
-      "groomingNotes": "Ready for sprint. INT-001 and INT-002 now complete."
+      "groomingNotes": "Ready for sprint. INT-001 and INT-002 now complete.",
+      "completedAt": "2026-01-24T16:44:47-07:00"
     },
     {
       "id": "HEIR-001",
@@ -3652,7 +3653,9 @@
         "Allow manual cohort override"
       ],
       "passes": false,
-      "dependencies": ["TMPL-001"],
+      "dependencies": [
+        "TMPL-001"
+      ],
       "acceptanceCriteria": [
         "Users can self-select cohort during onboarding",
         "AI can suggest cohort from inventory patterns",
@@ -3681,7 +3684,10 @@
         "Integrate with moving workflow for packing guidance"
       ],
       "passes": false,
-      "dependencies": ["TMPL-001", "TMPL-002"],
+      "dependencies": [
+        "TMPL-001",
+        "TMPL-002"
+      ],
       "acceptanceCriteria": [
         "Template items shown as capture suggestions",
         "Progress indicator shows template completion",
@@ -3710,7 +3716,9 @@
         "Build dashboard for template performance"
       ],
       "passes": false,
-      "dependencies": ["TMPL-003"],
+      "dependencies": [
+        "TMPL-003"
+      ],
       "acceptanceCriteria": [
         "Template selection tracked per user",
         "Completion percentage calculated",
