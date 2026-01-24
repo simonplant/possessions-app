@@ -1,29 +1,31 @@
 {
-  "sprintId": "sprint-1769288322",
-  "startedAt": "2026-01-24T13:58:42-07:00",
+  "sprintId": "sprint-1769288760",
+  "startedAt": "2026-01-24T14:06:00-07:00",
   "status": "completed",
   "item": {
-    "id": "G1-001",
-    "title": "G1: Storage unit structure - Create unit with zones and shelves",
+    "id": "H1-001",
+    "title": "H1: Insurance-ready inventory report - PDF with photos, values, serial numbers",
     "sourceBacklog": "backlog.json",
     "steps": [
-      "Add 'Storage Unit' as location type",
-      "Create zone/shelf hierarchy within unit",
-      "Support visual layout (grid or list)",
-      "Enable zone naming (Front Left, Back Right, etc.)",
-      "Track unit metadata (facility, unit number, access code)"
+      "Create insurance report generator",
+      "Include item photos, names, categories",
+      "Add values and serial numbers where available",
+      "Group by location or category",
+      "Add timestamp and inventory summary",
+      "Generate professional PDF layout"
     ],
     "acceptanceCriteria": [
-      "Storage unit location type available",
-      "Zones creatable within unit",
-      "Shelves/areas nestable within zones",
-      "Visual layout shows zone arrangement",
-      "Unit metadata captured (facility info)",
+      "Insurance report generates from inventory",
+      "PDF includes photos for each item",
+      "Values and serial numbers included",
+      "Items grouped logically (by room or category)",
+      "Summary shows total count and value",
+      "Professional layout suitable for insurance submission",
       "Unit test coverage meets minimum 80%"
     ],
-    "startedAt": "2026-01-24T13:58:42-07:00",
+    "startedAt": "2026-01-24T14:06:00-07:00",
     "status": "passed",
-    "completedAt": "2026-01-24T14:06:00-07:00"
+    "completedAt": "2026-01-24T14:14:33-07:00"
   },
-  "completedAt": "2026-01-24T14:06:00-07:00"
+  "completedAt": "2026-01-24T14:14:33-07:00"
 }

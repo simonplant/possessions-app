@@ -3402,7 +3402,7 @@
         "Add timestamp and inventory summary",
         "Generate professional PDF layout"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [],
       "acceptanceCriteria": [
         "Insurance report generates from inventory",
@@ -3413,10 +3413,11 @@
         "Professional layout suitable for insurance submission",
         "Unit test coverage meets minimum 80%"
       ],
-      "status": "todo",
-      "readyForSprint": true,
+      "status": "done",
+      "readyForSprint": false,
       "groomedAt": "2026-01-24",
-      "groomingNotes": "High-value output per PRODUCT.md. No dependencies - core export feature."
+      "groomingNotes": "High-value output per PRODUCT.md. No dependencies - core export feature.",
+      "completedAt": "2026-01-24T14:14:33-07:00"
     },
     {
       "id": "H2-001",

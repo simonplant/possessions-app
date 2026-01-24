@@ -1,9 +1,52 @@
 /**
  * InsuranceService unit tests
  * TEST-008: Add tests for InsuranceService
+ * H1-001: Insurance PDF Report tests
  */
 
 import { InsuranceService } from '@/services/insurance';
+import { jsPDF } from 'jspdf';
+
+// Mock jsPDF
+const mockAddPage = jest.fn();
+const mockText = jest.fn();
+const mockSetFontSize = jest.fn();
+const mockSetFont = jest.fn();
+const mockSetTextColor = jest.fn();
+const mockSetDrawColor = jest.fn();
+const mockSetFillColor = jest.fn();
+const mockRoundedRect = jest.fn();
+const mockAutoTable = jest.fn();
+const mockOutput = jest.fn();
+const mockGetCurrentPageInfo = jest.fn();
+
+jest.mock('jspdf', () => {
+  return {
+    jsPDF: jest.fn().mockImplementation(() => ({
+      addPage: mockAddPage,
+      text: mockText,
+      setFontSize: mockSetFontSize,
+      setFont: mockSetFont,
+      setTextColor: mockSetTextColor,
+      setDrawColor: mockSetDrawColor,
+      setFillColor: mockSetFillColor,
+      roundedRect: mockRoundedRect,
+      autoTable: mockAutoTable,
+      output: mockOutput,
+      getCurrentPageInfo: mockGetCurrentPageInfo,
+      lastAutoTable: { finalY: 100 },
+      internal: {
+        pageSize: {
+          getWidth: () => 210,
+          getHeight: () => 297,
+        },
+      },
+    })),
+  };
+});
+
+// Mock jspdf-autotable (just needs to be imported)
+jest.mock('jspdf-autotable', () => ({}));
 
 // Mock returning function - shared across chains
 const mockReturning = jest.fn();
@@ -51,6 +94,8 @@ describe('InsuranceService', () => {
     jest.clearAllMocks();
     mockSet.mockClear();
     mockReturning.mockClear();
+    mockOutput.mockReturnValue(new ArrayBuffer(100));
+    mockGetCurrentPageInfo.mockReturnValue({ pageNumber: 1 });
     service = new InsuranceService(mockDb as never);
   });
 
@@ -1074,6 +1119,565 @@ describe('InsuranceService', () => {
 
       expect(result?.startDate).toBe('2024-01-01');
       expect(result?.renewalDate).toBe('2025-01-01');
+    });
+  });
+
+  // ========================================
+  // Insurance PDF Report Generation (H1-001)
+  // ========================================
+
+  describe('generateInsurancePDF', () => {
+    const mockItemsForPDF = [
+      {
+        id: 'item-1',
+        name: 'Laptop',
+        description: 'MacBook Pro',
+        category: 'Electronics',
+        currentValue: '2000',
+        purchaseDate: '2023-01-15',
+        purchasePrice: '2500',
+        aiExtractedData: { condition: 'Good', serialNumber: 'ABC123' },
+        images: ['https://example.com/laptop.jpg'],
+        currentLocationId: 'location-1',
+        currentLocation: { name: 'Home' },
+        currentArea: { name: 'Office' },
+        currentContainer: null,
+        insurance: [{ id: 'ii-1', policyId: 'policy-1' }],
+      },
+      {
+        id: 'item-2',
+        name: 'Camera',
+        description: 'Sony A7',
+        category: 'Electronics',
+        currentValue: '1500',
+        purchaseDate: null,
+        purchasePrice: null,
+        aiExtractedData: null,
+        images: [],
+        currentLocationId: 'location-1',
+        currentLocation: { name: 'Home' },
+        currentArea: { name: 'Living Room' },
+        currentContainer: null,
+        insurance: [],
+      },
+      {
+        id: 'item-3',
+        name: 'Couch',
+        description: 'Leather sofa',
+        category: 'Furniture',
+        currentValue: '800',
+        purchaseDate: '2022-06-01',
+        purchasePrice: '1200',
+        aiExtractedData: { condition: 'Fair' },
+        images: ['https://example.com/couch1.jpg', 'https://example.com/couch2.jpg'],
+        currentLocationId: 'location-1',
+        currentLocation: { name: 'Home' },
+        currentArea: { name: 'Living Room' },
+        currentContainer: null,
+        insurance: [],
+      },
+    ];
+
+    beforeEach(() => {
+      mockDb.query.items.findMany.mockResolvedValue(mockItemsForPDF);
+    });
+
+    it('returns an ArrayBuffer', async () => {
+      const result = await service.generateInsurancePDF({ userId: 'user-123' });
+      expect(result).toBeInstanceOf(ArrayBuffer);
+    });
+
+    it('creates jsPDF instance with A4 format', async () => {
+      await service.generateInsurancePDF({ userId: 'user-123' });
+      expect(jsPDF).toHaveBeenCalledWith(
+        expect.objectContaining({
+          format: 'a4',
+          orientation: 'portrait',
+        })
+      );
+    });
+
+    it('adds cover page with title', async () => {
+      await service.generateInsurancePDF({ userId: 'user-123' });
+      expect(mockText).toHaveBeenCalledWith(
+        'Insurance Inventory Report',
+        expect.any(Number),
+        expect.any(Number),
+        expect.any(Object)
+      );
+    });
+
+    it('includes total items in cover page', async () => {
+      await service.generateInsurancePDF({ userId: 'user-123' });
+      expect(mockText).toHaveBeenCalledWith(
+        '3',
+        expect.any(Number),
+        expect.any(Number),
+        expect.any(Object)
+      );
+    });
+
+    it('includes Total Items label', async () => {
+      await service.generateInsurancePDF({ userId: 'user-123' });
+      expect(mockText).toHaveBeenCalledWith(
+        'Total Items',
+        expect.any(Number),
+        expect.any(Number),
+        expect.any(Object)
+      );
+    });
+
+    it('includes total value formatted as currency', async () => {
+      await service.generateInsurancePDF({ userId: 'user-123' });
+      expect(mockText).toHaveBeenCalledWith(
+        '$4,300.00',
+        expect.any(Number),
+        expect.any(Number),
+        expect.any(Object)
+      );
+    });
+
+    it('includes Items Covered count', async () => {
+      await service.generateInsurancePDF({ userId: 'user-123' });
+      expect(mockText).toHaveBeenCalledWith(
+        '1', // Only 1 item has insurance
+        expect.any(Number),
+        expect.any(Number),
+        expect.any(Object)
+      );
+      expect(mockText).toHaveBeenCalledWith(
+        'Items Covered',
+        expect.any(Number),
+        expect.any(Number),
+        expect.any(Object)
+      );
+    });
+
+    it('adds summary page with category breakdown', async () => {
+      await service.generateInsurancePDF({ userId: 'user-123' });
+      expect(mockText).toHaveBeenCalledWith(
+        'Category Summary',
+        expect.any(Number),
+        expect.any(Number)
+      );
+    });
+
+    it('creates tables using autoTable', async () => {
+      await service.generateInsurancePDF({ userId: 'user-123' });
+      expect(mockAutoTable).toHaveBeenCalled();
+    });
+
+    it('groups items by location by default', async () => {
+      await service.generateInsurancePDF({ userId: 'user-123' });
+      // Should have location headers for grouped pages
+      expect(mockText).toHaveBeenCalledWith(
+        expect.stringContaining('Home'),
+        expect.any(Number),
+        expect.any(Number)
+      );
+    });
+
+    it('groups items by category when specified', async () => {
+      await service.generateInsurancePDF({ userId: 'user-123', groupBy: 'category' });
+      // Should create pages for each category
+      expect(mockAddPage).toHaveBeenCalled();
+    });
+
+    it('includes item table with insurance-relevant columns', async () => {
+      await service.generateInsurancePDF({ userId: 'user-123' });
+      expect(mockAutoTable).toHaveBeenCalledWith(
+        expect.objectContaining({
+          head: [['Item', 'Value', 'Serial Number', 'Condition', 'Photos', 'Covered']],
+        })
+      );
+    });
+
+    it('handles empty inventory', async () => {
+      mockDb.query.items.findMany.mockResolvedValue([]);
+      const result = await service.generateInsurancePDF({ userId: 'user-123' });
+      expect(result).toBeInstanceOf(ArrayBuffer);
+      expect(mockText).toHaveBeenCalledWith(
+        'No items in inventory.',
+        expect.any(Number),
+        expect.any(Number),
+        expect.any(Object)
+      );
+    });
+
+    it('passes filter options to generateInventoryReport', async () => {
+      await service.generateInsurancePDF({
+        userId: 'user-123',
+        locationId: 'location-1',
+        categoryFilter: 'Electronics',
+        minValue: 500,
+        policyId: 'policy-1',
+      });
+      // Should filter items based on options
+      expect(mockDb.query.items.findMany).toHaveBeenCalled();
+    });
+
+    it('uses blue header style for tables', async () => {
+      await service.generateInsurancePDF({ userId: 'user-123' });
+      expect(mockAutoTable).toHaveBeenCalledWith(
+        expect.objectContaining({
+          headStyles: expect.objectContaining({
+            fillColor: [59, 130, 246],
+          }),
+        })
+      );
+    });
+
+    it('uses striped theme for tables', async () => {
+      await service.generateInsurancePDF({ userId: 'user-123' });
+      expect(mockAutoTable).toHaveBeenCalledWith(
+        expect.objectContaining({
+          theme: 'striped',
+        })
+      );
+    });
+
+    it('calls output with arraybuffer format', async () => {
+      await service.generateInsurancePDF({ userId: 'user-123' });
+      expect(mockOutput).toHaveBeenCalledWith('arraybuffer');
+    });
+
+    it('adds pages for each location group', async () => {
+      await service.generateInsurancePDF({ userId: 'user-123' });
+      // Cover + Summary + location pages
+      expect(mockAddPage).toHaveBeenCalled();
+    });
+
+    it('includes Items by Location section on cover', async () => {
+      await service.generateInsurancePDF({ userId: 'user-123' });
+      expect(mockText).toHaveBeenCalledWith(
+        'Items by Location',
+        expect.any(Number),
+        expect.any(Number)
+      );
+    });
+
+    it('formats serial numbers in item table', async () => {
+      await service.generateInsurancePDF({ userId: 'user-123' });
+      expect(mockAutoTable).toHaveBeenCalledWith(
+        expect.objectContaining({
+          body: expect.arrayContaining([
+            expect.arrayContaining(['ABC123']),
+          ]),
+        })
+      );
+    });
+
+    it('shows photo count for items with images', async () => {
+      await service.generateInsurancePDF({ userId: 'user-123' });
+      expect(mockAutoTable).toHaveBeenCalledWith(
+        expect.objectContaining({
+          body: expect.arrayContaining([
+            expect.arrayContaining(['2 photo(s)']),
+          ]),
+        })
+      );
+    });
+
+    it('shows "None" for items without photos', async () => {
+      await service.generateInsurancePDF({ userId: 'user-123' });
+      expect(mockAutoTable).toHaveBeenCalledWith(
+        expect.objectContaining({
+          body: expect.arrayContaining([
+            expect.arrayContaining(['None']),
+          ]),
+        })
+      );
+    });
+
+    it('shows checkmark for covered items', async () => {
+      await service.generateInsurancePDF({ userId: 'user-123' });
+      expect(mockAutoTable).toHaveBeenCalledWith(
+        expect.objectContaining({
+          body: expect.arrayContaining([
+            expect.arrayContaining(['✓']),
+          ]),
+        })
+      );
+    });
+
+    it('shows dash for uncovered items', async () => {
+      await service.generateInsurancePDF({ userId: 'user-123' });
+      const autoTableCalls = mockAutoTable.mock.calls;
+      // Find a call that includes item data with '-' for uncovered
+      const hasUncoveredItem = autoTableCalls.some(
+        (call) => call[0].body?.some((row: string[]) => row.includes('-'))
+      );
+      expect(hasUncoveredItem).toBe(true);
+    });
+
+    describe('high-value items section', () => {
+      it('includes high-value items table on summary page', async () => {
+        await service.generateInsurancePDF({ userId: 'user-123' });
+        expect(mockText).toHaveBeenCalledWith(
+          'High-Value Items (≥$500)',
+          expect.any(Number),
+          expect.any(Number)
+        );
+      });
+
+      it('shows high-value items with serial numbers', async () => {
+        await service.generateInsurancePDF({ userId: 'user-123' });
+        expect(mockAutoTable).toHaveBeenCalledWith(
+          expect.objectContaining({
+            head: [['Item', 'Category', 'Value', 'Serial Number']],
+          })
+        );
+      });
+    });
+
+    describe('group summary', () => {
+      it('shows item count and value summary for each group', async () => {
+        await service.generateInsurancePDF({ userId: 'user-123' });
+        // Should include summary line like "3 items | $4,300.00 | ..."
+        const textCalls = mockText.mock.calls;
+        const hasSummaryLine = textCalls.some(
+          (call) => typeof call[0] === 'string' && call[0].includes('items') && call[0].includes('with photos')
+        );
+        expect(hasSummaryLine).toBe(true);
+      });
+    });
+  });
+
+  describe('canGenerateInsurancePDF', () => {
+    it('allows generation for inventories under 1000 items', async () => {
+      const mockItems = Array(500).fill({
+        id: 'item-1',
+        name: 'Item',
+        currentValue: '100',
+        currentLocation: { name: 'Home' },
+        insurance: [],
+      });
+      mockDb.query.items.findMany.mockResolvedValue(mockItems);
+
+      const result = await service.canGenerateInsurancePDF('user-123');
+      expect(result.canGenerate).toBe(true);
+      expect(result.itemCount).toBe(500);
+      expect(result.reason).toBeUndefined();
+    });
+
+    it('allows generation for exactly 1000 items', async () => {
+      const mockItems = Array(1000).fill({
+        id: 'item-1',
+        name: 'Item',
+        currentValue: '100',
+        currentLocation: { name: 'Home' },
+        insurance: [],
+      });
+      mockDb.query.items.findMany.mockResolvedValue(mockItems);
+
+      const result = await service.canGenerateInsurancePDF('user-123');
+      expect(result.canGenerate).toBe(true);
+      expect(result.itemCount).toBe(1000);
+    });
+
+    it('rejects generation for over 1000 items', async () => {
+      const mockItems = Array(1001).fill({
+        id: 'item-1',
+        name: 'Item',
+        currentValue: '100',
+        currentLocation: { name: 'Home' },
+        insurance: [],
+      });
+      mockDb.query.items.findMany.mockResolvedValue(mockItems);
+
+      const result = await service.canGenerateInsurancePDF('user-123');
+      expect(result.canGenerate).toBe(false);
+      expect(result.itemCount).toBe(1001);
+      expect(result.reason).toContain('1001 items');
+      expect(result.reason).toContain('up to 1,000 items');
+    });
+
+    it('applies filters when checking item count', async () => {
+      const mockItems = [
+        { id: 'item-1', name: 'Expensive', currentValue: '1000', currentLocation: { name: 'Home' }, insurance: [] },
+        { id: 'item-2', name: 'Cheap', currentValue: '50', currentLocation: { name: 'Home' }, insurance: [] },
+      ];
+      mockDb.query.items.findMany.mockResolvedValue(mockItems);
+
+      const result = await service.canGenerateInsurancePDF('user-123', { minValue: 500 });
+      expect(result.canGenerate).toBe(true);
+      expect(result.itemCount).toBe(1);
+    });
+
+    it('allows generation for empty inventory', async () => {
+      mockDb.query.items.findMany.mockResolvedValue([]);
+
+      const result = await service.canGenerateInsurancePDF('user-123');
+      expect(result.canGenerate).toBe(true);
+      expect(result.itemCount).toBe(0);
+    });
+  });
+
+  describe('insurance PDF edge cases', () => {
+    it('handles items without serial numbers', async () => {
+      const mockItems = [
+        {
+          id: 'item-1',
+          name: 'Item without serial',
+          currentValue: '100',
+          aiExtractedData: { condition: 'Good' },
+          images: [],
+          currentLocation: { name: 'Home' },
+          insurance: [],
+        },
+      ];
+      mockDb.query.items.findMany.mockResolvedValue(mockItems);
+
+      await expect(service.generateInsurancePDF({ userId: 'user-123' })).resolves.toBeDefined();
+    });
+
+    it('handles items without condition', async () => {
+      const mockItems = [
+        {
+          id: 'item-1',
+          name: 'Item without condition',
+          currentValue: '100',
+          aiExtractedData: { serialNumber: 'XYZ' },
+          images: [],
+          currentLocation: { name: 'Home' },
+          insurance: [],
+        },
+      ];
+      mockDb.query.items.findMany.mockResolvedValue(mockItems);
+
+      await expect(service.generateInsurancePDF({ userId: 'user-123' })).resolves.toBeDefined();
+    });
+
+    it('handles items without aiExtractedData', async () => {
+      const mockItems = [
+        {
+          id: 'item-1',
+          name: 'Basic item',
+          currentValue: '100',
+          aiExtractedData: null,
+          images: [],
+          currentLocation: { name: 'Home' },
+          insurance: [],
+        },
+      ];
+      mockDb.query.items.findMany.mockResolvedValue(mockItems);
+
+      await expect(service.generateInsurancePDF({ userId: 'user-123' })).resolves.toBeDefined();
+    });
+
+    it('handles items without location info', async () => {
+      const mockItems = [
+        {
+          id: 'item-1',
+          name: 'Lost item',
+          currentValue: '100',
+          aiExtractedData: null,
+          images: [],
+          currentLocation: null,
+          currentArea: null,
+          currentContainer: null,
+          insurance: [],
+        },
+      ];
+      mockDb.query.items.findMany.mockResolvedValue(mockItems);
+
+      await expect(service.generateInsurancePDF({ userId: 'user-123' })).resolves.toBeDefined();
+    });
+
+    it('handles items with multiple photos', async () => {
+      const mockItems = [
+        {
+          id: 'item-1',
+          name: 'Well documented item',
+          currentValue: '5000',
+          aiExtractedData: null,
+          images: ['photo1.jpg', 'photo2.jpg', 'photo3.jpg', 'photo4.jpg', 'photo5.jpg'],
+          currentLocation: { name: 'Home' },
+          insurance: [],
+        },
+      ];
+      mockDb.query.items.findMany.mockResolvedValue(mockItems);
+
+      await service.generateInsurancePDF({ userId: 'user-123' });
+      expect(mockAutoTable).toHaveBeenCalledWith(
+        expect.objectContaining({
+          body: expect.arrayContaining([
+            expect.arrayContaining(['5 photo(s)']),
+          ]),
+        })
+      );
+    });
+
+    it('handles special characters in item names', async () => {
+      const mockItems = [
+        {
+          id: 'item-1',
+          name: 'Item with "quotes" & <special> chars',
+          currentValue: '100',
+          aiExtractedData: null,
+          images: [],
+          currentLocation: { name: 'Home & Garden' },
+          insurance: [],
+        },
+      ];
+      mockDb.query.items.findMany.mockResolvedValue(mockItems);
+
+      await expect(service.generateInsurancePDF({ userId: 'user-123' })).resolves.toBeDefined();
+    });
+
+    it('handles very long item names', async () => {
+      const longName = 'A'.repeat(500);
+      const mockItems = [
+        {
+          id: 'item-1',
+          name: longName,
+          currentValue: '100',
+          aiExtractedData: null,
+          images: [],
+          currentLocation: { name: 'Home' },
+          insurance: [],
+        },
+      ];
+      mockDb.query.items.findMany.mockResolvedValue(mockItems);
+
+      await expect(service.generateInsurancePDF({ userId: 'user-123' })).resolves.toBeDefined();
+    });
+
+    it('handles items with zero value', async () => {
+      const mockItems = [
+        {
+          id: 'item-1',
+          name: 'Priceless item',
+          currentValue: '0',
+          value: null,
+          aiExtractedData: null,
+          images: [],
+          currentLocation: { name: 'Home' },
+          insurance: [],
+        },
+      ];
+      mockDb.query.items.findMany.mockResolvedValue(mockItems);
+
+      await expect(service.generateInsurancePDF({ userId: 'user-123' })).resolves.toBeDefined();
+    });
+
+    it('handles large inventory up to 1000 items', async () => {
+      const largeInventory = Array.from({ length: 1000 }, (_, i) => ({
+        id: `item-${i}`,
+        name: `Item ${i}`,
+        category: `Category ${i % 10}`,
+        currentValue: `${i * 10}.00`,
+        aiExtractedData: i % 3 === 0 ? { serialNumber: `SN-${i}` } : null,
+        images: i % 2 === 0 ? [`photo-${i}.jpg`] : [],
+        currentLocation: { name: `Location ${i % 5}` },
+        currentArea: { name: `Area ${i % 20}` },
+        insurance: i % 4 === 0 ? [{ id: `ii-${i}` }] : [],
+      }));
+
+      mockDb.query.items.findMany.mockResolvedValue(largeInventory);
+
+      const result = await service.generateInsurancePDF({ userId: 'user-123' });
+      expect(result).toBeInstanceOf(ArrayBuffer);
     });
   });
 });
