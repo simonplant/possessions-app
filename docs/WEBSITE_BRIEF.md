@@ -1,7 +1,8 @@
 # Possessions.app — Website Design & Briefing Document
 
-**Version**: 1.0
+**Version**: 1.1
 **Created**: 2026-01-24
+**Updated**: 2026-01-24
 **Purpose**: Design and content brief for the public marketing website
 
 ---
@@ -9,19 +10,20 @@
 ## Table of Contents
 
 1. [Executive Summary](#1-executive-summary)
-2. [Strategic Positioning](#2-strategic-positioning)
-3. [Target Audiences](#3-target-audiences)
-4. [Value Propositions](#4-value-propositions)
-5. [Feature Highlights](#5-feature-highlights)
-6. [Competitive Differentiation](#6-competitive-differentiation)
-7. [Pricing Strategy](#7-pricing-strategy)
-8. [Website Architecture](#8-website-architecture)
-9. [Page-by-Page Specifications](#9-page-by-page-specifications)
-10. [Messaging & Copy Guidelines](#10-messaging--copy-guidelines)
-11. [Visual Design Direction](#11-visual-design-direction)
-12. [Trust & Credibility Elements](#12-trust--credibility-elements)
-13. [Technical Requirements](#13-technical-requirements)
-14. [Success Metrics](#14-success-metrics)
+2. [Technical Architecture Decision](#2-technical-architecture-decision)
+3. [Strategic Positioning](#3-strategic-positioning)
+4. [Target Audiences](#4-target-audiences)
+5. [Value Propositions](#5-value-propositions)
+6. [Feature Highlights](#6-feature-highlights)
+7. [Competitive Differentiation](#7-competitive-differentiation)
+8. [Pricing Strategy](#8-pricing-strategy)
+9. [Website Architecture](#9-website-architecture)
+10. [Page-by-Page Specifications](#10-page-by-page-specifications)
+11. [Messaging & Copy Guidelines](#11-messaging--copy-guidelines)
+12. [Visual Design Direction](#12-visual-design-direction)
+13. [Trust & Credibility Elements](#13-trust--credibility-elements)
+14. [Technical Requirements](#14-technical-requirements)
+15. [Success Metrics](#15-success-metrics)
 
 ---
 
@@ -31,13 +33,24 @@
 
 A public-facing marketing website for Possessions.app — an AI-powered personal inventory management application that helps people track their belongings across locations, moves, and life transitions.
 
+### MVP Scope: Static Website with AI Demo
+
+For this initial launch, we're building a **static marketing website** focused on:
+
+1. **Demonstrating AI-driven value** — Interactive demo of core AI capture flow
+2. **Communicating the value proposition** — Clear, compelling messaging
+3. **Driving sign-ups** — Funnel visitors to the app (hosted separately on GCP)
+4. **Minimal infrastructure** — Static hosting for speed and reliability
+
+This is **not** a full-featured marketing site with blog, knowledge base, etc. Those come later.
+
 ### Primary Goals
 
-1. **Convert visitors to sign-ups** — Drive free tier registrations
+1. **Demo the AI magic** — Show photo → AI recognition → saved item in <10 seconds
 2. **Communicate value quickly** — "Aha" moment within 10 seconds
-3. **Differentiate from competitors** — AI-first, one-time pricing, hardware integration
-4. **Build trust** — Privacy-first messaging, data portability, no lock-in
-5. **Support existing users** — Help, documentation, contact
+3. **Convert visitors to sign-ups** — Drive free tier registrations
+4. **Differentiate from competitors** — AI-first, one-time pricing, hardware integration
+5. **Build trust** — Privacy-first messaging, data portability, no lock-in
 
 ### The One-Sentence Pitch
 
@@ -45,7 +58,95 @@ A public-facing marketing website for Possessions.app — an AI-powered personal
 
 ---
 
-## 2. Strategic Positioning
+## 2. Technical Architecture Decision
+
+### Context
+
+The Possessions.app application is hosted on **Google Cloud Platform (GCP)**. Digital Ocean was evaluated but proved too flaky and slow for production use.
+
+### Decision: Separate Website Repository
+
+The marketing website will be developed in a **separate repository** from the main application codebase.
+
+**Rationale**:
+- **Independent deployment** — Website changes don't require app deployment
+- **Different tech requirements** — Static site vs full-stack Next.js app
+- **Simpler CI/CD** — Lightweight pipeline for static assets
+- **Team separation** — Marketing/design can iterate without touching app code
+- **Performance** — Static hosting is faster and cheaper than SSR
+
+### Hosting Options
+
+| Option | Pros | Cons | Recommendation |
+|--------|------|------|----------------|
+| **GCP Cloud Storage + CDN** | Same platform as app, integrated billing, Cloud CDN | Slightly more setup | **Primary choice** |
+| **GitHub Pages** | Free, simple, automatic from repo | Limited customization, no server-side anything | Backup option |
+| **Firebase Hosting** | Part of GCP, easy SSL, good CDN | Another service to manage | Alternative |
+
+**Recommended**: GCP Cloud Storage with Cloud CDN for consistency with app infrastructure.
+
+### Repository Structure
+
+```
+possessions-website/           # NEW REPO
+├── src/
+│   ├── pages/                 # Static pages (HTML or Astro/11ty)
+│   ├── components/            # Reusable UI components
+│   ├── assets/                # Images, icons, fonts
+│   └── demos/                 # Interactive AI demo components
+├── public/                    # Static assets
+├── scripts/                   # Build scripts
+└── README.md
+```
+
+### Tech Stack Options for Static Site
+
+| Option | Description | Recommendation |
+|--------|-------------|----------------|
+| **Astro** | Modern static site generator, partial hydration | **Recommended** — best for static + interactive islands |
+| **Next.js Static Export** | Familiar stack, but heavier | Good if sharing components with app |
+| **11ty (Eleventy)** | Simple, fast, flexible | Good for pure content sites |
+| **Plain HTML/CSS/JS** | Maximum simplicity | Fine for MVP if time-constrained |
+
+**Recommended**: Astro for clean static output with interactive demo components where needed.
+
+### AI Demo Integration
+
+The website needs to showcase AI capabilities without running a full backend:
+
+| Approach | Description | Pros | Cons |
+|----------|-------------|------|------|
+| **Pre-recorded demo video** | Animated GIF or video of capture flow | Simple, no API needed | Not interactive |
+| **Interactive sandbox** | Client-side demo with mock responses | Engaging, "try it" feel | Requires demo mode API |
+| **Live API call** | Actually call Claude Vision | Real magic | Costs money, rate limits, auth complexity |
+
+**Recommended for MVP**: Pre-recorded demo video/animation + "Try Free" CTA to app.
+
+**Future enhancement**: Interactive sandbox with demo mode API endpoint.
+
+### Domain & Routing
+
+| URL | Destination |
+|-----|-------------|
+| `possessions.app` | Marketing website (static) |
+| `app.possessions.app` | Main application (GCP Cloud Run) |
+| `api.possessions.app` | API (GCP Cloud Run) |
+
+### Deployment Pipeline
+
+```
+GitHub (website repo)
+    ↓ (push to main)
+GitHub Actions
+    ↓ (build static site)
+GCP Cloud Storage
+    ↓ (CDN invalidation)
+Cloud CDN → Users
+```
+
+---
+
+## 3. Strategic Positioning
 
 ### Brand Positioning Statement
 
@@ -72,7 +173,7 @@ Replace anxiety and uncertainty with clarity and control — especially during l
 
 ---
 
-## 3. Target Audiences
+## 4. Target Audiences
 
 ### Primary: Movers (Acquisition)
 
@@ -161,7 +262,7 @@ Replace anxiety and uncertainty with clarity and control — especially during l
 
 ---
 
-## 4. Value Propositions
+## 5. Value Propositions
 
 ### Primary Value Proposition
 
@@ -190,7 +291,7 @@ Replace anxiety and uncertainty with clarity and control — especially during l
 
 ---
 
-## 5. Feature Highlights
+## 6. Feature Highlights
 
 ### Tier 1: Hero Features (Homepage prominence)
 
@@ -250,7 +351,7 @@ Replace anxiety and uncertainty with clarity and control — especially during l
 
 ---
 
-## 6. Competitive Differentiation
+## 7. Competitive Differentiation
 
 ### Competitive Landscape
 
@@ -284,7 +385,7 @@ Replace anxiety and uncertainty with clarity and control — especially during l
 
 ---
 
-## 7. Pricing Strategy
+## 8. Pricing Strategy
 
 ### Tier Structure
 
@@ -313,9 +414,19 @@ Replace anxiety and uncertainty with clarity and control — especially during l
 
 ---
 
-## 8. Website Architecture
+## 9. Website Architecture
 
-### Site Map
+### MVP Site Map (Launch)
+
+```
+possessions.app/
+├── / (Homepage with AI demo)
+├── /pricing
+├── /privacy
+└── /terms
+```
+
+### Full Site Map (Post-MVP)
 
 ```
 possessions.app/
@@ -342,7 +453,18 @@ possessions.app/
 └── /api-docs (For developers)
 ```
 
-### Navigation Structure
+### MVP Navigation Structure
+
+**Primary Nav** (Simple for MVP):
+- Pricing
+- Sign In (right-aligned, links to app)
+- **Get Started Free** (CTA button, right-aligned, links to app)
+
+**Footer** (MVP):
+- Privacy | Terms
+- © 2026 Possessions.app
+
+### Full Navigation Structure (Post-MVP)
 
 **Primary Nav** (Always visible):
 - Features (dropdown with sub-items)
@@ -360,7 +482,7 @@ possessions.app/
 
 ---
 
-## 9. Page-by-Page Specifications
+## 10. Page-by-Page Specifications
 
 ### Homepage
 
@@ -608,7 +730,7 @@ possessions.app/
 
 ---
 
-## 10. Messaging & Copy Guidelines
+## 11. Messaging & Copy Guidelines
 
 ### Voice & Tone
 
@@ -656,7 +778,7 @@ possessions.app/
 
 ---
 
-## 11. Visual Design Direction
+## 12. Visual Design Direction
 
 ### Brand Colors
 
@@ -697,7 +819,7 @@ possessions.app/
 
 ---
 
-## 12. Trust & Credibility Elements
+## 13. Trust & Credibility Elements
 
 ### Social Proof (Build Over Time)
 
@@ -735,22 +857,66 @@ possessions.app/
 
 ---
 
-## 13. Technical Requirements
+## 14. Technical Requirements
 
-### Platform
+### Platform (Static Site)
 
-- Next.js (consistent with app codebase)
-- Can share components with main app
-- SSG for marketing pages (performance)
+See [Section 2: Technical Architecture Decision](#2-technical-architecture-decision) for full context.
+
+**Summary**:
+- **Repository**: Separate from main app (`possessions-website`)
+- **Framework**: Astro (recommended) or static HTML
+- **Hosting**: GCP Cloud Storage + Cloud CDN (primary) or GitHub Pages (backup)
+- **Build**: Static site generation — no server-side rendering
+
+### MVP Page Scope
+
+For initial launch, focus on these pages only:
+
+| Page | Priority | Content |
+|------|----------|---------|
+| **Homepage** | P0 | Hero, AI demo, value prop, CTA |
+| **/pricing** | P0 | Tier comparison, "pay once" messaging |
+| **/privacy** | P0 | Required legal page |
+| **/terms** | P0 | Required legal page |
+| **/download** | P1 | App store links (can be section on homepage initially) |
+
+**Deferred to post-MVP**:
+- /features/* sub-pages
+- /about
+- /support, /faq, /help
+- /blog
+- /api-docs
+
+### AI Demo Requirements
+
+The homepage must demonstrate AI-powered capture:
+
+**MVP Approach** (Pre-recorded):
+- High-quality screen recording or animated sequence
+- Shows: photo capture → AI processing → item details populated
+- Duration: 10-15 seconds
+- Format: WebM/MP4 with GIF fallback
+- Autoplay on scroll (muted), with play/pause controls
+
+**Future Enhancement** (Interactive):
+- Embedded demo component
+- User uploads/takes photo
+- Calls demo API endpoint (rate-limited, no auth)
+- Shows real AI response
+- Clear "Try the full app" CTA
 
 ### Performance Targets
 
+Static hosting should easily exceed these:
+
 | Metric | Target |
 |--------|--------|
-| First Contentful Paint | < 1.5s |
-| Largest Contentful Paint | < 2.5s |
-| Time to Interactive | < 3.5s |
+| First Contentful Paint | < 1.0s |
+| Largest Contentful Paint | < 1.5s |
+| Time to Interactive | < 2.0s |
 | Cumulative Layout Shift | < 0.1 |
+| PageSpeed Score | > 95 |
 
 ### SEO Requirements
 
@@ -763,10 +929,9 @@ possessions.app/
 
 ### Analytics
 
-- Page views and engagement
-- Conversion tracking (sign-up, download)
-- Funnel analysis
-- A/B testing capability
+- Google Analytics 4 or Plausible (privacy-friendly)
+- Conversion tracking (CTA clicks, sign-up redirects)
+- Basic funnel: Homepage → Pricing → App signup
 
 ### Accessibility
 
@@ -774,10 +939,20 @@ possessions.app/
 - Screen reader compatible
 - Keyboard navigable
 - Sufficient color contrast
+- Reduced motion support for animations
+
+### Integration with App
+
+| Touchpoint | Implementation |
+|------------|----------------|
+| "Get Started" CTA | Links to `app.possessions.app/auth/signup` |
+| "Sign In" link | Links to `app.possessions.app/auth/signin` |
+| App Store links | Direct to iOS App Store / Google Play |
+| Demo → Full app | Deep link with UTM tracking |
 
 ---
 
-## 14. Success Metrics
+## 15. Success Metrics
 
 ### Primary KPIs
 
@@ -856,32 +1031,121 @@ possessions.app/
 
 ## Appendix C: Launch Checklist
 
-### Pre-Launch
+### Repository Setup
 
-- [ ] All pages designed and developed
-- [ ] Copy reviewed and finalized
+- [ ] Create `possessions-website` repository
+- [ ] Initialize Astro (or chosen framework)
+- [ ] Configure GitHub Actions for build
+- [ ] Set up GCP Cloud Storage bucket
+- [ ] Configure Cloud CDN
+- [ ] Set up staging environment
+
+### Pre-Launch (MVP)
+
+- [ ] Homepage with AI demo video/animation
+- [ ] Pricing page
+- [ ] Privacy policy page
+- [ ] Terms of service page
+- [ ] All copy reviewed and finalized
 - [ ] SEO meta tags in place
-- [ ] Analytics installed
-- [ ] Performance optimized
-- [ ] Accessibility audit passed
-- [ ] Mobile testing complete
-- [ ] Cross-browser testing
-- [ ] Legal pages reviewed
+- [ ] Analytics installed (GA4 or Plausible)
+- [ ] Mobile testing complete (iOS Safari, Chrome)
+- [ ] Cross-browser testing (Chrome, Safari, Firefox, Edge)
+- [ ] Performance audit (PageSpeed > 95)
+- [ ] Accessibility audit (WCAG 2.1 AA)
 
 ### Launch
 
-- [ ] DNS configured
-- [ ] SSL certificate active
-- [ ] Redirects from app working
-- [ ] Analytics verified
-- [ ] Error monitoring active
+- [ ] DNS configured (`possessions.app` → Cloud Storage/CDN)
+- [ ] SSL certificate active (managed by GCP or Let's Encrypt)
+- [ ] App subdomain configured (`app.possessions.app` → Cloud Run)
+- [ ] Analytics verified (test events firing)
+- [ ] All CTAs linking to correct app URLs
+- [ ] 404 page configured
 
 ### Post-Launch
 
-- [ ] Monitor conversion rates
+- [ ] Monitor conversion rates (homepage → app signup)
 - [ ] Collect user feedback
-- [ ] A/B test headlines
-- [ ] Iterate based on data
+- [ ] A/B test headlines (if traffic supports)
+- [ ] Plan Phase 2 pages (/features, /about, /support)
+
+---
+
+## Appendix D: Technical Setup Guide
+
+### GCP Cloud Storage Hosting
+
+```bash
+# Create bucket for static hosting
+gcloud storage buckets create gs://possessions-website \
+  --location=us-central1 \
+  --uniform-bucket-level-access
+
+# Enable website hosting
+gcloud storage buckets update gs://possessions-website \
+  --web-main-page-suffix=index.html \
+  --web-not-found-page=404.html
+
+# Make bucket public
+gcloud storage buckets add-iam-policy-binding gs://possessions-website \
+  --member=allUsers \
+  --role=roles/storage.objectViewer
+```
+
+### GitHub Actions Deployment
+
+```yaml
+# .github/workflows/deploy.yml
+name: Deploy to GCP
+on:
+  push:
+    branches: [main]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: npm ci
+      - run: npm run build
+      - uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.GCP_SA_KEY }}
+      - uses: google-github-actions/upload-cloud-storage@v2
+        with:
+          path: dist
+          destination: possessions-website
+          parent: false
+```
+
+### Alternative: GitHub Pages
+
+```yaml
+# .github/workflows/deploy-gh-pages.yml
+name: Deploy to GitHub Pages
+on:
+  push:
+    branches: [main]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+      - run: npm ci && npm run build
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+      - uses: actions/deploy-pages@v4
+```
 
 ---
 
