@@ -1072,7 +1072,167 @@ Static hosting should easily exceed these:
 
 ---
 
-## Appendix D: Technical Setup Guide
+## Appendix D: Visitor Intelligence Strategy
+
+### The Question: HubSpot vs. Build Your Own?
+
+**HubSpot Pricing Reality**:
+| Tier | Monthly Cost | Annual Cost | What You Get |
+|------|-------------|-------------|--------------|
+| Free | $0 | $0 | Basic CRM, forms, limited tracking |
+| Starter | $20 | $240 | Email marketing, basic automation |
+| Professional | $890 | $10,680 | Lead scoring, automation, attribution |
+| Enterprise | $3,600 | $43,200 | Advanced analytics, predictive scoring |
+
+The features you actually need (visitor profiling, intent detection, engagement scoring) require **Professional tier or higher** — that's $10K+/year.
+
+### Recommendation: Build Your Own Stack
+
+For a solo founder pre-revenue, **build a composable stack** using open-source and generous free tiers:
+
+#### Core Stack (Total: $0-50/month)
+
+| Capability | Tool | Cost | Notes |
+|------------|------|------|-------|
+| **Analytics + Session Recording** | PostHog | $0 (1M events/mo free) | Best-in-class, self-hostable |
+| **CRM** | Notion or Airtable | $0-10/mo | Simple lead tracking |
+| **Email** | Resend or Loops | $0 (3K emails/mo free) | Modern, developer-friendly |
+| **Forms** | Native or Formspree | $0 | Embed in static site |
+| **Chat** | Crisp | $0 (2 seats free) | Live chat + chatbot |
+| **A/B Testing** | PostHog | Included | Feature flags + experiments |
+
+**Total: $0-20/month** vs HubSpot Professional at $890/month
+
+#### Why PostHog is the Centerpiece
+
+PostHog gives you most of what HubSpot charges $890/mo for:
+
+- **Session Recordings** — Watch exactly what visitors do
+- **Event Tracking** — Custom events (viewed pricing, scrolled to CTA, etc.)
+- **Funnels** — Homepage → Pricing → Signup conversion
+- **User Identification** — Link anonymous visitors to signed-up users
+- **Feature Flags** — A/B test headlines, CTAs, layouts
+- **Cohorts** — Group visitors by behavior
+- **Retention Analysis** — Who comes back?
+
+**Free tier**: 1M events/month, 5K session recordings, unlimited feature flags
+
+#### Visitor Intent Profiling (Build This)
+
+Create a simple scoring model based on behavior:
+
+```typescript
+// Visitor intent scoring (client-side)
+const intentSignals = {
+  // Page engagement
+  viewedPricing: 20,        // High intent
+  viewedFeatures: 10,
+  scrolledPast50: 5,
+  timeOnSite: (seconds) => Math.min(seconds / 60, 10), // Up to 10 points
+
+  // Interaction signals
+  clickedDemo: 30,          // Very high intent
+  clickedGetStarted: 50,    // Conversion intent
+  openedChat: 15,
+
+  // Return visits
+  returnVisitor: 15,
+  multiplePageViews: 10,
+};
+
+// Track with PostHog
+posthog.capture('intent_score_updated', {
+  score: calculateScore(),
+  signals: activeSignals,
+});
+```
+
+#### Lead Scoring Tiers
+
+| Score | Intent Level | Action |
+|-------|--------------|--------|
+| 0-20 | Browsing | No action |
+| 21-50 | Interested | Soft CTA, capture email |
+| 51-80 | Evaluating | Show pricing, case studies |
+| 81+ | Ready to buy | Direct CTA, chat prompt |
+
+#### Engagement-Based Personalization
+
+Use PostHog feature flags to personalize experience:
+
+```typescript
+// Show different CTA based on engagement
+if (posthog.isFeatureEnabled('high-intent-cta') && intentScore > 50) {
+  showCTA('Start Free Trial — No Credit Card');
+} else {
+  showCTA('See How It Works');
+}
+```
+
+### What HubSpot Has That We'd Build Later
+
+| HubSpot Feature | DIY Equivalent | When to Build |
+|-----------------|----------------|---------------|
+| Company identification (reverse IP) | Clearbit Reveal ($99/mo) | When B2B matters |
+| Email sequences | Loops or Customer.io | When nurturing matters |
+| Marketing automation | n8n (self-hosted) | When workflows get complex |
+| Predictive lead scoring | Custom ML model | When you have enough data |
+| Attribution modeling | PostHog + UTMs | Already possible |
+
+### Implementation Phases
+
+**Phase 1: MVP (Launch)**
+- PostHog for analytics, session recording, basic events
+- UTM parameter tracking
+- Simple form → Airtable/Notion for leads
+- Crisp for chat (optional)
+
+**Phase 2: Optimization (Post-Launch)**
+- Implement intent scoring
+- A/B test headlines and CTAs with PostHog
+- Basic email capture with Resend/Loops
+- Funnel analysis and optimization
+
+**Phase 3: Sophisttic ation (With Traction)**
+- Custom lead scoring model
+- Behavioral email triggers
+- Chat automation
+- Consider paid tools if ROI justifies
+
+### Decision Framework
+
+**Use HubSpot if**:
+- You have marketing budget ($10K+/year for tools)
+- You need sales team CRM features
+- You're doing B2B with long sales cycles
+- You have a marketing person who knows HubSpot
+
+**Build your own if**:
+- You're bootstrapped/solo
+- You're technical and can implement tracking
+- Your funnel is simple (content → signup → app)
+- You want to understand your data deeply
+
+### Cost Comparison Over 2 Years
+
+| Approach | Year 1 | Year 2 | Total |
+|----------|--------|--------|-------|
+| HubSpot Professional | $10,680 | $10,680 | $21,360 |
+| DIY Stack | $0-240 | $240-600 | $240-840 |
+| **Savings** | | | **$20,500+** |
+
+### The Bottom Line
+
+**Start with PostHog + simple tools. Graduate to HubSpot only if:**
+1. You're making $100K+ ARR
+2. You have a dedicated marketing person
+3. The DIY stack becomes a bottleneck
+
+For Possessions.app at this stage: **DIY stack is the clear winner.**
+
+---
+
+## Appendix E: Technical Setup Guide
 
 ### GCP Cloud Storage Hosting
 
