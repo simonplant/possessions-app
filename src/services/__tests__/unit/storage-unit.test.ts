@@ -219,6 +219,208 @@ describe('StorageUnitService', () => {
     });
   });
 
+  describe('getStorageUnitZones', () => {
+    it('returns zones for a storage unit', async () => {
+      const mockStorageUnit = {
+        id: 'su-1',
+        userId: 'user-1',
+        type: LocationType.STORAGE_UNIT,
+      };
+      const mockZones = [
+        { id: 'zone-1', locationId: 'su-1', name: 'Shelf A', type: 'shelf' },
+        { id: 'zone-2', locationId: 'su-1', name: 'Row 1', type: 'row' },
+      ];
+
+      mockDb.query.locations.findFirst.mockResolvedValueOnce(mockStorageUnit);
+      mockDb.query.areas.findMany.mockResolvedValueOnce(mockZones);
+
+      const result = await service.getStorageUnitZones('su-1', 'user-1');
+
+      expect(result).toEqual(mockZones);
+    });
+
+    it('throws error if storage unit not found', async () => {
+      mockDb.query.locations.findFirst.mockResolvedValueOnce(null);
+
+      await expect(service.getStorageUnitZones('invalid-id', 'user-1')).rejects.toThrow(
+        'Storage unit not found'
+      );
+    });
+  });
+
+  describe('updateZone', () => {
+    it('updates zone fields', async () => {
+      const mockZone = {
+        id: 'zone-1',
+        locationId: 'su-1',
+        name: 'Shelf A',
+        type: 'shelf',
+        location: { id: 'su-1', userId: 'user-1' },
+      };
+      const mockUpdatedZone = {
+        ...mockZone,
+        name: 'Shelf B',
+        description: 'Updated description',
+      };
+
+      mockDb.query.areas.findFirst.mockResolvedValueOnce(mockZone);
+      mockDb.returning.mockResolvedValueOnce([mockUpdatedZone]);
+
+      const result = await service.updateZone('zone-1', 'user-1', {
+        name: 'Shelf B',
+        description: 'Updated description',
+      });
+
+      expect(result.name).toBe('Shelf B');
+      expect(mockDb.update).toHaveBeenCalled();
+    });
+
+    it('throws error if zone not found', async () => {
+      mockDb.query.areas.findFirst.mockResolvedValueOnce(null);
+
+      await expect(
+        service.updateZone('invalid-id', 'user-1', { name: 'New Name' })
+      ).rejects.toThrow('Zone not found');
+    });
+
+    it('throws error if user does not own zone', async () => {
+      const mockZone = {
+        id: 'zone-1',
+        locationId: 'su-1',
+        name: 'Shelf A',
+        type: 'shelf',
+        location: { id: 'su-1', userId: 'other-user' },
+      };
+
+      mockDb.query.areas.findFirst.mockResolvedValueOnce(mockZone);
+
+      await expect(
+        service.updateZone('zone-1', 'user-1', { name: 'New Name' })
+      ).rejects.toThrow('Zone not found');
+    });
+  });
+
+  describe('deleteZone', () => {
+    it('deletes empty zone', async () => {
+      const mockZone = {
+        id: 'zone-1',
+        locationId: 'su-1',
+        name: 'Shelf A',
+        type: 'shelf',
+        location: { id: 'su-1', userId: 'user-1' },
+        items: [],
+        containers: [],
+      };
+
+      mockDb.query.areas.findFirst.mockResolvedValueOnce(mockZone);
+      mockDb.where.mockResolvedValueOnce({ rowCount: 1 });
+
+      const result = await service.deleteZone('zone-1', 'user-1');
+
+      expect(result).toEqual({ success: true });
+      expect(mockDb.delete).toHaveBeenCalled();
+    });
+
+    it('throws error if zone not found', async () => {
+      mockDb.query.areas.findFirst.mockResolvedValueOnce(null);
+
+      await expect(service.deleteZone('invalid-id', 'user-1')).rejects.toThrow('Zone not found');
+    });
+
+    it('throws error if user does not own zone', async () => {
+      const mockZone = {
+        id: 'zone-1',
+        locationId: 'su-1',
+        name: 'Shelf A',
+        type: 'shelf',
+        location: { id: 'su-1', userId: 'other-user' },
+        items: [],
+        containers: [],
+      };
+
+      mockDb.query.areas.findFirst.mockResolvedValueOnce(mockZone);
+
+      await expect(service.deleteZone('zone-1', 'user-1')).rejects.toThrow('Zone not found');
+    });
+
+    it('throws error if zone has items', async () => {
+      const mockZone = {
+        id: 'zone-1',
+        locationId: 'su-1',
+        name: 'Shelf A',
+        type: 'shelf',
+        location: { id: 'su-1', userId: 'user-1' },
+        items: [{ id: 'item-1' }, { id: 'item-2' }],
+        containers: [],
+      };
+
+      mockDb.query.areas.findFirst.mockResolvedValueOnce(mockZone);
+
+      await expect(service.deleteZone('zone-1', 'user-1')).rejects.toThrow(
+        'Cannot delete zone with 2 item(s)'
+      );
+    });
+
+    it('throws error if zone has containers', async () => {
+      const mockZone = {
+        id: 'zone-1',
+        locationId: 'su-1',
+        name: 'Shelf A',
+        type: 'shelf',
+        location: { id: 'su-1', userId: 'user-1' },
+        items: [],
+        containers: [{ id: 'cont-1' }],
+      };
+
+      mockDb.query.areas.findFirst.mockResolvedValueOnce(mockZone);
+
+      await expect(service.deleteZone('zone-1', 'user-1')).rejects.toThrow(
+        'Cannot delete zone with 1 container(s)'
+      );
+    });
+  });
+
+  describe('updateStorageUnit', () => {
+    it('updates storage unit fields', async () => {
+      const mockStorageUnit = {
+        id: 'su-1',
+        userId: 'user-1',
+        type: LocationType.STORAGE_UNIT,
+        name: 'My Storage',
+        items: [],
+        containers: [],
+      };
+
+      const mockUpdatedUnit = {
+        ...mockStorageUnit,
+        name: 'Updated Storage',
+        facilityName: 'New Facility',
+        unitNumber: 'B-456',
+      };
+
+      mockDb.query.locations.findFirst.mockResolvedValueOnce(mockStorageUnit);
+      mockDb.returning.mockResolvedValueOnce([mockUpdatedUnit]);
+
+      const result = await service.updateStorageUnit('su-1', 'user-1', {
+        name: 'Updated Storage',
+        facilityName: 'New Facility',
+        unitNumber: 'B-456',
+      });
+
+      expect(result.name).toBe('Updated Storage');
+      expect(result.facilityName).toBe('New Facility');
+      expect(mockDb.update).toHaveBeenCalled();
+    });
+
+    it('throws error if storage unit not found', async () => {
+      mockDb.query.locations.findFirst.mockResolvedValueOnce(null);
+
+      await expect(
+        service.updateStorageUnit('invalid-id', 'user-1', { name: 'New Name' })
+      ).rejects.toThrow('Storage unit not found');
+    });
+  });
+
   describe('deleteStorageUnit', () => {
     it('deletes empty storage unit', async () => {
       const mockStorageUnit = {
@@ -235,6 +437,14 @@ describe('StorageUnitService', () => {
       const result = await service.deleteStorageUnit('su-1', 'user-1');
 
       expect(result).toEqual({ success: true });
+    });
+
+    it('throws error if storage unit not found', async () => {
+      mockDb.query.locations.findFirst.mockResolvedValueOnce(null);
+
+      await expect(service.deleteStorageUnit('invalid-id', 'user-1')).rejects.toThrow(
+        'Storage unit not found'
+      );
     });
 
     it('throws error if storage unit has items', async () => {
@@ -332,6 +542,17 @@ describe('StorageUnitService', () => {
 
       expect(result.state).toBe('ACTIVE');
       expect(result.currentLocationId).toBe('home-1');
+    });
+
+    it('throws error if item not found', async () => {
+      mockDb.query.items.findFirst.mockResolvedValueOnce(null);
+
+      await expect(
+        service.retrieveItem({
+          itemId: 'invalid-id',
+          toLocationId: 'home-1',
+        })
+      ).rejects.toThrow('Item not found');
     });
 
     it('throws error if item is not in storage', async () => {

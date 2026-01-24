@@ -1,31 +1,29 @@
 {
-  "sprintId": "sprint-1769287468",
-  "startedAt": "2026-01-24T13:44:28-07:00",
+  "sprintId": "sprint-1769288322",
+  "startedAt": "2026-01-24T13:58:42-07:00",
   "status": "completed",
   "item": {
-    "id": "F1-001",
-    "title": "F1: Create moving project - Set up move with origin, destination, and timeline",
+    "id": "G1-001",
+    "title": "G1: Storage unit structure - Create unit with zones and shelves",
     "sourceBacklog": "backlog.json",
     "steps": [
-      "Create MovingProject entity in schema if not exists",
-      "Build /moves/new page with move creation form",
-      "Capture origin location, destination location, move date",
-      "Generate supply list based on inventory size",
-      "Create move dashboard showing project status",
-      "Add move project to homepage when active"
+      "Add 'Storage Unit' as location type",
+      "Create zone/shelf hierarchy within unit",
+      "Support visual layout (grid or list)",
+      "Enable zone naming (Front Left, Back Right, etc.)",
+      "Track unit metadata (facility, unit number, access code)"
     ],
     "acceptanceCriteria": [
-      "User can create a moving project with origin and destination",
-      "Move date and timeline captured",
-      "Supply list auto-generated based on item count",
-      "Move dashboard shows overall progress",
-      "Active move appears on homepage",
-      "Unit test coverage meets minimum 80%",
-      "All code passes TypeScript strict mode"
+      "Storage unit location type available",
+      "Zones creatable within unit",
+      "Shelves/areas nestable within zones",
+      "Visual layout shows zone arrangement",
+      "Unit metadata captured (facility info)",
+      "Unit test coverage meets minimum 80%"
     ],
-    "startedAt": "2026-01-24T13:44:28-07:00",
+    "startedAt": "2026-01-24T13:58:42-07:00",
     "status": "passed",
-    "completedAt": "2026-01-24T13:58:42-07:00"
+    "completedAt": "2026-01-24T14:06:00-07:00"
   },
-  "completedAt": "2026-01-24T13:58:42-07:00"
+  "completedAt": "2026-01-24T14:06:00-07:00"
 }

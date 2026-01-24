@@ -3274,7 +3274,7 @@
         "Enable zone naming (Front Left, Back Right, etc.)",
         "Track unit metadata (facility, unit number, access code)"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [],
       "acceptanceCriteria": [
         "Storage unit location type available",
@@ -3284,10 +3284,11 @@
         "Unit metadata captured (facility info)",
         "Unit test coverage meets minimum 80%"
       ],
-      "status": "todo",
-      "readyForSprint": true,
+      "status": "done",
+      "readyForSprint": false,
       "groomedAt": "2026-01-24",
-      "groomingNotes": "Core storage workflow - First Retention Outcome per PRODUCT.md. No dependencies."
+      "groomingNotes": "Core storage workflow - First Retention Outcome per PRODUCT.md. No dependencies.",
+      "completedAt": "2026-01-24T14:06:00-07:00"
     },
     {
       "id": "G2-001",

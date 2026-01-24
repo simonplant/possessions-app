@@ -1,1 +1,1 @@
-{"status": "pass", "summary": "F1-001 validated: moving project creation with origin/destination, timeline, supply list generation, dashboard progress, and homepage display. 36 tests passed for new components. Pre-existing DEPLOYMENT.md test failures unrelated to this sprint."}
+{"status": "pass", "summary": "G1-001 validated: StorageUnitService fully implemented with 39 passing tests covering storage unit CRUD, zone management, deposit/retrieve workflows, and dashboard. All acceptance criteria met."}
