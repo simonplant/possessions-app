@@ -1,1 +1,1 @@
-{"status": "pass", "summary": "GCP infrastructure setup script validated - all 6 acceptance criteria met: idempotent execution, dry-run mode, regional resources, connection string output, internal firewall rules, and fail-fast error handling"}
+{"status": "pass", "summary": "GCP-006 validated: .gcp/ directory with cloudrun.yaml, cloudsql-proxy.sh, README.md created; credentials excluded via .gitignore"}

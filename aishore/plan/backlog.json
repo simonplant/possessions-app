@@ -3053,7 +3053,7 @@
         "Create .gcp/README.md explaining each file",
         "Add .gcp/*.json to .gitignore for credentials"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [],
       "acceptanceCriteria": [
         ".gcp/cloudrun.yaml is valid Cloud Run service YAML",
@@ -3061,10 +3061,11 @@
         ".gcp/README.md explains purpose of directory",
         "Credentials excluded from git (*.json in .gitignore)"
       ],
-      "status": "todo",
-      "readyForSprint": true,
+      "status": "done",
+      "readyForSprint": false,
       "groomedAt": "2026-01-24",
-      "groomingNotes": "GCP migration item. No dependencies - can start immediately."
+      "groomingNotes": "GCP migration item. No dependencies - can start immediately.",
+      "completedAt": "2026-01-24T10:16:10-07:00"
     }
   ]
 }

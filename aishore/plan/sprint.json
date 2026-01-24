@@ -1,32 +1,27 @@
 {
-  "sprintId": "sprint-1769274559",
-  "startedAt": "2026-01-24T10:09:19-07:00",
+  "sprintId": "sprint-1769274762",
+  "startedAt": "2026-01-24T10:12:42-07:00",
   "status": "completed",
   "item": {
-    "id": "GCP-002",
-    "title": "Create GCP Infrastructure Setup Script - Provision all GCP resources",
+    "id": "GCP-006",
+    "title": "Create .gcp Configuration Directory - GCP-specific configuration files",
     "sourceBacklog": "backlog.json",
     "steps": [
-      "Create scripts/gcp-setup.sh",
-      "Enable required APIs (run, sqladmin, compute, storage, artifactregistry)",
-      "Create Cloud SQL PostgreSQL instance (db-f1-micro)",
-      "Create GCE e2-micro VM in same region",
-      "Create Cloud Storage bucket with CORS",
-      "Create Artifact Registry repository",
-      "Create service account with minimal permissions",
-      "Output all connection strings and next steps"
+      "Create .gcp/ directory",
+      "Create .gcp/cloudrun.yaml service definition",
+      "Create .gcp/cloudsql-proxy.sh for local development",
+      "Create .gcp/README.md explaining each file",
+      "Add .gcp/*.json to .gitignore for credentials"
     ],
     "acceptanceCriteria": [
-      "Script runs idempotently (safe to re-run)",
-      "--dry-run flag shows what would be created",
-      "All resources created in specified GCP_REGION",
-      "Connection strings output at end of script",
-      "Firewall rules allow Cloud Run to reach GCE (internal)",
-      "Script fails fast with clear error messages"
+      ".gcp/cloudrun.yaml is valid Cloud Run service YAML",
+      ".gcp/cloudsql-proxy.sh connects to Cloud SQL locally",
+      ".gcp/README.md explains purpose of directory",
+      "Credentials excluded from git (*.json in .gitignore)"
     ],
-    "startedAt": "2026-01-24T10:09:19-07:00",
+    "startedAt": "2026-01-24T10:12:42-07:00",
     "status": "passed",
-    "completedAt": "2026-01-24T10:12:42-07:00"
+    "completedAt": "2026-01-24T10:16:10-07:00"
   },
-  "completedAt": "2026-01-24T10:12:42-07:00"
+  "completedAt": "2026-01-24T10:16:10-07:00"
 }
