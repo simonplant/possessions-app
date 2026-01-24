@@ -1,29 +1,31 @@
 {
-  "sprintId": "sprint-1769290408",
-  "startedAt": "2026-01-24T14:33:28-07:00",
+  "sprintId": "sprint-1769291051",
+  "startedAt": "2026-01-24T14:44:11-07:00",
   "status": "completed",
   "item": {
-    "id": "F2-001",
-    "title": "F2: Generate packing plan - Room-by-room packing strategy with priorities",
+    "id": "F3-001",
+    "title": "F3: Guided packing mode - Pack items into containers with scanning",
     "sourceBacklog": "backlog.json",
     "steps": [
-      "Create packing plan generator based on rooms/areas",
-      "Assign pack priority to areas (essentials last)",
-      "Generate recommended container count per room",
-      "Create printable packing checklist",
-      "Track packing progress by room"
+      "Create packing mode UI for a room",
+      "Scan/select container to pack into",
+      "Quick-add items to container (photo or select existing)",
+      "Mark items as PACKED state",
+      "Track container fill progress",
+      "Support QR/NFC scanning for container identification"
     ],
     "acceptanceCriteria": [
-      "Packing plan generated from existing areas",
-      "Areas have pack priority (1=pack first, 5=pack last)",
-      "Container count estimated per room",
-      "Printable checklist exportable as PDF",
-      "Progress tracked as rooms marked complete",
+      "Packing mode shows room items to pack",
+      "Container selection via scan or picker",
+      "Items move to PACKED state when added to container",
+      "Container shows item count and contents preview",
+      "QR and NFC scanning work for container ID",
+      "Progress shown as percentage packed",
       "Unit test coverage meets minimum 80%"
     ],
-    "startedAt": "2026-01-24T14:33:28-07:00",
+    "startedAt": "2026-01-24T14:44:11-07:00",
     "status": "passed",
-    "completedAt": "2026-01-24T14:44:11-07:00"
+    "completedAt": "2026-01-24T14:54:59-07:00"
   },
-  "completedAt": "2026-01-24T14:44:11-07:00"
+  "completedAt": "2026-01-24T14:54:59-07:00"
 }
