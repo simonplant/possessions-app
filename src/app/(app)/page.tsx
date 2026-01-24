@@ -18,6 +18,7 @@ import { OnboardingWizardWrapper } from '@/components/OnboardingWizardWrapper';
 import { DataCurrencyScoreCard } from '@/components/DataCurrencyScoreCard';
 import { DraftsAttentionCard } from '@/components/DraftsAttentionCard';
 import { MoveRemindersSection } from '@/components/MoveRemindersSection';
+import { ActiveMoveCard } from '@/components/ActiveMoveCard';
 import { QuickAddWrapper } from '@/components/QuickAddWrapper';
 import { SmartAlertsCard } from '@/components/SmartAlertsCard';
 import { AddItemButton } from '@/components/AddItemButton';
@@ -146,6 +147,27 @@ export default async function Dashboard() {
     .filter((r): r is NonNullable<typeof r> => r !== null)
     .sort((a, b) => a.prompt.daysUntilMove - b.prompt.daysUntilMove);
 
+  // Get active moving projects for homepage display (F1-001)
+  const activeProjects = await movingService.getActiveProjects(userId);
+  const activeMoves = await Promise.all(
+    activeProjects
+      .filter((p) => p.status !== 'completed' && p.status !== 'cancelled')
+      .slice(0, 2) // Show max 2 on homepage
+      .map(async (project) => ({
+        id: project.id,
+        name: project.name,
+        status: project.status,
+        moveDate: project.moveDate ?? undefined,
+        fromLocation: project.fromLocation
+          ? { id: project.fromLocation.id, name: project.fromLocation.name }
+          : undefined,
+        toLocation: project.toLocation
+          ? { id: project.toLocation.id, name: project.toLocation.name }
+          : undefined,
+        progress: await movingService.getProjectProgress(project.id),
+      }))
+  );
+
   const getStateBadge = (state: string) => {
     const variants: Record<string, 'default' | 'secondary' | 'destructive' | 'outline'> = {
       ACTIVE: 'default',
@@ -223,6 +245,9 @@ export default async function Dashboard() {
 
       {/* AI-ASSIST-001: Smart AI Alerts */}
       <SmartAlertsCard maxDisplay={3} />
+
+      {/* F1-001: Active Moving Projects */}
+      <ActiveMoveCard moves={activeMoves} />
 
       {/* Stats Section */}
       <section aria-label="Inventory statistics" className="space-y-4">

@@ -1,6 +1,29 @@
 import { Database } from '@/db/client';
-import { movingProjects, movingTasks, MovingProjectStatus } from '@/db/schema';
-import { eq, and, desc } from 'drizzle-orm';
+import { movingProjects, movingTasks, MovingProjectStatus, items } from '@/db/schema';
+import { eq, and, desc, count } from 'drizzle-orm';
+
+/**
+ * Supply item for moving
+ */
+export type SupplyItem = {
+  name: string;
+  quantity: number;
+  category: 'boxes' | 'packing' | 'tools' | 'miscellaneous';
+  notes?: string;
+};
+
+/**
+ * Generated supply list based on inventory size
+ */
+export type SupplyList = {
+  totalItems: number;
+  supplies: SupplyItem[];
+  estimatedBoxes: {
+    small: number;
+    medium: number;
+    large: number;
+  };
+};
 
 /**
  * MovingService
@@ -286,5 +309,134 @@ export class MovingService {
 
       return diffDays >= 0 && diffDays <= 14;
     });
+  }
+
+  // ========================================
+  // Supply List Generation
+  // ========================================
+
+  /**
+   * Generate a supply list based on the number of items at a location
+   * Uses industry-standard estimates for moving supplies
+   */
+  async generateSupplyList(userId: string, fromLocationId?: string): Promise<SupplyList> {
+    // Count items at the source location
+    let itemCount = 0;
+
+    if (fromLocationId) {
+      const [result] = await this.db
+        .select({ count: count() })
+        .from(items)
+        .where(and(eq(items.userId, userId), eq(items.currentLocationId, fromLocationId)));
+      itemCount = result?.count ?? 0;
+    } else {
+      // If no location specified, count all user's active items
+      const [result] = await this.db
+        .select({ count: count() })
+        .from(items)
+        .where(eq(items.userId, userId));
+      itemCount = result?.count ?? 0;
+    }
+
+    return this.calculateSuppliesForItemCount(itemCount);
+  }
+
+  /**
+   * Calculate supplies needed based on item count
+   * Uses typical moving industry estimates
+   */
+  calculateSuppliesForItemCount(itemCount: number): SupplyList {
+    // Estimate: ~3-5 items per small box, ~5-8 per medium, ~8-12 per large
+    // Rough distribution: 30% small, 40% medium, 30% large
+    const estimatedTotalBoxes = Math.max(1, Math.ceil(itemCount / 5));
+    const smallBoxes = Math.ceil(estimatedTotalBoxes * 0.3);
+    const mediumBoxes = Math.ceil(estimatedTotalBoxes * 0.4);
+    const largeBoxes = Math.ceil(estimatedTotalBoxes * 0.3);
+
+    const supplies: SupplyItem[] = [
+      // Boxes
+      {
+        name: 'Small Boxes (16x12x12)',
+        quantity: smallBoxes,
+        category: 'boxes',
+        notes: 'For books, heavy items, fragile items',
+      },
+      {
+        name: 'Medium Boxes (18x18x16)',
+        quantity: mediumBoxes,
+        category: 'boxes',
+        notes: 'For kitchen items, clothes, general items',
+      },
+      {
+        name: 'Large Boxes (24x18x18)',
+        quantity: largeBoxes,
+        category: 'boxes',
+        notes: 'For pillows, linens, light bulky items',
+      },
+      // Packing materials - scale with box count
+      {
+        name: 'Packing Paper (lbs)',
+        quantity: Math.max(5, Math.ceil(estimatedTotalBoxes * 0.5)),
+        category: 'packing',
+        notes: 'For wrapping fragile items',
+      },
+      {
+        name: 'Bubble Wrap (ft)',
+        quantity: Math.max(10, estimatedTotalBoxes * 3),
+        category: 'packing',
+        notes: 'For extra protection on fragile items',
+      },
+      {
+        name: 'Packing Tape Rolls',
+        quantity: Math.max(2, Math.ceil(estimatedTotalBoxes / 10)),
+        category: 'packing',
+      },
+      // Tools
+      {
+        name: 'Tape Dispenser',
+        quantity: 1,
+        category: 'tools',
+      },
+      {
+        name: 'Box Cutter',
+        quantity: 2,
+        category: 'tools',
+      },
+      {
+        name: 'Permanent Markers',
+        quantity: 4,
+        category: 'tools',
+        notes: 'For labeling boxes',
+      },
+      // Miscellaneous
+      {
+        name: 'Moving Labels/Stickers',
+        quantity: Math.max(20, estimatedTotalBoxes * 2),
+        category: 'miscellaneous',
+        notes: 'Color-coded by room',
+      },
+      {
+        name: 'Furniture Pads',
+        quantity: Math.max(4, Math.ceil(itemCount / 20)),
+        category: 'miscellaneous',
+        notes: 'For protecting furniture',
+      },
+      {
+        name: 'Stretch Wrap Roll',
+        quantity: Math.max(1, Math.ceil(itemCount / 50)),
+        category: 'miscellaneous',
+        notes: 'For bundling and protecting',
+      },
+    ];
+
+    return {
+      totalItems: itemCount,
+      supplies,
+      estimatedBoxes: {
+        small: smallBoxes,
+        medium: mediumBoxes,
+        large: largeBoxes,
+      },
+    };
   }
 }

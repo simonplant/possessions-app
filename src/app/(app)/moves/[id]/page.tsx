@@ -15,6 +15,7 @@ import {
   Clock,
   ClipboardList,
 } from 'lucide-react';
+import { SupplyList } from '@/components/SupplyList';
 
 type MovingProject = {
   id: string;
@@ -229,6 +230,9 @@ export default function MoveDetailPage() {
                 <p className="text-muted-foreground whitespace-pre-wrap">{project.description}</p>
               </div>
             )}
+
+            {/* Supply List */}
+            <SupplyList projectId={project.id} />
           </div>
 
           {/* Right Column - Tasks */}

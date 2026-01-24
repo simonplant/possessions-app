@@ -1,33 +1,31 @@
 {
-  "sprintId": "sprint-1769286840",
-  "startedAt": "2026-01-24T13:34:00-07:00",
+  "sprintId": "sprint-1769287468",
+  "startedAt": "2026-01-24T13:44:28-07:00",
   "status": "completed",
   "item": {
-    "id": "UX-002",
-    "title": "Quick capture mode - Photo + name only, AI fills rest later",
+    "id": "F1-001",
+    "title": "F1: Create moving project - Set up move with origin, destination, and timeline",
     "sourceBacklog": "backlog.json",
     "steps": [
-      "Add 'Quick Add' button to dashboard and bottom nav",
-      "Quick capture opens camera directly (not file picker)",
-      "After photo, show minimal form: name only (AI-suggested)",
-      "Save as DRAFT state with photo and name",
-      "AI processes in background to extract category, value, etc.",
-      "Show 'Complete later' prompt or 'Add another' for batch capture",
-      "Drafts page shows items needing completion"
+      "Create MovingProject entity in schema if not exists",
+      "Build /moves/new page with move creation form",
+      "Capture origin location, destination location, move date",
+      "Generate supply list based on inventory size",
+      "Create move dashboard showing project status",
+      "Add move project to homepage when active"
     ],
     "acceptanceCriteria": [
-      "Quick Add accessible from dashboard in 1 tap",
-      "Camera opens immediately (not file picker dialog)",
-      "Photo + name capture completes in under 15 seconds",
-      "AI analysis runs asynchronously after save",
-      "Draft items clearly marked for completion",
-      "Batch mode allows adding 5+ items rapidly",
-      "Works offline (syncs when online)",
+      "User can create a moving project with origin and destination",
+      "Move date and timeline captured",
+      "Supply list auto-generated based on item count",
+      "Move dashboard shows overall progress",
+      "Active move appears on homepage",
+      "Unit test coverage meets minimum 80%",
       "All code passes TypeScript strict mode"
     ],
-    "startedAt": "2026-01-24T13:34:00-07:00",
-    "completedAt": "2026-01-24T13:44:28-07:00",
-    "status": "passed"
+    "startedAt": "2026-01-24T13:44:28-07:00",
+    "status": "passed",
+    "completedAt": "2026-01-24T13:58:42-07:00"
   },
-  "completedAt": "2026-01-24T13:44:28-07:00"
+  "completedAt": "2026-01-24T13:58:42-07:00"
 }

@@ -3084,7 +3084,7 @@
         "Create move dashboard showing project status",
         "Add move project to homepage when active"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [],
       "acceptanceCriteria": [
         "User can create a moving project with origin and destination",
@@ -3095,10 +3095,11 @@
         "Unit test coverage meets minimum 80%",
         "All code passes TypeScript strict mode"
       ],
-      "status": "todo",
-      "readyForSprint": true,
+      "status": "done",
+      "readyForSprint": false,
       "groomedAt": "2026-01-24",
-      "groomingNotes": "Core moving workflow - First Acquisition Outcome per PRODUCT.md. No dependencies."
+      "groomingNotes": "Core moving workflow - First Acquisition Outcome per PRODUCT.md. No dependencies.",
+      "completedAt": "2026-01-24T13:58:42-07:00"
     },
     {
       "id": "F2-001",
