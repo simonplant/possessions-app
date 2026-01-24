@@ -1,31 +1,30 @@
 {
-  "sprintId": "sprint-1769291051",
-  "startedAt": "2026-01-24T14:44:11-07:00",
+  "sprintId": "sprint-1769292312",
+  "startedAt": "2026-01-24T15:05:12-07:00",
   "status": "completed",
   "item": {
-    "id": "F3-001",
-    "title": "F3: Guided packing mode - Pack items into containers with scanning",
+    "id": "G2-001",
+    "title": "G2: Deposit workflow - Track what went in and where placed",
     "sourceBacklog": "backlog.json",
     "steps": [
-      "Create packing mode UI for a room",
-      "Scan/select container to pack into",
-      "Quick-add items to container (photo or select existing)",
-      "Mark items as PACKED state",
-      "Track container fill progress",
-      "Support QR/NFC scanning for container identification"
+      "Create deposit mode for storage unit",
+      "Scan/select containers being stored",
+      "Assign containers to zones/shelves",
+      "Photo evidence of placement",
+      "Update item states to STORED",
+      "Record deposit timestamp"
     ],
     "acceptanceCriteria": [
-      "Packing mode shows room items to pack",
-      "Container selection via scan or picker",
-      "Items move to PACKED state when added to container",
-      "Container shows item count and contents preview",
-      "QR and NFC scanning work for container ID",
-      "Progress shown as percentage packed",
+      "Deposit mode available for storage units",
+      "Containers assignable to specific zones",
+      "Photo capture for placement evidence",
+      "Items transition to STORED state",
+      "Deposit event logged with timestamp",
       "Unit test coverage meets minimum 80%"
     ],
-    "startedAt": "2026-01-24T14:44:11-07:00",
+    "startedAt": "2026-01-24T15:05:12-07:00",
     "status": "passed",
-    "completedAt": "2026-01-24T14:54:59-07:00"
+    "completedAt": "2026-01-24T15:11:05-07:00"
   },
-  "completedAt": "2026-01-24T14:54:59-07:00"
+  "completedAt": "2026-01-24T15:11:05-07:00"
 }

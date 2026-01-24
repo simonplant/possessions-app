@@ -3308,7 +3308,7 @@
         "Update item states to STORED",
         "Record deposit timestamp"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "G1-001"
       ],
@@ -3320,10 +3320,11 @@
         "Deposit event logged with timestamp",
         "Unit test coverage meets minimum 80%"
       ],
-      "status": "todo",
-      "readyForSprint": true,
+      "status": "done",
+      "readyForSprint": false,
       "groomedAt": "2026-01-24",
-      "groomingNotes": "Core storage workflow. G1-001 now complete. Ready for sprint."
+      "groomingNotes": "Core storage workflow. G1-001 now complete. Ready for sprint.",
+      "completedAt": "2026-01-24T15:11:05-07:00"
     },
     {
       "id": "G3-001",

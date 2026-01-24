@@ -23,6 +23,7 @@ import { differenceInMonths } from 'date-fns';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { DepositWorkflowModal } from '@/components/DepositWorkflowModal';
 
 type StorageUnitDashboard = {
   storageUnit: {
@@ -60,6 +61,7 @@ export default function StorageUnitDetailPage() {
   const [newZoneName, setNewZoneName] = useState('');
   const [newZoneType, setNewZoneType] = useState('zone');
   const [addingZone, setAddingZone] = useState(false);
+  const [showDepositModal, setShowDepositModal] = useState(false);
 
   async function loadDashboard() {
     try {
@@ -311,9 +313,9 @@ export default function StorageUnitDetailPage() {
                 Add Zone
               </Link>
             </Button>
-            <Button variant="outline" disabled>
+            <Button variant="outline" onClick={() => setShowDepositModal(true)}>
               <ArrowDownToLine className="h-4 w-4 mr-2" />
-              Deposit Item
+              Deposit Containers
             </Button>
             <Button variant="outline" disabled>
               <ArrowUpFromLine className="h-4 w-4 mr-2" />
@@ -447,6 +449,18 @@ export default function StorageUnitDetailPage() {
           )}
         </CardContent>
       </Card>
+
+      {/* Deposit Workflow Modal */}
+      <DepositWorkflowModal
+        open={showDepositModal}
+        onOpenChange={setShowDepositModal}
+        storageUnitId={storageUnit.id}
+        storageUnitName={storageUnit.name}
+        zones={zones}
+        onSuccess={() => {
+          loadDashboard();
+        }}
+      />
     </div>
   );
 }

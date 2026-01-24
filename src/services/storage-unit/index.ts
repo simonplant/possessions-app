@@ -1,6 +1,6 @@
 import { eq, and } from 'drizzle-orm';
 import type { Database } from '@/db/client';
-import { locations, areas, items, LocationType } from '@/db/schema';
+import { locations, areas, items, containers, LocationType } from '@/db/schema';
 import { HistoryService } from '@/services/history';
 
 /**
@@ -315,6 +315,120 @@ export class StorageUnitService {
       .returning();
 
     return updated;
+  }
+
+  /**
+   * Deposit multiple containers into a storage unit
+   * G2-001: Deposit workflow - Track what went in and where placed
+   *
+   * This method:
+   * 1. Moves each container to the storage unit (and optional zone)
+   * 2. Updates all items in those containers to STORED state
+   * 3. Records history events for each item with deposit timestamp
+   */
+  async depositContainers(params: {
+    storageUnitId: string;
+    containers: Array<{ containerId: string; zoneId?: string }>;
+    actorId: string;
+    evidencePhotoUrl?: string;
+    notes?: string;
+  }): Promise<{
+    totalContainers: number;
+    totalItemsUpdated: number;
+    deposited: Array<{
+      containerId: string;
+      containerName: string;
+      zoneId?: string;
+      itemCount: number;
+    }>;
+    depositedAt: string;
+  }> {
+    const depositedAt = new Date();
+    const deposited: Array<{
+      containerId: string;
+      containerName: string;
+      zoneId?: string;
+      itemCount: number;
+    }> = [];
+    let totalItemsUpdated = 0;
+
+    for (const assignment of params.containers) {
+      // Get container with its items
+      const container = await this.db.query.containers.findFirst({
+        where: eq(containers.id, assignment.containerId),
+        with: {
+          items: true,
+        },
+      });
+
+      if (!container) {
+        throw new Error(`Container ${assignment.containerId} not found`);
+      }
+
+      const containerItems = container.items || [];
+
+      // Update container location
+      await this.db
+        .update(containers)
+        .set({
+          currentLocationId: params.storageUnitId,
+          currentAreaId: assignment.zoneId || null,
+          updatedAt: depositedAt,
+        })
+        .where(eq(containers.id, assignment.containerId));
+
+      // Update all items in container to STORED state
+      for (const item of containerItems) {
+        // Record history event for each item
+        await this.historyService.recordEvent({
+          itemId: item.id,
+          eventType: 'moved',
+          actorId: params.actorId,
+          fromLocationId: item.currentLocationId || undefined,
+          fromAreaId: item.currentAreaId || undefined,
+          fromContainerId: item.currentContainerId || undefined,
+          toLocationId: params.storageUnitId,
+          toAreaId: assignment.zoneId,
+          toContainerId: assignment.containerId,
+          previousState: item.state || 'ACTIVE',
+          newState: 'STORED',
+          evidencePhotoUrl: params.evidencePhotoUrl,
+          metadata: {
+            workflow: 'deposit',
+            containerName: container.name,
+            batchDeposit: true,
+          },
+          notes: params.notes,
+        });
+
+        // Update item
+        await this.db
+          .update(items)
+          .set({
+            currentLocationId: params.storageUnitId,
+            currentAreaId: assignment.zoneId || null,
+            state: 'STORED',
+            updatedAt: depositedAt,
+          })
+          .where(eq(items.id, item.id));
+
+        totalItemsUpdated++;
+      }
+
+      deposited.push({
+        containerId: assignment.containerId,
+        containerName: container.name,
+        zoneId: assignment.zoneId,
+        itemCount: containerItems.length,
+      });
+    }
+
+    return {
+      totalContainers: deposited.length,
+      totalItemsUpdated,
+      deposited,
+      depositedAt: depositedAt.toISOString(),
+    };
   }
 
   /**
