@@ -21,24 +21,18 @@
         "K2-001"
       ],
       "acceptanceCriteria": [
-        "Serial number field added to item detail",
-        "Model number field captures product model",
-        "Purchase date picker and price fields available",
-        "Warranty expiration date calculates or enters manually",
-        "Custom fields support user-defined attributes",
-        "Extended data exports in CSV and PDF reports",
-        "Export includes all user data for the selected scope",
-        "Large exports (>1000 items) show progress indicator",
-        "Export file is downloadable on mobile and desktop",
+        "Share action available on item detail page",
+        "PDF export includes item photo, name, description, value",
+        "Shareable link option creates time-limited URL (24h default)",
+        "Link viewer sees proof-of-ownership page without login",
+        "Share events logged in item history",
         "Unit test coverage meets minimum 80% for new code",
-        "Export format validated against schema in tests",
-        "All code passes TypeScript strict mode without errors",
-        "Large dataset export tested (1000+ items)"
+        "All code passes TypeScript strict mode without errors"
       ],
       "status": "done",
       "readyForSprint": true,
-      "groomedAt": "2026-01-19",
-      "groomingNotes": "Ready for sprint. K2-001 now complete.",
+      "groomedAt": "2026-01-24",
+      "groomingNotes": "AC REWRITTEN: Previous AC was for extended item fields feature, not sharing. Now correctly reflects single-item share for proof-of-ownership use case.",
       "completedAt": "2026-01-21T12:30:00-07:00"
     },
     {
@@ -236,9 +230,9 @@
         "Edge cases (empty data, invalid state) handled gracefully"
       ],
       "status": "todo",
-      "readyForSprint": false,
-      "groomedAt": "2026-01-10",
-      "groomingNotes": "NOT READY - Blocked by: DATA-004, L3-001"
+      "readyForSprint": true,
+      "groomedAt": "2026-01-24",
+      "groomingNotes": "HIGH VALUE: Enables key estate/trust use cases. Users can share read-only inventory with executors, housesitters, insurance agents without giving account access. Directly supports PRODUCT.md Principle 7 (Trust, Privacy, Longevity). Ready for sprint."
     },
     {
       "id": "H3-001",
@@ -358,8 +352,8 @@
       ],
       "status": "todo",
       "readyForSprint": false,
-      "groomedAt": "2026-01-17",
-      "groomingNotes": "FAILED SPRINT-094: Code review failed after 2 attempts. Needs fresh approach - consider referencing WF-014 loading verification pattern more closely. Will need re-grooming before next attempt."
+      "groomedAt": "2026-01-24",
+      "groomingNotes": "BLOCKED: Failed sprint-094 twice. Needs decomposition: 1) Container manifest display, 2) QR scan arrival confirmation, 3) Missing container detection, 4) Location bulk update. Consider following WF-014 pattern more closely. Do NOT attempt until decomposed."
     },
     {
       "id": "HW-009",
@@ -562,8 +556,8 @@
       ],
       "status": "todo",
       "readyForSprint": true,
-      "groomedAt": "2026-01-17",
-      "groomingNotes": "Ready for sprint. INTEG-002 now complete."
+      "groomedAt": "2026-01-24",
+      "groomingNotes": "DEPRIORITIZE: Per PRODUCT.md Part 12, integrations are 'Post-Scale' revenue. Core UX (UX-001, UX-002) should be prioritized first. This item should not be selected until onboarding and capture UX are excellent."
     },
     {
       "id": "MOV-INT-002",
@@ -602,8 +596,8 @@
       ],
       "status": "todo",
       "readyForSprint": true,
-      "groomedAt": "2026-01-17",
-      "groomingNotes": "Ready for sprint. INTEG-002 now complete."
+      "groomedAt": "2026-01-24",
+      "groomingNotes": "DEPRIORITIZE: Per PRODUCT.md Part 12, integrations are 'Post-Scale' revenue. Core UX (UX-001, UX-002) should be prioritized first."
     },
     {
       "id": "MOV-INT-003",
@@ -1307,9 +1301,9 @@
         "Unit tests verify battery threshold logic"
       ],
       "status": "todo",
-      "readyForSprint": false,
-      "groomedAt": "2026-01-10",
-      "groomingNotes": "NOT READY - Blocked by: HW-009, HW-010"
+      "readyForSprint": true,
+      "groomedAt": "2026-01-24",
+      "groomingNotes": "Ready for sprint. HW-009 and HW-010 now complete."
     },
     {
       "id": "PROMPT-005",
@@ -1413,9 +1407,9 @@
         "Integration tests verify demo-to-account migration"
       ],
       "status": "todo",
-      "readyForSprint": true,
-      "groomedAt": "2026-01-10",
-      "groomingNotes": "Ready for sprint. All dependencies satisfied."
+      "readyForSprint": false,
+      "groomedAt": "2026-01-24",
+      "groomingNotes": "DUPLICATE: Consolidate with UX-010 (same feature - demo mode). Keep this version as it has better AC. Lower priority - nice for marketing but core UX (UX-001, UX-002) is more impactful."
     },
     {
       "id": "AI-REC-002",
@@ -1459,7 +1453,7 @@
       "description": "Guided onboarding wizard - Walk new users through first building, room, and item",
       "phase": 4,
       "useCase": "F1",
-      "priority": "should",
+      "priority": "must",
       "steps": [
         "Create OnboardingWizard component with step navigation",
         "Step 1: Welcome screen explaining value prop (know what you own, where, worth)",
@@ -1486,8 +1480,8 @@
       ],
       "status": "todo",
       "readyForSprint": true,
-      "groomedAt": "2026-01-19",
-      "groomingNotes": "High priority UX improvement. New users currently dropped on empty dashboard with no guidance."
+      "groomedAt": "2026-01-24",
+      "groomingNotes": "CRITICAL: Upgraded to must priority. New users face empty dashboard - this is the #1 barrier to acquisition. PRODUCT.md 5.1 requires aha moment in <3 minutes. Consider splitting into 4 sub-items for incremental delivery."
     },
     {
       "id": "UX-002",
@@ -1495,7 +1489,7 @@
       "description": "Quick capture mode - Photo + name only, AI fills rest later",
       "phase": 4,
       "useCase": "B1",
-      "priority": "should",
+      "priority": "must",
       "steps": [
         "Add 'Quick Add' button to dashboard and bottom nav",
         "Quick capture opens camera directly (not file picker)",
@@ -1519,8 +1513,8 @@
       ],
       "status": "todo",
       "readyForSprint": true,
-      "groomedAt": "2026-01-19",
-      "groomingNotes": "High priority. Current capture form has 15+ fields - too much friction for casual use."
+      "groomedAt": "2026-01-24",
+      "groomingNotes": "CRITICAL: Upgraded to must priority. Core product promise is capture in <10 seconds. Current 15-field form violates Principle 1 (AI Does Tedious Work). This enables the 'Evidence first, metadata second' design philosophy."
     },
     {
       "id": "UX-003",
@@ -1768,8 +1762,8 @@
       ],
       "status": "todo",
       "readyForSprint": false,
-      "groomedAt": "2026-01-19",
-      "groomingNotes": "Lower priority. Nice for marketing/sales but not critical for existing users."
+      "groomedAt": "2026-01-24",
+      "groomingNotes": "DUPLICATE: Consolidate with ONBOARD-002 (same feature - demo mode). Keep whichever has better AC. Lower priority - nice for marketing but not critical."
     },
     {
       "id": "UX-011",
@@ -2132,9 +2126,9 @@
         "Arrival verification confirms all items present"
       ],
       "status": "todo",
-      "readyForSprint": true,
-      "groomedAt": "2026-01-19",
-      "groomingNotes": "Medium-high priority. Moving is a key use case but capture is more foundational.",
+      "readyForSprint": false,
+      "groomedAt": "2026-01-24",
+      "groomingNotes": "NEEDS DECOMPOSITION: This is XL-sized (7 steps). Split into: AI-MOVE-001a (conversational setup), AI-MOVE-001b (packing order suggestions), AI-MOVE-001c (daily prompts), AI-MOVE-001d (moving day checklist). Each sub-item delivers independent value. Do NOT sprint until split.",
       "passes": false,
       "dependencies": [],
       "useCase": "AI-UX"
@@ -3072,6 +3066,512 @@
       "groomedAt": "2026-01-24",
       "groomingNotes": "GCP migration item. No dependencies - can start immediately.",
       "completedAt": "2026-01-24T10:16:10-07:00"
+    },
+    {
+      "id": "F1-001",
+      "category": "workflow",
+      "description": "F1: Create moving project - Set up move with origin, destination, and timeline",
+      "phase": 3,
+      "useCase": "F1",
+      "priority": "must",
+      "steps": [
+        "Create MovingProject entity in schema if not exists",
+        "Build /moves/new page with move creation form",
+        "Capture origin location, destination location, move date",
+        "Generate supply list based on inventory size",
+        "Create move dashboard showing project status",
+        "Add move project to homepage when active"
+      ],
+      "passes": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "User can create a moving project with origin and destination",
+        "Move date and timeline captured",
+        "Supply list auto-generated based on item count",
+        "Move dashboard shows overall progress",
+        "Active move appears on homepage",
+        "Unit test coverage meets minimum 80%",
+        "All code passes TypeScript strict mode"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-24",
+      "groomingNotes": "Core moving workflow - First Acquisition Outcome per PRODUCT.md. No dependencies."
+    },
+    {
+      "id": "F2-001",
+      "category": "workflow",
+      "description": "F2: Generate packing plan - Room-by-room packing strategy with priorities",
+      "phase": 3,
+      "useCase": "F2",
+      "priority": "must",
+      "steps": [
+        "Create packing plan generator based on rooms/areas",
+        "Assign pack priority to areas (essentials last)",
+        "Generate recommended container count per room",
+        "Create printable packing checklist",
+        "Track packing progress by room"
+      ],
+      "passes": false,
+      "dependencies": ["F1-001"],
+      "acceptanceCriteria": [
+        "Packing plan generated from existing areas",
+        "Areas have pack priority (1=pack first, 5=pack last)",
+        "Container count estimated per room",
+        "Printable checklist exportable as PDF",
+        "Progress tracked as rooms marked complete",
+        "Unit test coverage meets minimum 80%"
+      ],
+      "status": "todo",
+      "readyForSprint": false,
+      "groomedAt": "2026-01-24",
+      "groomingNotes": "Core moving workflow. Depends on F1-001 for move project context."
+    },
+    {
+      "id": "F3-001",
+      "category": "workflow",
+      "description": "F3: Guided packing mode - Pack items into containers with scanning",
+      "phase": 3,
+      "useCase": "F3",
+      "priority": "must",
+      "steps": [
+        "Create packing mode UI for a room",
+        "Scan/select container to pack into",
+        "Quick-add items to container (photo or select existing)",
+        "Mark items as PACKED state",
+        "Track container fill progress",
+        "Support QR/NFC scanning for container identification"
+      ],
+      "passes": false,
+      "dependencies": ["F1-001"],
+      "acceptanceCriteria": [
+        "Packing mode shows room items to pack",
+        "Container selection via scan or picker",
+        "Items move to PACKED state when added to container",
+        "Container shows item count and contents preview",
+        "QR and NFC scanning work for container ID",
+        "Progress shown as percentage packed",
+        "Unit test coverage meets minimum 80%"
+      ],
+      "status": "todo",
+      "readyForSprint": false,
+      "groomedAt": "2026-01-24",
+      "groomingNotes": "Core moving workflow. Depends on F1-001."
+    },
+    {
+      "id": "F4-001",
+      "category": "workflow",
+      "description": "F4: Box labels and manifest - Print labels and export box list",
+      "phase": 3,
+      "useCase": "F4",
+      "priority": "must",
+      "steps": [
+        "Generate QR code labels for all move containers",
+        "Create printable label sheets (PDF)",
+        "Generate move manifest with all containers and contents",
+        "Support Bluetooth label printer output",
+        "Include 'Unpack First' and 'Fragile' indicators"
+      ],
+      "passes": false,
+      "dependencies": ["F3-001"],
+      "acceptanceCriteria": [
+        "QR labels generated for each container in move",
+        "Labels printable as PDF sheet",
+        "Manifest lists all containers with contents summary",
+        "Bluetooth printing works for individual labels",
+        "Priority tags (Unpack First, Fragile) visible on labels",
+        "Unit test coverage meets minimum 80%"
+      ],
+      "status": "todo",
+      "readyForSprint": false,
+      "groomedAt": "2026-01-24",
+      "groomingNotes": "Core moving workflow. Depends on F3-001 for packed containers."
+    },
+    {
+      "id": "F5-001",
+      "category": "workflow",
+      "description": "F5: Unpack by priority - Guided unpacking with room assignment",
+      "phase": 3,
+      "useCase": "F5",
+      "priority": "must",
+      "steps": [
+        "Create unpacking mode showing containers by priority",
+        "Scan container to start unpacking",
+        "Assign items to destination rooms",
+        "Mark items as ACTIVE when unpacked",
+        "Track unpacking progress",
+        "Highlight 'Essentials Box' for immediate access"
+      ],
+      "passes": false,
+      "dependencies": ["F3-001"],
+      "acceptanceCriteria": [
+        "Unpacking mode shows containers sorted by priority",
+        "Container scan reveals contents",
+        "Items assignable to destination rooms",
+        "Items transition from PACKED to ACTIVE",
+        "Progress shows containers unpacked vs remaining",
+        "Essentials boxes highlighted prominently",
+        "Unit test coverage meets minimum 80%"
+      ],
+      "status": "todo",
+      "readyForSprint": false,
+      "groomedAt": "2026-01-24",
+      "groomingNotes": "Core moving workflow. Depends on F3-001."
+    },
+    {
+      "id": "F6-001",
+      "category": "workflow",
+      "description": "F6: Missing item detection - Identify items not verified after move",
+      "phase": 3,
+      "useCase": "F6",
+      "priority": "must",
+      "steps": [
+        "Compare pre-move inventory to post-move verified items",
+        "Generate missing items report",
+        "Allow marking items as 'Found' or 'Lost'",
+        "Update item state based on user confirmation",
+        "Create insurance-ready missing items list"
+      ],
+      "passes": false,
+      "dependencies": ["F5-001"],
+      "acceptanceCriteria": [
+        "Missing items report generated after move",
+        "Items not verified post-move flagged",
+        "User can mark items Found (update location) or Lost",
+        "Lost items transition to appropriate state",
+        "Missing items exportable for insurance",
+        "Unit test coverage meets minimum 80%"
+      ],
+      "status": "todo",
+      "readyForSprint": false,
+      "groomedAt": "2026-01-24",
+      "groomingNotes": "Core moving workflow. Depends on F5-001 for unpacking completion."
+    },
+    {
+      "id": "G1-001",
+      "category": "workflow",
+      "description": "G1: Storage unit structure - Create unit with zones and shelves",
+      "phase": 4,
+      "useCase": "G1",
+      "priority": "must",
+      "steps": [
+        "Add 'Storage Unit' as location type",
+        "Create zone/shelf hierarchy within unit",
+        "Support visual layout (grid or list)",
+        "Enable zone naming (Front Left, Back Right, etc.)",
+        "Track unit metadata (facility, unit number, access code)"
+      ],
+      "passes": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "Storage unit location type available",
+        "Zones creatable within unit",
+        "Shelves/areas nestable within zones",
+        "Visual layout shows zone arrangement",
+        "Unit metadata captured (facility info)",
+        "Unit test coverage meets minimum 80%"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-24",
+      "groomingNotes": "Core storage workflow - First Retention Outcome per PRODUCT.md. No dependencies."
+    },
+    {
+      "id": "G2-001",
+      "category": "workflow",
+      "description": "G2: Deposit workflow - Track what went in and where placed",
+      "phase": 4,
+      "useCase": "G2",
+      "priority": "must",
+      "steps": [
+        "Create deposit mode for storage unit",
+        "Scan/select containers being stored",
+        "Assign containers to zones/shelves",
+        "Photo evidence of placement",
+        "Update item states to STORED",
+        "Record deposit timestamp"
+      ],
+      "passes": false,
+      "dependencies": ["G1-001"],
+      "acceptanceCriteria": [
+        "Deposit mode available for storage units",
+        "Containers assignable to specific zones",
+        "Photo capture for placement evidence",
+        "Items transition to STORED state",
+        "Deposit event logged with timestamp",
+        "Unit test coverage meets minimum 80%"
+      ],
+      "status": "todo",
+      "readyForSprint": false,
+      "groomedAt": "2026-01-24",
+      "groomingNotes": "Core storage workflow. Depends on G1-001 for storage structure."
+    },
+    {
+      "id": "G3-001",
+      "category": "workflow",
+      "description": "G3: Retrieve workflow - Find item, locate container, update status",
+      "phase": 4,
+      "useCase": "G3",
+      "priority": "must",
+      "steps": [
+        "Search for item in storage",
+        "Show container location within unit",
+        "Provide zone navigation hints",
+        "Support Bluetooth tracker proximity",
+        "Mark items as retrieved (ACTIVE)",
+        "Update container contents"
+      ],
+      "passes": false,
+      "dependencies": ["G2-001"],
+      "acceptanceCriteria": [
+        "Search finds items in storage with location",
+        "Container zone/shelf position shown",
+        "Bluetooth proximity helps locate container",
+        "Items markable as retrieved",
+        "Container contents update on retrieval",
+        "Unit test coverage meets minimum 80%"
+      ],
+      "status": "todo",
+      "readyForSprint": false,
+      "groomedAt": "2026-01-24",
+      "groomingNotes": "Core storage workflow. Depends on G2-001 for deposited items."
+    },
+    {
+      "id": "G4-001",
+      "category": "workflow",
+      "description": "G4: Storage audit - Periodic verification of unit contents",
+      "phase": 4,
+      "useCase": "G4",
+      "priority": "must",
+      "steps": [
+        "Create audit mode for storage unit",
+        "Walk through zones systematically",
+        "Scan containers to verify presence",
+        "Flag missing or unexpected containers",
+        "Update last-verified timestamps",
+        "Generate audit report"
+      ],
+      "passes": false,
+      "dependencies": ["G2-001"],
+      "acceptanceCriteria": [
+        "Audit mode guides zone-by-zone verification",
+        "Container scans confirm presence",
+        "Missing containers flagged for review",
+        "Verification timestamps updated",
+        "Audit report exportable",
+        "Target: < 10 minutes for typical unit",
+        "Unit test coverage meets minimum 80%"
+      ],
+      "status": "todo",
+      "readyForSprint": false,
+      "groomedAt": "2026-01-24",
+      "groomingNotes": "Core storage workflow. Depends on G2-001."
+    },
+    {
+      "id": "H1-001",
+      "category": "export",
+      "description": "H1: Insurance-ready inventory report - PDF with photos, values, serial numbers",
+      "phase": 5,
+      "useCase": "H1",
+      "priority": "must",
+      "steps": [
+        "Create insurance report generator",
+        "Include item photos, names, categories",
+        "Add values and serial numbers where available",
+        "Group by location or category",
+        "Add timestamp and inventory summary",
+        "Generate professional PDF layout"
+      ],
+      "passes": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "Insurance report generates from inventory",
+        "PDF includes photos for each item",
+        "Values and serial numbers included",
+        "Items grouped logically (by room or category)",
+        "Summary shows total count and value",
+        "Professional layout suitable for insurance submission",
+        "Unit test coverage meets minimum 80%"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-24",
+      "groomingNotes": "High-value output per PRODUCT.md. No dependencies - core export feature."
+    },
+    {
+      "id": "H2-001",
+      "category": "export",
+      "description": "H2: Claim packet for loss event - Export bundle with CSV, photos, PDF",
+      "phase": 7,
+      "useCase": "H2",
+      "priority": "should",
+      "steps": [
+        "Create claim packet generator",
+        "Select affected items for claim",
+        "Bundle photos, CSV data, and PDF summary",
+        "Include purchase receipts if attached",
+        "Generate ZIP download with all materials"
+      ],
+      "passes": false,
+      "dependencies": ["H1-001"],
+      "acceptanceCriteria": [
+        "Claim packet creatable for selected items",
+        "Bundle includes photos, CSV, PDF summary",
+        "Receipts included when available",
+        "ZIP download contains organized folders",
+        "Claim event logged in item history",
+        "Unit test coverage meets minimum 80%"
+      ],
+      "status": "todo",
+      "readyForSprint": false,
+      "groomedAt": "2026-01-24",
+      "groomingNotes": "Loss event documentation. Depends on H1-001 for base report."
+    },
+    {
+      "id": "I1-001",
+      "category": "export",
+      "description": "I1: Estate export - Curated inventory with notes for executor",
+      "phase": 7,
+      "useCase": "I1",
+      "priority": "should",
+      "steps": [
+        "Create estate export mode",
+        "Select items/collections for estate",
+        "Add executor notes per item/collection",
+        "Include heir assignments if set",
+        "Generate estate-ready PDF and data bundle",
+        "Provide executor access instructions"
+      ],
+      "passes": false,
+      "dependencies": ["H1-001"],
+      "acceptanceCriteria": [
+        "Estate export selects relevant items",
+        "Executor notes attachable",
+        "Heir assignments visible in export",
+        "PDF formatted for estate purposes",
+        "Data bundle includes photos and metadata",
+        "Unit test coverage meets minimum 80%"
+      ],
+      "status": "todo",
+      "readyForSprint": false,
+      "groomedAt": "2026-01-24",
+      "groomingNotes": "High-trust outcome. Depends on H1-001 for base export."
+    },
+    {
+      "id": "J1-001",
+      "category": "workflow",
+      "description": "J1: Declutter project - Systematic keep/sell/donate/trash decisions",
+      "phase": 8,
+      "useCase": "J1",
+      "priority": "should",
+      "steps": [
+        "Create declutter project mode",
+        "Present items one-by-one or by category",
+        "Quick actions: Keep, Sell, Donate, Trash",
+        "Track decisions and generate action lists",
+        "Integrate with sell/donate workflows"
+      ],
+      "passes": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "Declutter project creatable for area or category",
+        "Items presented with quick decision buttons",
+        "Decisions tracked and summarized",
+        "Sell list generated from Sell decisions",
+        "Donate list generated from Donate decisions",
+        "Unit test coverage meets minimum 80%"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-24",
+      "groomingNotes": "Platform expansion per PRODUCT.md. No dependencies."
+    },
+    {
+      "id": "J2-001",
+      "category": "workflow",
+      "description": "J2: Resale listing packet - Auto-generate marketplace listing with photos",
+      "phase": 8,
+      "useCase": "J2",
+      "priority": "should",
+      "steps": [
+        "Generate listing from item data",
+        "Include best photos, description, specs",
+        "Suggest price based on value and condition",
+        "Create copyable listing text",
+        "Support multiple marketplace formats"
+      ],
+      "passes": false,
+      "dependencies": ["J1-001"],
+      "acceptanceCriteria": [
+        "Listing generated from item details",
+        "Photos included in export",
+        "Price suggestion based on item value",
+        "Listing text copyable to clipboard",
+        "Formats for eBay, FB Marketplace, Craigslist",
+        "Unit test coverage meets minimum 80%"
+      ],
+      "status": "todo",
+      "readyForSprint": false,
+      "groomedAt": "2026-01-24",
+      "groomingNotes": "Platform expansion. Depends on J1-001 for declutter flow."
+    },
+    {
+      "id": "J3-001",
+      "category": "workflow",
+      "description": "J3: Sold item tracking - Archive with sale details and proof",
+      "phase": 8,
+      "useCase": "J3",
+      "priority": "should",
+      "steps": [
+        "Add 'Mark as Sold' action",
+        "Capture sale price, buyer, platform",
+        "Archive item with sale details",
+        "Retain for tax/warranty purposes",
+        "Generate sale confirmation record"
+      ],
+      "passes": false,
+      "dependencies": ["J2-001"],
+      "acceptanceCriteria": [
+        "Sold action available on listed items",
+        "Sale details captured (price, buyer, date)",
+        "Item archived with SOLD state",
+        "Sale history retained indefinitely",
+        "Sale record exportable for taxes",
+        "Unit test coverage meets minimum 80%"
+      ],
+      "status": "todo",
+      "readyForSprint": false,
+      "groomedAt": "2026-01-24",
+      "groomingNotes": "Platform expansion. Depends on J2-001."
+    },
+    {
+      "id": "J4-001",
+      "category": "workflow",
+      "description": "J4: Replacement workflow - Rebuy exact or compatible item using stored specs",
+      "phase": 8,
+      "useCase": "J4",
+      "priority": "should",
+      "steps": [
+        "Add 'Find Replacement' action on items",
+        "Use stored barcode/model for product search",
+        "Show purchase links from retailers",
+        "Support 'compatible alternative' suggestions",
+        "Track replacement purchase"
+      ],
+      "passes": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "Replacement action available on items",
+        "Product search uses item barcode/model",
+        "Retailer links shown for purchase",
+        "Compatible alternatives suggested when exact unavailable",
+        "Replacement tracked as new item linked to original",
+        "Unit test coverage meets minimum 80%"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-01-24",
+      "groomingNotes": "Platform expansion per PRODUCT.md. No dependencies."
     }
   ]
 }

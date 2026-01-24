@@ -1,6 +1,6 @@
 # Possessions.app — Website Design & Briefing Document
 
-**Version**: 1.2
+**Version**: 2.0
 **Created**: 2026-01-24
 **Updated**: 2026-01-24
 **Purpose**: Design and content brief for the public marketing website
@@ -10,21 +10,30 @@
 ## Table of Contents
 
 1. [Executive Summary](#1-executive-summary)
-2. [Technical Architecture Decision](#2-technical-architecture-decision)
-3. [Visitor Intelligence & Analytics](#3-visitor-intelligence--analytics)
-4. [Strategic Positioning](#4-strategic-positioning)
-5. [Target Audiences](#5-target-audiences)
-6. [Value Propositions](#6-value-propositions)
-7. [Feature Highlights](#7-feature-highlights)
-8. [Competitive Differentiation](#8-competitive-differentiation)
+2. [Strategic Positioning](#2-strategic-positioning)
+3. [Target Audiences](#3-target-audiences)
+4. [Value Propositions](#4-value-propositions)
+5. [Feature Highlights](#5-feature-highlights)
+6. [Competitive Differentiation](#6-competitive-differentiation)
+7. [Technical Architecture](#7-technical-architecture)
+8. [Analytics & Visitor Intelligence](#8-analytics--visitor-intelligence)
 9. [Pricing Strategy](#9-pricing-strategy)
 10. [Website Architecture](#10-website-architecture)
-11. [Page-by-Page Specifications](#11-page-by-page-specifications)
-12. [Messaging & Copy Guidelines](#12-messaging--copy-guidelines)
-13. [Visual Design Direction](#13-visual-design-direction)
-14. [Trust & Credibility Elements](#14-trust--credibility-elements)
-15. [Technical Requirements](#15-technical-requirements)
-16. [Success Metrics](#16-success-metrics)
+11. [MVP Page Specifications](#11-mvp-page-specifications)
+12. [Visual Design & Mobile UX](#12-visual-design--mobile-ux)
+13. [Technical Requirements](#13-technical-requirements)
+14. [Success Metrics](#14-success-metrics)
+
+**Appendices**:
+- [Appendix A](#appendix-a-competitor-messaging-analysis) — Competitor analysis
+- [Appendix B](#appendix-b-seo-keyword-targets) — SEO keywords
+- [Appendix C](#appendix-c-launch-checklist) — Launch checklist
+- [Appendix D](#appendix-d-technical-setup-guide) — GCP/GitHub setup
+- [Appendix E](#appendix-e-post-mvp-page-specifications) — Post-MVP page specs
+
+**Related Documents** (to be created):
+- `ANALYTICS_IMPLEMENTATION.md` — Detailed PostHog setup and intent scoring
+- `WEBSITE_COPY.md` — Finalized copy for all pages
 
 ---
 
@@ -34,297 +43,49 @@
 
 A public-facing marketing website for Possessions.app — an AI-powered personal inventory management application that helps people track their belongings across locations, moves, and life transitions.
 
-### MVP Scope: Static Website with AI Demo
+### Phased MVP Approach
 
-For this initial launch, we're building a **static marketing website** focused on:
+| Phase | Timeline | Scope | Goal |
+|-------|----------|-------|------|
+| **MVP v0** | Week 1 | 4 pages, basic tracking | Ship and learn |
+| **MVP v1** | Week 2-4 | + Chat, email capture | Capture leads |
+| **Phase 2** | Month 2+ | + Personalization, A/B testing | Optimize conversion |
 
-1. **Demonstrating AI-driven value** — Interactive demo of core AI capture flow
-2. **Communicating the value proposition** — Clear, compelling messaging
-3. **Driving sign-ups** — Funnel visitors to the app (hosted separately on GCP)
-4. **Minimal infrastructure** — Static hosting for speed and reliability
+**MVP v0 Scope** (Ship This First):
+- Homepage (hero + demo video + single CTA)
+- Pricing page
+- Privacy policy
+- Terms of service
+- PostHog basic tracking (page views, CTA clicks)
 
-This is **not** a full-featured marketing site with blog, knowledge base, etc. Those come later.
+**Not in MVP v0** (Explicitly Deferred):
+- Intent scoring and personalization
+- A/B testing
+- Live chat (Crisp)
+- Email capture forms
+- Feature sub-pages
+- Blog, support pages, etc.
 
 ### Primary Goals
 
-1. **Demo the AI magic** — Show photo → AI recognition → saved item in <10 seconds
-2. **Communicate value quickly** — "Aha" moment within 10 seconds
-3. **Convert visitors to sign-ups** — Drive free tier registrations
-4. **Differentiate from competitors** — AI-first, one-time pricing, hardware integration
-5. **Build trust** — Privacy-first messaging, data portability, no lock-in
+1. **Communicate value quickly** — Visitor understands value prop within 10 seconds
+2. **Show the AI in action** — Demo video demonstrates photo → AI → saved item
+3. **Drive sign-ups** — Convert visitors to free tier registrations
+4. **Differentiate** — AI-first, one-time pricing, no subscription trap
 
-### The One-Sentence Pitch
+### Approved Messaging (Use These Exactly)
 
-> **Snap a photo. AI does the rest. Know where everything is.**
-
----
-
-## 2. Technical Architecture Decision
-
-### Context
-
-The Possessions.app application is hosted on **Google Cloud Platform (GCP)**. Digital Ocean was evaluated but proved too flaky and slow for production use.
-
-### Decision: Separate Website Repository
-
-The marketing website will be developed in a **separate repository** from the main application codebase.
-
-**Rationale**:
-- **Independent deployment** — Website changes don't require app deployment
-- **Different tech requirements** — Static site vs full-stack Next.js app
-- **Simpler CI/CD** — Lightweight pipeline for static assets
-- **Team separation** — Marketing/design can iterate without touching app code
-- **Performance** — Static hosting is faster and cheaper than SSR
-
-### Hosting Options
-
-| Option | Pros | Cons | Recommendation |
-|--------|------|------|----------------|
-| **GCP Cloud Storage + CDN** | Same platform as app, integrated billing, Cloud CDN | Slightly more setup | **Primary choice** |
-| **GitHub Pages** | Free, simple, automatic from repo | Limited customization, no server-side anything | Backup option |
-| **Firebase Hosting** | Part of GCP, easy SSL, good CDN | Another service to manage | Alternative |
-
-**Recommended**: GCP Cloud Storage with Cloud CDN for consistency with app infrastructure.
-
-### Repository Structure
-
-```
-possessions-website/           # NEW REPO
-├── src/
-│   ├── pages/                 # Static pages (HTML or Astro/11ty)
-│   ├── components/            # Reusable UI components
-│   ├── assets/                # Images, icons, fonts
-│   └── demos/                 # Interactive AI demo components
-├── public/                    # Static assets
-├── scripts/                   # Build scripts
-└── README.md
-```
-
-### Tech Stack Options for Static Site
-
-| Option | Description | Recommendation |
-|--------|-------------|----------------|
-| **Astro** | Modern static site generator, partial hydration | **Recommended** — best for static + interactive islands |
-| **Next.js Static Export** | Familiar stack, but heavier | Good if sharing components with app |
-| **11ty (Eleventy)** | Simple, fast, flexible | Good for pure content sites |
-| **Plain HTML/CSS/JS** | Maximum simplicity | Fine for MVP if time-constrained |
-
-**Recommended**: Astro for clean static output with interactive demo components where needed.
-
-### AI Demo Integration
-
-The website needs to showcase AI capabilities without running a full backend:
-
-| Approach | Description | Pros | Cons |
-|----------|-------------|------|------|
-| **Pre-recorded demo video** | Animated GIF or video of capture flow | Simple, no API needed | Not interactive |
-| **Interactive sandbox** | Client-side demo with mock responses | Engaging, "try it" feel | Requires demo mode API |
-| **Live API call** | Actually call Claude Vision | Real magic | Costs money, rate limits, auth complexity |
-
-**Recommended for MVP**: Pre-recorded demo video/animation + "Try Free" CTA to app.
-
-**Future enhancement**: Interactive sandbox with demo mode API endpoint.
-
-### Domain & Routing
-
-| URL | Destination |
-|-----|-------------|
-| `possessions.app` | Marketing website (static) |
-| `app.possessions.app` | Main application (GCP Cloud Run) |
-| `api.possessions.app` | API (GCP Cloud Run) |
-
-### Deployment Pipeline
-
-```
-GitHub (website repo)
-    ↓ (push to main)
-GitHub Actions
-    ↓ (build static site)
-GCP Cloud Storage
-    ↓ (CDN invalidation)
-Cloud CDN → Users
-```
+| Element | Copy |
+|---------|------|
+| **Hero Headline** | Know what you own. Know where it is. |
+| **Hero Subhead** | Snap a photo. AI fills the details. Find anything in seconds. |
+| **Tagline** | All your stuff, managed — without the chaos. |
+| **Primary CTA** | Get Started Free |
+| **Secondary CTA** | Watch Demo |
 
 ---
 
-## 3. Visitor Intelligence & Analytics
-
-### Decision: Build Our Own Stack (Not HubSpot)
-
-**The Question**: Should we use HubSpot or similar marketing automation platform?
-
-**The Answer**: No. Build a composable stack using PostHog + free tools.
-
-### Cost Comparison
-
-| Approach | Year 1 | Year 2 | 2-Year Total |
-|----------|--------|--------|--------------|
-| HubSpot Professional | $10,680 | $10,680 | **$21,360** |
-| DIY Stack (PostHog + free tools) | $0-240 | $240-600 | **$240-840** |
-| **Savings** | | | **$20,500+** |
-
-HubSpot's useful features (visitor profiling, lead scoring, behavioral tracking) require Professional tier at $890/month. That's $10,680/year — overkill for our stage.
-
-### Recommended Stack
-
-| Capability | Tool | Cost | Why |
-|------------|------|------|-----|
-| **Analytics** | PostHog | $0 | 1M events/mo free, self-hostable |
-| **Session Recording** | PostHog | Included | Watch real visitor behavior |
-| **A/B Testing** | PostHog | Included | Test headlines, CTAs, layouts |
-| **Feature Flags** | PostHog | Included | Personalize by behavior |
-| **Funnels** | PostHog | Included | Track conversion paths |
-| **Live Chat** | Crisp | $0 | 2 seats free, chatbot included |
-| **Email** | Resend | $0 | 3K emails/mo free |
-| **Forms** | Native | $0 | Built into static site |
-| **CRM** | Notion/Airtable | $0-10 | Simple lead tracking |
-
-**Total: $0-20/month**
-
-### Why PostHog is the Centerpiece
-
-PostHog provides 80% of HubSpot Professional's value:
-
-| HubSpot Feature ($890/mo) | PostHog Equivalent ($0) |
-|---------------------------|-------------------------|
-| Contact tracking | User identification |
-| Behavioral analytics | Event tracking + funnels |
-| Lead scoring | Custom properties + cohorts |
-| A/B testing | Experiments + feature flags |
-| Attribution | UTM tracking + sessions |
-| Session replay | Session recordings |
-
-### Visitor Intent Scoring Model
-
-Build a simple client-side scoring system:
-
-**Intent Signals & Weights**:
-
-| Signal | Points | Rationale |
-|--------|--------|-----------|
-| Viewed pricing page | +20 | High purchase intent |
-| Watched demo video | +25 | Engaged with value prop |
-| Clicked "Get Started" | +50 | Conversion intent |
-| Scrolled past 50% | +5 | Content engagement |
-| Time on site (per minute) | +1 (max 10) | Sustained interest |
-| Return visitor | +15 | Remembered us |
-| Multiple page views | +10 | Exploring |
-| Opened chat | +15 | Seeking help/info |
-
-**Lead Scoring Tiers**:
-
-| Score | Intent Level | Behavior | Automated Response |
-|-------|--------------|----------|-------------------|
-| 0-20 | **Browsing** | Landed, looked around | Standard experience |
-| 21-50 | **Interested** | Engaged with content | Soft email capture prompt |
-| 51-80 | **Evaluating** | Viewed pricing, watched demo | Show social proof, case studies |
-| 81+ | **Ready** | Clicked CTA, return visit | Direct conversion CTA, chat prompt |
-
-### Personalization with Feature Flags
-
-Use PostHog feature flags to adapt the experience:
-
-```javascript
-// Personalize CTA based on intent score
-if (intentScore > 50) {
-  // High intent: direct CTA
-  showCTA("Start Free — No Credit Card Required");
-  showElement("social-proof-banner");
-} else {
-  // Lower intent: softer approach
-  showCTA("See How It Works");
-  showElement("demo-video");
-}
-
-// Return visitor recognition
-if (posthog.isFeatureEnabled('return-visitor')) {
-  showMessage("Welcome back! Ready to get started?");
-}
-```
-
-### Event Tracking Plan
-
-**Page Events** (automatic):
-- `$pageview` — Every page load
-- `$pageleave` — Time on page
-
-**Custom Events** (implement these):
-
-| Event | Trigger | Properties |
-|-------|---------|------------|
-| `demo_video_started` | Video play clicked | `video_id`, `page` |
-| `demo_video_completed` | Video finished | `video_id`, `watch_time` |
-| `pricing_viewed` | Pricing section in viewport | `scroll_depth` |
-| `cta_clicked` | Any CTA button | `cta_text`, `cta_location`, `intent_score` |
-| `chat_opened` | Crisp chat opened | `page`, `intent_score` |
-| `email_captured` | Form submitted | `source`, `intent_score` |
-| `signup_started` | Redirected to app signup | `intent_score`, `session_pages` |
-
-### Funnel Definition
-
-**Primary Conversion Funnel**:
-```
-Homepage Visit
-    ↓ (target: 60% continue)
-Engaged (scroll >50% OR watch demo OR view pricing)
-    ↓ (target: 40% of engaged)
-CTA Clicked
-    ↓ (target: 70% complete signup)
-App Signup Started
-    ↓ (measured in app)
-First Item Created
-```
-
-### Implementation Phases
-
-**Phase 1: MVP Launch**
-- [ ] PostHog snippet installed
-- [ ] Basic page view tracking
-- [ ] UTM parameter capture
-- [ ] Simple contact form → Notion
-- [ ] Funnel: homepage → pricing → signup click
-
-**Phase 2: Intelligence (Week 2-4)**
-- [ ] Custom event tracking (demo video, CTA clicks)
-- [ ] Intent scoring implementation
-- [ ] Session recording review workflow
-- [ ] A/B test: headline variations
-- [ ] Crisp chat integration
-
-**Phase 3: Optimization (Month 2+)**
-- [ ] Feature flag personalization
-- [ ] Email capture for high-intent visitors
-- [ ] Behavioral cohorts
-- [ ] Automated Slack alerts for high-intent visitors
-- [ ] Weekly analytics review ritual
-
-### Dashboard & Reporting
-
-**Weekly Metrics to Track**:
-
-| Metric | Target | Tool |
-|--------|--------|------|
-| Unique visitors | Growth trend | PostHog |
-| Avg session duration | >2 min | PostHog |
-| Pricing page views | >30% of visitors | PostHog |
-| Demo video completion | >50% of starts | PostHog |
-| CTA click rate | >5% | PostHog |
-| Signup conversion | >3% of visitors | PostHog + App |
-| High-intent visitors (score 50+) | Track trend | PostHog |
-
-### When to Upgrade to HubSpot
-
-Graduate to paid tools **only when**:
-- ARR exceeds $100K
-- You hire a dedicated marketing person
-- DIY stack becomes a productivity bottleneck
-- You need B2B features (company identification, sales handoff)
-
-**Until then**: PostHog + free tools gives you enterprise-grade intelligence at indie-hacker prices.
-
----
-
-## 4. Strategic Positioning
+## 2. Strategic Positioning
 
 ### Brand Positioning Statement
 
@@ -351,7 +112,7 @@ Replace anxiety and uncertainty with clarity and control — especially during l
 
 ---
 
-## 5. Target Audiences
+## 3. Target Audiences
 
 ### Primary: Movers (Acquisition)
 
@@ -440,7 +201,7 @@ Replace anxiety and uncertainty with clarity and control — especially during l
 
 ---
 
-## 6. Value Propositions
+## 4. Value Propositions
 
 ### Primary Value Proposition
 
@@ -469,7 +230,7 @@ Replace anxiety and uncertainty with clarity and control — especially during l
 
 ---
 
-## 7. Feature Highlights
+## 5. Feature Highlights
 
 ### Tier 1: Hero Features (Homepage prominence)
 
@@ -529,7 +290,7 @@ Replace anxiety and uncertainty with clarity and control — especially during l
 
 ---
 
-## 8. Competitive Differentiation
+## 6. Competitive Differentiation
 
 ### Competitive Landscape
 
@@ -560,6 +321,124 @@ Replace anxiety and uncertainty with clarity and control — especially during l
 3. **Hardware Integration** — "Scan QR codes, tap NFC tags, track with AirTags"
 4. **Purpose-Built for Moving** — "Not adapted for moving — designed for it"
 5. **Your Data, Forever** — "Export anytime, no lock-in, we earn retention through value"
+
+### What Competitors Do Well (Learn From)
+
+| Competitor | Strength | Our Response |
+|------------|----------|--------------|
+| Sortly | Clean, visual UI | Match or exceed visual polish |
+| Encircle | Insurance industry trust | Build insurance partnerships |
+| Apple Notes | Zero friction capture | One-tap AI capture must be equally fast |
+| Spreadsheets | Flexibility, familiarity | Easy import, familiar list views |
+
+---
+
+## 7. Technical Architecture
+
+### Decision: Separate Website Repository
+
+The marketing website will be developed in a **separate repository** from the main application codebase.
+
+**Rationale**:
+- **Independent deployment** — Website changes don't require app deployment
+- **Different tech requirements** — Static site vs full-stack Next.js app
+- **Simpler CI/CD** — Lightweight pipeline for static assets
+- **Performance** — Static hosting is faster and cheaper than SSR
+
+### Hosting
+
+| Component | Platform | URL |
+|-----------|----------|-----|
+| Marketing website | GCP Cloud Storage + CDN | `possessions.app` |
+| Application | GCP Cloud Run | `app.possessions.app` |
+| API | GCP Cloud Run | `api.possessions.app` |
+
+### Tech Stack
+
+| Layer | Choice | Rationale |
+|-------|--------|-----------|
+| Framework | **Astro** | Best for static + interactive islands |
+| Styling | Tailwind CSS | Consistent with app |
+| Hosting | GCP Cloud Storage | Same platform as app |
+| CDN | Cloud CDN | Integrated with GCP |
+| CI/CD | GitHub Actions | Simple, free |
+
+### AI Demo Approach
+
+**MVP v0**: Pre-recorded demo video (not interactive)
+
+**Demo Video Production Spec**:
+| Aspect | Specification |
+|--------|---------------|
+| Source device | iPhone (actual app recording) |
+| Flow to capture | Open app → Tap camera → Photo of item → AI fills details → Confirm → Done |
+| Duration | 12 seconds max |
+| Format | MP4 (H.264) primary, WebM backup |
+| Poster frame | First frame showing app home screen |
+| Hosting | Same GCP bucket as website |
+| Fallback | Static 3-panel image (before/during/after) if video fails to load |
+| Behavior | Autoplay on scroll (muted), play/pause controls visible |
+
+**Future (MVP v1+)**: Interactive sandbox with demo API endpoint.
+
+### Repository Structure
+
+```
+possessions-website/
+├── src/
+│   ├── pages/           # Astro pages
+│   ├── components/      # Reusable components
+│   ├── layouts/         # Page layouts
+│   └── assets/          # Images, videos, fonts
+├── public/              # Static assets (favicon, etc.)
+└── astro.config.mjs
+```
+
+---
+
+## 8. Analytics & Visitor Intelligence
+
+### Decision: PostHog (Not HubSpot)
+
+**Cost comparison**:
+| Approach | Year 1 | Year 2 | 2-Year Total |
+|----------|--------|--------|--------------|
+| HubSpot Professional | $10,680 | $10,680 | $21,360 |
+| PostHog + free tools | $0-240 | $240-600 | $240-840 |
+| **Savings** | | | **$20,500+** |
+
+### Analytics Stack
+
+| Capability | Tool | Cost |
+|------------|------|------|
+| Analytics & Funnels | PostHog | $0 (1M events/mo free) |
+| Session Recording | PostHog | Included |
+| A/B Testing | PostHog | Included (MVP v1+) |
+| Live Chat | Crisp | $0 (MVP v1+) |
+| Email | Resend | $0 (MVP v1+) |
+
+### MVP v0 Tracking (Ship This)
+
+**Events to track**:
+| Event | Trigger |
+|-------|---------|
+| `$pageview` | Page load (automatic) |
+| `demo_video_started` | Video play clicked |
+| `demo_video_completed` | Video finished |
+| `cta_clicked` | Any CTA button click |
+| `signup_started` | Redirect to app signup |
+
+**That's it for MVP v0.** No intent scoring, no personalization, no A/B testing yet.
+
+### MVP v1+ Enhancements (Week 2-4)
+
+- Intent scoring model
+- Feature flag personalization
+- Crisp chat integration
+- Email capture for high-intent visitors
+- A/B test headline variations
+
+See `ANALYTICS_IMPLEMENTATION.md` for detailed intent scoring model and implementation guide.
 
 ---
 
@@ -660,9 +539,11 @@ possessions.app/
 
 ---
 
-## 11. Page-by-Page Specifications
+## 11. MVP Page Specifications
 
-### Homepage
+> **Note**: This section covers MVP v0 pages only. Post-MVP page specs are in [Appendix E](#appendix-e-post-mvp-page-specifications).
+
+### Homepage (`/`)
 
 **Purpose**: Convert visitors to sign-ups in <60 seconds
 
@@ -670,302 +551,77 @@ possessions.app/
 
 1. **Hero Section** (Above the fold)
    - Headline: "Know what you own. Know where it is."
-   - Subhead: "AI-powered inventory that actually works. Snap a photo, AI fills the details, find anything in seconds."
+   - Subhead: "Snap a photo. AI fills the details. Find anything in seconds."
    - CTA: "Get Started Free" + "Watch Demo"
-   - Visual: Animated demo of photo → AI recognition → saved item
+   - Visual: Demo video (see Section 7 for production spec)
 
 2. **Problem/Solution**
    - "Spreadsheets fail. Note apps fail. We don't."
    - Three pain points with solutions
 
 3. **How It Works**
-   - Step 1: Snap a photo (or batch scan)
-   - Step 2: AI identifies and fills details
-   - Step 3: Search naturally, find instantly
+   - Step 1: Snap a photo
+   - Step 2: AI fills the details
+   - Step 3: Find anything in seconds
 
-4. **Key Features** (3-4 cards)
-   - AI Capture
-   - Moving Workflow
-   - Hardware Integration
-   - Insurance Documentation
-
-5. **Social Proof** (When available)
-   - User testimonials
-   - Usage stats ("10,000+ items tracked")
-   - Press mentions
-
-6. **Pricing Preview**
+4. **Pricing Preview**
    - "One price. Yours forever."
    - Quick tier comparison
-   - Link to full pricing page
+   - Link to /pricing
 
-7. **Final CTA**
-   - "Ready to take control of your stuff?"
+5. **Final CTA**
    - "Get Started Free — No credit card required"
 
 ---
 
-### /features (Main features page)
-
-**Purpose**: Deep dive for evaluating visitors
-
-**Structure**:
-- Hero: "Everything you need to track everything you own"
-- Feature grid with expandable sections
-- Links to individual feature pages
-
----
-
-### /features/ai-capture
-
-**Purpose**: Showcase the AI advantage
-
-**Key Points**:
-- Photo recognition accuracy
-- Batch mode efficiency
-- Voice entry
-- Barcode scanning
-- "10 seconds per item" benchmark
-
-**Visuals**:
-- Video demo of capture flow
-- Before/after (manual entry vs AI)
-- Accuracy metrics
-
----
-
-### /features/moving
-
-**Purpose**: Capture the moving audience
-
-**Key Points**:
-- Packing workflow with checklists
-- Container tracking (QR codes)
-- "Essentials Box" feature
-- Loading/unloading verification
-- Post-move reconciliation
-
-**Visuals**:
-- Moving workflow diagram
-- Progress tracker screenshot
-- "Move with confidence" messaging
-
----
-
-### /features/storage
-
-**Purpose**: Capture the storage audience
-
-**Key Points**:
-- Unit structure (zones, shelves)
-- Deposit/retrieve workflows
-- Verification prompts
-- "68% forget contents after 3 months"
-
-**Visuals**:
-- Storage unit visualization
-- Search → find → retrieve flow
-
----
-
-### /features/insurance
-
-**Purpose**: High-value documentation use case
-
-**Key Points**:
-- One-click PDF reports
-- Photos, values, serial numbers
-- Coverage gap detection
-- "Be prepared before you need to be"
-
-**Visuals**:
-- Sample report preview
-- Claim packet example
-
----
-
-### /features/hardware
-
-**Purpose**: Showcase physical-digital integration
-
-**Key Points**:
-- QR code labels (print and scan)
-- NFC tag support (tap to identify)
-- Bluetooth trackers (AirTag, Tile)
-- Label printers (Brother, DYMO)
-- Offline mode
-
-**Visuals**:
-- Hardware ecosystem diagram
-- Scanning demo video
-
----
-
-### /pricing
+### Pricing Page (`/pricing`)
 
 **Purpose**: Clear comparison, drive conversion
 
 **Structure**:
 1. Headline: "One price. Yours forever."
-2. Comparison callout vs subscription competitors
+2. Comparison callout: "Sortly charges $74/month. We charge $49.99 once."
 3. Tier cards (Free → Personal → Premium → Family)
 4. Feature comparison table
-5. FAQ about pricing
-6. Money-back guarantee (if applicable)
-
-**Key Messages**:
-- No monthly fees
-- No feature gating (just quantity limits on Free)
-- Upgrade when you need it
+5. FAQ (3-4 common pricing questions)
 
 ---
 
-### /download
+### Privacy Policy (`/privacy`)
 
-**Purpose**: App store links and platform guidance
-
-**Structure**:
-1. Platform options (iOS, Android, Web)
-2. App store badges
-3. System requirements
-4. PWA installation instructions
-5. "Works everywhere" messaging
-
----
-
-### /about
-
-**Purpose**: Build trust, tell the story
-
-**Structure**:
-1. Mission: "We believe your stuff shouldn't stress you out"
-2. Origin story (solo founder, AI-assisted development)
-3. Values: Privacy, simplicity, longevity
-4. "Built to last generations"
-
-**Key Messages**:
-- Not a VC-funded growth machine
-- Designed for decade-long relationships
-- Your data stays yours
-
----
-
-### /support
-
-**Purpose**: Help existing users, reduce support burden
-
-**Structure**:
-1. Search box (knowledge base)
-2. Popular articles
-3. Category navigation
-4. Contact options (email, form)
-5. System status link
-
----
-
-### /support/faq
-
-**Purpose**: Pre-answer common questions
-
-**Categories**:
-- Getting Started
-- Features & How-To
-- Pricing & Billing
-- Privacy & Security
-- Technical/Troubleshooting
-
-**Sample FAQs**:
-- "How accurate is the AI recognition?"
-- "Does it work offline?"
-- "How do I export my data?"
-- "What happens if I cancel?"
-- "Is my data private?"
-
----
-
-### /privacy
-
-**Purpose**: Clear, trustworthy privacy communication
+**Purpose**: Required legal page, builds trust
 
 **Key Points**:
 - You own your data
 - We don't sell data
 - Export anytime
 - Delete account = data deleted
-- Location data: real-time only, not stored
+- GDPR compliance statement
 
 ---
 
-### /security
+### Terms of Service (`/terms`)
 
-**Purpose**: Technical trust for power users
+**Purpose**: Required legal page
 
 **Key Points**:
-- Encryption (at rest and in transit)
-- Authentication (biometric, 2FA future)
-- Infrastructure (where data is hosted)
-- Compliance (GDPR if applicable)
+- Standard SaaS terms
+- Clear limitation of liability
+- Data processing agreement reference
+- Governing law
 
 ---
 
-## 12. Messaging & Copy Guidelines
-
-### Voice & Tone
-
-| Attribute | Description |
-|-----------|-------------|
-| **Clear** | No jargon, no buzzwords, plain language |
-| **Confident** | We solve a real problem well |
-| **Calm** | Reduce anxiety, don't create it |
-| **Helpful** | User-focused, not feature-focused |
-| **Honest** | No false promises, realistic expectations |
-
-### Do's and Don'ts
-
-**Do**:
-- Focus on outcomes ("Find anything in seconds")
-- Use specific numbers ("10 seconds per item")
-- Acknowledge the problem directly
-- Show, don't just tell
-
-**Don't**:
-- Use "revolutionary," "game-changing," etc.
-- Overpromise AI capabilities
-- Hide limitations
-- Use enterprise-speak
-
-### Key Phrases to Use
-
-- "Know what you own. Know where it is."
-- "All your stuff, managed — without the chaos."
-- "AI does the tedious work; you make fast decisions."
-- "Pay once, own forever."
-- "Your data stays yours."
-- "Works when WiFi doesn't."
-- "Move with confidence, not chaos."
-- "Be prepared before you need to be."
-
-### Key Phrases to Avoid
-
-- "Revolutionary"
-- "Game-changing"
-- "World's best"
-- "Cutting-edge"
-- "Seamless" (overused)
-- "Leverage" (corporate)
-
----
-
-## 13. Visual Design Direction
+## 12. Visual Design & Mobile UX
 
 ### Brand Colors
 
-| Color | Use | Hex (Current) |
-|-------|-----|---------------|
+| Color | Use | Hex |
+|-------|-----|-----|
 | Primary (Warm Amber) | CTAs, accents, brand identity | #b86b3a |
 | Background | Page backgrounds | #ffffff / #1a1a1a |
-| Foreground | Text | Context-dependent |
-| Muted | Secondary text, borders | Context-dependent |
+| Foreground | Text | Theme-dependent |
+| Muted | Secondary text, borders | Theme-dependent |
 
 ### Typography
 
@@ -977,69 +633,44 @@ possessions.app/
 
 ### Visual Style
 
-- **Clean and calm** — Reduce visual noise, generous whitespace
-- **Photo-forward** — Show real inventory photos, not stock imagery
+- **Clean and calm** — Generous whitespace, reduce visual noise
+- **Photo-forward** — Real inventory photos, not stock imagery
 - **Mobile-first** — Design for phone screens first
-- **Illustration style** — Simple, warm, approachable (not corporate/cold)
+- **Warm and approachable** — Not corporate or cold
 
-### Photography Direction
+### Mobile UX Requirements
 
-- Real items, not stock photos
-- Authentic home environments
-- Moving scenes (boxes, labels)
-- Happy resolution (organized, found items)
+| Requirement | Specification |
+|-------------|---------------|
+| **Touch targets** | Minimum 44×44px for all interactive elements |
+| **CTA visibility** | Primary CTA visible without scrolling on 375px viewport |
+| **Video behavior** | Autoplay muted, tap to unmute, visible controls |
+| **Navigation** | Hamburger menu on mobile, sticky header |
+| **Form inputs** | Full-width on mobile, proper input types (email, tel) |
+| **Scroll depth** | Key content in first 2 screen-heights |
+| **Loading states** | Skeleton loaders, not spinners |
+
+### Breakpoints
+
+| Breakpoint | Width | Layout |
+|------------|-------|--------|
+| Mobile | < 640px | Single column, stacked |
+| Tablet | 640-1024px | 2 columns where appropriate |
+| Desktop | > 1024px | Full layout, max-width container |
 
 ### Iconography
 
 - Lucide React icons (consistent with app)
 - Simple line style
-- Consistent sizing
+- 24px default, 20px for inline
 
 ---
 
-## 14. Trust & Credibility Elements
-
-### Social Proof (Build Over Time)
-
-- User testimonials
-- Usage statistics ("X items tracked")
-- Time saved metrics
-- App store ratings
-
-### Trust Badges
-
-- "No credit card required for free tier"
-- "Export your data anytime"
-- "One-time payment — no subscription"
-- "Works offline"
-- "Privacy-first"
-
-### Guarantees
-
-- "Your data stays yours"
-- "Export anytime, no lock-in"
-- Money-back guarantee (consider offering)
-
-### Transparency Elements
-
-- Clear pricing (no hidden fees)
-- Feature comparison honesty
-- Limitations acknowledged
-- Privacy policy in plain language
-
-### Security Indicators
-
-- HTTPS everywhere
-- Data encryption messaging
-- Biometric authentication support
-
----
-
-## 15. Technical Requirements
+## 13. Technical Requirements
 
 ### Platform (Static Site)
 
-See [Section 2: Technical Architecture Decision](#2-technical-architecture-decision) for full context.
+See [Section 7: Technical Architecture](#7-technical-architecture) for full context.
 
 **Summary**:
 - **Repository**: Separate from main app (`possessions-website`)
@@ -1107,9 +738,21 @@ Static hosting should easily exceed these:
 
 ### Analytics
 
-- Google Analytics 4 or Plausible (privacy-friendly)
+- **PostHog** (see Section 8 for full spec)
 - Conversion tracking (CTA clicks, sign-up redirects)
 - Basic funnel: Homepage → Pricing → App signup
+
+### GDPR & Cookie Consent
+
+| Requirement | Implementation |
+|-------------|----------------|
+| Cookie banner | Show on first visit, remember preference |
+| Essential only | Analytics requires opt-in for EU visitors |
+| Privacy link | Always visible in banner |
+| Preference storage | LocalStorage, expires 1 year |
+| No tracking before consent | PostHog initialized only after opt-in |
+
+**MVP approach**: Simple accept/reject banner. No granular preferences until Phase 2.
 
 ### Accessibility
 
@@ -1130,32 +773,32 @@ Static hosting should easily exceed these:
 
 ---
 
-## 16. Success Metrics
+## 14. Success Metrics
 
 ### Primary KPIs
 
-| Metric | Target | Measurement |
-|--------|--------|-------------|
-| Visitor → Sign-up conversion | > 5% | Analytics |
-| Free → Paid conversion | > 10% | Product analytics |
-| Time to first sign-up | < 60 seconds | Session recording |
-| Bounce rate | < 40% | Analytics |
+| Metric | Target | Stretch | Measurement |
+|--------|--------|---------|-------------|
+| Visitor → Sign-up conversion | 2% | 5% | PostHog funnel |
+| Demo video completion | 50% | 70% | PostHog event |
+| Bounce rate | < 60% | < 40% | PostHog |
+| Mobile conversion | 1.5% | 3% | PostHog (mobile segment) |
 
-### Secondary KPIs
+> **Note**: Industry average for SaaS landing pages is 2-3%. Target 2% initially, optimize toward 5%.
+
+### Secondary KPIs (MVP v1+)
 
 | Metric | Target |
 |--------|--------|
-| Average session duration | > 2 minutes |
-| Pages per session | > 2 |
-| Download page visits | > 20% of visitors |
-| Support article helpfulness | > 80% positive |
+| Average session duration | > 45 seconds |
+| Pricing page visits | > 30% of homepage visitors |
+| CTA click rate | > 8% |
 
 ### Qualitative Goals
 
-- "Aha moment" within 10 seconds of landing
-- Clear understanding of value prop
+- Value prop understood within 10 seconds
 - No confusion about pricing
-- Trust established before sign-up
+- Demo video clearly shows AI capability
 
 ---
 
@@ -1218,16 +861,25 @@ Static hosting should easily exceed these:
 - [ ] Configure Cloud CDN
 - [ ] Set up staging environment
 
+### Legal Review Gate
+
+- [ ] Privacy policy reviewed by legal counsel (or template service)
+- [ ] Terms of service reviewed by legal counsel (or template service)
+- [ ] GDPR compliance verified for EU visitors
+- [ ] Cookie consent implementation reviewed
+- [ ] Data processing documentation in place
+
 ### Pre-Launch (MVP)
 
-- [ ] Homepage with AI demo video/animation
+- [ ] Homepage with AI demo video
 - [ ] Pricing page
-- [ ] Privacy policy page
-- [ ] Terms of service page
-- [ ] All copy reviewed and finalized
+- [ ] Privacy policy page (legal-approved)
+- [ ] Terms of service page (legal-approved)
+- [ ] Cookie consent banner functional
+- [ ] All copy finalized (use Section 1 approved messaging)
 - [ ] SEO meta tags in place
-- [ ] Analytics installed (GA4 or Plausible)
-- [ ] Mobile testing complete (iOS Safari, Chrome)
+- [ ] PostHog analytics installed
+- [ ] Mobile testing complete (iOS Safari, Android Chrome)
 - [ ] Cross-browser testing (Chrome, Safari, Firefox, Edge)
 - [ ] Performance audit (PageSpeed > 95)
 - [ ] Accessibility audit (WCAG 2.1 AA)
@@ -1324,6 +976,135 @@ jobs:
           path: dist
       - uses: actions/deploy-pages@v4
 ```
+
+---
+
+## Appendix E: Post-MVP Page Specifications
+
+These pages are deferred to Phase 2 (Month 2+). Specs provided for planning purposes.
+
+### /features (Main features page)
+
+**Purpose**: Deep dive for evaluating visitors
+
+**Structure**:
+- Hero: "Everything you need to track everything you own"
+- Feature grid with expandable sections
+- Links to individual feature pages
+
+---
+
+### /features/ai-capture
+
+**Purpose**: Showcase the AI advantage
+
+**Key Points**:
+- Photo recognition accuracy
+- Batch mode efficiency
+- Voice entry, barcode scanning
+- "10 seconds per item" benchmark
+
+---
+
+### /features/moving
+
+**Purpose**: Capture the moving audience
+
+**Key Points**:
+- Packing workflow with checklists
+- Container tracking (QR codes)
+- "Essentials Box" feature
+- Post-move reconciliation
+
+---
+
+### /features/storage
+
+**Purpose**: Capture the storage audience
+
+**Key Points**:
+- Unit structure (zones, shelves)
+- Deposit/retrieve workflows
+- "68% forget contents after 3 months"
+
+---
+
+### /features/insurance
+
+**Purpose**: High-value documentation use case
+
+**Key Points**:
+- One-click PDF reports
+- Photos, values, serial numbers
+- Coverage gap detection
+
+---
+
+### /features/hardware
+
+**Purpose**: Showcase physical-digital integration
+
+**Key Points**:
+- QR code labels, NFC tags
+- Bluetooth trackers (AirTag, Tile)
+- Label printers, offline mode
+
+---
+
+### /download
+
+**Purpose**: App store links and platform guidance
+
+**Structure**:
+- Platform options (iOS, Android, Web)
+- App store badges
+- PWA installation instructions
+
+---
+
+### /about
+
+**Purpose**: Build trust, tell the story
+
+**Key Messages**:
+- Mission: "Your stuff shouldn't stress you out"
+- Solo founder, AI-assisted development
+- Not a VC-funded growth machine
+- Designed for decade-long relationships
+
+---
+
+### /support
+
+**Purpose**: Help existing users
+
+**Structure**:
+- Knowledge base search
+- Popular articles
+- Contact options
+
+---
+
+### /support/faq
+
+**Purpose**: Pre-answer common questions
+
+**Categories**:
+- Getting Started
+- Features & How-To
+- Pricing & Billing
+- Privacy & Security
+
+---
+
+### /security
+
+**Purpose**: Technical trust for power users
+
+**Key Points**:
+- Encryption (at rest and in transit)
+- Authentication methods
+- Infrastructure and compliance
 
 ---
 
