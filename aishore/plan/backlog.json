@@ -1500,7 +1500,7 @@
         "Show 'Complete later' prompt or 'Add another' for batch capture",
         "Drafts page shows items needing completion"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [],
       "acceptanceCriteria": [
         "Quick Add accessible from dashboard in 1 tap",
@@ -1512,10 +1512,11 @@
         "Works offline (syncs when online)",
         "All code passes TypeScript strict mode"
       ],
-      "status": "todo",
-      "readyForSprint": true,
+      "status": "done",
+      "readyForSprint": false,
       "groomedAt": "2026-01-24",
-      "groomingNotes": "CRITICAL: Upgraded to must priority. Core product promise is capture in <10 seconds. Current 15-field form violates Principle 1 (AI Does Tedious Work). This enables the 'Evidence first, metadata second' design philosophy."
+      "groomingNotes": "CRITICAL: Upgraded to must priority. Core product promise is capture in <10 seconds. Current 15-field form violates Principle 1 (AI Does Tedious Work). This enables the 'Evidence first, metadata second' design philosophy.",
+      "completedAt": "2026-01-24T13:44:28-07:00"
     },
     {
       "id": "UX-003",

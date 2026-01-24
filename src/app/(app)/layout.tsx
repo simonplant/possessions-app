@@ -1,6 +1,6 @@
 import { auth } from '@/lib/auth/config';
 import { Navbar } from '@/components/Navbar';
-import { BottomNav } from '@/components/BottomNav';
+import { BottomNavWithQuickAdd } from '@/components/BottomNavWithQuickAdd';
 import { LocalModeGate } from '@/components/LocalModeGate';
 import { LocalModeNavbar } from '@/components/LocalModeNavbar';
 import { SkipLink } from '@/components/SkipLink';
@@ -46,9 +46,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
               {children}
             </main>
 
-            {/* Footer navigation landmark */}
+            {/* Footer navigation landmark - UX-002: Quick Add in bottom nav */}
             <footer role="contentinfo" className="md:hidden">
-              <BottomNav />
+              <BottomNavWithQuickAdd />
             </footer>
           </div>
 

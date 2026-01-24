@@ -1,36 +1,33 @@
 {
-  "sprintId": "sprint-1769286187",
-  "startedAt": "2026-01-24T13:23:07-07:00",
+  "sprintId": "sprint-1769286840",
+  "startedAt": "2026-01-24T13:34:00-07:00",
   "status": "completed",
   "item": {
-    "id": "UX-001",
-    "title": "Guided onboarding wizard - Walk new users through first building, room, and item",
+    "id": "UX-002",
+    "title": "Quick capture mode - Photo + name only, AI fills rest later",
     "sourceBacklog": "backlog.json",
     "steps": [
-      "Create OnboardingWizard component with step navigation",
-      "Step 1: Welcome screen explaining value prop (know what you own, where, worth)",
-      "Step 2: Create first building (home) with simplified form",
-      "Step 3: Add first room/location to building",
-      "Step 4: Capture first item with guided prompts",
-      "Step 5: Success screen showing what they achieved",
-      "Store onboarding completion state in user profile",
-      "Skip option for returning users or those who prefer exploration"
+      "Add 'Quick Add' button to dashboard and bottom nav",
+      "Quick capture opens camera directly (not file picker)",
+      "After photo, show minimal form: name only (AI-suggested)",
+      "Save as DRAFT state with photo and name",
+      "AI processes in background to extract category, value, etc.",
+      "Show 'Complete later' prompt or 'Add another' for batch capture",
+      "Drafts page shows items needing completion"
     ],
     "acceptanceCriteria": [
-      "New users see wizard on first login (not raw dashboard)",
-      "Wizard has clear progress indicator (step 1 of 5)",
-      "Each step is completable in under 30 seconds",
-      "Total wizard time under 3 minutes",
-      "Skip button available but not prominent",
-      "Completing wizard lands user on populated dashboard",
-      "Wizard state persists across page refreshes",
-      "Returning users bypass wizard automatically",
-      "Mobile-optimized layout for all steps",
+      "Quick Add accessible from dashboard in 1 tap",
+      "Camera opens immediately (not file picker dialog)",
+      "Photo + name capture completes in under 15 seconds",
+      "AI analysis runs asynchronously after save",
+      "Draft items clearly marked for completion",
+      "Batch mode allows adding 5+ items rapidly",
+      "Works offline (syncs when online)",
       "All code passes TypeScript strict mode"
     ],
-    "startedAt": "2026-01-24T13:23:07-07:00",
-    "status": "passed",
-    "completedAt": "2026-01-24T13:34:00-07:00"
+    "startedAt": "2026-01-24T13:34:00-07:00",
+    "completedAt": "2026-01-24T13:44:28-07:00",
+    "status": "passed"
   },
-  "completedAt": "2026-01-24T13:34:00-07:00"
+  "completedAt": "2026-01-24T13:44:28-07:00"
 }

@@ -18,9 +18,10 @@ import { OnboardingWizardWrapper } from '@/components/OnboardingWizardWrapper';
 import { DataCurrencyScoreCard } from '@/components/DataCurrencyScoreCard';
 import { DraftsAttentionCard } from '@/components/DraftsAttentionCard';
 import { MoveRemindersSection } from '@/components/MoveRemindersSection';
-import { QuickCaptureWrapper } from '@/components/QuickCaptureWrapper';
+import { QuickAddWrapper } from '@/components/QuickAddWrapper';
 import { SmartAlertsCard } from '@/components/SmartAlertsCard';
 import { AddItemButton } from '@/components/AddItemButton';
+import { QuickAddButtonInline } from '@/components/QuickAddButtonInline';
 import { NewUserWelcome } from '@/components/NewUserWelcome';
 import { FirstItemCaptureCard } from '@/components/FirstItemCaptureCard';
 
@@ -329,6 +330,8 @@ export default async function Dashboard() {
             role="group"
             aria-labelledby="quick-actions-heading"
           >
+            {/* UX-002: Quick Add as primary action - 1 tap to camera */}
+            <QuickAddButtonInline />
             <AddItemButton className="min-h-[44px]" />
             <Button variant="outline" asChild className="min-h-[44px]">
               <Link href="/locations/new?type=home">
@@ -573,8 +576,8 @@ export default async function Dashboard() {
       {/* UX-024: First item capture - shown when user has location but no items */}
       {itemsCount.count === 0 && locationsCount.count > 0 && <FirstItemCaptureCard />}
 
-      {/* AI-CAP-001: One-tap AI capture floating action button */}
-      <QuickCaptureWrapper />
+      {/* UX-002: Quick Add floating action button - photo + name, AI fills rest */}
+      <QuickAddWrapper />
       </div>
     </>
   );
