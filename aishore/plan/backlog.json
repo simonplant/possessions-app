@@ -783,7 +783,7 @@
         "Display and compare quotes",
         "Track quote-to-policy conversions"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "INTEG-002",
         "H1-001",
@@ -804,10 +804,11 @@
         "All code passes TypeScript strict mode without errors",
         "Error handling for API failures with user-friendly messages"
       ],
-      "status": "todo",
-      "readyForSprint": true,
+      "status": "done",
+      "readyForSprint": false,
       "groomedAt": "2026-01-24",
-      "groomingNotes": "DEPRIORITIZE: Per PRODUCT.md Part 12, integrations are 'Post-Scale' revenue. Insurance report (H1-001) is complete - core insurance workflow proven. Integration adds revenue, not core value."
+      "groomingNotes": "DEPRIORITIZE: Per PRODUCT.md Part 12, integrations are 'Post-Scale' revenue. Insurance report (H1-001) is complete - core insurance workflow proven. Integration adds revenue, not core value.",
+      "completedAt": "2026-01-25T00:31:07-07:00"
     },
     {
       "id": "SELL-INT-001",

@@ -64,6 +64,7 @@ import { FullserviceMoverQuoteService } from '@/services/fullservice-mover-quote
 import { AddressChangeChecklistService } from '@/services/address-change-checklist';
 import { MovingInsuranceService } from '@/services/moving-insurance';
 import { StorageFinderService } from '@/services/storage-finder';
+import { HomeInsuranceQuoteService } from '@/services/home-insurance-quote';
 
 /**
  * Service Factory
@@ -339,5 +340,9 @@ export class ServiceFactory {
 
   getStorageFinderService(): StorageFinderService {
     return new StorageFinderService(this.database);
+  }
+
+  getHomeInsuranceQuoteService(): HomeInsuranceQuoteService {
+    return new HomeInsuranceQuoteService(this.database);
   }
 }

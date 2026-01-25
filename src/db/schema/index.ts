@@ -82,4 +82,7 @@ export * from './moving-insurance-quotes';
 // Storage Finder Quotes (STOR-INT-001)
 export * from './storage-finder-quotes';
 
+// Home Insurance Quotes (INS-INT-001)
+export * from './home-insurance-quotes';
+
 export * from './relations';

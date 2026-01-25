@@ -1,6 +1,6 @@
 import { auth } from '@/lib/auth/config';
 import { ServiceFactory } from '@/lib/service-factory';
-import { Shield, AlertTriangle, DollarSign, FileText, TrendingUp } from 'lucide-react';
+import { Shield, AlertTriangle, DollarSign, FileText, TrendingUp, Sparkles } from 'lucide-react';
 import Link from 'next/link';
 import { InsurancePoliciesList } from './InsurancePoliciesList';
 import { CoverageGapsAlert } from './CoverageGapsAlert';
@@ -29,13 +29,22 @@ export default async function InsurancePage() {
           <h1 className="page-title">Insurance</h1>
           <p className="mt-1 text-muted-foreground">Manage policies and track coverage</p>
         </div>
-        <Link
-          href="/insurance/report"
-          className="flex items-center gap-2 px-4 py-2 border text-foreground rounded-lg hover:bg-accent transition-colors font-medium"
-        >
-          <FileText className="w-5 h-5" />
-          Generate Report
-        </Link>
+        <div className="flex gap-2">
+          <Link
+            href="/insurance/quotes"
+            className="flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors font-medium"
+          >
+            <Sparkles className="w-5 h-5" />
+            Get Quotes
+          </Link>
+          <Link
+            href="/insurance/report"
+            className="flex items-center gap-2 px-4 py-2 border text-foreground rounded-lg hover:bg-accent transition-colors font-medium"
+          >
+            <FileText className="w-5 h-5" />
+            Generate Report
+          </Link>
+        </div>
       </div>
 
       {/* Coverage Summary Cards */}

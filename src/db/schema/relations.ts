@@ -23,6 +23,7 @@ import { truckRentalQuotes } from './truck-rental-quotes';
 import { laborQuotes } from './labor-quotes';
 import { fullserviceMoverQuotes } from './fullservice-mover-quotes';
 import { storageFinderQuotes } from './storage-finder-quotes';
+import { homeInsuranceQuotes } from './home-insurance-quotes';
 
 // User relations
 export const usersRelations = relations(users, ({ many }) => ({
@@ -37,6 +38,7 @@ export const usersRelations = relations(users, ({ many }) => ({
   householdActivity: many(householdActivity),
   alerts: many(alerts),
   alertPreferences: many(userAlertPreferences),
+  homeInsuranceQuotes: many(homeInsuranceQuotes),
 }));
 
 // Item relations
@@ -281,6 +283,14 @@ export const resourcePermissionsRelations = relations(resourcePermissions, ({ on
 export const storageFinderQuotesRelations = relations(storageFinderQuotes, ({ one }) => ({
   user: one(users, {
     fields: [storageFinderQuotes.userId],
+    references: [users.id],
+  }),
+}));
+
+// Home Insurance Quotes relations (INS-INT-001)
+export const homeInsuranceQuotesRelations = relations(homeInsuranceQuotes, ({ one }) => ({
+  user: one(users, {
+    fields: [homeInsuranceQuotes.userId],
     references: [users.id],
   }),
 }));

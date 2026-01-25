@@ -1,26 +1,26 @@
 {
-  "sprintId": "sprint-1769324316",
-  "startedAt": "2026-01-24T23:58:36-07:00",
+  "sprintId": "sprint-1769325244",
+  "startedAt": "2026-01-25T00:14:04-07:00",
   "status": "completed",
   "item": {
-    "id": "STOR-INT-001",
-    "title": "Self-storage finder - Find and reserve units",
+    "id": "INS-INT-001",
+    "title": "Home insurance quotes - Use inventory for coverage",
     "sourceBacklog": "backlog.json",
     "steps": [
-      "Integrate storage aggregator API (SpareFoot or similar)",
-      "Calculate unit size from inventory",
-      "Search by location and features",
-      "Display pricing and availability",
-      "Deep link to reservation",
-      "Track reservation conversions"
+      "Integrate insurance quote aggregator",
+      "Generate coverage summary from inventory",
+      "Calculate replacement value total",
+      "Submit for quotes with inventory data",
+      "Display and compare quotes",
+      "Track quote-to-policy conversions"
     ],
     "acceptanceCriteria": [
-      "SpareFoot, Public Storage integration provides quotes",
-      "Unit size recommended from container count",
-      "Prices shown for nearby facilities",
-      "Climate control and features compared",
-      "Deep link to unit reservation",
-      "Reservation conversion tracked",
+      "Insurance quote aggregator integration functional",
+      "Coverage summary generates from inventory values",
+      "Replacement value total calculated accurately",
+      "Quote request submits inventory summary",
+      "Multiple quotes display for comparison",
+      "Quote-to-policy conversion tracked",
       "External API failures are handled with retry and fallback",
       "API keys are stored securely (not in client code)",
       "Rate limits are respected with backoff strategy",
@@ -29,9 +29,9 @@
       "All code passes TypeScript strict mode without errors",
       "Error handling for API failures with user-friendly messages"
     ],
-    "startedAt": "2026-01-24T23:58:36-07:00",
+    "startedAt": "2026-01-25T00:14:04-07:00",
     "status": "passed",
-    "completedAt": "2026-01-25T00:14:04-07:00"
+    "completedAt": "2026-01-25T00:31:07-07:00"
   },
-  "completedAt": "2026-01-25T00:14:04-07:00"
+  "completedAt": "2026-01-25T00:31:07-07:00"
 }
