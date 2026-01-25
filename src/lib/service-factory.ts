@@ -66,6 +66,7 @@ import { MovingInsuranceService } from '@/services/moving-insurance';
 import { StorageFinderService } from '@/services/storage-finder';
 import { HomeInsuranceQuoteService } from '@/services/home-insurance-quote';
 import { TradeInService } from '@/services/trade-in';
+import { AmazonProductService, getAmazonProductService } from '@/services/amazon-product';
 
 /**
  * Service Factory
@@ -349,5 +350,9 @@ export class ServiceFactory {
 
   getTradeInService(): TradeInService {
     return new TradeInService(this.database);
+  }
+
+  getAmazonProductService(): AmazonProductService {
+    return getAmazonProductService(this.database);
   }
 }

@@ -88,4 +88,7 @@ export * from './home-insurance-quotes';
 // Trade-In Offers (SELL-INT-007)
 export * from './trade-in-offers';
 
+// Amazon Products Cache (PROD-INT-002)
+export * from './amazon-products';
+
 export * from './relations';

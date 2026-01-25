@@ -988,7 +988,7 @@
         "Include affiliate tracking",
         "Support 'Buy again' workflow"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "INTEG-002",
         "PROD-INT-001"
@@ -1008,10 +1008,11 @@
         "All code passes TypeScript strict mode without errors",
         "Error handling for API failures with user-friendly messages"
       ],
-      "status": "todo",
-      "readyForSprint": true,
+      "status": "done",
+      "readyForSprint": false,
       "groomedAt": "2026-01-21",
-      "groomingNotes": "Ready for sprint. INTEG-002 and PROD-INT-001 now complete."
+      "groomingNotes": "Ready for sprint. INTEG-002 and PROD-INT-001 now complete.",
+      "completedAt": "2026-01-25T01:03:24-07:00"
     },
     {
       "id": "HW-INT-001",
