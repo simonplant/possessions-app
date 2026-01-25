@@ -12,7 +12,7 @@ import {
   AlertTriangle,
 } from 'lucide-react';
 import Link from 'next/link';
-import type { CoverageGap, MissingDocType, GapRiskLevel } from '@/services/coverage-gap';
+import type { CoverageGap, MissingDocType, GapRiskLevel, DocLevel } from '@/services/coverage-gap';
 
 interface CoverageGapsListProps {
   gaps: CoverageGap[];
@@ -45,8 +45,27 @@ const docIcons: Record<MissingDocType, { icon: typeof Receipt; label: string }> 
   receipt: { icon: Receipt, label: 'Receipt' },
   photo: { icon: Camera, label: 'Photo' },
   serialNumber: { icon: Hash, label: 'Serial #' },
+  purchaseDate: { icon: Receipt, label: 'Purchase Date' },
   insurance: { icon: Shield, label: 'Insurance' },
   appraisal: { icon: Shield, label: 'Appraisal' },
+};
+
+const docLevelBadges: Record<DocLevel, { bg: string; text: string; label: string }> = {
+  complete: {
+    bg: 'bg-green-100 dark:bg-green-900/50',
+    text: 'text-green-700 dark:text-green-300',
+    label: 'Complete',
+  },
+  basic: {
+    bg: 'bg-blue-100 dark:bg-blue-900/50',
+    text: 'text-blue-700 dark:text-blue-300',
+    label: 'Basic',
+  },
+  incomplete: {
+    bg: 'bg-red-100 dark:bg-red-900/50',
+    text: 'text-red-700 dark:text-red-300',
+    label: 'Incomplete',
+  },
 };
 
 export function CoverageGapsList({ gaps }: CoverageGapsListProps) {
@@ -111,6 +130,11 @@ export function CoverageGapsList({ gaps }: CoverageGapsListProps) {
                     <span className={`text-xs px-2 py-0.5 rounded uppercase font-medium ${colors.badge}`}>
                       {gap.riskLevel}
                     </span>
+                    {gap.docLevel && (
+                      <span className={`text-xs px-2 py-0.5 rounded font-medium ${docLevelBadges[gap.docLevel].bg} ${docLevelBadges[gap.docLevel].text}`}>
+                        {docLevelBadges[gap.docLevel].label}
+                      </span>
+                    )}
                   </div>
                   <p className="text-sm text-muted-foreground mt-1">{gap.location}</p>
 

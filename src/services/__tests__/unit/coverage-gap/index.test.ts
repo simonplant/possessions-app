@@ -396,6 +396,7 @@ describe('CoverageGapService', () => {
           category: null,
           images: ['photo.jpg'],
           aiExtractedData: { serialNumber: 'ABC123' },
+          purchaseDate: '2025-01-01', // Has purchase date for full premium docs
           currentLocation: null,
           currentArea: null,
           currentContainer: null,
@@ -413,6 +414,7 @@ describe('CoverageGapService', () => {
           category: null,
           images: [],
           aiExtractedData: null,
+          purchaseDate: null,
           currentLocation: null,
           currentArea: null,
           currentContainer: null,
@@ -424,7 +426,7 @@ describe('CoverageGapService', () => {
 
       const report = await service.getCoverageGaps('user-1');
 
-      // 1 of 2 items has all docs = 50%
+      // 1 of 2 items has all premium docs = 50%
       expect(report.summary.gapClosureRate).toBe(50);
     });
 
@@ -476,6 +478,7 @@ describe('CoverageGapService', () => {
         category: 'Electronics',
         images: [], // No photo
         aiExtractedData: null, // No serial
+        purchaseDate: null, // No purchase date
         currentLocation: { name: 'Home' },
         currentArea: null,
         currentContainer: null,
@@ -487,12 +490,13 @@ describe('CoverageGapService', () => {
       const result = await service.getItemGapDetails('item-1', 'user-1');
 
       expect(result.item).not.toBeNull();
-      expect(result.quickActions).toHaveLength(4); // Receipt, photo, serial, insurance
+      expect(result.quickActions).toHaveLength(5); // Receipt, photo, serial, purchaseDate, insurance
 
       const actionTypes = result.quickActions.map((a) => a.type);
       expect(actionTypes).toContain(MissingDocType.RECEIPT);
       expect(actionTypes).toContain(MissingDocType.PHOTO);
       expect(actionTypes).toContain(MissingDocType.SERIAL_NUMBER);
+      expect(actionTypes).toContain(MissingDocType.PURCHASE_DATE);
       expect(actionTypes).toContain(MissingDocType.INSURANCE);
     });
 
@@ -868,6 +872,7 @@ describe('CoverageGapService', () => {
           category: null,
           images: ['photo.jpg'],
           aiExtractedData: { serialNumber: 'ABC123' },
+          purchaseDate: '2025-01-01', // Has purchase date
           currentLocation: { name: 'Home' },
           currentArea: null,
           currentContainer: null,

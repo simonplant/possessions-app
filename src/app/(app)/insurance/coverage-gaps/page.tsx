@@ -9,6 +9,8 @@ import {
   FileDown,
   TrendingUp,
   AlertCircle,
+  CalendarDays,
+  FileText,
 } from 'lucide-react';
 import Link from 'next/link';
 import { CoverageGapsList } from './CoverageGapsList';
@@ -37,14 +39,59 @@ export default async function CoverageGapsPage() {
             High-value items missing critical documentation
           </p>
         </div>
-        <a
-          href={`/api/insurance/coverage-gap-report/export?format=csv`}
-          download
-          className="flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors font-medium"
-        >
-          <FileDown className="w-5 h-5" />
-          Export Report
-        </a>
+        <div className="flex items-center gap-2">
+          <a
+            href={`/api/insurance/coverage-gap-report/pdf`}
+            download
+            className="flex items-center gap-2 px-4 py-2 border rounded-lg hover:bg-accent/50 transition-colors font-medium"
+          >
+            <FileText className="w-5 h-5" />
+            PDF Checklist
+          </a>
+          <a
+            href={`/api/insurance/coverage-gap-report/export?format=csv`}
+            download
+            className="flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors font-medium"
+          >
+            <FileDown className="w-5 h-5" />
+            Export CSV
+          </a>
+        </div>
+      </div>
+
+      {/* Insurance Readiness Score - Prominent */}
+      <div className="bg-card rounded-lg border p-6">
+        <div className="flex items-center justify-between">
+          <div>
+            <h2 className="text-lg font-semibold">Insurance Readiness Score</h2>
+            <p className="text-sm text-muted-foreground mt-1">
+              Based on documentation completeness across all high-value items
+            </p>
+          </div>
+          <div className="text-right">
+            <p className={`text-4xl font-bold ${
+              summary.insuranceReadinessScore >= 80 ? 'text-green-600' :
+              summary.insuranceReadinessScore >= 50 ? 'text-amber-600' : 'text-red-600'
+            }`}>
+              {summary.insuranceReadinessScore}%
+            </p>
+            <p className="text-sm text-muted-foreground">
+              {summary.insuranceReadinessScore >= 80 ? 'Excellent' :
+               summary.insuranceReadinessScore >= 50 ? 'Needs Improvement' : 'At Risk'}
+            </p>
+          </div>
+        </div>
+        <div className="mt-4">
+          <div className="w-full bg-muted rounded-full h-3">
+            <div
+              className={`h-3 rounded-full transition-all ${
+                summary.insuranceReadinessScore >= 80 ? 'bg-green-500' :
+                summary.insuranceReadinessScore >= 50 ? 'bg-amber-500' : 'bg-red-500'
+              }`}
+              style={{ width: `${Math.min(summary.insuranceReadinessScore, 100)}%` }}
+            />
+          </div>
+        </div>
       </div>
 
       {/* Summary Cards */}
@@ -94,7 +141,7 @@ export default async function CoverageGapsPage() {
         <div className="bg-card rounded-lg border p-6">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-muted-foreground">Gap Closure Rate</p>
+              <p className="text-sm font-medium text-muted-foreground">Fully Documented</p>
               <p className="text-2xl font-bold mt-1">{summary.gapClosureRate}%</p>
             </div>
             <div className="p-3 bg-green-100 dark:bg-green-900/30 rounded-lg">
@@ -115,7 +162,7 @@ export default async function CoverageGapsPage() {
       {/* Missing Documentation Summary */}
       <div className="bg-card rounded-lg border p-6">
         <h2 className="text-lg font-semibold mb-4">Missing Documentation Summary</h2>
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
           <div className="flex items-center gap-3 p-4 bg-muted/50 rounded-lg">
             <Receipt className="w-8 h-8 text-amber-600" />
             <div>
@@ -135,6 +182,13 @@ export default async function CoverageGapsPage() {
             <div>
               <p className="text-2xl font-bold">{summary.itemsNeedingSerialNumbers}</p>
               <p className="text-sm text-muted-foreground">Need Serial #</p>
+            </div>
+          </div>
+          <div className="flex items-center gap-3 p-4 bg-muted/50 rounded-lg">
+            <CalendarDays className="w-8 h-8 text-cyan-600" />
+            <div>
+              <p className="text-2xl font-bold">{summary.itemsNeedingPurchaseDate}</p>
+              <p className="text-sm text-muted-foreground">Need Date</p>
             </div>
           </div>
           <div className="flex items-center gap-3 p-4 bg-muted/50 rounded-lg">

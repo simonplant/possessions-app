@@ -3,6 +3,7 @@ import { insurancePolicies, itemInsurance, items } from '@/db/schema';
 import { eq, and } from 'drizzle-orm';
 import { jsPDF } from 'jspdf';
 import 'jspdf-autotable';
+import { CoverageGapService } from '@/services/coverage-gap';
 
 // Extend jsPDF type for autotable
 declare module 'jspdf' {
@@ -542,6 +543,7 @@ export class InsuranceService {
   /**
    * Generate insurance-ready PDF report with photos, values, and serial numbers
    * PRD Feature: H1-001 Insurance Report
+   * AI-REC-002: Gap scan runs automatically after insurance report generation
    */
   async generateInsurancePDF(options: InsurancePDFOptions): Promise<ArrayBuffer> {
     const { userId, groupBy = 'location' } = options;
@@ -552,6 +554,12 @@ export class InsuranceService {
       categoryFilter: options.categoryFilter,
       minValue: options.minValue,
       policyId: options.policyId,
+    });
+
+    // Get coverage gap data for inclusion in report
+    const coverageGapService = new CoverageGapService(this.db);
+    const gapReport = await coverageGapService.getCoverageGaps(userId, {
+      threshold: options.minValue || 500,
     });
 
     // Create PDF document
@@ -592,7 +600,151 @@ export class InsuranceService {
       doc.setTextColor(0, 0, 0);
     }
 
+    // === GAP REPORT PAGE (AI-REC-002) ===
+    if (gapReport.gaps.length > 0) {
+      doc.addPage();
+      this.generateGapSummaryPage(doc, gapReport, margin, pageWidth);
+    }
+
     return doc.output('arraybuffer');
+  }
+
+  /**
+   * Generate gap summary page for insurance PDF
+   * AI-REC-002: Gap scan runs automatically after insurance report generation
+   */
+  private generateGapSummaryPage(
+    doc: jsPDF,
+    gapReport: {
+      summary: {
+        totalHighValueItems: number;
+        itemsWithGaps: number;
+        totalExposure: number;
+        insuranceReadinessScore: number;
+        itemsNeedingReceipts: number;
+        itemsNeedingPhotos: number;
+        itemsNeedingSerialNumbers: number;
+        itemsNeedingPurchaseDate: number;
+      };
+      gaps: Array<{
+        itemName: string;
+        currentValue: number;
+        missingDocuments: string[];
+        riskLevel: string;
+      }>;
+    },
+    margin: number,
+    _pageWidth: number
+  ): void {
+    let currentY = margin;
+
+    // Title
+    doc.setFontSize(18);
+    doc.setFont('helvetica', 'bold');
+    doc.text('Documentation Gap Report', margin, currentY);
+    currentY += 12;
+
+    // Insurance Readiness Score
+    doc.setFontSize(12);
+    doc.setFont('helvetica', 'bold');
+    const scoreColor = gapReport.summary.insuranceReadinessScore >= 80
+      ? [34, 197, 94]
+      : gapReport.summary.insuranceReadinessScore >= 50
+        ? [234, 179, 8]
+        : [239, 68, 68];
+    doc.text('Insurance Readiness Score: ', margin, currentY);
+    doc.setTextColor(scoreColor[0], scoreColor[1], scoreColor[2]);
+    doc.text(`${gapReport.summary.insuranceReadinessScore}%`, margin + 55, currentY);
+    doc.setTextColor(0, 0, 0);
+    currentY += 12;
+
+    // Summary stats
+    doc.setFontSize(10);
+    doc.setFont('helvetica', 'normal');
+    doc.text(`High-value items: ${gapReport.summary.totalHighValueItems}`, margin, currentY);
+    currentY += 6;
+    doc.text(`Items needing documentation: ${gapReport.summary.itemsWithGaps}`, margin, currentY);
+    currentY += 6;
+    doc.text(`Total exposure: ${this.formatCurrency(gapReport.summary.totalExposure)}`, margin, currentY);
+    currentY += 12;
+
+    // Missing documentation summary
+    doc.setFontSize(11);
+    doc.setFont('helvetica', 'bold');
+    doc.text('Missing Documentation Summary', margin, currentY);
+    currentY += 8;
+
+    const missingData = [
+      ['Receipt/Invoice', gapReport.summary.itemsNeedingReceipts.toString()],
+      ['Photo', gapReport.summary.itemsNeedingPhotos.toString()],
+      ['Serial Number', gapReport.summary.itemsNeedingSerialNumbers.toString()],
+      ['Purchase Date', gapReport.summary.itemsNeedingPurchaseDate.toString()],
+    ];
+
+    doc.autoTable({
+      head: [['Document Type', 'Items Missing']],
+      body: missingData,
+      startY: currentY,
+      margin: { left: margin, right: margin },
+      styles: { fontSize: 9, cellPadding: 3 },
+      headStyles: { fillColor: [59, 130, 246], textColor: [255, 255, 255] },
+      columnStyles: {
+        0: { cellWidth: 60 },
+        1: { cellWidth: 40, halign: 'center' },
+      },
+      theme: 'striped',
+    });
+
+    currentY = doc.lastAutoTable.finalY + 15;
+
+    // Top gaps to address (show first 10)
+    if (gapReport.gaps.length > 0) {
+      doc.setFontSize(11);
+      doc.setFont('helvetica', 'bold');
+      doc.text('Priority Items to Document', margin, currentY);
+      currentY += 8;
+
+      const gapData = gapReport.gaps.slice(0, 10).map((gap) => [
+        gap.itemName,
+        this.formatCurrency(gap.currentValue),
+        gap.riskLevel.toUpperCase(),
+        gap.missingDocuments.join(', '),
+      ]);
+
+      doc.autoTable({
+        head: [['Item', 'Value', 'Risk', 'Missing Docs']],
+        body: gapData,
+        startY: currentY,
+        margin: { left: margin, right: margin },
+        styles: { fontSize: 8, cellPadding: 2 },
+        headStyles: { fillColor: [239, 68, 68], textColor: [255, 255, 255] },
+        columnStyles: {
+          0: { cellWidth: 50 },
+          1: { cellWidth: 25, halign: 'right' },
+          2: { cellWidth: 20, halign: 'center' },
+          3: { cellWidth: 75 },
+        },
+        theme: 'striped',
+      });
+
+      if (gapReport.gaps.length > 10) {
+        const moreY = doc.lastAutoTable.finalY + 5;
+        doc.setFontSize(9);
+        doc.setFont('helvetica', 'italic');
+        doc.setTextColor(100, 100, 100);
+        doc.text(`... and ${gapReport.gaps.length - 10} more items need documentation`, margin, moreY);
+        doc.setTextColor(0, 0, 0);
+      }
+    }
+
+    // Footer note
+    const footerY = doc.internal.pageSize.getHeight() - margin - 10;
+    doc.setFontSize(9);
+    doc.setFont('helvetica', 'italic');
+    doc.setTextColor(100, 100, 100);
+    doc.text('Completing documentation gaps improves your insurance readiness score.', margin, footerY);
+    doc.text('Download the PDF Checklist from the Coverage Gaps page to track progress.', margin, footerY + 5);
+    doc.setTextColor(0, 0, 0);
   }
 
   /**
