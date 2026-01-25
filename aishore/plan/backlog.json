@@ -1301,7 +1301,7 @@
         "Show which container/item has low battery tracker",
         "Link to instructions for battery replacement"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "HW-009",
         "HW-010"
@@ -1318,10 +1318,11 @@
         "All code passes TypeScript strict mode without errors",
         "Unit tests verify battery threshold logic"
       ],
-      "status": "todo",
-      "readyForSprint": true,
+      "status": "done",
+      "readyForSprint": false,
       "groomedAt": "2026-01-24",
-      "groomingNotes": "Ready for sprint. HW-009 and HW-010 now complete."
+      "groomingNotes": "Ready for sprint. HW-009 and HW-010 now complete.",
+      "completedAt": "2026-01-25T02:52:39-07:00"
     },
     {
       "id": "PROMPT-005",

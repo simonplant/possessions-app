@@ -14,10 +14,12 @@ import {
   MovePrepAlertData,
   ValueDepreciationAlertData,
   DataQualityAlertData,
+  TrackerBatteryAlertData,
   containers,
 } from '@/db/schema';
 import { eq, and, or, gt, lt, isNull, inArray, count, desc } from 'drizzle-orm';
 import { DataCurrencyService } from '@/services/data-currency';
+import { TrackerBatteryService } from '@/services/tracker-battery';
 
 /**
  * AI-ASSIST-001: Alert Service
@@ -29,12 +31,15 @@ import { DataCurrencyService } from '@/services/data-currency';
  * - MOVE_PREP: Moving deadline approaching
  * - VALUE_DEPRECIATION: Item values may have changed
  * - DATA_QUALITY: Overall data quality concerns
+ * - TRACKER_BATTERY: Tracker needs battery replacement
  */
 export class AlertService {
   private dataCurrencyService: DataCurrencyService;
+  private trackerBatteryService: TrackerBatteryService;
 
   constructor(private db: Database) {
     this.dataCurrencyService = new DataCurrencyService(db);
+    this.trackerBatteryService = new TrackerBatteryService(db);
   }
 
   // ========================================
@@ -617,6 +622,80 @@ export class AlertService {
   }
 
   /**
+   * Generate tracker battery alerts
+   * Alerts users when linked trackers have low battery (<20%)
+   *
+   * PROMPT-004: Tracker battery alerts
+   */
+  async generateTrackerBatteryAlerts(userId: string): Promise<void> {
+    const prefs = await this.getPreferences(userId);
+    const frequency = prefs.typeFrequencies?.[AlertType.TRACKER_BATTERY] ?? 'REALTIME';
+    if (frequency === 'NEVER') return;
+
+    // Get trackers with low battery that need alerts
+    const lowBatteryTrackers = await this.trackerBatteryService.getLowBatteryTrackers(userId);
+
+    if (lowBatteryTrackers.length === 0) return;
+
+    // Create an alert for each low battery tracker
+    for (const tracker of lowBatteryTrackers) {
+      // Determine severity based on battery level
+      const severity =
+        tracker.batteryLevel !== null && tracker.batteryLevel < 10
+          ? AlertSeverity.URGENT
+          : AlertSeverity.WARNING;
+
+      // Build linked entity description
+      let linkedTo = '';
+      if (tracker.linkedItemName) {
+        linkedTo = ` on ${tracker.linkedItemName}`;
+      } else if (tracker.linkedContainerName) {
+        linkedTo = ` on ${tracker.linkedContainerName}`;
+      }
+
+      // Build message with battery level if available
+      let message: string;
+      if (tracker.batteryLevel !== null) {
+        message = `Battery at ${tracker.batteryLevel}%${linkedTo}. Replace battery to continue tracking.`;
+      } else {
+        message = `Battery is low${linkedTo}. Replace battery soon to continue tracking.`;
+      }
+
+      const alertData: TrackerBatteryAlertData = {
+        trackerId: tracker.trackerId,
+        trackerName: tracker.trackerName,
+        trackerType: tracker.trackerType,
+        batteryLevel: tracker.batteryLevel,
+        batteryStatus: tracker.batteryStatus,
+        linkedItemId: tracker.linkedItemId,
+        linkedItemName: tracker.linkedItemName,
+        linkedContainerId: tracker.linkedContainerId,
+        linkedContainerName: tracker.linkedContainerName,
+        batteryReplacementUrl: tracker.batteryReplacementUrl,
+      };
+
+      // Determine action URL - link to replacement guide if available, else tracker page
+      const actionUrl =
+        tracker.batteryReplacementUrl ?? `/settings/trackers/${tracker.trackerId}`;
+      const actionLabel = tracker.batteryReplacementUrl
+        ? 'Replace battery'
+        : 'View tracker';
+
+      await this.createAlert({
+        userId,
+        alertType: AlertType.TRACKER_BATTERY,
+        severity,
+        title: `Low battery: ${tracker.trackerName}`,
+        message,
+        actionUrl,
+        actionLabel,
+        data: alertData,
+        fingerprint: `tracker-battery-${tracker.trackerId}`,
+      });
+    }
+  }
+
+  /**
    * Generate all alerts for a user
    * Call this periodically or on dashboard load
    */
@@ -635,6 +714,7 @@ export class AlertService {
       this.generateMoveAlerts(userId),
       this.generateValueAlerts(userId),
       this.generateDataQualityAlerts(userId),
+      this.generateTrackerBatteryAlerts(userId),
     ]);
   }
 }

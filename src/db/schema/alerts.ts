@@ -30,6 +30,7 @@ export const AlertType = {
   MOVE_PREP: 'MOVE_PREP',
   VALUE_DEPRECIATION: 'VALUE_DEPRECIATION',
   DATA_QUALITY: 'DATA_QUALITY',
+  TRACKER_BATTERY: 'TRACKER_BATTERY',
 } as const;
 
 export type AlertType = (typeof AlertType)[keyof typeof AlertType];
@@ -97,12 +98,26 @@ export interface DataQualityAlertData {
   duplicateSuspects: number;
 }
 
+export interface TrackerBatteryAlertData {
+  trackerId: string;
+  trackerName: string;
+  trackerType: string;
+  batteryLevel: number | null;
+  batteryStatus: string;
+  linkedItemId: string | null;
+  linkedItemName: string | null;
+  linkedContainerId: string | null;
+  linkedContainerName: string | null;
+  batteryReplacementUrl: string | null;
+}
+
 export type AlertData =
   | VerificationAlertData
   | InsuranceGapAlertData
   | MovePrepAlertData
   | ValueDepreciationAlertData
-  | DataQualityAlertData;
+  | DataQualityAlertData
+  | TrackerBatteryAlertData;
 
 export const alerts = pgTable(
   'alerts',
@@ -184,6 +199,7 @@ export const userAlertPreferences = pgTable(
         MOVE_PREP: 'REALTIME',
         VALUE_DEPRECIATION: 'WEEKLY',
         DATA_QUALITY: 'WEEKLY',
+        TRACKER_BATTERY: 'REALTIME',
       }),
 
     // Push notification settings per type
@@ -196,6 +212,7 @@ export const userAlertPreferences = pgTable(
         MOVE_PREP: true,
         VALUE_DEPRECIATION: false,
         DATA_QUALITY: false,
+        TRACKER_BATTERY: true,
       }),
 
     // High-value item verification settings (PROMPT-002)

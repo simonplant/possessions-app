@@ -76,6 +76,7 @@ import {
   getTrackerMarketplaceService,
 } from '@/services/tracker-marketplace';
 import { SiriShortcutsService } from '@/services/siri-shortcuts';
+import { TrackerBatteryService } from '@/services/tracker-battery';
 
 /**
  * Service Factory
@@ -375,5 +376,9 @@ export class ServiceFactory {
 
   getSiriShortcutsService(): SiriShortcutsService {
     return new SiriShortcutsService(this.database);
+  }
+
+  getTrackerBatteryService(): TrackerBatteryService {
+    return new TrackerBatteryService(this.database);
   }
 }

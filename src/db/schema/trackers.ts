@@ -33,6 +33,35 @@ export const TrackerType = {
 export type TrackerType = (typeof TrackerType)[keyof typeof TrackerType];
 
 /**
+ * Battery Status Categories
+ * Standardized battery levels across tracker types
+ */
+export const BatteryStatus = {
+  /** Battery is healthy (above 50%) */
+  OK: 'ok',
+  /** Battery is getting low (20-50%) */
+  LOW: 'low',
+  /** Battery needs replacement (below 20%) */
+  CRITICAL: 'critical',
+  /** Battery status unknown */
+  UNKNOWN: 'unknown',
+} as const;
+
+export type BatteryStatus = (typeof BatteryStatus)[keyof typeof BatteryStatus];
+
+/**
+ * Battery threshold constants
+ */
+export const BATTERY_THRESHOLD = {
+  /** Below this percentage triggers a low battery alert */
+  LOW: 20,
+  /** Below this percentage is critical */
+  CRITICAL: 10,
+  /** Days before dismissed alert reappears */
+  REAPPEAR_DAYS: 7,
+} as const;
+
+/**
  * Trackers Table
  *
  * Stores Bluetooth Low Energy (BLE) trackers that can be linked to
@@ -81,6 +110,16 @@ export const trackers = pgTable(
     /** When the tracker was last detected */
     lastSeenAt: timestamp('last_seen_at'),
 
+    // Battery status
+    /** Battery level percentage (0-100) or null if unknown */
+    batteryLevel: integer('battery_level'),
+    /** Battery status category */
+    batteryStatus: varchar('battery_status', { length: 20 }).$type<BatteryStatus>(),
+    /** When battery was last checked */
+    batteryLastCheckedAt: timestamp('battery_last_checked_at'),
+    /** When low battery alert was dismissed (reappears after 7 days) */
+    batteryAlertDismissedAt: timestamp('battery_alert_dismissed_at'),
+
     // Additional metadata
     notes: text('notes'),
 
@@ -95,6 +134,7 @@ export const trackers = pgTable(
     itemIdIdx: index('trackers_item_id_idx').on(table.itemId),
     containerIdIdx: index('trackers_container_id_idx').on(table.containerId),
     lastSeenAtIdx: index('trackers_last_seen_at_idx').on(table.lastSeenAt),
+    batteryStatusIdx: index('trackers_battery_status_idx').on(table.batteryStatus),
   })
 );
 

@@ -1,33 +1,33 @@
 {
-  "sprintId": "sprint-1769333228",
-  "startedAt": "2026-01-25T02:27:08-07:00",
+  "sprintId": "sprint-1769334051",
+  "startedAt": "2026-01-25T02:40:51-07:00",
   "status": "completed",
   "item": {
-    "id": "PROMPT-002",
-    "title": "High-value item verification prompts - Periodic check on valuable items",
+    "id": "PROMPT-004",
+    "title": "Tracker battery alerts - Notify when linked trackers need attention",
     "sourceBacklog": "backlog.json",
     "steps": [
-      "Define high-value threshold (configurable, default $500)",
-      "Track last verification date for items above threshold",
-      "Trigger quarterly verification prompts for high-value items",
-      "Show item photo and last known location",
-      "Allow quick confirm, update location, or mark as missing"
+      "Poll tracker battery status via SDK (AirTag/Tile)",
+      "Store last known battery level per tracker",
+      "Trigger alert when battery below 20%",
+      "Show which container/item has low battery tracker",
+      "Link to instructions for battery replacement"
     ],
     "acceptanceCriteria": [
-      "Settings includes high-value threshold configuration (default $500)",
-      "Items above threshold flagged as 'high-value' in database",
-      "Verification prompt appears 90 days after last verification",
-      "Prompt shows item photo, name, value, and last location",
-      "User can confirm with one tap ('Still there')",
-      "User can update location via location picker",
-      "User can mark item as missing (triggers E5 workflow)",
-      "Maximum 3 high-value prompts per week to prevent fatigue",
+      "Battery level retrieved from tracker SDK on app open",
+      "Battery status stored in tracker record (percentage or level)",
+      "Alert triggered when battery drops below 20%",
+      "Alert shows tracker name and linked container/item",
+      "Alert includes link to battery replacement guide",
+      "User can dismiss alert (reappears if battery still low after 7 days)",
+      "Alert appears on home screen and in notifications",
+      "Works for both AirTag and Tile trackers",
       "All code passes TypeScript strict mode without errors",
-      "Unit tests verify threshold filtering and timing logic"
+      "Unit tests verify battery threshold logic"
     ],
-    "startedAt": "2026-01-25T02:27:08-07:00",
-    "completedAt": "2026-01-25T02:40:51-07:00",
-    "status": "passed"
+    "startedAt": "2026-01-25T02:40:51-07:00",
+    "status": "passed",
+    "completedAt": "2026-01-25T02:52:39-07:00"
   },
-  "completedAt": "2026-01-25T02:40:51-07:00"
+  "completedAt": "2026-01-25T02:52:39-07:00"
 }

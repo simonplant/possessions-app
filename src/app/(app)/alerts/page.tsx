@@ -17,6 +17,7 @@ import {
   Truck,
   TrendingDown,
   BarChart3,
+  BatteryLow,
   Settings,
   CheckCircle,
   RefreshCw,
@@ -68,6 +69,7 @@ const alertIcons: Record<AlertType, React.ComponentType<{ className?: string }>>
   MOVE_PREP: Truck,
   VALUE_DEPRECIATION: TrendingDown,
   DATA_QUALITY: BarChart3,
+  TRACKER_BATTERY: BatteryLow,
 };
 
 function getAlertTypeBadge(alertType: AlertType): string {
@@ -82,6 +84,8 @@ function getAlertTypeBadge(alertType: AlertType): string {
       return 'Value';
     case 'DATA_QUALITY':
       return 'Quality';
+    case 'TRACKER_BATTERY':
+      return 'Tracker';
     default:
       return 'Alert';
   }
