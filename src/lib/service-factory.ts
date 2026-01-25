@@ -60,6 +60,7 @@ import { InventoryShareService } from '@/services/inventory-share';
 import { OAuthService } from '@/services/oauth';
 import { TruckRentalQuoteService } from '@/services/truck-rental-quote';
 import { MovingLaborService } from '@/services/moving-labor';
+import { FullserviceMoverQuoteService } from '@/services/fullservice-mover-quote';
 
 /**
  * Service Factory
@@ -319,5 +320,9 @@ export class ServiceFactory {
 
   getMovingLaborService(): MovingLaborService {
     return new MovingLaborService(this.database);
+  }
+
+  getFullserviceMoverQuoteService(): FullserviceMoverQuoteService {
+    return new FullserviceMoverQuoteService(this.database);
   }
 }

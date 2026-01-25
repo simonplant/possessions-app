@@ -1,26 +1,26 @@
 {
-  "sprintId": "sprint-1769320733",
-  "startedAt": "2026-01-24T22:58:53-07:00",
+  "sprintId": "sprint-1769321671",
+  "startedAt": "2026-01-24T23:14:31-07:00",
   "status": "completed",
   "item": {
-    "id": "MOV-INT-002",
-    "title": "Moving labor integration - HireAHelper, Dolly, TaskRabbit",
+    "id": "MOV-INT-003",
+    "title": "Full-service mover quotes - Compare moving companies",
     "sourceBacklog": "backlog.json",
     "steps": [
-      "Integrate HireAHelper API/affiliate",
-      "Integrate Dolly booking",
-      "Integrate TaskRabbit for moving help",
-      "Estimate labor hours from inventory size",
-      "Show helper options in move dashboard",
-      "Deep link to booking with job details"
+      "Integrate moving quote aggregator API",
+      "Generate inventory manifest for quotes",
+      "Support local and long-distance moves",
+      "Display and compare quotes",
+      "Track quote requests and conversions",
+      "Handle follow-up from movers"
     ],
     "acceptanceCriteria": [
-      "HireAHelper, Dolly, TaskRabbit integrations available",
-      "Labor hours estimated from inventory size",
-      "Helper options display in move dashboard",
-      "Deep link includes job details for booking",
-      "Booking conversion tracked",
-      "Labor needed estimates based on item count and weight",
+      "MovingHelper, Unpakt integration provides mover quotes",
+      "Inventory data included in quote request",
+      "Multiple quotes display for comparison",
+      "Company ratings and reviews shown where available",
+      "Deep link to full-service booking",
+      "Conversion tracked through quote-to-booking funnel",
       "External API failures are handled with retry and fallback",
       "API keys are stored securely (not in client code)",
       "Rate limits are respected with backoff strategy",
@@ -29,9 +29,9 @@
       "All code passes TypeScript strict mode without errors",
       "Error handling for API failures with user-friendly messages"
     ],
-    "startedAt": "2026-01-24T22:58:53-07:00",
+    "startedAt": "2026-01-24T23:14:31-07:00",
     "status": "passed",
-    "completedAt": "2026-01-24T23:14:31-07:00"
+    "completedAt": "2026-01-24T23:27:30-07:00"
   },
-  "completedAt": "2026-01-24T23:14:31-07:00"
+  "completedAt": "2026-01-24T23:27:30-07:00"
 }

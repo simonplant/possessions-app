@@ -21,6 +21,7 @@ import { itemShares } from './item-shares';
 import { resourcePermissions } from './resource-permissions';
 import { truckRentalQuotes } from './truck-rental-quotes';
 import { laborQuotes } from './labor-quotes';
+import { fullserviceMoverQuotes } from './fullservice-mover-quotes';
 
 // User relations
 export const usersRelations = relations(users, ({ many }) => ({
@@ -140,6 +141,7 @@ export const movingProjectsRelations = relations(movingProjects, ({ one, many })
   tasks: many(movingTasks),
   truckRentalQuotes: many(truckRentalQuotes),
   laborQuotes: many(laborQuotes),
+  moverQuotes: many(fullserviceMoverQuotes),
 }));
 
 // Truck Rental Quotes relations (MOV-INT-001)
@@ -154,6 +156,14 @@ export const truckRentalQuotesRelations = relations(truckRentalQuotes, ({ one })
 export const laborQuotesRelations = relations(laborQuotes, ({ one }) => ({
   project: one(movingProjects, {
     fields: [laborQuotes.projectId],
+    references: [movingProjects.id],
+  }),
+}));
+
+// Full-Service Mover Quotes relations (MOV-INT-003)
+export const fullserviceMoverQuotesRelations = relations(fullserviceMoverQuotes, ({ one }) => ({
+  project: one(movingProjects, {
+    fields: [fullserviceMoverQuotes.projectId],
     references: [movingProjects.id],
   }),
 }));

@@ -73,4 +73,7 @@ export * from './truck-rental-quotes';
 // Labor Quotes (MOV-INT-002)
 export * from './labor-quotes';
 
+// Full-Service Mover Quotes (MOV-INT-003)
+export * from './fullservice-mover-quotes';
+
 export * from './relations';
