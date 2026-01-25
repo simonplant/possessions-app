@@ -1,1 +1,1 @@
-{"status": "pass", "summary": "HW-INT-001 validated: Printer marketplace with Brother, DYMO, Rollo products, recommendations, supplies, setup guides, troubleshooting, and conversion tracking. 99 tests pass (38 page + 61 service/API tests). Pre-existing db-backup test failures unrelated to this sprint."}
+{"status": "pass", "summary": "HW-INT-002 Bluetooth tracker marketplace validated: 82 tests pass (54 service + 28 component), 91% service coverage, 93% component coverage. All acceptance criteria met."}

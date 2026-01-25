@@ -71,6 +71,10 @@ import {
   PrinterMarketplaceService,
   getPrinterMarketplaceService,
 } from '@/services/printer-marketplace';
+import {
+  TrackerMarketplaceService,
+  getTrackerMarketplaceService,
+} from '@/services/tracker-marketplace';
 
 /**
  * Service Factory
@@ -362,5 +366,9 @@ export class ServiceFactory {
 
   getPrinterMarketplaceService(): PrinterMarketplaceService {
     return getPrinterMarketplaceService(this.database);
+  }
+
+  getTrackerMarketplaceService(): TrackerMarketplaceService {
+    return getTrackerMarketplaceService(this.database);
   }
 }

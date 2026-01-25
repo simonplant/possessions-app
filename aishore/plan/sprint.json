@@ -1,26 +1,26 @@
 {
-  "sprintId": "sprint-1769328204",
-  "startedAt": "2026-01-25T01:03:24-07:00",
+  "sprintId": "sprint-1769329242",
+  "startedAt": "2026-01-25T01:20:42-07:00",
   "status": "completed",
   "item": {
-    "id": "HW-INT-001",
-    "title": "Label printer marketplace - Brother, DYMO, Rollo affiliate",
+    "id": "HW-INT-002",
+    "title": "Bluetooth tracker marketplace - AirTag, Tile affiliate",
     "sourceBacklog": "backlog.json",
     "steps": [
-      "Recommend compatible label printers",
-      "Show printer options with affiliate links",
-      "Include label supply links",
-      "Provide setup guides per printer model",
-      "Track printer purchase conversions",
-      "Support troubleshooting resources"
+      "Recommend trackers for containers",
+      "Show AirTag and Tile options with affiliate links",
+      "Explain use cases in moving/storage",
+      "Provide pairing guides",
+      "Track purchase conversions",
+      "Upsell to premium for tracker features"
     ],
     "acceptanceCriteria": [
-      "Recommended printers shown based on use case",
-      "Affiliate links include for Brother, DYMO, Rollo",
-      "Label supply links provided for consumables",
-      "Setup guides created for each supported printer",
-      "Purchase conversion tracked for analytics",
-      "Troubleshooting resources linked from printer settings",
+      "Tracker recommendations explain use case benefits",
+      "AirTag and Tile products shown with affiliate links",
+      "Moving/storage use cases explained clearly",
+      "Pairing guides provided for each tracker type",
+      "Purchase conversion tracked",
+      "Premium tier upsell mentions advanced tracker features",
       "Feature degrades gracefully when hardware unavailable",
       "Hardware permissions requested with clear purpose explanation",
       "Battery impact is minimized for background operations",
@@ -29,9 +29,9 @@
       "All code passes TypeScript strict mode without errors",
       "Fallback behavior when hardware unavailable"
     ],
-    "startedAt": "2026-01-25T01:03:24-07:00",
-    "completedAt": "2026-01-25T01:20:42-07:00",
-    "status": "passed"
+    "startedAt": "2026-01-25T01:20:42-07:00",
+    "status": "passed",
+    "completedAt": "2026-01-25T01:36:40-07:00"
   },
-  "completedAt": "2026-01-25T01:20:42-07:00"
+  "completedAt": "2026-01-25T01:36:40-07:00"
 }

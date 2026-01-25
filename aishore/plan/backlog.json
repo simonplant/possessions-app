@@ -1070,7 +1070,7 @@
         "Track purchase conversions",
         "Upsell to premium for tracker features"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "INTEG-002",
         "HW-003"
@@ -1090,10 +1090,11 @@
         "All code passes TypeScript strict mode without errors",
         "Fallback behavior when hardware unavailable"
       ],
-      "status": "todo",
-      "readyForSprint": true,
+      "status": "done",
+      "readyForSprint": false,
       "groomedAt": "2026-01-19",
-      "groomingNotes": "Ready for sprint. INTEG-002 and HW-003 now complete."
+      "groomingNotes": "Ready for sprint. INTEG-002 and HW-003 now complete.",
+      "completedAt": "2026-01-25T01:36:40-07:00"
     },
     {
       "id": "AGENT-004",
