@@ -1,1 +1,1 @@
-{"status": "pass", "summary": "MOV-INT-003 validated: Full-service mover quotes with MovingHelper, Unpakt, MovingAPT integration. All 13 acceptance criteria met. Type-check passes, lint passes (warnings only in unrelated files), 35 new tests pass. 8 unrelated test failures in db-backup.test.ts (DEPLOYMENT.md documentation expectations, not MOV-INT-003 related)."}
+{"status": "pass", "summary": "MOV-INT-005: Change of address hub implemented with USPS/DMV/voter links, custom checklist, progress tracking, and 25 passing unit tests"}

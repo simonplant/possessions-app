@@ -61,6 +61,7 @@ import { OAuthService } from '@/services/oauth';
 import { TruckRentalQuoteService } from '@/services/truck-rental-quote';
 import { MovingLaborService } from '@/services/moving-labor';
 import { FullserviceMoverQuoteService } from '@/services/fullservice-mover-quote';
+import { AddressChangeChecklistService } from '@/services/address-change-checklist';
 
 /**
  * Service Factory
@@ -324,5 +325,9 @@ export class ServiceFactory {
 
   getFullserviceMoverQuoteService(): FullserviceMoverQuoteService {
     return new FullserviceMoverQuoteService(this.database);
+  }
+
+  getAddressChangeChecklistService(): AddressChangeChecklistService {
+    return new AddressChangeChecklistService(this.database);
   }
 }

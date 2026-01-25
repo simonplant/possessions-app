@@ -1,26 +1,26 @@
 {
-  "sprintId": "sprint-1769321671",
-  "startedAt": "2026-01-24T23:14:31-07:00",
+  "sprintId": "sprint-1769322450",
+  "startedAt": "2026-01-24T23:27:30-07:00",
   "status": "completed",
   "item": {
-    "id": "MOV-INT-003",
-    "title": "Full-service mover quotes - Compare moving companies",
+    "id": "MOV-INT-005",
+    "title": "Change of address hub - USPS, DMV, voter registration",
     "sourceBacklog": "backlog.json",
     "steps": [
-      "Integrate moving quote aggregator API",
-      "Generate inventory manifest for quotes",
-      "Support local and long-distance moves",
-      "Display and compare quotes",
-      "Track quote requests and conversions",
-      "Handle follow-up from movers"
+      "Create change of address checklist",
+      "Deep link to USPS change of address",
+      "Link to state DMV address update",
+      "Link to voter registration update",
+      "Track completion status",
+      "Reminder notifications for pending changes"
     ],
     "acceptanceCriteria": [
-      "MovingHelper, Unpakt integration provides mover quotes",
-      "Inventory data included in quote request",
-      "Multiple quotes display for comparison",
-      "Company ratings and reviews shown where available",
-      "Deep link to full-service booking",
-      "Conversion tracked through quote-to-booking funnel",
+      "Change of address hub consolidates common address updates",
+      "USPS address change link/guide provided",
+      "DMV notification requirements by state shown",
+      "Voter registration update links provided",
+      "Custom checklist for other address changes",
+      "Progress tracking for completed vs pending changes",
       "External API failures are handled with retry and fallback",
       "API keys are stored securely (not in client code)",
       "Rate limits are respected with backoff strategy",
@@ -29,9 +29,9 @@
       "All code passes TypeScript strict mode without errors",
       "Error handling for API failures with user-friendly messages"
     ],
-    "startedAt": "2026-01-24T23:14:31-07:00",
+    "startedAt": "2026-01-24T23:27:30-07:00",
     "status": "passed",
-    "completedAt": "2026-01-24T23:27:30-07:00"
+    "completedAt": "2026-01-24T23:38:48-07:00"
   },
-  "completedAt": "2026-01-24T23:27:30-07:00"
+  "completedAt": "2026-01-24T23:38:48-07:00"
 }

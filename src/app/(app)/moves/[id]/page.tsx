@@ -14,6 +14,7 @@ import {
   Plus,
   Clock,
   ClipboardList,
+  Mail,
 } from 'lucide-react';
 import { SupplyList } from '@/components/SupplyList';
 import { TruckRentalQuotesCard } from '@/components/TruckRentalQuotesCard';
@@ -148,6 +149,13 @@ export default function MoveDetailPage() {
             </div>
 
             <div className="flex gap-2">
+              <Link
+                href={`/moves/${params.id}/address-changes`}
+                className="flex items-center gap-2 px-4 py-2 bg-blue-100 text-blue-800 rounded-lg hover:bg-blue-200 transition-colors text-sm font-medium"
+              >
+                <Mail className="w-4 h-4" />
+                Address Changes
+              </Link>
               <Link
                 href={`/moves/${params.id}/move-day`}
                 className="flex items-center gap-2 px-4 py-2 bg-amber-100 text-amber-800 rounded-lg hover:bg-amber-200 transition-colors text-sm font-medium"
