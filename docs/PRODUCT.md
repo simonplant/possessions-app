@@ -1,7 +1,7 @@
 # Possessions.app — Product Specification
 
-**Version**: 1.5
-**Last Updated**: 2026-01-23
+**Version**: 1.6
+**Last Updated**: 2026-01-25
 **Status**: Canonical Source of Truth  
 **Filename**: `PRODUCT.md`  
 **Purpose**: Foundation document for product design, development planning, user stories, and go-to-market
@@ -956,8 +956,10 @@ User
 | BackupService       | Local backup/restore with merge options           |
 | LoanService         | Lending tracking and reminders                    |
 | ExportService       | CSV, PDF, JSON generation                         |
+| InventoryTemplateService | Life stage cohort templates (180 curated items) |
+| CoverageGapService  | Insurance documentation gap analysis              |
 
-**Total: 54 services** (see CLAUDE.md for complete list)
+**Total: 76 services** (see CLAUDE.md for complete list)
 
 ## API & Agent Layer
 

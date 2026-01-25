@@ -31,15 +31,15 @@ AI-first items are in `aishore/plan/backlog.json` (items prefixed with `AI-`).
 
 ---
 
-## 📊 Current State (2026-01-24)
+## 📊 Current State (2026-01-25)
 
 ### Completed Features
 
 ✅ **Core Schema**: locations → areas → containers → items with history tracking
 ✅ **Moving Workflow**: Project and task management for moves
-✅ **API Layer**: 176 RESTful endpoints with authentication
-✅ **UI Pages**: 48 pages covering inventory, analytics, insurance, and workflows
-✅ **Components**: 61 custom components including scanning, capture, and workflow UIs
+✅ **API Layer**: 272 RESTful endpoints with authentication
+✅ **UI Pages**: 63 pages covering inventory, analytics, insurance, and workflows
+✅ **Components**: 88 custom components including scanning, capture, and workflow UIs
 ✅ **QR/Barcode/NFC Scanning**: Multiple identification methods for containers and items
 ✅ **NFC Tag Writing**: Write container IDs to NFC tags (NfcWriteButton)
 ✅ **Bluetooth Label Printing**: BLE label printer support for Brother/DYMO (BlePrintButton)
@@ -64,6 +64,12 @@ AI-first items are in `aishore/plan/backlog.json` (items prefixed with `AI-`).
 ✅ **Local Backup/Restore**: Full data backup to device with restore and merge options
 ✅ **AI-First Onboarding**: Homepage Quick Capture prominence (FirstItemCaptureCard)
 ✅ **GCP Deployment**: Cloud Run, Cloud SQL, GCS storage, automated CI/CD pipeline
+✅ **Inventory Templates**: Life stage cohorts (college, first apartment, family, downsizing)
+✅ **AI Insurance Gap Detection**: High-value item documentation analysis
+✅ **Moving Integrations**: 8 workflow integrations (MOV-INT-001 through MOV-INT-008)
+✅ **Hardware Integrations**: Enhanced Bluetooth and NFC support (HW-INT-001/002)
+✅ **Accessibility**: WCAG compliance improvements (A11-004, A11-005)
+✅ **AI Prompts**: Enhanced vision and chat prompts (PROMPT-002/004/005)
 
 ### Tech Stack
 
@@ -97,7 +103,7 @@ InsurancePolicy → PolicyItem
 Item → Valuation (history)
 ```
 
-### Tables (27 schema files)
+### Tables (38 schema files)
 
 **Core Inventory:**
 - **users** - User accounts, authentication, and subscription info
@@ -133,6 +139,9 @@ Item → Valuation (history)
 - **search_index** - Full-text search indexing
 - **ai_analytics** - AI-powered analytics data
 
+**Templates:**
+- **inventory_templates** - Life stage cohort templates with curated items
+
 **ORM:**
 - **relations** - Drizzle ORM relation definitions
 
@@ -158,7 +167,7 @@ Item → Valuation (history)
 
 ### Service Layer (`src/services/`)
 
-Services handle all business logic (54 services):
+Services handle all business logic (76 services):
 
 **Core Inventory:**
 - **InventoryService** - Locations, areas, containers, items CRUD
@@ -177,6 +186,8 @@ Services handle all business logic (54 services):
 - **AiAnalyticsService** - AI-powered analytics
 - **LocationSuggestionService** - Smart location recommendations
 - **ItemTemplateService** - AI-suggested item templates
+- **InventoryTemplateService** - Life stage cohort templates (180 curated items)
+- **CoverageGapService** - Insurance documentation gap analysis
 
 **Search & Data Quality:**
 - **SearchService** - Full-text and semantic search
@@ -244,7 +255,7 @@ const service = factory.getInventoryService();
 
 ### Service Statistics
 
-- **54 services** in `src/services/`
+- **76 services** in `src/services/`
 - **Largest**: SyncService, InventoryService, CorrectionService
 - Services accessed via ServiceFactory
 
@@ -256,7 +267,7 @@ const service = factory.getInventoryService();
 
 ### API Routes (`src/app/api/`)
 
-Next.js API routes act as API Gateway with 176 endpoints:
+Next.js API routes act as API Gateway with 272 endpoints:
 
 - Authentication via NextAuth
 - Request validation via middleware
@@ -344,6 +355,11 @@ Next.js API routes act as API Gateway with 176 endpoints:
 
 - `/api/search` - Full-text search
 - `/api/search/index`, `/stats` - Search index management
+
+**Inventory Templates:**
+
+- `/api/inventory-templates` - List/search templates
+- `/api/inventory-templates/[cohort]` - Get cohort template, track usage
 
 **Public API (v1):**
 
@@ -837,9 +853,9 @@ src/
 ├── hooks/
 │   └── usePWAInstall.ts    # PWA install prompt hook
 ├── db/
-│   ├── schema/             # Drizzle schema (27 files)
+│   ├── schema/             # Drizzle schema (38 files)
 │   └── client.ts           # Database client
-├── services/               # Business logic (54 services)
+├── services/               # Business logic (76 services)
 │   ├── inventory/          # Core CRUD operations
 │   ├── history/            # Event logging
 │   ├── moving/             # Moving workflow
@@ -879,6 +895,8 @@ src/
 │   ├── integration/        # Third-party integrations
 │   ├── export/             # Data export
 │   ├── pdf-report/         # PDF generation
+│   ├── inventory-template/ # Life stage cohort templates
+│   ├── coverage-gap/       # Insurance documentation gaps
 │   └── seed/               # Database seeding
 └── lib/
     ├── queue/              # BullMQ infrastructure

@@ -126,7 +126,7 @@ Your data. Your rules. Forever.
 | Styling | Tailwind CSS 4, shadcn/ui |
 | Native | Capacitor (iOS/Android), PWA |
 
-**Scale**: 54 services, 176 API endpoints, 61 components, 48 pages, ~4800 tests
+**Scale**: 76 services, 272 API endpoints, 88 components, 63 pages, ~4800 tests
 
 ---
 
@@ -206,10 +206,10 @@ See [aishore/README.md](./aishore/README.md) for details.
 
 ```
 src/
-├── app/           # Next.js pages (48) and API routes (176)
-├── components/    # React components (16 shadcn/ui + 61 custom)
-├── services/      # Business logic (54 services)
-├── db/            # Database schema (27 tables)
+├── app/           # Next.js pages (63) and API routes (272)
+├── components/    # React components (16 shadcn/ui + 88 custom)
+├── services/      # Business logic (76 services)
+├── db/            # Database schema (38 tables)
 └── lib/           # Utilities, middleware, queues
 
 aishore/           # AI sprint orchestration
@@ -230,6 +230,10 @@ docs/              # Product and architecture documentation
 - Bluetooth label printing
 - Local backup/restore
 - Native apps (iOS/Android)
+- Inventory templates (life stage cohorts)
+- AI insurance gap detection
+- Enhanced moving workflow integrations
+- Accessibility improvements (WCAG)
 
 ### In Progress
 - AirTag/Tile SDK integration
