@@ -58,6 +58,7 @@ import { TileService } from '@/services/tile';
 import { PackingPlanService } from '@/services/packing-plan';
 import { InventoryShareService } from '@/services/inventory-share';
 import { OAuthService } from '@/services/oauth';
+import { TruckRentalQuoteService } from '@/services/truck-rental-quote';
 
 /**
  * Service Factory
@@ -309,5 +310,9 @@ export class ServiceFactory {
 
   getOAuthService(): OAuthService {
     return new OAuthService(this.database);
+  }
+
+  getTruckRentalQuoteService(): TruckRentalQuoteService {
+    return new TruckRentalQuoteService(this.database);
   }
 }

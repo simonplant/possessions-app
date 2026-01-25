@@ -67,4 +67,7 @@ export * from './oauth';
 // Inventory Shares (I2-001)
 export * from './inventory-shares';
 
+// Truck Rental Quotes (MOV-INT-001)
+export * from './truck-rental-quotes';
+
 export * from './relations';

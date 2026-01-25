@@ -536,7 +536,7 @@
         "Show comparative quotes in move dashboard",
         "Deep link to booking with pre-filled dates/locations"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "INTEG-002",
         "WF-001"
@@ -556,10 +556,11 @@
         "All code passes TypeScript strict mode without errors",
         "Error handling for API failures with user-friendly messages"
       ],
-      "status": "todo",
-      "readyForSprint": true,
+      "status": "done",
+      "readyForSprint": false,
       "groomedAt": "2026-01-24",
-      "groomingNotes": "DEPRIORITIZE: Per PRODUCT.md Part 12, integrations are 'Post-Scale' revenue. Core UX (UX-001, UX-002) should be prioritized first. This item should not be selected until onboarding and capture UX are excellent."
+      "groomingNotes": "DEPRIORITIZE: Per PRODUCT.md Part 12, integrations are 'Post-Scale' revenue. Core UX (UX-001, UX-002) should be prioritized first. This item should not be selected until onboarding and capture UX are excellent.",
+      "completedAt": "2026-01-24T22:58:53-07:00"
     },
     {
       "id": "MOV-INT-002",

@@ -1,39 +1,37 @@
 {
-  "sprintId": "sprint-1769297674",
-  "startedAt": "2026-01-24T16:34:34-07:00",
+  "sprintId": "sprint-1769320010",
+  "startedAt": "2026-01-24T22:46:50-07:00",
   "status": "completed",
   "item": {
-    "id": "INT-005",
-    "title": "OAuth provider - Third-party agent authorization",
+    "id": "MOV-INT-001",
+    "title": "Truck rental integration - U-Haul, Penske, Budget quotes",
     "sourceBacklog": "backlog.json",
     "steps": [
-      "Implement OAuth 2.0 authorization server",
-      "Create consent screen for agent permissions",
-      "Support scoped access (read-only, full)",
-      "Issue and manage access tokens",
-      "Implement token refresh flow",
-      "Log all OAuth grants"
+      "Integrate U-Haul affiliate API",
+      "Integrate Penske affiliate program",
+      "Integrate Budget truck affiliate",
+      "Calculate truck size from box count",
+      "Show comparative quotes in move dashboard",
+      "Deep link to booking with pre-filled dates/locations"
     ],
     "acceptanceCriteria": [
-      "OAuth 2.0 authorization server implemented",
-      "Consent screen shows requested permissions clearly",
-      "Scoped access supports read-only and full access",
-      "Access tokens issue on successful authorization",
-      "Token refresh flow extends access without re-auth",
-      "All OAuth grants logged for security audit",
+      "U-Haul affiliate API integrated for quotes",
+      "Penske and Budget affiliates provide competitive options",
+      "Truck size recommended from container count estimate",
+      "Quotes display in move project dashboard",
+      "Deep link pre-fills dates and locations for booking",
+      "Booking conversion tracked",
       "External API failures are handled with retry and fallback",
       "API keys are stored securely (not in client code)",
       "Rate limits are respected with backoff strategy",
-      "Passwords are never logged or exposed in error messages",
-      "Session tokens expire after 24 hours of inactivity",
       "Unit test coverage meets minimum 80% for new code",
       "External API calls mocked in unit tests",
       "All code passes TypeScript strict mode without errors",
       "Error handling for API failures with user-friendly messages"
     ],
-    "startedAt": "2026-01-24T16:34:34-07:00",
+    "startedAt": "2026-01-24T22:46:50-07:00",
     "status": "passed",
-    "completedAt": "2026-01-24T16:44:47-07:00"
+    "completedAt": "2026-01-24T22:58:53-07:00"
   },
-  "completedAt": "2026-01-24T16:44:47-07:00"
+  "completedAt": "2026-01-24T22:58:53-07:00"
 }

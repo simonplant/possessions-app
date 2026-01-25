@@ -16,6 +16,7 @@ import {
   ClipboardList,
 } from 'lucide-react';
 import { SupplyList } from '@/components/SupplyList';
+import { TruckRentalQuotesCard } from '@/components/TruckRentalQuotesCard';
 
 type MovingProject = {
   id: string;
@@ -230,6 +231,9 @@ export default function MoveDetailPage() {
                 <p className="text-muted-foreground whitespace-pre-wrap">{project.description}</p>
               </div>
             )}
+
+            {/* Truck Rental Quotes */}
+            <TruckRentalQuotesCard projectId={project.id} moveDate={project.moveDate} />
 
             {/* Supply List */}
             <SupplyList projectId={project.id} />
