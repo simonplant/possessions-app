@@ -1,37 +1,37 @@
 {
-  "sprintId": "sprint-1769329242",
-  "startedAt": "2026-01-25T01:20:42-07:00",
+  "sprintId": "sprint-1769330200",
+  "startedAt": "2026-01-25T01:36:40-07:00",
   "status": "completed",
   "item": {
-    "id": "HW-INT-002",
-    "title": "Bluetooth tracker marketplace - AirTag, Tile affiliate",
+    "id": "AGENT-004",
+    "title": "Siri Shortcuts - iOS automation integration",
     "sourceBacklog": "backlog.json",
     "steps": [
-      "Recommend trackers for containers",
-      "Show AirTag and Tile options with affiliate links",
-      "Explain use cases in moving/storage",
-      "Provide pairing guides",
-      "Track purchase conversions",
-      "Upsell to premium for tracker features"
+      "Implement Siri Shortcuts intents",
+      "Support 'Where is X?' shortcut",
+      "Support 'What's in my storage?' shortcut",
+      "Enable custom shortcut creation",
+      "Integrate with iOS Shortcuts app",
+      "Document shortcut capabilities"
     ],
     "acceptanceCriteria": [
-      "Tracker recommendations explain use case benefits",
-      "AirTag and Tile products shown with affiliate links",
-      "Moving/storage use cases explained clearly",
-      "Pairing guides provided for each tracker type",
-      "Purchase conversion tracked",
-      "Premium tier upsell mentions advanced tracker features",
-      "Feature degrades gracefully when hardware unavailable",
-      "Hardware permissions requested with clear purpose explanation",
-      "Battery impact is minimized for background operations",
+      "Siri Shortcuts intents implemented",
+      "'Where is X?' shortcut returns item location",
+      "'What's in my storage?' shortcut summarizes storage contents",
+      "Custom shortcuts can be created by user",
+      "Shortcuts app integration functional",
+      "Shortcut capabilities documented for users",
+      "External API failures are handled with retry and fallback",
+      "API keys are stored securely (not in client code)",
+      "Rate limits are respected with backoff strategy",
       "Unit test coverage meets minimum 80% for new code",
-      "Hardware APIs mocked in unit tests",
+      "External API calls mocked in unit tests",
       "All code passes TypeScript strict mode without errors",
-      "Fallback behavior when hardware unavailable"
+      "Error handling for API failures with user-friendly messages"
     ],
-    "startedAt": "2026-01-25T01:20:42-07:00",
+    "startedAt": "2026-01-25T01:36:40-07:00",
     "status": "passed",
-    "completedAt": "2026-01-25T01:36:40-07:00"
+    "completedAt": "2026-01-25T01:50:58-07:00"
   },
-  "completedAt": "2026-01-25T01:36:40-07:00"
+  "completedAt": "2026-01-25T01:50:58-07:00"
 }

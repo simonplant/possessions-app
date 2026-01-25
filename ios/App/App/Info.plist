@@ -79,5 +79,17 @@
         <integer>1</integer>
         <integer>2</integer>
     </array>
+    <!-- Siri usage description -->
+    <key>NSSiriUsageDescription</key>
+    <string>Possessions uses Siri to help you find items with voice commands like "Where is my passport?"</string>
+    <!-- Siri Shortcuts support -->
+    <key>NSUserActivityTypes</key>
+    <array>
+        <string>app.possessions.inventory.find_item</string>
+        <string>app.possessions.inventory.storage_summary</string>
+        <string>app.possessions.inventory.location_summary</string>
+        <string>app.possessions.inventory.quick_capture</string>
+        <string>app.possessions.inventory.recent_items</string>
+    </array>
 </dict>
 </plist>

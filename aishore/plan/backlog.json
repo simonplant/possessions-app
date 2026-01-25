@@ -1111,7 +1111,7 @@
         "Integrate with iOS Shortcuts app",
         "Document shortcut capabilities"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "HW-002",
         "INT-001"
@@ -1131,10 +1131,11 @@
         "All code passes TypeScript strict mode without errors",
         "Error handling for API failures with user-friendly messages"
       ],
-      "status": "todo",
-      "readyForSprint": true,
+      "status": "done",
+      "readyForSprint": false,
       "groomedAt": "2026-01-19",
-      "groomingNotes": "Ready for sprint. HW-002 and INT-001 now complete."
+      "groomingNotes": "Ready for sprint. HW-002 and INT-001 now complete.",
+      "completedAt": "2026-01-25T01:50:58-07:00"
     },
     {
       "id": "INTEG-003",
