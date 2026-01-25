@@ -742,7 +742,7 @@
         "Deep link to reservation",
         "Track reservation conversions"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "INTEG-002",
         "WF-009"
@@ -762,10 +762,11 @@
         "All code passes TypeScript strict mode without errors",
         "Error handling for API failures with user-friendly messages"
       ],
-      "status": "todo",
-      "readyForSprint": true,
+      "status": "done",
+      "readyForSprint": false,
       "groomedAt": "2026-01-24",
-      "groomingNotes": "DEPRIORITIZE: Per PRODUCT.md Part 12, integrations are 'Post-Scale' revenue. Storage workflow (G1-G5) should be proven first before adding finder integration."
+      "groomingNotes": "DEPRIORITIZE: Per PRODUCT.md Part 12, integrations are 'Post-Scale' revenue. Storage workflow (G1-G5) should be proven first before adding finder integration.",
+      "completedAt": "2026-01-25T00:14:04-07:00"
     },
     {
       "id": "INS-INT-001",

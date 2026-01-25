@@ -79,4 +79,7 @@ export * from './fullservice-mover-quotes';
 // Moving Insurance Quotes (MOV-INT-008)
 export * from './moving-insurance-quotes';
 
+// Storage Finder Quotes (STOR-INT-001)
+export * from './storage-finder-quotes';
+
 export * from './relations';

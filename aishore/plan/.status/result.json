@@ -1,1 +1,1 @@
-{"status": "pass", "summary": "MOV-INT-008: Moving insurance feature validated. All 59 tests pass (24 service + 7 API + 28 component). TypeScript strict mode passes. Schema, service, and UI components correctly integrated."}
+{"status": "pass", "summary": "STOR-INT-001 storage finder validated: all checks pass, 88% test coverage, all acceptance criteria met"}

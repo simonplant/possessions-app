@@ -1,26 +1,26 @@
 {
-  "sprintId": "sprint-1769323128",
-  "startedAt": "2026-01-24T23:38:48-07:00",
+  "sprintId": "sprint-1769324316",
+  "startedAt": "2026-01-24T23:58:36-07:00",
   "status": "completed",
   "item": {
-    "id": "MOV-INT-008",
-    "title": "Moving insurance - Transit coverage for valuables",
+    "id": "STOR-INT-001",
+    "title": "Self-storage finder - Find and reserve units",
     "sourceBacklog": "backlog.json",
     "steps": [
-      "Calculate coverage needs from inventory value",
-      "Integrate moving insurance providers",
-      "Show coverage options and pricing",
-      "Generate insured items list",
-      "Deep link to purchase coverage",
-      "Provide certificate for movers"
+      "Integrate storage aggregator API (SpareFoot or similar)",
+      "Calculate unit size from inventory",
+      "Search by location and features",
+      "Display pricing and availability",
+      "Deep link to reservation",
+      "Track reservation conversions"
     ],
     "acceptanceCriteria": [
-      "Moving insurance options for high-value items",
-      "Coverage estimation based on inventory value",
-      "Transit insurance providers integrated",
-      "Policy purchase deep linked",
-      "Coverage documentation stored in move project",
-      "Claim process guidance provided",
+      "SpareFoot, Public Storage integration provides quotes",
+      "Unit size recommended from container count",
+      "Prices shown for nearby facilities",
+      "Climate control and features compared",
+      "Deep link to unit reservation",
+      "Reservation conversion tracked",
       "External API failures are handled with retry and fallback",
       "API keys are stored securely (not in client code)",
       "Rate limits are respected with backoff strategy",
@@ -29,9 +29,9 @@
       "All code passes TypeScript strict mode without errors",
       "Error handling for API failures with user-friendly messages"
     ],
-    "startedAt": "2026-01-24T23:38:48-07:00",
+    "startedAt": "2026-01-24T23:58:36-07:00",
     "status": "passed",
-    "completedAt": "2026-01-24T23:58:36-07:00"
+    "completedAt": "2026-01-25T00:14:04-07:00"
   },
-  "completedAt": "2026-01-24T23:58:36-07:00"
+  "completedAt": "2026-01-25T00:14:04-07:00"
 }

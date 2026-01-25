@@ -63,6 +63,7 @@ import { MovingLaborService } from '@/services/moving-labor';
 import { FullserviceMoverQuoteService } from '@/services/fullservice-mover-quote';
 import { AddressChangeChecklistService } from '@/services/address-change-checklist';
 import { MovingInsuranceService } from '@/services/moving-insurance';
+import { StorageFinderService } from '@/services/storage-finder';
 
 /**
  * Service Factory
@@ -334,5 +335,9 @@ export class ServiceFactory {
 
   getMovingInsuranceService(): MovingInsuranceService {
     return new MovingInsuranceService(this.database);
+  }
+
+  getStorageFinderService(): StorageFinderService {
+    return new StorageFinderService(this.database);
   }
 }

@@ -22,6 +22,7 @@ import { resourcePermissions } from './resource-permissions';
 import { truckRentalQuotes } from './truck-rental-quotes';
 import { laborQuotes } from './labor-quotes';
 import { fullserviceMoverQuotes } from './fullservice-mover-quotes';
+import { storageFinderQuotes } from './storage-finder-quotes';
 
 // User relations
 export const usersRelations = relations(users, ({ many }) => ({
@@ -273,5 +274,13 @@ export const resourcePermissionsRelations = relations(resourcePermissions, ({ on
     fields: [resourcePermissions.grantedByUserId],
     references: [users.id],
     relationName: 'permissionGrantedBy',
+  }),
+}));
+
+// Storage Finder Quotes relations (STOR-INT-001)
+export const storageFinderQuotesRelations = relations(storageFinderQuotes, ({ one }) => ({
+  user: one(users, {
+    fields: [storageFinderQuotes.userId],
+    references: [users.id],
   }),
 }));
