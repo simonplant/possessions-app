@@ -29,6 +29,7 @@ import {
   Users,
   Printer,
   Type,
+  ClipboardCheck,
 } from 'lucide-react';
 import Link from 'next/link';
 import { useSession, signOut } from 'next-auth/react';
@@ -618,6 +619,34 @@ export default function SettingsPage() {
             <Link href="/settings/sharing" aria-label="Manage sharing and permissions">
               <Users className="h-4 w-4 mr-2" />
               Manage Sharing
+            </Link>
+          </Button>
+        </CardContent>
+      </Card>
+
+      {/* High-Value Verification Settings - PROMPT-002 */}
+      <Card>
+        <CardHeader>
+          <div className="flex items-center gap-3">
+            <ClipboardCheck className="h-5 w-5 text-primary" />
+            <div>
+              <CardTitle>High-Value Item Verification</CardTitle>
+              <CardDescription>
+                Configure periodic verification prompts for valuable items
+              </CardDescription>
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <p className="text-sm text-muted-foreground">
+            Set a value threshold to identify high-value items and receive quarterly reminders to
+            verify they&apos;re still where you expect them to be.
+          </p>
+
+          <Button variant="outline" className="w-full sm:w-auto min-h-[44px]" asChild>
+            <Link href="/settings/verification" aria-label="Configure verification settings">
+              <ClipboardCheck className="h-4 w-4 mr-2" />
+              Verification Settings
             </Link>
           </Button>
         </CardContent>

@@ -198,6 +198,12 @@ export const userAlertPreferences = pgTable(
         DATA_QUALITY: false,
       }),
 
+    // High-value item verification settings (PROMPT-002)
+    highValueThreshold: integer('high_value_threshold').notNull().default(500), // Default $500
+    highValueMaxPromptsPerWeek: integer('high_value_max_prompts_per_week')
+      .notNull()
+      .default(3), // Prevent fatigue
+
     // Timestamps
     createdAt: timestamp('created_at').defaultNow().notNull(),
     updatedAt: timestamp('updated_at').defaultNow().notNull(),

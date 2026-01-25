@@ -1,33 +1,33 @@
 {
-  "sprintId": "sprint-1769332695",
-  "startedAt": "2026-01-25T02:18:15-07:00",
+  "sprintId": "sprint-1769333228",
+  "startedAt": "2026-01-25T02:27:08-07:00",
   "status": "completed",
   "item": {
-    "id": "A11-005",
-    "title": "Text sizing options - User-controlled font scaling",
+    "id": "PROMPT-002",
+    "title": "High-value item verification prompts - Periodic check on valuable items",
     "sourceBacklog": "backlog.json",
     "steps": [
-      "Use relative units (rem) for all font sizes",
-      "Add font size preference in settings (small, medium, large, x-large)",
-      "Store preference in user settings",
-      "Apply preference via CSS custom property",
-      "Ensure layouts don't break at larger sizes",
-      "Respect browser/OS font size preferences"
+      "Define high-value threshold (configurable, default $500)",
+      "Track last verification date for items above threshold",
+      "Trigger quarterly verification prompts for high-value items",
+      "Show item photo and last known location",
+      "Allow quick confirm, update location, or mark as missing"
     ],
     "acceptanceCriteria": [
-      "All font sizes defined in rem units, not px",
-      "Settings includes font size selector with 4 options",
-      "Font size preference persists across sessions",
-      "Large and x-large sizes increase base font by 125% and 150%",
-      "All layouts remain usable at x-large font size (no overflow/clipping)",
-      "App respects browser font size settings when no preference set",
-      "Touch targets remain minimum 44px at all font sizes",
+      "Settings includes high-value threshold configuration (default $500)",
+      "Items above threshold flagged as 'high-value' in database",
+      "Verification prompt appears 90 days after last verification",
+      "Prompt shows item photo, name, value, and last location",
+      "User can confirm with one tap ('Still there')",
+      "User can update location via location picker",
+      "User can mark item as missing (triggers E5 workflow)",
+      "Maximum 3 high-value prompts per week to prevent fatigue",
       "All code passes TypeScript strict mode without errors",
-      "Visual regression tests capture layouts at all font sizes"
+      "Unit tests verify threshold filtering and timing logic"
     ],
-    "startedAt": "2026-01-25T02:18:15-07:00",
-    "status": "passed",
-    "completedAt": "2026-01-25T02:27:08-07:00"
+    "startedAt": "2026-01-25T02:27:08-07:00",
+    "completedAt": "2026-01-25T02:40:51-07:00",
+    "status": "passed"
   },
-  "completedAt": "2026-01-25T02:27:08-07:00"
+  "completedAt": "2026-01-25T02:40:51-07:00"
 }
