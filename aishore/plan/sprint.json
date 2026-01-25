@@ -1,32 +1,32 @@
 {
-  "sprintId": "sprint-1769334759",
-  "startedAt": "2026-01-25T02:52:39-07:00",
+  "sprintId": "sprint-1769335402",
+  "startedAt": "2026-01-25T03:03:22-07:00",
   "status": "completed",
   "item": {
-    "id": "PROMPT-005",
-    "title": "Prompt frequency settings - User control over notification cadence",
+    "id": "CURRENCY-002",
+    "title": "Data currency dashboard - Visual display of inventory freshness",
     "sourceBacklog": "backlog.json",
     "steps": [
-      "Add prompt preferences section to settings",
-      "Allow per-prompt-type enable/disable toggles",
-      "Add frequency options (aggressive, balanced, minimal)",
-      "Implement daily prompt limit based on frequency",
-      "Add 'quiet hours' for prompt timing"
+      "Create dashboard widget showing overall score",
+      "Add chart showing score trend over time",
+      "Show breakdown by location/category",
+      "Highlight items most in need of verification",
+      "Add 'Start verification' quick action"
     ],
     "acceptanceCriteria": [
-      "Settings includes 'Notifications & Prompts' section",
-      "Each prompt type can be individually enabled/disabled",
-      "Frequency selector: Aggressive (unlimited), Balanced (3/day), Minimal (1/day)",
-      "Quiet hours setting (default 10pm-8am) suppresses prompts",
-      "Prompts respect frequency limit and queue for later if exceeded",
-      "Changes take effect immediately without app restart",
-      "Default frequency is 'Balanced'",
+      "Dashboard shows circular progress indicator with score (0-100)",
+      "Trend line shows score history over past 90 days",
+      "Location breakdown shows each property/location score",
+      "Category breakdown shows each category score",
+      "'Needs attention' section lists 5 stalest high-value items",
+      "'Start verification' button launches verification workflow",
+      "Dashboard loads within 500ms",
       "All code passes TypeScript strict mode without errors",
-      "Unit tests verify frequency limiting logic"
+      "Component tests verify dashboard renders with mock data"
     ],
-    "startedAt": "2026-01-25T02:52:39-07:00",
+    "startedAt": "2026-01-25T03:03:22-07:00",
     "status": "passed",
-    "completedAt": "2026-01-25T03:03:22-07:00"
+    "completedAt": "2026-01-25T03:13:21-07:00"
   },
-  "completedAt": "2026-01-25T03:03:22-07:00"
+  "completedAt": "2026-01-25T03:13:21-07:00"
 }

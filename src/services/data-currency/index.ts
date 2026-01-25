@@ -592,6 +592,327 @@ export class DataCurrencyService {
   }
 
   /**
+   * Get data quality breakdown by location (CURRENCY-002)
+   * Returns score and item counts per location
+   */
+  async getQualityByLocation(userId: string): Promise<
+    Array<{
+      locationId: string;
+      locationName: string;
+      score: number;
+      totalItems: number;
+      staleItems: number;
+    }>
+  > {
+    const userItems = await this.db.query.items.findMany({
+      where: eq(items.userId, userId),
+      with: {
+        currentLocation: true,
+      },
+    });
+
+    // Group items by location
+    const locationMap = new Map<
+      string,
+      {
+        locationId: string;
+        locationName: string;
+        items: Array<typeof items.$inferSelect>;
+      }
+    >();
+
+    for (const item of userItems) {
+      if (!item.currentLocationId) continue;
+
+      const locationId = item.currentLocationId;
+      const locationName =
+        (item.currentLocation as { name?: string } | null)?.name || 'Unknown Location';
+
+      if (!locationMap.has(locationId)) {
+        locationMap.set(locationId, {
+          locationId,
+          locationName,
+          items: [],
+        });
+      }
+      locationMap.get(locationId)!.items.push(item);
+    }
+
+    const now = Date.now();
+    const ninetyDaysAgo = now - 90 * 24 * 60 * 60 * 1000;
+
+    const results: Array<{
+      locationId: string;
+      locationName: string;
+      score: number;
+      totalItems: number;
+      staleItems: number;
+    }> = [];
+
+    for (const [, data] of locationMap) {
+      let totalWeightedScore = 0;
+      let totalWeight = 0;
+      let staleItems = 0;
+
+      for (const item of data.items) {
+        const lastVerified = item.lastVerifiedAt || item.createdAt;
+        const verifiedAt = new Date(lastVerified).getTime();
+
+        // Weight high-value items more
+        const value = parseFloat(item.value?.toString() || '0');
+        const weight = value > 500 ? 2 : 1;
+
+        if (verifiedAt < ninetyDaysAgo) staleItems++;
+
+        // Calculate item freshness: 100 = verified today, -10 per month stale
+        const daysSinceVerification = Math.floor((now - verifiedAt) / (1000 * 60 * 60 * 24));
+        const monthsStale = daysSinceVerification / 30;
+        const itemScore = Math.max(0, Math.min(100, 100 - monthsStale * 10));
+
+        totalWeightedScore += itemScore * weight;
+        totalWeight += weight;
+      }
+
+      const score = totalWeight > 0 ? Math.round(totalWeightedScore / totalWeight) : 100;
+
+      results.push({
+        locationId: data.locationId,
+        locationName: data.locationName,
+        score: Math.max(0, Math.min(100, score)),
+        totalItems: data.items.length,
+        staleItems,
+      });
+    }
+
+    // Sort by score ascending (worst first for attention)
+    return results.sort((a, b) => a.score - b.score);
+  }
+
+  /**
+   * Get data quality breakdown by category (CURRENCY-002)
+   * Returns score and item counts per category
+   */
+  async getQualityByCategory(userId: string): Promise<
+    Array<{
+      category: string;
+      score: number;
+      totalItems: number;
+      staleItems: number;
+    }>
+  > {
+    const userItems = await this.db.query.items.findMany({
+      where: eq(items.userId, userId),
+    });
+
+    // Group items by category
+    const categoryMap = new Map<
+      string,
+      {
+        items: Array<typeof items.$inferSelect>;
+      }
+    >();
+
+    for (const item of userItems) {
+      const category = item.category || 'Uncategorized';
+
+      if (!categoryMap.has(category)) {
+        categoryMap.set(category, { items: [] });
+      }
+      categoryMap.get(category)!.items.push(item);
+    }
+
+    const now = Date.now();
+    const ninetyDaysAgo = now - 90 * 24 * 60 * 60 * 1000;
+
+    const results: Array<{
+      category: string;
+      score: number;
+      totalItems: number;
+      staleItems: number;
+    }> = [];
+
+    for (const [category, data] of categoryMap) {
+      let totalWeightedScore = 0;
+      let totalWeight = 0;
+      let staleItems = 0;
+
+      for (const item of data.items) {
+        const lastVerified = item.lastVerifiedAt || item.createdAt;
+        const verifiedAt = new Date(lastVerified).getTime();
+
+        const value = parseFloat(item.value?.toString() || '0');
+        const weight = value > 500 ? 2 : 1;
+
+        if (verifiedAt < ninetyDaysAgo) staleItems++;
+
+        const daysSinceVerification = Math.floor((now - verifiedAt) / (1000 * 60 * 60 * 24));
+        const monthsStale = daysSinceVerification / 30;
+        const itemScore = Math.max(0, Math.min(100, 100 - monthsStale * 10));
+
+        totalWeightedScore += itemScore * weight;
+        totalWeight += weight;
+      }
+
+      const score = totalWeight > 0 ? Math.round(totalWeightedScore / totalWeight) : 100;
+
+      results.push({
+        category,
+        score: Math.max(0, Math.min(100, score)),
+        totalItems: data.items.length,
+        staleItems,
+      });
+    }
+
+    // Sort by score ascending (worst first for attention)
+    return results.sort((a, b) => a.score - b.score);
+  }
+
+  /**
+   * Get score trend over past 90 days (CURRENCY-002)
+   * Calculates what the overall data quality score would have been on each day
+   * based on verification history
+   */
+  async getScoreTrend(
+    userId: string,
+    days: number = 90
+  ): Promise<
+    Array<{
+      date: string;
+      score: number;
+    }>
+  > {
+    const userItems = await this.db.query.items.findMany({
+      where: eq(items.userId, userId),
+    });
+
+    if (userItems.length === 0) {
+      return [];
+    }
+
+    const now = Date.now();
+    const trend: Array<{ date: string; score: number }> = [];
+
+    // Calculate score for each day in the range
+    // We'll sample every 7 days to avoid excessive calculations
+    const sampleInterval = 7;
+    for (let daysAgo = days; daysAgo >= 0; daysAgo -= sampleInterval) {
+      const targetDate = new Date(now - daysAgo * 24 * 60 * 60 * 1000);
+      const targetTimestamp = targetDate.getTime();
+
+      let staleItems = 0;
+      let itemsWithPhotos = 0;
+      let itemsWithValue = 0;
+      let itemsWithCategory = 0;
+      let unknownItems = 0;
+
+      const ninetyDaysBefore = targetTimestamp - 90 * 24 * 60 * 60 * 1000;
+
+      for (const item of userItems) {
+        // Only count items that existed at that point
+        const createdAt = new Date(item.createdAt).getTime();
+        if (createdAt > targetTimestamp) continue;
+
+        // Check verification status as of that date
+        const lastVerified = item.lastVerifiedAt
+          ? new Date(item.lastVerifiedAt).getTime()
+          : createdAt;
+        const verifiedAt = Math.min(lastVerified, targetTimestamp);
+
+        if (verifiedAt < ninetyDaysBefore) staleItems++;
+
+        // These are current values - simplified assumption
+        if (item.images && (item.images as string[]).length > 0) itemsWithPhotos++;
+        if (item.value) itemsWithValue++;
+        if (item.category) itemsWithCategory++;
+        if (item.state === 'UNKNOWN') unknownItems++;
+      }
+
+      const itemCount = userItems.filter(
+        (i) => new Date(i.createdAt).getTime() <= targetTimestamp
+      ).length;
+
+      if (itemCount === 0) continue;
+
+      const verificationScore = Math.round(((itemCount - staleItems) / itemCount) * 100);
+      const completenessScore = Math.round(
+        ((itemsWithPhotos + itemsWithValue + itemsWithCategory) / (itemCount * 3)) * 100
+      );
+      const accuracyScore = Math.round(((itemCount - unknownItems) / itemCount) * 100);
+
+      const overallScore = Math.round(
+        verificationScore * 0.4 + completenessScore * 0.3 + accuracyScore * 0.3
+      );
+
+      trend.push({
+        date: targetDate.toISOString().split('T')[0],
+        score: Math.max(0, Math.min(100, overallScore)),
+      });
+    }
+
+    return trend;
+  }
+
+  /**
+   * Get stalest high-value items needing verification (CURRENCY-002)
+   * Returns the top N items most in need of verification, prioritizing high-value items
+   */
+  async getStalestHighValueItems(
+    userId: string,
+    limit: number = 5
+  ): Promise<
+    Array<{
+      item: typeof items.$inferSelect;
+      stalenessScore: number;
+      daysSinceVerified: number;
+      value: number;
+    }>
+  > {
+    const userItems = await this.db.query.items.findMany({
+      where: eq(items.userId, userId),
+    });
+
+    // Batch load last activity dates
+    const itemIds = userItems.map((item) => item.id);
+    const lastActivityDates = await this.batchGetLastActivityDates(itemIds);
+
+    const now = Date.now();
+
+    const itemsWithScores = userItems.map((item) => {
+      const lastActivityDate = lastActivityDates.get(item.id) || null;
+      const stalenessScore = this.calculateStalenessScoreFromData(item, lastActivityDate);
+      const lastVerified = item.lastVerifiedAt || item.createdAt;
+      const daysSinceVerified = Math.floor(
+        (now - new Date(lastVerified).getTime()) / (1000 * 60 * 60 * 24)
+      );
+      const value = parseFloat(item.value?.toString() || '0');
+
+      // Composite priority: staleness * (1 + value_weight)
+      // High-value items (>$500) get 2x weight, >$1000 get 3x
+      const valueWeight = value > 1000 ? 2 : value > 500 ? 1 : value > 100 ? 0.5 : 0;
+      const priorityScore = stalenessScore * (1 + valueWeight);
+
+      return {
+        item,
+        stalenessScore,
+        daysSinceVerified,
+        value,
+        priorityScore,
+      };
+    });
+
+    // Sort by priority score (highest first) and take top N
+    return itemsWithScores
+      .sort((a, b) => b.priorityScore - a.priorityScore)
+      .slice(0, limit)
+      .map(({ item, stalenessScore, daysSinceVerified, value }) => ({
+        item,
+        stalenessScore,
+        daysSinceVerified,
+        value,
+      }));
+  }
+
+  /**
    * Batch update staleness scores for all user items
    * Should be run periodically (e.g., daily cron job)
    * Optimized to use batch queries instead of N+1

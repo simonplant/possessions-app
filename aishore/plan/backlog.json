@@ -1374,7 +1374,7 @@
         "Highlight items most in need of verification",
         "Add 'Start verification' quick action"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "CURRENCY-001",
         "UI-002"
@@ -1390,10 +1390,11 @@
         "All code passes TypeScript strict mode without errors",
         "Component tests verify dashboard renders with mock data"
       ],
-      "status": "todo",
-      "readyForSprint": true,
+      "status": "done",
+      "readyForSprint": false,
       "groomedAt": "2026-01-21",
-      "groomingNotes": "Ready for sprint. CURRENCY-001 and UI-002 now complete."
+      "groomingNotes": "Ready for sprint. CURRENCY-001 and UI-002 now complete.",
+      "completedAt": "2026-01-25T03:13:21-07:00"
     },
     {
       "id": "ONBOARD-002",
