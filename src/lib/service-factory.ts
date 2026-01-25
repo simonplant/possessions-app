@@ -77,6 +77,7 @@ import {
 } from '@/services/tracker-marketplace';
 import { SiriShortcutsService } from '@/services/siri-shortcuts';
 import { TrackerBatteryService } from '@/services/tracker-battery';
+import { InventoryTemplateService } from '@/services/inventory-template';
 
 /**
  * Service Factory
@@ -380,5 +381,9 @@ export class ServiceFactory {
 
   getTrackerBatteryService(): TrackerBatteryService {
     return new TrackerBatteryService(this.database);
+  }
+
+  getInventoryTemplateService(): InventoryTemplateService {
+    return new InventoryTemplateService(this.database);
   }
 }

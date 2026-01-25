@@ -25,6 +25,8 @@ import { AddItemButton } from '@/components/AddItemButton';
 import { QuickAddButtonInline } from '@/components/QuickAddButtonInline';
 import { NewUserWelcome } from '@/components/NewUserWelcome';
 import { FirstItemCaptureCard } from '@/components/FirstItemCaptureCard';
+import { DashboardInsights } from '@/components/DashboardInsights';
+import { MobileQuickActions } from '@/components/MobileQuickActions';
 
 export default async function Dashboard() {
   const session = await auth();
@@ -168,6 +170,7 @@ export default async function Dashboard() {
       }))
   );
 
+  // Helper function for recent items badge styling
   const getStateBadge = (state: string) => {
     const variants: Record<string, 'default' | 'secondary' | 'destructive' | 'outline'> = {
       ACTIVE: 'default',
@@ -191,9 +194,15 @@ export default async function Dashboard() {
   // ONBOARD-001: Track if this is a new user (no items and no locations = likely onboarding)
   const isNewUser = itemsCount.count === 0 && locationsCount.count === 0;
 
-  // UX-SIMPLE-001: Progressive disclosure - show simplified dashboard for users with few items
-  // Threshold: 20 items = experienced user who benefits from advanced features
-  const showAdvancedDashboard = itemsCount.count >= 20;
+  // UX-003: Data for progressive disclosure insights component
+  const insightsData = {
+    itemCount: itemsCount.count,
+    itemsInHomes,
+    itemsInStorage,
+    itemsUnlocated,
+    stateCounts,
+    topCategories,
+  };
 
   return (
     <>
@@ -344,8 +353,11 @@ export default async function Dashboard() {
         </div>
       </section>
 
-      {/* Quick Actions */}
-      <Card>
+      {/* UX-003: Mobile Quick Actions - prioritizes actions over stats on mobile */}
+      <MobileQuickActions itemCount={itemsCount.count} />
+
+      {/* Quick Actions - Desktop/Tablet version */}
+      <Card className="hidden md:block">
         <CardHeader>
           <CardTitle id="quick-actions-heading">Quick Actions</CardTitle>
         </CardHeader>
@@ -380,175 +392,8 @@ export default async function Dashboard() {
         </CardContent>
       </Card>
 
-      {/* Insights Grid - UX-SIMPLE-001: Show simplified or full based on inventory size */}
-      {itemsCount.count > 0 && (
-        <section aria-label="Inventory insights" className="grid grid-cols-1 gap-6 lg:grid-cols-2 animate-stagger">
-          {/* Location Breakdown */}
-          <Card>
-            <CardHeader>
-              <CardTitle id="location-breakdown-heading">Items by Location</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4" aria-labelledby="location-breakdown-heading">
-              <div className="space-y-2">
-                <div className="flex items-center justify-between text-sm">
-                  <div className="flex items-center gap-2">
-                    <Home className="h-4 w-4 text-state-active" aria-hidden="true" />
-                    <span id="homes-label">In Homes</span>
-                  </div>
-                  <span className="font-medium">{itemsInHomes}</span>
-                </div>
-                <div
-                  role="progressbar"
-                  aria-labelledby="homes-label"
-                  aria-valuenow={itemsInHomes}
-                  aria-valuemin={0}
-                  aria-valuemax={itemsCount.count}
-                  aria-valuetext={`${itemsInHomes} of ${itemsCount.count} items in homes`}
-                  className="h-3 bg-secondary rounded-full overflow-hidden"
-                >
-                  <div
-                    className="h-full bg-state-active rounded-full transition-all"
-                    style={{
-                      width: `${itemsCount.count > 0 ? (itemsInHomes / itemsCount.count) * 100 : 0}%`,
-                    }}
-                  />
-                </div>
-              </div>
-
-              <div className="space-y-2">
-                <div className="flex items-center justify-between text-sm">
-                  <div className="flex items-center gap-2">
-                    <Archive className="h-4 w-4 text-state-stored" aria-hidden="true" />
-                    <span id="storage-label">In Storage</span>
-                  </div>
-                  <span className="font-medium">{itemsInStorage}</span>
-                </div>
-                <div
-                  role="progressbar"
-                  aria-labelledby="storage-label"
-                  aria-valuenow={itemsInStorage}
-                  aria-valuemin={0}
-                  aria-valuemax={itemsCount.count}
-                  aria-valuetext={`${itemsInStorage} of ${itemsCount.count} items in storage`}
-                  className="h-3 bg-secondary rounded-full overflow-hidden"
-                >
-                  <div
-                    className="h-full bg-state-stored rounded-full transition-all"
-                    style={{
-                      width: `${itemsCount.count > 0 ? (itemsInStorage / itemsCount.count) * 100 : 0}%`,
-                    }}
-                  />
-                </div>
-              </div>
-
-              {itemsUnlocated > 0 && (
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between text-sm">
-                    <div className="flex items-center gap-2">
-                      <Package className="h-4 w-4 text-state-warning" aria-hidden="true" />
-                      <span id="unlocated-label">Unlocated</span>
-                    </div>
-                    <span className="font-medium">{itemsUnlocated}</span>
-                  </div>
-                  <div
-                    role="progressbar"
-                    aria-labelledby="unlocated-label"
-                    aria-valuenow={itemsUnlocated}
-                    aria-valuemin={0}
-                    aria-valuemax={itemsCount.count}
-                    aria-valuetext={`${itemsUnlocated} of ${itemsCount.count} items unlocated`}
-                    className="h-3 bg-secondary rounded-full overflow-hidden"
-                  >
-                    <div
-                      className="h-full bg-state-warning rounded-full transition-all"
-                      style={{
-                        width: `${itemsCount.count > 0 ? (itemsUnlocated / itemsCount.count) * 100 : 0}%`,
-                      }}
-                    />
-                  </div>
-                </div>
-              )}
-            </CardContent>
-          </Card>
-
-          {/* UX-SIMPLE-001: State Breakdown - only shown for advanced users */}
-          {showAdvancedDashboard && (
-            <Card>
-              <CardHeader>
-                <CardTitle id="state-breakdown-heading">Items by State</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div
-                  className="flex flex-wrap gap-2"
-                  role="list"
-                  aria-labelledby="state-breakdown-heading"
-                >
-                  {Object.entries(stateCounts)
-                    .sort((a, b) => b[1] - a[1])
-                    .map(([state, stateCount]) => (
-                      <Badge
-                        key={state}
-                        variant={getStateBadge(state)}
-                        className="text-sm py-1 px-3"
-                        role="listitem"
-                      >
-                        {state.replace('_', ' ').toLowerCase()}: {stateCount}
-                      </Badge>
-                    ))}
-                </div>
-              </CardContent>
-            </Card>
-          )}
-
-          {/* UX-SIMPLE-001: Top Categories - only shown for advanced users */}
-          {showAdvancedDashboard && topCategories.length > 0 && (
-            <Card>
-              <CardHeader>
-                <CardTitle id="top-categories-heading">Top Categories</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-3" aria-labelledby="top-categories-heading">
-                {topCategories.map(([category, catCount], index) => {
-                  const categoryId = `category-${index}`;
-                  return (
-                    <div key={category} className="flex items-center gap-3">
-                      <div
-                        className="flex items-center justify-center w-6 h-6 rounded-full bg-primary/10 text-primary text-xs font-medium"
-                        aria-hidden="true"
-                      >
-                        {index + 1}
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center justify-between text-sm">
-                          <span id={categoryId} className="truncate">
-                            {category}
-                          </span>
-                          <span className="font-medium ml-2">{catCount}</span>
-                        </div>
-                        <div
-                          role="progressbar"
-                          aria-labelledby={categoryId}
-                          aria-valuenow={catCount}
-                          aria-valuemin={0}
-                          aria-valuemax={itemsCount.count}
-                          aria-valuetext={`${catCount} of ${itemsCount.count} items in ${category}`}
-                          className="h-1.5 bg-secondary rounded-full overflow-hidden mt-1"
-                        >
-                          <div
-                            className="h-full bg-primary rounded-full transition-all"
-                            style={{
-                              width: `${itemsCount.count > 0 ? (catCount / itemsCount.count) * 100 : 0}%`,
-                            }}
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
-              </CardContent>
-            </Card>
-          )}
-        </section>
-      )}
+      {/* UX-003: Dashboard Insights with progressive disclosure */}
+      <DashboardInsights {...insightsData} />
 
       {/* Recent Items */}
       {recentItems.length > 0 && (

@@ -3656,7 +3656,128 @@
       "status": "todo",
       "readyForSprint": true,
       "groomedAt": "2026-01-24",
-      "groomingNotes": "New feature - cohort-based inventory templates to guide item creation."
+      "groomingNotes": "New feature - cohort-based inventory templates to guide item creation.",
+      "cohortSpec": {
+        "collegeStudent": {
+          "itemCount": 25,
+          "categories": ["Electronics", "Bedroom", "Kitchen", "Clothing", "Study", "Other"],
+          "sampleItems": [
+            {"name": "Laptop", "category": "Electronics", "valueRange": [600, 2000]},
+            {"name": "Phone", "category": "Electronics", "valueRange": [400, 1200]},
+            {"name": "Headphones", "category": "Electronics", "valueRange": [50, 400]},
+            {"name": "Tablet", "category": "Electronics", "valueRange": [300, 1000]},
+            {"name": "Chargers & Cables", "category": "Electronics", "valueRange": [30, 100]},
+            {"name": "Power Strip", "category": "Electronics", "valueRange": [15, 40]},
+            {"name": "Bedding Set", "category": "Bedroom", "valueRange": [50, 200]},
+            {"name": "Desk Lamp", "category": "Bedroom", "valueRange": [20, 80]},
+            {"name": "Fan", "category": "Bedroom", "valueRange": [25, 100]},
+            {"name": "Mini Fridge", "category": "Kitchen", "valueRange": [100, 250]},
+            {"name": "Microwave", "category": "Kitchen", "valueRange": [60, 150]},
+            {"name": "Coffee Maker", "category": "Kitchen", "valueRange": [25, 100]},
+            {"name": "Dishes & Utensils Set", "category": "Kitchen", "valueRange": [30, 80]},
+            {"name": "Winter Coat", "category": "Clothing", "valueRange": [100, 400]},
+            {"name": "Formal Outfit", "category": "Clothing", "valueRange": [150, 500]},
+            {"name": "Backpack", "category": "Clothing", "valueRange": [40, 150]},
+            {"name": "Textbooks", "category": "Study", "valueRange": [200, 800]},
+            {"name": "Desk Organizer", "category": "Study", "valueRange": [15, 50]},
+            {"name": "Printer", "category": "Study", "valueRange": [80, 200]},
+            {"name": "Bike", "category": "Other", "valueRange": [200, 800]},
+            {"name": "Musical Instrument", "category": "Other", "valueRange": [100, 2000]},
+            {"name": "Gaming Console", "category": "Other", "valueRange": [300, 600]}
+          ]
+        },
+        "firstApartment": {
+          "itemCount": 35,
+          "categories": ["Living Room", "Bedroom", "Kitchen", "Bathroom", "Office", "Other"],
+          "sampleItems": [
+            {"name": "Couch", "category": "Living Room", "valueRange": [400, 1500]},
+            {"name": "TV", "category": "Living Room", "valueRange": [300, 1200]},
+            {"name": "Coffee Table", "category": "Living Room", "valueRange": [100, 400]},
+            {"name": "Bookshelf", "category": "Living Room", "valueRange": [80, 300]},
+            {"name": "Floor Lamp", "category": "Living Room", "valueRange": [50, 200]},
+            {"name": "Bed Frame", "category": "Bedroom", "valueRange": [200, 800]},
+            {"name": "Mattress", "category": "Bedroom", "valueRange": [300, 1500]},
+            {"name": "Dresser", "category": "Bedroom", "valueRange": [150, 600]},
+            {"name": "Nightstand", "category": "Bedroom", "valueRange": [50, 200]},
+            {"name": "Pots & Pans Set", "category": "Kitchen", "valueRange": [80, 300]},
+            {"name": "Knife Set", "category": "Kitchen", "valueRange": [50, 250]},
+            {"name": "Toaster", "category": "Kitchen", "valueRange": [25, 80]},
+            {"name": "Blender", "category": "Kitchen", "valueRange": [40, 150]},
+            {"name": "Dish Set", "category": "Kitchen", "valueRange": [50, 200]},
+            {"name": "Towel Set", "category": "Bathroom", "valueRange": [30, 100]},
+            {"name": "Shower Curtain", "category": "Bathroom", "valueRange": [15, 50]},
+            {"name": "Desk", "category": "Office", "valueRange": [100, 400]},
+            {"name": "Office Chair", "category": "Office", "valueRange": [100, 500]},
+            {"name": "Monitor", "category": "Office", "valueRange": [150, 500]},
+            {"name": "Vacuum", "category": "Other", "valueRange": [100, 400]},
+            {"name": "Iron", "category": "Other", "valueRange": [25, 80]},
+            {"name": "Tool Kit", "category": "Other", "valueRange": [40, 150]}
+          ]
+        },
+        "movingInTogether": {
+          "itemCount": 40,
+          "categories": ["Kitchen", "Living Room", "Bedroom", "Shared"],
+          "sampleItems": [
+            {"name": "Dining Table", "category": "Kitchen", "valueRange": [300, 1000]},
+            {"name": "Dining Chairs (set)", "category": "Kitchen", "valueRange": [200, 800]},
+            {"name": "Full Cookware Set", "category": "Kitchen", "valueRange": [150, 500]},
+            {"name": "Nice Dish Set", "category": "Kitchen", "valueRange": [100, 400]},
+            {"name": "Stand Mixer", "category": "Kitchen", "valueRange": [200, 500]},
+            {"name": "Sectional Sofa", "category": "Living Room", "valueRange": [800, 2500]},
+            {"name": "Entertainment Center", "category": "Living Room", "valueRange": [200, 800]},
+            {"name": "Area Rug", "category": "Living Room", "valueRange": [100, 500]},
+            {"name": "Artwork/Decor", "category": "Living Room", "valueRange": [50, 500]},
+            {"name": "Queen/King Bed", "category": "Bedroom", "valueRange": [500, 2000]},
+            {"name": "Matching Bedroom Set", "category": "Bedroom", "valueRange": [500, 2000]},
+            {"name": "Quality Bedding", "category": "Bedroom", "valueRange": [100, 400]},
+            {"name": "Shared TV", "category": "Shared", "valueRange": [400, 1500]},
+            {"name": "Sound System", "category": "Shared", "valueRange": [200, 800]},
+            {"name": "Gaming Setup", "category": "Shared", "valueRange": [500, 2000]}
+          ]
+        },
+        "familyHome": {
+          "itemCount": 50,
+          "categories": ["Kids", "Kitchen", "Yard", "Safety", "Storage"],
+          "sampleItems": [
+            {"name": "Crib", "category": "Kids", "valueRange": [150, 600]},
+            {"name": "Car Seat", "category": "Kids", "valueRange": [100, 400]},
+            {"name": "Stroller", "category": "Kids", "valueRange": [150, 800]},
+            {"name": "High Chair", "category": "Kids", "valueRange": [80, 300]},
+            {"name": "Toy Collection", "category": "Kids", "valueRange": [200, 1000]},
+            {"name": "Kids Bikes", "category": "Kids", "valueRange": [100, 400]},
+            {"name": "Large Refrigerator", "category": "Kitchen", "valueRange": [800, 2500]},
+            {"name": "Dishwasher", "category": "Kitchen", "valueRange": [400, 1000]},
+            {"name": "Multiple Dish Sets", "category": "Kitchen", "valueRange": [150, 500]},
+            {"name": "Lawn Mower", "category": "Yard", "valueRange": [200, 800]},
+            {"name": "Grill", "category": "Yard", "valueRange": [200, 1000]},
+            {"name": "Outdoor Furniture Set", "category": "Yard", "valueRange": [300, 1500]},
+            {"name": "Adult Bikes", "category": "Yard", "valueRange": [300, 1500]},
+            {"name": "Baby Monitor", "category": "Safety", "valueRange": [50, 200]},
+            {"name": "First Aid Kit", "category": "Safety", "valueRange": [30, 100]},
+            {"name": "Fire Extinguisher", "category": "Safety", "valueRange": [30, 80]},
+            {"name": "Holiday Decorations", "category": "Storage", "valueRange": [100, 500]},
+            {"name": "Seasonal Items", "category": "Storage", "valueRange": [100, 400]},
+            {"name": "Camping Gear", "category": "Storage", "valueRange": [200, 1000]}
+          ]
+        },
+        "downsizing": {
+          "itemCount": 30,
+          "categories": ["Valuables", "Documents", "Sentimental", "Practical"],
+          "sampleItems": [
+            {"name": "Jewelry Collection", "category": "Valuables", "valueRange": [500, 10000]},
+            {"name": "Art Collection", "category": "Valuables", "valueRange": [200, 5000]},
+            {"name": "Antiques", "category": "Valuables", "valueRange": [200, 5000]},
+            {"name": "Collectibles", "category": "Valuables", "valueRange": [100, 2000]},
+            {"name": "Important Documents", "category": "Documents", "valueRange": [0, 0]},
+            {"name": "Photo Albums", "category": "Documents", "valueRange": [0, 0]},
+            {"name": "Family Heirlooms", "category": "Sentimental", "valueRange": [100, 5000]},
+            {"name": "Memorabilia", "category": "Sentimental", "valueRange": [50, 500]},
+            {"name": "Quality Furniture (keepers)", "category": "Practical", "valueRange": [500, 3000]},
+            {"name": "Medical Equipment", "category": "Practical", "valueRange": [100, 1000]},
+            {"name": "Mobility Aids", "category": "Practical", "valueRange": [100, 500]}
+          ]
+        }
+      }
     },
     {
       "id": "TMPL-002",

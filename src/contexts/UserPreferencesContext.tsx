@@ -7,11 +7,13 @@
  * Stores preferences in localStorage for persistence.
  *
  * UX-SIMPLE-001: Hide complexity - Show advanced features only when needed
+ * UX-003: Dashboard simplification - Progressive disclosure based on inventory size
  *
  * Features:
  * - Power user mode toggle (shows all advanced features)
  * - Simplified mode for new users (progressive disclosure)
  * - Inventory size tracking for progressive feature reveal
+ * - Dashboard density preference (auto/simple/standard/full)
  */
 
 import React, {
@@ -23,11 +25,44 @@ import React, {
 
 const STORAGE_KEY = 'possessions-user-preferences';
 
+/**
+ * UX-003: Dashboard density levels
+ * - auto: Automatically determined by inventory size
+ * - simple: <10 items - Stats + Quick Actions + Recent Items only
+ * - standard: 10-50 items - Add location breakdown and state badges
+ * - full: 50+ items - Add categories, all insights, data quality
+ */
+export type DashboardDensity = 'auto' | 'simple' | 'standard' | 'full';
+
+/**
+ * UX-003: Thresholds for automatic dashboard density
+ */
+export const DASHBOARD_DENSITY_THRESHOLDS = {
+  simple: 10,   // <10 items = simple view
+  standard: 50, // 10-50 items = standard view
+  // 50+ items = full view
+} as const;
+
+/**
+ * UX-003: Calculate the appropriate dashboard density based on inventory size
+ */
+export function calculateDashboardDensity(itemCount: number): Exclude<DashboardDensity, 'auto'> {
+  if (itemCount < DASHBOARD_DENSITY_THRESHOLDS.simple) {
+    return 'simple';
+  }
+  if (itemCount < DASHBOARD_DENSITY_THRESHOLDS.standard) {
+    return 'standard';
+  }
+  return 'full';
+}
+
 interface UserPreferences {
   // Power user mode - when enabled, shows all features
   powerUserMode: boolean;
   // Tracks if user has explicitly set a preference
   hasSetPreference: boolean;
+  // UX-003: Dashboard density preference
+  dashboardDensity: DashboardDensity;
 }
 
 interface UserPreferencesContextValue {
@@ -37,10 +72,17 @@ interface UserPreferencesContextValue {
   // Whether user has explicitly chosen their mode
   hasSetPreference: boolean;
 
+  // UX-003: Dashboard density preference
+  dashboardDensity: DashboardDensity;
+
   // Actions
   enablePowerUserMode: () => void;
   disablePowerUserMode: () => void;
   togglePowerUserMode: () => void;
+
+  // UX-003: Dashboard density actions
+  setDashboardDensity: (density: DashboardDensity) => void;
+  getEffectiveDashboardDensity: (itemCount: number) => Exclude<DashboardDensity, 'auto'>;
 
   // Progressive disclosure helpers
   shouldShowAdvancedFeatures: (inventorySize: number) => boolean;
@@ -49,6 +91,7 @@ interface UserPreferencesContextValue {
 const defaultPreferences: UserPreferences = {
   powerUserMode: false,
   hasSetPreference: false,
+  dashboardDensity: 'auto',
 };
 
 const UserPreferencesContext = createContext<UserPreferencesContextValue | null>(null);
@@ -67,6 +110,7 @@ function getInitialPreferences(): UserPreferences {
       return {
         powerUserMode: parsed.powerUserMode ?? false,
         hasSetPreference: parsed.hasSetPreference ?? false,
+        dashboardDensity: parsed.dashboardDensity ?? 'auto',
       };
     }
   } catch {
@@ -118,6 +162,31 @@ export function UserPreferencesProvider({ children }: UserPreferencesProviderPro
   }, []);
 
   /**
+   * UX-003: Set dashboard density preference
+   */
+  const setDashboardDensity = useCallback((density: DashboardDensity) => {
+    setPreferences((prev) => {
+      const updated = { ...prev, dashboardDensity: density };
+      savePreferences(updated);
+      return updated;
+    });
+  }, []);
+
+  /**
+   * UX-003: Get effective dashboard density based on preference and inventory size
+   * If 'auto', calculates based on item count. Otherwise returns the explicit preference.
+   */
+  const getEffectiveDashboardDensity = useCallback(
+    (itemCount: number): Exclude<DashboardDensity, 'auto'> => {
+      if (preferences.dashboardDensity === 'auto') {
+        return calculateDashboardDensity(itemCount);
+      }
+      return preferences.dashboardDensity;
+    },
+    [preferences.dashboardDensity]
+  );
+
+  /**
    * Progressive disclosure based on inventory size
    *
    * UX-SIMPLE-001: Auto-reveal advanced features as users grow their inventory
@@ -144,9 +213,12 @@ export function UserPreferencesProvider({ children }: UserPreferencesProviderPro
   const value: UserPreferencesContextValue = {
     powerUserMode: preferences.powerUserMode,
     hasSetPreference: preferences.hasSetPreference,
+    dashboardDensity: preferences.dashboardDensity,
     enablePowerUserMode,
     disablePowerUserMode,
     togglePowerUserMode,
+    setDashboardDensity,
+    getEffectiveDashboardDensity,
     shouldShowAdvancedFeatures,
   };
 
@@ -174,4 +246,12 @@ export function useUserPreferences(): UserPreferencesContextValue {
 export function usePowerUserMode(): boolean {
   const { powerUserMode } = useUserPreferences();
   return powerUserMode;
+}
+
+/**
+ * UX-003: Hook to get dashboard density preference and effective density
+ */
+export function useDashboardDensity() {
+  const { dashboardDensity, setDashboardDensity, getEffectiveDashboardDensity } = useUserPreferences();
+  return { dashboardDensity, setDashboardDensity, getEffectiveDashboardDensity };
 }

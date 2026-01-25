@@ -91,4 +91,7 @@ export * from './trade-in-offers';
 // Amazon Products Cache (PROD-INT-002)
 export * from './amazon-products';
 
+// Inventory Templates (TMPL-001)
+export * from './inventory-templates';
+
 export * from './relations';
