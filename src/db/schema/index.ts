@@ -70,4 +70,7 @@ export * from './inventory-shares';
 // Truck Rental Quotes (MOV-INT-001)
 export * from './truck-rental-quotes';
 
+// Labor Quotes (MOV-INT-002)
+export * from './labor-quotes';
+
 export * from './relations';

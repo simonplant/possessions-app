@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { SupplyList } from '@/components/SupplyList';
 import { TruckRentalQuotesCard } from '@/components/TruckRentalQuotesCard';
+import { LaborHelpersCard } from '@/components/LaborHelpersCard';
 
 type MovingProject = {
   id: string;
@@ -234,6 +235,9 @@ export default function MoveDetailPage() {
 
             {/* Truck Rental Quotes */}
             <TruckRentalQuotesCard projectId={project.id} moveDate={project.moveDate} />
+
+            {/* Labor Helpers */}
+            <LaborHelpersCard projectId={project.id} moveDate={project.moveDate} />
 
             {/* Supply List */}
             <SupplyList projectId={project.id} />

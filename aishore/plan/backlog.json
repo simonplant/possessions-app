@@ -577,7 +577,7 @@
         "Show helper options in move dashboard",
         "Deep link to booking with job details"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "INTEG-002",
         "WF-001"
@@ -597,10 +597,11 @@
         "All code passes TypeScript strict mode without errors",
         "Error handling for API failures with user-friendly messages"
       ],
-      "status": "todo",
-      "readyForSprint": true,
+      "status": "done",
+      "readyForSprint": false,
       "groomedAt": "2026-01-24",
-      "groomingNotes": "DEPRIORITIZE: Per PRODUCT.md Part 12, integrations are 'Post-Scale' revenue. Core UX (UX-001, UX-002) should be prioritized first."
+      "groomingNotes": "DEPRIORITIZE: Per PRODUCT.md Part 12, integrations are 'Post-Scale' revenue. Core UX (UX-001, UX-002) should be prioritized first.",
+      "completedAt": "2026-01-24T23:14:31-07:00"
     },
     {
       "id": "MOV-INT-003",
