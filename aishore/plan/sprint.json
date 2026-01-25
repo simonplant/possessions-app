@@ -1,26 +1,26 @@
 {
-  "sprintId": "sprint-1769325244",
-  "startedAt": "2026-01-25T00:14:04-07:00",
+  "sprintId": "sprint-1769326267",
+  "startedAt": "2026-01-25T00:31:07-07:00",
   "status": "completed",
   "item": {
-    "id": "INS-INT-001",
-    "title": "Home insurance quotes - Use inventory for coverage",
+    "id": "SELL-INT-007",
+    "title": "Electronics trade-in - Apple, Best Buy, Gazelle",
     "sourceBacklog": "backlog.json",
     "steps": [
-      "Integrate insurance quote aggregator",
-      "Generate coverage summary from inventory",
-      "Calculate replacement value total",
-      "Submit for quotes with inventory data",
-      "Display and compare quotes",
-      "Track quote-to-policy conversions"
+      "Identify trade-in eligible electronics",
+      "Get trade-in value estimates",
+      "Compare across Apple, Best Buy, Gazelle",
+      "Deep link to trade-in process",
+      "Track trade-in completion",
+      "Update item as disposed with value received"
     ],
     "acceptanceCriteria": [
-      "Insurance quote aggregator integration functional",
-      "Coverage summary generates from inventory values",
-      "Replacement value total calculated accurately",
-      "Quote request submits inventory summary",
-      "Multiple quotes display for comparison",
-      "Quote-to-policy conversion tracked",
+      "Electronics trade-in candidates identified by category",
+      "Apple, Best Buy, Gazelle values retrieved",
+      "Values compared in single view",
+      "Deep link to trade-in process",
+      "Trade-in completion tracked",
+      "Item updated as disposed with received value",
       "External API failures are handled with retry and fallback",
       "API keys are stored securely (not in client code)",
       "Rate limits are respected with backoff strategy",
@@ -29,9 +29,9 @@
       "All code passes TypeScript strict mode without errors",
       "Error handling for API failures with user-friendly messages"
     ],
-    "startedAt": "2026-01-25T00:14:04-07:00",
+    "startedAt": "2026-01-25T00:31:07-07:00",
     "status": "passed",
-    "completedAt": "2026-01-25T00:31:07-07:00"
+    "completedAt": "2026-01-25T00:46:26-07:00"
   },
-  "completedAt": "2026-01-25T00:31:07-07:00"
+  "completedAt": "2026-01-25T00:46:26-07:00"
 }

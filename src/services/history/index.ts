@@ -510,6 +510,39 @@ export class HistoryService {
   }
 
   /**
+   * Helper: Record item traded in for value (SELL-INT-007)
+   */
+  async recordTradedIn(params: {
+    itemId: string;
+    actorId?: string;
+    previousState: string;
+    provider: string;
+    offerValue: number;
+    actualValueReceived?: number;
+    deviceType?: string;
+    deviceModel?: string;
+    tradeInMethod?: string;
+    notes?: string;
+  }): Promise<ItemHistory> {
+    return this.recordEvent({
+      itemId: params.itemId,
+      eventType: 'traded_in',
+      actorId: params.actorId,
+      previousState: params.previousState,
+      newState: 'DISPOSED',
+      metadata: {
+        provider: params.provider,
+        offerValue: params.offerValue,
+        actualValueReceived: params.actualValueReceived ?? params.offerValue,
+        deviceType: params.deviceType,
+        deviceModel: params.deviceModel,
+        tradeInMethod: params.tradeInMethod,
+      },
+      notes: params.notes,
+    });
+  }
+
+  /**
    * Get location journey for an item (DATA-007)
    *
    * Extracts location changes from history events and builds a journey timeline

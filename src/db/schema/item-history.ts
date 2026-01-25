@@ -109,6 +109,8 @@ export const ItemEventType = {
   CONDITION_UPDATED: 'condition_updated', // Item condition changed
   // Sharing events (D5-001)
   SHARED: 'shared', // Item shared with external party
+  // Trade-in events (SELL-INT-007)
+  TRADED_IN: 'traded_in', // Item traded in for value (terminal)
 } as const;
 
 export type ItemEventType = (typeof ItemEventType)[keyof typeof ItemEventType];

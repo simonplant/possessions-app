@@ -85,4 +85,7 @@ export * from './storage-finder-quotes';
 // Home Insurance Quotes (INS-INT-001)
 export * from './home-insurance-quotes';
 
+// Trade-In Offers (SELL-INT-007)
+export * from './trade-in-offers';
+
 export * from './relations';

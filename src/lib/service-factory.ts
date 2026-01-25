@@ -65,6 +65,7 @@ import { AddressChangeChecklistService } from '@/services/address-change-checkli
 import { MovingInsuranceService } from '@/services/moving-insurance';
 import { StorageFinderService } from '@/services/storage-finder';
 import { HomeInsuranceQuoteService } from '@/services/home-insurance-quote';
+import { TradeInService } from '@/services/trade-in';
 
 /**
  * Service Factory
@@ -344,5 +345,9 @@ export class ServiceFactory {
 
   getHomeInsuranceQuoteService(): HomeInsuranceQuoteService {
     return new HomeInsuranceQuoteService(this.database);
+  }
+
+  getTradeInService(): TradeInService {
+    return new TradeInService(this.database);
   }
 }
