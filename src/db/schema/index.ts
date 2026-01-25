@@ -76,4 +76,7 @@ export * from './labor-quotes';
 // Full-Service Mover Quotes (MOV-INT-003)
 export * from './fullservice-mover-quotes';
 
+// Moving Insurance Quotes (MOV-INT-008)
+export * from './moving-insurance-quotes';
+
 export * from './relations';

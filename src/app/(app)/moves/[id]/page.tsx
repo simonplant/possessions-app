@@ -19,6 +19,7 @@ import {
 import { SupplyList } from '@/components/SupplyList';
 import { TruckRentalQuotesCard } from '@/components/TruckRentalQuotesCard';
 import { LaborHelpersCard } from '@/components/LaborHelpersCard';
+import { MovingInsuranceCard } from '@/components/MovingInsuranceCard';
 
 type MovingProject = {
   id: string;
@@ -246,6 +247,9 @@ export default function MoveDetailPage() {
 
             {/* Labor Helpers */}
             <LaborHelpersCard projectId={project.id} moveDate={project.moveDate} />
+
+            {/* Moving Insurance */}
+            <MovingInsuranceCard projectId={project.id} moveDate={project.moveDate} />
 
             {/* Supply List */}
             <SupplyList projectId={project.id} />

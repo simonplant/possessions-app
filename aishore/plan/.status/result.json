@@ -1,1 +1,1 @@
-{"status": "pass", "summary": "MOV-INT-005: Change of address hub implemented with USPS/DMV/voter links, custom checklist, progress tracking, and 25 passing unit tests"}
+{"status": "pass", "summary": "MOV-INT-008: Moving insurance feature validated. All 59 tests pass (24 service + 7 API + 28 component). TypeScript strict mode passes. Schema, service, and UI components correctly integrated."}

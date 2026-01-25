@@ -62,6 +62,7 @@ import { TruckRentalQuoteService } from '@/services/truck-rental-quote';
 import { MovingLaborService } from '@/services/moving-labor';
 import { FullserviceMoverQuoteService } from '@/services/fullservice-mover-quote';
 import { AddressChangeChecklistService } from '@/services/address-change-checklist';
+import { MovingInsuranceService } from '@/services/moving-insurance';
 
 /**
  * Service Factory
@@ -329,5 +330,9 @@ export class ServiceFactory {
 
   getAddressChangeChecklistService(): AddressChangeChecklistService {
     return new AddressChangeChecklistService(this.database);
+  }
+
+  getMovingInsuranceService(): MovingInsuranceService {
+    return new MovingInsuranceService(this.database);
   }
 }

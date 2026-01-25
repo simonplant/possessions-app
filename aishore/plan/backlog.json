@@ -700,7 +700,7 @@
         "Deep link to purchase coverage",
         "Provide certificate for movers"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "INTEG-002",
         "AI-003",
@@ -721,10 +721,11 @@
         "All code passes TypeScript strict mode without errors",
         "Error handling for API failures with user-friendly messages"
       ],
-      "status": "todo",
-      "readyForSprint": true,
+      "status": "done",
+      "readyForSprint": false,
       "groomedAt": "2026-01-17",
-      "groomingNotes": "Ready for sprint. INTEG-002 now complete."
+      "groomingNotes": "Ready for sprint. INTEG-002 now complete.",
+      "completedAt": "2026-01-24T23:58:36-07:00"
     },
     {
       "id": "STOR-INT-001",
