@@ -1,37 +1,34 @@
 {
-  "sprintId": "sprint-1769331058",
-  "startedAt": "2026-01-25T01:50:58-07:00",
+  "sprintId": "sprint-1769332002",
+  "startedAt": "2026-01-25T02:06:42-07:00",
   "status": "completed",
   "item": {
-    "id": "INTEG-003",
-    "title": "Partner dashboard - Track affiliate performance",
+    "id": "A11-004",
+    "title": "Voice input support - Speech-to-text for text fields",
     "sourceBacklog": "backlog.json",
     "steps": [
-      "Build admin dashboard for integration metrics",
-      "Track clicks, conversions, revenue by partner",
-      "Show top-performing integrations",
-      "Calculate ROI per integration",
-      "Identify optimization opportunities",
-      "Export reports for business review"
+      "Integrate Web Speech API for speech recognition",
+      "Add microphone button to text input fields",
+      "Handle speech recognition results and interim results",
+      "Provide visual feedback during listening state",
+      "Support voice commands for navigation (future)",
+      "Handle permission denial gracefully"
     ],
     "acceptanceCriteria": [
-      "Admin dashboard shows integration metrics",
-      "Clicks, conversions, revenue tracked by partner",
-      "Top-performing integrations highlighted",
-      "ROI calculation per integration displayed",
-      "Optimization opportunities identified",
-      "Reports exportable for business review",
-      "External API failures are handled with retry and fallback",
-      "API keys are stored securely (not in client code)",
-      "Rate limits are respected with backoff strategy",
-      "Unit test coverage meets minimum 80% for new code",
-      "External API calls mocked in unit tests",
+      "Microphone button visible on item name, description, and search fields",
+      "Tapping microphone initiates speech recognition with visual indicator",
+      "Recognized speech populates text field in real-time (interim results)",
+      "Final recognition result replaces interim text",
+      "User can cancel speech input by tapping microphone again",
+      "Permission denial shows helpful message (not just error)",
+      "Works on Chrome 90+, Safari 15+, Edge 90+",
+      "Speech recognition timeout after 10 seconds of silence",
       "All code passes TypeScript strict mode without errors",
-      "Error handling for API failures with user-friendly messages"
+      "Unit tests verify speech recognition integration points"
     ],
-    "startedAt": "2026-01-25T01:50:58-07:00",
+    "startedAt": "2026-01-25T02:06:42-07:00",
     "status": "passed",
-    "completedAt": "2026-01-25T02:06:42-07:00"
+    "completedAt": "2026-01-25T02:18:15-07:00"
   },
-  "completedAt": "2026-01-25T02:06:42-07:00"
+  "completedAt": "2026-01-25T02:18:15-07:00"
 }

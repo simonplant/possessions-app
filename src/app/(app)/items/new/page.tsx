@@ -14,6 +14,7 @@ import { BarcodeScanner, type BarcodeScanResult } from '@/components/BarcodeScan
 import { TemplatePicker, type TemplateDefaults } from '@/components/TemplatePicker';
 import { VoiceCaptureButton } from '@/components/VoiceCaptureButton';
 import { VoiceConfirmationDialog } from '@/components/VoiceConfirmationDialog';
+import { VoiceInputButton } from '@/components/VoiceInputButton';
 import { parseVoiceInput, findMatchingLocation, type ParsedVoiceInput } from '@/lib/voice-input-parser';
 import { useUserPreferences } from '@/contexts/UserPreferencesContext';
 import type { ProductInfo } from '@/services/barcode';
@@ -126,6 +127,7 @@ function NewItemPageContent() {
 
   // Form refs for pre-filling from barcode scan
   const nameRef = useRef<HTMLInputElement>(null);
+  const descriptionRef = useRef<HTMLTextAreaElement>(null);
   const categoryRef = useRef<HTMLInputElement>(null);
   const subCategoryRef = useRef<HTMLInputElement>(null);
   const valueRef = useRef<HTMLInputElement>(null);
@@ -739,25 +741,62 @@ function NewItemPageContent() {
                   </span>
                 )}
               </Label>
-              <Input
-                ref={nameRef}
-                type="text"
-                name="name"
-                id="name"
-                required
-                defaultValue={prefilledName}
-                placeholder="e.g., Living Room Couch"
-                className={aiFilledFields.name ? 'border-green-500/50 focus:border-green-500' : ''}
-                onChange={() => {
-                  // Clear AI indicator when user edits
-                  if (aiFilledFields.name) {
-                    setAiFilledFields((prev) => {
-                      const { name: _, ...rest } = prev;
-                      return rest;
-                    });
-                  }
-                }}
-              />
+              <div className="relative">
+                <Input
+                  ref={nameRef}
+                  type="text"
+                  name="name"
+                  id="name"
+                  required
+                  defaultValue={prefilledName}
+                  placeholder="e.g., Living Room Couch"
+                  className={`pr-10 ${aiFilledFields.name ? 'border-green-500/50 focus:border-green-500' : ''}`}
+                  onChange={() => {
+                    // Clear AI indicator when user edits
+                    if (aiFilledFields.name) {
+                      setAiFilledFields((prev) => {
+                        const { name: _, ...rest } = prev;
+                        return rest;
+                      });
+                    }
+                  }}
+                />
+                <VoiceInputButton
+                  onFinalResult={(transcript) => {
+                    if (nameRef.current) {
+                      // Append to existing value
+                      const current = nameRef.current.value;
+                      const separator = current && !current.endsWith(' ') ? ' ' : '';
+                      nameRef.current.value = current + separator + transcript;
+                      // Clear AI indicator when voice adds content
+                      if (aiFilledFields.name) {
+                        setAiFilledFields((prev) => {
+                          const { name: _, ...rest } = prev;
+                          return rest;
+                        });
+                      }
+                    }
+                  }}
+                  onInterimResult={(transcript) => {
+                    // Show interim results in the field
+                    if (nameRef.current) {
+                      const current = nameRef.current.dataset.preVoice || nameRef.current.value;
+                      if (!nameRef.current.dataset.preVoice) {
+                        nameRef.current.dataset.preVoice = nameRef.current.value;
+                      }
+                      const separator = current && !current.endsWith(' ') ? ' ' : '';
+                      nameRef.current.value = current + separator + transcript;
+                    }
+                  }}
+                  onListeningChange={(listening) => {
+                    if (!listening && nameRef.current?.dataset.preVoice) {
+                      delete nameRef.current.dataset.preVoice;
+                    }
+                  }}
+                  className="absolute right-1 top-1/2 -translate-y-1/2 h-8 w-8"
+                  aria-label="Voice input for item name"
+                />
+              </div>
               {prefilledName && !scannedProduct && !selectedTemplate && !aiFilledFields.name && (
                 <p className="text-xs text-muted-foreground">
                   Pre-filled from search
@@ -961,13 +1000,42 @@ function NewItemPageContent() {
                   {/* Description */}
                   <div className="space-y-2">
                     <Label htmlFor="description">Description</Label>
-                    <textarea
-                      name="description"
-                      id="description"
-                      rows={3}
-                      className="flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-                      placeholder="Add details about this item..."
-                    />
+                    <div className="relative">
+                      <textarea
+                        ref={descriptionRef}
+                        name="description"
+                        id="description"
+                        rows={3}
+                        className="flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 pr-10 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                        placeholder="Add details about this item..."
+                      />
+                      <VoiceInputButton
+                        onFinalResult={(transcript) => {
+                          if (descriptionRef.current) {
+                            const current = descriptionRef.current.value;
+                            const separator = current && !current.endsWith(' ') && !current.endsWith('\n') ? ' ' : '';
+                            descriptionRef.current.value = current + separator + transcript;
+                          }
+                        }}
+                        onInterimResult={(transcript) => {
+                          if (descriptionRef.current) {
+                            const current = descriptionRef.current.dataset.preVoice || descriptionRef.current.value;
+                            if (!descriptionRef.current.dataset.preVoice) {
+                              descriptionRef.current.dataset.preVoice = descriptionRef.current.value;
+                            }
+                            const separator = current && !current.endsWith(' ') && !current.endsWith('\n') ? ' ' : '';
+                            descriptionRef.current.value = current + separator + transcript;
+                          }
+                        }}
+                        onListeningChange={(listening) => {
+                          if (!listening && descriptionRef.current?.dataset.preVoice) {
+                            delete descriptionRef.current.dataset.preVoice;
+                          }
+                        }}
+                        className="absolute right-1 top-1 h-8 w-8"
+                        aria-label="Voice input for description"
+                      />
+                    </div>
                   </div>
 
                   {/* Category & Sub-category */}

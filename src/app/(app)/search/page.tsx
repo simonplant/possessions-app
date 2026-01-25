@@ -11,6 +11,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { useSpeechRecognition } from '@/hooks/useSpeechRecognition';
+import { VoiceInputButton } from '@/components/VoiceInputButton';
 import {
   SearchFilters,
   ActiveFilterBadges,
@@ -244,6 +245,7 @@ function SearchPageContent() {
   });
   const [showConversationalResult, setShowConversationalResult] = useState(false);
   const conversationalInputRef = useRef<HTMLInputElement>(null);
+  const searchPreVoiceRef = useRef<string>('');
 
   // UX-021: Voice input state using speech recognition hook
   const handleVoiceResult = useCallback((transcript: string) => {
@@ -794,12 +796,39 @@ function SearchPageContent() {
               <Input
                 type="search"
                 placeholder="Search items, containers, locations..."
-                className="pl-9 min-h-[44px]"
+                className="pl-9 pr-10 min-h-[44px]"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 aria-label="Search inventory"
                 aria-describedby="search-status"
               />
+              <div data-testid="standard-search-voice-button">
+                <VoiceInputButton
+                  onFinalResult={(transcript) => {
+                    const base = searchPreVoiceRef.current;
+                    const separator = base && !base.endsWith(' ') ? ' ' : '';
+                    const newValue = base + separator + transcript;
+                    setSearchQuery(newValue);
+                    searchPreVoiceRef.current = newValue; // Update for continued speech
+                  }}
+                  onInterimResult={(transcript) => {
+                    const base = searchPreVoiceRef.current;
+                    const separator = base && !base.endsWith(' ') ? ' ' : '';
+                    setSearchQuery(base + separator + transcript);
+                  }}
+                  onListeningChange={(listening) => {
+                    if (listening) {
+                      // Store current value before voice input starts
+                      searchPreVoiceRef.current = searchQuery;
+                    } else {
+                      // Clear stored pre-voice value
+                      searchPreVoiceRef.current = '';
+                    }
+                  }}
+                  className="absolute right-1 top-1/2 -translate-y-1/2 h-8 w-8"
+                  aria-label="Voice input for search"
+                />
+              </div>
             </div>
             {/* Filter button (D1-004) */}
             <SearchFilters

@@ -40,6 +40,11 @@ jest.mock('@/hooks/useSpeechRecognition', () => ({
   useSpeechRecognition: (options: { onResult?: (transcript: string) => void }) => ({
     isListening: mockIsListening,
     isSupported: mockIsSupported,
+    status: mockIsSupported ? 'idle' : 'unsupported',
+    transcript: '',
+    errorType: null,
+    errorMessage: null,
+    reset: jest.fn(),
     startListening: () => {
       mockIsListening = true;
       mockStartListening();
@@ -239,8 +244,12 @@ describe('Conversational Search (UX-021)', () => {
         jest.advanceTimersByTime(100);
       });
 
-      const voiceButton = screen.getByTestId('voice-input-button');
-      expect(voiceButton).toBeInTheDocument();
+      // Get all voice buttons and find the conversational one (has h-9 w-9 classes and aria-label 'Voice input')
+      const voiceButtons = screen.getAllByTestId('voice-input-button');
+      const conversationalVoiceButton = voiceButtons.find(
+        (btn) => btn.getAttribute('aria-label') === 'Voice input'
+      );
+      expect(conversationalVoiceButton).toBeInTheDocument();
     });
 
     it('does not render voice button when not supported', async () => {
@@ -252,7 +261,11 @@ describe('Conversational Search (UX-021)', () => {
         jest.advanceTimersByTime(100);
       });
 
-      expect(screen.queryByTestId('voice-input-button')).not.toBeInTheDocument();
+      // The conversational voice button should not render when speech is not supported
+      // The standard search voice button uses VoiceInputButton which also checks support
+      const voiceButtons = screen.queryAllByTestId('voice-input-button');
+      // All voice buttons should be hidden when not supported
+      expect(voiceButtons.length).toBe(0);
     });
 
     it('starts listening when voice button is clicked', async () => {
@@ -264,8 +277,12 @@ describe('Conversational Search (UX-021)', () => {
         jest.advanceTimersByTime(100);
       });
 
-      const voiceButton = screen.getByTestId('voice-input-button');
-      await user.click(voiceButton);
+      // Get the conversational voice button (has aria-label 'Voice input')
+      const voiceButtons = screen.getAllByTestId('voice-input-button');
+      const conversationalVoiceButton = voiceButtons.find(
+        (btn) => btn.getAttribute('aria-label') === 'Voice input'
+      );
+      await user.click(conversationalVoiceButton!);
 
       expect(mockStartListening).toHaveBeenCalled();
     });
@@ -277,8 +294,12 @@ describe('Conversational Search (UX-021)', () => {
         jest.advanceTimersByTime(100);
       });
 
-      const voiceButton = screen.getByTestId('voice-input-button');
-      expect(voiceButton).toHaveAttribute('aria-label', 'Voice input');
+      // Get the conversational voice button (has aria-label 'Voice input')
+      const voiceButtons = screen.getAllByTestId('voice-input-button');
+      const conversationalVoiceButton = voiceButtons.find(
+        (btn) => btn.getAttribute('aria-label') === 'Voice input'
+      );
+      expect(conversationalVoiceButton).toHaveAttribute('aria-label', 'Voice input');
     });
   });
 
@@ -350,9 +371,13 @@ describe('Conversational Search (UX-021)', () => {
         jest.advanceTimersByTime(100);
       });
 
-      const voiceButton = screen.getByTestId('voice-input-button');
+      // Get all voice buttons and find the conversational one (the original button with h-9 class)
+      const voiceButtons = screen.getAllByTestId('voice-input-button');
+      const conversationalVoiceButton = voiceButtons.find(
+        (btn) => btn.classList.contains('h-9') && btn.classList.contains('w-9')
+      );
       // Button should have at least 36px height (h-9 = 2.25rem = 36px)
-      expect(voiceButton).toHaveClass('h-9', 'w-9');
+      expect(conversationalVoiceButton).toHaveClass('h-9', 'w-9');
     });
 
     it('has minimum touch target size for submit button', async () => {
