@@ -741,4 +741,477 @@ export class IntegrationService {
     const count = Number(recentClicks[0]?.count ?? 0);
     return count < (partner.rateLimitPerMinute ?? 60);
   }
+
+  // ============================================
+  // Partner Dashboard (INTEG-003)
+  // ============================================
+
+  /**
+   * Dashboard overview with summary metrics
+   */
+  async getDashboardOverview(options?: {
+    startDate?: Date;
+    endDate?: Date;
+  }): Promise<{
+    totalClicks: number;
+    totalConversions: number;
+    totalRevenue: number;
+    overallConversionRate: number;
+    activePartners: number;
+    averageRevenuePerConversion: number;
+    clicksChange: number;
+    revenueChange: number;
+  }> {
+    const endDate = options?.endDate ?? new Date();
+    const startDate = options?.startDate ?? new Date(endDate.getTime() - 30 * 24 * 60 * 60 * 1000);
+
+    // Calculate previous period for comparison
+    const periodLength = endDate.getTime() - startDate.getTime();
+    const prevEndDate = startDate;
+    const prevStartDate = new Date(startDate.getTime() - periodLength);
+
+    // Current period stats
+    const currentStats = await this.db
+      .select({
+        clicks: sql<number>`count(*)`,
+        conversions: sql<number>`count(${linkClicks.conversionId})`,
+        revenue: sql<number>`coalesce(sum(${linkClicks.conversionValue}), 0)`,
+        partners: sql<number>`count(distinct ${linkClicks.partnerId})`,
+      })
+      .from(linkClicks)
+      .where(and(gte(linkClicks.clickedAt, startDate), lte(linkClicks.clickedAt, endDate)));
+
+    // Previous period stats for comparison
+    const prevStats = await this.db
+      .select({
+        clicks: sql<number>`count(*)`,
+        revenue: sql<number>`coalesce(sum(${linkClicks.conversionValue}), 0)`,
+      })
+      .from(linkClicks)
+      .where(and(gte(linkClicks.clickedAt, prevStartDate), lte(linkClicks.clickedAt, prevEndDate)));
+
+    const current = currentStats[0] || { clicks: 0, conversions: 0, revenue: 0, partners: 0 };
+    const prev = prevStats[0] || { clicks: 0, revenue: 0 };
+
+    const totalClicks = Number(current.clicks);
+    const totalConversions = Number(current.conversions);
+    const totalRevenue = Number(current.revenue);
+    const prevClicks = Number(prev.clicks);
+    const prevRevenue = Number(prev.revenue);
+
+    return {
+      totalClicks,
+      totalConversions,
+      totalRevenue,
+      overallConversionRate: totalClicks > 0 ? (totalConversions / totalClicks) * 100 : 0,
+      activePartners: Number(current.partners),
+      averageRevenuePerConversion: totalConversions > 0 ? totalRevenue / totalConversions : 0,
+      clicksChange: prevClicks > 0 ? ((totalClicks - prevClicks) / prevClicks) * 100 : 0,
+      revenueChange: prevRevenue > 0 ? ((totalRevenue - prevRevenue) / prevRevenue) * 100 : 0,
+    };
+  }
+
+  /**
+   * Get top performing partners by revenue
+   */
+  async getTopPartners(options?: {
+    startDate?: Date;
+    endDate?: Date;
+    limit?: number;
+    sortBy?: 'revenue' | 'clicks' | 'conversions' | 'conversionRate';
+  }): Promise<
+    Array<{
+      partnerId: string;
+      partnerName: string;
+      partnerType: string;
+      clicks: number;
+      conversions: number;
+      revenue: number;
+      conversionRate: number;
+      revenueSharePercentage: number;
+      estimatedPayout: number;
+    }>
+  > {
+    const endDate = options?.endDate ?? new Date();
+    const startDate = options?.startDate ?? new Date(endDate.getTime() - 30 * 24 * 60 * 60 * 1000);
+    const limit = options?.limit ?? 10;
+    const sortBy = options?.sortBy ?? 'revenue';
+
+    const results = await this.db
+      .select({
+        partnerId: partners.id,
+        partnerName: partners.name,
+        partnerType: partners.type,
+        revenueSharePercentage: partners.revenueSharePercentage,
+        clicks: sql<number>`count(${linkClicks.id})`,
+        conversions: sql<number>`count(${linkClicks.conversionId})`,
+        revenue: sql<number>`coalesce(sum(${linkClicks.conversionValue}), 0)`,
+      })
+      .from(partners)
+      .leftJoin(
+        linkClicks,
+        and(
+          eq(partners.id, linkClicks.partnerId),
+          gte(linkClicks.clickedAt, startDate),
+          lte(linkClicks.clickedAt, endDate)
+        )
+      )
+      .where(eq(partners.status, 'active'))
+      .groupBy(partners.id, partners.name, partners.type, partners.revenueSharePercentage);
+
+    const mapped = results.map((r) => {
+      const clicks = Number(r.clicks);
+      const conversions = Number(r.conversions);
+      const revenue = Number(r.revenue);
+      const revenueShare = Number(r.revenueSharePercentage) || 0;
+
+      return {
+        partnerId: r.partnerId,
+        partnerName: r.partnerName,
+        partnerType: r.partnerType,
+        clicks,
+        conversions,
+        revenue,
+        conversionRate: clicks > 0 ? (conversions / clicks) * 100 : 0,
+        revenueSharePercentage: revenueShare,
+        estimatedPayout: revenue * (revenueShare / 100),
+      };
+    });
+
+    // Sort by specified metric
+    mapped.sort((a, b) => {
+      switch (sortBy) {
+        case 'clicks':
+          return b.clicks - a.clicks;
+        case 'conversions':
+          return b.conversions - a.conversions;
+        case 'conversionRate':
+          return b.conversionRate - a.conversionRate;
+        case 'revenue':
+        default:
+          return b.revenue - a.revenue;
+      }
+    });
+
+    return mapped.slice(0, limit);
+  }
+
+  /**
+   * Calculate ROI for a partner
+   */
+  async getPartnerROI(
+    partnerId: string,
+    options?: { startDate?: Date; endDate?: Date }
+  ): Promise<{
+    partnerId: string;
+    partnerName: string;
+    revenue: number;
+    estimatedCost: number;
+    roi: number;
+    costPerClick: number;
+    costPerConversion: number;
+    clicks: number;
+    conversions: number;
+  }> {
+    const partner = await this.getPartner(partnerId);
+    if (!partner) {
+      throw new Error(`Partner not found: ${partnerId}`);
+    }
+
+    const endDate = options?.endDate ?? new Date();
+    const startDate = options?.startDate ?? new Date(endDate.getTime() - 30 * 24 * 60 * 60 * 1000);
+
+    const stats = await this.db
+      .select({
+        clicks: sql<number>`count(*)`,
+        conversions: sql<number>`count(${linkClicks.conversionId})`,
+        revenue: sql<number>`coalesce(sum(${linkClicks.conversionValue}), 0)`,
+      })
+      .from(linkClicks)
+      .where(
+        and(
+          eq(linkClicks.partnerId, partnerId),
+          gte(linkClicks.clickedAt, startDate),
+          lte(linkClicks.clickedAt, endDate)
+        )
+      );
+
+    const result = stats[0] || { clicks: 0, conversions: 0, revenue: 0 };
+    const clicks = Number(result.clicks);
+    const conversions = Number(result.conversions);
+    const revenue = Number(result.revenue);
+
+    // Estimate cost based on revenue share percentage
+    const revenueShare = partner.revenueSharePercentage ?? 0;
+    const estimatedCost = revenue * (revenueShare / 100);
+
+    return {
+      partnerId: partner.id,
+      partnerName: partner.name,
+      revenue,
+      estimatedCost,
+      roi: estimatedCost > 0 ? ((revenue - estimatedCost) / estimatedCost) * 100 : revenue > 0 ? 100 : 0,
+      costPerClick: clicks > 0 ? estimatedCost / clicks : 0,
+      costPerConversion: conversions > 0 ? estimatedCost / conversions : 0,
+      clicks,
+      conversions,
+    };
+  }
+
+  /**
+   * Get performance trends over time
+   */
+  async getPerformanceTrends(options?: {
+    partnerId?: string;
+    startDate?: Date;
+    endDate?: Date;
+    granularity?: 'day' | 'week' | 'month';
+  }): Promise<
+    Array<{
+      date: string;
+      clicks: number;
+      conversions: number;
+      revenue: number;
+      conversionRate: number;
+    }>
+  > {
+    const endDate = options?.endDate ?? new Date();
+    const startDate = options?.startDate ?? new Date(endDate.getTime() - 30 * 24 * 60 * 60 * 1000);
+    const granularity = options?.granularity ?? 'day';
+
+    const dateFormat =
+      granularity === 'month'
+        ? sql`to_char(${linkClicks.clickedAt}, 'YYYY-MM')`
+        : granularity === 'week'
+          ? sql`to_char(${linkClicks.clickedAt}, 'IYYY-IW')`
+          : sql`to_char(${linkClicks.clickedAt}, 'YYYY-MM-DD')`;
+
+    const conditions = [gte(linkClicks.clickedAt, startDate), lte(linkClicks.clickedAt, endDate)];
+
+    if (options?.partnerId) {
+      conditions.push(eq(linkClicks.partnerId, options.partnerId));
+    }
+
+    const results = await this.db
+      .select({
+        date: dateFormat,
+        clicks: sql<number>`count(*)`,
+        conversions: sql<number>`count(${linkClicks.conversionId})`,
+        revenue: sql<number>`coalesce(sum(${linkClicks.conversionValue}), 0)`,
+      })
+      .from(linkClicks)
+      .where(and(...conditions))
+      .groupBy(dateFormat)
+      .orderBy(dateFormat);
+
+    return results.map((r) => {
+      const clicks = Number(r.clicks);
+      const conversions = Number(r.conversions);
+      return {
+        date: String(r.date),
+        clicks,
+        conversions,
+        revenue: Number(r.revenue),
+        conversionRate: clicks > 0 ? (conversions / clicks) * 100 : 0,
+      };
+    });
+  }
+
+  /**
+   * Identify optimization opportunities
+   */
+  async getOptimizationOpportunities(options?: {
+    startDate?: Date;
+    endDate?: Date;
+  }): Promise<
+    Array<{
+      type: 'underperforming' | 'high_potential' | 'inactive';
+      partnerId: string;
+      partnerName: string;
+      message: string;
+      metric: string;
+      value: number;
+      benchmark: number;
+    }>
+  > {
+    const endDate = options?.endDate ?? new Date();
+    const startDate = options?.startDate ?? new Date(endDate.getTime() - 30 * 24 * 60 * 60 * 1000);
+
+    const opportunities: Array<{
+      type: 'underperforming' | 'high_potential' | 'inactive';
+      partnerId: string;
+      partnerName: string;
+      message: string;
+      metric: string;
+      value: number;
+      benchmark: number;
+    }> = [];
+
+    // Get all partner stats
+    const partnerStats = await this.db
+      .select({
+        partnerId: partners.id,
+        partnerName: partners.name,
+        clicks: sql<number>`count(${linkClicks.id})`,
+        conversions: sql<number>`count(${linkClicks.conversionId})`,
+        revenue: sql<number>`coalesce(sum(${linkClicks.conversionValue}), 0)`,
+      })
+      .from(partners)
+      .leftJoin(
+        linkClicks,
+        and(
+          eq(partners.id, linkClicks.partnerId),
+          gte(linkClicks.clickedAt, startDate),
+          lte(linkClicks.clickedAt, endDate)
+        )
+      )
+      .where(eq(partners.status, 'active'))
+      .groupBy(partners.id, partners.name);
+
+    // Calculate averages
+    const statsWithRates = partnerStats.map((s) => ({
+      ...s,
+      clicks: Number(s.clicks),
+      conversions: Number(s.conversions),
+      revenue: Number(s.revenue),
+      conversionRate: Number(s.clicks) > 0 ? Number(s.conversions) / Number(s.clicks) : 0,
+    }));
+
+    const avgConversionRate =
+      statsWithRates.reduce((sum, s) => sum + s.conversionRate, 0) / (statsWithRates.length || 1);
+    const avgClicks = statsWithRates.reduce((sum, s) => sum + s.clicks, 0) / (statsWithRates.length || 1);
+
+    for (const stat of statsWithRates) {
+      // Inactive partners (no clicks)
+      if (stat.clicks === 0) {
+        opportunities.push({
+          type: 'inactive',
+          partnerId: stat.partnerId,
+          partnerName: stat.partnerName,
+          message: 'No clicks recorded in this period. Consider reviewing placement or activation.',
+          metric: 'clicks',
+          value: 0,
+          benchmark: avgClicks,
+        });
+        continue;
+      }
+
+      // Underperforming (conversion rate < 50% of average)
+      if (stat.conversionRate < avgConversionRate * 0.5 && stat.clicks > 10) {
+        opportunities.push({
+          type: 'underperforming',
+          partnerId: stat.partnerId,
+          partnerName: stat.partnerName,
+          message: `Conversion rate (${(stat.conversionRate * 100).toFixed(1)}%) is below average. Review targeting or partner quality.`,
+          metric: 'conversionRate',
+          value: stat.conversionRate * 100,
+          benchmark: avgConversionRate * 100,
+        });
+      }
+
+      // High potential (high clicks but low conversions)
+      if (stat.clicks > avgClicks * 1.5 && stat.conversionRate < avgConversionRate) {
+        opportunities.push({
+          type: 'high_potential',
+          partnerId: stat.partnerId,
+          partnerName: stat.partnerName,
+          message: `High traffic (${stat.clicks} clicks) but below-average conversions. Optimize conversion funnel.`,
+          metric: 'clicks',
+          value: stat.clicks,
+          benchmark: avgClicks,
+        });
+      }
+    }
+
+    return opportunities;
+  }
+
+  /**
+   * Export partner analytics to CSV format
+   */
+  async exportAnalyticsReport(options?: {
+    startDate?: Date;
+    endDate?: Date;
+    partnerId?: string;
+  }): Promise<string> {
+    const endDate = options?.endDate ?? new Date();
+    const startDate = options?.startDate ?? new Date(endDate.getTime() - 30 * 24 * 60 * 60 * 1000);
+
+    const conditions = [gte(linkClicks.clickedAt, startDate), lte(linkClicks.clickedAt, endDate)];
+
+    if (options?.partnerId) {
+      conditions.push(eq(linkClicks.partnerId, options.partnerId));
+    }
+
+    // Get daily aggregated data
+    const dailyStats = await this.db
+      .select({
+        date: sql<string>`to_char(${linkClicks.clickedAt}, 'YYYY-MM-DD')`,
+        partnerId: partners.id,
+        partnerName: partners.name,
+        partnerType: partners.type,
+        clicks: sql<number>`count(*)`,
+        conversions: sql<number>`count(${linkClicks.conversionId})`,
+        revenue: sql<number>`coalesce(sum(${linkClicks.conversionValue}), 0)`,
+      })
+      .from(linkClicks)
+      .innerJoin(partners, eq(linkClicks.partnerId, partners.id))
+      .where(and(...conditions))
+      .groupBy(
+        sql`to_char(${linkClicks.clickedAt}, 'YYYY-MM-DD')`,
+        partners.id,
+        partners.name,
+        partners.type
+      )
+      .orderBy(sql`to_char(${linkClicks.clickedAt}, 'YYYY-MM-DD')`);
+
+    // Build CSV
+    const headers = [
+      'Date',
+      'Partner ID',
+      'Partner Name',
+      'Partner Type',
+      'Clicks',
+      'Conversions',
+      'Revenue',
+      'Conversion Rate (%)',
+      'Revenue Per Click',
+    ];
+
+    const lines: string[] = [headers.join(',')];
+
+    for (const row of dailyStats) {
+      const clicks = Number(row.clicks);
+      const conversions = Number(row.conversions);
+      const revenue = Number(row.revenue);
+      const conversionRate = clicks > 0 ? ((conversions / clicks) * 100).toFixed(2) : '0.00';
+      const revenuePerClick = clicks > 0 ? (revenue / clicks).toFixed(2) : '0.00';
+
+      const values = [
+        row.date,
+        row.partnerId,
+        this.escapeCSVValue(row.partnerName),
+        row.partnerType,
+        clicks.toString(),
+        conversions.toString(),
+        revenue.toFixed(2),
+        conversionRate,
+        revenuePerClick,
+      ];
+
+      lines.push(values.join(','));
+    }
+
+    return lines.join('\n');
+  }
+
+  /**
+   * Escape a value for CSV output
+   */
+  private escapeCSVValue(value: string): string {
+    if (value.includes(',') || value.includes('\n') || value.includes('"')) {
+      return `"${value.replace(/"/g, '""')}"`;
+    }
+    return value;
+  }
 }
