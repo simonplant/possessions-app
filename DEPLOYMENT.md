@@ -98,6 +98,8 @@ Complete guide for deploying the Possessions App to Google Cloud Platform.
 |-----------|-------------|---------------|---------|
 | Web App | Cloud Run | 0-10 instances, 512MB, 1 vCPU | Next.js application with API routes |
 | Database | Cloud SQL | PostgreSQL 16, db-f1-micro, 10GB | Persistent data storage |
+| **Connection Pool** | **PgBouncer on GCE** | **15 connections, transaction mode** | **Central DB connection pooling** |
+| Cloud SQL Proxy | Docker on GCE | Connects to Cloud SQL | Secure database access from GCE |
 | Queue | Redis on GCE | 256MB max memory | BullMQ job queue |
 | Workers | Docker on GCE | 384MB limit, 50% CPU | Background job processing |
 | Photos | Cloud Storage | Standard class, public read | User photo uploads |
@@ -108,10 +110,26 @@ Complete guide for deploying the Possessions App to Google Cloud Platform.
 ### Data Flow
 
 1. **User Request** -> Cloud Run (Next.js handles SSR + API)
-2. **Database Query** -> Cloud SQL via Unix socket (`/cloudsql/...`)
+2. **Database Query** -> PgBouncer (port 6432) -> Cloud SQL Auth Proxy -> Cloud SQL
 3. **Async Job** -> Redis queue -> Workers container processes job
 4. **Photo Upload** -> Cloud Storage bucket -> Public URL returned
 5. **AI Analysis** -> Workers call Anthropic API -> Results stored in DB
+
+### Connection Pooling Architecture
+
+```
+┌─────────────┐     ┌─────────────┐     ┌─────────────────────────────────────────┐
+│  Cloud Run  │────▶│  PgBouncer  │────▶│  Cloud SQL Auth Proxy  ──▶  Cloud SQL  │
+│  (0-10)     │     │  (port 6432)│     │  (Unix socket)                         │
+│  3 conn/inst│     │  15 pool    │     │                                        │
+└─────────────┘     └─────────────┘     └─────────────────────────────────────────┘
+                           │
+                    GCE VM (possessions-workers)
+```
+
+- **Cloud Run**: Each instance limited to 3 DB connections (configurable via `DB_POOL_MAX`)
+- **PgBouncer**: Transaction mode pooling, 15 active connections, 200 max clients
+- **Cloud SQL**: db-f1-micro supports ~25 connections (leaves headroom for admin)
 
 ---
 
@@ -321,7 +339,8 @@ export GCE_MACHINE_TYPE=e2-micro       # Worker VM size
 | Storage Bucket | `{project}-possessions-photos` | Photo uploads |
 | Artifact Registry | `possessions` | Docker image repository |
 | Service Account | `possessions-sa` | Limited-privilege SA |
-| Firewall Rule | `allow-internal-redis` | Internal Redis access |
+| Firewall Rule | `allow-internal-redis` | Internal Redis access (port 6379) |
+| Firewall Rule | `allow-internal-pgbouncer` | Internal PgBouncer access (port 6432) |
 | Secrets (empty) | `database-url`, `redis-url`, `auth-secret`, `anthropic-api-key` | Placeholders |
 
 #### Save the Output
@@ -352,15 +371,16 @@ Important: Save these passwords securely!
   REDIS_PASSWORD: DefGhi456...
 ```
 
-### 3. Redis and Workers Setup
+### 3. Redis, PgBouncer, and Workers Setup
 
-After infrastructure provisioning, configure the GCE VM.
+After infrastructure provisioning, configure the GCE VM with connection pooling, Redis, and workers.
 
 ```bash
 # Set required variables
 export GCP_PROJECT_ID=your-project-id
 export GCP_REGION=us-central1
 export REDIS_PASSWORD=<password-from-setup-output>
+export DB_PASSWORD=<database-password-from-setup-output>
 
 # Run setup (connects via SSH, installs software)
 ./scripts/gcp-redis-setup.sh
@@ -370,14 +390,24 @@ export REDIS_PASSWORD=<password-from-setup-output>
 
 | Component | Configuration |
 |-----------|---------------|
+| Cloud SQL Auth Proxy | v2.14.3, connects to Cloud SQL via Unix socket |
+| PgBouncer | Transaction mode, 15 pool size, port 6432 |
 | Redis | Password auth, 256MB max memory, persistence enabled |
 | Docker | For running workers container |
-| Systemd Service | Auto-start workers on boot |
+| Systemd Services | Auto-start for all components on boot |
 | Health Check | `/usr/local/bin/possessions-health` script |
 
 #### Verify Setup
 
 ```bash
+# Check Cloud SQL Proxy is running
+gcloud compute ssh possessions-workers --zone=${GCP_REGION}-a \
+  --command="curl -sf http://localhost:9090/readiness && echo 'Cloud SQL Proxy: OK'"
+
+# Check PgBouncer is running
+gcloud compute ssh possessions-workers --zone=${GCP_REGION}-a \
+  --command="systemctl is-active pgbouncer && echo 'PgBouncer: OK'"
+
 # Check Redis is running
 gcloud compute ssh possessions-workers --zone=${GCP_REGION}-a \
   --command="redis-cli -a \$REDIS_PASSWORD ping"
@@ -387,19 +417,31 @@ gcloud compute ssh possessions-workers --zone=${GCP_REGION}-a \
 gcloud compute ssh possessions-workers --zone=${GCP_REGION}-a \
   --command="docker --version"
 # Expected: Docker version 24.x.x
+
+# Run full health check
+gcloud compute ssh possessions-workers --zone=${GCP_REGION}-a \
+  --command="REDIS_PASSWORD=\$REDIS_PASSWORD possessions-health"
 ```
 
 ### 4. Secret Manager Configuration
 
 Add the actual secret values (from setup output).
 
-#### Database URL
+#### Database URL (via PgBouncer)
+
+Cloud Run connects to PgBouncer on the GCE VM for connection pooling.
 
 ```bash
-# Format: postgresql://USER:PASSWORD@/DATABASE?host=/cloudsql/PROJECT:REGION:INSTANCE
-echo 'postgresql://possessions:YOUR_DB_PASSWORD@/possessions?host=/cloudsql/your-project:us-central1:possessions-db' | \
+# Get GCE internal IP
+GCE_IP=$(gcloud compute instances describe possessions-workers \
+  --zone=${GCP_REGION}-a --format='get(networkInterfaces[0].networkIP)')
+
+# Format: postgresql://USER:PASSWORD@GCE_INTERNAL_IP:6432/DATABASE
+echo "postgresql://possessions:YOUR_DB_PASSWORD@${GCE_IP}:6432/possessions" | \
   gcloud secrets versions add database-url --data-file=-
 ```
+
+> **Note**: The DATABASE_URL now points to PgBouncer (port 6432) on the GCE VM, not directly to Cloud SQL. PgBouncer handles connection pooling and connects to Cloud SQL via Cloud SQL Auth Proxy.
 
 #### Redis URL
 
@@ -1258,8 +1300,9 @@ done
 # Delete service account
 gcloud iam service-accounts delete possessions-sa@${GCP_PROJECT_ID}.iam.gserviceaccount.com --quiet
 
-# Delete firewall rule
+# Delete firewall rules
 gcloud compute firewall-rules delete allow-internal-redis --quiet
+gcloud compute firewall-rules delete allow-internal-pgbouncer --quiet
 
 # Optional: Delete the entire project
 # gcloud projects delete ${GCP_PROJECT_ID}

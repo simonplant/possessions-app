@@ -10,6 +10,26 @@ function isValidDatabaseUrl(url: string | undefined): url is string {
   return url.startsWith('postgres://') || url.startsWith('postgresql://');
 }
 
+// Connection pool configuration
+// Cloud Run: max 10 instances, db-f1-micro: ~25 connections
+// Each instance gets max 3 connections = 30 total (with headroom)
+const POOL_CONFIG = {
+  // Maximum connections per instance
+  // Keep low for serverless - PgBouncer handles the rest
+  max: parseInt(process.env.DB_POOL_MAX || '3', 10),
+
+  // Close idle connections after 20 seconds
+  // Cloud Run instances can scale to zero, so release quickly
+  idle_timeout: parseInt(process.env.DB_IDLE_TIMEOUT || '20', 10),
+
+  // Connection timeout in seconds
+  connect_timeout: parseInt(process.env.DB_CONNECT_TIMEOUT || '10', 10),
+
+  // Prepare statements for better performance
+  // Safe with PgBouncer in transaction mode
+  prepare: false,
+};
+
 function createDb() {
   const dbUrl = process.env.DATABASE_URL;
 
@@ -21,7 +41,7 @@ function createDb() {
     return drizzle(mockClient, { schema });
   }
 
-  const client = postgres(dbUrl);
+  const client = postgres(dbUrl, POOL_CONFIG);
   return drizzle(client, { schema });
 }
 

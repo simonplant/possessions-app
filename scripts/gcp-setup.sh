@@ -199,7 +199,7 @@ else
     --project="$GCP_PROJECT_ID"
 fi
 
-# Create firewall rule for internal access
+# Create firewall rule for internal Redis access
 if ! resource_exists "gcloud compute firewall-rules describe allow-internal-redis --project=$GCP_PROJECT_ID"; then
   echo -e "  Creating firewall rule for internal Redis access..."
   run_cmd gcloud compute firewall-rules create allow-internal-redis \
@@ -208,6 +208,20 @@ if ! resource_exists "gcloud compute firewall-rules describe allow-internal-redi
     --network=default \
     --action=ALLOW \
     --rules=tcp:6379 \
+    --source-ranges=10.0.0.0/8 \
+    --target-tags=possessions-workers \
+    --project="$GCP_PROJECT_ID"
+fi
+
+# Create firewall rule for internal PgBouncer access
+if ! resource_exists "gcloud compute firewall-rules describe allow-internal-pgbouncer --project=$GCP_PROJECT_ID"; then
+  echo -e "  Creating firewall rule for internal PgBouncer access..."
+  run_cmd gcloud compute firewall-rules create allow-internal-pgbouncer \
+    --direction=INGRESS \
+    --priority=1000 \
+    --network=default \
+    --action=ALLOW \
+    --rules=tcp:6432 \
     --source-ranges=10.0.0.0/8 \
     --target-tags=possessions-workers \
     --project="$GCP_PROJECT_ID"
