@@ -67,6 +67,10 @@ import { StorageFinderService } from '@/services/storage-finder';
 import { HomeInsuranceQuoteService } from '@/services/home-insurance-quote';
 import { TradeInService } from '@/services/trade-in';
 import { AmazonProductService, getAmazonProductService } from '@/services/amazon-product';
+import {
+  PrinterMarketplaceService,
+  getPrinterMarketplaceService,
+} from '@/services/printer-marketplace';
 
 /**
  * Service Factory
@@ -354,5 +358,9 @@ export class ServiceFactory {
 
   getAmazonProductService(): AmazonProductService {
     return getAmazonProductService(this.database);
+  }
+
+  getPrinterMarketplaceService(): PrinterMarketplaceService {
+    return getPrinterMarketplaceService(this.database);
   }
 }

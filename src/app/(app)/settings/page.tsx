@@ -27,6 +27,7 @@ import {
   Monitor,
   Zap,
   Users,
+  Printer,
 } from 'lucide-react';
 import Link from 'next/link';
 import { useSession, signOut } from 'next-auth/react';
@@ -615,6 +616,32 @@ export default function SettingsPage() {
             <Link href="/settings/sharing" aria-label="Manage sharing and permissions">
               <Users className="h-4 w-4 mr-2" />
               Manage Sharing
+            </Link>
+          </Button>
+        </CardContent>
+      </Card>
+
+      {/* Label Printers Section - HW-INT-001 */}
+      <Card>
+        <CardHeader>
+          <div className="flex items-center gap-3">
+            <Printer className="h-5 w-5 text-primary" />
+            <div>
+              <CardTitle>Label Printers</CardTitle>
+              <CardDescription>Find compatible printers and supplies</CardDescription>
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <p className="text-sm text-muted-foreground">
+            Browse recommended label printers from Brother, DYMO, and Rollo. Get setup guides,
+            find compatible label supplies, and access troubleshooting resources.
+          </p>
+
+          <Button variant="outline" className="w-full sm:w-auto min-h-[44px]" asChild>
+            <Link href="/hardware/printers" aria-label="Browse label printers">
+              <Printer className="h-4 w-4 mr-2" />
+              Printer Marketplace
             </Link>
           </Button>
         </CardContent>
