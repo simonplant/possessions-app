@@ -3,280 +3,6 @@
   "priority": "should",
   "items": [
     {
-      "id": "D5-001",
-      "category": "export",
-      "description": "D5: Single item share - Proof for buyer/insurer",
-      "phase": 5,
-      "useCase": "D5",
-      "priority": "should",
-      "steps": [
-        "Add 'Share' action to item detail",
-        "Generate shareable PDF for single item",
-        "Include photos, details, timestamp",
-        "Create shareable link (optional, time-limited)",
-        "Track share events in history"
-      ],
-      "passes": true,
-      "dependencies": [
-        "K2-001"
-      ],
-      "acceptanceCriteria": [
-        "Share action available on item detail page",
-        "PDF export includes item photo, name, description, value",
-        "Shareable link option creates time-limited URL (24h default)",
-        "Link viewer sees proof-of-ownership page without login",
-        "Share events logged in item history",
-        "Unit test coverage meets minimum 80% for new code",
-        "All code passes TypeScript strict mode without errors"
-      ],
-      "status": "done",
-      "readyForSprint": true,
-      "groomedAt": "2026-01-24",
-      "groomingNotes": "AC REWRITTEN: Previous AC was for extended item fields feature, not sharing. Now correctly reflects single-item share for proof-of-ownership use case.",
-      "completedAt": "2026-01-21T12:30:00-07:00"
-    },
-    {
-      "id": "HW-005",
-      "category": "hardware",
-      "description": "NFC tag writing - Encode container ID to tags",
-      "phase": 6,
-      "useCase": "B3",
-      "priority": "should",
-      "steps": [
-        "Implement NFC write capability",
-        "Create 'Write to tag' action on container",
-        "Encode container ID to tag",
-        "Store nfcId on container record",
-        "Confirm successful write",
-        "Handle write errors gracefully"
-      ],
-      "passes": true,
-      "dependencies": [
-        "HW-004"
-      ],
-      "acceptanceCriteria": [
-        "NFC write action available on container detail",
-        "'Write to tag' encodes container ID to NFC tag",
-        "nfcId stored on container record after write",
-        "Write confirmation shows success with visual feedback",
-        "Write errors display with troubleshooting guidance",
-        "Written tags work with read functionality",
-        "Feature degrades gracefully when hardware unavailable",
-        "Hardware permissions requested with clear purpose explanation",
-        "Battery impact is minimized for background operations",
-        "Unit test coverage meets minimum 80% for new code",
-        "Hardware APIs mocked in unit tests",
-        "All code passes TypeScript strict mode without errors",
-        "Fallback behavior when hardware unavailable"
-      ],
-      "status": "done",
-      "readyForSprint": false,
-      "groomedAt": "2026-01-17",
-      "groomingNotes": "Ready for sprint. HW-004 now complete.",
-      "completedAt": "2026-01-21T19:00:00-07:00"
-    },
-    {
-      "id": "HW-006",
-      "category": "hardware",
-      "description": "Bluetooth label printer - Print via BLE connection",
-      "phase": 6,
-      "useCase": "F4",
-      "priority": "should",
-      "steps": [
-        "Support common BLE label printers (Brother, DYMO)",
-        "Discover and pair with printer",
-        "Send label data to printer",
-        "Handle print queue for batch printing",
-        "Show print status feedback"
-      ],
-      "passes": true,
-      "dependencies": [
-        "HW-003",
-        "WF-004"
-      ],
-      "acceptanceCriteria": [
-        "BLE printer discovery finds compatible label printers",
-        "Pairing flow connects to selected printer",
-        "Label data sends to printer and prints successfully",
-        "Print queue handles multiple labels in batch",
-        "Print status shows progress and completion",
-        "Common printers supported: Brother QL series, DYMO",
-        "Feature degrades gracefully when hardware unavailable",
-        "Hardware permissions requested with clear purpose explanation",
-        "Battery impact is minimized for background operations",
-        "Unit test coverage meets minimum 80% for new code",
-        "Hardware APIs mocked in unit tests",
-        "All code passes TypeScript strict mode without errors",
-        "Fallback behavior when hardware unavailable"
-      ],
-      "status": "done",
-      "readyForSprint": false,
-      "groomedAt": "2026-01-17",
-      "groomingNotes": "Ready for sprint. HW-003 now complete.",
-      "completedAt": "2026-01-21T19:15:00-07:00"
-    },
-    {
-      "id": "K3-001",
-      "category": "export",
-      "description": "K3: Local backup - Full data backup to device",
-      "phase": 6,
-      "useCase": "K3",
-      "priority": "should",
-      "steps": [
-        "Export all data as JSON with schema",
-        "Include photos as base64 or file references",
-        "Save to device storage (Downloads)",
-        "Implement restore from backup file",
-        "Handle merge with existing data",
-        "Show backup size and date"
-      ],
-      "passes": true,
-      "dependencies": [
-        "K1-001",
-        "HW-002"
-      ],
-      "acceptanceCriteria": [
-        "Backup exports all data as JSON with version schema",
-        "Photos included as base64 or referenced file paths",
-        "Backup saves to device Downloads folder",
-        "Restore imports backup file and recreates data",
-        "Merge option handles existing data during restore",
-        "Backup size and date displayed before download",
-        "Export includes all user data for the selected scope",
-        "Large exports (>1000 items) show progress indicator",
-        "Export file is downloadable on mobile and desktop",
-        "Unit test coverage meets minimum 80% for new code",
-        "Export format validated against schema in tests",
-        "All code passes TypeScript strict mode without errors",
-        "Large dataset export tested (1000+ items)"
-      ],
-      "status": "done",
-      "readyForSprint": false,
-      "groomedAt": "2026-01-21",
-      "groomingNotes": "Ready for sprint. K1-001 and HW-002 now complete.",
-      "completedAt": "2026-01-21T19:30:00-07:00"
-    },
-    {
-      "id": "L3-001",
-      "category": "admin",
-      "description": "L3: Permission management - Control sharing",
-      "phase": 7,
-      "useCase": "L3",
-      "priority": "should",
-      "steps": [
-        "Create permission assignment UI",
-        "Support scoped sharing (location, collection)",
-        "Implement permission checks in services",
-        "Show permission indicator on shared items",
-        "Allow revoking permissions"
-      ],
-      "passes": true,
-      "dependencies": [
-        "DATA-004"
-      ],
-      "acceptanceCriteria": [
-        "Permission assignment UI for household members",
-        "Scoped sharing by location or collection supported",
-        "Permission checks enforced in all service methods",
-        "Shared items show indicator of sharing status",
-        "Permissions can be revoked by owner/admin",
-        "Permission changes logged in history",
-        "Admin actions require confirmation for destructive operations",
-        "Changes are logged with actor and timestamp",
-        "Settings persist across sessions",
-        "Unit test coverage meets minimum 80% for new code",
-        "Permission checks verified in unit tests",
-        "All code passes TypeScript strict mode without errors",
-        "Unauthorized access returns 403 with appropriate message"
-      ],
-      "status": "done",
-      "readyForSprint": false,
-      "groomedAt": "2026-01-21",
-      "groomingNotes": "Ready for sprint. DATA-004 now complete.",
-      "completedAt": "2026-01-21T19:45:00-07:00"
-    },
-    {
-      "id": "I2-001",
-      "category": "workflow",
-      "description": "I2: Read-only sharing - Share inventory with trusted person",
-      "phase": 7,
-      "useCase": "I2",
-      "priority": "should",
-      "steps": [
-        "Create shareable link with scope",
-        "Time-limit option for links",
-        "View-only access for link recipients",
-        "Track link access",
-        "Allow revoking links"
-      ],
-      "passes": true,
-      "dependencies": [
-        "DATA-004",
-        "L3-001"
-      ],
-      "acceptanceCriteria": [
-        "Shareable link generates with scope (item, location, all)",
-        "Time limit option expires link after duration",
-        "Link recipients see view-only inventory",
-        "Link access tracked (views, last accessed)",
-        "Link revocation immediately invalidates access",
-        "Link works without recipient needing account",
-        "Workflow state persists across app restarts",
-        "Incomplete workflow can be resumed later",
-        "User can cancel workflow with confirmation",
-        "Unit test coverage meets minimum 80% for new code",
-        "Workflow state transitions tested with unit tests",
-        "All code passes TypeScript strict mode without errors",
-        "Edge cases (empty data, invalid state) handled gracefully"
-      ],
-      "status": "done",
-      "readyForSprint": false,
-      "groomedAt": "2026-01-24",
-      "groomingNotes": "HIGH VALUE: Enables key estate/trust use cases. DATA-004 and L3-001 now complete. Ready for sprint.",
-      "completedAt": "2026-01-24T16:20:10-07:00"
-    },
-    {
-      "id": "H3-001",
-      "category": "workflow",
-      "description": "H3: Coverage gap check - Flag items missing documentation",
-      "phase": 5,
-      "useCase": "H3",
-      "priority": "should",
-      "steps": [
-        "Identify high-value items (> threshold)",
-        "Check for missing: receipt, photo, serial number",
-        "Generate coverage gap report",
-        "Prioritize by value",
-        "Provide quick actions to add missing docs",
-        "Track gap closure progress"
-      ],
-      "passes": true,
-      "dependencies": [
-        "B5-001",
-        "DATA-003"
-      ],
-      "acceptanceCriteria": [
-        "High-value items without receipts/appraisals flagged",
-        "Coverage gap report lists items needing documentation",
-        "Gap severity indicates risk level (dollar amount exposed)",
-        "Quick action to upload documentation from gap report",
-        "Gap report exportable for insurance discussions",
-        "Notification when new high-value item added without docs",
-        "Workflow state persists across app restarts",
-        "Incomplete workflow can be resumed later",
-        "User can cancel workflow with confirmation",
-        "Unit test coverage meets minimum 80% for new code",
-        "Workflow state transitions tested with unit tests",
-        "All code passes TypeScript strict mode without errors",
-        "Edge cases (empty data, invalid state) handled gracefully"
-      ],
-      "status": "done",
-      "readyForSprint": false,
-      "groomedAt": "2026-01-19",
-      "groomingNotes": "Ready for sprint. B5-001 and DATA-003 now complete.",
-      "completedAt": "2026-01-24T10:27:28-07:00"
-    },
-    {
       "id": "I3-001",
       "category": "workflow",
       "description": "I3: Handoff instructions - Per-collection notes for executors",
@@ -357,129 +83,6 @@
       "groomingNotes": "BLOCKED: Failed sprint-094 twice. Needs decomposition: 1) Container manifest display, 2) QR scan arrival confirmation, 3) Missing container detection, 4) Location bulk update. Consider following WF-014 pattern more closely. Do NOT attempt until decomposed."
     },
     {
-      "id": "HW-009",
-      "category": "hardware",
-      "description": "AirTag SDK integration - Apple tracker support",
-      "phase": 7,
-      "useCase": null,
-      "priority": "should",
-      "steps": [
-        "Integrate Apple FindMy SDK",
-        "Discover linked AirTags",
-        "Associate AirTag with container/item",
-        "Show AirTag location in app",
-        "Handle 'Find' action through FindMy",
-        "Respect Apple's privacy requirements"
-      ],
-      "passes": true,
-      "dependencies": [
-        "HW-003"
-      ],
-      "acceptanceCriteria": [
-        "Apple FindMy SDK integrated for AirTag discovery",
-        "User's AirTags discoverable through SDK",
-        "AirTag can associate with container or high-value item",
-        "AirTag location shows in app (when available from FindMy)",
-        "'Find' action opens FindMy app for tracking",
-        "Apple privacy requirements strictly followed",
-        "Feature degrades gracefully when hardware unavailable",
-        "Hardware permissions requested with clear purpose explanation",
-        "Battery impact is minimized for background operations",
-        "Unit test coverage meets minimum 80% for new code",
-        "Hardware APIs mocked in unit tests",
-        "All code passes TypeScript strict mode without errors",
-        "Fallback behavior when hardware unavailable"
-      ],
-      "status": "done",
-      "readyForSprint": false,
-      "groomedAt": "2026-01-19",
-      "groomingNotes": "Ready for sprint. HW-003 now complete.",
-      "completedAt": "2026-01-24T10:40:07-07:00"
-    },
-    {
-      "id": "HW-010",
-      "category": "hardware",
-      "description": "Tile SDK integration - Cross-platform tracker support",
-      "phase": 7,
-      "useCase": null,
-      "priority": "should",
-      "steps": [
-        "Integrate Tile SDK",
-        "Discover linked Tile devices",
-        "Associate Tile with container/item",
-        "Show last known location",
-        "Support 'Ring' action",
-        "Handle Tile network features"
-      ],
-      "passes": true,
-      "dependencies": [
-        "HW-003"
-      ],
-      "acceptanceCriteria": [
-        "Tile SDK integrated for Tile tracker support",
-        "User's Tile devices discoverable after account linking",
-        "Tile associates with container or item",
-        "Last known location displays in item/container detail",
-        "'Ring' action triggers Tile audible alert",
-        "Tile network features supported for lost items",
-        "Feature degrades gracefully when hardware unavailable",
-        "Hardware permissions requested with clear purpose explanation",
-        "Battery impact is minimized for background operations",
-        "Unit test coverage meets minimum 80% for new code",
-        "Hardware APIs mocked in unit tests",
-        "All code passes TypeScript strict mode without errors",
-        "Fallback behavior when hardware unavailable"
-      ],
-      "status": "done",
-      "readyForSprint": false,
-      "groomedAt": "2026-01-19",
-      "groomingNotes": "Ready for sprint. HW-003 now complete.",
-      "completedAt": "2026-01-24T10:53:25-07:00"
-    },
-    {
-      "id": "INT-005",
-      "category": "integration",
-      "description": "OAuth provider - Third-party agent authorization",
-      "phase": 7,
-      "useCase": null,
-      "priority": "should",
-      "steps": [
-        "Implement OAuth 2.0 authorization server",
-        "Create consent screen for agent permissions",
-        "Support scoped access (read-only, full)",
-        "Issue and manage access tokens",
-        "Implement token refresh flow",
-        "Log all OAuth grants"
-      ],
-      "passes": true,
-      "dependencies": [
-        "INT-001",
-        "INT-002"
-      ],
-      "acceptanceCriteria": [
-        "OAuth 2.0 authorization server implemented",
-        "Consent screen shows requested permissions clearly",
-        "Scoped access supports read-only and full access",
-        "Access tokens issue on successful authorization",
-        "Token refresh flow extends access without re-auth",
-        "All OAuth grants logged for security audit",
-        "External API failures are handled with retry and fallback",
-        "API keys are stored securely (not in client code)",
-        "Rate limits are respected with backoff strategy",
-        "Passwords are never logged or exposed in error messages",
-        "Session tokens expire after 24 hours of inactivity",
-        "Unit test coverage meets minimum 80% for new code",
-        "External API calls mocked in unit tests",
-        "All code passes TypeScript strict mode without errors",
-        "Error handling for API failures with user-friendly messages"
-      ],
-      "status": "done",
-      "readyForSprint": false,
-      "groomedAt": "2026-01-17",
-      "groomingNotes": "Ready for sprint. INT-001 and INT-002 now complete.",
-      "completedAt": "2026-01-24T16:44:47-07:00"
-    },
-    {
       "id": "HEIR-001",
       "category": "workflow",
       "description": "Heir assignment - Designate beneficiaries for items",
@@ -520,295 +123,6 @@
       "readyForSprint": false,
       "groomedAt": "2026-01-10",
       "groomingNotes": "NOT READY - Blocked by: DATA-004, I1-001"
-    },
-    {
-      "id": "MOV-INT-001",
-      "category": "integration",
-      "description": "Truck rental integration - U-Haul, Penske, Budget quotes",
-      "phase": 6,
-      "useCase": "F1",
-      "priority": "should",
-      "steps": [
-        "Integrate U-Haul affiliate API",
-        "Integrate Penske affiliate program",
-        "Integrate Budget truck affiliate",
-        "Calculate truck size from box count",
-        "Show comparative quotes in move dashboard",
-        "Deep link to booking with pre-filled dates/locations"
-      ],
-      "passes": true,
-      "dependencies": [
-        "INTEG-002",
-        "WF-001"
-      ],
-      "acceptanceCriteria": [
-        "U-Haul affiliate API integrated for quotes",
-        "Penske and Budget affiliates provide competitive options",
-        "Truck size recommended from container count estimate",
-        "Quotes display in move project dashboard",
-        "Deep link pre-fills dates and locations for booking",
-        "Booking conversion tracked",
-        "External API failures are handled with retry and fallback",
-        "API keys are stored securely (not in client code)",
-        "Rate limits are respected with backoff strategy",
-        "Unit test coverage meets minimum 80% for new code",
-        "External API calls mocked in unit tests",
-        "All code passes TypeScript strict mode without errors",
-        "Error handling for API failures with user-friendly messages"
-      ],
-      "status": "done",
-      "readyForSprint": false,
-      "groomedAt": "2026-01-24",
-      "groomingNotes": "DEPRIORITIZE: Per PRODUCT.md Part 12, integrations are 'Post-Scale' revenue. Core UX (UX-001, UX-002) should be prioritized first. This item should not be selected until onboarding and capture UX are excellent.",
-      "completedAt": "2026-01-24T22:58:53-07:00"
-    },
-    {
-      "id": "MOV-INT-002",
-      "category": "integration",
-      "description": "Moving labor integration - HireAHelper, Dolly, TaskRabbit",
-      "phase": 6,
-      "useCase": "F1",
-      "priority": "should",
-      "steps": [
-        "Integrate HireAHelper API/affiliate",
-        "Integrate Dolly booking",
-        "Integrate TaskRabbit for moving help",
-        "Estimate labor hours from inventory size",
-        "Show helper options in move dashboard",
-        "Deep link to booking with job details"
-      ],
-      "passes": true,
-      "dependencies": [
-        "INTEG-002",
-        "WF-001"
-      ],
-      "acceptanceCriteria": [
-        "HireAHelper, Dolly, TaskRabbit integrations available",
-        "Labor hours estimated from inventory size",
-        "Helper options display in move dashboard",
-        "Deep link includes job details for booking",
-        "Booking conversion tracked",
-        "Labor needed estimates based on item count and weight",
-        "External API failures are handled with retry and fallback",
-        "API keys are stored securely (not in client code)",
-        "Rate limits are respected with backoff strategy",
-        "Unit test coverage meets minimum 80% for new code",
-        "External API calls mocked in unit tests",
-        "All code passes TypeScript strict mode without errors",
-        "Error handling for API failures with user-friendly messages"
-      ],
-      "status": "done",
-      "readyForSprint": false,
-      "groomedAt": "2026-01-24",
-      "groomingNotes": "DEPRIORITIZE: Per PRODUCT.md Part 12, integrations are 'Post-Scale' revenue. Core UX (UX-001, UX-002) should be prioritized first.",
-      "completedAt": "2026-01-24T23:14:31-07:00"
-    },
-    {
-      "id": "MOV-INT-003",
-      "category": "integration",
-      "description": "Full-service mover quotes - Compare moving companies",
-      "phase": 7,
-      "useCase": "F1",
-      "priority": "should",
-      "steps": [
-        "Integrate moving quote aggregator API",
-        "Generate inventory manifest for quotes",
-        "Support local and long-distance moves",
-        "Display and compare quotes",
-        "Track quote requests and conversions",
-        "Handle follow-up from movers"
-      ],
-      "passes": true,
-      "dependencies": [
-        "INTEG-002",
-        "WF-001",
-        "K1-001"
-      ],
-      "acceptanceCriteria": [
-        "MovingHelper, Unpakt integration provides mover quotes",
-        "Inventory data included in quote request",
-        "Multiple quotes display for comparison",
-        "Company ratings and reviews shown where available",
-        "Deep link to full-service booking",
-        "Conversion tracked through quote-to-booking funnel",
-        "External API failures are handled with retry and fallback",
-        "API keys are stored securely (not in client code)",
-        "Rate limits are respected with backoff strategy",
-        "Unit test coverage meets minimum 80% for new code",
-        "External API calls mocked in unit tests",
-        "All code passes TypeScript strict mode without errors",
-        "Error handling for API failures with user-friendly messages"
-      ],
-      "status": "done",
-      "readyForSprint": false,
-      "groomedAt": "2026-01-21",
-      "groomingNotes": "Ready for sprint. INTEG-002, WF-001, and K1-001 now complete.",
-      "completedAt": "2026-01-24T23:27:30-07:00"
-    },
-    {
-      "id": "MOV-INT-005",
-      "category": "integration",
-      "description": "Change of address hub - USPS, DMV, voter registration",
-      "phase": 6,
-      "useCase": "F1",
-      "priority": "should",
-      "steps": [
-        "Create change of address checklist",
-        "Deep link to USPS change of address",
-        "Link to state DMV address update",
-        "Link to voter registration update",
-        "Track completion status",
-        "Reminder notifications for pending changes"
-      ],
-      "passes": true,
-      "dependencies": [
-        "WF-001"
-      ],
-      "acceptanceCriteria": [
-        "Change of address hub consolidates common address updates",
-        "USPS address change link/guide provided",
-        "DMV notification requirements by state shown",
-        "Voter registration update links provided",
-        "Custom checklist for other address changes",
-        "Progress tracking for completed vs pending changes",
-        "External API failures are handled with retry and fallback",
-        "API keys are stored securely (not in client code)",
-        "Rate limits are respected with backoff strategy",
-        "Unit test coverage meets minimum 80% for new code",
-        "External API calls mocked in unit tests",
-        "All code passes TypeScript strict mode without errors",
-        "Error handling for API failures with user-friendly messages"
-      ],
-      "status": "done",
-      "readyForSprint": false,
-      "groomedAt": "2026-01-10",
-      "groomingNotes": "Ready for sprint. All dependencies satisfied.",
-      "completedAt": "2026-01-24T23:38:48-07:00"
-    },
-    {
-      "id": "MOV-INT-008",
-      "category": "integration",
-      "description": "Moving insurance - Transit coverage for valuables",
-      "phase": 7,
-      "useCase": "F1",
-      "priority": "should",
-      "steps": [
-        "Calculate coverage needs from inventory value",
-        "Integrate moving insurance providers",
-        "Show coverage options and pricing",
-        "Generate insured items list",
-        "Deep link to purchase coverage",
-        "Provide certificate for movers"
-      ],
-      "passes": true,
-      "dependencies": [
-        "INTEG-002",
-        "AI-003",
-        "WF-001"
-      ],
-      "acceptanceCriteria": [
-        "Moving insurance options for high-value items",
-        "Coverage estimation based on inventory value",
-        "Transit insurance providers integrated",
-        "Policy purchase deep linked",
-        "Coverage documentation stored in move project",
-        "Claim process guidance provided",
-        "External API failures are handled with retry and fallback",
-        "API keys are stored securely (not in client code)",
-        "Rate limits are respected with backoff strategy",
-        "Unit test coverage meets minimum 80% for new code",
-        "External API calls mocked in unit tests",
-        "All code passes TypeScript strict mode without errors",
-        "Error handling for API failures with user-friendly messages"
-      ],
-      "status": "done",
-      "readyForSprint": false,
-      "groomedAt": "2026-01-17",
-      "groomingNotes": "Ready for sprint. INTEG-002 now complete.",
-      "completedAt": "2026-01-24T23:58:36-07:00"
-    },
-    {
-      "id": "STOR-INT-001",
-      "category": "integration",
-      "description": "Self-storage finder - Find and reserve units",
-      "phase": 6,
-      "useCase": "G1",
-      "priority": "should",
-      "steps": [
-        "Integrate storage aggregator API (SpareFoot or similar)",
-        "Calculate unit size from inventory",
-        "Search by location and features",
-        "Display pricing and availability",
-        "Deep link to reservation",
-        "Track reservation conversions"
-      ],
-      "passes": true,
-      "dependencies": [
-        "INTEG-002",
-        "WF-009"
-      ],
-      "acceptanceCriteria": [
-        "SpareFoot, Public Storage integration provides quotes",
-        "Unit size recommended from container count",
-        "Prices shown for nearby facilities",
-        "Climate control and features compared",
-        "Deep link to unit reservation",
-        "Reservation conversion tracked",
-        "External API failures are handled with retry and fallback",
-        "API keys are stored securely (not in client code)",
-        "Rate limits are respected with backoff strategy",
-        "Unit test coverage meets minimum 80% for new code",
-        "External API calls mocked in unit tests",
-        "All code passes TypeScript strict mode without errors",
-        "Error handling for API failures with user-friendly messages"
-      ],
-      "status": "done",
-      "readyForSprint": false,
-      "groomedAt": "2026-01-24",
-      "groomingNotes": "DEPRIORITIZE: Per PRODUCT.md Part 12, integrations are 'Post-Scale' revenue. Storage workflow (G1-G5) should be proven first before adding finder integration.",
-      "completedAt": "2026-01-25T00:14:04-07:00"
-    },
-    {
-      "id": "INS-INT-001",
-      "category": "integration",
-      "description": "Home insurance quotes - Use inventory for coverage",
-      "phase": 7,
-      "useCase": "H1",
-      "priority": "should",
-      "steps": [
-        "Integrate insurance quote aggregator",
-        "Generate coverage summary from inventory",
-        "Calculate replacement value total",
-        "Submit for quotes with inventory data",
-        "Display and compare quotes",
-        "Track quote-to-policy conversions"
-      ],
-      "passes": true,
-      "dependencies": [
-        "INTEG-002",
-        "H1-001",
-        "DATA-003"
-      ],
-      "acceptanceCriteria": [
-        "Insurance quote aggregator integration functional",
-        "Coverage summary generates from inventory values",
-        "Replacement value total calculated accurately",
-        "Quote request submits inventory summary",
-        "Multiple quotes display for comparison",
-        "Quote-to-policy conversion tracked",
-        "External API failures are handled with retry and fallback",
-        "API keys are stored securely (not in client code)",
-        "Rate limits are respected with backoff strategy",
-        "Unit test coverage meets minimum 80% for new code",
-        "External API calls mocked in unit tests",
-        "All code passes TypeScript strict mode without errors",
-        "Error handling for API failures with user-friendly messages"
-      ],
-      "status": "done",
-      "readyForSprint": false,
-      "groomedAt": "2026-01-24",
-      "groomingNotes": "DEPRIORITIZE: Per PRODUCT.md Part 12, integrations are 'Post-Scale' revenue. Insurance report (H1-001) is complete - core insurance workflow proven. Integration adds revenue, not core value.",
-      "completedAt": "2026-01-25T00:31:07-07:00"
     },
     {
       "id": "SELL-INT-001",
@@ -933,470 +247,6 @@
       "groomingNotes": "NOT READY - Blocked by: INTEG-002, J1-001"
     },
     {
-      "id": "SELL-INT-007",
-      "category": "integration",
-      "description": "Electronics trade-in - Apple, Best Buy, Gazelle",
-      "phase": 6,
-      "useCase": "J2",
-      "priority": "should",
-      "steps": [
-        "Identify trade-in eligible electronics",
-        "Get trade-in value estimates",
-        "Compare across Apple, Best Buy, Gazelle",
-        "Deep link to trade-in process",
-        "Track trade-in completion",
-        "Update item as disposed with value received"
-      ],
-      "passes": true,
-      "dependencies": [
-        "INTEG-002",
-        "CAP-002"
-      ],
-      "acceptanceCriteria": [
-        "Electronics trade-in candidates identified by category",
-        "Apple, Best Buy, Gazelle values retrieved",
-        "Values compared in single view",
-        "Deep link to trade-in process",
-        "Trade-in completion tracked",
-        "Item updated as disposed with received value",
-        "External API failures are handled with retry and fallback",
-        "API keys are stored securely (not in client code)",
-        "Rate limits are respected with backoff strategy",
-        "Unit test coverage meets minimum 80% for new code",
-        "External API calls mocked in unit tests",
-        "All code passes TypeScript strict mode without errors",
-        "Error handling for API failures with user-friendly messages"
-      ],
-      "status": "done",
-      "readyForSprint": false,
-      "groomedAt": "2026-01-17",
-      "groomingNotes": "Ready for sprint. INTEG-002 and CAP-002 now complete.",
-      "completedAt": "2026-01-25T00:46:26-07:00"
-    },
-    {
-      "id": "PROD-INT-002",
-      "category": "integration",
-      "description": "Amazon product linking - Specs, pricing, replacement",
-      "phase": 5,
-      "useCase": "J4",
-      "priority": "should",
-      "steps": [
-        "Integrate Amazon Product API",
-        "Match items to Amazon listings",
-        "Show current market price",
-        "Link to product page for replacement",
-        "Include affiliate tracking",
-        "Support 'Buy again' workflow"
-      ],
-      "passes": true,
-      "dependencies": [
-        "INTEG-002",
-        "PROD-INT-001"
-      ],
-      "acceptanceCriteria": [
-        "Amazon Product API integration",
-        "Items matched to Amazon listings by name/UPC",
-        "Current market price displayed",
-        "Product page link for replacement purchase",
-        "Affiliate tracking included in links",
-        "'Buy again' workflow supported",
-        "External API failures are handled with retry and fallback",
-        "API keys are stored securely (not in client code)",
-        "Rate limits are respected with backoff strategy",
-        "Unit test coverage meets minimum 80% for new code",
-        "External API calls mocked in unit tests",
-        "All code passes TypeScript strict mode without errors",
-        "Error handling for API failures with user-friendly messages"
-      ],
-      "status": "done",
-      "readyForSprint": false,
-      "groomedAt": "2026-01-21",
-      "groomingNotes": "Ready for sprint. INTEG-002 and PROD-INT-001 now complete.",
-      "completedAt": "2026-01-25T01:03:24-07:00"
-    },
-    {
-      "id": "HW-INT-001",
-      "category": "hardware",
-      "description": "Label printer marketplace - Brother, DYMO, Rollo affiliate",
-      "phase": 5,
-      "useCase": "F4",
-      "priority": "should",
-      "steps": [
-        "Recommend compatible label printers",
-        "Show printer options with affiliate links",
-        "Include label supply links",
-        "Provide setup guides per printer model",
-        "Track printer purchase conversions",
-        "Support troubleshooting resources"
-      ],
-      "passes": true,
-      "dependencies": [
-        "INTEG-002",
-        "WF-004"
-      ],
-      "acceptanceCriteria": [
-        "Recommended printers shown based on use case",
-        "Affiliate links include for Brother, DYMO, Rollo",
-        "Label supply links provided for consumables",
-        "Setup guides created for each supported printer",
-        "Purchase conversion tracked for analytics",
-        "Troubleshooting resources linked from printer settings",
-        "Feature degrades gracefully when hardware unavailable",
-        "Hardware permissions requested with clear purpose explanation",
-        "Battery impact is minimized for background operations",
-        "Unit test coverage meets minimum 80% for new code",
-        "Hardware APIs mocked in unit tests",
-        "All code passes TypeScript strict mode without errors",
-        "Fallback behavior when hardware unavailable"
-      ],
-      "status": "done",
-      "readyForSprint": false,
-      "groomedAt": "2026-01-17",
-      "groomingNotes": "Ready for sprint. INTEG-002 now complete.",
-      "completedAt": "2026-01-25T01:20:42-07:00"
-    },
-    {
-      "id": "HW-INT-002",
-      "category": "hardware",
-      "description": "Bluetooth tracker marketplace - AirTag, Tile affiliate",
-      "phase": 6,
-      "useCase": null,
-      "priority": "should",
-      "steps": [
-        "Recommend trackers for containers",
-        "Show AirTag and Tile options with affiliate links",
-        "Explain use cases in moving/storage",
-        "Provide pairing guides",
-        "Track purchase conversions",
-        "Upsell to premium for tracker features"
-      ],
-      "passes": true,
-      "dependencies": [
-        "INTEG-002",
-        "HW-003"
-      ],
-      "acceptanceCriteria": [
-        "Tracker recommendations explain use case benefits",
-        "AirTag and Tile products shown with affiliate links",
-        "Moving/storage use cases explained clearly",
-        "Pairing guides provided for each tracker type",
-        "Purchase conversion tracked",
-        "Premium tier upsell mentions advanced tracker features",
-        "Feature degrades gracefully when hardware unavailable",
-        "Hardware permissions requested with clear purpose explanation",
-        "Battery impact is minimized for background operations",
-        "Unit test coverage meets minimum 80% for new code",
-        "Hardware APIs mocked in unit tests",
-        "All code passes TypeScript strict mode without errors",
-        "Fallback behavior when hardware unavailable"
-      ],
-      "status": "done",
-      "readyForSprint": false,
-      "groomedAt": "2026-01-19",
-      "groomingNotes": "Ready for sprint. INTEG-002 and HW-003 now complete.",
-      "completedAt": "2026-01-25T01:36:40-07:00"
-    },
-    {
-      "id": "AGENT-004",
-      "category": "integration",
-      "description": "Siri Shortcuts - iOS automation integration",
-      "phase": 7,
-      "useCase": null,
-      "priority": "should",
-      "steps": [
-        "Implement Siri Shortcuts intents",
-        "Support 'Where is X?' shortcut",
-        "Support 'What's in my storage?' shortcut",
-        "Enable custom shortcut creation",
-        "Integrate with iOS Shortcuts app",
-        "Document shortcut capabilities"
-      ],
-      "passes": true,
-      "dependencies": [
-        "HW-002",
-        "INT-001"
-      ],
-      "acceptanceCriteria": [
-        "Siri Shortcuts intents implemented",
-        "'Where is X?' shortcut returns item location",
-        "'What's in my storage?' shortcut summarizes storage contents",
-        "Custom shortcuts can be created by user",
-        "Shortcuts app integration functional",
-        "Shortcut capabilities documented for users",
-        "External API failures are handled with retry and fallback",
-        "API keys are stored securely (not in client code)",
-        "Rate limits are respected with backoff strategy",
-        "Unit test coverage meets minimum 80% for new code",
-        "External API calls mocked in unit tests",
-        "All code passes TypeScript strict mode without errors",
-        "Error handling for API failures with user-friendly messages"
-      ],
-      "status": "done",
-      "readyForSprint": false,
-      "groomedAt": "2026-01-19",
-      "groomingNotes": "Ready for sprint. HW-002 and INT-001 now complete.",
-      "completedAt": "2026-01-25T01:50:58-07:00"
-    },
-    {
-      "id": "INTEG-003",
-      "category": "integration",
-      "description": "Partner dashboard - Track affiliate performance",
-      "phase": 7,
-      "useCase": null,
-      "priority": "should",
-      "steps": [
-        "Build admin dashboard for integration metrics",
-        "Track clicks, conversions, revenue by partner",
-        "Show top-performing integrations",
-        "Calculate ROI per integration",
-        "Identify optimization opportunities",
-        "Export reports for business review"
-      ],
-      "passes": true,
-      "dependencies": [
-        "INTEG-001"
-      ],
-      "acceptanceCriteria": [
-        "Admin dashboard shows integration metrics",
-        "Clicks, conversions, revenue tracked by partner",
-        "Top-performing integrations highlighted",
-        "ROI calculation per integration displayed",
-        "Optimization opportunities identified",
-        "Reports exportable for business review",
-        "External API failures are handled with retry and fallback",
-        "API keys are stored securely (not in client code)",
-        "Rate limits are respected with backoff strategy",
-        "Unit test coverage meets minimum 80% for new code",
-        "External API calls mocked in unit tests",
-        "All code passes TypeScript strict mode without errors",
-        "Error handling for API failures with user-friendly messages"
-      ],
-      "status": "done",
-      "readyForSprint": false,
-      "groomedAt": "2026-01-19",
-      "groomingNotes": "Ready for sprint. INTEG-001 now complete.",
-      "completedAt": "2026-01-25T02:06:42-07:00"
-    },
-    {
-      "id": "A11-004",
-      "category": "accessibility",
-      "description": "Voice input support - Speech-to-text for text fields",
-      "phase": 4,
-      "useCase": null,
-      "priority": "should",
-      "steps": [
-        "Integrate Web Speech API for speech recognition",
-        "Add microphone button to text input fields",
-        "Handle speech recognition results and interim results",
-        "Provide visual feedback during listening state",
-        "Support voice commands for navigation (future)",
-        "Handle permission denial gracefully"
-      ],
-      "passes": true,
-      "dependencies": [
-        "A11-003"
-      ],
-      "acceptanceCriteria": [
-        "Microphone button visible on item name, description, and search fields",
-        "Tapping microphone initiates speech recognition with visual indicator",
-        "Recognized speech populates text field in real-time (interim results)",
-        "Final recognition result replaces interim text",
-        "User can cancel speech input by tapping microphone again",
-        "Permission denial shows helpful message (not just error)",
-        "Works on Chrome 90+, Safari 15+, Edge 90+",
-        "Speech recognition timeout after 10 seconds of silence",
-        "All code passes TypeScript strict mode without errors",
-        "Unit tests verify speech recognition integration points"
-      ],
-      "status": "done",
-      "readyForSprint": false,
-      "groomedAt": "2026-01-17",
-      "groomingNotes": "Ready for sprint. A11-003 now complete.",
-      "completedAt": "2026-01-25T02:18:15-07:00"
-    },
-    {
-      "id": "A11-005",
-      "category": "accessibility",
-      "description": "Text sizing options - User-controlled font scaling",
-      "phase": 4,
-      "useCase": null,
-      "priority": "should",
-      "steps": [
-        "Use relative units (rem) for all font sizes",
-        "Add font size preference in settings (small, medium, large, x-large)",
-        "Store preference in user settings",
-        "Apply preference via CSS custom property",
-        "Ensure layouts don't break at larger sizes",
-        "Respect browser/OS font size preferences"
-      ],
-      "passes": true,
-      "dependencies": [
-        "A4-001"
-      ],
-      "acceptanceCriteria": [
-        "All font sizes defined in rem units, not px",
-        "Settings includes font size selector with 4 options",
-        "Font size preference persists across sessions",
-        "Large and x-large sizes increase base font by 125% and 150%",
-        "All layouts remain usable at x-large font size (no overflow/clipping)",
-        "App respects browser font size settings when no preference set",
-        "Touch targets remain minimum 44px at all font sizes",
-        "All code passes TypeScript strict mode without errors",
-        "Visual regression tests capture layouts at all font sizes"
-      ],
-      "status": "done",
-      "readyForSprint": false,
-      "groomedAt": "2026-01-10",
-      "groomingNotes": "Ready for sprint. All dependencies satisfied.",
-      "completedAt": "2026-01-25T02:27:08-07:00"
-    },
-    {
-      "id": "PROMPT-002",
-      "category": "workflow",
-      "description": "High-value item verification prompts - Periodic check on valuable items",
-      "phase": 4,
-      "useCase": null,
-      "priority": "should",
-      "steps": [
-        "Define high-value threshold (configurable, default $500)",
-        "Track last verification date for items above threshold",
-        "Trigger quarterly verification prompts for high-value items",
-        "Show item photo and last known location",
-        "Allow quick confirm, update location, or mark as missing"
-      ],
-      "passes": true,
-      "dependencies": [
-        "DATA-001",
-        "DATA-002"
-      ],
-      "acceptanceCriteria": [
-        "Settings includes high-value threshold configuration (default $500)",
-        "Items above threshold flagged as 'high-value' in database",
-        "Verification prompt appears 90 days after last verification",
-        "Prompt shows item photo, name, value, and last location",
-        "User can confirm with one tap ('Still there')",
-        "User can update location via location picker",
-        "User can mark item as missing (triggers E5 workflow)",
-        "Maximum 3 high-value prompts per week to prevent fatigue",
-        "All code passes TypeScript strict mode without errors",
-        "Unit tests verify threshold filtering and timing logic"
-      ],
-      "status": "done",
-      "readyForSprint": false,
-      "groomedAt": "2026-01-10",
-      "groomingNotes": "Ready for sprint. All dependencies satisfied.",
-      "completedAt": "2026-01-25T02:40:51-07:00"
-    },
-    {
-      "id": "PROMPT-004",
-      "category": "hardware",
-      "description": "Tracker battery alerts - Notify when linked trackers need attention",
-      "phase": 6,
-      "useCase": null,
-      "priority": "should",
-      "steps": [
-        "Poll tracker battery status via SDK (AirTag/Tile)",
-        "Store last known battery level per tracker",
-        "Trigger alert when battery below 20%",
-        "Show which container/item has low battery tracker",
-        "Link to instructions for battery replacement"
-      ],
-      "passes": true,
-      "dependencies": [
-        "HW-009",
-        "HW-010"
-      ],
-      "acceptanceCriteria": [
-        "Battery level retrieved from tracker SDK on app open",
-        "Battery status stored in tracker record (percentage or level)",
-        "Alert triggered when battery drops below 20%",
-        "Alert shows tracker name and linked container/item",
-        "Alert includes link to battery replacement guide",
-        "User can dismiss alert (reappears if battery still low after 7 days)",
-        "Alert appears on home screen and in notifications",
-        "Works for both AirTag and Tile trackers",
-        "All code passes TypeScript strict mode without errors",
-        "Unit tests verify battery threshold logic"
-      ],
-      "status": "done",
-      "readyForSprint": false,
-      "groomedAt": "2026-01-24",
-      "groomingNotes": "Ready for sprint. HW-009 and HW-010 now complete.",
-      "completedAt": "2026-01-25T02:52:39-07:00"
-    },
-    {
-      "id": "PROMPT-005",
-      "category": "admin",
-      "description": "Prompt frequency settings - User control over notification cadence",
-      "phase": 3,
-      "useCase": null,
-      "priority": "should",
-      "steps": [
-        "Add prompt preferences section to settings",
-        "Allow per-prompt-type enable/disable toggles",
-        "Add frequency options (aggressive, balanced, minimal)",
-        "Implement daily prompt limit based on frequency",
-        "Add 'quiet hours' for prompt timing"
-      ],
-      "passes": true,
-      "dependencies": [
-        "A4-001",
-        "DATA-001"
-      ],
-      "acceptanceCriteria": [
-        "Settings includes 'Notifications & Prompts' section",
-        "Each prompt type can be individually enabled/disabled",
-        "Frequency selector: Aggressive (unlimited), Balanced (3/day), Minimal (1/day)",
-        "Quiet hours setting (default 10pm-8am) suppresses prompts",
-        "Prompts respect frequency limit and queue for later if exceeded",
-        "Changes take effect immediately without app restart",
-        "Default frequency is 'Balanced'",
-        "All code passes TypeScript strict mode without errors",
-        "Unit tests verify frequency limiting logic"
-      ],
-      "status": "done",
-      "readyForSprint": false,
-      "groomedAt": "2026-01-10",
-      "groomingNotes": "Ready for sprint. All dependencies satisfied.",
-      "completedAt": "2026-01-25T03:03:22-07:00"
-    },
-    {
-      "id": "CURRENCY-002",
-      "category": "ui",
-      "description": "Data currency dashboard - Visual display of inventory freshness",
-      "phase": 3,
-      "useCase": null,
-      "priority": "should",
-      "steps": [
-        "Create dashboard widget showing overall score",
-        "Add chart showing score trend over time",
-        "Show breakdown by location/category",
-        "Highlight items most in need of verification",
-        "Add 'Start verification' quick action"
-      ],
-      "passes": true,
-      "dependencies": [
-        "CURRENCY-001",
-        "UI-002"
-      ],
-      "acceptanceCriteria": [
-        "Dashboard shows circular progress indicator with score (0-100)",
-        "Trend line shows score history over past 90 days",
-        "Location breakdown shows each property/location score",
-        "Category breakdown shows each category score",
-        "'Needs attention' section lists 5 stalest high-value items",
-        "'Start verification' button launches verification workflow",
-        "Dashboard loads within 500ms",
-        "All code passes TypeScript strict mode without errors",
-        "Component tests verify dashboard renders with mock data"
-      ],
-      "status": "done",
-      "readyForSprint": false,
-      "groomedAt": "2026-01-21",
-      "groomingNotes": "Ready for sprint. CURRENCY-001 and UI-002 now complete.",
-      "completedAt": "2026-01-25T03:13:21-07:00"
-    },
-    {
       "id": "ONBOARD-002",
       "category": "ui",
       "description": "Demo mode - Try app without creating account",
@@ -1431,114 +281,6 @@
       "readyForSprint": false,
       "groomedAt": "2026-01-24",
       "groomingNotes": "DUPLICATE: Consolidate with UX-010 (same feature - demo mode). Keep this version as it has better AC. Lower priority - nice for marketing but core UX (UX-001, UX-002) is more impactful."
-    },
-    {
-      "id": "AI-REC-002",
-      "category": "ai",
-      "description": "AI insurance gap detection - Flag high-value items lacking documentation",
-      "phase": 5,
-      "useCase": "H3",
-      "priority": "should",
-      "steps": [
-        "Define documentation requirements (photo, receipt, serial number)",
-        "Scan high-value items for missing documentation",
-        "Generate gap report with specific missing items",
-        "Provide quick action to add missing info",
-        "Integrate with insurance export workflow"
-      ],
-      "passes": true,
-      "dependencies": [
-        "AI-003",
-        "H1-001"
-      ],
-      "acceptanceCriteria": [
-        "High-value threshold configurable (default $500)",
-        "Documentation requirements: at least 1 photo, value estimate",
-        "Premium documentation: receipt, serial number, purchase date",
-        "Gap scan runs automatically after insurance report generation",
-        "Gap report lists items with missing required fields",
-        "Each gap item shows what's missing and 'Add now' action",
-        "Completing gaps improves 'insurance readiness' score",
-        "Report exportable as checklist PDF",
-        "All code passes TypeScript strict mode without errors",
-        "Unit tests verify gap detection logic"
-      ],
-      "status": "done",
-      "readyForSprint": false,
-      "groomedAt": "2026-01-10",
-      "groomingNotes": "Ready for sprint. All dependencies satisfied.",
-      "completedAt": "2026-01-25T03:25:59-07:00"
-    },
-    {
-      "id": "UX-001",
-      "category": "onboarding",
-      "description": "Guided onboarding wizard - Walk new users through first building, room, and item",
-      "phase": 4,
-      "useCase": "F1",
-      "priority": "must",
-      "steps": [
-        "Create OnboardingWizard component with step navigation",
-        "Step 1: Welcome screen explaining value prop (know what you own, where, worth)",
-        "Step 2: Create first building (home) with simplified form",
-        "Step 3: Add first room/location to building",
-        "Step 4: Capture first item with guided prompts",
-        "Step 5: Success screen showing what they achieved",
-        "Store onboarding completion state in user profile",
-        "Skip option for returning users or those who prefer exploration"
-      ],
-      "passes": true,
-      "dependencies": [],
-      "acceptanceCriteria": [
-        "New users see wizard on first login (not raw dashboard)",
-        "Wizard has clear progress indicator (step 1 of 5)",
-        "Each step is completable in under 30 seconds",
-        "Total wizard time under 3 minutes",
-        "Skip button available but not prominent",
-        "Completing wizard lands user on populated dashboard",
-        "Wizard state persists across page refreshes",
-        "Returning users bypass wizard automatically",
-        "Mobile-optimized layout for all steps",
-        "All code passes TypeScript strict mode"
-      ],
-      "status": "done",
-      "readyForSprint": false,
-      "groomedAt": "2026-01-24",
-      "groomingNotes": "CRITICAL: Upgraded to must priority. New users face empty dashboard - this is the #1 barrier to acquisition. PRODUCT.md 5.1 requires aha moment in <3 minutes. Consider splitting into 4 sub-items for incremental delivery.",
-      "completedAt": "2026-01-24T13:34:00-07:00"
-    },
-    {
-      "id": "UX-002",
-      "category": "capture",
-      "description": "Quick capture mode - Photo + name only, AI fills rest later",
-      "phase": 4,
-      "useCase": "B1",
-      "priority": "must",
-      "steps": [
-        "Add 'Quick Add' button to dashboard and bottom nav",
-        "Quick capture opens camera directly (not file picker)",
-        "After photo, show minimal form: name only (AI-suggested)",
-        "Save as DRAFT state with photo and name",
-        "AI processes in background to extract category, value, etc.",
-        "Show 'Complete later' prompt or 'Add another' for batch capture",
-        "Drafts page shows items needing completion"
-      ],
-      "passes": true,
-      "dependencies": [],
-      "acceptanceCriteria": [
-        "Quick Add accessible from dashboard in 1 tap",
-        "Camera opens immediately (not file picker dialog)",
-        "Photo + name capture completes in under 15 seconds",
-        "AI analysis runs asynchronously after save",
-        "Draft items clearly marked for completion",
-        "Batch mode allows adding 5+ items rapidly",
-        "Works offline (syncs when online)",
-        "All code passes TypeScript strict mode"
-      ],
-      "status": "done",
-      "readyForSprint": false,
-      "groomedAt": "2026-01-24",
-      "groomingNotes": "CRITICAL: Upgraded to must priority. Core product promise is capture in <10 seconds. Current 15-field form violates Principle 1 (AI Does Tedious Work). This enables the 'Evidence first, metadata second' design philosophy.",
-      "completedAt": "2026-01-24T13:44:28-07:00"
     },
     {
       "id": "UX-003",
@@ -1849,105 +591,6 @@
       "groomingNotes": "Medium priority. Current mobile bottom nav only has 5 items, hiding many features."
     },
     {
-      "id": "AI-CAP-001",
-      "category": "ai-capture",
-      "description": "One-tap AI capture - Photo to complete item in 10 seconds",
-      "phase": 1,
-      "priority": "must",
-      "steps": [
-        "CRITICAL: Make AI capture the PRIMARY add-item experience, not a hidden alternative",
-        "When user taps 'Add Item' button, open camera directly (or QuickCaptureFlow)",
-        "After photo capture, call Vision API to analyze image",
-        "Pre-fill the item form with AI-detected: name, category, subcategory, estimated value",
-        "Show confidence indicators for AI-filled fields",
-        "User reviews pre-filled form and taps Save (most fields already filled)",
-        "Provide 'Add manually' escape hatch for users who prefer the empty form",
-        "On /items/new: auto-trigger AI analysis when image is uploaded/captured"
-      ],
-      "acceptanceCriteria": [
-        "Primary 'Add Item' button triggers camera/AI flow, NOT empty form",
-        "Uploading image on /items/new automatically calls Vision API",
-        "Form fields (name, category, value) are populated from AI response",
-        "AI analysis completes in <5 seconds",
-        "User can override any AI-filled field before saving",
-        "'Add manually' option available for users who want empty form",
-        "Works on both dashboard and items list",
-        "Mobile: camera opens directly; Desktop: file picker acceptable"
-      ],
-      "status": "done",
-      "passes": true,
-      "readyForSprint": false,
-      "groomedAt": "2026-01-20",
-      "groomingNotes": "REOPENED: Sprint-106 implementation created separate QuickCaptureFlow that bypasses the form entirely. The actual /items/new form does NOT auto-populate from photos. Users clicking 'Add Item' still see an empty 15-field form. Core promise of 'photo → AI fills form → confirm' was never delivered. VisionService exists and works, but is not wired to the primary add-item UX.",
-      "dependencies": [],
-      "useCase": "AI-UX",
-      "lastFailedAt": "2026-01-20T11:37:13-07:00",
-      "lastFailureReason": "Max attempts exceeded",
-      "completedAt": "2026-01-21T11:46:20-07:00"
-    },
-    {
-      "id": "AI-CAP-002",
-      "category": "ai-capture",
-      "description": "Item templates - Pre-filled common items with smart defaults",
-      "phase": 1,
-      "priority": "must",
-      "steps": [
-        "Create template database: 50 common items (TV, laptop, couch, etc.)",
-        "Each template has: typical category, value range, common locations, fields to capture",
-        "Add 'Quick add' menu with template categories",
-        "Selecting template pre-fills form with smart defaults",
-        "AI photo recognition suggests matching template",
-        "Templates learn from user's inventory (if you have 3 TVs, suggest your typical TV setup)"
-      ],
-      "acceptanceCriteria": [
-        "50+ item templates covering common household items",
-        "Templates organized by category (Electronics, Furniture, Kitchen, etc.)",
-        "Template selection pre-fills 80% of fields",
-        "AI suggests template match from photo",
-        "User templates created from frequently added similar items",
-        "Template values adjust to user's typical price range"
-      ],
-      "status": "done",
-      "readyForSprint": false,
-      "groomedAt": "2026-01-19",
-      "groomingNotes": "High priority. Reduces cognitive load - user picks 'TV' not fills 15 fields.",
-      "passes": true,
-      "dependencies": [],
-      "useCase": "AI-UX",
-      "completedAt": "2026-01-19"
-    },
-    {
-      "id": "AI-CAP-003",
-      "category": "ai-capture",
-      "description": "Smart location memory - AI remembers where you put things",
-      "phase": 1,
-      "priority": "must",
-      "steps": [
-        "Track location patterns: 'Electronics usually go in Office'",
-        "Track recent locations: 'You just added 3 items to Kitchen'",
-        "Track item-location correlation: 'Books usually go to Bookshelf'",
-        "Show AI suggestion: 'Put in Office like your other electronics?'",
-        "One-tap to accept suggestion, or tap to change",
-        "Learn from corrections to improve future suggestions"
-      ],
-      "acceptanceCriteria": [
-        "Location suggested for >70% of new items",
-        "Suggestion accuracy >80% after 20 items added",
-        "Recent location shown as first option",
-        "Category-location patterns learned automatically",
-        "Single tap to accept suggested location",
-        "Corrections improve future suggestions"
-      ],
-      "status": "done",
-      "readyForSprint": false,
-      "groomedAt": "2026-01-19",
-      "groomingNotes": "High priority. Eliminates the 3-dropdown location picker problem.",
-      "passes": true,
-      "dependencies": [],
-      "useCase": "AI-UX",
-      "completedAt": "2026-01-19"
-    },
-    {
       "id": "AI-CAP-004",
       "category": "ai-capture",
       "description": "Voice-first capture - 'Add my blue backpack to the closet'",
@@ -2008,37 +651,6 @@
       "useCase": "AI-UX"
     },
     {
-      "id": "AI-FIND-001",
-      "category": "ai-search",
-      "description": "Conversational search - 'Where's my passport?'",
-      "phase": 1,
-      "priority": "must",
-      "steps": [
-        "Add search bar that accepts natural language",
-        "AI interprets intent: find item, find location, check status",
-        "Return direct answer: 'Your passport is in the Office desk drawer'",
-        "Include photo if available for visual confirmation",
-        "Handle fuzzy: 'that blue thing I bought last month'",
-        "Handle location queries: 'What's in the garage?'"
-      ],
-      "acceptanceCriteria": [
-        "Natural language queries return direct answers",
-        "Shows item location with building > room > container path",
-        "Includes item photo in response",
-        "Handles fuzzy descriptions ('blue thing', 'kitchen appliance')",
-        "Location queries return item lists",
-        "Response time <2 seconds"
-      ],
-      "status": "done",
-      "readyForSprint": true,
-      "groomedAt": "2026-01-19",
-      "groomingNotes": "High priority. This is the killer feature - instant answers to 'where is X?'",
-      "passes": true,
-      "dependencies": [],
-      "useCase": "AI-UX",
-      "completedAt": "2026-01-19T12:44:22-07:00"
-    },
-    {
       "id": "AI-FIND-002",
       "category": "ai-search",
       "description": "Visual search - Find items by photo similarity",
@@ -2065,37 +677,6 @@
       "passes": false,
       "dependencies": [],
       "useCase": "AI-UX"
-    },
-    {
-      "id": "AI-ASSIST-001",
-      "category": "ai-assistant",
-      "description": "Proactive AI alerts - Smart notifications about your inventory",
-      "phase": 1,
-      "priority": "must",
-      "steps": [
-        "AI monitors inventory for actionable insights",
-        "Verification reminders: 'Haven't verified garage items in 6 months'",
-        "Insurance gaps: '5 high-value items need documentation for insurance'",
-        "Move prep: 'Move in 7 days - 15 containers not yet packed'",
-        "Value alerts: 'Your MacBook Pro may have depreciated - update value?'",
-        "Show alerts on dashboard and optional push notifications"
-      ],
-      "acceptanceCriteria": [
-        "Dashboard shows relevant alerts (max 3 at a time)",
-        "Alerts are actionable (tap goes to resolution)",
-        "User can dismiss or snooze alerts",
-        "Alert frequency respects user preferences",
-        "Alerts are contextual (move alerts only during active move)",
-        "Push notifications optional and configurable"
-      ],
-      "status": "done",
-      "readyForSprint": false,
-      "groomedAt": "2026-01-19",
-      "groomingNotes": "High priority. App should tell you what needs attention, not make you hunt.",
-      "passes": true,
-      "dependencies": [],
-      "useCase": "AI-UX",
-      "completedAt": "2026-01-21T12:52:00-07:00"
     },
     {
       "id": "AI-ASSIST-002",
@@ -2218,38 +799,6 @@
       "useCase": "AI-UX"
     },
     {
-      "id": "AI-ONBOARD-001",
-      "category": "ai-onboarding",
-      "description": "AI onboarding - Conversational setup with smart defaults",
-      "phase": 1,
-      "priority": "must",
-      "steps": [
-        "Replace form wizard with chat-like interface",
-        "AI: 'Hi! Let's set up your home. What's your address?'",
-        "Auto-create building from address (with typical rooms)",
-        "AI: 'I've added typical rooms. Want to adjust?'",
-        "AI: 'Let's add your first item. Take a photo!'",
-        "AI handles entire first-item capture flow",
-        "Success: 'Great! You've started your inventory. Here's what you can do next.'"
-      ],
-      "acceptanceCriteria": [
-        "Onboarding feels like conversation, not forms",
-        "Address auto-populates building name",
-        "Room suggestions based on home type",
-        "First item capture is guided step-by-step",
-        "Onboarding completes in <3 minutes",
-        "User understands value prop by end"
-      ],
-      "status": "done",
-      "readyForSprint": false,
-      "groomedAt": "2026-01-19",
-      "groomingNotes": "High priority. First impression sets the tone for entire experience.",
-      "passes": true,
-      "dependencies": [],
-      "useCase": "AI-UX",
-      "completedAt": "2026-01-21T13:00:00-07:00"
-    },
-    {
       "id": "AI-ENRICH-001",
       "category": "ai-enrichment",
       "description": "Background AI enrichment - Continuously improve item data",
@@ -2280,37 +829,6 @@
       "useCase": "AI-UX"
     },
     {
-      "id": "UX-SIMPLE-001",
-      "category": "ux-simplification",
-      "description": "Hide complexity - Show advanced features only when needed",
-      "phase": 1,
-      "priority": "must",
-      "steps": [
-        "Audit all forms for required vs optional fields",
-        "Default view shows only: Name, Photo, Location",
-        "Advanced fields in collapsible 'More details' section",
-        "Advanced features in 'More' menu (not top nav)",
-        "Progressive disclosure based on inventory size",
-        "Power user mode toggle in settings"
-      ],
-      "acceptanceCriteria": [
-        "Default item form has 3 fields visible",
-        "Advanced fields accessible but not prominent",
-        "Navigation shows 5 items max (rest in More)",
-        "New users see simplified dashboard",
-        "Power users can enable all features",
-        "Settings clearly explain each mode"
-      ],
-      "status": "done",
-      "readyForSprint": false,
-      "groomedAt": "2026-01-19",
-      "groomingNotes": "High priority. Reduces overwhelming feeling for new users.",
-      "passes": true,
-      "dependencies": [],
-      "useCase": "AI-UX",
-      "completedAt": "2026-01-21T13:10:00-07:00"
-    },
-    {
       "id": "UX-SIMPLE-002",
       "category": "ux-simplification",
       "description": "Action-first dashboard - What to do, not what you have",
@@ -2339,78 +857,6 @@
       "passes": false,
       "dependencies": [],
       "useCase": "AI-UX"
-    },
-    {
-      "id": "AS-002-P1",
-      "category": "aishore",
-      "description": "AC Compiler Phase 1: Parser & Classifier",
-      "phase": 9,
-      "useCase": "aishore-v2",
-      "priority": "must",
-      "steps": [
-        "Create src/lib/ac-compiler directory structure",
-        "Implement AC Parser with tokenization (extract metrics, subjects, actions)",
-        "Implement pattern matchers for timing, percentage, HTTP, UI presence",
-        "Implement AC Classifier with 8 type rules",
-        "Add confidence scoring to classification",
-        "Write unit tests for parser (>90% coverage)",
-        "Write unit tests for classifier (>90% coverage)",
-        "Test against 20 real AC from backlog"
-      ],
-      "passes": true,
-      "dependencies": [],
-      "acceptanceCriteria": [
-        "Parser extracts metrics from AC text (timing, percentages, counts)",
-        "Parser identifies subjects (button, field, API, etc.)",
-        "Parser identifies actions (returns, shows, opens, etc.)",
-        "Classifier categorizes AC into 8+ types",
-        "Classification confidence >90% on test set",
-        "Handles all AC patterns found in backlog analysis",
-        "Unit test coverage meets minimum 90% for new code",
-        "All code passes TypeScript strict mode without errors",
-        "Works with real AC from backlog.json items"
-      ],
-      "status": "done",
-      "readyForSprint": true,
-      "groomedAt": "2026-01-19",
-      "groomingNotes": "Phase 1 of AC Compiler. No dependencies - ready to start.",
-      "completedAt": "2026-01-19"
-    },
-    {
-      "id": "AS-002-P2",
-      "category": "aishore",
-      "description": "AC Compiler Phase 2: Test Generators",
-      "phase": 9,
-      "useCase": "aishore-v2",
-      "priority": "must",
-      "steps": [
-        "Implement API response test generator",
-        "Implement UI presence test generator",
-        "Implement performance/benchmark test generator",
-        "Implement boilerplate test generator (coverage, lint, types)",
-        "Implement persistence test generator",
-        "Create generator registry for extensibility",
-        "Write unit tests for each generator"
-      ],
-      "passes": true,
-      "dependencies": [
-        "AS-002-P1"
-      ],
-      "acceptanceCriteria": [
-        "API generator produces valid Jest test code",
-        "UI generator produces React Testing Library tests",
-        "Performance generator produces benchmark tests",
-        "Boilerplate generator produces npm script invocations",
-        "Generated tests compile without errors",
-        "Generated tests run successfully on sample AC",
-        "Unit test coverage meets minimum 80% for new code",
-        "All code passes TypeScript strict mode without errors"
-      ],
-      "status": "done",
-      "readyForSprint": false,
-      "groomedAt": "2026-01-24",
-      "groomingNotes": "Ready for sprint. AS-002-P1 (Parser & Classifier) now complete.",
-      "completedAt": "2026-01-24T14:33:28-07:00"
     },
     {
       "id": "AS-002-P3",
@@ -2479,294 +925,6 @@
       "groomingNotes": "Phase 4 of AC Compiler. Final tuning phase."
     },
     {
-      "id": "UX-013",
-      "category": "ui",
-      "description": "Color palette update - Add warm brand accent colors",
-      "phase": 4,
-      "useCase": "design-refresh",
-      "priority": "should",
-      "steps": [
-        "Choose warm accent color (terracotta/amber, teal, or indigo)",
-        "Update --primary CSS variable in globals.css with OKLCH chroma",
-        "Add semantic state colors (active=warm, storage=cool, warning=muted)",
-        "Update chart colors to complement new palette",
-        "Test dark mode color adjustments",
-        "Verify WCAG contrast ratios maintained"
-      ],
-      "passes": true,
-      "dependencies": [],
-      "acceptanceCriteria": [
-        "Primary color has non-zero chroma (not grayscale)",
-        "Light and dark mode palettes are cohesive",
-        "WCAG AA contrast ratios pass for all text",
-        "Chart colors complement primary palette",
-        "State badges use semantically meaningful colors",
-        "High contrast mode still functions correctly"
-      ],
-      "status": "done",
-      "readyForSprint": true,
-      "groomedAt": "2026-01-19",
-      "groomingNotes": "Quick win. Minimal code changes, high visual impact.",
-      "completedAt": "2026-01-19"
-    },
-    {
-      "id": "UX-014",
-      "category": "ui",
-      "description": "Typography enhancement - Add distinctive display font for headings",
-      "phase": 4,
-      "useCase": "design-refresh",
-      "priority": "should",
-      "steps": [
-        "Select characterful display font (DM Serif Display, Fraunces, or Sora)",
-        "Add font import to layout.tsx via next/font/google",
-        "Create --font-display CSS variable",
-        "Apply display font to page titles (text-3xl headings)",
-        "Apply to card titles and empty state headings",
-        "Ensure font loading performance is optimized"
-      ],
-      "passes": true,
-      "dependencies": [],
-      "acceptanceCriteria": [
-        "Display font loads via next/font/google",
-        "Page titles use distinctive display font",
-        "Card titles maintain readable hierarchy",
-        "Font swap behavior prevents layout shift",
-        "Body text remains Geist Sans for readability",
-        "Lighthouse performance score unaffected"
-      ],
-      "status": "done",
-      "readyForSprint": true,
-      "groomedAt": "2026-01-19",
-      "groomingNotes": "Quick win. Font change with high personality impact.",
-      "completedAt": "2026-01-19"
-    },
-    {
-      "id": "UX-015",
-      "category": "ui",
-      "description": "Dashboard visual hierarchy - Hero metric with supporting stats",
-      "phase": 4,
-      "useCase": "design-refresh",
-      "priority": "should",
-      "steps": [
-        "Redesign dashboard stats grid with hero metric (Total Value)",
-        "Create larger hero card component with accent background",
-        "Reduce visual weight of supporting stat cards",
-        "Add staggered animation on page load",
-        "Improve card shadows and hover states",
-        "Test responsive layout on mobile/tablet/desktop"
-      ],
-      "passes": true,
-      "dependencies": [
-        "UX-013"
-      ],
-      "acceptanceCriteria": [
-        "Hero metric (Total Value) is visually prominent",
-        "Supporting stats use smaller, consistent card style",
-        "Visual hierarchy guides eye to most important info",
-        "Cards have depth via shadows (shadow-lg)",
-        "Hover states provide interactive feedback",
-        "Layout adapts cleanly to all breakpoints"
-      ],
-      "status": "done",
-      "readyForSprint": false,
-      "groomedAt": "2026-01-19",
-      "groomingNotes": "Depends on color palette for accent backgrounds.",
-      "completedAt": "2026-01-19"
-    },
-    {
-      "id": "UX-016",
-      "category": "ui",
-      "description": "Page animation system - Staggered entrance and transition effects",
-      "phase": 4,
-      "useCase": "design-refresh",
-      "priority": "should",
-      "steps": [
-        "Create fadeSlideUp keyframe animation in globals.css",
-        "Add .animate-in-stagger utility class with nth-child delays",
-        "Apply to dashboard stats grid on load",
-        "Apply to item list when filtering changes",
-        "Ensure reduced-motion preference disables animations",
-        "Test animation performance on low-end devices"
-      ],
-      "passes": true,
-      "dependencies": [],
-      "acceptanceCriteria": [
-        "Page elements animate in with staggered delays",
-        "Animation duration is 400ms or less per element",
-        "prefers-reduced-motion disables all animations",
-        "No layout shift during animation",
-        "Animation code respects existing reduced-motion CSS",
-        "Performance remains smooth (60fps) on mobile"
-      ],
-      "status": "done",
-      "readyForSprint": true,
-      "groomedAt": "2026-01-19",
-      "groomingNotes": "Ready. CSS-only implementation, no dependencies.",
-      "completedAt": "2026-01-19"
-    },
-    {
-      "id": "UX-017",
-      "category": "ui",
-      "description": "ItemCard visual refinements - State borders and image overlays",
-      "phase": 4,
-      "useCase": "design-refresh",
-      "priority": "should",
-      "steps": [
-        "Add state-specific left border accent to ItemCard",
-        "Add subtle gradient overlay to item thumbnails",
-        "Implement hover:scale effect on thumbnail images",
-        "Improve selection state visual feedback",
-        "Add subtle background tint based on item state",
-        "Test with multi-select mode enabled"
-      ],
-      "passes": true,
-      "dependencies": [
-        "UX-013"
-      ],
-      "acceptanceCriteria": [
-        "ACTIVE items have emerald left border accent",
-        "IN_TRANSIT items have amber left border accent",
-        "STORED items have slate left border accent",
-        "Thumbnail images have subtle gradient overlay",
-        "Hover scales thumbnail image smoothly",
-        "Selection state is clearly distinguishable"
-      ],
-      "status": "done",
-      "readyForSprint": false,
-      "groomedAt": "2026-01-19",
-      "groomingNotes": "Depends on color palette for semantic colors.",
-      "completedAt": "2026-01-19"
-    },
-    {
-      "id": "UX-018",
-      "category": "ui",
-      "description": "Empty state illustrations - Memorable visual moments",
-      "phase": 4,
-      "useCase": "design-refresh",
-      "priority": "could",
-      "steps": [
-        "Design layered illustration composition for empty states",
-        "Add radial gradient background behind icon",
-        "Include decorative elements (sparkles, dashed borders)",
-        "Create consistent empty state component",
-        "Apply to dashboard, items list, containers list",
-        "Add subtle pulse animation to decorative elements"
-      ],
-      "passes": true,
-      "dependencies": [
-        "UX-013",
-        "UX-016"
-      ],
-      "acceptanceCriteria": [
-        "Empty states use layered visual composition",
-        "Radial gradient creates depth and focus",
-        "Decorative elements add visual interest",
-        "Empty state component is reusable across pages",
-        "Animations respect reduced-motion preference",
-        "Empty states feel welcoming, not sterile"
-      ],
-      "status": "done",
-      "readyForSprint": false,
-      "groomedAt": "2026-01-19",
-      "groomingNotes": "Depends on color palette and animation system.",
-      "completedAt": "2026-01-19"
-    },
-    {
-      "id": "UX-019",
-      "category": "ui",
-      "description": "Background atmosphere - Subtle gradient mesh texture",
-      "phase": 4,
-      "useCase": "design-refresh",
-      "priority": "could",
-      "steps": [
-        "Add radial gradient mesh to body background",
-        "Use complementary colors at 20-30% opacity",
-        "Position gradients at opposite corners",
-        "Test visibility in both light and dark modes",
-        "Ensure gradients don't interfere with content readability",
-        "Verify performance impact is minimal"
-      ],
-      "passes": true,
-      "dependencies": [
-        "UX-013"
-      ],
-      "acceptanceCriteria": [
-        "Background has subtle gradient mesh effect",
-        "Gradients complement primary color palette",
-        "Dark mode has appropriate gradient adjustments",
-        "Text readability is unaffected",
-        "No performance regression from gradient rendering",
-        "Effect is subtle, not distracting"
-      ],
-      "status": "done",
-      "readyForSprint": false,
-      "groomedAt": "2026-01-19",
-      "groomingNotes": "Depends on color palette for gradient colors.",
-      "completedAt": "2026-01-19"
-    },
-    {
-      "id": "UX-020",
-      "category": "ui",
-      "description": "Design polish quick wins - Shadows, corners, and micro-interactions",
-      "phase": 4,
-      "useCase": "design-refresh",
-      "priority": "should",
-      "steps": [
-        "Update stat cards with shadow-lg and hover:shadow-xl",
-        "Change card border-radius from rounded-lg to rounded-2xl",
-        "Add backdrop-blur-sm to navbar for glass effect",
-        "Increase progress bar height from h-2 to h-3",
-        "Add hover scale effect to clickable cards",
-        "Audit and apply consistent spacing throughout"
-      ],
-      "passes": true,
-      "dependencies": [],
-      "acceptanceCriteria": [
-        "Stat cards have enhanced shadow depth",
-        "Cards use softer, larger border radius",
-        "Navbar has backdrop blur glass effect",
-        "Progress bars have increased visual weight",
-        "Hover states provide tactile feedback",
-        "Spacing is consistent across all pages"
-      ],
-      "status": "done",
-      "readyForSprint": true,
-      "groomedAt": "2026-01-19",
-      "groomingNotes": "Quick wins bundle. Low effort, high polish impact.",
-      "completedAt": "2026-01-19"
-    },
-    {
-      "id": "UX-021",
-      "category": "search",
-      "description": "Conversational search - Natural language 'Where is my X?' queries",
-      "phase": 1,
-      "useCase": "AI-first",
-      "priority": "must",
-      "steps": [
-        "Add conversational search input on search page with placeholder 'Where is my passport?'",
-        "Parse natural language queries to extract item name/description",
-        "Use existing ChatService for query interpretation",
-        "Return results with location context ('Your passport is in Office → Desk Drawer')",
-        "Fall back to standard search if query doesn't match conversational pattern",
-        "Add voice input button next to search field"
-      ],
-      "passes": true,
-      "dependencies": [],
-      "acceptanceCriteria": [
-        "Search accepts natural language like 'Where is my passport?'",
-        "Results show item with full location path",
-        "Voice input button triggers speech recognition",
-        "Standard keyword search still works",
-        "Mobile-optimized with large touch targets",
-        "All code passes TypeScript strict mode"
-      ],
-      "status": "done",
-      "readyForSprint": false,
-      "groomedAt": "2026-01-19",
-      "groomingNotes": "Core PRODUCT.md principle. High priority for AI-first UX.",
-      "completedAt": "2026-01-21T13:17:00-07:00"
-    },
-    {
       "id": "UX-022",
       "category": "capture",
       "description": "Voice + Quick Capture integration - Add voice input to QuickCaptureFlow",
@@ -2827,368 +985,6 @@
       "readyForSprint": false,
       "groomedAt": "2026-01-19",
       "groomingNotes": "Depends on UX-021 for conversational search foundation."
-    },
-    {
-      "id": "UX-024",
-      "category": "onboarding",
-      "description": "Homepage Quick Capture prominence - Guide new users to AI capture",
-      "phase": 1,
-      "useCase": "AI-first",
-      "priority": "must",
-      "steps": [
-        "Show prominent Quick Capture CTA on empty dashboard",
-        "Replace 'Add Item' link with 'Snap Your First Item' action",
-        "Add visual guide/animation pointing to Quick Capture button",
-        "Track first capture completion for onboarding progress",
-        "Show celebration/success state after first item captured",
-        "Offer 'Add another' or 'View item' after capture"
-      ],
-      "passes": true,
-      "dependencies": [],
-      "acceptanceCriteria": [
-        "Empty dashboard prominently features Quick Capture CTA",
-        "CTA uses engaging copy ('Snap Your First Item')",
-        "Visual guidance draws attention to capture button",
-        "First capture triggers celebration feedback",
-        "New users guided to AI flow, not manual form",
-        "All code passes TypeScript strict mode"
-      ],
-      "status": "done",
-      "readyForSprint": false,
-      "groomedAt": "2026-01-19",
-      "groomingNotes": "Critical for new user activation. AI-first principle.",
-      "completedAt": "2026-01-21T18:47:58-07:00"
-    },
-    {
-      "id": "UX-025",
-      "category": "ui",
-      "description": "Verify page theme consistency - Replace hardcoded colors with theme variables",
-      "phase": 1,
-      "useCase": "design-refresh",
-      "priority": "should",
-      "steps": [
-        "Replace text-gray-900 with text-foreground in verify/page.tsx",
-        "Replace text-gray-600/500 with text-muted-foreground",
-        "Replace bg-white with bg-card",
-        "Replace shadow with shadow-md (consistent with other pages)",
-        "Audit other pages for similar hardcoded color issues",
-        "Test in both light and dark modes"
-      ],
-      "passes": true,
-      "dependencies": [],
-      "acceptanceCriteria": [
-        "Verify page uses theme color variables",
-        "Dark mode renders correctly on verify page",
-        "Visual consistency with other app pages",
-        "No hardcoded gray-* classes remain",
-        "All code passes TypeScript strict mode"
-      ],
-      "status": "done",
-      "readyForSprint": true,
-      "groomedAt": "2026-01-19",
-      "groomingNotes": "Quick fix for theme consistency. Part of design system cleanup.",
-      "completedAt": "2026-01-19"
-    },
-    {
-      "id": "GCP-001",
-      "category": "infrastructure",
-      "description": "Add GCS Storage Provider - Google Cloud Storage for photo uploads",
-      "phase": 10,
-      "useCase": "gcp-migration",
-      "priority": "must",
-      "steps": [
-        "Add @google-cloud/storage to dependencies",
-        "Create src/lib/storage/provider.ts with storage abstraction interface",
-        "Create src/lib/storage/local.ts (refactor existing local logic)",
-        "Create src/lib/storage/gcs.ts with GCS implementation",
-        "Add 'gcs' to PhotoStorageConfig.provider type in src/services/photo/index.ts",
-        "Update src/app/api/upload/route.ts to use storage provider",
-        "Update src/lib/queue/workers.ts photoWorker to use storage provider",
-        "Add GCS environment variables to .env.example"
-      ],
-      "passes": true,
-      "dependencies": [],
-      "acceptanceCriteria": [
-        "STORAGE_PROVIDER=gcs uploads photos to Cloud Storage bucket",
-        "STORAGE_PROVIDER=local continues working for development",
-        "Thumbnails upload to same bucket with _thumb suffix",
-        "Photo URLs are publicly accessible (or signed URLs)",
-        "Unit tests mock GCS client and verify upload calls",
-        "Type-check and lint pass"
-      ],
-      "status": "done",
-      "readyForSprint": false,
-      "groomedAt": "2026-01-24",
-      "groomingNotes": "GCP migration item. No dependencies - can start immediately.",
-      "completedAt": "2026-01-24T10:09:19-07:00"
-    },
-    {
-      "id": "GCP-002",
-      "category": "infrastructure",
-      "description": "Create GCP Infrastructure Setup Script - Provision all GCP resources",
-      "phase": 10,
-      "useCase": "gcp-migration",
-      "priority": "must",
-      "steps": [
-        "Create scripts/gcp-setup.sh",
-        "Enable required APIs (run, sqladmin, compute, storage, artifactregistry)",
-        "Create Cloud SQL PostgreSQL instance (db-f1-micro)",
-        "Create GCE e2-micro VM in same region",
-        "Create Cloud Storage bucket with CORS",
-        "Create Artifact Registry repository",
-        "Create service account with minimal permissions",
-        "Output all connection strings and next steps"
-      ],
-      "passes": true,
-      "dependencies": [],
-      "acceptanceCriteria": [
-        "Script runs idempotently (safe to re-run)",
-        "--dry-run flag shows what would be created",
-        "All resources created in specified GCP_REGION",
-        "Connection strings output at end of script",
-        "Firewall rules allow Cloud Run to reach GCE (internal)",
-        "Script fails fast with clear error messages"
-      ],
-      "status": "done",
-      "readyForSprint": false,
-      "groomedAt": "2026-01-24",
-      "groomingNotes": "GCP migration item. No dependencies - can start immediately.",
-      "completedAt": "2026-01-24T10:12:42-07:00"
-    },
-    {
-      "id": "GCP-003",
-      "category": "infrastructure",
-      "description": "Create GCE Redis + Workers Setup - Configure VM with Redis and BullMQ workers",
-      "phase": 10,
-      "useCase": "gcp-migration",
-      "priority": "must",
-      "steps": [
-        "Create scripts/gcp-redis-setup.sh for SSH-based VM setup",
-        "Install Redis with systemd service",
-        "Configure Redis password authentication",
-        "Configure Redis persistence (RDB snapshots)",
-        "Install Docker on VM",
-        "Create systemd service for workers container",
-        "Create VM startup script for auto-recovery"
-      ],
-      "dependencies": [
-        "GCP-002"
-      ],
-      "acceptanceCriteria": [
-        "Redis accessible from Cloud Run via internal IP",
-        "Redis password set from environment variable",
-        "Redis data persists across VM restarts",
-        "Workers container auto-starts on VM boot",
-        "Script can be re-run to update workers image",
-        "Health check script verifies Redis connectivity"
-      ],
-      "status": "done",
-      "passes": true,
-      "readyForSprint": false,
-      "groomedAt": "2026-01-24",
-      "groomingNotes": "GCP migration item. Implemented with gcp-redis-setup.sh script.",
-      "completedAt": "2026-01-24T11:30:00-07:00"
-    },
-    {
-      "id": "GCP-004",
-      "category": "infrastructure",
-      "description": "Create GitHub Actions GCP Deployment Workflow - Automated deployment pipeline",
-      "phase": 10,
-      "useCase": "gcp-migration",
-      "priority": "must",
-      "steps": [
-        "Create .github/workflows/deploy-gcp.yml",
-        "Authenticate with GCP using Workload Identity or service account",
-        "Build and push Next.js image to Artifact Registry",
-        "Deploy to Cloud Run with secrets",
-        "Build and push workers image",
-        "SSH to GCE to pull and restart workers",
-        "Run database migrations",
-        "Health check after deployment"
-      ],
-      "dependencies": [
-        "GCP-001",
-        "GCP-002"
-      ],
-      "acceptanceCriteria": [
-        "Push to main triggers deployment (after CI passes)",
-        "Manual trigger with environment selection",
-        "Cloud Run deployment with zero-downtime",
-        "Workers updated on GCE VM",
-        "Database migrations run before app deployment",
-        "Deployment fails if health check fails",
-        "Required secrets documented in workflow comments"
-      ],
-      "status": "done",
-      "passes": true,
-      "readyForSprint": false,
-      "groomedAt": "2026-01-24",
-      "groomingNotes": "GCP migration item. Implemented with deploy-gcp.yml workflow.",
-      "completedAt": "2026-01-24T11:30:00-07:00"
-    },
-    {
-      "id": "GCP-005",
-      "category": "infrastructure",
-      "description": "Create GCP Deployment Documentation - Complete setup and operations guide",
-      "phase": 10,
-      "useCase": "gcp-migration",
-      "priority": "must",
-      "steps": [
-        "Create DEPLOYMENT.md with GCP setup instructions",
-        "Document prerequisites (gcloud CLI, GCP project)",
-        "Document running setup scripts",
-        "Document GitHub secrets configuration",
-        "Document manual deployment steps",
-        "Add troubleshooting section",
-        "Add cost breakdown",
-        "Include architecture diagram"
-      ],
-      "dependencies": [
-        "GCP-001",
-        "GCP-002",
-        "GCP-003",
-        "GCP-004"
-      ],
-      "acceptanceCriteria": [
-        "New developer can deploy from scratch following docs",
-        "All environment variables documented with descriptions",
-        "GitHub secrets listed with how to obtain each",
-        "Common errors have troubleshooting steps",
-        "Cost estimates for each GCP service included",
-        "Manual deployment commands work as documented"
-      ],
-      "status": "done",
-      "passes": true,
-      "readyForSprint": false,
-      "groomedAt": "2026-01-24",
-      "groomingNotes": "GCP migration item. Complete with comprehensive DEPLOYMENT.md.",
-      "completedAt": "2026-01-24T11:45:00-07:00"
-    },
-    {
-      "id": "GCP-006",
-      "category": "infrastructure",
-      "description": "Create .gcp Configuration Directory - GCP-specific configuration files",
-      "phase": 10,
-      "useCase": "gcp-migration",
-      "priority": "must",
-      "steps": [
-        "Create .gcp/ directory",
-        "Create .gcp/cloudrun.yaml service definition",
-        "Create .gcp/cloudsql-proxy.sh for local development",
-        "Create .gcp/README.md explaining each file",
-        "Add .gcp/*.json to .gitignore for credentials"
-      ],
-      "passes": true,
-      "dependencies": [],
-      "acceptanceCriteria": [
-        ".gcp/cloudrun.yaml is valid Cloud Run service YAML",
-        ".gcp/cloudsql-proxy.sh connects to Cloud SQL locally",
-        ".gcp/README.md explains purpose of directory",
-        "Credentials excluded from git (*.json in .gitignore)"
-      ],
-      "status": "done",
-      "readyForSprint": false,
-      "groomedAt": "2026-01-24",
-      "groomingNotes": "GCP migration item. No dependencies - can start immediately.",
-      "completedAt": "2026-01-24T10:16:10-07:00"
-    },
-    {
-      "id": "F1-001",
-      "category": "workflow",
-      "description": "F1: Create moving project - Set up move with origin, destination, and timeline",
-      "phase": 3,
-      "useCase": "F1",
-      "priority": "must",
-      "steps": [
-        "Create MovingProject entity in schema if not exists",
-        "Build /moves/new page with move creation form",
-        "Capture origin location, destination location, move date",
-        "Generate supply list based on inventory size",
-        "Create move dashboard showing project status",
-        "Add move project to homepage when active"
-      ],
-      "passes": true,
-      "dependencies": [],
-      "acceptanceCriteria": [
-        "User can create a moving project with origin and destination",
-        "Move date and timeline captured",
-        "Supply list auto-generated based on item count",
-        "Move dashboard shows overall progress",
-        "Active move appears on homepage",
-        "Unit test coverage meets minimum 80%",
-        "All code passes TypeScript strict mode"
-      ],
-      "status": "done",
-      "readyForSprint": false,
-      "groomedAt": "2026-01-24",
-      "groomingNotes": "Core moving workflow - First Acquisition Outcome per PRODUCT.md. No dependencies.",
-      "completedAt": "2026-01-24T13:58:42-07:00"
-    },
-    {
-      "id": "F2-001",
-      "category": "workflow",
-      "description": "F2: Generate packing plan - Room-by-room packing strategy with priorities",
-      "phase": 3,
-      "useCase": "F2",
-      "priority": "must",
-      "steps": [
-        "Create packing plan generator based on rooms/areas",
-        "Assign pack priority to areas (essentials last)",
-        "Generate recommended container count per room",
-        "Create printable packing checklist",
-        "Track packing progress by room"
-      ],
-      "passes": true,
-      "dependencies": [
-        "F1-001"
-      ],
-      "acceptanceCriteria": [
-        "Packing plan generated from existing areas",
-        "Areas have pack priority (1=pack first, 5=pack last)",
-        "Container count estimated per room",
-        "Printable checklist exportable as PDF",
-        "Progress tracked as rooms marked complete",
-        "Unit test coverage meets minimum 80%"
-      ],
-      "status": "done",
-      "readyForSprint": false,
-      "groomedAt": "2026-01-24",
-      "groomingNotes": "Core moving workflow. F1-001 now complete. Ready for sprint.",
-      "completedAt": "2026-01-24T14:44:11-07:00"
-    },
-    {
-      "id": "F3-001",
-      "category": "workflow",
-      "description": "F3: Guided packing mode - Pack items into containers with scanning",
-      "phase": 3,
-      "useCase": "F3",
-      "priority": "must",
-      "steps": [
-        "Create packing mode UI for a room",
-        "Scan/select container to pack into",
-        "Quick-add items to container (photo or select existing)",
-        "Mark items as PACKED state",
-        "Track container fill progress",
-        "Support QR/NFC scanning for container identification"
-      ],
-      "passes": true,
-      "dependencies": [
-        "F1-001"
-      ],
-      "acceptanceCriteria": [
-        "Packing mode shows room items to pack",
-        "Container selection via scan or picker",
-        "Items move to PACKED state when added to container",
-        "Container shows item count and contents preview",
-        "QR and NFC scanning work for container ID",
-        "Progress shown as percentage packed",
-        "Unit test coverage meets minimum 80%"
-      ],
-      "status": "done",
-      "readyForSprint": false,
-      "groomedAt": "2026-01-24",
-      "groomingNotes": "Core moving workflow. F1-001 now complete. Ready for sprint.",
-      "completedAt": "2026-01-24T14:54:59-07:00"
     },
     {
       "id": "F4-001",
@@ -3286,69 +1082,6 @@
       "groomingNotes": "Core moving workflow. Depends on F5-001 for unpacking completion."
     },
     {
-      "id": "G1-001",
-      "category": "workflow",
-      "description": "G1: Storage unit structure - Create unit with zones and shelves",
-      "phase": 4,
-      "useCase": "G1",
-      "priority": "must",
-      "steps": [
-        "Add 'Storage Unit' as location type",
-        "Create zone/shelf hierarchy within unit",
-        "Support visual layout (grid or list)",
-        "Enable zone naming (Front Left, Back Right, etc.)",
-        "Track unit metadata (facility, unit number, access code)"
-      ],
-      "passes": true,
-      "dependencies": [],
-      "acceptanceCriteria": [
-        "Storage unit location type available",
-        "Zones creatable within unit",
-        "Shelves/areas nestable within zones",
-        "Visual layout shows zone arrangement",
-        "Unit metadata captured (facility info)",
-        "Unit test coverage meets minimum 80%"
-      ],
-      "status": "done",
-      "readyForSprint": false,
-      "groomedAt": "2026-01-24",
-      "groomingNotes": "Core storage workflow - First Retention Outcome per PRODUCT.md. No dependencies.",
-      "completedAt": "2026-01-24T14:06:00-07:00"
-    },
-    {
-      "id": "G2-001",
-      "category": "workflow",
-      "description": "G2: Deposit workflow - Track what went in and where placed",
-      "phase": 4,
-      "useCase": "G2",
-      "priority": "must",
-      "steps": [
-        "Create deposit mode for storage unit",
-        "Scan/select containers being stored",
-        "Assign containers to zones/shelves",
-        "Photo evidence of placement",
-        "Update item states to STORED",
-        "Record deposit timestamp"
-      ],
-      "passes": true,
-      "dependencies": [
-        "G1-001"
-      ],
-      "acceptanceCriteria": [
-        "Deposit mode available for storage units",
-        "Containers assignable to specific zones",
-        "Photo capture for placement evidence",
-        "Items transition to STORED state",
-        "Deposit event logged with timestamp",
-        "Unit test coverage meets minimum 80%"
-      ],
-      "status": "done",
-      "readyForSprint": false,
-      "groomedAt": "2026-01-24",
-      "groomingNotes": "Core storage workflow. G1-001 now complete. Ready for sprint.",
-      "completedAt": "2026-01-24T15:11:05-07:00"
-    },
-    {
       "id": "G3-001",
       "category": "workflow",
       "description": "G3: Retrieve workflow - Find item, locate container, update status",
@@ -3412,38 +1145,6 @@
       "readyForSprint": false,
       "groomedAt": "2026-01-24",
       "groomingNotes": "Core storage workflow. Depends on G2-001."
-    },
-    {
-      "id": "H1-001",
-      "category": "export",
-      "description": "H1: Insurance-ready inventory report - PDF with photos, values, serial numbers",
-      "phase": 5,
-      "useCase": "H1",
-      "priority": "must",
-      "steps": [
-        "Create insurance report generator",
-        "Include item photos, names, categories",
-        "Add values and serial numbers where available",
-        "Group by location or category",
-        "Add timestamp and inventory summary",
-        "Generate professional PDF layout"
-      ],
-      "passes": true,
-      "dependencies": [],
-      "acceptanceCriteria": [
-        "Insurance report generates from inventory",
-        "PDF includes photos for each item",
-        "Values and serial numbers included",
-        "Items grouped logically (by room or category)",
-        "Summary shows total count and value",
-        "Professional layout suitable for insurance submission",
-        "Unit test coverage meets minimum 80%"
-      ],
-      "status": "done",
-      "readyForSprint": false,
-      "groomedAt": "2026-01-24",
-      "groomingNotes": "High-value output per PRODUCT.md. No dependencies - core export feature.",
-      "completedAt": "2026-01-24T14:14:33-07:00"
     },
     {
       "id": "H2-001",
@@ -3660,121 +1361,774 @@
       "cohortSpec": {
         "collegeStudent": {
           "itemCount": 25,
-          "categories": ["Electronics", "Bedroom", "Kitchen", "Clothing", "Study", "Other"],
+          "categories": [
+            "Electronics",
+            "Bedroom",
+            "Kitchen",
+            "Clothing",
+            "Study",
+            "Other"
+          ],
           "sampleItems": [
-            {"name": "Laptop", "category": "Electronics", "valueRange": [600, 2000]},
-            {"name": "Phone", "category": "Electronics", "valueRange": [400, 1200]},
-            {"name": "Headphones", "category": "Electronics", "valueRange": [50, 400]},
-            {"name": "Tablet", "category": "Electronics", "valueRange": [300, 1000]},
-            {"name": "Chargers & Cables", "category": "Electronics", "valueRange": [30, 100]},
-            {"name": "Power Strip", "category": "Electronics", "valueRange": [15, 40]},
-            {"name": "Bedding Set", "category": "Bedroom", "valueRange": [50, 200]},
-            {"name": "Desk Lamp", "category": "Bedroom", "valueRange": [20, 80]},
-            {"name": "Fan", "category": "Bedroom", "valueRange": [25, 100]},
-            {"name": "Mini Fridge", "category": "Kitchen", "valueRange": [100, 250]},
-            {"name": "Microwave", "category": "Kitchen", "valueRange": [60, 150]},
-            {"name": "Coffee Maker", "category": "Kitchen", "valueRange": [25, 100]},
-            {"name": "Dishes & Utensils Set", "category": "Kitchen", "valueRange": [30, 80]},
-            {"name": "Winter Coat", "category": "Clothing", "valueRange": [100, 400]},
-            {"name": "Formal Outfit", "category": "Clothing", "valueRange": [150, 500]},
-            {"name": "Backpack", "category": "Clothing", "valueRange": [40, 150]},
-            {"name": "Textbooks", "category": "Study", "valueRange": [200, 800]},
-            {"name": "Desk Organizer", "category": "Study", "valueRange": [15, 50]},
-            {"name": "Printer", "category": "Study", "valueRange": [80, 200]},
-            {"name": "Bike", "category": "Other", "valueRange": [200, 800]},
-            {"name": "Musical Instrument", "category": "Other", "valueRange": [100, 2000]},
-            {"name": "Gaming Console", "category": "Other", "valueRange": [300, 600]}
+            {
+              "name": "Laptop",
+              "category": "Electronics",
+              "valueRange": [
+                600,
+                2000
+              ]
+            },
+            {
+              "name": "Phone",
+              "category": "Electronics",
+              "valueRange": [
+                400,
+                1200
+              ]
+            },
+            {
+              "name": "Headphones",
+              "category": "Electronics",
+              "valueRange": [
+                50,
+                400
+              ]
+            },
+            {
+              "name": "Tablet",
+              "category": "Electronics",
+              "valueRange": [
+                300,
+                1000
+              ]
+            },
+            {
+              "name": "Chargers & Cables",
+              "category": "Electronics",
+              "valueRange": [
+                30,
+                100
+              ]
+            },
+            {
+              "name": "Power Strip",
+              "category": "Electronics",
+              "valueRange": [
+                15,
+                40
+              ]
+            },
+            {
+              "name": "Bedding Set",
+              "category": "Bedroom",
+              "valueRange": [
+                50,
+                200
+              ]
+            },
+            {
+              "name": "Desk Lamp",
+              "category": "Bedroom",
+              "valueRange": [
+                20,
+                80
+              ]
+            },
+            {
+              "name": "Fan",
+              "category": "Bedroom",
+              "valueRange": [
+                25,
+                100
+              ]
+            },
+            {
+              "name": "Mini Fridge",
+              "category": "Kitchen",
+              "valueRange": [
+                100,
+                250
+              ]
+            },
+            {
+              "name": "Microwave",
+              "category": "Kitchen",
+              "valueRange": [
+                60,
+                150
+              ]
+            },
+            {
+              "name": "Coffee Maker",
+              "category": "Kitchen",
+              "valueRange": [
+                25,
+                100
+              ]
+            },
+            {
+              "name": "Dishes & Utensils Set",
+              "category": "Kitchen",
+              "valueRange": [
+                30,
+                80
+              ]
+            },
+            {
+              "name": "Winter Coat",
+              "category": "Clothing",
+              "valueRange": [
+                100,
+                400
+              ]
+            },
+            {
+              "name": "Formal Outfit",
+              "category": "Clothing",
+              "valueRange": [
+                150,
+                500
+              ]
+            },
+            {
+              "name": "Backpack",
+              "category": "Clothing",
+              "valueRange": [
+                40,
+                150
+              ]
+            },
+            {
+              "name": "Textbooks",
+              "category": "Study",
+              "valueRange": [
+                200,
+                800
+              ]
+            },
+            {
+              "name": "Desk Organizer",
+              "category": "Study",
+              "valueRange": [
+                15,
+                50
+              ]
+            },
+            {
+              "name": "Printer",
+              "category": "Study",
+              "valueRange": [
+                80,
+                200
+              ]
+            },
+            {
+              "name": "Bike",
+              "category": "Other",
+              "valueRange": [
+                200,
+                800
+              ]
+            },
+            {
+              "name": "Musical Instrument",
+              "category": "Other",
+              "valueRange": [
+                100,
+                2000
+              ]
+            },
+            {
+              "name": "Gaming Console",
+              "category": "Other",
+              "valueRange": [
+                300,
+                600
+              ]
+            }
           ]
         },
         "firstApartment": {
           "itemCount": 35,
-          "categories": ["Living Room", "Bedroom", "Kitchen", "Bathroom", "Office", "Other"],
+          "categories": [
+            "Living Room",
+            "Bedroom",
+            "Kitchen",
+            "Bathroom",
+            "Office",
+            "Other"
+          ],
           "sampleItems": [
-            {"name": "Couch", "category": "Living Room", "valueRange": [400, 1500]},
-            {"name": "TV", "category": "Living Room", "valueRange": [300, 1200]},
-            {"name": "Coffee Table", "category": "Living Room", "valueRange": [100, 400]},
-            {"name": "Bookshelf", "category": "Living Room", "valueRange": [80, 300]},
-            {"name": "Floor Lamp", "category": "Living Room", "valueRange": [50, 200]},
-            {"name": "Bed Frame", "category": "Bedroom", "valueRange": [200, 800]},
-            {"name": "Mattress", "category": "Bedroom", "valueRange": [300, 1500]},
-            {"name": "Dresser", "category": "Bedroom", "valueRange": [150, 600]},
-            {"name": "Nightstand", "category": "Bedroom", "valueRange": [50, 200]},
-            {"name": "Pots & Pans Set", "category": "Kitchen", "valueRange": [80, 300]},
-            {"name": "Knife Set", "category": "Kitchen", "valueRange": [50, 250]},
-            {"name": "Toaster", "category": "Kitchen", "valueRange": [25, 80]},
-            {"name": "Blender", "category": "Kitchen", "valueRange": [40, 150]},
-            {"name": "Dish Set", "category": "Kitchen", "valueRange": [50, 200]},
-            {"name": "Towel Set", "category": "Bathroom", "valueRange": [30, 100]},
-            {"name": "Shower Curtain", "category": "Bathroom", "valueRange": [15, 50]},
-            {"name": "Desk", "category": "Office", "valueRange": [100, 400]},
-            {"name": "Office Chair", "category": "Office", "valueRange": [100, 500]},
-            {"name": "Monitor", "category": "Office", "valueRange": [150, 500]},
-            {"name": "Vacuum", "category": "Other", "valueRange": [100, 400]},
-            {"name": "Iron", "category": "Other", "valueRange": [25, 80]},
-            {"name": "Tool Kit", "category": "Other", "valueRange": [40, 150]}
+            {
+              "name": "Couch",
+              "category": "Living Room",
+              "valueRange": [
+                400,
+                1500
+              ]
+            },
+            {
+              "name": "TV",
+              "category": "Living Room",
+              "valueRange": [
+                300,
+                1200
+              ]
+            },
+            {
+              "name": "Coffee Table",
+              "category": "Living Room",
+              "valueRange": [
+                100,
+                400
+              ]
+            },
+            {
+              "name": "Bookshelf",
+              "category": "Living Room",
+              "valueRange": [
+                80,
+                300
+              ]
+            },
+            {
+              "name": "Floor Lamp",
+              "category": "Living Room",
+              "valueRange": [
+                50,
+                200
+              ]
+            },
+            {
+              "name": "Bed Frame",
+              "category": "Bedroom",
+              "valueRange": [
+                200,
+                800
+              ]
+            },
+            {
+              "name": "Mattress",
+              "category": "Bedroom",
+              "valueRange": [
+                300,
+                1500
+              ]
+            },
+            {
+              "name": "Dresser",
+              "category": "Bedroom",
+              "valueRange": [
+                150,
+                600
+              ]
+            },
+            {
+              "name": "Nightstand",
+              "category": "Bedroom",
+              "valueRange": [
+                50,
+                200
+              ]
+            },
+            {
+              "name": "Pots & Pans Set",
+              "category": "Kitchen",
+              "valueRange": [
+                80,
+                300
+              ]
+            },
+            {
+              "name": "Knife Set",
+              "category": "Kitchen",
+              "valueRange": [
+                50,
+                250
+              ]
+            },
+            {
+              "name": "Toaster",
+              "category": "Kitchen",
+              "valueRange": [
+                25,
+                80
+              ]
+            },
+            {
+              "name": "Blender",
+              "category": "Kitchen",
+              "valueRange": [
+                40,
+                150
+              ]
+            },
+            {
+              "name": "Dish Set",
+              "category": "Kitchen",
+              "valueRange": [
+                50,
+                200
+              ]
+            },
+            {
+              "name": "Towel Set",
+              "category": "Bathroom",
+              "valueRange": [
+                30,
+                100
+              ]
+            },
+            {
+              "name": "Shower Curtain",
+              "category": "Bathroom",
+              "valueRange": [
+                15,
+                50
+              ]
+            },
+            {
+              "name": "Desk",
+              "category": "Office",
+              "valueRange": [
+                100,
+                400
+              ]
+            },
+            {
+              "name": "Office Chair",
+              "category": "Office",
+              "valueRange": [
+                100,
+                500
+              ]
+            },
+            {
+              "name": "Monitor",
+              "category": "Office",
+              "valueRange": [
+                150,
+                500
+              ]
+            },
+            {
+              "name": "Vacuum",
+              "category": "Other",
+              "valueRange": [
+                100,
+                400
+              ]
+            },
+            {
+              "name": "Iron",
+              "category": "Other",
+              "valueRange": [
+                25,
+                80
+              ]
+            },
+            {
+              "name": "Tool Kit",
+              "category": "Other",
+              "valueRange": [
+                40,
+                150
+              ]
+            }
           ]
         },
         "movingInTogether": {
           "itemCount": 40,
-          "categories": ["Kitchen", "Living Room", "Bedroom", "Shared"],
+          "categories": [
+            "Kitchen",
+            "Living Room",
+            "Bedroom",
+            "Shared"
+          ],
           "sampleItems": [
-            {"name": "Dining Table", "category": "Kitchen", "valueRange": [300, 1000]},
-            {"name": "Dining Chairs (set)", "category": "Kitchen", "valueRange": [200, 800]},
-            {"name": "Full Cookware Set", "category": "Kitchen", "valueRange": [150, 500]},
-            {"name": "Nice Dish Set", "category": "Kitchen", "valueRange": [100, 400]},
-            {"name": "Stand Mixer", "category": "Kitchen", "valueRange": [200, 500]},
-            {"name": "Sectional Sofa", "category": "Living Room", "valueRange": [800, 2500]},
-            {"name": "Entertainment Center", "category": "Living Room", "valueRange": [200, 800]},
-            {"name": "Area Rug", "category": "Living Room", "valueRange": [100, 500]},
-            {"name": "Artwork/Decor", "category": "Living Room", "valueRange": [50, 500]},
-            {"name": "Queen/King Bed", "category": "Bedroom", "valueRange": [500, 2000]},
-            {"name": "Matching Bedroom Set", "category": "Bedroom", "valueRange": [500, 2000]},
-            {"name": "Quality Bedding", "category": "Bedroom", "valueRange": [100, 400]},
-            {"name": "Shared TV", "category": "Shared", "valueRange": [400, 1500]},
-            {"name": "Sound System", "category": "Shared", "valueRange": [200, 800]},
-            {"name": "Gaming Setup", "category": "Shared", "valueRange": [500, 2000]}
+            {
+              "name": "Dining Table",
+              "category": "Kitchen",
+              "valueRange": [
+                300,
+                1000
+              ]
+            },
+            {
+              "name": "Dining Chairs (set)",
+              "category": "Kitchen",
+              "valueRange": [
+                200,
+                800
+              ]
+            },
+            {
+              "name": "Full Cookware Set",
+              "category": "Kitchen",
+              "valueRange": [
+                150,
+                500
+              ]
+            },
+            {
+              "name": "Nice Dish Set",
+              "category": "Kitchen",
+              "valueRange": [
+                100,
+                400
+              ]
+            },
+            {
+              "name": "Stand Mixer",
+              "category": "Kitchen",
+              "valueRange": [
+                200,
+                500
+              ]
+            },
+            {
+              "name": "Sectional Sofa",
+              "category": "Living Room",
+              "valueRange": [
+                800,
+                2500
+              ]
+            },
+            {
+              "name": "Entertainment Center",
+              "category": "Living Room",
+              "valueRange": [
+                200,
+                800
+              ]
+            },
+            {
+              "name": "Area Rug",
+              "category": "Living Room",
+              "valueRange": [
+                100,
+                500
+              ]
+            },
+            {
+              "name": "Artwork/Decor",
+              "category": "Living Room",
+              "valueRange": [
+                50,
+                500
+              ]
+            },
+            {
+              "name": "Queen/King Bed",
+              "category": "Bedroom",
+              "valueRange": [
+                500,
+                2000
+              ]
+            },
+            {
+              "name": "Matching Bedroom Set",
+              "category": "Bedroom",
+              "valueRange": [
+                500,
+                2000
+              ]
+            },
+            {
+              "name": "Quality Bedding",
+              "category": "Bedroom",
+              "valueRange": [
+                100,
+                400
+              ]
+            },
+            {
+              "name": "Shared TV",
+              "category": "Shared",
+              "valueRange": [
+                400,
+                1500
+              ]
+            },
+            {
+              "name": "Sound System",
+              "category": "Shared",
+              "valueRange": [
+                200,
+                800
+              ]
+            },
+            {
+              "name": "Gaming Setup",
+              "category": "Shared",
+              "valueRange": [
+                500,
+                2000
+              ]
+            }
           ]
         },
         "familyHome": {
           "itemCount": 50,
-          "categories": ["Kids", "Kitchen", "Yard", "Safety", "Storage"],
+          "categories": [
+            "Kids",
+            "Kitchen",
+            "Yard",
+            "Safety",
+            "Storage"
+          ],
           "sampleItems": [
-            {"name": "Crib", "category": "Kids", "valueRange": [150, 600]},
-            {"name": "Car Seat", "category": "Kids", "valueRange": [100, 400]},
-            {"name": "Stroller", "category": "Kids", "valueRange": [150, 800]},
-            {"name": "High Chair", "category": "Kids", "valueRange": [80, 300]},
-            {"name": "Toy Collection", "category": "Kids", "valueRange": [200, 1000]},
-            {"name": "Kids Bikes", "category": "Kids", "valueRange": [100, 400]},
-            {"name": "Large Refrigerator", "category": "Kitchen", "valueRange": [800, 2500]},
-            {"name": "Dishwasher", "category": "Kitchen", "valueRange": [400, 1000]},
-            {"name": "Multiple Dish Sets", "category": "Kitchen", "valueRange": [150, 500]},
-            {"name": "Lawn Mower", "category": "Yard", "valueRange": [200, 800]},
-            {"name": "Grill", "category": "Yard", "valueRange": [200, 1000]},
-            {"name": "Outdoor Furniture Set", "category": "Yard", "valueRange": [300, 1500]},
-            {"name": "Adult Bikes", "category": "Yard", "valueRange": [300, 1500]},
-            {"name": "Baby Monitor", "category": "Safety", "valueRange": [50, 200]},
-            {"name": "First Aid Kit", "category": "Safety", "valueRange": [30, 100]},
-            {"name": "Fire Extinguisher", "category": "Safety", "valueRange": [30, 80]},
-            {"name": "Holiday Decorations", "category": "Storage", "valueRange": [100, 500]},
-            {"name": "Seasonal Items", "category": "Storage", "valueRange": [100, 400]},
-            {"name": "Camping Gear", "category": "Storage", "valueRange": [200, 1000]}
+            {
+              "name": "Crib",
+              "category": "Kids",
+              "valueRange": [
+                150,
+                600
+              ]
+            },
+            {
+              "name": "Car Seat",
+              "category": "Kids",
+              "valueRange": [
+                100,
+                400
+              ]
+            },
+            {
+              "name": "Stroller",
+              "category": "Kids",
+              "valueRange": [
+                150,
+                800
+              ]
+            },
+            {
+              "name": "High Chair",
+              "category": "Kids",
+              "valueRange": [
+                80,
+                300
+              ]
+            },
+            {
+              "name": "Toy Collection",
+              "category": "Kids",
+              "valueRange": [
+                200,
+                1000
+              ]
+            },
+            {
+              "name": "Kids Bikes",
+              "category": "Kids",
+              "valueRange": [
+                100,
+                400
+              ]
+            },
+            {
+              "name": "Large Refrigerator",
+              "category": "Kitchen",
+              "valueRange": [
+                800,
+                2500
+              ]
+            },
+            {
+              "name": "Dishwasher",
+              "category": "Kitchen",
+              "valueRange": [
+                400,
+                1000
+              ]
+            },
+            {
+              "name": "Multiple Dish Sets",
+              "category": "Kitchen",
+              "valueRange": [
+                150,
+                500
+              ]
+            },
+            {
+              "name": "Lawn Mower",
+              "category": "Yard",
+              "valueRange": [
+                200,
+                800
+              ]
+            },
+            {
+              "name": "Grill",
+              "category": "Yard",
+              "valueRange": [
+                200,
+                1000
+              ]
+            },
+            {
+              "name": "Outdoor Furniture Set",
+              "category": "Yard",
+              "valueRange": [
+                300,
+                1500
+              ]
+            },
+            {
+              "name": "Adult Bikes",
+              "category": "Yard",
+              "valueRange": [
+                300,
+                1500
+              ]
+            },
+            {
+              "name": "Baby Monitor",
+              "category": "Safety",
+              "valueRange": [
+                50,
+                200
+              ]
+            },
+            {
+              "name": "First Aid Kit",
+              "category": "Safety",
+              "valueRange": [
+                30,
+                100
+              ]
+            },
+            {
+              "name": "Fire Extinguisher",
+              "category": "Safety",
+              "valueRange": [
+                30,
+                80
+              ]
+            },
+            {
+              "name": "Holiday Decorations",
+              "category": "Storage",
+              "valueRange": [
+                100,
+                500
+              ]
+            },
+            {
+              "name": "Seasonal Items",
+              "category": "Storage",
+              "valueRange": [
+                100,
+                400
+              ]
+            },
+            {
+              "name": "Camping Gear",
+              "category": "Storage",
+              "valueRange": [
+                200,
+                1000
+              ]
+            }
           ]
         },
         "downsizing": {
           "itemCount": 30,
-          "categories": ["Valuables", "Documents", "Sentimental", "Practical"],
+          "categories": [
+            "Valuables",
+            "Documents",
+            "Sentimental",
+            "Practical"
+          ],
           "sampleItems": [
-            {"name": "Jewelry Collection", "category": "Valuables", "valueRange": [500, 10000]},
-            {"name": "Art Collection", "category": "Valuables", "valueRange": [200, 5000]},
-            {"name": "Antiques", "category": "Valuables", "valueRange": [200, 5000]},
-            {"name": "Collectibles", "category": "Valuables", "valueRange": [100, 2000]},
-            {"name": "Important Documents", "category": "Documents", "valueRange": [0, 0]},
-            {"name": "Photo Albums", "category": "Documents", "valueRange": [0, 0]},
-            {"name": "Family Heirlooms", "category": "Sentimental", "valueRange": [100, 5000]},
-            {"name": "Memorabilia", "category": "Sentimental", "valueRange": [50, 500]},
-            {"name": "Quality Furniture (keepers)", "category": "Practical", "valueRange": [500, 3000]},
-            {"name": "Medical Equipment", "category": "Practical", "valueRange": [100, 1000]},
-            {"name": "Mobility Aids", "category": "Practical", "valueRange": [100, 500]}
+            {
+              "name": "Jewelry Collection",
+              "category": "Valuables",
+              "valueRange": [
+                500,
+                10000
+              ]
+            },
+            {
+              "name": "Art Collection",
+              "category": "Valuables",
+              "valueRange": [
+                200,
+                5000
+              ]
+            },
+            {
+              "name": "Antiques",
+              "category": "Valuables",
+              "valueRange": [
+                200,
+                5000
+              ]
+            },
+            {
+              "name": "Collectibles",
+              "category": "Valuables",
+              "valueRange": [
+                100,
+                2000
+              ]
+            },
+            {
+              "name": "Important Documents",
+              "category": "Documents",
+              "valueRange": [
+                0,
+                0
+              ]
+            },
+            {
+              "name": "Photo Albums",
+              "category": "Documents",
+              "valueRange": [
+                0,
+                0
+              ]
+            },
+            {
+              "name": "Family Heirlooms",
+              "category": "Sentimental",
+              "valueRange": [
+                100,
+                5000
+              ]
+            },
+            {
+              "name": "Memorabilia",
+              "category": "Sentimental",
+              "valueRange": [
+                50,
+                500
+              ]
+            },
+            {
+              "name": "Quality Furniture (keepers)",
+              "category": "Practical",
+              "valueRange": [
+                500,
+                3000
+              ]
+            },
+            {
+              "name": "Medical Equipment",
+              "category": "Practical",
+              "valueRange": [
+                100,
+                1000
+              ]
+            },
+            {
+              "name": "Mobility Aids",
+              "category": "Practical",
+              "valueRange": [
+                100,
+                500
+              ]
+            }
           ]
         }
       }
