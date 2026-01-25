@@ -1,1 +1,1 @@
-{"status": "pass", "summary": "PROMPT-004 validated: Tracker battery alerts implementation complete with TrackerBatteryService, API endpoints, UI components, and 33 passing unit tests"}
+{"status": "pass", "summary": "PROMPT-005 validated: Prompt frequency settings with cadence levels, quiet hours, per-type toggles, daily limits. 26 unit tests pass, all acceptance criteria met."}

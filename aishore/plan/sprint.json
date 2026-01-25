@@ -1,33 +1,32 @@
 {
-  "sprintId": "sprint-1769334051",
-  "startedAt": "2026-01-25T02:40:51-07:00",
+  "sprintId": "sprint-1769334759",
+  "startedAt": "2026-01-25T02:52:39-07:00",
   "status": "completed",
   "item": {
-    "id": "PROMPT-004",
-    "title": "Tracker battery alerts - Notify when linked trackers need attention",
+    "id": "PROMPT-005",
+    "title": "Prompt frequency settings - User control over notification cadence",
     "sourceBacklog": "backlog.json",
     "steps": [
-      "Poll tracker battery status via SDK (AirTag/Tile)",
-      "Store last known battery level per tracker",
-      "Trigger alert when battery below 20%",
-      "Show which container/item has low battery tracker",
-      "Link to instructions for battery replacement"
+      "Add prompt preferences section to settings",
+      "Allow per-prompt-type enable/disable toggles",
+      "Add frequency options (aggressive, balanced, minimal)",
+      "Implement daily prompt limit based on frequency",
+      "Add 'quiet hours' for prompt timing"
     ],
     "acceptanceCriteria": [
-      "Battery level retrieved from tracker SDK on app open",
-      "Battery status stored in tracker record (percentage or level)",
-      "Alert triggered when battery drops below 20%",
-      "Alert shows tracker name and linked container/item",
-      "Alert includes link to battery replacement guide",
-      "User can dismiss alert (reappears if battery still low after 7 days)",
-      "Alert appears on home screen and in notifications",
-      "Works for both AirTag and Tile trackers",
+      "Settings includes 'Notifications & Prompts' section",
+      "Each prompt type can be individually enabled/disabled",
+      "Frequency selector: Aggressive (unlimited), Balanced (3/day), Minimal (1/day)",
+      "Quiet hours setting (default 10pm-8am) suppresses prompts",
+      "Prompts respect frequency limit and queue for later if exceeded",
+      "Changes take effect immediately without app restart",
+      "Default frequency is 'Balanced'",
       "All code passes TypeScript strict mode without errors",
-      "Unit tests verify battery threshold logic"
+      "Unit tests verify frequency limiting logic"
     ],
-    "startedAt": "2026-01-25T02:40:51-07:00",
+    "startedAt": "2026-01-25T02:52:39-07:00",
     "status": "passed",
-    "completedAt": "2026-01-25T02:52:39-07:00"
+    "completedAt": "2026-01-25T03:03:22-07:00"
   },
-  "completedAt": "2026-01-25T02:52:39-07:00"
+  "completedAt": "2026-01-25T03:03:22-07:00"
 }

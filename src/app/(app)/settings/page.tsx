@@ -30,6 +30,7 @@ import {
   Printer,
   Type,
   ClipboardCheck,
+  BellRing,
 } from 'lucide-react';
 import Link from 'next/link';
 import { useSession, signOut } from 'next-auth/react';
@@ -619,6 +620,34 @@ export default function SettingsPage() {
             <Link href="/settings/sharing" aria-label="Manage sharing and permissions">
               <Users className="h-4 w-4 mr-2" />
               Manage Sharing
+            </Link>
+          </Button>
+        </CardContent>
+      </Card>
+
+      {/* Notifications & Prompts Settings - PROMPT-005 */}
+      <Card>
+        <CardHeader>
+          <div className="flex items-center gap-3">
+            <BellRing className="h-5 w-5 text-primary" />
+            <div>
+              <CardTitle>Notifications & Prompts</CardTitle>
+              <CardDescription>
+                Control prompt frequency and notification timing
+              </CardDescription>
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <p className="text-sm text-muted-foreground">
+            Choose how often you receive prompts (aggressive, balanced, or minimal), set quiet hours
+            to avoid interruptions, and enable/disable specific prompt types.
+          </p>
+
+          <Button variant="outline" className="w-full sm:w-auto min-h-[44px]" asChild>
+            <Link href="/settings/notifications" aria-label="Configure notification settings">
+              <BellRing className="h-4 w-4 mr-2" />
+              Notification Settings
             </Link>
           </Button>
         </CardContent>

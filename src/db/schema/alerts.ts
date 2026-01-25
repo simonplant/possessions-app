@@ -176,6 +176,22 @@ export const AlertFrequency = {
 
 export type AlertFrequency = (typeof AlertFrequency)[keyof typeof AlertFrequency];
 
+// Prompt cadence levels (PROMPT-005)
+export const PromptCadence = {
+  AGGRESSIVE: 'AGGRESSIVE', // Unlimited prompts per day
+  BALANCED: 'BALANCED', // 3 prompts per day (default)
+  MINIMAL: 'MINIMAL', // 1 prompt per day
+} as const;
+
+export type PromptCadence = (typeof PromptCadence)[keyof typeof PromptCadence];
+
+// Daily prompt limits by cadence
+export const PROMPT_LIMITS: Record<PromptCadence, number | null> = {
+  AGGRESSIVE: null, // Unlimited
+  BALANCED: 3,
+  MINIMAL: 1,
+} as const;
+
 export const userAlertPreferences = pgTable(
   'user_alert_preferences',
   {
@@ -220,6 +236,21 @@ export const userAlertPreferences = pgTable(
     highValueMaxPromptsPerWeek: integer('high_value_max_prompts_per_week')
       .notNull()
       .default(3), // Prevent fatigue
+
+    // Prompt cadence settings (PROMPT-005)
+    promptCadence: varchar('prompt_cadence', { length: 20 })
+      .$type<PromptCadence>()
+      .notNull()
+      .default('BALANCED'),
+
+    // Quiet hours (PROMPT-005) - hours in 24h format (0-23)
+    quietHoursEnabled: boolean('quiet_hours_enabled').notNull().default(true),
+    quietHoursStart: integer('quiet_hours_start').notNull().default(22), // 10pm
+    quietHoursEnd: integer('quiet_hours_end').notNull().default(8), // 8am
+
+    // Daily prompt tracking (PROMPT-005)
+    dailyPromptCount: integer('daily_prompt_count').notNull().default(0),
+    lastPromptDate: timestamp('last_prompt_date', { mode: 'date' }),
 
     // Timestamps
     createdAt: timestamp('created_at').defaultNow().notNull(),

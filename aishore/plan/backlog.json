@@ -1338,7 +1338,7 @@
         "Implement daily prompt limit based on frequency",
         "Add 'quiet hours' for prompt timing"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "A4-001",
         "DATA-001"
@@ -1354,10 +1354,11 @@
         "All code passes TypeScript strict mode without errors",
         "Unit tests verify frequency limiting logic"
       ],
-      "status": "todo",
-      "readyForSprint": true,
+      "status": "done",
+      "readyForSprint": false,
       "groomedAt": "2026-01-10",
-      "groomingNotes": "Ready for sprint. All dependencies satisfied."
+      "groomingNotes": "Ready for sprint. All dependencies satisfied.",
+      "completedAt": "2026-01-25T03:03:22-07:00"
     },
     {
       "id": "CURRENCY-002",

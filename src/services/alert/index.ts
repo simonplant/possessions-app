@@ -97,7 +97,8 @@ export class AlertService {
   // ========================================
 
   /**
-   * Get active alerts for user (respects preferences)
+   * Get active alerts for user (respects preferences, quiet hours, and daily limits)
+   * PROMPT-005: Enhanced with frequency limiting
    */
   async getActiveAlerts(
     userId: string,
@@ -106,6 +107,11 @@ export class AlertService {
     const prefs = await this.getPreferences(userId);
 
     if (!prefs.alertsEnabled) {
+      return [];
+    }
+
+    // Check quiet hours (PROMPT-005)
+    if (this.isInQuietHours(prefs)) {
       return [];
     }
 
@@ -125,10 +131,54 @@ export class AlertService {
     });
 
     // Filter by type frequency preferences
-    return activeAlerts.filter((alert) => {
+    let filteredAlerts = activeAlerts.filter((alert) => {
       const frequency = prefs.typeFrequencies?.[alert.alertType as AlertType] ?? 'DAILY';
       return frequency !== 'NEVER';
     });
+
+    // Apply daily limit based on cadence (PROMPT-005)
+    const dailyLimit = this.getDailyLimit(prefs.promptCadence);
+    if (dailyLimit !== null) {
+      filteredAlerts = filteredAlerts.slice(0, dailyLimit);
+    }
+
+    return filteredAlerts;
+  }
+
+  /**
+   * Check if current time is within quiet hours (PROMPT-005)
+   */
+  private isInQuietHours(
+    prefs: typeof userAlertPreferences.$inferSelect
+  ): boolean {
+    if (!prefs.quietHoursEnabled) return false;
+
+    const now = new Date();
+    const currentHour = now.getHours();
+    const startHour = prefs.quietHoursStart;
+    const endHour = prefs.quietHoursEnd;
+
+    // Handle wrap-around (e.g., 22:00 to 08:00)
+    if (startHour > endHour) {
+      return currentHour >= startHour || currentHour < endHour;
+    } else {
+      return currentHour >= startHour && currentHour < endHour;
+    }
+  }
+
+  /**
+   * Get daily prompt limit based on cadence (PROMPT-005)
+   */
+  private getDailyLimit(cadence: string | null): number | null {
+    switch (cadence) {
+      case 'AGGRESSIVE':
+        return null; // Unlimited
+      case 'MINIMAL':
+        return 1;
+      case 'BALANCED':
+      default:
+        return 3;
+    }
   }
 
   /**
