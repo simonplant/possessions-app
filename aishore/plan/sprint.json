@@ -1,34 +1,33 @@
 {
-  "sprintId": "sprint-1769332002",
-  "startedAt": "2026-01-25T02:06:42-07:00",
+  "sprintId": "sprint-1769332695",
+  "startedAt": "2026-01-25T02:18:15-07:00",
   "status": "completed",
   "item": {
-    "id": "A11-004",
-    "title": "Voice input support - Speech-to-text for text fields",
+    "id": "A11-005",
+    "title": "Text sizing options - User-controlled font scaling",
     "sourceBacklog": "backlog.json",
     "steps": [
-      "Integrate Web Speech API for speech recognition",
-      "Add microphone button to text input fields",
-      "Handle speech recognition results and interim results",
-      "Provide visual feedback during listening state",
-      "Support voice commands for navigation (future)",
-      "Handle permission denial gracefully"
+      "Use relative units (rem) for all font sizes",
+      "Add font size preference in settings (small, medium, large, x-large)",
+      "Store preference in user settings",
+      "Apply preference via CSS custom property",
+      "Ensure layouts don't break at larger sizes",
+      "Respect browser/OS font size preferences"
     ],
     "acceptanceCriteria": [
-      "Microphone button visible on item name, description, and search fields",
-      "Tapping microphone initiates speech recognition with visual indicator",
-      "Recognized speech populates text field in real-time (interim results)",
-      "Final recognition result replaces interim text",
-      "User can cancel speech input by tapping microphone again",
-      "Permission denial shows helpful message (not just error)",
-      "Works on Chrome 90+, Safari 15+, Edge 90+",
-      "Speech recognition timeout after 10 seconds of silence",
+      "All font sizes defined in rem units, not px",
+      "Settings includes font size selector with 4 options",
+      "Font size preference persists across sessions",
+      "Large and x-large sizes increase base font by 125% and 150%",
+      "All layouts remain usable at x-large font size (no overflow/clipping)",
+      "App respects browser font size settings when no preference set",
+      "Touch targets remain minimum 44px at all font sizes",
       "All code passes TypeScript strict mode without errors",
-      "Unit tests verify speech recognition integration points"
+      "Visual regression tests capture layouts at all font sizes"
     ],
-    "startedAt": "2026-01-25T02:06:42-07:00",
+    "startedAt": "2026-01-25T02:18:15-07:00",
     "status": "passed",
-    "completedAt": "2026-01-25T02:18:15-07:00"
+    "completedAt": "2026-01-25T02:27:08-07:00"
   },
-  "completedAt": "2026-01-25T02:18:15-07:00"
+  "completedAt": "2026-01-25T02:27:08-07:00"
 }

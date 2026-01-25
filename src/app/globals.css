@@ -56,6 +56,8 @@
 
 :root {
   --radius: 0.625rem;
+  /* Font scaling - default is 1 (100%), modified by FontSizeContext */
+  --font-scale: 1;
   --background: oklch(0.995 0.002 60);
   --foreground: oklch(0.18 0.02 45);
   --card: oklch(1 0 0);
@@ -147,6 +149,12 @@
   * {
     @apply border-border outline-ring/50;
   }
+
+  /* A11-005: Apply font scaling using CSS custom property */
+  html {
+    font-size: calc(1rem * var(--font-scale, 1));
+  }
+
   body {
     @apply bg-background text-foreground;
     /* Subtle gradient mesh for atmosphere */
@@ -487,4 +495,16 @@
 [data-reduce-motion='true'] .transition-shadow,
 [data-reduce-motion='true'] .transition-transform {
   transition-duration: 50ms !important;
+}
+
+/* A11-005: Font Size Scaling - Ensure minimum touch targets at all sizes */
+/* Using fixed px for min dimensions ensures 44px minimum regardless of font scale */
+[data-font-size] button,
+[data-font-size] [role='button'],
+[data-font-size] a,
+[data-font-size] input,
+[data-font-size] select,
+[data-font-size] textarea {
+  min-height: 44px;
+  min-width: 44px;
 }

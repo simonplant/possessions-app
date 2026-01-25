@@ -1,1 +1,1 @@
-{"status": "pass", "summary": "Voice input support validated - all acceptance criteria met, type-check and lint pass, 123 voice tests pass"}
+{"status": "pass", "summary": "A11-005: Text sizing options validated - font size preference with 4 options (small/medium/large/x-large) plus system default, persisted via localStorage, applied via CSS custom property, with minimum 44px touch targets enforced"}

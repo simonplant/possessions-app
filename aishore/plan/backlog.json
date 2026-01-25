@@ -1229,7 +1229,7 @@
         "Ensure layouts don't break at larger sizes",
         "Respect browser/OS font size preferences"
       ],
-      "passes": false,
+      "passes": true,
       "dependencies": [
         "A4-001"
       ],
@@ -1244,10 +1244,11 @@
         "All code passes TypeScript strict mode without errors",
         "Visual regression tests capture layouts at all font sizes"
       ],
-      "status": "todo",
-      "readyForSprint": true,
+      "status": "done",
+      "readyForSprint": false,
       "groomedAt": "2026-01-10",
-      "groomingNotes": "Ready for sprint. All dependencies satisfied."
+      "groomingNotes": "Ready for sprint. All dependencies satisfied.",
+      "completedAt": "2026-01-25T02:27:08-07:00"
     },
     {
       "id": "PROMPT-002",

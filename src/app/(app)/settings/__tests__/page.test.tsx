@@ -124,6 +124,16 @@ jest.mock('@/contexts/UserPreferencesContext', () => ({
   }),
 }));
 
+// Mock FontSizeContext - A11-005
+jest.mock('@/contexts/FontSizeContext', () => ({
+  useFontSize: () => ({
+    preference: 'system',
+    scaleFactor: 1,
+    currentSizeLabel: 'System default',
+    setPreference: jest.fn(),
+  }),
+}));
+
 // Mock localStorage
 const mockLocalStorage = (() => {
   let store: Record<string, string> = {};

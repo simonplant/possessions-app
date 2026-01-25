@@ -28,6 +28,7 @@ import {
   Zap,
   Users,
   Printer,
+  Type,
 } from 'lucide-react';
 import Link from 'next/link';
 import { useSession, signOut } from 'next-auth/react';
@@ -55,6 +56,7 @@ import { getSyncService, getSyncState, type SyncState } from '@/services/sync';
 import { useBiometric } from '@/contexts/BiometricContext';
 import { useReducedMotion } from '@/contexts/ReducedMotionContext';
 import { useUserPreferences } from '@/contexts/UserPreferencesContext';
+import { useFontSize, type FontSizePreference } from '@/contexts/FontSizeContext';
 
 /**
  * Settings Page
@@ -1150,12 +1152,15 @@ function SecuritySection({ userId }: { userId?: string }) {
  * Accessibility Section Component
  *
  * Provides accessibility settings including:
- * - Reduced motion toggle (respects OS preference with manual override)
+ * - Font size preference (A11-005)
+ * - Reduced motion toggle (A11-006)
  *
+ * A11-005: Text sizing options - User-controlled font scaling
  * A11-006: Reduced motion mode - Respect prefers-reduced-motion
  */
 function AccessibilitySection() {
-  const { preference, systemPrefersReducedMotion, setPreference } = useReducedMotion();
+  const { preference: motionPreference, systemPrefersReducedMotion, setPreference: setMotionPreference } = useReducedMotion();
+  const { preference: fontPreference, setPreference: setFontPreference } = useFontSize();
 
   return (
     <Card>
@@ -1169,6 +1174,50 @@ function AccessibilitySection() {
         </div>
       </CardHeader>
       <CardContent className="space-y-4">
+        {/* Font Size Setting - A11-005 */}
+        <div className="flex items-center justify-between p-3 bg-muted rounded-lg">
+          <div className="flex items-center gap-3">
+            <Type className="h-5 w-5 text-primary" />
+            <div>
+              <p className="font-medium">Text size</p>
+              <p className="text-sm text-muted-foreground">
+                Adjust font size for readability
+              </p>
+            </div>
+          </div>
+          <Select
+            value={fontPreference}
+            onValueChange={(value) => setFontPreference(value as FontSizePreference)}
+          >
+            <SelectTrigger
+              className="w-[150px] min-h-[44px]"
+              aria-label="Text size preference"
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="system">System default</SelectItem>
+              <SelectItem value="small">Small (87.5%)</SelectItem>
+              <SelectItem value="medium">Medium (100%)</SelectItem>
+              <SelectItem value="large">Large (125%)</SelectItem>
+              <SelectItem value="x-large">Extra large (150%)</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+
+        {/* Font size info */}
+        <p className="text-xs text-muted-foreground">
+          {fontPreference === 'system'
+            ? 'Text size follows your browser or device settings.'
+            : fontPreference === 'large'
+              ? 'Text is 25% larger than the default size.'
+              : fontPreference === 'x-large'
+                ? 'Text is 50% larger than the default size.'
+                : fontPreference === 'small'
+                  ? 'Text is slightly smaller than the default size.'
+                  : 'Text is displayed at the standard size.'}
+        </p>
+
         {/* Reduced Motion Setting */}
         <div className="flex items-center justify-between p-3 bg-muted rounded-lg">
           <div className="flex items-center gap-3">
@@ -1181,9 +1230,9 @@ function AccessibilitySection() {
             </div>
           </div>
           <Select
-            value={preference}
+            value={motionPreference}
             onValueChange={(value) =>
-              setPreference(value as 'system' | 'reduce' | 'no-preference')
+              setMotionPreference(value as 'system' | 'reduce' | 'no-preference')
             }
           >
             <SelectTrigger
@@ -1204,11 +1253,11 @@ function AccessibilitySection() {
 
         {/* Info about the current state */}
         <p className="text-xs text-muted-foreground">
-          {preference === 'system'
+          {motionPreference === 'system'
             ? systemPrefersReducedMotion
               ? 'Animations are reduced based on your system preference.'
               : 'Animations are enabled based on your system preference.'
-            : preference === 'reduce'
+            : motionPreference === 'reduce'
               ? 'Animations are always reduced, regardless of system settings.'
               : 'Animations are always enabled, regardless of system settings.'}
         </p>

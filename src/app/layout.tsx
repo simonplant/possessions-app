@@ -5,6 +5,7 @@ import { ServiceWorkerRegistration } from '@/components/ServiceWorkerRegistratio
 import { LocalModeProvider } from '@/contexts/LocalModeContext';
 import { ReducedMotionProvider } from '@/contexts/ReducedMotionContext';
 import { UserPreferencesProvider } from '@/contexts/UserPreferencesContext';
+import { FontSizeProvider } from '@/contexts/FontSizeContext';
 
 const geistSans = Geist({
   variable: '--font-geist-sans',
@@ -57,12 +58,14 @@ export default function RootLayout({
       </head>
       <body className={`${geistSans.variable} ${geistMono.variable} ${dmSerifDisplay.variable} antialiased`}>
         <ReducedMotionProvider>
-          <UserPreferencesProvider>
-            <LocalModeProvider>
-              {children}
-              <ServiceWorkerRegistration />
-            </LocalModeProvider>
-          </UserPreferencesProvider>
+          <FontSizeProvider>
+            <UserPreferencesProvider>
+              <LocalModeProvider>
+                {children}
+                <ServiceWorkerRegistration />
+              </LocalModeProvider>
+            </UserPreferencesProvider>
+          </FontSizeProvider>
         </ReducedMotionProvider>
       </body>
     </html>
