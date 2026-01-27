@@ -1100,7 +1100,14 @@ psql "postgresql://possessions:PASSWORD@localhost:5432/possessions" -c "SELECT 1
 
 ---
 
-## Backup and Recovery
+## Backup Strategy
+
+Use the built-in backup scripts for local development and Cloud SQL for production.
+
+```bash
+npm run db:backup    # Create a local database backup
+npm run db:restore   # Restore from a local backup
+```
 
 ### Automated Backups
 
@@ -1110,7 +1117,7 @@ Cloud SQL automatically backs up daily:
 
 - **Schedule:** Daily at 04:00 UTC
 - **Retention:** 7 days
-- **Type:** Full backup with point-in-time recovery
+- **Type:** Full backup with Point-in-time recovery
 
 ```bash
 # List backups
@@ -1156,7 +1163,15 @@ gcloud storage rsync \
   --recursive
 ```
 
-### Restore Procedures
+### Backup Retention Policy
+
+| Frequency | Retention | Type |
+|-----------|-----------|------|
+| Daily | 7 days | Cloud SQL automatic |
+| Weekly | 4 weeks | Manual export to Cloud Storage |
+| Monthly | 12 months | Archived to separate bucket |
+
+### Restore Procedure
 
 #### Restore Database from Backup
 
@@ -1196,6 +1211,38 @@ gcloud compute ssh possessions-workers --zone=${GCP_REGION}-a \
 gcloud compute ssh possessions-workers --zone=${GCP_REGION}-a \
   --command="sudo systemctl start redis"
 ```
+
+### Disaster Recovery Procedure
+
+1. Assess the failure scope (database, application, infrastructure)
+2. Restore database from the latest Cloud SQL backup or point-in-time recovery
+3. Redeploy application via Cloud Run if needed
+4. Verify data integrity and application functionality
+5. Notify affected users if there was data loss
+
+### Backup Verification Checklist
+
+- [ ] Verify backup file exists and is non-empty
+- [ ] Check backup file integrity (checksum validation)
+- [ ] Test restore to a staging environment
+- [ ] Confirm row counts match production
+- [ ] Validate critical data (users, items, locations)
+
+### Typical Backup Sizes
+
+| Dataset Size | Backup Size | Restore Time |
+|-------------|-------------|-------------|
+| < 1,000 items | < 100MB | < 10 min |
+| 1,000-10,000 items | 100MB-1GB | 10-30 min |
+| 10,000+ items | 1GB+ | 30+ min |
+
+### Pre-Migration Backup Checklist
+
+- [ ] Create a fresh database backup before any migration
+- [ ] Verify the backup completed successfully
+- [ ] Document the current schema version
+- [ ] Test the migration on a staging database first
+- [ ] Confirm rollback procedure is ready
 
 ---
 

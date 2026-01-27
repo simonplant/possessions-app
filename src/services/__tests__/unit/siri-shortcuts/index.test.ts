@@ -34,9 +34,6 @@ function createMockDb() {
     chain.select = jest.fn().mockImplementation(() => chain);
     chain.from = jest.fn().mockImplementation(() => chain);
     chain.where = jest.fn().mockImplementation(() => {
-      // Get the current index before incrementing
-      const currentIndex = queryIndex;
-
       // Create a thenable object that also has a limit() method
       const thenable = {
         then: (resolve: (value: unknown) => void) => {
