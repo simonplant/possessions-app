@@ -125,7 +125,7 @@ resource_exists() {
 echo -e "${BLUE}Step 1: Setting project and enabling APIs${NC}"
 run_cmd gcloud config set project "$GCP_PROJECT_ID"
 
-APIS="run.googleapis.com sqladmin.googleapis.com compute.googleapis.com storage.googleapis.com artifactregistry.googleapis.com secretmanager.googleapis.com"
+APIS="run.googleapis.com sqladmin.googleapis.com compute.googleapis.com storage.googleapis.com artifactregistry.googleapis.com secretmanager.googleapis.com iamcredentials.googleapis.com vpcaccess.googleapis.com"
 for api in $APIS; do
   echo -e "  Enabling $api..."
   run_cmd gcloud services enable "$api"
@@ -142,7 +142,7 @@ else
 fi
 
 # Grant necessary roles
-ROLES="roles/cloudsql.client roles/storage.admin roles/artifactregistry.reader roles/secretmanager.secretAccessor"
+ROLES="roles/cloudsql.client roles/storage.admin roles/artifactregistry.reader roles/secretmanager.secretAccessor roles/run.admin roles/iam.serviceAccountUser"
 for role in $ROLES; do
   echo -e "  Granting $role..."
   run_cmd gcloud projects add-iam-policy-binding "$GCP_PROJECT_ID" \
@@ -272,7 +272,18 @@ else
 fi
 echo ""
 
-echo -e "${BLUE}Step 7: Creating secrets in Secret Manager${NC}"
+echo -e "${BLUE}Step 7: Creating Serverless VPC Access connector${NC}"
+if resource_exists "gcloud compute networks vpc-access connectors describe possessions-connector --region=$GCP_REGION --project=$GCP_PROJECT_ID"; then
+  echo -e "  ${YELLOW}VPC connector already exists${NC}"
+else
+  run_cmd gcloud compute networks vpc-access connectors create possessions-connector \
+    --region="$GCP_REGION" \
+    --range=10.8.0.0/28 \
+    --project="$GCP_PROJECT_ID"
+fi
+echo ""
+
+echo -e "${BLUE}Step 8: Creating secrets in Secret Manager${NC}"
 SECRETS="database-url redis-url auth-secret anthropic-api-key"
 for secret in $SECRETS; do
   if resource_exists "gcloud secrets describe $secret --project=$GCP_PROJECT_ID"; then
@@ -309,23 +320,31 @@ echo -e "  Service Acct: ${SA_EMAIL}"
 echo ""
 echo -e "${GREEN}Connection strings:${NC}"
 echo ""
-echo -e "DATABASE_URL (for Secret Manager):"
+echo -e "DATABASE_URL for Secret Manager (via PgBouncer on GCE VM):"
+echo -e "  postgresql://possessions:${DB_PASSWORD}@${GCE_INTERNAL_IP}:6432/possessions"
+echo -e "  ${YELLOW}^ Use this URL in Secret Manager. Cloud Run connects via VPC connector to PgBouncer.${NC}"
+echo ""
+echo -e "DATABASE_URL for direct access (via Cloud SQL Auth Proxy socket):"
 echo -e "  postgresql://possessions:${DB_PASSWORD}@/possessions?host=/cloudsql/${GCP_PROJECT_ID}:${GCP_REGION}:${SQL_INSTANCE}"
+echo -e "  ${YELLOW}^ Only for local development with Cloud SQL Proxy. Do NOT put this in Secret Manager.${NC}"
 echo ""
 echo -e "REDIS_URL (for Secret Manager):"
 echo -e "  redis://:${REDIS_PASSWORD}@${GCE_INTERNAL_IP}:6379"
 echo ""
 echo -e "${YELLOW}Next steps:${NC}"
-echo -e "1. Set up Redis on the GCE VM:"
+echo -e "1. Set up Redis and PgBouncer on the GCE VM:"
+echo -e "   export GCP_PROJECT_ID=$GCP_PROJECT_ID GCP_REGION=$GCP_REGION"
+echo -e "   export DB_PASSWORD='$DB_PASSWORD' REDIS_PASSWORD='$REDIS_PASSWORD'"
 echo -e "   ./scripts/gcp-redis-setup.sh"
 echo ""
-echo -e "2. Add secrets to Secret Manager:"
-echo -e "   echo 'postgresql://...' | gcloud secrets versions add database-url --data-file=-"
-echo -e "   echo 'redis://...' | gcloud secrets versions add redis-url --data-file=-"
-echo -e "   echo 'your-auth-secret' | gcloud secrets versions add auth-secret --data-file=-"
-echo -e "   echo 'sk-...' | gcloud secrets versions add anthropic-api-key --data-file=-"
+echo -e "2. Add secrets to Secret Manager (use PgBouncer URL for database-url):"
+echo -e "   echo -n 'postgresql://possessions:${DB_PASSWORD}@${GCE_INTERNAL_IP}:6432/possessions' | gcloud secrets versions add database-url --data-file=-"
+echo -e "   echo -n 'redis://:${REDIS_PASSWORD}@${GCE_INTERNAL_IP}:6379' | gcloud secrets versions add redis-url --data-file=-"
+echo -e "   echo -n \"\$(openssl rand -base64 32)\" | gcloud secrets versions add auth-secret --data-file=-"
+echo -e "   echo -n 'sk-ant-...' | gcloud secrets versions add anthropic-api-key --data-file=-"
 echo ""
-echo -e "3. Configure GitHub secrets (see DEPLOYMENT.md)"
+echo -e "3. Set up GitHub Actions authentication:"
+echo -e "   ./scripts/gcp-wif-setup.sh <github-owner>/<github-repo>"
 echo ""
 echo -e "${YELLOW}Important: Save these passwords securely!${NC}"
 echo -e "  DB_PASSWORD:    ${DB_PASSWORD}"
