@@ -139,6 +139,8 @@ else
   run_cmd gcloud iam service-accounts create "$SA_NAME" \
     --display-name="Possessions App Service Account" \
     --project="$GCP_PROJECT_ID"
+  echo -e "  Waiting for service account to propagate..."
+  sleep 10
 fi
 
 # Grant necessary roles
@@ -158,6 +160,7 @@ if resource_exists "gcloud sql instances describe $SQL_INSTANCE --project=$GCP_P
 else
   run_cmd gcloud sql instances create "$SQL_INSTANCE" \
     --database-version=POSTGRES_16 \
+    --edition=ENTERPRISE \
     --tier="$CLOUD_SQL_TIER" \
     --region="$GCP_REGION" \
     --storage-type=SSD \

@@ -117,25 +117,21 @@ echo -e "${BLUE}Step 1: Installing Redis${NC}"
 ssh_run "sudo apt-get update && sudo apt-get install -y redis-server"
 
 echo -e "${BLUE}Step 2: Configuring Redis${NC}"
-# Copy redis config
-ssh_copy ".gcp/redis.conf" "/tmp/redis.conf"
-ssh_run "sudo mv /tmp/redis.conf /etc/redis/redis.conf"
+# Copy redis config and inject password
+cp .gcp/redis.conf /tmp/redis.conf
+sed -i "s/REDIS_PASSWORD_PLACEHOLDER/${REDIS_PASSWORD}/" /tmp/redis.conf
+ssh_copy "/tmp/redis.conf" "/tmp/redis.conf"
+ssh_run "sudo mv /tmp/redis.conf /etc/redis/redis.conf && sudo chown redis:redis /etc/redis/redis.conf && sudo chmod 640 /etc/redis/redis.conf"
+rm /tmp/redis.conf
 
-# Create systemd override for password
-cat > /tmp/redis-override.conf << EOF
-[Service]
-ExecStart=
-ExecStart=/usr/bin/redis-server /etc/redis/redis.conf --requirepass ${REDIS_PASSWORD}
-EOF
-ssh_copy "/tmp/redis-override.conf" "/tmp/redis-override.conf"
-ssh_run "sudo mkdir -p /etc/systemd/system/redis.service.d && sudo mv /tmp/redis-override.conf /etc/systemd/system/redis.service.d/override.conf"
-rm /tmp/redis-override.conf
+# Remove any stale systemd override
+ssh_run "sudo rm -rf /etc/systemd/system/redis.service.d"
 
 # Create log directory
 ssh_run "sudo mkdir -p /var/log/redis && sudo chown redis:redis /var/log/redis"
 
 # Restart Redis
-ssh_run "sudo systemctl daemon-reload && sudo systemctl restart redis && sudo systemctl enable redis"
+ssh_run "sudo systemctl daemon-reload && sudo systemctl reset-failed redis-server 2>/dev/null; sudo systemctl restart redis-server && sudo systemctl enable redis-server"
 
 echo -e "${BLUE}Step 3: Installing Docker${NC}"
 ssh_run "curl -fsSL https://get.docker.com | sudo sh"
