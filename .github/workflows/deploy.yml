@@ -71,8 +71,7 @@ jobs:
       id-token: write  # Required for Workload Identity Federation
 
     outputs:
-      app_image: ${{ steps.meta.outputs.app_image }}
-      workers_image: ${{ steps.meta.outputs.workers_image }}
+      short_sha: ${{ steps.meta.outputs.short_sha }}
 
     steps:
       - uses: actions/checkout@v4
@@ -97,8 +96,6 @@ jobs:
         run: |
           SHA="${{ github.sha }}"
           SHORT_SHA="${SHA:0:7}"
-          echo "app_image=${{ env.REGISTRY }}/app:${SHORT_SHA}" >> $GITHUB_OUTPUT
-          echo "workers_image=${{ env.REGISTRY }}/workers:${SHORT_SHA}" >> $GITHUB_OUTPUT
           echo "short_sha=${SHORT_SHA}" >> $GITHUB_OUTPUT
 
       - name: Build and push app image
@@ -213,12 +210,12 @@ jobs:
             echo "Updating existing Cloud Run service..."
             gcloud run services update possessions-app \
               --region=${{ env.GCP_REGION }} \
-              --image=${{ needs.build.outputs.app_image }}
+              --image=${{ env.REGISTRY }}/app:${{ needs.build.outputs.short_sha }}
           else
             echo "Creating new Cloud Run service..."
             gcloud run deploy possessions-app \
               --region=${{ env.GCP_REGION }} \
-              --image=${{ needs.build.outputs.app_image }} \
+              --image=${{ env.REGISTRY }}/app:${{ needs.build.outputs.short_sha }} \
               --platform=managed \
               --allow-unauthenticated \
               --service-account=${{ secrets.GCP_SERVICE_ACCOUNT }} \
@@ -240,7 +237,7 @@ jobs:
           gcloud compute ssh possessions-workers \
             --zone=${{ env.GCP_REGION }}-a \
             --project=${{ env.GCP_PROJECT_ID }} \
-            --command="sudo docker pull ${{ needs.build.outputs.workers_image }} && sudo docker tag ${{ needs.build.outputs.workers_image }} ${{ env.REGISTRY }}/workers:latest && sudo systemctl restart possessions-workers"
+            --command="sudo docker pull ${{ env.REGISTRY }}/workers:${{ needs.build.outputs.short_sha }} && sudo docker tag ${{ env.REGISTRY }}/workers:${{ needs.build.outputs.short_sha }} ${{ env.REGISTRY }}/workers:latest && sudo systemctl restart possessions-workers"
 
       - name: Verify deployment
         run: |
