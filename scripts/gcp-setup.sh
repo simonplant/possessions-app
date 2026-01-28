@@ -144,7 +144,7 @@ else
 fi
 
 # Grant necessary roles
-ROLES="roles/cloudsql.client roles/storage.admin roles/artifactregistry.reader roles/secretmanager.secretAccessor roles/run.admin roles/iam.serviceAccountUser"
+ROLES="roles/cloudsql.client roles/storage.admin roles/artifactregistry.writer roles/secretmanager.secretAccessor roles/run.admin roles/iam.serviceAccountUser"
 for role in $ROLES; do
   echo -e "  Granting $role..."
   run_cmd gcloud projects add-iam-policy-binding "$GCP_PROJECT_ID" \
@@ -245,7 +245,7 @@ else
   cat > /tmp/cors.json << 'EOF'
 [
   {
-    "origin": ["*"],
+    "origin": ["https://possessions.app", "http://localhost:3000"],
     "method": ["GET", "HEAD"],
     "responseHeader": ["Content-Type"],
     "maxAgeSeconds": 3600

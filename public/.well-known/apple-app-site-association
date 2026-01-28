@@ -1,0 +1,11 @@
+{
+  "applinks": {
+    "apps": [],
+    "details": [
+      {
+        "appID": "TEAM_ID.app.possessions.inventory",
+        "paths": ["/items/*", "/containers/*", "/locations/*", "/scan/*"]
+      }
+    ]
+  }
+}
