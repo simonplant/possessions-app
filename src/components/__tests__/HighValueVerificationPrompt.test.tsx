@@ -459,11 +459,13 @@ describe('HighValueVerificationPrompt', () => {
     it('shows error toast on verification failure', async () => {
       const user = userEvent.setup();
 
-      // Make API fail
-      mockFetch.mockResolvedValue({
-        ok: false,
-        status: 500,
-      });
+      // Make API fail - must use mockImplementation to override setupFetchMock
+      mockFetch.mockImplementation(() =>
+        Promise.resolve({
+          ok: false,
+          status: 500,
+        })
+      );
 
       const consoleSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
 
