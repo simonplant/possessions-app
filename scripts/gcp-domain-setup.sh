@@ -89,7 +89,7 @@ run_cmd() {
 # Function to check if resource exists
 resource_exists() {
   local check_cmd="$1"
-  if eval "$check_cmd" &>/dev/null; then
+  if eval "$check_cmd" >/dev/null 2>&1; then
     return 0
   else
     return 1
@@ -103,6 +103,7 @@ echo ""
 
 # Step 2: Create Cloud DNS zone
 echo -e "${BLUE}Step 2: Creating Cloud DNS zone${NC}"
+echo -e "  Checking for existing DNS zone..."
 if resource_exists "gcloud dns managed-zones describe $DNS_ZONE --project=$GCP_PROJECT_ID"; then
   echo -e "  ${YELLOW}DNS zone already exists${NC}"
 else
@@ -118,7 +119,8 @@ echo -e "${BLUE}Step 3: Creating Cloud Run domain mapping${NC}"
 echo -e "  Setting run/region to ${GCP_REGION}..."
 run_cmd gcloud config set run/region "$GCP_REGION"
 
-if gcloud beta run domain-mappings list --project="$GCP_PROJECT_ID" --quiet 2>/dev/null | grep -q "$DOMAIN"; then
+echo -e "  Checking for existing domain mapping..."
+if gcloud beta run domain-mappings list --project="$GCP_PROJECT_ID" --quiet | grep -q "$DOMAIN"; then
   echo -e "  ${YELLOW}Domain mapping already exists${NC}"
 else
   run_cmd gcloud beta run domain-mappings create \
