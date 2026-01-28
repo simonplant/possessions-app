@@ -118,10 +118,10 @@ echo -e "${BLUE}Step 3: Creating Cloud Run domain mapping${NC}"
 echo -e "  Setting run/region to ${GCP_REGION}..."
 run_cmd gcloud config set run/region "$GCP_REGION"
 
-if resource_exists "gcloud run domain-mappings describe --domain=$DOMAIN --project=$GCP_PROJECT_ID"; then
+if resource_exists "gcloud beta run domain-mappings describe --domain=$DOMAIN --project=$GCP_PROJECT_ID"; then
   echo -e "  ${YELLOW}Domain mapping already exists${NC}"
 else
-  run_cmd gcloud run domain-mappings create \
+  run_cmd gcloud beta run domain-mappings create \
     --service="$CLOUD_RUN_SERVICE" \
     --domain="$DOMAIN" \
     --project="$GCP_PROJECT_ID"
@@ -166,7 +166,7 @@ if [ "$DRY_RUN" = false ]; then
 
   # Get domain mapping records
   echo -e "${GREEN}DNS records from domain mapping:${NC}"
-  gcloud run domain-mappings describe \
+  gcloud beta run domain-mappings describe \
     --domain="$DOMAIN" \
     --project="$GCP_PROJECT_ID" \
     --format="yaml(status.resourceRecords)"
