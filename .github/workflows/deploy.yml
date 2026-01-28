@@ -86,7 +86,7 @@ jobs:
         uses: google-github-actions/setup-gcloud@v2
 
       - name: Configure Docker
-        run: gcloud auth configure-docker ${{ env.GCP_REGION }}-docker.pkg.dev --quiet
+        run: gcloud auth configure-docker "${{ env.GCP_REGION }}-docker.pkg.dev" --quiet
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
@@ -96,7 +96,7 @@ jobs:
         run: |
           SHA="${{ github.sha }}"
           SHORT_SHA="${SHA:0:7}"
-          echo "short_sha=${SHORT_SHA}" >> $GITHUB_OUTPUT
+          echo "short_sha=${SHORT_SHA}" >> "$GITHUB_OUTPUT"
 
       - name: Build and push app image
         uses: docker/build-push-action@v5
@@ -160,8 +160,12 @@ jobs:
       - name: Get Cloud SQL instance name
         id: sql
         run: |
-          INSTANCE=$(gcloud sql instances list --format="value(name)" --filter="name~possessions-db")
-          echo "instance=${INSTANCE}" >> $GITHUB_OUTPUT
+          INSTANCE=$(gcloud sql instances list --format="value(name)" --filter="name=possessions-db" --quiet)
+          if [ -z "$INSTANCE" ]; then
+            echo "Error: Cloud SQL instance 'possessions-db' not found"
+            exit 1
+          fi
+          echo "instance=${INSTANCE}" >> "$GITHUB_OUTPUT"
 
       - name: Run migrations
         env:
@@ -172,14 +176,16 @@ jobs:
           sleep 5
 
           # Get database URL from Secret Manager (points to PgBouncer on VM)
-          DB_URL=$(gcloud secrets versions access latest --secret=database-url)
+          DB_URL=$(gcloud secrets versions access latest --secret=database-url --quiet)
 
           # Replace host:port with localhost:5432 for direct proxy connection
           # The secret has PgBouncer URL (VM_IP:6432), but we need localhost:5432 for Cloud SQL Proxy
           DB_URL_LOCAL=$(echo "$DB_URL" | sed 's/@[^/]*:6432/@localhost:5432/' | sed 's/@[^/]*:5432/@localhost:5432/')
 
-          # Run migrations
-          DATABASE_URL="$DB_URL_LOCAL" npm run db:push
+          # Run schema push with --force to avoid interactive prompts in CI
+          # (will switch to db:migrate once migration baseline exists)
+          echo "Running db:push..."
+          DATABASE_URL="$DB_URL_LOCAL" npm run db:push:prod
 
   # ==========================================================================
   # Deploy - Cloud Run App + GCE Workers
@@ -205,68 +211,78 @@ jobs:
 
       - name: Deploy app to Cloud Run
         run: |
-          # Check if the service already exists
-          if gcloud run services describe possessions-app --region=${{ env.GCP_REGION }} --format="value(name)" 2>/dev/null; then
-            echo "Updating existing Cloud Run service..."
-            gcloud run services update possessions-app \
-              --region=${{ env.GCP_REGION }} \
-              --image=${{ env.REGISTRY }}/app:${{ needs.build.outputs.short_sha }}
-          else
-            echo "Creating new Cloud Run service..."
-            gcloud run deploy possessions-app \
-              --region=${{ env.GCP_REGION }} \
-              --image=${{ env.REGISTRY }}/app:${{ needs.build.outputs.short_sha }} \
-              --platform=managed \
-              --allow-unauthenticated \
-              --service-account=${{ secrets.GCP_SERVICE_ACCOUNT }} \
-              --memory=512Mi \
-              --cpu=1 \
-              --min-instances=0 \
-              --max-instances=10 \
-              --concurrency=80 \
-              --timeout=300 \
-              --cpu-throttling \
-              --vpc-connector=possessions-connector \
-              --set-env-vars="NODE_ENV=production,STORAGE_PROVIDER=gcs,GCS_BUCKET_NAME=${{ env.GCP_PROJECT_ID }}-possessions-photos,GCP_PROJECT_ID=${{ env.GCP_PROJECT_ID }},NEXT_PUBLIC_APP_URL=https://possessions.app" \
-              --set-secrets="DATABASE_URL=database-url:latest,REDIS_URL=redis-url:latest,AUTH_SECRET=auth-secret:latest,ANTHROPIC_API_KEY=anthropic-api-key:latest"
-          fi
+          gcloud run deploy possessions-app \
+            --region="${{ env.GCP_REGION }}" \
+            --image="${{ env.REGISTRY }}/app:${{ needs.build.outputs.short_sha }}" \
+            --allow-unauthenticated \
+            --service-account="${{ secrets.GCP_SERVICE_ACCOUNT }}" \
+            --memory=512Mi \
+            --cpu=1 \
+            --min-instances=0 \
+            --max-instances=10 \
+            --concurrency=80 \
+            --timeout=300 \
+            --cpu-throttling \
+            --vpc-connector=possessions-connector \
+            --set-env-vars="NODE_ENV=production,STORAGE_PROVIDER=gcs,GCS_BUCKET_NAME=${{ env.GCP_PROJECT_ID }}-possessions-photos,GCP_PROJECT_ID=${{ env.GCP_PROJECT_ID }},NEXT_PUBLIC_APP_URL=https://possessions.app" \
+            --set-secrets="DATABASE_URL=database-url:latest,REDIS_URL=redis-url:latest,AUTH_SECRET=auth-secret:latest,ANTHROPIC_API_KEY=anthropic-api-key:latest" \
+            --quiet
 
-      - name: Deploy workers to GCE VM
+      - name: Pull workers image on GCE VM
         run: |
-          echo "Pulling latest workers image and restarting service on GCE VM..."
           gcloud compute ssh possessions-workers \
-            --zone=${{ env.GCP_REGION }}-a \
-            --project=${{ env.GCP_PROJECT_ID }} \
-            --command="sudo docker pull ${{ env.REGISTRY }}/workers:${{ needs.build.outputs.short_sha }} && sudo docker tag ${{ env.REGISTRY }}/workers:${{ needs.build.outputs.short_sha }} ${{ env.REGISTRY }}/workers:latest && sudo systemctl restart possessions-workers"
+            --zone="${{ env.GCP_REGION }}-a" \
+            --project="${{ env.GCP_PROJECT_ID }}" \
+            --ssh-flag="-o StrictHostKeyChecking=no" \
+            --quiet \
+            --command="sudo docker pull ${{ env.REGISTRY }}/workers:${{ needs.build.outputs.short_sha }}"
 
-      - name: Verify deployment
+      - name: Tag and restart workers on GCE VM
+        run: |
+          gcloud compute ssh possessions-workers \
+            --zone="${{ env.GCP_REGION }}-a" \
+            --project="${{ env.GCP_PROJECT_ID }}" \
+            --ssh-flag="-o StrictHostKeyChecking=no" \
+            --quiet \
+            --command="sudo docker tag ${{ env.REGISTRY }}/workers:${{ needs.build.outputs.short_sha }} ${{ env.REGISTRY }}/workers:latest && sudo systemctl restart possessions-workers"
+
+      - name: Verify app deployment
         run: |
           APP_URL=$(gcloud run services describe possessions-app \
-            --region=${{ env.GCP_REGION }} \
-            --format='value(status.url)')
+            --region="${{ env.GCP_REGION }}" \
+            --format='value(status.url)' \
+            --quiet)
 
           echo "Checking health endpoint..."
           for i in {1..30}; do
-            if curl -sf "$APP_URL/api/health" > /dev/null; then
+            if curl -sf "${APP_URL}/api/health" > /dev/null; then
               echo "App deployment healthy!"
-              echo "App URL: $APP_URL"
+              echo "App URL: ${APP_URL}"
               break
             fi
             echo "Waiting for deployment... ($i/30)"
             sleep 10
           done
 
-          if ! curl -sf "$APP_URL/api/health" > /dev/null; then
+          if ! curl -sf "${APP_URL}/api/health" > /dev/null; then
             echo "App health check failed"
             exit 1
           fi
 
-          # Verify workers are running
-          echo "Checking workers on GCE VM..."
-          gcloud compute ssh possessions-workers \
-            --zone=${{ env.GCP_REGION }}-a \
-            --project=${{ env.GCP_PROJECT_ID }} \
-            --command="sudo docker ps --filter name=possessions-workers --format '{{.Status}}'" || echo "Warning: Could not verify workers status"
+      - name: Verify workers deployment
+        run: |
+          WORKER_STATUS=$(gcloud compute ssh possessions-workers \
+            --zone="${{ env.GCP_REGION }}-a" \
+            --project="${{ env.GCP_PROJECT_ID }}" \
+            --ssh-flag="-o StrictHostKeyChecking=no" \
+            --quiet \
+            --command="sudo docker ps --filter name=possessions-workers --format '{{.Status}}'")
+
+          if [ -z "$WORKER_STATUS" ]; then
+            echo "Error: Workers container is not running"
+            exit 1
+          fi
+          echo "Workers status: ${WORKER_STATUS}"
 
   # ==========================================================================
   # Notify - Deployment Status
