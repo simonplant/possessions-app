@@ -119,15 +119,22 @@ echo -e "${BLUE}Step 3: Creating Cloud Run domain mapping${NC}"
 echo -e "  Setting run/region to ${GCP_REGION}..."
 run_cmd gcloud config set run/region "$GCP_REGION"
 
-echo -e "  Checking for existing domain mapping..."
-if gcloud beta run domain-mappings list --project="$GCP_PROJECT_ID" --quiet | grep -q "$DOMAIN"; then
-  echo -e "  ${YELLOW}Domain mapping already exists${NC}"
+# Check that the Cloud Run service exists first
+echo -e "  Checking for Cloud Run service ${CLOUD_RUN_SERVICE}..."
+if ! gcloud run services describe "$CLOUD_RUN_SERVICE" --project="$GCP_PROJECT_ID" --quiet >/dev/null 2>&1; then
+  echo -e "  ${YELLOW}Cloud Run service '${CLOUD_RUN_SERVICE}' not found. Deploy the app first, then re-run this script.${NC}"
+  echo -e "  ${YELLOW}Skipping domain mapping — continuing with remaining steps.${NC}"
 else
-  run_cmd gcloud beta run domain-mappings create \
-    --service="$CLOUD_RUN_SERVICE" \
-    --domain="$DOMAIN" \
-    --project="$GCP_PROJECT_ID" \
-    --quiet
+  echo -e "  Checking for existing domain mapping..."
+  if gcloud beta run domain-mappings list --project="$GCP_PROJECT_ID" --quiet | grep -q "$DOMAIN"; then
+    echo -e "  ${YELLOW}Domain mapping already exists${NC}"
+  else
+    run_cmd gcloud beta run domain-mappings create \
+      --service="$CLOUD_RUN_SERVICE" \
+      --domain="$DOMAIN" \
+      --project="$GCP_PROJECT_ID" \
+      --quiet
+  fi
 fi
 echo ""
 
