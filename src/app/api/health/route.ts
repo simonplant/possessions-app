@@ -102,8 +102,8 @@ export async function GET() {
 
   const timestamp = new Date().toISOString();
 
-  // Return 503 if any check is unhealthy (load balancers use this)
-  const httpStatus = status === 'healthy' ? 200 : 503;
+  // Return 200 for healthy/degraded, 503 only if all checks fail
+  const httpStatus = status === 'unhealthy' ? 503 : 200;
 
   // Check if user is authenticated - detailed info only for authenticated users
   let session = null;

@@ -253,19 +253,24 @@ jobs:
             --format='value(status.url)' \
             --quiet)
 
-          echo "Checking health endpoint..."
-          for i in {1..30}; do
-            if curl -sf "${APP_URL}/api/health" > /dev/null; then
+          echo "Checking health endpoint: ${APP_URL}/api/health"
+          for i in {1..10}; do
+            HTTP_CODE=$(curl -s -o /tmp/health.json -w "%{http_code}" "${APP_URL}/api/health" || true)
+            if [ "$HTTP_CODE" = "200" ]; then
               echo "App deployment healthy!"
               echo "App URL: ${APP_URL}"
+              cat /tmp/health.json
               break
             fi
-            echo "Waiting for deployment... ($i/30)"
+            echo "Waiting for deployment... ($i/30) [HTTP $HTTP_CODE]"
+            cat /tmp/health.json 2>/dev/null || true
+            echo ""
             sleep 10
           done
 
-          if ! curl -sf "${APP_URL}/api/health" > /dev/null; then
-            echo "App health check failed"
+          if [ "$HTTP_CODE" != "200" ]; then
+            echo "App health check failed with HTTP $HTTP_CODE"
+            cat /tmp/health.json 2>/dev/null || true
             exit 1
           fi
 
