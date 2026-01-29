@@ -112,12 +112,12 @@ describe('/api/health', () => {
       expect(data.checks).toBeUndefined();
     });
 
-    it('returns 503 when database is unreachable', async () => {
+    it('returns 200 with degraded status when database is unreachable', async () => {
       mockDbExecute.mockRejectedValue(new Error('Connection refused'));
 
       const response = await GET();
 
-      expect(response.status).toBe(503);
+      expect(response.status).toBe(200);
 
       const data = await response.json();
       expect(data.status).toBe('degraded');
@@ -239,12 +239,12 @@ describe('/api/health', () => {
       });
     });
 
-    it('returns 503 when database is unreachable', async () => {
+    it('returns 200 with degraded status when database is unreachable', async () => {
       mockDbExecute.mockRejectedValue(new Error('Connection refused'));
 
       const response = await GET();
 
-      expect(response.status).toBe(503);
+      expect(response.status).toBe(200);
 
       const data = await response.json();
       expect(data.status).toBe('degraded');
@@ -252,7 +252,7 @@ describe('/api/health', () => {
   });
 
   describe('Redis unhealthy state', () => {
-    it('returns 503 when Redis is unreachable', async () => {
+    it('returns 200 with degraded status when Redis is unreachable', async () => {
       // Re-import route to get fresh mocks
       jest.resetModules();
 
@@ -278,7 +278,7 @@ describe('/api/health', () => {
       const route = await import('../route');
       const response = await route.GET();
 
-      expect(response.status).toBe(503);
+      expect(response.status).toBe(200);
 
       const data = await response.json();
       expect(data.status).toBe('degraded');
@@ -435,7 +435,7 @@ describe('/api/health', () => {
       const data = await response.json();
 
       expect(data.status).toBe('degraded');
-      expect(response.status).toBe(503);
+      expect(response.status).toBe(200);
     });
 
     it('status is unhealthy when all checks fail', async () => {
