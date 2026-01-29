@@ -5,6 +5,7 @@
 # This script configures DNS and domain mapping for the Possessions App:
 # - Creates a Cloud DNS zone for possessions.app
 # - Maps possessions.app to the Cloud Run service
+# - Maps test.possessions.app subdomain to the same Cloud Run service
 # - Updates storage bucket CORS to use the app domain
 # - Outputs DNS records to configure at your registrar
 #
@@ -138,6 +139,37 @@ else
 fi
 echo ""
 
+# Step 3b: Create Cloud Run domain mapping for test subdomain
+echo -e "${BLUE}Step 3b: Creating Cloud Run domain mapping for test.${DOMAIN}${NC}"
+if ! gcloud run services describe "$CLOUD_RUN_SERVICE" --project="$GCP_PROJECT_ID" --quiet >/dev/null 2>&1; then
+  echo -e "  ${YELLOW}Cloud Run service '${CLOUD_RUN_SERVICE}' not found. Skipping test subdomain mapping.${NC}"
+else
+  echo -e "  Checking for existing test subdomain mapping..."
+  if gcloud beta run domain-mappings list --project="$GCP_PROJECT_ID" --quiet | grep -q "test.${DOMAIN}"; then
+    echo -e "  ${YELLOW}Test subdomain mapping already exists${NC}"
+  else
+    run_cmd gcloud beta run domain-mappings create \
+      --service="$CLOUD_RUN_SERVICE" \
+      --domain="test.${DOMAIN}" \
+      --project="$GCP_PROJECT_ID" \
+      --quiet
+  fi
+
+  # Add CNAME record for test subdomain
+  echo -e "  Adding CNAME record for test.${DOMAIN}..."
+  if gcloud dns record-sets describe "test.${DOMAIN}." --zone="$DNS_ZONE" --type=CNAME --project="$GCP_PROJECT_ID" >/dev/null 2>&1; then
+    echo -e "  ${YELLOW}CNAME record already exists${NC}"
+  else
+    run_cmd gcloud dns record-sets create "test.${DOMAIN}." \
+      --zone="$DNS_ZONE" \
+      --type=CNAME \
+      --ttl=300 \
+      --rrdatas="ghs.googlehosted.com." \
+      --project="$GCP_PROJECT_ID"
+  fi
+fi
+echo ""
+
 # Step 4: Update storage bucket CORS
 echo -e "${BLUE}Step 4: Updating storage bucket CORS${NC}"
 if [ "$DRY_RUN" = true ]; then
@@ -146,7 +178,7 @@ else
   cat > /tmp/cors-domain.json << EOF
 [
   {
-    "origin": ["https://${DOMAIN}", "http://localhost:3000"],
+    "origin": ["https://${DOMAIN}", "https://test.${DOMAIN}", "http://localhost:3000"],
     "method": ["GET", "HEAD"],
     "responseHeader": ["Content-Type"],
     "maxAgeSeconds": 3600
@@ -175,11 +207,18 @@ if [ "$DRY_RUN" = false ]; then
   echo ""
 
   # Get domain mapping records
-  echo -e "${GREEN}DNS records from domain mapping:${NC}"
+  echo -e "${GREEN}DNS records from domain mapping (${DOMAIN}):${NC}"
   gcloud beta run domain-mappings describe \
     --domain="$DOMAIN" \
     --project="$GCP_PROJECT_ID" \
     --format="yaml(status.resourceRecords)"
+  echo ""
+
+  echo -e "${GREEN}DNS records from domain mapping (test.${DOMAIN}):${NC}"
+  gcloud beta run domain-mappings describe \
+    --domain="test.${DOMAIN}" \
+    --project="$GCP_PROJECT_ID" \
+    --format="yaml(status.resourceRecords)" 2>/dev/null || echo -e "  ${YELLOW}Not yet available — run script again after mapping propagates${NC}"
   echo ""
 else
   echo -e "${YELLOW}Run without --dry-run to see the actual DNS records${NC}"

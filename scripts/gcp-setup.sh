@@ -245,7 +245,7 @@ else
   cat > /tmp/cors.json << 'EOF'
 [
   {
-    "origin": ["https://possessions.app", "http://localhost:3000"],
+    "origin": ["https://possessions.app", "https://test.possessions.app", "http://localhost:3000"],
     "method": ["GET", "HEAD"],
     "responseHeader": ["Content-Type"],
     "maxAgeSeconds": 3600
