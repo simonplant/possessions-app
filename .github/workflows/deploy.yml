@@ -227,6 +227,19 @@ jobs:
             --set-secrets="DATABASE_URL=database-url:latest,REDIS_URL=redis-url:latest,AUTH_SECRET=auth-secret:latest,ANTHROPIC_API_KEY=anthropic-api-key:latest" \
             --quiet
 
+      - name: Cache gcloud SSH key
+        uses: actions/cache@v4
+        with:
+          path: ~/.ssh/google_compute_engine*
+          key: gcloud-ssh-key
+
+      - name: Generate SSH key if not cached
+        run: |
+          if [ ! -f ~/.ssh/google_compute_engine ]; then
+            mkdir -p ~/.ssh
+            ssh-keygen -t rsa -f ~/.ssh/google_compute_engine -N "" -q
+          fi
+
       - name: Pull workers image on GCE VM
         run: |
           gcloud compute ssh possessions-workers \
