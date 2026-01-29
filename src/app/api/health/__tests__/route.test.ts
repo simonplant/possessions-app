@@ -98,18 +98,19 @@ describe('/api/health', () => {
       expect(new Date(data.timestamp).toISOString()).toBe(data.timestamp);
     });
 
-    it('returns only status and timestamp (no version, uptime, or checks)', async () => {
+    it('returns status, timestamp, and check names (no version, uptime, or error details)', async () => {
       const response = await GET();
       const data = await response.json();
 
-      // Should have status and timestamp
+      // Should have status, timestamp, and check summaries
       expect(data.status).toBeDefined();
+      expect(data.checks).toBeDefined();
+      expect(data.checks[0]).not.toHaveProperty('error');
       expect(data.timestamp).toBeDefined();
 
-      // Should NOT have detailed info
+      // Should NOT have detailed info (version/uptime are auth-only)
       expect(data.version).toBeUndefined();
       expect(data.uptime).toBeUndefined();
-      expect(data.checks).toBeUndefined();
     });
 
     it('returns 200 with degraded status when database is unreachable', async () => {
@@ -122,7 +123,7 @@ describe('/api/health', () => {
       const data = await response.json();
       expect(data.status).toBe('degraded');
       // No detailed error info exposed
-      expect(data.checks).toBeUndefined();
+      expect(data.checks[0]).not.toHaveProperty('error');
     });
   });
 
@@ -353,8 +354,8 @@ describe('/api/health', () => {
       const response = await GET();
       const data = await response.json();
 
-      // Only status and timestamp for public
-      expect(Object.keys(data).sort()).toEqual(['status', 'timestamp']);
+      // Status, timestamp, and check summaries for public
+      expect(Object.keys(data).sort()).toEqual(['checks', 'status', 'timestamp']);
     });
   });
 

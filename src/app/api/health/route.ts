@@ -125,11 +125,11 @@ export async function GET() {
     return NextResponse.json(detailedResponse, { status: httpStatus });
   }
 
-  // Unauthenticated: return minimal response (status and timestamp only)
-  // This prevents version info disclosure while still allowing monitoring
-  const publicResponse: PublicHealthResponse = {
+  // Unauthenticated: include check statuses (no error details) for debugging
+  const publicResponse = {
     status,
     timestamp,
+    checks: checks.map((c) => ({ name: c.name, status: c.status })),
   };
 
   return NextResponse.json(publicResponse, { status: httpStatus });
