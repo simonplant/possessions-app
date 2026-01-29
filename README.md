@@ -212,6 +212,8 @@ src/
 ├── db/            # Database schema (38 tables)
 └── lib/           # Utilities, middleware, queues
 
+.gcp/              # GCP configuration (Redis, workers service, Cloud Run)
+scripts/           # Infrastructure setup scripts (GCP, Redis, DNS)
 aishore/           # AI sprint orchestration
 docs/              # Product and architecture documentation
 ```

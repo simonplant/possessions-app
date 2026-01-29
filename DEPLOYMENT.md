@@ -39,7 +39,7 @@ Complete guide for deploying the Possessions App to Google Cloud Platform.
     │   │   │                                                                   │     │   │
     │   │   │   Next.js 16 Application                                          │     │   │
     │   │   │   - Server-side rendering                                         │     │   │
-    │   │   │   - API routes (176 endpoints)                                    │     │   │
+    │   │   │   - API routes (272 endpoints)                                    │     │   │
     │   │   │   - Auto-scaling: 0-10 instances                                  │     │   │
     │   │   │   - Memory: 512MB per instance                                    │     │   │
     │   │   │   - CPU: 1 vCPU per instance                                      │     │   │
@@ -481,7 +481,7 @@ done
 
 ### 5. GitHub Actions Setup
 
-The deployment workflow (`.github/workflows/deploy-gcp.yml`) needs these secrets.
+The deployment workflow (`.github/workflows/deploy.yml`) needs these secrets.
 
 #### Required GitHub Secrets
 
@@ -490,29 +490,20 @@ Navigate to: **Your Repository > Settings > Secrets and variables > Actions > Ne
 | Secret Name | Description | How to Obtain |
 |-------------|-------------|---------------|
 | `GCP_PROJECT_ID` | Your GCP project ID | `gcloud config get project` |
-| `GCP_SA_KEY` | Service account JSON (base64) | See below |
 | `GCP_REGION` | Deployment region | e.g., `us-central1` |
-| `APP_URL` | Public URL of deployed app | Cloud Run URL after first deploy, or your custom domain |
+| `GCP_WORKLOAD_IDENTITY_PROVIDER` | WIF provider resource name | See `scripts/gcp-wif-setup.sh` |
+| `GCP_SERVICE_ACCOUNT` | Service account email | `possessions-sa@PROJECT.iam.gserviceaccount.com` |
 
-#### Create Service Account Key
+#### Set Up Workload Identity Federation
+
+The project uses Workload Identity Federation (no service account keys):
 
 ```bash
-# Create a JSON key for the service account
-gcloud iam service-accounts keys create sa-key.json \
-  --iam-account=possessions-sa@${GCP_PROJECT_ID}.iam.gserviceaccount.com
-
-# Base64 encode it
-# macOS:
-cat sa-key.json | base64
-
-# Linux:
-cat sa-key.json | base64 -w 0
-
-# Copy the entire output (no line breaks) as GCP_SA_KEY secret
-
-# IMPORTANT: Delete the local key file!
-rm sa-key.json
+./scripts/gcp-wif-setup.sh
 ```
+
+This creates a Workload Identity Pool and Provider that allows GitHub Actions
+to authenticate without storing long-lived credentials.
 
 #### Get APP_URL
 

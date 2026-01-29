@@ -21,7 +21,7 @@ AI items in `aishore/plan/backlog.json` (prefixed `AI-`).
 
 ---
 
-## Current State (2026-01-25)
+## Current State (2026-01-29)
 
 ### Completed Features
 
@@ -196,11 +196,30 @@ Test locations: `src/components/__tests__/`, `src/services/**/__tests__/`, `src/
 ### Deployment
 
 ```bash
-./scripts/gcp-setup.sh        # Initial GCP setup
-gcloud run deploy ...         # Deploy to Cloud Run
+./scripts/gcp-setup.sh           # Initial GCP infrastructure
+./scripts/gcp-redis-setup.sh     # Redis, PgBouncer, workers VM setup
+./scripts/gcp-domain-setup.sh    # DNS and domain mapping
 ```
 
-Push to `main` triggers automated deployment via `deploy-gcp.yml`.
+Push to `main` triggers automated deployment via `.github/workflows/deploy.yml`.
+
+**Pipeline**: CI and Docker build run in parallel. Deploy syncs the workers
+service file to the GCE VM, tags the image, and restarts the systemd service.
+
+```
+Push to main
+    ├── CI (lint, type-check, test)
+    └── Build Images (app + workers)
+         ↓ (both must pass)
+    DB Migrate → Deploy (Cloud Run + GCE workers)
+```
+
+**Workers build**: esbuild bundles `src/workers.ts` → `dist/workers.js`, runs
+with `node` in a multi-stage Docker image with production deps only.
+
+```bash
+npm run build:workers    # Local esbuild bundle
+```
 
 ### aiShore
 
