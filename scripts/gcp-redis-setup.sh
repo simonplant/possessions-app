@@ -243,6 +243,7 @@ ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-PLACEHOLDER_SET_VIA_SECRET_MANAGER}
 STORAGE_PROVIDER=gcs
 GCS_BUCKET_NAME=${BUCKET_NAME}
 GCP_PROJECT_ID=${GCP_PROJECT_ID}
+GCP_REGION=${GCP_REGION}
 NODE_ENV=production
 EOF
 
@@ -253,39 +254,7 @@ rm /tmp/workers.env
 
 echo -e "${BLUE}Step 8: Installing workers systemd service${NC}"
 # Update service file with correct values
-cat > /tmp/possessions-workers.service << EOF
-[Unit]
-Description=Possessions App BullMQ Workers
-After=docker.service redis.service
-Requires=docker.service
-
-[Service]
-Type=simple
-Restart=always
-RestartSec=10
-EnvironmentFile=/etc/possessions/workers.env
-ExecStartPre=/usr/bin/docker pull ${GCP_REGION}-docker.pkg.dev/${GCP_PROJECT_ID}/possessions/workers:latest
-ExecStart=/usr/bin/docker run --rm \\
-    --name possessions-workers \\
-    --network host \\
-    -e DATABASE_URL \\
-    -e REDIS_URL \\
-    -e ANTHROPIC_API_KEY \\
-    -e STORAGE_PROVIDER \\
-    -e GCS_BUCKET_NAME \\
-    -e GCP_PROJECT_ID \\
-    -e NODE_ENV \\
-    ${GCP_REGION}-docker.pkg.dev/${GCP_PROJECT_ID}/possessions/workers:latest
-ExecStop=/usr/bin/docker stop possessions-workers
-MemoryLimit=384M
-CPUQuota=50%
-StandardOutput=journal
-StandardError=journal
-SyslogIdentifier=possessions-workers
-
-[Install]
-WantedBy=multi-user.target
-EOF
+cp .gcp/workers.service /tmp/possessions-workers.service
 
 ssh_copy "/tmp/possessions-workers.service" "/tmp/possessions-workers.service"
 ssh_run "sudo mv /tmp/possessions-workers.service /etc/systemd/system/possessions-workers.service"

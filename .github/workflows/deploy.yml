@@ -263,7 +263,7 @@ jobs:
             --project="${{ env.GCP_PROJECT_ID }}" \
             --ssh-flag="-o StrictHostKeyChecking=no" \
             --quiet \
-            --command="sudo mv /tmp/workers.service /etc/systemd/system/possessions-workers.service && sudo systemctl daemon-reload"
+            --command="sudo mv /tmp/workers.service /etc/systemd/system/possessions-workers.service && sudo grep -q GCP_REGION /etc/possessions/workers.env || echo 'GCP_REGION=${{ env.GCP_REGION }}' | sudo tee -a /etc/possessions/workers.env > /dev/null && sudo systemctl daemon-reload"
 
       - name: Tag and restart workers on GCE VM
         run: |
