@@ -23,7 +23,7 @@
 #   REDIS_PASSWORD    - Redis password
 #   DB_PASSWORD       - PostgreSQL password (for PgBouncer)
 #
-# Environment variables (optional for --update):
+# Environment variables (optional, auto-fetched from Secret Manager if not set):
 #   DATABASE_URL      - PostgreSQL connection string
 #   ANTHROPIC_API_KEY - Claude API key
 #
@@ -236,10 +236,33 @@ GCE_INTERNAL_IP=$(gcloud compute instances describe "$GCE_INSTANCE" \
 # Get bucket name
 BUCKET_NAME="${GCP_PROJECT_ID}-possessions-photos"
 
+# Pull secrets from Secret Manager if not provided via environment
+if [ -z "$DATABASE_URL" ]; then
+  echo -e "  Fetching DATABASE_URL from Secret Manager..."
+  DATABASE_URL=$(gcloud secrets versions access latest --secret=database-url --project="$GCP_PROJECT_ID" 2>/dev/null || echo "")
+  if [ -n "$DATABASE_URL" ]; then
+    # Rewrite to use localhost PgBouncer instead of remote IP
+    DATABASE_URL=$(echo "$DATABASE_URL" | sed 's/@[^/]*:6432/@localhost:6432/')
+    echo -e "  ${GREEN}Got DATABASE_URL from Secret Manager (rewritten for localhost PgBouncer)${NC}"
+  else
+    echo -e "  ${YELLOW}Warning: database-url secret not found — set DATABASE_URL manually in /etc/possessions/workers.env${NC}"
+  fi
+fi
+
+if [ -z "$ANTHROPIC_API_KEY" ]; then
+  echo -e "  Fetching ANTHROPIC_API_KEY from Secret Manager..."
+  ANTHROPIC_API_KEY=$(gcloud secrets versions access latest --secret=anthropic-api-key --project="$GCP_PROJECT_ID" 2>/dev/null || echo "")
+  if [ -n "$ANTHROPIC_API_KEY" ]; then
+    echo -e "  ${GREEN}Got ANTHROPIC_API_KEY from Secret Manager${NC}"
+  else
+    echo -e "  ${YELLOW}Warning: anthropic-api-key secret not found — set ANTHROPIC_API_KEY manually in /etc/possessions/workers.env${NC}"
+  fi
+fi
+
 cat > /tmp/workers.env << EOF
-DATABASE_URL=${DATABASE_URL:-PLACEHOLDER_SET_VIA_SECRET_MANAGER}
+DATABASE_URL=${DATABASE_URL}
 REDIS_URL=redis://:${REDIS_PASSWORD}@localhost:6379
-ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-PLACEHOLDER_SET_VIA_SECRET_MANAGER}
+ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
 STORAGE_PROVIDER=gcs
 GCS_BUCKET_NAME=${BUCKET_NAME}
 GCP_PROJECT_ID=${GCP_PROJECT_ID}
@@ -342,10 +365,8 @@ echo -e "    gcloud secrets versions add database-url --data-file=-"
 echo ""
 echo -e "${YELLOW}Next steps:${NC}"
 echo ""
-echo -e "1. Update /etc/possessions/workers.env with actual secrets:"
-echo -e "   gcloud compute ssh $GCE_INSTANCE --zone=$ZONE --command='sudo nano /etc/possessions/workers.env'"
-echo ""
-echo -e "2. After deploying workers image, start the service:"
+echo -e "1. Deploy the workers image (push to main or deploy manually),"
+echo -e "   then start the service:"
 echo -e "   gcloud compute ssh $GCE_INSTANCE --zone=$ZONE --command='sudo systemctl start possessions-workers'"
 echo ""
 echo -e "3. Check health:"
