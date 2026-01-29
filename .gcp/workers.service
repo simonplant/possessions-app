@@ -21,7 +21,8 @@ RestartSec=10
 # Environment file with secrets
 EnvironmentFile=/etc/possessions/workers.env
 
-# Pull latest image and run
+# Remove stale container (if any) and pull latest image
+ExecStartPre=-/usr/bin/docker rm -f possessions-workers
 ExecStartPre=/usr/bin/docker pull ${GCP_REGION}-docker.pkg.dev/${GCP_PROJECT_ID}/possessions/workers:latest
 ExecStart=/usr/bin/docker run --rm \
     --name possessions-workers \
@@ -35,7 +36,7 @@ ExecStart=/usr/bin/docker run --rm \
     -e NODE_ENV=production \
     ${GCP_REGION}-docker.pkg.dev/${GCP_PROJECT_ID}/possessions/workers:latest
 
-ExecStop=/usr/bin/docker stop possessions-workers
+ExecStop=-/usr/bin/docker stop possessions-workers
 
 # Resource limits
 MemoryLimit=384M
