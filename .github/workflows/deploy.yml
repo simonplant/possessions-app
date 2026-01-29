@@ -235,7 +235,7 @@ jobs:
             --project="${{ env.GCP_PROJECT_ID }}" \
             --ssh-flag="-o StrictHostKeyChecking=no" \
             --quiet \
-            --command="sudo docker pull ${{ env.REGISTRY }}/workers:${{ needs.build.outputs.short_sha }}"
+            --command="sudo gcloud auth configure-docker ${{ env.GCP_REGION }}-docker.pkg.dev --quiet && sudo docker pull ${{ env.REGISTRY }}/workers:${{ needs.build.outputs.short_sha }}"
 
       - name: Tag and restart workers on GCE VM
         run: |

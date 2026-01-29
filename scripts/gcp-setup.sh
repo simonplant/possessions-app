@@ -144,7 +144,7 @@ else
 fi
 
 # Grant necessary roles
-ROLES="roles/cloudsql.client roles/cloudsql.viewer roles/storage.admin roles/artifactregistry.writer roles/secretmanager.secretAccessor roles/run.admin roles/iam.serviceAccountUser"
+ROLES="roles/cloudsql.client roles/cloudsql.viewer roles/storage.admin roles/artifactregistry.writer roles/secretmanager.secretAccessor roles/run.admin roles/iam.serviceAccountUser roles/compute.instanceAdmin.v1 roles/iap.tunnelResourceAccessor"
 for role in $ROLES; do
   echo -e "  Granting $role..."
   run_cmd gcloud projects add-iam-policy-binding "$GCP_PROJECT_ID" \
