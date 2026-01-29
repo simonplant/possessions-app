@@ -139,6 +139,8 @@ ssh_run "sudo usermod -aG docker \$USER"
 
 echo -e "${BLUE}Step 4: Configuring Docker authentication for Artifact Registry${NC}"
 ssh_run "gcloud auth configure-docker ${GCP_REGION}-docker.pkg.dev --quiet"
+# Also configure for root (systemd runs docker pull as root)
+ssh_run "sudo gcloud auth configure-docker ${GCP_REGION}-docker.pkg.dev --quiet"
 
 echo -e "${BLUE}Step 5: Installing Cloud SQL Auth Proxy${NC}"
 # Download and install Cloud SQL Auth Proxy
@@ -195,11 +197,10 @@ ssh_run "sudo sed 's|\${CLOUDSQL_SOCKET_DIR}|${CLOUDSQL_SOCKET_DIR}|g' /tmp/pgbo
 rm -f /tmp/pgbouncer.ini 2>/dev/null || true
 
 # Create userlist.txt for PgBouncer authentication
-# Format: "username" "md5<md5(password+username)>"
+# Plain text format - PgBouncer handles SCRAM-SHA-256 negotiation with Cloud SQL
 DB_USER="possessions"
-MD5_HASH=$(echo -n "${DB_PASSWORD}${DB_USER}" | md5sum | cut -d' ' -f1)
 cat > /tmp/userlist.txt << EOF
-"${DB_USER}" "md5${MD5_HASH}"
+"${DB_USER}" "${DB_PASSWORD}"
 EOF
 
 ssh_copy "/tmp/userlist.txt" "/tmp/userlist.txt"
