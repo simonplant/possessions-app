@@ -106,7 +106,12 @@ export async function GET() {
   const httpStatus = status === 'healthy' ? 200 : 503;
 
   // Check if user is authenticated - detailed info only for authenticated users
-  const session = await auth();
+  let session = null;
+  try {
+    session = await auth();
+  } catch {
+    // Auth may fail (e.g. UntrustedHost) - don't let it crash the health endpoint
+  }
 
   if (session?.user?.id) {
     // Authenticated: return detailed response with version, uptime, and checks

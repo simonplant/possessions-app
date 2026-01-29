@@ -2225,6 +2225,35 @@
       "readyForSprint": false,
       "groomedAt": "2026-01-24",
       "groomingNotes": "Analytics for template system. Lower priority - depends on TMPL-003."
+    },
+    {
+      "id": "OPS-001",
+      "category": "operations",
+      "description": "OPS: Document GCP deployment architecture and runbook",
+      "phase": 1,
+      "useCase": "OPS",
+      "priority": "should",
+      "steps": [
+        "Document full GCP architecture: Cloud Run, GCE VM (PgBouncer + Redis + Cloud SQL Proxy), Cloud SQL, VPC connector",
+        "Document networking: VPC connector (10.8.0.0/28), firewall rules (tcp:6432, tcp:6379), private IP connectivity",
+        "Document secrets: Secret Manager entries (database-url, redis-url, auth-secret, anthropic-api-key)",
+        "Document deploy pipeline: CI \u2192 Build \u2192 Migrate \u2192 Deploy (Cloud Run + GCE workers) \u2192 Verify",
+        "Document database connectivity: Cloud SQL \u2192 Cloud SQL Proxy (socket) \u2192 PgBouncer (6432) \u2192 Cloud Run (VPC)",
+        "Document domain setup: Cloud DNS, domain mapping, AUTH_TRUST_HOST requirement",
+        "Document IAM: service account roles, Workload Identity Federation for GitHub Actions",
+        "Document troubleshooting: common failures (UntrustedHost, docker auth, SSH permissions, health check)",
+        "Document runbook: how to re-run failed deploys, check logs, SSH to VM, restart services"
+      ],
+      "passes": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "Architecture diagram showing all GCP resources and connectivity",
+        "Step-by-step setup guide from scratch (beyond just running gcp-setup.sh)",
+        "Troubleshooting guide covering all failure modes encountered in deploy hardening",
+        "Runbook for common operational tasks (restart workers, check logs, rollback)",
+        "Secret rotation procedure documented",
+        "New team member can understand and debug the deployment from docs alone"
+      ]
     }
   ]
 }
