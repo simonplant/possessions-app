@@ -16,6 +16,7 @@
     "build": "next build",
     "start": "next start",
     "workers": "tsx --env-file=.env.local src/workers.ts",
+    "build:workers": "esbuild src/workers.ts --bundle --platform=node --target=node22 --outfile=dist/workers.js --external:bullmq --external:ioredis --external:postgres --external:sharp --external:@google-cloud/storage --external:bcryptjs --external:dotenv --external:@anthropic-ai/sdk --external:@sentry/nextjs --external:stripe",
     "lint": "eslint",
     "lint:fix": "eslint --fix",
     "format": "prettier --write .",

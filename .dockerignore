@@ -49,6 +49,11 @@ capacitor.config.ts
 plan
 scripts
 
+# CI/CD and infrastructure (not needed in container)
+terraform
+.github
+aishore
+
 # Misc
 *.log
 *.tmp

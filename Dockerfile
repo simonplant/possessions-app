@@ -16,7 +16,7 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 
 # Install all dependencies (including devDependencies needed for build)
-RUN npm ci
+RUN --mount=type=cache,target=/root/.npm npm ci
 
 # =============================================================================
 # Stage 2: Builder
@@ -34,7 +34,7 @@ ENV NEXT_TELEMETRY_DISABLED=1
 ENV SKIP_ENV_VALIDATION=true
 
 # Build the application
-RUN npm run build
+RUN --mount=type=cache,target=/app/.next/cache npm run build
 
 # =============================================================================
 # Stage 3: Runner (Production)
