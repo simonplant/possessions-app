@@ -18,7 +18,7 @@ export function mockClaudeVisionResponse(
     id: 'msg_test',
     type: 'message',
     role: 'assistant',
-    model: 'claude-3-5-sonnet-20241022',
+    model: 'claude-sonnet-4-20250514',
     content: [
       {
         type: 'text',
@@ -42,7 +42,7 @@ export function mockClaudeChatResponse(text: string): Anthropic.Messages.Message
     id: 'msg_test',
     type: 'message',
     role: 'assistant',
-    model: 'claude-3-5-sonnet-20241022',
+    model: 'claude-sonnet-4-20250514',
     content: [
       {
         type: 'text',
