@@ -17,6 +17,7 @@ Requires=docker.service
 Type=simple
 Restart=always
 RestartSec=10
+TimeoutStartSec=300
 
 # Environment file with secrets
 EnvironmentFile=/etc/possessions/workers.env
