@@ -256,7 +256,7 @@ jobs:
           gcloud compute scp .gcp/workers.service possessions-workers:/tmp/workers.service \
             --zone="${{ env.GCP_REGION }}-a" \
             --project="${{ env.GCP_PROJECT_ID }}" \
-            --ssh-flag="-o StrictHostKeyChecking=no" \
+            --strict-host-key-checking=no \
             --quiet
           gcloud compute ssh possessions-workers \
             --zone="${{ env.GCP_REGION }}-a" \
