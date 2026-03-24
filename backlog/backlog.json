@@ -1,0 +1,2100 @@
+{
+  "description": "Growth Items - Important Post-Launch Features",
+  "items": [
+    {
+      "id": "I3-001",
+      "title": "I3: Handoff instructions - Per-collection notes for executors",
+      "intent": "Executors must know exactly what to do with every collection — no guesswork, no phone calls to figure it out.",
+      "description": "NOT READY - Blocked by: I1-001",
+      "category": "workflow",
+      "priority": "should",
+      "steps": [
+        "Add 'Handoff notes' field to collections",
+        "Support rich text instructions",
+        "Explain what to do with collection",
+        "Include contact information if relevant",
+        "Include in estate exports",
+        "Make visible to designated heirs"
+      ],
+      "acceptanceCriteria": [
+        "Handoff notes field available on collections and items",
+        "Notes formatted for executor readability",
+        "Instructions support rich text (bold, lists)",
+        "Notes export alongside estate documentation",
+        "Notes visible to designated heirs when shared",
+        "Notes version history maintained for audit",
+        "Workflow state persists across app restarts",
+        "Incomplete workflow can be resumed later",
+        "User can cancel workflow with confirmation",
+        "Unit test coverage meets minimum 80% for new code",
+        "Workflow state transitions tested with unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Edge cases (empty data, invalid state) handled gracefully"
+      ],
+      "status": "todo",
+      "readyForSprint": false,
+      "dependencies": [
+        "C3-001",
+        "I1-001"
+      ]
+    },
+    {
+      "id": "WF-015",
+      "title": "Arrival verification - Confirm containers arrived",
+      "intent": "Every container's arrival is confirmed or flagged missing on the spot. Nothing slips through silently after a move.",
+      "description": "BLOCKED: Failed sprint-094 twice. Needs decomposition: 1) Container manifest display, 2) QR scan arrival confirmation, 3) Missing container detection, 4) Location bulk update. Consider following WF-014 pattern more closely. Do NOT attempt until decomposed.",
+      "category": "workflow",
+      "priority": "should",
+      "steps": [
+        "Show containers to verify arrival",
+        "Scan QR to mark as arrived",
+        "Compare loaded vs arrived",
+        "Flag missing containers immediately",
+        "Update container locations to destination",
+        "Generate arrival report"
+      ],
+      "acceptanceCriteria": [
+        "Arrival checklist shows containers expected from loading manifest",
+        "QR scan confirms container arrived safely",
+        "Comparison shows loaded vs arrived counts",
+        "Missing containers flagged immediately with alert",
+        "Container locations update to destination property",
+        "Arrival report generates with any discrepancies noted",
+        "Workflow state persists across app restarts",
+        "Incomplete workflow can be resumed later",
+        "User can cancel workflow with confirmation",
+        "Unit test coverage meets minimum 80% for new code",
+        "Workflow state transitions tested with unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Edge cases (empty data, invalid state) handled gracefully"
+      ],
+      "status": "todo",
+      "readyForSprint": false,
+      "dependencies": [
+        "WF-014",
+        "WF-005"
+      ]
+    },
+    {
+      "id": "HEIR-001",
+      "title": "Heir assignment - Designate beneficiaries for items",
+      "intent": "Every item has a clear, auditable beneficiary assignment. No ambiguity about who gets what.",
+      "description": "NOT READY - Blocked by: DATA-004, I1-001",
+      "category": "workflow",
+      "priority": "should",
+      "steps": [
+        "Add heir field to items and collections",
+        "Create heir management (add/remove people)",
+        "Assign items to heirs",
+        "Show heir assignments in estate view",
+        "Include in estate exports",
+        "Log HEIR_ASSIGNED events"
+      ],
+      "acceptanceCriteria": [
+        "Heir field added to items and collections",
+        "Heir management adds/removes beneficiary people",
+        "Items can be assigned to specific heirs",
+        "Estate view shows all items grouped by heir",
+        "Heir assignments included in estate exports",
+        "HEIR_ASSIGNED events logged in history",
+        "Workflow state persists across app restarts",
+        "Incomplete workflow can be resumed later",
+        "User can cancel workflow with confirmation",
+        "Passwords are never logged or exposed in error messages",
+        "Session tokens expire after 24 hours of inactivity",
+        "Unit test coverage meets minimum 80% for new code",
+        "Workflow state transitions tested with unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Edge cases (empty data, invalid state) handled gracefully"
+      ],
+      "status": "todo",
+      "readyForSprint": false,
+      "dependencies": [
+        "DATA-004",
+        "I1-001"
+      ]
+    },
+    {
+      "id": "SELL-INT-001",
+      "title": "eBay listing export - One-click eBay listings",
+      "intent": "Users list items on eBay in one click with all data pre-filled. Manual re-typing is unacceptable.",
+      "description": "NOT READY - Blocked by: INTEG-002, J2-001",
+      "category": "integration",
+      "priority": "should",
+      "steps": [
+        "Integrate eBay listing API",
+        "Map item data to eBay fields",
+        "Export photos in eBay-optimized sizes",
+        "Generate description from item data",
+        "Support draft or immediate listing",
+        "Track listing and sale outcomes"
+      ],
+      "acceptanceCriteria": [
+        "eBay listing API creates draft or active listings",
+        "Item data maps to eBay required fields",
+        "Photos exported at eBay-optimized sizes",
+        "Description generates from item data and notes",
+        "Draft vs immediate listing option provided",
+        "Listing and sale outcomes tracked",
+        "External API failures are handled with retry and fallback",
+        "API keys are stored securely (not in client code)",
+        "Rate limits are respected with backoff strategy",
+        "Empty list returns 200 with empty array, not 404",
+        "List supports pagination for large result sets (>50 items)",
+        "Unit test coverage meets minimum 80% for new code",
+        "External API calls mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Error handling for API failures with user-friendly messages"
+      ],
+      "status": "todo",
+      "readyForSprint": false,
+      "dependencies": [
+        "INTEG-002",
+        "J2-001"
+      ]
+    },
+    {
+      "id": "SELL-INT-002",
+      "title": "Facebook Marketplace export - Post to Marketplace",
+      "intent": "Users generate marketplace-ready listings instantly. Copy, paste, post — no re-entering item details by hand.",
+      "description": "NOT READY - Blocked by: INTEG-002, J2-001",
+      "category": "integration",
+      "priority": "should",
+      "steps": [
+        "Generate Marketplace-ready listing content",
+        "Copy listing text to clipboard",
+        "Deep link to Marketplace posting",
+        "Support photo export for upload",
+        "Track listings created",
+        "Reminder to mark as sold"
+      ],
+      "acceptanceCriteria": [
+        "Facebook Marketplace listing content generated",
+        "Listing text copies to clipboard for easy paste",
+        "Deep link opens Marketplace posting flow",
+        "Photos export for manual upload",
+        "Listings created tracked in analytics",
+        "Reminder to mark as sold after sale",
+        "External API failures are handled with retry and fallback",
+        "API keys are stored securely (not in client code)",
+        "Rate limits are respected with backoff strategy",
+        "Unit test coverage meets minimum 80% for new code",
+        "External API calls mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Error handling for API failures with user-friendly messages"
+      ],
+      "status": "todo",
+      "readyForSprint": false,
+      "dependencies": [
+        "INTEG-002",
+        "J2-001"
+      ]
+    },
+    {
+      "id": "SELL-INT-005",
+      "title": "Donation pickup scheduling - Goodwill, Salvation Army, Habitat",
+      "intent": "Users schedule donation pickups and get tax documentation without leaving the app. Friction kills follow-through.",
+      "description": "NOT READY - Blocked by: INTEG-002, J1-001",
+      "category": "integration",
+      "priority": "should",
+      "steps": [
+        "Integrate donation pickup services",
+        "Check pickup eligibility by location",
+        "Generate donation item list",
+        "Schedule pickup through app",
+        "Generate donation receipt estimate",
+        "Track donation for tax purposes"
+      ],
+      "acceptanceCriteria": [
+        "Goodwill, Salvation Army, Habitat pickup integrated",
+        "Pickup eligibility checked by location",
+        "Donation item list generated from disposed items",
+        "Pickup scheduling completes in app",
+        "Donation receipt estimate generated for tax purposes",
+        "Donation tracked for year-end summary",
+        "External API failures are handled with retry and fallback",
+        "API keys are stored securely (not in client code)",
+        "Rate limits are respected with backoff strategy",
+        "Unit test coverage meets minimum 80% for new code",
+        "External API calls mocked in unit tests",
+        "All code passes TypeScript strict mode without errors",
+        "Error handling for API failures with user-friendly messages"
+      ],
+      "status": "todo",
+      "readyForSprint": false,
+      "dependencies": [
+        "INTEG-002",
+        "J1-001"
+      ]
+    },
+    {
+      "id": "ONBOARD-002",
+      "title": "Demo mode - Try app without creating account",
+      "intent": "New users explore the full app with realistic data before committing to sign up. The signup wall must not block discovery.",
+      "description": "DUPLICATE: Consolidate with UX-010 (same feature - demo mode). Keep this version as it has better AC. Lower priority - nice for marketing but core UX (UX-001, UX-002) is more impactful.",
+      "category": "ui",
+      "priority": "should",
+      "steps": [
+        "Add 'Try without account' option on welcome screen",
+        "Create temporary local-only session",
+        "Pre-populate with sample items for exploration",
+        "Show persistent 'Sign up to save' banner",
+        "Preserve demo data if user creates account"
+      ],
+      "acceptanceCriteria": [
+        "'Try without account' button visible on welcome screen",
+        "Tapping creates anonymous session with local storage only",
+        "Demo pre-loads 5-10 sample items across 2 locations",
+        "Sample items include photos, categories, and locations",
+        "Persistent banner shows 'Sign up to keep your inventory'",
+        "User can add their own items in demo mode",
+        "Creating account preserves both demo and user-added items",
+        "Demo session persists for 7 days without sign-up",
+        "All code passes TypeScript strict mode without errors",
+        "Integration tests verify demo-to-account migration"
+      ],
+      "status": "todo",
+      "readyForSprint": false,
+      "dependencies": [
+        "A1-001",
+        "F1-002"
+      ]
+    },
+    {
+      "id": "UX-003",
+      "title": "Dashboard simplification - Progressive disclosure based on inventory size",
+      "intent": "Dashboard complexity matches inventory size. New users see simplicity; power users see depth. Nobody is overwhelmed or underwhelmed.",
+      "description": "Medium priority. Current dashboard shows 5 stat cards + 4 insight cards - overwhelming for new users.",
+      "category": "ui",
+      "priority": "should",
+      "steps": [
+        "Define thresholds: <10 items = simple, 10-50 = standard, 50+ = full",
+        "Simple view: Stats + Quick Actions + Recent Items only",
+        "Standard view: Add location breakdown and state badges",
+        "Full view: Add categories, all insights, data quality",
+        "Add 'Show more insights' toggle for manual expansion",
+        "Remember user preference for dashboard density"
+      ],
+      "acceptanceCriteria": [
+        "New users (<10 items) see simplified dashboard",
+        "Dashboard complexity grows with inventory size",
+        "User can manually toggle density preference",
+        "Preference persists across sessions",
+        "No information lost - just hidden until relevant",
+        "Mobile dashboard prioritizes actions over stats",
+        "All code passes TypeScript strict mode"
+      ],
+      "status": "todo",
+      "readyForSprint": true
+    },
+    {
+      "id": "UX-004",
+      "title": "Smart location picker - Single searchable field replacing 3 dropdowns",
+      "intent": "Setting an item's location is one searchable field, not three cascading dropdowns. Speed and discoverability over structure.",
+      "description": "Medium priority. Current 3-dropdown pattern is clunky especially on mobile.",
+      "category": "ui",
+      "priority": "should",
+      "steps": [
+        "Create LocationPicker component with search input",
+        "Show recent locations at top of dropdown",
+        "Search across buildings, locations, and containers",
+        "Display as 'Building > Location > Container' breadcrumb",
+        "Allow creating new location inline",
+        "Replace Property/Location/Container triple dropdown in item forms"
+      ],
+      "acceptanceCriteria": [
+        "Single input field replaces 3 dropdowns",
+        "Typing filters all buildings, locations, containers",
+        "Recent/frequent locations shown first",
+        "Selection shows full path (Home > Kitchen > Pantry shelf)",
+        "Can create new location without leaving form",
+        "Keyboard navigable (arrow keys, enter to select)",
+        "Mobile-friendly with large touch targets",
+        "All code passes TypeScript strict mode"
+      ],
+      "status": "todo",
+      "readyForSprint": true
+    },
+    {
+      "id": "UX-005",
+      "title": "Coach marks and tooltips - First-visit guidance for key features",
+      "intent": "First-time visitors to any section understand what they can do there without reading docs or guessing at icons.",
+      "description": "Lower priority. Depends on onboarding wizard. Helps feature discovery after initial setup.",
+      "category": "ui",
+      "priority": "could",
+      "steps": [
+        "Create CoachMark component with spotlight and tooltip",
+        "Define coach mark sequences for each major section",
+        "Dashboard: Explain stats cards, quick actions",
+        "Items: Explain search, filters, multi-select",
+        "Capture: Explain photo AI, barcode, voice options",
+        "Track which coach marks user has seen",
+        "Allow 'Don't show again' dismissal"
+      ],
+      "acceptanceCriteria": [
+        "First visit to section shows relevant coach marks",
+        "Coach marks highlight specific UI elements",
+        "Clear dismiss button (X or 'Got it')",
+        "Sequence progresses logically through features",
+        "Seen state persists across sessions",
+        "Can re-enable from settings if desired",
+        "Non-intrusive - doesn't block core actions",
+        "All code passes TypeScript strict mode"
+      ],
+      "status": "todo",
+      "readyForSprint": false,
+      "dependencies": [
+        "UX-001"
+      ]
+    },
+    {
+      "id": "UX-006",
+      "title": "Breadcrumb navigation - Show path context on nested pages",
+      "intent": "Users on deeply nested pages always know where they are and can navigate back to any ancestor in one tap.",
+      "description": "Low priority. Helps orientation but not critical.",
+      "category": "navigation",
+      "priority": "could",
+      "steps": [
+        "Create Breadcrumb component",
+        "Auto-generate breadcrumbs from URL path",
+        "Show on pages 2+ levels deep",
+        "Building > Location pattern for inventory hierarchy",
+        "Clickable links to parent pages",
+        "Truncate on mobile with ellipsis"
+      ],
+      "acceptanceCriteria": [
+        "Breadcrumbs appear on nested pages (e.g., /buildings/[id]/locations/[id])",
+        "Each segment is clickable link to parent",
+        "Current page shown but not linked",
+        "Mobile view truncates middle segments",
+        "Consistent styling with rest of nav",
+        "All code passes TypeScript strict mode"
+      ],
+      "status": "todo",
+      "readyForSprint": true
+    },
+    {
+      "id": "UX-007",
+      "title": "Quick filter chips - One-tap filters for common searches",
+      "intent": "The most common search filters are one tap away at all times. Users never dig through menus for everyday queries.",
+      "description": "Medium priority. Reduces friction for common search patterns.",
+      "category": "search",
+      "priority": "should",
+      "steps": [
+        "Add horizontal scrollable chip bar to search page",
+        "Chips: Recently Added, Needs Verification, In Storage, High Value, No Photo",
+        "Tapping chip applies filter instantly",
+        "Active chips visually highlighted",
+        "Chips work alongside text search",
+        "Remember last used filters"
+      ],
+      "acceptanceCriteria": [
+        "Filter chips visible above search results",
+        "Horizontal scroll on mobile for overflow",
+        "Single tap toggles filter on/off",
+        "Multiple chips can be active simultaneously",
+        "Chips combine with text search query",
+        "Filter state reflected in URL for sharing",
+        "All code passes TypeScript strict mode"
+      ],
+      "status": "todo",
+      "readyForSprint": true
+    },
+    {
+      "id": "UX-008",
+      "title": "QR/Barcode scan from search - Scan button in search header",
+      "intent": "Scanning a QR or barcode from search lands the user on the right item or container instantly. No manual lookup fallback needed.",
+      "description": "Medium priority. Common use case: scan a box to see what's in it.",
+      "category": "search",
+      "priority": "should",
+      "steps": [
+        "Add scan icon button to search page header",
+        "Opens existing QR/Barcode scanner component",
+        "Scanned container navigates to container detail",
+        "Scanned barcode searches for matching item",
+        "Unknown codes offer to create new item with barcode"
+      ],
+      "acceptanceCriteria": [
+        "Scan button visible in search header",
+        "Reuses existing scanner components",
+        "Container QR navigates directly to container",
+        "Product barcode filters search results",
+        "Unknown barcode offers 'Add item with this barcode'",
+        "Works on mobile and desktop (with camera)",
+        "All code passes TypeScript strict mode"
+      ],
+      "status": "todo",
+      "readyForSprint": true
+    },
+    {
+      "id": "UX-009",
+      "title": "Pull-to-refresh - Standard mobile refresh pattern on list pages",
+      "intent": "Mobile list pages refresh with the standard pull gesture. Users must never wonder how to get fresh data.",
+      "description": "Low priority. Standard mobile pattern users expect.",
+      "category": "mobile",
+      "priority": "could",
+      "steps": [
+        "Create usePullToRefresh hook",
+        "Add to items list, search results, containers list",
+        "Show refresh indicator during pull",
+        "Trigger data refetch on release",
+        "Haptic feedback on trigger (if available)"
+      ],
+      "acceptanceCriteria": [
+        "Pull down gesture triggers refresh on mobile",
+        "Visual indicator shows pull progress",
+        "Data refetches on release past threshold",
+        "Works on touch devices only (not desktop)",
+        "Smooth animation without jank",
+        "All code passes TypeScript strict mode"
+      ],
+      "status": "todo",
+      "readyForSprint": true
+    },
+    {
+      "id": "UX-010",
+      "title": "Demo mode - Pre-populated sample inventory for exploration",
+      "intent": "Prospective users experience a realistic inventory demo without creating an account. Try-before-you-buy, zero friction.",
+      "description": "DUPLICATE: Consolidate with ONBOARD-002 (same feature - demo mode). Keep whichever has better AC. Lower priority - nice for marketing but not critical.",
+      "category": "onboarding",
+      "priority": "could",
+      "steps": [
+        "Create seed data set: 2 buildings, 5 rooms, 3 containers, 20 items",
+        "Add 'Try Demo' button on login/signup page",
+        "Demo mode uses local storage (no account required)",
+        "Clear 'Demo Mode' banner shown throughout",
+        "Option to 'Start Fresh' clears demo data",
+        "Option to 'Keep & Sign Up' converts to real account"
+      ],
+      "acceptanceCriteria": [
+        "Demo accessible without creating account",
+        "Sample data represents realistic inventory",
+        "All features functional in demo mode",
+        "Clear indicator that user is in demo mode",
+        "Easy path to create real account",
+        "Demo data isolated from production",
+        "All code passes TypeScript strict mode"
+      ],
+      "status": "todo",
+      "readyForSprint": false
+    },
+    {
+      "id": "UX-011",
+      "title": "Surface insurance and move features - Dashboard cards for key workflows",
+      "intent": "Insurance readiness and active move status are visible on the dashboard — not buried three nav levels deep.",
+      "description": "Medium priority. Insurance and moves are powerful features currently buried in nav.",
+      "category": "ui",
+      "priority": "should",
+      "steps": [
+        "Add 'Insurance Readiness' card to dashboard",
+        "Show coverage gaps count and 'Review' link",
+        "Add 'Active Move' card when move project exists",
+        "Show move progress and days until move date",
+        "Add 'Start Move Planning' CTA when no active move",
+        "Cards collapse when not relevant"
+      ],
+      "acceptanceCriteria": [
+        "Insurance card shows gap count or 'Fully documented'",
+        "Move card shows project name and progress percentage",
+        "Cards link to respective feature pages",
+        "Cards only show when relevant (has items, has move)",
+        "Mobile layout doesn't overwhelm dashboard",
+        "All code passes TypeScript strict mode"
+      ],
+      "status": "todo",
+      "readyForSprint": true
+    },
+    {
+      "id": "UX-012",
+      "title": "Unified mobile navigation - Ensure all features accessible on mobile",
+      "intent": "Every feature accessible on desktop is accessible on mobile. No desktop-only dead ends.",
+      "description": "Medium priority. Current mobile bottom nav only has 5 items, hiding many features.",
+      "category": "navigation",
+      "priority": "should",
+      "steps": [
+        "Audit desktop nav items vs mobile nav items",
+        "Add missing items to mobile hamburger menu",
+        "Group related items with headers/dividers",
+        "Ensure Moves, Insurance, Analytics, Chat accessible",
+        "Add 'More' section for less common features"
+      ],
+      "acceptanceCriteria": [
+        "All desktop nav items accessible on mobile",
+        "Hamburger menu organized with clear sections",
+        "Most used items at top of menu",
+        "No features desktop-only",
+        "Menu closes after selection",
+        "All code passes TypeScript strict mode"
+      ],
+      "status": "todo",
+      "readyForSprint": true
+    },
+    {
+      "id": "AI-CAP-004",
+      "title": "Voice-first capture - 'Add my blue backpack to the closet'",
+      "intent": "Users add items by speaking naturally — name, location, quantity, and attributes parsed from a single utterance. Hands-free must actually work.",
+      "description": "Medium priority. Voice already exists but needs smarter parsing.",
+      "category": "ai-capture",
+      "priority": "should",
+      "steps": [
+        "Enhance existing voice capture with natural language understanding",
+        "Parse: item name, color, location, quantity, notes",
+        "Handle complex: 'Add the 3 boxes of books from the garage to storage unit'",
+        "Confirm with visual card showing parsed intent",
+        "Support follow-up: 'Actually put it in the bedroom'",
+        "Support batch: 'Add a toaster, blender, and coffee maker to the kitchen'"
+      ],
+      "acceptanceCriteria": [
+        "Parses item + location in single utterance",
+        "Handles quantities ('3 boxes')",
+        "Handles attributes ('blue', 'large', 'old')",
+        "Shows confirmation card with parsed fields",
+        "Supports corrections without starting over",
+        "Batch voice commands work for 3+ items"
+      ],
+      "status": "todo",
+      "readyForSprint": true
+    },
+    {
+      "id": "AI-CAP-005",
+      "title": "Receipt/document scanning - Extract items from purchase records",
+      "intent": "Users bulk-add items by scanning a receipt. Prices, dates, and store auto-populate. Manual entry of receipt data is unacceptable.",
+      "description": "Phase 2. Powerful for bulk add and insurance documentation.",
+      "category": "ai-capture",
+      "priority": "should",
+      "steps": [
+        "Add 'Scan Receipt' option in capture menu",
+        "AI extracts: store, date, line items, prices",
+        "Present as list of potential items to add",
+        "User selects which items to import",
+        "Auto-set purchase date and value from receipt",
+        "Store receipt image as documentation"
+      ],
+      "acceptanceCriteria": [
+        "Extracts line items from common receipt formats",
+        "Handles Target, Walmart, Amazon, Best Buy receipts",
+        "Purchase date and price auto-populated",
+        "User can select/deselect items to import",
+        "Receipt image attached as documentation",
+        "Works with photos of paper and digital receipts"
+      ],
+      "status": "todo",
+      "readyForSprint": false
+    },
+    {
+      "id": "AI-FIND-002",
+      "title": "Visual search - Find items by photo similarity",
+      "intent": "Users find inventory items by snapping a photo of something similar. Visual similarity search must return useful results in under 3 seconds.",
+      "description": "Phase 2. Cool feature but conversational search is more impactful first.",
+      "category": "ai-search",
+      "priority": "should",
+      "steps": [
+        "Add 'Search by photo' option",
+        "User takes photo of similar item or screenshot",
+        "AI finds visually similar items in inventory",
+        "Return ranked results by similarity",
+        "Handle: 'Find items that look like this'"
+      ],
+      "acceptanceCriteria": [
+        "Photo search returns visually similar items",
+        "Results ranked by similarity score",
+        "Works with partial photos (corner of item visible)",
+        "Handles photos of similar items (not exact match)",
+        "Response time <3 seconds"
+      ],
+      "status": "todo",
+      "readyForSprint": false
+    },
+    {
+      "id": "AI-ASSIST-002",
+      "title": "AI inventory insights - Weekly summary and recommendations",
+      "intent": "Users receive specific, actionable inventory recommendations weekly without asking. Generic summaries are worthless — every recommendation links to a concrete action.",
+      "description": "Phase 2. Nice engagement feature but alerts are more critical first.",
+      "category": "ai-assistant",
+      "priority": "should",
+      "steps": [
+        "Generate weekly email/in-app digest",
+        "Summary: items added, value changes, verification status",
+        "Recommendations: items to verify, document, or update",
+        "Trends: category growth, storage utilization",
+        "Actionable: 'Tap to verify these 5 items now'"
+      ],
+      "acceptanceCriteria": [
+        "Weekly digest generated automatically",
+        "Summary shows key stats and changes",
+        "Recommendations are specific and actionable",
+        "Digest links directly to relevant screens",
+        "Email and in-app options available",
+        "Frequency configurable (weekly/monthly/off)"
+      ],
+      "status": "todo",
+      "readyForSprint": false
+    },
+    {
+      "id": "AI-MOVE-001",
+      "title": "AI moving assistant - Guided move workflow with smart suggestions",
+      "intent": "Moving is guided conversationally — the AI suggests what to pack, when, and tracks progress daily. No one manages a move through forms and tables.",
+      "description": "NEEDS DECOMPOSITION: This is XL-sized (7 steps). Split into: AI-MOVE-001a (conversational setup), AI-MOVE-001b (packing order suggestions), AI-MOVE-001c (daily prompts), AI-MOVE-001d (moving day checklist). Each sub-item delivers independent value. Do NOT sprint until split.",
+      "category": "ai-workflow",
+      "priority": "should",
+      "steps": [
+        "Replace project management UI with conversational flow",
+        "AI asks: 'When are you moving? Where to?'",
+        "AI suggests packing order based on item usage frequency",
+        "AI generates container labels and packing lists",
+        "Daily prompts: 'Pack 2 containers today to stay on track'",
+        "Moving day checklist generated from inventory",
+        "Arrival verification with AI photo comparison"
+      ],
+      "acceptanceCriteria": [
+        "Move setup is conversational, not form-based",
+        "AI suggests which items to pack when",
+        "Packing progress tracked automatically",
+        "Daily/weekly packing goals suggested",
+        "Moving day checklist auto-generated",
+        "Arrival verification confirms all items present"
+      ],
+      "status": "todo",
+      "readyForSprint": false
+    },
+    {
+      "id": "AI-INS-001",
+      "title": "AI insurance assistant - Automated coverage analysis and documentation",
+      "intent": "Users see exactly what documentation is missing for full insurance coverage and can fix each gap in one tap. Silent coverage holes are unacceptable.",
+      "description": "Medium-high priority. Transforms insurance from report to workflow.",
+      "category": "ai-workflow",
+      "priority": "should",
+      "steps": [
+        "AI scans inventory against insurance requirements",
+        "Identifies items needing: photos, receipts, serial numbers, appraisals",
+        "Priority ranked by value (focus on high-value first)",
+        "Guided flow: 'Add receipt for your $2000 laptop'",
+        "One-tap to open camera for documentation",
+        "Progress tracker: 'Insurance ready: 85%'"
+      ],
+      "acceptanceCriteria": [
+        "Insurance readiness score calculated automatically",
+        "Gap list prioritized by item value",
+        "Each gap has specific action to resolve",
+        "One-tap capture for missing documentation",
+        "Progress updates in real-time",
+        "Export insurance report when ready"
+      ],
+      "status": "todo",
+      "readyForSprint": true
+    },
+    {
+      "id": "AI-VERIFY-001",
+      "title": "AI verification assistant - Smart prompts to confirm item locations",
+      "intent": "High-value and stale items are verified proactively. Inventory accuracy must not silently degrade over time.",
+      "description": "Phase 2. Depends on proactive alerts foundation.",
+      "category": "ai-workflow",
+      "priority": "should",
+      "steps": [
+        "AI selects items needing verification based on staleness and value",
+        "Push notification: 'Quick check: Is your TV still in the living room?'",
+        "User taps Yes (verified) or No (moved/missing)",
+        "If moved, AI helps update location",
+        "If missing, starts 'find item' workflow",
+        "Batch verification: 'Verify 5 garage items' with quick swipe UI"
+      ],
+      "acceptanceCriteria": [
+        "Verification prompts are smart (not random)",
+        "High-value and stale items prioritized",
+        "Yes/No verification takes 1 tap",
+        "Moving items from verification is seamless",
+        "Missing items trigger search assistance",
+        "Batch mode for quick room sweeps"
+      ],
+      "status": "todo",
+      "readyForSprint": false
+    },
+    {
+      "id": "AI-ENRICH-001",
+      "title": "Background AI enrichment - Continuously improve item data",
+      "intent": "Item data improves automatically in the background — brand, model, value — surfaced as suggestions for user approval. No manual research required.",
+      "description": "Phase 2. Nice polish but core capture AI is more important.",
+      "category": "ai-enrichment",
+      "priority": "should",
+      "steps": [
+        "AI processes items in background to add missing data",
+        "Identify brand/model from photos",
+        "Look up specs, release date, original price",
+        "Estimate current market value from similar sales",
+        "Suggest category corrections",
+        "Surface enrichments for user approval"
+      ],
+      "acceptanceCriteria": [
+        "Background processing doesn't affect app performance",
+        "Brand/model identified for electronics and appliances",
+        "Market value estimates for common items",
+        "Enrichments shown as suggestions (not auto-applied)",
+        "User can approve/reject enrichments",
+        "Enrichment progress visible in settings"
+      ],
+      "status": "todo",
+      "readyForSprint": false
+    },
+    {
+      "id": "UX-SIMPLE-002",
+      "title": "Action-first dashboard - What to do, not what you have",
+      "intent": "The dashboard drives action: what to do next, not charts about what you have. New users must immediately understand their first step.",
+      "description": "Medium-high priority. Dashboard should drive action, not display data.",
+      "category": "ux-simplification",
+      "priority": "should",
+      "steps": [
+        "Redesign dashboard around actions, not stats",
+        "Primary: 'Add item' button (huge, prominent)",
+        "Secondary: AI suggestions ('Verify garage items')",
+        "Tertiary: Recent activity feed",
+        "Stats moved to 'Insights' section (not homepage)",
+        "Empty state shows value prop and guided first action"
+      ],
+      "acceptanceCriteria": [
+        "Add item button is most prominent element",
+        "AI suggestions shown when relevant",
+        "Stats not visible on first scroll",
+        "Activity feed shows recent changes",
+        "Dashboard loads in <1 second",
+        "New users understand what to do immediately"
+      ],
+      "status": "todo",
+      "readyForSprint": true
+    },
+    {
+      "id": "AS-002-P3",
+      "title": "AC Compiler Phase 3: Executor & Report",
+      "intent": "The AC compiler executes generated tests and produces a clear pass/fail/manual verdict per acceptance criterion. Ambiguous results are unacceptable.",
+      "description": "Phase 3 of AC Compiler. Blocked by Phase 2.",
+      "category": "aishore",
+      "priority": "must",
+      "steps": [
+        "Implement test executor (run generated tests)",
+        "Implement evidence collection from test output",
+        "Implement validation report generator",
+        "Create CLI interface (npx ac-compile)",
+        "Integrate with validator agent prompt",
+        "Add JSON and text output formats"
+      ],
+      "acceptanceCriteria": [
+        "Executor runs generated tests and captures output",
+        "Evidence collected for each AC verification",
+        "Report shows PASSED/FAILED/MANUAL for each AC",
+        "CLI accepts --item and --sprint flags",
+        "Validator agent can invoke ac-compile",
+        "JSON output parseable by scripts",
+        "Text output readable by humans and agents",
+        "Unit test coverage meets minimum 80% for new code"
+      ],
+      "status": "todo",
+      "readyForSprint": false,
+      "dependencies": [
+        "AS-002-P2"
+      ]
+    },
+    {
+      "id": "AS-002-P4",
+      "title": "AC Compiler Phase 4: Refinement & Tuning",
+      "intent": "The AC compiler achieves >90% classification accuracy across 20+ real items. Trust in automated validation must be earned with measured performance.",
+      "description": "Phase 4 of AC Compiler. Final tuning phase.",
+      "category": "aishore",
+      "priority": "should",
+      "steps": [
+        "Test compiler on 20+ backlog items",
+        "Measure classification accuracy",
+        "Tune classifier rules based on results",
+        "Add missing AC patterns discovered",
+        "Optimize test generation for common cases",
+        "Write usage documentation"
+      ],
+      "acceptanceCriteria": [
+        "Tested on 20+ real backlog items",
+        "Classification accuracy >90% measured",
+        "Automatable AC rate >65%",
+        "Test generation success >85%",
+        "Documentation covers all CLI options",
+        "Validation time reduced by 50% vs manual"
+      ],
+      "status": "todo",
+      "readyForSprint": false,
+      "dependencies": [
+        "AS-002-P3"
+      ]
+    },
+    {
+      "id": "UX-022",
+      "title": "Voice + Quick Capture integration - Add voice input to QuickCaptureFlow",
+      "intent": "Quick Capture supports voice input alongside photo — users describe items hands-free and fields pre-fill. Camera-only capture is a bottleneck.",
+      "description": "Enhances core capture flow with hands-free option.",
+      "category": "capture",
+      "priority": "should",
+      "steps": [
+        "Add microphone button to QuickCaptureFlow after photo capture",
+        "Voice input captures item name and optional notes",
+        "Transcription pre-fills form fields",
+        "Visual feedback during recording (waveform or pulse)",
+        "Works alongside existing AI extraction",
+        "Fallback to manual input if speech recognition unavailable"
+      ],
+      "acceptanceCriteria": [
+        "Microphone button visible in Quick Capture flow",
+        "Voice input transcribes to item name field",
+        "Recording state shows visual feedback",
+        "Graceful fallback when speech API unavailable",
+        "Works on mobile browsers (Chrome, Safari)",
+        "All code passes TypeScript strict mode"
+      ],
+      "status": "todo",
+      "readyForSprint": true
+    },
+    {
+      "id": "UX-023",
+      "title": "Voice search button - Add speech input to search page",
+      "intent": "Search accepts voice input. Users find items by speaking, not typing on a tiny keyboard.",
+      "description": "Depends on UX-021 for conversational search foundation.",
+      "category": "search",
+      "priority": "should",
+      "steps": [
+        "Add microphone icon button in search input field",
+        "Clicking triggers Web Speech API recognition",
+        "Transcribed text populates search field",
+        "Auto-submit after transcription complete",
+        "Show recording indicator during speech capture",
+        "Handle permission denied gracefully"
+      ],
+      "acceptanceCriteria": [
+        "Microphone button visible in search input",
+        "Speech recognition triggers on button click",
+        "Transcribed text appears in search field",
+        "Search auto-submits after transcription",
+        "Permission denied shows helpful message",
+        "All code passes TypeScript strict mode"
+      ],
+      "status": "todo",
+      "readyForSprint": false,
+      "dependencies": [
+        "UX-021"
+      ]
+    },
+    {
+      "id": "F4-001",
+      "title": "F4: Box labels and manifest - Print labels and export box list",
+      "intent": "Every move container has a scannable label and appears on a printable manifest. Unlabeled boxes are lost boxes.",
+      "description": "Core moving workflow. Depends on F3-001 for packed containers.",
+      "category": "workflow",
+      "priority": "must",
+      "steps": [
+        "Generate QR code labels for all move containers",
+        "Create printable label sheets (PDF)",
+        "Generate move manifest with all containers and contents",
+        "Support Bluetooth label printer output",
+        "Include 'Unpack First' and 'Fragile' indicators"
+      ],
+      "acceptanceCriteria": [
+        "QR labels generated for each container in move",
+        "Labels printable as PDF sheet",
+        "Manifest lists all containers with contents summary",
+        "Bluetooth printing works for individual labels",
+        "Priority tags (Unpack First, Fragile) visible on labels",
+        "Unit test coverage meets minimum 80%"
+      ],
+      "status": "todo",
+      "readyForSprint": false,
+      "dependencies": [
+        "F3-001"
+      ]
+    },
+    {
+      "id": "F5-001",
+      "title": "F5: Unpack by priority - Guided unpacking with room assignment",
+      "intent": "Unpacking is guided by priority — essentials first — with progress tracked automatically. No one should unpack blindly.",
+      "description": "Core moving workflow. Depends on F3-001.",
+      "category": "workflow",
+      "priority": "must",
+      "steps": [
+        "Create unpacking mode showing containers by priority",
+        "Scan container to start unpacking",
+        "Assign items to destination rooms",
+        "Mark items as ACTIVE when unpacked",
+        "Track unpacking progress",
+        "Highlight 'Essentials Box' for immediate access"
+      ],
+      "acceptanceCriteria": [
+        "Unpacking mode shows containers sorted by priority",
+        "Container scan reveals contents",
+        "Items assignable to destination rooms",
+        "Items transition from PACKED to ACTIVE",
+        "Progress shows containers unpacked vs remaining",
+        "Essentials boxes highlighted prominently",
+        "Unit test coverage meets minimum 80%"
+      ],
+      "status": "todo",
+      "readyForSprint": false,
+      "dependencies": [
+        "F3-001"
+      ]
+    },
+    {
+      "id": "F6-001",
+      "title": "F6: Missing item detection - Identify items not verified after move",
+      "intent": "Every item not verified after a move is flagged and actionable for insurance claims. Missing items must never go unnoticed.",
+      "description": "Core moving workflow. Depends on F5-001 for unpacking completion.",
+      "category": "workflow",
+      "priority": "must",
+      "steps": [
+        "Compare pre-move inventory to post-move verified items",
+        "Generate missing items report",
+        "Allow marking items as 'Found' or 'Lost'",
+        "Update item state based on user confirmation",
+        "Create insurance-ready missing items list"
+      ],
+      "acceptanceCriteria": [
+        "Missing items report generated after move",
+        "Items not verified post-move flagged",
+        "User can mark items Found (update location) or Lost",
+        "Lost items transition to appropriate state",
+        "Missing items exportable for insurance",
+        "Unit test coverage meets minimum 80%"
+      ],
+      "status": "todo",
+      "readyForSprint": false,
+      "dependencies": [
+        "F5-001"
+      ]
+    },
+    {
+      "id": "G3-001",
+      "title": "G3: Retrieve workflow - Find item, locate container, update status",
+      "intent": "Users locate and retrieve any stored item with exact container and zone guidance. Hunting through a storage unit is not acceptable.",
+      "description": "Core storage workflow. Depends on G2-001 for deposited items.",
+      "category": "workflow",
+      "priority": "must",
+      "steps": [
+        "Search for item in storage",
+        "Show container location within unit",
+        "Provide zone navigation hints",
+        "Support Bluetooth tracker proximity",
+        "Mark items as retrieved (ACTIVE)",
+        "Update container contents"
+      ],
+      "acceptanceCriteria": [
+        "Search finds items in storage with location",
+        "Container zone/shelf position shown",
+        "Bluetooth proximity helps locate container",
+        "Items markable as retrieved",
+        "Container contents update on retrieval",
+        "Unit test coverage meets minimum 80%"
+      ],
+      "status": "todo",
+      "readyForSprint": false,
+      "dependencies": [
+        "G2-001"
+      ]
+    },
+    {
+      "id": "G4-001",
+      "title": "G4: Storage audit - Periodic verification of unit contents",
+      "intent": "A full storage unit audit completes in under 10 minutes with every discrepancy flagged. Inventory drift in storage must be caught early.",
+      "description": "Core storage workflow. Depends on G2-001.",
+      "category": "workflow",
+      "priority": "must",
+      "steps": [
+        "Create audit mode for storage unit",
+        "Walk through zones systematically",
+        "Scan containers to verify presence",
+        "Flag missing or unexpected containers",
+        "Update last-verified timestamps",
+        "Generate audit report"
+      ],
+      "acceptanceCriteria": [
+        "Audit mode guides zone-by-zone verification",
+        "Container scans confirm presence",
+        "Missing containers flagged for review",
+        "Verification timestamps updated",
+        "Audit report exportable",
+        "Target: < 10 minutes for typical unit",
+        "Unit test coverage meets minimum 80%"
+      ],
+      "status": "todo",
+      "readyForSprint": false,
+      "dependencies": [
+        "G2-001"
+      ]
+    },
+    {
+      "id": "H2-001",
+      "title": "H2: Claim packet for loss event - Export bundle with CSV, photos, PDF",
+      "intent": "A complete insurance claim packet exports as one download — photos, CSV, PDF, receipts — organized and ready to submit.",
+      "description": "Loss event documentation. Depends on H1-001 for base report.",
+      "category": "export",
+      "priority": "should",
+      "steps": [
+        "Create claim packet generator",
+        "Select affected items for claim",
+        "Bundle photos, CSV data, and PDF summary",
+        "Include purchase receipts if attached",
+        "Generate ZIP download with all materials"
+      ],
+      "acceptanceCriteria": [
+        "Claim packet creatable for selected items",
+        "Bundle includes photos, CSV, PDF summary",
+        "Receipts included when available",
+        "ZIP download contains organized folders",
+        "Claim event logged in item history",
+        "Unit test coverage meets minimum 80%"
+      ],
+      "status": "todo",
+      "readyForSprint": false,
+      "dependencies": [
+        "H1-001"
+      ]
+    },
+    {
+      "id": "I1-001",
+      "title": "I1: Estate export - Curated inventory with notes for executor",
+      "intent": "Executors receive a self-contained estate package they can act on without app access. The document must stand alone.",
+      "description": "High-trust outcome. Depends on H1-001 for base export.",
+      "category": "export",
+      "priority": "should",
+      "steps": [
+        "Create estate export mode",
+        "Select items/collections for estate",
+        "Add executor notes per item/collection",
+        "Include heir assignments if set",
+        "Generate estate-ready PDF and data bundle",
+        "Provide executor access instructions"
+      ],
+      "acceptanceCriteria": [
+        "Estate export selects relevant items",
+        "Executor notes attachable",
+        "Heir assignments visible in export",
+        "PDF formatted for estate purposes",
+        "Data bundle includes photos and metadata",
+        "Unit test coverage meets minimum 80%"
+      ],
+      "status": "todo",
+      "readyForSprint": false,
+      "dependencies": [
+        "H1-001"
+      ]
+    },
+    {
+      "id": "J1-001",
+      "title": "J1: Declutter project - Systematic keep/sell/donate/trash decisions",
+      "intent": "Users make keep/sell/donate/trash decisions systematically with action lists generated per decision. Decluttering must feel decisive, not overwhelming.",
+      "description": "Platform expansion per PRODUCT.md. No dependencies.",
+      "category": "workflow",
+      "priority": "should",
+      "steps": [
+        "Create declutter project mode",
+        "Present items one-by-one or by category",
+        "Quick actions: Keep, Sell, Donate, Trash",
+        "Track decisions and generate action lists",
+        "Integrate with sell/donate workflows"
+      ],
+      "acceptanceCriteria": [
+        "Declutter project creatable for area or category",
+        "Items presented with quick decision buttons",
+        "Decisions tracked and summarized",
+        "Sell list generated from Sell decisions",
+        "Donate list generated from Donate decisions",
+        "Unit test coverage meets minimum 80%"
+      ],
+      "status": "todo",
+      "readyForSprint": true
+    },
+    {
+      "id": "J2-001",
+      "title": "J2: Resale listing packet - Auto-generate marketplace listing with photos",
+      "intent": "Marketplace listings generate automatically from item data with photos and suggested price. No re-typing, no manual photo export.",
+      "description": "Platform expansion. Depends on J1-001 for declutter flow.",
+      "category": "workflow",
+      "priority": "should",
+      "steps": [
+        "Generate listing from item data",
+        "Include best photos, description, specs",
+        "Suggest price based on value and condition",
+        "Create copyable listing text",
+        "Support multiple marketplace formats"
+      ],
+      "acceptanceCriteria": [
+        "Listing generated from item details",
+        "Photos included in export",
+        "Price suggestion based on item value",
+        "Listing text copyable to clipboard",
+        "Formats for eBay, FB Marketplace, Craigslist",
+        "Unit test coverage meets minimum 80%"
+      ],
+      "status": "todo",
+      "readyForSprint": false,
+      "dependencies": [
+        "J1-001"
+      ]
+    },
+    {
+      "id": "J3-001",
+      "title": "J3: Sold item tracking - Archive with sale details and proof",
+      "intent": "Sold items are archived with full sale details retained for tax reporting. Sale records must never be lost.",
+      "description": "Platform expansion. Depends on J2-001.",
+      "category": "workflow",
+      "priority": "should",
+      "steps": [
+        "Add 'Mark as Sold' action",
+        "Capture sale price, buyer, platform",
+        "Archive item with sale details",
+        "Retain for tax/warranty purposes",
+        "Generate sale confirmation record"
+      ],
+      "acceptanceCriteria": [
+        "Sold action available on listed items",
+        "Sale details captured (price, buyer, date)",
+        "Item archived with SOLD state",
+        "Sale history retained indefinitely",
+        "Sale record exportable for taxes",
+        "Unit test coverage meets minimum 80%"
+      ],
+      "status": "todo",
+      "readyForSprint": false,
+      "dependencies": [
+        "J2-001"
+      ]
+    },
+    {
+      "id": "J4-001",
+      "title": "J4: Replacement workflow - Rebuy exact or compatible item using stored specs",
+      "intent": "Users find exact or compatible replacements using stored specs and barcodes. One tap from item to purchase link.",
+      "description": "Platform expansion per PRODUCT.md. No dependencies.",
+      "category": "workflow",
+      "priority": "should",
+      "steps": [
+        "Add 'Find Replacement' action on items",
+        "Use stored barcode/model for product search",
+        "Show purchase links from retailers",
+        "Support 'compatible alternative' suggestions",
+        "Track replacement purchase"
+      ],
+      "acceptanceCriteria": [
+        "Replacement action available on items",
+        "Product search uses item barcode/model",
+        "Retailer links shown for purchase",
+        "Compatible alternatives suggested when exact unavailable",
+        "Replacement tracked as new item linked to original",
+        "Unit test coverage meets minimum 80%"
+      ],
+      "status": "todo",
+      "readyForSprint": true
+    },
+    {
+      "id": "TMPL-001",
+      "title": "Inventory template system - Curated item lists for life stage cohorts",
+      "intent": "New users get a curated item checklist matching their life stage to jumpstart their inventory. A blank slate is a dead end.",
+      "description": "New feature - cohort-based inventory templates to guide item creation.",
+      "category": "ai",
+      "priority": "should",
+      "steps": [
+        "Design template schema (name, cohort, items[], categories)",
+        "Create template data structure in database",
+        "Build admin UI for template management",
+        "Curate initial templates: college student, first job, moving in together, family home, downsizing",
+        "Create template browser UI for users",
+        "Add template selection to onboarding flow"
+      ],
+      "acceptanceCriteria": [
+        "Template schema supports cohort, items list, and categories",
+        "At least 5 curated templates available at launch",
+        "Templates browseable by users",
+        "Each template includes 20-50 common items for cohort",
+        "Template items include suggested categories and values",
+        "Unit test coverage meets minimum 80%"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "cohortSpec": {
+        "collegeStudent": {
+          "itemCount": 25,
+          "categories": [
+            "Electronics",
+            "Bedroom",
+            "Kitchen",
+            "Clothing",
+            "Study",
+            "Other"
+          ],
+          "sampleItems": [
+            {
+              "name": "Laptop",
+              "category": "Electronics",
+              "valueRange": [
+                600,
+                2000
+              ]
+            },
+            {
+              "name": "Phone",
+              "category": "Electronics",
+              "valueRange": [
+                400,
+                1200
+              ]
+            },
+            {
+              "name": "Headphones",
+              "category": "Electronics",
+              "valueRange": [
+                50,
+                400
+              ]
+            },
+            {
+              "name": "Tablet",
+              "category": "Electronics",
+              "valueRange": [
+                300,
+                1000
+              ]
+            },
+            {
+              "name": "Chargers & Cables",
+              "category": "Electronics",
+              "valueRange": [
+                30,
+                100
+              ]
+            },
+            {
+              "name": "Power Strip",
+              "category": "Electronics",
+              "valueRange": [
+                15,
+                40
+              ]
+            },
+            {
+              "name": "Bedding Set",
+              "category": "Bedroom",
+              "valueRange": [
+                50,
+                200
+              ]
+            },
+            {
+              "name": "Desk Lamp",
+              "category": "Bedroom",
+              "valueRange": [
+                20,
+                80
+              ]
+            },
+            {
+              "name": "Fan",
+              "category": "Bedroom",
+              "valueRange": [
+                25,
+                100
+              ]
+            },
+            {
+              "name": "Mini Fridge",
+              "category": "Kitchen",
+              "valueRange": [
+                100,
+                250
+              ]
+            },
+            {
+              "name": "Microwave",
+              "category": "Kitchen",
+              "valueRange": [
+                60,
+                150
+              ]
+            },
+            {
+              "name": "Coffee Maker",
+              "category": "Kitchen",
+              "valueRange": [
+                25,
+                100
+              ]
+            },
+            {
+              "name": "Dishes & Utensils Set",
+              "category": "Kitchen",
+              "valueRange": [
+                30,
+                80
+              ]
+            },
+            {
+              "name": "Winter Coat",
+              "category": "Clothing",
+              "valueRange": [
+                100,
+                400
+              ]
+            },
+            {
+              "name": "Formal Outfit",
+              "category": "Clothing",
+              "valueRange": [
+                150,
+                500
+              ]
+            },
+            {
+              "name": "Backpack",
+              "category": "Clothing",
+              "valueRange": [
+                40,
+                150
+              ]
+            },
+            {
+              "name": "Textbooks",
+              "category": "Study",
+              "valueRange": [
+                200,
+                800
+              ]
+            },
+            {
+              "name": "Desk Organizer",
+              "category": "Study",
+              "valueRange": [
+                15,
+                50
+              ]
+            },
+            {
+              "name": "Printer",
+              "category": "Study",
+              "valueRange": [
+                80,
+                200
+              ]
+            },
+            {
+              "name": "Bike",
+              "category": "Other",
+              "valueRange": [
+                200,
+                800
+              ]
+            },
+            {
+              "name": "Musical Instrument",
+              "category": "Other",
+              "valueRange": [
+                100,
+                2000
+              ]
+            },
+            {
+              "name": "Gaming Console",
+              "category": "Other",
+              "valueRange": [
+                300,
+                600
+              ]
+            }
+          ]
+        },
+        "firstApartment": {
+          "itemCount": 35,
+          "categories": [
+            "Living Room",
+            "Bedroom",
+            "Kitchen",
+            "Bathroom",
+            "Office",
+            "Other"
+          ],
+          "sampleItems": [
+            {
+              "name": "Couch",
+              "category": "Living Room",
+              "valueRange": [
+                400,
+                1500
+              ]
+            },
+            {
+              "name": "TV",
+              "category": "Living Room",
+              "valueRange": [
+                300,
+                1200
+              ]
+            },
+            {
+              "name": "Coffee Table",
+              "category": "Living Room",
+              "valueRange": [
+                100,
+                400
+              ]
+            },
+            {
+              "name": "Bookshelf",
+              "category": "Living Room",
+              "valueRange": [
+                80,
+                300
+              ]
+            },
+            {
+              "name": "Floor Lamp",
+              "category": "Living Room",
+              "valueRange": [
+                50,
+                200
+              ]
+            },
+            {
+              "name": "Bed Frame",
+              "category": "Bedroom",
+              "valueRange": [
+                200,
+                800
+              ]
+            },
+            {
+              "name": "Mattress",
+              "category": "Bedroom",
+              "valueRange": [
+                300,
+                1500
+              ]
+            },
+            {
+              "name": "Dresser",
+              "category": "Bedroom",
+              "valueRange": [
+                150,
+                600
+              ]
+            },
+            {
+              "name": "Nightstand",
+              "category": "Bedroom",
+              "valueRange": [
+                50,
+                200
+              ]
+            },
+            {
+              "name": "Pots & Pans Set",
+              "category": "Kitchen",
+              "valueRange": [
+                80,
+                300
+              ]
+            },
+            {
+              "name": "Knife Set",
+              "category": "Kitchen",
+              "valueRange": [
+                50,
+                250
+              ]
+            },
+            {
+              "name": "Toaster",
+              "category": "Kitchen",
+              "valueRange": [
+                25,
+                80
+              ]
+            },
+            {
+              "name": "Blender",
+              "category": "Kitchen",
+              "valueRange": [
+                40,
+                150
+              ]
+            },
+            {
+              "name": "Dish Set",
+              "category": "Kitchen",
+              "valueRange": [
+                50,
+                200
+              ]
+            },
+            {
+              "name": "Towel Set",
+              "category": "Bathroom",
+              "valueRange": [
+                30,
+                100
+              ]
+            },
+            {
+              "name": "Shower Curtain",
+              "category": "Bathroom",
+              "valueRange": [
+                15,
+                50
+              ]
+            },
+            {
+              "name": "Desk",
+              "category": "Office",
+              "valueRange": [
+                100,
+                400
+              ]
+            },
+            {
+              "name": "Office Chair",
+              "category": "Office",
+              "valueRange": [
+                100,
+                500
+              ]
+            },
+            {
+              "name": "Monitor",
+              "category": "Office",
+              "valueRange": [
+                150,
+                500
+              ]
+            },
+            {
+              "name": "Vacuum",
+              "category": "Other",
+              "valueRange": [
+                100,
+                400
+              ]
+            },
+            {
+              "name": "Iron",
+              "category": "Other",
+              "valueRange": [
+                25,
+                80
+              ]
+            },
+            {
+              "name": "Tool Kit",
+              "category": "Other",
+              "valueRange": [
+                40,
+                150
+              ]
+            }
+          ]
+        },
+        "movingInTogether": {
+          "itemCount": 40,
+          "categories": [
+            "Kitchen",
+            "Living Room",
+            "Bedroom",
+            "Shared"
+          ],
+          "sampleItems": [
+            {
+              "name": "Dining Table",
+              "category": "Kitchen",
+              "valueRange": [
+                300,
+                1000
+              ]
+            },
+            {
+              "name": "Dining Chairs (set)",
+              "category": "Kitchen",
+              "valueRange": [
+                200,
+                800
+              ]
+            },
+            {
+              "name": "Full Cookware Set",
+              "category": "Kitchen",
+              "valueRange": [
+                150,
+                500
+              ]
+            },
+            {
+              "name": "Nice Dish Set",
+              "category": "Kitchen",
+              "valueRange": [
+                100,
+                400
+              ]
+            },
+            {
+              "name": "Stand Mixer",
+              "category": "Kitchen",
+              "valueRange": [
+                200,
+                500
+              ]
+            },
+            {
+              "name": "Sectional Sofa",
+              "category": "Living Room",
+              "valueRange": [
+                800,
+                2500
+              ]
+            },
+            {
+              "name": "Entertainment Center",
+              "category": "Living Room",
+              "valueRange": [
+                200,
+                800
+              ]
+            },
+            {
+              "name": "Area Rug",
+              "category": "Living Room",
+              "valueRange": [
+                100,
+                500
+              ]
+            },
+            {
+              "name": "Artwork/Decor",
+              "category": "Living Room",
+              "valueRange": [
+                50,
+                500
+              ]
+            },
+            {
+              "name": "Queen/King Bed",
+              "category": "Bedroom",
+              "valueRange": [
+                500,
+                2000
+              ]
+            },
+            {
+              "name": "Matching Bedroom Set",
+              "category": "Bedroom",
+              "valueRange": [
+                500,
+                2000
+              ]
+            },
+            {
+              "name": "Quality Bedding",
+              "category": "Bedroom",
+              "valueRange": [
+                100,
+                400
+              ]
+            },
+            {
+              "name": "Shared TV",
+              "category": "Shared",
+              "valueRange": [
+                400,
+                1500
+              ]
+            },
+            {
+              "name": "Sound System",
+              "category": "Shared",
+              "valueRange": [
+                200,
+                800
+              ]
+            },
+            {
+              "name": "Gaming Setup",
+              "category": "Shared",
+              "valueRange": [
+                500,
+                2000
+              ]
+            }
+          ]
+        },
+        "familyHome": {
+          "itemCount": 50,
+          "categories": [
+            "Kids",
+            "Kitchen",
+            "Yard",
+            "Safety",
+            "Storage"
+          ],
+          "sampleItems": [
+            {
+              "name": "Crib",
+              "category": "Kids",
+              "valueRange": [
+                150,
+                600
+              ]
+            },
+            {
+              "name": "Car Seat",
+              "category": "Kids",
+              "valueRange": [
+                100,
+                400
+              ]
+            },
+            {
+              "name": "Stroller",
+              "category": "Kids",
+              "valueRange": [
+                150,
+                800
+              ]
+            },
+            {
+              "name": "High Chair",
+              "category": "Kids",
+              "valueRange": [
+                80,
+                300
+              ]
+            },
+            {
+              "name": "Toy Collection",
+              "category": "Kids",
+              "valueRange": [
+                200,
+                1000
+              ]
+            },
+            {
+              "name": "Kids Bikes",
+              "category": "Kids",
+              "valueRange": [
+                100,
+                400
+              ]
+            },
+            {
+              "name": "Large Refrigerator",
+              "category": "Kitchen",
+              "valueRange": [
+                800,
+                2500
+              ]
+            },
+            {
+              "name": "Dishwasher",
+              "category": "Kitchen",
+              "valueRange": [
+                400,
+                1000
+              ]
+            },
+            {
+              "name": "Multiple Dish Sets",
+              "category": "Kitchen",
+              "valueRange": [
+                150,
+                500
+              ]
+            },
+            {
+              "name": "Lawn Mower",
+              "category": "Yard",
+              "valueRange": [
+                200,
+                800
+              ]
+            },
+            {
+              "name": "Grill",
+              "category": "Yard",
+              "valueRange": [
+                200,
+                1000
+              ]
+            },
+            {
+              "name": "Outdoor Furniture Set",
+              "category": "Yard",
+              "valueRange": [
+                300,
+                1500
+              ]
+            },
+            {
+              "name": "Adult Bikes",
+              "category": "Yard",
+              "valueRange": [
+                300,
+                1500
+              ]
+            },
+            {
+              "name": "Baby Monitor",
+              "category": "Safety",
+              "valueRange": [
+                50,
+                200
+              ]
+            },
+            {
+              "name": "First Aid Kit",
+              "category": "Safety",
+              "valueRange": [
+                30,
+                100
+              ]
+            },
+            {
+              "name": "Fire Extinguisher",
+              "category": "Safety",
+              "valueRange": [
+                30,
+                80
+              ]
+            },
+            {
+              "name": "Holiday Decorations",
+              "category": "Storage",
+              "valueRange": [
+                100,
+                500
+              ]
+            },
+            {
+              "name": "Seasonal Items",
+              "category": "Storage",
+              "valueRange": [
+                100,
+                400
+              ]
+            },
+            {
+              "name": "Camping Gear",
+              "category": "Storage",
+              "valueRange": [
+                200,
+                1000
+              ]
+            }
+          ]
+        },
+        "downsizing": {
+          "itemCount": 30,
+          "categories": [
+            "Valuables",
+            "Documents",
+            "Sentimental",
+            "Practical"
+          ],
+          "sampleItems": [
+            {
+              "name": "Jewelry Collection",
+              "category": "Valuables",
+              "valueRange": [
+                500,
+                10000
+              ]
+            },
+            {
+              "name": "Art Collection",
+              "category": "Valuables",
+              "valueRange": [
+                200,
+                5000
+              ]
+            },
+            {
+              "name": "Antiques",
+              "category": "Valuables",
+              "valueRange": [
+                200,
+                5000
+              ]
+            },
+            {
+              "name": "Collectibles",
+              "category": "Valuables",
+              "valueRange": [
+                100,
+                2000
+              ]
+            },
+            {
+              "name": "Important Documents",
+              "category": "Documents",
+              "valueRange": [
+                0,
+                0
+              ]
+            },
+            {
+              "name": "Photo Albums",
+              "category": "Documents",
+              "valueRange": [
+                0,
+                0
+              ]
+            },
+            {
+              "name": "Family Heirlooms",
+              "category": "Sentimental",
+              "valueRange": [
+                100,
+                5000
+              ]
+            },
+            {
+              "name": "Memorabilia",
+              "category": "Sentimental",
+              "valueRange": [
+                50,
+                500
+              ]
+            },
+            {
+              "name": "Quality Furniture (keepers)",
+              "category": "Practical",
+              "valueRange": [
+                500,
+                3000
+              ]
+            },
+            {
+              "name": "Medical Equipment",
+              "category": "Practical",
+              "valueRange": [
+                100,
+                1000
+              ]
+            },
+            {
+              "name": "Mobility Aids",
+              "category": "Practical",
+              "valueRange": [
+                100,
+                500
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "TMPL-002",
+      "title": "Cohort identification - Detect user's life stage from profile and inventory",
+      "intent": "The app detects or asks the user's life stage so the right template is recommended automatically. Wrong-cohort suggestions waste trust.",
+      "description": "Depends on TMPL-001 for template system.",
+      "category": "ai",
+      "priority": "should",
+      "steps": [
+        "Add life stage questions to onboarding (optional)",
+        "Create cohort inference from existing inventory patterns",
+        "Build AI prompt to suggest cohort from user context",
+        "Store user cohort preference",
+        "Allow manual cohort override"
+      ],
+      "acceptanceCriteria": [
+        "Users can self-select cohort during onboarding",
+        "AI can suggest cohort from inventory patterns",
+        "Cohort stored in user profile",
+        "Manual override available in settings",
+        "Cohort influences template recommendations",
+        "Unit test coverage meets minimum 80%"
+      ],
+      "status": "todo",
+      "readyForSprint": false,
+      "dependencies": [
+        "TMPL-001"
+      ]
+    },
+    {
+      "id": "TMPL-003",
+      "title": "Template-guided capture - Use templates to suggest items during inventory creation",
+      "intent": "Template items appear as capture suggestions with completion progress tracked. Users always know what they haven't inventoried yet.",
+      "description": "Depends on TMPL-001 and TMPL-002 for template and cohort systems.",
+      "category": "ai",
+      "priority": "should",
+      "steps": [
+        "Show template items as suggestions during capture",
+        "Check off template items as user adds them",
+        "Track template completion progress",
+        "Suggest missing items from template",
+        "Integrate with moving workflow for packing guidance"
+      ],
+      "acceptanceCriteria": [
+        "Template items shown as capture suggestions",
+        "Progress indicator shows template completion",
+        "Missing items highlighted for user attention",
+        "Template suggestions work in batch capture mode",
+        "Moving workflow uses template for completeness check",
+        "Unit test coverage meets minimum 80%"
+      ],
+      "status": "todo",
+      "readyForSprint": false,
+      "dependencies": [
+        "TMPL-001",
+        "TMPL-002"
+      ]
+    },
+    {
+      "id": "TMPL-004",
+      "title": "Template analytics - Track which templates drive engagement and completions",
+      "intent": "Template performance data drives curation decisions with measurable engagement metrics. Guessing which templates work is not a strategy.",
+      "description": "Analytics for template system. Lower priority - depends on TMPL-003.",
+      "category": "ai",
+      "priority": "could",
+      "steps": [
+        "Track template selection events",
+        "Measure template completion rates",
+        "Analyze which cohorts have highest engagement",
+        "Identify popular/unpopular template items",
+        "Build dashboard for template performance"
+      ],
+      "acceptanceCriteria": [
+        "Template selection tracked per user",
+        "Completion percentage calculated",
+        "Analytics dashboard shows template metrics",
+        "Data informs template curation decisions",
+        "Unit test coverage meets minimum 80%"
+      ],
+      "status": "todo",
+      "readyForSprint": false,
+      "dependencies": [
+        "TMPL-003"
+      ]
+    },
+    {
+      "id": "OPS-001",
+      "title": "OPS: Document GCP deployment architecture and runbook",
+      "intent": "A new team member can understand, deploy, debug, and operate the full GCP stack from documentation alone. Tribal knowledge is a liability.",
+      "category": "operations",
+      "priority": "should",
+      "steps": [
+        "Document full GCP architecture: Cloud Run, GCE VM (PgBouncer + Redis + Cloud SQL Proxy), Cloud SQL, VPC connector",
+        "Document networking: VPC connector (10.8.0.0/28), firewall rules (tcp:6432, tcp:6379), private IP connectivity",
+        "Document secrets: Secret Manager entries (database-url, redis-url, auth-secret, anthropic-api-key)",
+        "Document deploy pipeline: CI → Build → Migrate → Deploy (Cloud Run + GCE workers) → Verify",
+        "Document database connectivity: Cloud SQL → Cloud SQL Proxy (socket) → PgBouncer (6432) → Cloud Run (VPC)",
+        "Document domain setup: Cloud DNS, domain mapping, AUTH_TRUST_HOST requirement",
+        "Document IAM: service account roles, Workload Identity Federation for GitHub Actions",
+        "Document troubleshooting: common failures (UntrustedHost, docker auth, SSH permissions, health check)",
+        "Document runbook: how to re-run failed deploys, check logs, SSH to VM, restart services"
+      ],
+      "acceptanceCriteria": [
+        "Architecture diagram showing all GCP resources and connectivity",
+        "Step-by-step setup guide from scratch (beyond just running gcp-setup.sh)",
+        "Troubleshooting guide covering all failure modes encountered in deploy hardening",
+        "Runbook for common operational tasks (restart workers, check logs, rollback)",
+        "Secret rotation procedure documented",
+        "New team member can understand and debug the deployment from docs alone"
+      ],
+      "status": "todo",
+      "readyForSprint": false
+    }
+  ]
+}

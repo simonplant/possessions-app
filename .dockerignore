@@ -52,7 +52,7 @@ scripts
 # CI/CD and infrastructure (not needed in container)
 terraform
 .github
-aishore
+.aishore
 
 # Misc
 *.log

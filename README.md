@@ -193,12 +193,12 @@ npm run build        # Production build
 Automated development with AI agents:
 
 ```bash
-./aishore/bin/aishore.sh              # Run 1 sprint
-./aishore/bin/aishore.sh --auto-commit 5   # Run 5 sprints with auto-commit
-./aishore/bin/groom.sh                # Prepare backlog items
+./.aishore/bin/aishore.sh              # Run 1 sprint
+./.aishore/bin/aishore.sh --auto-commit 5   # Run 5 sprints with auto-commit
+./.aishore/bin/groom.sh                # Prepare backlog items
 ```
 
-See [aishore/README.md](./aishore/README.md) for details.
+See [.aishore/README.md](./.aishore/README.md) for details.
 
 ---
 
@@ -214,7 +214,7 @@ src/
 
 .gcp/              # GCP configuration (Redis, workers service, Cloud Run)
 scripts/           # Infrastructure setup scripts (GCP, Redis, DNS)
-aishore/           # AI sprint orchestration
+.aishore/          # AI sprint orchestration
 docs/              # Product and architecture documentation
 ```
 
@@ -255,7 +255,7 @@ This is currently a solo project with AI-assisted development. See [CLAUDE.md](.
 
 ## License
 
-Private project. All rights reserved.
+Proprietary. All rights reserved. See [LICENSE](./LICENSE).
 
 ---
 

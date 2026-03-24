@@ -17,7 +17,7 @@
 - **Phase 2**: Voice capture, moving assistant, insurance assistant
 - **Phase 3**: Receipt scanning, visual search, weekly insights, background enrichment
 
-AI items in `aishore/plan/backlog.json` (prefixed `AI-`).
+AI items in `.aishore/plan/backlog.json` (prefixed `AI-`).
 
 ---
 
@@ -224,16 +224,16 @@ npm run build:workers    # Local esbuild bundle
 ### aiShore
 
 ```bash
-./aishore/bin/aishore.sh           # Run sprint
-./aishore/bin/groom.sh             # Tech Lead grooms bugs.json
-./aishore/bin/product-owner.sh     # Product Owner grooms backlog.json
-./aishore/bin/architect.sh         # Architecture reviews
-./aishore/bin/metrics.sh           # Sprint metrics
+./.aishore/bin/aishore.sh           # Run sprint
+./.aishore/bin/groom.sh             # Tech Lead grooms bugs.json
+./.aishore/bin/product-owner.sh     # Product Owner grooms backlog.json
+./.aishore/bin/architect.sh         # Architecture reviews
+./.aishore/bin/metrics.sh           # Sprint metrics
 ```
 
 **Flow**: Pick Item → Developer → Validator → Done
 
-**Files**: `aishore/plan/backlog.json` (features), `bugs.json` (tech debt), `sprint.json` (active)
+**Files**: `.aishore/plan/backlog.json` (features), `bugs.json` (tech debt), `sprint.json` (active)
 
 ---
 
@@ -385,3 +385,16 @@ find src/app/\(app\) -name "page.tsx" # UI pages
 ---
 
 **Remember**: Build clean, simple, production-ready features. Ask before adding complexity!
+
+## Sprint Orchestration (aishore)
+
+AI sprint runner. Backlog lives in `backlog/`, tool lives in `.aishore/`. Run `.aishore/aishore help` for full usage.
+
+```bash
+.aishore/aishore run [N|ID]         # Run sprints (branch, commit, merge, push per item)
+.aishore/aishore groom [--backlog]  # Groom bugs or features
+.aishore/aishore review             # Architecture review
+.aishore/aishore status             # Backlog overview
+```
+
+After modifying `.aishore/` files, run `.aishore/aishore checksums` before committing.

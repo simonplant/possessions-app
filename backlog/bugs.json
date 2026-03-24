@@ -4,10 +4,10 @@
   "items": [
     {
       "id": "AI-002",
+      "title": "AI learning from corrections - Improve suggestions over time",
+      "intent": null,
+      "description": "Ready for sprint. All dependencies satisfied.",
       "category": "ai",
-      "description": "AI learning from corrections - Improve suggestions over time",
-      "phase": 2,
-      "useCase": "B1",
       "priority": "could",
       "steps": [
         "Log user corrections to AI suggestions",
@@ -15,11 +15,6 @@
         "Include correction context in future prompts",
         "Track improvement in acceptance rate",
         "Respect privacy (no remote training)"
-      ],
-      "passes": false,
-      "dependencies": [
-        "B1-003",
-        "B8-001"
       ],
       "acceptanceCriteria": [
         "User corrections to AI suggestions are logged locally",
@@ -38,15 +33,19 @@
       ],
       "status": "todo",
       "readyForSprint": true,
-      "groomedAt": "2026-01-10",
-      "groomingNotes": "Ready for sprint. All dependencies satisfied."
+      "passes": false,
+      "dependencies": [
+        "B1-003",
+        "B8-001"
+      ],
+      "groomedAt": "2026-01-10"
     },
     {
       "id": "E4-003",
+      "title": "E4: Overdue loan reminders - Alert for unreturned items",
+      "intent": null,
+      "description": "Ready for sprint. E4-002 now complete.",
       "category": "workflow",
-      "description": "E4: Overdue loan reminders - Alert for unreturned items",
-      "phase": 3,
-      "useCase": "E4",
       "priority": "could",
       "steps": [
         "Check for overdue loans daily",
@@ -54,10 +53,6 @@
         "List overdue items in Loans view",
         "Optional push notification for overdue",
         "Quick action to mark returned or extend"
-      ],
-      "passes": false,
-      "dependencies": [
-        "E4-002"
       ],
       "acceptanceCriteria": [
         "Background job checks for overdue loans daily",
@@ -76,15 +71,18 @@
       ],
       "status": "todo",
       "readyForSprint": true,
-      "groomedAt": "2026-01-12",
-      "groomingNotes": "Ready for sprint. E4-002 now complete."
+      "passes": false,
+      "dependencies": [
+        "E4-002"
+      ],
+      "groomedAt": "2026-01-12"
     },
     {
       "id": "HW-007",
+      "title": "Background location - Storage proximity prompts",
+      "intent": null,
+      "description": "Ready for sprint. HW-002 and WF-009 now complete.",
       "category": "hardware",
-      "description": "Background location - Storage proximity prompts",
-      "phase": 6,
-      "useCase": "G3",
       "priority": "could",
       "steps": [
         "Implement background location plugin",
@@ -93,11 +91,6 @@
         "Show local notification prompt",
         "Deep link to storage audit workflow",
         "Respect user preference to disable"
-      ],
-      "passes": false,
-      "dependencies": [
-        "HW-002",
-        "WF-009"
       ],
       "acceptanceCriteria": [
         "Background location plugin tracks device location",
@@ -116,15 +109,19 @@
       ],
       "status": "todo",
       "readyForSprint": true,
-      "groomedAt": "2026-01-12",
-      "groomingNotes": "Ready for sprint. HW-002 and WF-009 now complete."
+      "passes": false,
+      "dependencies": [
+        "HW-002",
+        "WF-009"
+      ],
+      "groomedAt": "2026-01-12"
     },
     {
       "id": "G5-001",
+      "title": "G5: Seasonal rotation workflow - Swap seasonal items",
+      "intent": null,
+      "description": "Ready for sprint. C2-001 now complete.",
       "category": "workflow",
-      "description": "G5: Seasonal rotation workflow - Swap seasonal items",
-      "phase": 4,
-      "useCase": "G5",
       "priority": "could",
       "steps": [
         "Create seasonal rotation project type",
@@ -133,11 +130,6 @@
         "Update locations in batch",
         "Track rotation history",
         "Prompt at season changes (spring/fall)"
-      ],
-      "passes": false,
-      "dependencies": [
-        "WF-009",
-        "C2-001"
       ],
       "acceptanceCriteria": [
         "Seasonal rotation project type available",
@@ -156,15 +148,19 @@
       ],
       "status": "todo",
       "readyForSprint": true,
-      "groomedAt": "2026-01-17",
-      "groomingNotes": "Ready for sprint. C2-001 now complete."
+      "passes": false,
+      "dependencies": [
+        "WF-009",
+        "C2-001"
+      ],
+      "groomedAt": "2026-01-17"
     },
     {
       "id": "H4-001",
+      "title": "H4: Appraisal storage - Link professional valuations",
+      "intent": null,
+      "description": "Ready for sprint. B5-001 now complete.",
       "category": "data",
-      "description": "H4: Appraisal storage - Link professional valuations",
-      "phase": 5,
-      "useCase": "H4",
       "priority": "could",
       "steps": [
         "Add appraisal document type",
@@ -173,10 +169,6 @@
         "Show appraisal on item detail",
         "Include in insurance exports",
         "Track appraisal age for refresh prompts"
-      ],
-      "passes": false,
-      "dependencies": [
-        "B5-001"
       ],
       "acceptanceCriteria": [
         "Appraisal upload accepts PDF and image formats",
@@ -195,15 +187,18 @@
       ],
       "status": "todo",
       "readyForSprint": true,
-      "groomedAt": "2026-01-17",
-      "groomingNotes": "Ready for sprint. B5-001 now complete."
+      "passes": false,
+      "dependencies": [
+        "B5-001"
+      ],
+      "groomedAt": "2026-01-17"
     },
     {
       "id": "AI-005",
+      "title": "AI-assisted declutter recommendations - Smart suggestions",
+      "intent": null,
+      "description": "Ready for sprint. All dependencies satisfied.",
       "category": "ai",
-      "description": "AI-assisted declutter recommendations - Smart suggestions",
-      "phase": 4,
-      "useCase": "J1",
       "priority": "could",
       "steps": [
         "Analyze item usage patterns (last verified)",
@@ -212,11 +207,6 @@
         "Generate personalized declutter suggestions",
         "Respect user preferences and categories",
         "Learn from user decisions"
-      ],
-      "passes": false,
-      "dependencies": [
-        "AI-003",
-        "DATA-001"
       ],
       "acceptanceCriteria": [
         "Usage patterns analyzed from lastVerified timestamps",
@@ -235,15 +225,19 @@
       ],
       "status": "todo",
       "readyForSprint": true,
-      "groomedAt": "2026-01-10",
-      "groomingNotes": "Ready for sprint. All dependencies satisfied."
+      "passes": false,
+      "dependencies": [
+        "AI-003",
+        "DATA-001"
+      ],
+      "groomedAt": "2026-01-10"
     },
     {
       "id": "INT-006",
+      "title": "Webhooks - Event notifications to external systems",
+      "intent": null,
+      "description": "Ready for sprint. INT-001 now complete.",
       "category": "integration",
-      "description": "Webhooks - Event notifications to external systems",
-      "phase": 7,
-      "useCase": null,
       "priority": "could",
       "steps": [
         "Create webhook subscription management",
@@ -252,10 +246,6 @@
         "Handle delivery failures with retry",
         "Provide webhook testing interface",
         "Log delivery status"
-      ],
-      "passes": false,
-      "dependencies": [
-        "INT-001"
       ],
       "acceptanceCriteria": [
         "Webhook subscriptions managed in settings",
@@ -274,15 +264,18 @@
       ],
       "status": "todo",
       "readyForSprint": true,
-      "groomedAt": "2026-01-12",
-      "groomingNotes": "Ready for sprint. INT-001 now complete."
+      "passes": false,
+      "dependencies": [
+        "INT-001"
+      ],
+      "groomedAt": "2026-01-12"
     },
     {
       "id": "WF-017",
+      "title": "Verification streak - Gamify data currency",
+      "intent": null,
+      "description": "Ready for sprint. All dependencies satisfied.",
       "category": "workflow",
-      "description": "Verification streak - Gamify data currency",
-      "phase": 4,
-      "useCase": null,
       "priority": "could",
       "steps": [
         "Track consecutive verification completions",
@@ -291,10 +284,6 @@
         "Celebrate milestones (7 days, 30 days)",
         "No punishment for breaking streak",
         "Optional - can be disabled"
-      ],
-      "passes": false,
-      "dependencies": [
-        "DATA-002"
       ],
       "acceptanceCriteria": [
         "Verification streak counter tracks consecutive days verified",
@@ -313,15 +302,18 @@
       ],
       "status": "todo",
       "readyForSprint": true,
-      "groomedAt": "2026-01-10",
-      "groomingNotes": "Ready for sprint. All dependencies satisfied."
+      "passes": false,
+      "dependencies": [
+        "DATA-002"
+      ],
+      "groomedAt": "2026-01-10"
     },
     {
       "id": "MOV-INT-004",
+      "title": "Moving supplies - Amazon, Home Depot, U-Haul boxes",
+      "intent": null,
+      "description": "Ready for sprint. INTEG-002 and WF-002 now complete.",
       "category": "integration",
-      "description": "Moving supplies - Amazon, Home Depot, U-Haul boxes",
-      "phase": 6,
-      "useCase": "F2",
       "priority": "could",
       "steps": [
         "Calculate supplies needed from room count",
@@ -330,11 +322,6 @@
         "Link to Home Depot store pickup",
         "Link to U-Haul supplies",
         "Track supply list usage"
-      ],
-      "passes": false,
-      "dependencies": [
-        "INTEG-002",
-        "WF-002"
       ],
       "acceptanceCriteria": [
         "Moving supplies recommendations based on inventory size",
@@ -353,15 +340,19 @@
       ],
       "status": "todo",
       "readyForSprint": true,
-      "groomedAt": "2026-01-12",
-      "groomingNotes": "Ready for sprint. INTEG-002 and WF-002 now complete."
+      "passes": false,
+      "dependencies": [
+        "INTEG-002",
+        "WF-002"
+      ],
+      "groomedAt": "2026-01-12"
     },
     {
       "id": "MOV-INT-006",
+      "title": "Utility setup - Electric, gas, water, internet",
+      "intent": null,
+      "description": "Ready for sprint. All dependencies satisfied.",
       "category": "integration",
-      "description": "Utility setup - Electric, gas, water, internet",
-      "phase": 7,
-      "useCase": "F1",
       "priority": "could",
       "steps": [
         "Create utility checklist by category",
@@ -370,10 +361,6 @@
         "Compare internet providers and plans",
         "Track setup completion",
         "Lead fee integration where available"
-      ],
-      "passes": false,
-      "dependencies": [
-        "WF-001"
       ],
       "acceptanceCriteria": [
         "Utility setup checklist generated for destination",
@@ -392,15 +379,18 @@
       ],
       "status": "todo",
       "readyForSprint": true,
-      "groomedAt": "2026-01-10",
-      "groomingNotes": "Ready for sprint. All dependencies satisfied."
+      "passes": false,
+      "dependencies": [
+        "WF-001"
+      ],
+      "groomedAt": "2026-01-10"
     },
     {
       "id": "MOV-INT-007",
+      "title": "Cleaning services - Move-out and move-in cleaning",
+      "intent": null,
+      "description": "Ready for sprint. INTEG-002 and WF-001 now complete.",
       "category": "integration",
-      "description": "Cleaning services - Move-out and move-in cleaning",
-      "phase": 7,
-      "useCase": "F1",
       "priority": "could",
       "steps": [
         "Integrate cleaning service marketplace",
@@ -409,11 +399,6 @@
         "Estimate pricing from home size",
         "Deep link to booking",
         "Track booking conversions"
-      ],
-      "passes": false,
-      "dependencies": [
-        "INTEG-002",
-        "WF-001"
       ],
       "acceptanceCriteria": [
         "Cleaning service integration for move-out/move-in",
@@ -432,15 +417,19 @@
       ],
       "status": "todo",
       "readyForSprint": true,
-      "groomedAt": "2026-01-12",
-      "groomingNotes": "Ready for sprint. INTEG-002 and WF-001 now complete."
+      "passes": false,
+      "dependencies": [
+        "INTEG-002",
+        "WF-001"
+      ],
+      "groomedAt": "2026-01-12"
     },
     {
       "id": "STOR-INT-002",
+      "title": "On-demand storage - Clutter, MakeSpace integration",
+      "intent": null,
+      "description": "Ready for sprint. INTEG-002 and WF-009 now complete.",
       "category": "integration",
-      "description": "On-demand storage - Clutter, MakeSpace integration",
-      "phase": 7,
-      "useCase": "G2",
       "priority": "could",
       "steps": [
         "Integrate Clutter API/affiliate",
@@ -449,11 +438,6 @@
         "Schedule pickup from app",
         "Track items in their custody",
         "Request item return through app"
-      ],
-      "passes": false,
-      "dependencies": [
-        "INTEG-002",
-        "WF-009"
       ],
       "acceptanceCriteria": [
         "On-demand storage services (Clutter, MakeSpace) integrated",
@@ -472,15 +456,19 @@
       ],
       "status": "todo",
       "readyForSprint": true,
-      "groomedAt": "2026-01-12",
-      "groomingNotes": "Ready for sprint. INTEG-002 and WF-009 now complete."
+      "passes": false,
+      "dependencies": [
+        "INTEG-002",
+        "WF-009"
+      ],
+      "groomedAt": "2026-01-12"
     },
     {
       "id": "STOR-INT-003",
+      "title": "Storage supplies - Bins, shelving, organization",
+      "intent": null,
+      "description": "Ready for sprint. INTEG-002 now complete.",
       "category": "integration",
-      "description": "Storage supplies - Bins, shelving, organization",
-      "phase": 6,
-      "useCase": "G1",
       "priority": "could",
       "steps": [
         "Recommend storage organization products",
@@ -489,10 +477,6 @@
         "Include shelving and rack options",
         "Affiliate links with tracking",
         "Storage optimization tips"
-      ],
-      "passes": false,
-      "dependencies": [
-        "INTEG-002"
       ],
       "acceptanceCriteria": [
         "Storage supplies recommended based on storage needs",
@@ -511,15 +495,18 @@
       ],
       "status": "todo",
       "readyForSprint": true,
-      "groomedAt": "2026-01-12",
-      "groomingNotes": "Ready for sprint. INTEG-002 now complete."
+      "passes": false,
+      "dependencies": [
+        "INTEG-002"
+      ],
+      "groomedAt": "2026-01-12"
     },
     {
       "id": "INS-INT-002",
+      "title": "Valuable items riders - Jewelry, art, collectibles coverage",
+      "intent": null,
+      "description": "NOT READY - Blocked by: INS-INT-001, H3-001",
       "category": "integration",
-      "description": "Valuable items riders - Jewelry, art, collectibles coverage",
-      "phase": 7,
-      "useCase": "H1",
       "priority": "could",
       "steps": [
         "Identify high-value items needing riders",
@@ -528,11 +515,6 @@
         "Support scheduled items coverage",
         "Track rider additions",
         "Reminder for coverage updates"
-      ],
-      "passes": false,
-      "dependencies": [
-        "INS-INT-001",
-        "H3-001"
       ],
       "acceptanceCriteria": [
         "High-value items (>$5,000) identified for riders",
@@ -551,15 +533,19 @@
       ],
       "status": "todo",
       "readyForSprint": false,
-      "groomedAt": "2026-01-10",
-      "groomingNotes": "NOT READY - Blocked by: INS-INT-001, H3-001"
+      "passes": false,
+      "dependencies": [
+        "INS-INT-001",
+        "H3-001"
+      ],
+      "groomedAt": "2026-01-10"
     },
     {
       "id": "INS-INT-003",
+      "title": "Appraisal services - Connect with professional appraisers",
+      "intent": null,
+      "description": "NOT READY - Blocked by: INTEG-002, H4-001",
       "category": "integration",
-      "description": "Appraisal services - Connect with professional appraisers",
-      "phase": 7,
-      "useCase": "H4",
       "priority": "could",
       "steps": [
         "Integrate appraisal service marketplace",
@@ -568,11 +554,6 @@
         "Receive and store appraisal documents",
         "Link appraisals to items automatically",
         "Track appraisal expiration for renewals"
-      ],
-      "passes": false,
-      "dependencies": [
-        "INTEG-002",
-        "H4-001"
       ],
       "acceptanceCriteria": [
         "Appraisal service marketplace integration",
@@ -591,15 +572,19 @@
       ],
       "status": "todo",
       "readyForSprint": false,
-      "groomedAt": "2026-01-10",
-      "groomingNotes": "NOT READY - Blocked by: INTEG-002, H4-001"
+      "passes": false,
+      "dependencies": [
+        "INTEG-002",
+        "H4-001"
+      ],
+      "groomedAt": "2026-01-10"
     },
     {
       "id": "SELL-INT-003",
+      "title": "Specialty resale - Poshmark, ThredUp, Chairish, 1stDibs",
+      "intent": null,
+      "description": "NOT READY - Blocked by: INTEG-002, J2-001",
       "category": "integration",
-      "description": "Specialty resale - Poshmark, ThredUp, Chairish, 1stDibs",
-      "phase": 7,
-      "useCase": "J2",
       "priority": "could",
       "steps": [
         "Match items to appropriate platform by category",
@@ -608,12 +593,6 @@
         "Luxury → 1stDibs, The RealReal",
         "Generate platform-specific listings",
         "Deep link to consignment/listing"
-      ],
-      "passes": false,
-      "dependencies": [
-        "INTEG-002",
-        "J2-001",
-        "C1-001"
       ],
       "acceptanceCriteria": [
         "Items matched to platform by category",
@@ -632,15 +611,20 @@
       ],
       "status": "todo",
       "readyForSprint": false,
-      "groomedAt": "2026-01-10",
-      "groomingNotes": "NOT READY - Blocked by: INTEG-002, J2-001"
+      "passes": false,
+      "dependencies": [
+        "INTEG-002",
+        "J2-001",
+        "C1-001"
+      ],
+      "groomedAt": "2026-01-10"
     },
     {
       "id": "SELL-INT-004",
+      "title": "Consignment services - The RealReal, luxury consigners",
+      "intent": null,
+      "description": "NOT READY - Blocked by: INTEG-002, J2-001",
       "category": "integration",
-      "description": "Consignment services - The RealReal, luxury consigners",
-      "phase": 7,
-      "useCase": "J2",
       "priority": "could",
       "steps": [
         "Identify consignment-worthy items",
@@ -649,11 +633,6 @@
         "Track consignment status",
         "Handle sale notifications",
         "Record proceeds and fees"
-      ],
-      "passes": false,
-      "dependencies": [
-        "INTEG-002",
-        "J2-001"
       ],
       "acceptanceCriteria": [
         "Consignment-worthy items identified by value threshold",
@@ -674,15 +653,19 @@
       ],
       "status": "todo",
       "readyForSprint": false,
-      "groomedAt": "2026-01-10",
-      "groomingNotes": "NOT READY - Blocked by: INTEG-002, J2-001"
+      "passes": false,
+      "dependencies": [
+        "INTEG-002",
+        "J2-001"
+      ],
+      "groomedAt": "2026-01-10"
     },
     {
       "id": "SELL-INT-006",
+      "title": "Junk removal - 1-800-GOT-JUNK, local haulers",
+      "intent": null,
+      "description": "NOT READY - Blocked by: INTEG-002, J1-001",
       "category": "integration",
-      "description": "Junk removal - 1-800-GOT-JUNK, local haulers",
-      "phase": 7,
-      "useCase": "J1",
       "priority": "could",
       "steps": [
         "Integrate junk removal services",
@@ -691,11 +674,6 @@
         "Schedule pickup",
         "Track disposal completion",
         "Handle eco-friendly disposal options"
-      ],
-      "passes": false,
-      "dependencies": [
-        "INTEG-002",
-        "J1-001"
       ],
       "acceptanceCriteria": [
         "Junk removal services (1-800-GOT-JUNK, etc.) integrated",
@@ -714,15 +692,19 @@
       ],
       "status": "todo",
       "readyForSprint": false,
-      "groomedAt": "2026-01-10",
-      "groomingNotes": "NOT READY - Blocked by: INTEG-002, J1-001"
+      "passes": false,
+      "dependencies": [
+        "INTEG-002",
+        "J1-001"
+      ],
+      "groomedAt": "2026-01-10"
     },
     {
       "id": "PROD-INT-003",
+      "title": "Price tracking - Historical value trends",
+      "intent": null,
+      "description": "NOT READY - Blocked by: PROD-INT-002",
       "category": "integration",
-      "description": "Price tracking - Historical value trends",
-      "phase": 7,
-      "useCase": null,
       "priority": "could",
       "steps": [
         "Integrate CamelCamelCamel or Keepa",
@@ -731,10 +713,6 @@
         "Use for resale pricing suggestions",
         "Track value trends over time",
         "Include in reports"
-      ],
-      "passes": false,
-      "dependencies": [
-        "PROD-INT-002"
       ],
       "acceptanceCriteria": [
         "CamelCamelCamel or Keepa integration",
@@ -753,15 +731,18 @@
       ],
       "status": "todo",
       "readyForSprint": false,
-      "groomedAt": "2026-01-10",
-      "groomingNotes": "NOT READY - Blocked by: PROD-INT-002"
+      "passes": false,
+      "dependencies": [
+        "PROD-INT-002"
+      ],
+      "groomedAt": "2026-01-10"
     },
     {
       "id": "PROD-INT-004",
+      "title": "Manual finder - ManualsLib, manufacturer sites",
+      "intent": null,
+      "description": "Ready for sprint. PROD-INT-001 now complete.",
       "category": "integration",
-      "description": "Manual finder - ManualsLib, manufacturer sites",
-      "phase": 5,
-      "useCase": "B5",
       "priority": "could",
       "steps": [
         "Integrate ManualsLib search",
@@ -770,10 +751,6 @@
         "Option to save manual link to item",
         "Search manufacturer support sites",
         "Handle manual not found gracefully"
-      ],
-      "passes": false,
-      "dependencies": [
-        "PROD-INT-001"
       ],
       "acceptanceCriteria": [
         "ManualsLib search integration",
@@ -792,15 +769,18 @@
       ],
       "status": "todo",
       "readyForSprint": true,
-      "groomedAt": "2026-01-12",
-      "groomingNotes": "Ready for sprint. PROD-INT-001 now complete."
+      "passes": false,
+      "dependencies": [
+        "PROD-INT-001"
+      ],
+      "groomedAt": "2026-01-12"
     },
     {
       "id": "PROD-INT-005",
+      "title": "Warranty services - Extended protection plans",
+      "intent": null,
+      "description": "Ready for sprint. INTEG-002 and PROD-INT-001 now complete.",
       "category": "integration",
-      "description": "Warranty services - Extended protection plans",
-      "phase": 7,
-      "useCase": null,
       "priority": "could",
       "steps": [
         "Identify warranty-eligible items",
@@ -809,11 +789,6 @@
         "Deep link to purchase",
         "Track warranty status on items",
         "Warranty expiration reminders"
-      ],
-      "passes": false,
-      "dependencies": [
-        "INTEG-002",
-        "PROD-INT-001"
       ],
       "acceptanceCriteria": [
         "Warranty-eligible items identified by category/age",
@@ -832,15 +807,19 @@
       ],
       "status": "todo",
       "readyForSprint": true,
-      "groomedAt": "2026-01-12",
-      "groomingNotes": "Ready for sprint. INTEG-002 and PROD-INT-001 now complete."
+      "passes": false,
+      "dependencies": [
+        "INTEG-002",
+        "PROD-INT-001"
+      ],
+      "groomedAt": "2026-01-12"
     },
     {
       "id": "PROMPT-003",
+      "title": "Seasonal rotation reminders - Spring/fall item rotation prompts",
+      "intent": null,
+      "description": "Ready for sprint. All dependencies satisfied.",
       "category": "workflow",
-      "description": "Seasonal rotation reminders - Spring/fall item rotation prompts",
-      "phase": 5,
-      "useCase": "G5",
       "priority": "could",
       "steps": [
         "Add seasonal tag to items (winter, summer, holiday, all-season)",
@@ -848,11 +827,6 @@
         "Trigger rotation prompt in March/April and September/October",
         "Show items tagged for upcoming season currently in storage",
         "Provide quick action to mark items as 'retrieved'"
-      ],
-      "passes": false,
-      "dependencies": [
-        "C1-001",
-        "DATA-001"
       ],
       "acceptanceCriteria": [
         "Items can be tagged with seasonal attribute (winter/summer/holiday/all-season)",
@@ -868,15 +842,19 @@
       ],
       "status": "todo",
       "readyForSprint": true,
-      "groomedAt": "2026-01-10",
-      "groomingNotes": "Ready for sprint. All dependencies satisfied."
+      "passes": false,
+      "dependencies": [
+        "C1-001",
+        "DATA-001"
+      ],
+      "groomedAt": "2026-01-10"
     },
     {
       "id": "AI-REC-001",
+      "title": "AI declutter recommendations - Suggest items to review for disposal",
+      "intent": null,
+      "description": "NOT READY - Blocked by: J1-001",
       "category": "ai",
-      "description": "AI declutter recommendations - Suggest items to review for disposal",
-      "phase": 5,
-      "useCase": "J1",
       "priority": "could",
       "steps": [
         "Identify items in storage >2 years without access",
@@ -884,11 +862,6 @@
         "Generate declutter suggestions with reasoning",
         "Group suggestions by category or location",
         "Track suggestion acceptance rate for ML improvement"
-      ],
-      "passes": false,
-      "dependencies": [
-        "DATA-009",
-        "J1-001"
       ],
       "acceptanceCriteria": [
         "AI identifies items stored >2 years with no search/view activity",
@@ -904,15 +877,19 @@
       ],
       "status": "todo",
       "readyForSprint": false,
-      "groomedAt": "2026-01-10",
-      "groomingNotes": "NOT READY - Blocked by: J1-001"
+      "passes": false,
+      "dependencies": [
+        "DATA-009",
+        "J1-001"
+      ],
+      "groomedAt": "2026-01-10"
     },
     {
       "id": "CONTAINER-001",
+      "title": "Container capacity tracking - Estimate container fullness",
+      "intent": null,
+      "description": "Ready for sprint. All dependencies satisfied.",
       "category": "data",
-      "description": "Container capacity tracking - Estimate container fullness",
-      "phase": 4,
-      "useCase": "B3",
       "priority": "could",
       "steps": [
         "Add estimated volume/capacity to container model",
@@ -920,11 +897,6 @@
         "Calculate and display fullness percentage",
         "Warn when container near capacity",
         "Suggest alternative containers with space"
-      ],
-      "passes": false,
-      "dependencies": [
-        "B3-001",
-        "B4-001"
       ],
       "acceptanceCriteria": [
         "Container model includes capacity field (small/medium/large/custom)",
@@ -939,15 +911,19 @@
       ],
       "status": "todo",
       "readyForSprint": true,
-      "groomedAt": "2026-01-10",
-      "groomingNotes": "Ready for sprint. All dependencies satisfied."
+      "passes": false,
+      "dependencies": [
+        "B3-001",
+        "B4-001"
+      ],
+      "groomedAt": "2026-01-10"
     },
     {
       "id": "SEC-014",
+      "title": "Implement session token blacklist for logout",
+      "intent": null,
+      "description": "LOW SECURITY: Enables immediate session revocation. M item.",
       "category": "security",
-      "description": "Implement session token blacklist for logout",
-      "phase": 8,
-      "useCase": null,
       "priority": "could",
       "steps": [
         "Create revoked_tokens table or Redis set",
@@ -956,8 +932,6 @@
         "Clean up expired tokens from blacklist periodically",
         "Consider Redis with TTL for automatic cleanup"
       ],
-      "passes": false,
-      "dependencies": [],
       "acceptanceCriteria": [
         "Logout immediately invalidates session token",
         "Revoked tokens cannot be used even before expiry",
@@ -967,15 +941,15 @@
       ],
       "status": "todo",
       "readyForSprint": true,
-      "groomedAt": "2026-01-12",
-      "groomingNotes": "LOW SECURITY: Enables immediate session revocation. M item."
+      "passes": false,
+      "groomedAt": "2026-01-12"
     },
     {
       "id": "SEC-016",
+      "title": "Validate password reset URL environment variable",
+      "intent": null,
+      "description": "LOW SECURITY: Prevents broken reset links. XS item.",
       "category": "security",
-      "description": "Validate password reset URL environment variable",
-      "phase": 8,
-      "useCase": null,
       "priority": "could",
       "steps": [
         "Remove localhost fallback from forgot-password route",
@@ -983,8 +957,6 @@
         "Throw error if NEXTAUTH_URL not set when generating reset links",
         "Allow localhost in development only"
       ],
-      "passes": false,
-      "dependencies": [],
       "acceptanceCriteria": [
         "Password reset fails gracefully if NEXTAUTH_URL not set",
         "No localhost URLs in production reset emails",
@@ -993,15 +965,15 @@
       ],
       "status": "todo",
       "readyForSprint": true,
-      "groomedAt": "2026-01-12",
-      "groomingNotes": "LOW SECURITY: Prevents broken reset links. XS item."
+      "passes": false,
+      "groomedAt": "2026-01-12"
     },
     {
       "id": "SEC-017",
+      "title": "Verify integration API key encryption",
+      "intent": null,
+      "description": "LOW SECURITY: Ensures API keys encrypted at rest. M item.",
       "category": "security",
-      "description": "Verify integration API key encryption",
-      "phase": 8,
-      "useCase": null,
       "priority": "could",
       "steps": [
         "Review integration service for API key storage",
@@ -1010,8 +982,6 @@
         "Store encryption key in environment variable",
         "Add unit tests for encryption/decryption"
       ],
-      "passes": false,
-      "dependencies": [],
       "acceptanceCriteria": [
         "Integration API keys encrypted before database storage",
         "Encryption uses AES-256-GCM or equivalent",
@@ -1021,15 +991,15 @@
       ],
       "status": "todo",
       "readyForSprint": true,
-      "groomedAt": "2026-01-12",
-      "groomingNotes": "LOW SECURITY: Ensures API keys encrypted at rest. M item."
+      "passes": false,
+      "groomedAt": "2026-01-12"
     },
     {
       "id": "TEST-OPT-001",
+      "title": "Delete trivial constant tests that verify enum values",
+      "intent": null,
+      "description": "Quick win. 30 min effort. Tests verify nothing - TypeScript enforces these values.",
       "category": "testing",
-      "description": "Delete trivial constant tests that verify enum values",
-      "phase": 8,
-      "useCase": null,
       "priority": "could",
       "steps": [
         "Remove 'Role Constants' describe block from household.test.ts (lines 9-25)",
@@ -1038,8 +1008,6 @@
         "Delete any tests that just verify enum/const string values",
         "Run test suite to verify no regressions"
       ],
-      "passes": false,
-      "dependencies": [],
       "acceptanceCriteria": [
         "No tests that verify constant string values remain",
         "TypeScript type system continues to enforce enum values",
@@ -1048,15 +1016,15 @@
       ],
       "status": "todo",
       "readyForSprint": true,
-      "groomedAt": "2026-01-12",
-      "groomingNotes": "Quick win. 30 min effort. Tests verify nothing - TypeScript enforces these values."
+      "passes": false,
+      "groomedAt": "2026-01-12"
     },
     {
       "id": "TEST-OPT-002",
+      "title": "Create centralized mock factories for service tests",
+      "intent": null,
+      "description": "High impact. 2h effort. Eliminates ~500 lines of copy-paste mock setup.",
       "category": "testing",
-      "description": "Create centralized mock factories for service tests",
-      "phase": 8,
-      "useCase": null,
       "priority": "should",
       "steps": [
         "Create src/lib/test-utils/mocks/service-mocks.ts",
@@ -1069,8 +1037,6 @@
         "Refactor duplicate-detection.test.ts to use new factories",
         "Update remaining 8+ service test files"
       ],
-      "passes": false,
-      "dependencies": [],
       "acceptanceCriteria": [
         "createMockDb() factory exists and is documented",
         "At least 12 test files use centralized mock factories",
@@ -1080,15 +1046,15 @@
       ],
       "status": "todo",
       "readyForSprint": true,
-      "groomedAt": "2026-01-12",
-      "groomingNotes": "High impact. 2h effort. Eliminates ~500 lines of copy-paste mock setup."
+      "passes": false,
+      "groomedAt": "2026-01-12"
     },
     {
       "id": "TEST-OPT-003",
+      "title": "Fix beforeEach to beforeAll for static mock setup",
+      "intent": null,
+      "description": "Medium impact. 1h effort. Depends on TEST-OPT-002 for mock factories.",
       "category": "testing",
-      "description": "Fix beforeEach to beforeAll for static mock setup",
-      "phase": 8,
-      "useCase": null,
       "priority": "could",
       "steps": [
         "Identify test files rebuilding mocks in beforeEach unnecessarily",
@@ -1097,10 +1063,6 @@
         "Update household.test.ts as reference implementation",
         "Apply pattern to remaining 100+ test files",
         "Verify test isolation still maintained"
-      ],
-      "passes": false,
-      "dependencies": [
-        "TEST-OPT-002"
       ],
       "acceptanceCriteria": [
         "Static mock objects created once per describe block (beforeAll)",
@@ -1111,15 +1073,18 @@
       ],
       "status": "todo",
       "readyForSprint": true,
-      "groomedAt": "2026-01-12",
-      "groomingNotes": "Medium impact. 1h effort. Depends on TEST-OPT-002 for mock factories."
+      "passes": false,
+      "dependencies": [
+        "TEST-OPT-002"
+      ],
+      "groomedAt": "2026-01-12"
     },
     {
       "id": "TEST-OPT-004",
+      "title": "Consolidate redundant permission tests with parameterization",
+      "intent": null,
+      "description": "Medium impact. 2h effort. Reduces ~400 lines of redundant test code.",
       "category": "testing",
-      "description": "Consolidate redundant permission tests with parameterization",
-      "phase": 8,
-      "useCase": null,
       "priority": "could",
       "steps": [
         "Identify repeated permission test patterns in household.test.ts",
@@ -1128,8 +1093,6 @@
         "Remove duplicate test setup between describe blocks",
         "Verify all permission scenarios still covered"
       ],
-      "passes": false,
-      "dependencies": [],
       "acceptanceCriteria": [
         "Permission tests use describe.each or it.each patterns",
         "household.test.ts reduced from 1052 to ~650 lines",
@@ -1139,15 +1102,15 @@
       ],
       "status": "todo",
       "readyForSprint": true,
-      "groomedAt": "2026-01-12",
-      "groomingNotes": "Medium impact. 2h effort. Reduces ~400 lines of redundant test code."
+      "passes": false,
+      "groomedAt": "2026-01-12"
     },
     {
       "id": "TEST-OPT-005",
+      "title": "Extract component test fixtures to shared modules",
+      "intent": null,
+      "description": "Medium impact. 3h effort. Reduces ~500 lines across component tests.",
       "category": "testing",
-      "description": "Extract component test fixtures to shared modules",
-      "phase": 8,
-      "useCase": null,
       "priority": "could",
       "steps": [
         "Create src/lib/test-utils/fixtures/ directory",
@@ -1157,8 +1120,6 @@
         "Create fixtures for other large component tests",
         "Update component tests to import from fixtures"
       ],
-      "passes": false,
-      "dependencies": [],
       "acceptanceCriteria": [
         "Fixtures directory exists with documented exports",
         "LocationPicker.test.tsx reduced by ~90 lines",
@@ -1168,15 +1129,15 @@
       ],
       "status": "todo",
       "readyForSprint": true,
-      "groomedAt": "2026-01-12",
-      "groomingNotes": "Medium impact. 3h effort. Reduces ~500 lines across component tests."
+      "passes": false,
+      "groomedAt": "2026-01-12"
     },
     {
       "id": "TEST-OPT-006",
+      "title": "Unify test directory structure",
+      "intent": null,
+      "description": "Low impact on speed, high impact on maintainability. 1h effort.",
       "category": "testing",
-      "description": "Unify test directory structure",
-      "phase": 8,
-      "useCase": null,
       "priority": "could",
       "steps": [
         "Document standard test directory conventions",
@@ -1186,8 +1147,6 @@
         "Update any import paths affected by moves",
         "Verify CI still finds and runs all tests"
       ],
-      "passes": false,
-      "dependencies": [],
       "acceptanceCriteria": [
         "All unit tests in consistent locations",
         "jest.config.js patterns simplified",
@@ -1197,23 +1156,21 @@
       ],
       "status": "todo",
       "readyForSprint": true,
-      "groomedAt": "2026-01-12",
-      "groomingNotes": "Low impact on speed, high impact on maintainability. 1h effort."
+      "passes": false,
+      "groomedAt": "2026-01-12"
     },
     {
       "id": "FIX-004",
+      "title": "Add HistoryService mock to API test utilities",
+      "intent": null,
+      "description": "Critical. S item. Required for proper API route testing per Truth Over Time principle.",
       "category": "testing",
-      "description": "Add HistoryService mock to API test utilities",
-      "phase": 8,
-      "useCase": null,
       "priority": "should",
       "steps": [
         "Add createMockHistoryService to src/lib/test-utils/api-route.ts",
         "Include logEvent, getItemHistory, getLocationJourney methods",
         "Document usage in test utilities"
       ],
-      "passes": false,
-      "dependencies": [],
       "acceptanceCriteria": [
         "createMockHistoryService factory exists",
         "Mock includes all commonly used HistoryService methods",
@@ -1221,23 +1178,21 @@
       ],
       "status": "todo",
       "readyForSprint": true,
-      "groomedAt": "2026-01-18",
-      "groomingNotes": "Critical. S item. Required for proper API route testing per Truth Over Time principle."
+      "passes": false,
+      "groomedAt": "2026-01-18"
     },
     {
       "id": "FIX-005",
+      "title": "Deduplicate staleness calculation in DataCurrencyService",
+      "intent": null,
+      "description": "Medium priority. S item. Code duplication identified in tech lead review.",
       "category": "refactor",
-      "description": "Deduplicate staleness calculation in DataCurrencyService",
-      "phase": 8,
-      "useCase": null,
       "priority": "could",
       "steps": [
         "Identify duplicate logic in calculateStalenessScore and calculateStalenessScoreFromData",
         "Refactor public method to delegate to private method",
         "Add unit tests to verify behavior unchanged"
       ],
-      "passes": false,
-      "dependencies": [],
       "acceptanceCriteria": [
         "No duplicate staleness calculation logic",
         "Single source of truth for scoring algorithm",
@@ -1245,15 +1200,15 @@
       ],
       "status": "todo",
       "readyForSprint": true,
-      "groomedAt": "2026-01-18",
-      "groomingNotes": "Medium priority. S item. Code duplication identified in tech lead review."
+      "passes": false,
+      "groomedAt": "2026-01-18"
     },
     {
       "id": "FIX-006",
+      "title": "Add error state UI to LocationJourneyTimeline",
+      "intent": null,
+      "description": "Medium priority. S item. Currently silently shows empty state on error.",
       "category": "bugfix",
-      "description": "Add error state UI to LocationJourneyTimeline",
-      "phase": 8,
-      "useCase": null,
       "priority": "could",
       "steps": [
         "Add error state to component state",
@@ -1261,8 +1216,6 @@
         "Add retry button to allow user recovery",
         "Test error rendering"
       ],
-      "passes": false,
-      "dependencies": [],
       "acceptanceCriteria": [
         "Failed fetch shows user-friendly error message",
         "Retry button allows user to reload data",
@@ -1271,15 +1224,15 @@
       ],
       "status": "todo",
       "readyForSprint": true,
-      "groomedAt": "2026-01-18",
-      "groomingNotes": "Medium priority. S item. Currently silently shows empty state on error."
+      "passes": false,
+      "groomedAt": "2026-01-18"
     },
     {
       "id": "FIX-007",
+      "title": "Add SyncService class method tests",
+      "intent": null,
+      "description": "Medium priority. M item. Test coverage gap identified in tech lead review.",
       "category": "testing",
-      "description": "Add SyncService class method tests",
-      "phase": 8,
-      "useCase": null,
       "priority": "could",
       "steps": [
         "Add tests for SyncService.resolveConflict method",
@@ -1287,8 +1240,6 @@
         "Add integration test for sync flow with mock API",
         "Fix misleading test comment on line 73"
       ],
-      "passes": false,
-      "dependencies": [],
       "acceptanceCriteria": [
         "SyncService.resolveConflict has unit tests",
         "Network status transitions tested",
@@ -1297,23 +1248,21 @@
       ],
       "status": "todo",
       "readyForSprint": true,
-      "groomedAt": "2026-01-18",
-      "groomingNotes": "Medium priority. M item. Test coverage gap identified in tech lead review."
+      "passes": false,
+      "groomedAt": "2026-01-18"
     },
     {
       "id": "FIX-008",
+      "title": "Update SyncService conflict resolution documentation",
+      "intent": null,
+      "description": "Low priority. XS item. Documentation inaccuracy found in review.",
       "category": "documentation",
-      "description": "Update SyncService conflict resolution documentation",
-      "phase": 8,
-      "useCase": null,
       "priority": "could",
       "steps": [
         "Update comments claiming 'last-write-wins' to accurately describe user resolution",
         "Document actual conflict handling behavior",
         "Add JSDoc to conflict-related methods"
       ],
-      "passes": false,
-      "dependencies": [],
       "acceptanceCriteria": [
         "Code comments accurately describe conflict resolution approach",
         "No misleading 'last-write-wins' comments",
@@ -1321,15 +1270,15 @@
       ],
       "status": "todo",
       "readyForSprint": true,
-      "groomedAt": "2026-01-18",
-      "groomingNotes": "Low priority. XS item. Documentation inaccuracy found in review."
+      "passes": false,
+      "groomedAt": "2026-01-18"
     },
     {
       "id": "PERF-001",
+      "title": "Optimize duplicate detection to avoid O(n²) complexity",
+      "intent": null,
+      "description": "Architecture concern. L item. Won't scale for power users.",
       "category": "performance",
-      "description": "Optimize duplicate detection to avoid O(n²) complexity",
-      "phase": 8,
-      "useCase": null,
       "priority": "could",
       "steps": [
         "Analyze current O(n²) comparison in detectDuplicates",
@@ -1337,8 +1286,6 @@
         "Consider limiting scope to recent items or specific categories",
         "Add performance benchmarks for large inventories"
       ],
-      "passes": false,
-      "dependencies": [],
       "acceptanceCriteria": [
         "Duplicate detection scales better than O(n²)",
         "Performance acceptable for 10,000+ items",
@@ -1347,15 +1294,15 @@
       ],
       "status": "todo",
       "readyForSprint": true,
-      "groomedAt": "2026-01-18",
-      "groomingNotes": "Architecture concern. L item. Won't scale for power users."
+      "passes": false,
+      "groomedAt": "2026-01-18"
     },
     {
       "id": "FIX-012",
+      "title": "Fix hardcoded colors in OfflineBanner component",
+      "intent": null,
+      "description": "Medium priority. S item. 10+ color violations in sync/offline UI.",
       "category": "bugfix",
-      "description": "Fix hardcoded colors in OfflineBanner component",
-      "phase": 8,
-      "useCase": null,
       "priority": "should",
       "steps": [
         "Replace bg-gray-800/900 with bg-background or bg-card",
@@ -1363,8 +1310,6 @@
         "Update conflict resolution UI colors",
         "Test offline states in dark mode"
       ],
-      "passes": false,
-      "dependencies": [],
       "acceptanceCriteria": [
         "No hardcoded gray color classes (10+ violations)",
         "Offline banner visible in both themes",
@@ -1372,15 +1317,15 @@
       ],
       "status": "todo",
       "readyForSprint": true,
-      "groomedAt": "2026-01-18",
-      "groomingNotes": "Medium priority. S item. 10+ color violations in sync/offline UI."
+      "passes": false,
+      "groomedAt": "2026-01-18"
     },
     {
       "id": "FIX-013",
+      "title": "Fix hardcoded colors in ItemsList component",
+      "intent": null,
+      "description": "Medium priority. S item. Main items list has 11 color violations.",
       "category": "bugfix",
-      "description": "Fix hardcoded colors in ItemsList component",
-      "phase": 8,
-      "useCase": null,
       "priority": "should",
       "steps": [
         "Replace bg-blue-50, border-blue-200 with bg-primary/10, border-primary",
@@ -1388,8 +1333,6 @@
         "Replace bg-gray-50, divide-gray-200 with bg-muted, divide-border",
         "Test list rendering in dark mode"
       ],
-      "passes": false,
-      "dependencies": [],
       "acceptanceCriteria": [
         "No hardcoded color classes (11 violations)",
         "List renders correctly in light mode",
@@ -1398,15 +1341,15 @@
       ],
       "status": "todo",
       "readyForSprint": true,
-      "groomedAt": "2026-01-18",
-      "groomingNotes": "Medium priority. S item. Main items list has 11 color violations."
+      "passes": false,
+      "groomedAt": "2026-01-18"
     },
     {
       "id": "FIX-014",
+      "title": "Add error state UI to ItemsList component",
+      "intent": null,
+      "description": "Medium priority. S item. Uses alert() instead of proper error UI.",
       "category": "bugfix",
-      "description": "Add error state UI to ItemsList component",
-      "phase": 8,
-      "useCase": null,
       "priority": "could",
       "steps": [
         "Add error state to component",
@@ -1414,8 +1357,6 @@
         "Add retry button for failed bulk actions",
         "Style error state with destructive theme colors"
       ],
-      "passes": false,
-      "dependencies": [],
       "acceptanceCriteria": [
         "No browser alert() calls for errors",
         "Error message displayed inline with retry option",
@@ -1424,15 +1365,15 @@
       ],
       "status": "todo",
       "readyForSprint": true,
-      "groomedAt": "2026-01-18",
-      "groomingNotes": "Medium priority. S item. Uses alert() instead of proper error UI."
+      "passes": false,
+      "groomedAt": "2026-01-18"
     },
     {
       "id": "REFACTOR-001",
+      "title": "Extract shared scanner functionality",
+      "intent": null,
+      "description": "Low priority. M item. DRY improvement for scanner components.",
       "category": "refactor",
-      "description": "Extract shared scanner functionality",
-      "phase": 8,
-      "useCase": null,
       "priority": "could",
       "steps": [
         "Create useScannerState hook for status management",
@@ -1441,8 +1382,6 @@
         "Refactor QRScanner, BarcodeScanner, NfcScanner to use shared code",
         "Remove duplicate playSuccessSound implementations"
       ],
-      "passes": false,
-      "dependencies": [],
       "acceptanceCriteria": [
         "Shared hooks extracted and documented",
         "All 3 scanner components use shared code",
@@ -1451,15 +1390,15 @@
       ],
       "status": "todo",
       "readyForSprint": true,
-      "groomedAt": "2026-01-18",
-      "groomingNotes": "Low priority. M item. DRY improvement for scanner components."
+      "passes": false,
+      "groomedAt": "2026-01-18"
     },
     {
       "id": "CONSIST-003",
+      "title": "Fix race condition in ValuationService - wrap in transaction",
+      "intent": null,
+      "description": "CRITICAL. S item. Race condition can cause data inconsistency.",
       "category": "service",
-      "description": "Fix race condition in ValuationService - wrap in transaction",
-      "phase": 8,
-      "useCase": null,
       "priority": "must",
       "steps": [
         "Review ValuationService recordValuation method (lines 26-47)",
@@ -1467,8 +1406,6 @@
         "Handle transaction rollback on failure",
         "Add unit test for concurrent valuation scenario"
       ],
-      "passes": false,
-      "dependencies": [],
       "acceptanceCriteria": [
         "Valuation insert and item update are atomic",
         "Failed insert does not leave item in inconsistent state",
@@ -1477,15 +1414,15 @@
       ],
       "status": "todo",
       "readyForSprint": true,
-      "groomedAt": "2026-01-20",
-      "groomingNotes": "CRITICAL. S item. Race condition can cause data inconsistency."
+      "passes": false,
+      "groomedAt": "2026-01-20"
     },
     {
       "id": "CONSIST-004",
+      "title": "Fix search route duplicate data in response",
+      "intent": null,
+      "description": "HIGH. S item. Response contains duplicate data, inconsistent with API standards.",
       "category": "api",
-      "description": "Fix search route duplicate data in response",
-      "phase": 8,
-      "useCase": null,
       "priority": "should",
       "steps": [
         "Review src/app/api/search/route.ts lines 153-168",
@@ -1493,8 +1430,6 @@
         "Standardize to { data, meta } envelope",
         "Update any frontend code consuming old format"
       ],
-      "passes": false,
-      "dependencies": [],
       "acceptanceCriteria": [
         "Search response uses standard { data, meta } envelope",
         "No duplicate fields in response",
@@ -1503,15 +1438,15 @@
       ],
       "status": "todo",
       "readyForSprint": true,
-      "groomedAt": "2026-01-20",
-      "groomingNotes": "HIGH. S item. Response contains duplicate data, inconsistent with API standards."
+      "passes": false,
+      "groomedAt": "2026-01-20"
     },
     {
       "id": "CONSIST-005",
+      "title": "Add missing CASCADE deletes for userId foreign keys",
+      "intent": null,
+      "description": "HIGH. M item. Missing cascades leave orphaned data on user deletion.",
       "category": "schema",
-      "description": "Add missing CASCADE deletes for userId foreign keys",
-      "phase": 8,
-      "useCase": null,
       "priority": "should",
       "steps": [
         "Add onDelete: 'cascade' to locations.ts:12 userId FK",
@@ -1521,8 +1456,6 @@
         "Run db:push to apply schema changes",
         "Verify cascade behavior with test data"
       ],
-      "passes": false,
-      "dependencies": [],
       "acceptanceCriteria": [
         "All user-owned tables cascade delete when user deleted",
         "No orphaned records after user deletion",
@@ -1531,15 +1464,15 @@
       ],
       "status": "todo",
       "readyForSprint": true,
-      "groomedAt": "2026-01-20",
-      "groomingNotes": "HIGH. M item. Missing cascades leave orphaned data on user deletion."
+      "passes": false,
+      "groomedAt": "2026-01-20"
     },
     {
       "id": "CONSIST-006",
+      "title": "Add missing userId indexes for query performance",
+      "intent": null,
+      "description": "HIGH. S item. Missing indexes slow user-scoped queries.",
       "category": "schema",
-      "description": "Add missing userId indexes for query performance",
-      "phase": 8,
-      "useCase": null,
       "priority": "should",
       "steps": [
         "Add userId index to moving-projects table",
@@ -1547,8 +1480,6 @@
         "Review other tables for missing user query indexes",
         "Run db:push to apply index changes"
       ],
-      "passes": false,
-      "dependencies": [],
       "acceptanceCriteria": [
         "moving_projects has userId index",
         "api_keys has userId index",
@@ -1557,15 +1488,15 @@
       ],
       "status": "todo",
       "readyForSprint": true,
-      "groomedAt": "2026-01-20",
-      "groomingNotes": "HIGH. S item. Missing indexes slow user-scoped queries."
+      "passes": false,
+      "groomedAt": "2026-01-20"
     },
     {
       "id": "CONSIST-007",
+      "title": "Standardize API response envelopes across all endpoints",
+      "intent": null,
+      "description": "HIGH. L item. 12+ endpoints use non-standard response format.",
       "category": "api",
-      "description": "Standardize API response envelopes across all endpoints",
-      "phase": 8,
-      "useCase": null,
       "priority": "should",
       "steps": [
         "Audit all API routes returning { item, message } pattern",
@@ -1574,8 +1505,6 @@
         "Update frontend API calls if needed",
         "Document standard in CLAUDE.md API section"
       ],
-      "passes": false,
-      "dependencies": [],
       "acceptanceCriteria": [
         "All GET endpoints return { data: ... }",
         "All POST/PUT endpoints return { data: ... } or { success, message }",
@@ -1585,15 +1514,15 @@
       ],
       "status": "todo",
       "readyForSprint": true,
-      "groomedAt": "2026-01-20",
-      "groomingNotes": "HIGH. L item. 12+ endpoints use non-standard response format."
+      "passes": false,
+      "groomedAt": "2026-01-20"
     },
     {
       "id": "CONSIST-008",
+      "title": "Standardize service method naming conventions",
+      "intent": null,
+      "description": "HIGH. M item. 15+ inconsistent method names across services.",
       "category": "service",
-      "description": "Standardize service method naming conventions",
-      "phase": 8,
-      "useCase": null,
       "priority": "should",
       "steps": [
         "Document naming convention: get*, create*, update*, delete*",
@@ -1601,8 +1530,6 @@
         "Create migration plan for gradual rename",
         "Update CLAUDE.md with method naming standards"
       ],
-      "passes": false,
-      "dependencies": [],
       "acceptanceCriteria": [
         "Method naming convention documented",
         "New services follow convention",
@@ -1611,15 +1538,15 @@
       ],
       "status": "todo",
       "readyForSprint": true,
-      "groomedAt": "2026-01-20",
-      "groomingNotes": "HIGH. M item. 15+ inconsistent method names across services."
+      "passes": false,
+      "groomedAt": "2026-01-20"
     },
     {
       "id": "CONSIST-009",
+      "title": "Add withErrorHandling to API routes systematically",
+      "intent": null,
+      "description": "HIGH. L item. Many routes lack comprehensive error handling.",
       "category": "api",
-      "description": "Add withErrorHandling to API routes systematically",
-      "phase": 8,
-      "useCase": null,
       "priority": "should",
       "steps": [
         "Audit API routes missing withErrorHandling wrapper",
@@ -1627,8 +1554,6 @@
         "Add wrapper to high-risk routes first",
         "Ensure all errors logged with proper context"
       ],
-      "passes": false,
-      "dependencies": [],
       "acceptanceCriteria": [
         "All API routes use withErrorHandling or withAuth",
         "No unhandled exceptions return generic 500s",
@@ -1637,15 +1562,15 @@
       ],
       "status": "todo",
       "readyForSprint": true,
-      "groomedAt": "2026-01-20",
-      "groomingNotes": "HIGH. L item. Many routes lack comprehensive error handling."
+      "passes": false,
+      "groomedAt": "2026-01-20"
     },
     {
       "id": "CONSIST-010",
+      "title": "Standardize service return types (null vs undefined)",
+      "intent": null,
+      "description": "MEDIUM. M item. Inconsistent null vs undefined confuses callers.",
       "category": "service",
-      "description": "Standardize service return types (null vs undefined)",
-      "phase": 8,
-      "useCase": null,
       "priority": "could",
       "steps": [
         "Document convention: return null for 'not found', undefined for optional",
@@ -1653,8 +1578,6 @@
         "Update services to follow convention",
         "Add TypeScript return type annotations"
       ],
-      "passes": false,
-      "dependencies": [],
       "acceptanceCriteria": [
         "Convention documented: null = not found, undefined = optional/omitted",
         "Services consistently return null for not-found",
@@ -1663,15 +1586,15 @@
       ],
       "status": "todo",
       "readyForSprint": true,
-      "groomedAt": "2026-01-20",
-      "groomingNotes": "MEDIUM. M item. Inconsistent null vs undefined confuses callers."
+      "passes": false,
+      "groomedAt": "2026-01-20"
     },
     {
       "id": "CONSIST-011",
+      "title": "Standardize loading state patterns across components",
+      "intent": null,
+      "description": "MEDIUM. M item. Mixed loading patterns create inconsistent UX.",
       "category": "ui",
-      "description": "Standardize loading state patterns across components",
-      "phase": 8,
-      "useCase": null,
       "priority": "could",
       "steps": [
         "Document loading state convention: Skeleton for lists, Loader2 for actions",
@@ -1679,8 +1602,6 @@
         "Replace text loading with appropriate Skeleton or Loader2",
         "Create shared loading components if needed"
       ],
-      "passes": false,
-      "dependencies": [],
       "acceptanceCriteria": [
         "Loading convention documented",
         "List components use Skeleton",
@@ -1689,15 +1610,15 @@
       ],
       "status": "todo",
       "readyForSprint": true,
-      "groomedAt": "2026-01-20",
-      "groomingNotes": "MEDIUM. M item. Mixed loading patterns create inconsistent UX."
+      "passes": false,
+      "groomedAt": "2026-01-20"
     },
     {
       "id": "CONSIST-012",
+      "title": "Convert default exports to named exports for consistency",
+      "intent": null,
+      "description": "MEDIUM. S item. 5 components use default exports while 95% use named.",
       "category": "ui",
-      "description": "Convert default exports to named exports for consistency",
-      "phase": 8,
-      "useCase": null,
       "priority": "could",
       "steps": [
         "Convert ContainerLabel.tsx default export to named export",
@@ -1707,8 +1628,6 @@
         "Convert OfflineBannerProvider.tsx default export to named export",
         "Update all imports in consuming files"
       ],
-      "passes": false,
-      "dependencies": [],
       "acceptanceCriteria": [
         "All 5 components use named exports",
         "All imports updated to use named imports",
@@ -1717,15 +1636,15 @@
       ],
       "status": "todo",
       "readyForSprint": true,
-      "groomedAt": "2026-01-20",
-      "groomingNotes": "MEDIUM. S item. 5 components use default exports while 95% use named."
+      "passes": false,
+      "groomedAt": "2026-01-20"
     },
     {
       "id": "CONSIST-013",
+      "title": "Standardize numeric precision for confidence scores",
+      "intent": null,
+      "description": "MEDIUM. S item. Mixed numeric precision causes inconsistent comparisons.",
       "category": "schema",
-      "description": "Standardize numeric precision for confidence scores",
-      "phase": 8,
-      "useCase": null,
       "priority": "could",
       "steps": [
         "Document convention: confidence scores use numeric(3,2)",
@@ -1733,8 +1652,6 @@
         "Update product-cache.ts confidence from doublePrecision to numeric(3,2)",
         "Run db:push to apply schema changes"
       ],
-      "passes": false,
-      "dependencies": [],
       "acceptanceCriteria": [
         "All confidence scores use numeric(3,2) type",
         "Consistent precision across all tables",
@@ -1743,15 +1660,15 @@
       ],
       "status": "todo",
       "readyForSprint": true,
-      "groomedAt": "2026-01-20",
-      "groomingNotes": "MEDIUM. S item. Mixed numeric precision causes inconsistent comparisons."
+      "passes": false,
+      "groomedAt": "2026-01-20"
     },
     {
       "id": "CONSIST-014",
+      "title": "Add type imports where missing (import type)",
+      "intent": null,
+      "description": "MEDIUM. S item. Type imports should use import type for clarity.",
       "category": "service",
-      "description": "Add type imports where missing (import type)",
-      "phase": 8,
-      "useCase": null,
       "priority": "could",
       "steps": [
         "Audit services importing Database without 'type' keyword",
@@ -1759,8 +1676,6 @@
         "Search for other type-only imports missing 'type' keyword",
         "Add ESLint rule to enforce import type for type-only imports"
       ],
-      "passes": false,
-      "dependencies": [],
       "acceptanceCriteria": [
         "All type-only imports use 'import type' syntax",
         "No runtime imports of types",
@@ -1769,15 +1684,15 @@
       ],
       "status": "todo",
       "readyForSprint": true,
-      "groomedAt": "2026-01-20",
-      "groomingNotes": "MEDIUM. S item. Type imports should use import type for clarity."
+      "passes": false,
+      "groomedAt": "2026-01-20"
     },
     {
       "id": "CONSIST-015",
+      "title": "Rename undone boolean to isUndone for consistency",
+      "intent": null,
+      "description": "LOW. XS item. All other booleans use is* prefix.",
       "category": "schema",
-      "description": "Rename undone boolean to isUndone for consistency",
-      "phase": 8,
-      "useCase": null,
       "priority": "could",
       "steps": [
         "Rename undone to isUndone in undo-operations.ts:93",
@@ -1785,8 +1700,6 @@
         "Update any API responses including this field",
         "Run db:push to apply schema change"
       ],
-      "passes": false,
-      "dependencies": [],
       "acceptanceCriteria": [
         "Boolean field named isUndone (not undone)",
         "All references updated",
@@ -1795,8 +1708,8 @@
       ],
       "status": "todo",
       "readyForSprint": true,
-      "groomedAt": "2026-01-20",
-      "groomingNotes": "LOW. XS item. All other booleans use is* prefix."
+      "passes": false,
+      "groomedAt": "2026-01-20"
     }
   ]
 }
