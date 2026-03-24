@@ -36,7 +36,9 @@
       "dependencies": [
         "C3-001",
         "I1-001"
-      ]
+      ],
+      "groomedAt": null,
+      "groomingNotes": null
     },
     {
       "id": "WF-015",
@@ -73,7 +75,9 @@
       "dependencies": [
         "WF-014",
         "WF-005"
-      ]
+      ],
+      "groomedAt": null,
+      "groomingNotes": null
     },
     {
       "id": "HEIR-001",
@@ -112,7 +116,9 @@
       "dependencies": [
         "DATA-004",
         "I1-001"
-      ]
+      ],
+      "groomedAt": null,
+      "groomingNotes": null
     },
     {
       "id": "SELL-INT-001",
@@ -151,7 +157,9 @@
       "dependencies": [
         "INTEG-002",
         "J2-001"
-      ]
+      ],
+      "groomedAt": null,
+      "groomingNotes": null
     },
     {
       "id": "SELL-INT-002",
@@ -188,7 +196,9 @@
       "dependencies": [
         "INTEG-002",
         "J2-001"
-      ]
+      ],
+      "groomedAt": null,
+      "groomingNotes": null
     },
     {
       "id": "SELL-INT-005",
@@ -225,7 +235,9 @@
       "dependencies": [
         "INTEG-002",
         "J1-001"
-      ]
+      ],
+      "groomedAt": null,
+      "groomingNotes": null
     },
     {
       "id": "ONBOARD-002",
@@ -258,7 +270,9 @@
       "dependencies": [
         "A1-001",
         "F1-002"
-      ]
+      ],
+      "groomedAt": "2026-03-23",
+      "groomingNotes": "Cleaned up: UX-010 (duplicate) removed, this is the canonical demo mode item. Priority confirmed at should — important for growth/discovery but not core to Phase 1 workflow. Blocked: needs readyForSprint review (complex local storage + migration path)."
     },
     {
       "id": "UX-003",
@@ -285,7 +299,9 @@
         "All code passes TypeScript strict mode"
       ],
       "status": "todo",
-      "readyForSprint": true
+      "readyForSprint": true,
+      "groomedAt": "2026-03-23",
+      "groomingNotes": "Not a duplicate of UX-SIMPLE-002 — these are sequential. UX-SIMPLE-002 changes the dashboard orientation (action-first). UX-003 adds progressive complexity scaling on top of that. Sequence UX-SIMPLE-002 first, then UX-003 to layer in density control."
     },
     {
       "id": "UX-004",
@@ -293,7 +309,7 @@
       "intent": "Setting an item's location is one searchable field, not three cascading dropdowns. Speed and discoverability over structure.",
       "description": "Medium priority. Current 3-dropdown pattern is clunky especially on mobile.",
       "category": "ui",
-      "priority": "should",
+      "priority": "must",
       "steps": [
         "Create LocationPicker component with search input",
         "Show recent locations at top of dropdown",
@@ -313,7 +329,9 @@
         "All code passes TypeScript strict mode"
       ],
       "status": "todo",
-      "readyForSprint": true
+      "readyForSprint": true,
+      "groomedAt": "2026-03-23",
+      "groomingNotes": "Elevating to must. Directly maps to Phase 1 priority: 'smart location memory'. The 3-dropdown cascade is the single most reported friction in item capture. Location picking happens on every add/move action. Ready for sprint."
     },
     {
       "id": "UX-005",
@@ -345,7 +363,9 @@
       "readyForSprint": false,
       "dependencies": [
         "UX-001"
-      ]
+      ],
+      "groomedAt": null,
+      "groomingNotes": null
     },
     {
       "id": "UX-006",
@@ -371,7 +391,9 @@
         "All code passes TypeScript strict mode"
       ],
       "status": "todo",
-      "readyForSprint": true
+      "readyForSprint": true,
+      "groomedAt": null,
+      "groomingNotes": null
     },
     {
       "id": "UX-007",
@@ -398,7 +420,9 @@
         "All code passes TypeScript strict mode"
       ],
       "status": "todo",
-      "readyForSprint": true
+      "readyForSprint": true,
+      "groomedAt": null,
+      "groomingNotes": null
     },
     {
       "id": "UX-008",
@@ -424,7 +448,9 @@
         "All code passes TypeScript strict mode"
       ],
       "status": "todo",
-      "readyForSprint": true
+      "readyForSprint": true,
+      "groomedAt": null,
+      "groomingNotes": null
     },
     {
       "id": "UX-009",
@@ -449,34 +475,9 @@
         "All code passes TypeScript strict mode"
       ],
       "status": "todo",
-      "readyForSprint": true
-    },
-    {
-      "id": "UX-010",
-      "title": "Demo mode - Pre-populated sample inventory for exploration",
-      "intent": "Prospective users experience a realistic inventory demo without creating an account. Try-before-you-buy, zero friction.",
-      "description": "DUPLICATE: Consolidate with ONBOARD-002 (same feature - demo mode). Keep whichever has better AC. Lower priority - nice for marketing but not critical.",
-      "category": "onboarding",
-      "priority": "could",
-      "steps": [
-        "Create seed data set: 2 buildings, 5 rooms, 3 containers, 20 items",
-        "Add 'Try Demo' button on login/signup page",
-        "Demo mode uses local storage (no account required)",
-        "Clear 'Demo Mode' banner shown throughout",
-        "Option to 'Start Fresh' clears demo data",
-        "Option to 'Keep & Sign Up' converts to real account"
-      ],
-      "acceptanceCriteria": [
-        "Demo accessible without creating account",
-        "Sample data represents realistic inventory",
-        "All features functional in demo mode",
-        "Clear indicator that user is in demo mode",
-        "Easy path to create real account",
-        "Demo data isolated from production",
-        "All code passes TypeScript strict mode"
-      ],
-      "status": "todo",
-      "readyForSprint": false
+      "readyForSprint": true,
+      "groomedAt": null,
+      "groomingNotes": null
     },
     {
       "id": "UX-011",
@@ -484,7 +485,7 @@
       "intent": "Insurance readiness and active move status are visible on the dashboard — not buried three nav levels deep.",
       "description": "Medium priority. Insurance and moves are powerful features currently buried in nav.",
       "category": "ui",
-      "priority": "should",
+      "priority": "must",
       "steps": [
         "Add 'Insurance Readiness' card to dashboard",
         "Show coverage gaps count and 'Review' link",
@@ -502,7 +503,9 @@
         "All code passes TypeScript strict mode"
       ],
       "status": "todo",
-      "readyForSprint": true
+      "readyForSprint": true,
+      "groomedAt": "2026-03-23",
+      "groomingNotes": "Elevating to must. Insurance and move features are high-value but invisible to users. An assistant proactively surfaces what's relevant — this is that. Pairs with UX-SIMPLE-002 as part of the dashboard transformation. Ready for sprint."
     },
     {
       "id": "UX-012",
@@ -527,7 +530,9 @@
         "All code passes TypeScript strict mode"
       ],
       "status": "todo",
-      "readyForSprint": true
+      "readyForSprint": true,
+      "groomedAt": null,
+      "groomingNotes": null
     },
     {
       "id": "AI-CAP-004",
@@ -553,7 +558,9 @@
         "Batch voice commands work for 3+ items"
       ],
       "status": "todo",
-      "readyForSprint": true
+      "readyForSprint": true,
+      "groomedAt": "2026-03-23",
+      "groomingNotes": "Priority confirmed at should. Phase 2 explicit item: 'voice capture'. Ready for sprint. Do not pull forward to must until Phase 1 (UX-SIMPLE-002, TMPL-001, UX-004) is delivered — voice capture on a confusing dashboard amplifies nothing."
     },
     {
       "id": "AI-CAP-005",
@@ -579,7 +586,9 @@
         "Works with photos of paper and digital receipts"
       ],
       "status": "todo",
-      "readyForSprint": false
+      "readyForSprint": false,
+      "groomedAt": null,
+      "groomingNotes": null
     },
     {
       "id": "AI-FIND-002",
@@ -603,7 +612,9 @@
         "Response time <3 seconds"
       ],
       "status": "todo",
-      "readyForSprint": false
+      "readyForSprint": false,
+      "groomedAt": null,
+      "groomingNotes": null
     },
     {
       "id": "AI-ASSIST-002",
@@ -628,7 +639,9 @@
         "Frequency configurable (weekly/monthly/off)"
       ],
       "status": "todo",
-      "readyForSprint": false
+      "readyForSprint": false,
+      "groomedAt": null,
+      "groomingNotes": null
     },
     {
       "id": "AI-MOVE-001",
@@ -655,7 +668,9 @@
         "Arrival verification confirms all items present"
       ],
       "status": "todo",
-      "readyForSprint": false
+      "readyForSprint": false,
+      "groomedAt": null,
+      "groomingNotes": null
     },
     {
       "id": "AI-INS-001",
@@ -681,7 +696,9 @@
         "Export insurance report when ready"
       ],
       "status": "todo",
-      "readyForSprint": true
+      "readyForSprint": true,
+      "groomedAt": null,
+      "groomingNotes": null
     },
     {
       "id": "AI-VERIFY-001",
@@ -707,7 +724,9 @@
         "Batch mode for quick room sweeps"
       ],
       "status": "todo",
-      "readyForSprint": false
+      "readyForSprint": false,
+      "groomedAt": null,
+      "groomingNotes": null
     },
     {
       "id": "AI-ENRICH-001",
@@ -733,7 +752,9 @@
         "Enrichment progress visible in settings"
       ],
       "status": "todo",
-      "readyForSprint": false
+      "readyForSprint": false,
+      "groomedAt": null,
+      "groomingNotes": null
     },
     {
       "id": "UX-SIMPLE-002",
@@ -741,7 +762,7 @@
       "intent": "The dashboard drives action: what to do next, not charts about what you have. New users must immediately understand their first step.",
       "description": "Medium-high priority. Dashboard should drive action, not display data.",
       "category": "ux-simplification",
-      "priority": "should",
+      "priority": "must",
       "steps": [
         "Redesign dashboard around actions, not stats",
         "Primary: 'Add item' button (huge, prominent)",
@@ -759,7 +780,9 @@
         "New users understand what to do immediately"
       ],
       "status": "todo",
-      "readyForSprint": true
+      "readyForSprint": true,
+      "groomedAt": "2026-03-23",
+      "groomingNotes": "Elevating to must. This IS the strategic vision: transform from a data display tool into an action-driving assistant. Ready for sprint. Sequence as the first UX delivery — all other dashboard items build on top of this foundation."
     },
     {
       "id": "AS-002-P3",
@@ -790,7 +813,9 @@
       "readyForSprint": false,
       "dependencies": [
         "AS-002-P2"
-      ]
+      ],
+      "groomedAt": null,
+      "groomingNotes": null
     },
     {
       "id": "AS-002-P4",
@@ -819,7 +844,9 @@
       "readyForSprint": false,
       "dependencies": [
         "AS-002-P3"
-      ]
+      ],
+      "groomedAt": null,
+      "groomingNotes": null
     },
     {
       "id": "UX-022",
@@ -845,7 +872,9 @@
         "All code passes TypeScript strict mode"
       ],
       "status": "todo",
-      "readyForSprint": true
+      "readyForSprint": true,
+      "groomedAt": null,
+      "groomingNotes": null
     },
     {
       "id": "UX-023",
@@ -874,7 +903,9 @@
       "readyForSprint": false,
       "dependencies": [
         "UX-021"
-      ]
+      ],
+      "groomedAt": null,
+      "groomingNotes": null
     },
     {
       "id": "F4-001",
@@ -902,7 +933,9 @@
       "readyForSprint": false,
       "dependencies": [
         "F3-001"
-      ]
+      ],
+      "groomedAt": null,
+      "groomingNotes": null
     },
     {
       "id": "F5-001",
@@ -932,7 +965,9 @@
       "readyForSprint": false,
       "dependencies": [
         "F3-001"
-      ]
+      ],
+      "groomedAt": null,
+      "groomingNotes": null
     },
     {
       "id": "F6-001",
@@ -960,7 +995,9 @@
       "readyForSprint": false,
       "dependencies": [
         "F5-001"
-      ]
+      ],
+      "groomedAt": null,
+      "groomingNotes": null
     },
     {
       "id": "G3-001",
@@ -989,7 +1026,9 @@
       "readyForSprint": false,
       "dependencies": [
         "G2-001"
-      ]
+      ],
+      "groomedAt": null,
+      "groomingNotes": null
     },
     {
       "id": "G4-001",
@@ -1019,7 +1058,9 @@
       "readyForSprint": false,
       "dependencies": [
         "G2-001"
-      ]
+      ],
+      "groomedAt": null,
+      "groomingNotes": null
     },
     {
       "id": "H2-001",
@@ -1047,7 +1088,9 @@
       "readyForSprint": false,
       "dependencies": [
         "H1-001"
-      ]
+      ],
+      "groomedAt": null,
+      "groomingNotes": null
     },
     {
       "id": "I1-001",
@@ -1076,7 +1119,9 @@
       "readyForSprint": false,
       "dependencies": [
         "H1-001"
-      ]
+      ],
+      "groomedAt": null,
+      "groomingNotes": null
     },
     {
       "id": "J1-001",
@@ -1101,7 +1146,9 @@
         "Unit test coverage meets minimum 80%"
       ],
       "status": "todo",
-      "readyForSprint": true
+      "readyForSprint": true,
+      "groomedAt": "2026-03-23",
+      "groomingNotes": "Priority confirmed at should. High user value — decluttering is a primary motivation for inventory apps. Ready for sprint. Natural gateway to SELL-INT-001/002 and donation workflows downstream. Consider sequencing before those integration items."
     },
     {
       "id": "J2-001",
@@ -1129,7 +1176,9 @@
       "readyForSprint": false,
       "dependencies": [
         "J1-001"
-      ]
+      ],
+      "groomedAt": null,
+      "groomingNotes": null
     },
     {
       "id": "J3-001",
@@ -1157,7 +1206,9 @@
       "readyForSprint": false,
       "dependencies": [
         "J2-001"
-      ]
+      ],
+      "groomedAt": null,
+      "groomingNotes": null
     },
     {
       "id": "J4-001",
@@ -1182,7 +1233,9 @@
         "Unit test coverage meets minimum 80%"
       ],
       "status": "todo",
-      "readyForSprint": true
+      "readyForSprint": true,
+      "groomedAt": null,
+      "groomingNotes": null
     },
     {
       "id": "TMPL-001",
@@ -1190,7 +1243,7 @@
       "intent": "New users get a curated item checklist matching their life stage to jumpstart their inventory. A blank slate is a dead end.",
       "description": "New feature - cohort-based inventory templates to guide item creation.",
       "category": "ai",
-      "priority": "should",
+      "priority": "must",
       "steps": [
         "Design template schema (name, cohort, items[], categories)",
         "Create template data structure in database",
@@ -1982,7 +2035,9 @@
             }
           ]
         }
-      }
+      },
+      "groomedAt": "2026-03-23",
+      "groomingNotes": "Elevating to must. Directly named in Phase 1 strategic priorities. A blank slate is a dead end — templates are the primary solution to new-user activation. Ready for sprint."
     },
     {
       "id": "TMPL-002",
@@ -2010,7 +2065,9 @@
       "readyForSprint": false,
       "dependencies": [
         "TMPL-001"
-      ]
+      ],
+      "groomedAt": null,
+      "groomingNotes": null
     },
     {
       "id": "TMPL-003",
@@ -2039,7 +2096,9 @@
       "dependencies": [
         "TMPL-001",
         "TMPL-002"
-      ]
+      ],
+      "groomedAt": null,
+      "groomingNotes": null
     },
     {
       "id": "TMPL-004",
@@ -2066,14 +2125,16 @@
       "readyForSprint": false,
       "dependencies": [
         "TMPL-003"
-      ]
+      ],
+      "groomedAt": null,
+      "groomingNotes": null
     },
     {
       "id": "OPS-001",
       "title": "OPS: Document GCP deployment architecture and runbook",
       "intent": "A new team member can understand, deploy, debug, and operate the full GCP stack from documentation alone. Tribal knowledge is a liability.",
       "category": "operations",
-      "priority": "should",
+      "priority": "could",
       "steps": [
         "Document full GCP architecture: Cloud Run, GCE VM (PgBouncer + Redis + Cloud SQL Proxy), Cloud SQL, VPC connector",
         "Document networking: VPC connector (10.8.0.0/28), firewall rules (tcp:6432, tcp:6379), private IP connectivity",
@@ -2092,6 +2153,35 @@
         "Runbook for common operational tasks (restart workers, check logs, rollback)",
         "Secret rotation procedure documented",
         "New team member can understand and debug the deployment from docs alone"
+      ],
+      "status": "todo",
+      "readyForSprint": false,
+      "groomedAt": "2026-03-23",
+      "groomingNotes": "Demoting to could. Zero direct user value — this is internal operational documentation. Important eventually (bus factor, new team members), but it does not belong at should priority alongside user-facing features. Promote when team size grows."
+    },
+    {
+      "id": "UX-010",
+      "title": "Demo mode - Pre-populated sample inventory for exploration",
+      "intent": "Prospective users experience a realistic inventory demo without creating an account. Try-before-you-buy, zero friction.",
+      "description": "DUPLICATE: Consolidate with ONBOARD-002 (same feature - demo mode). Keep whichever has better AC. Lower priority - nice for marketing but not critical.",
+      "category": "onboarding",
+      "priority": "could",
+      "steps": [
+        "Create seed data set: 2 buildings, 5 rooms, 3 containers, 20 items",
+        "Add 'Try Demo' button on login/signup page",
+        "Demo mode uses local storage (no account required)",
+        "Clear 'Demo Mode' banner shown throughout",
+        "Option to 'Start Fresh' clears demo data",
+        "Option to 'Keep & Sign Up' converts to real account"
+      ],
+      "acceptanceCriteria": [
+        "Demo accessible without creating account",
+        "Sample data represents realistic inventory",
+        "All features functional in demo mode",
+        "Clear indicator that user is in demo mode",
+        "Easy path to create real account",
+        "Demo data isolated from production",
+        "All code passes TypeScript strict mode"
       ],
       "status": "todo",
       "readyForSprint": false

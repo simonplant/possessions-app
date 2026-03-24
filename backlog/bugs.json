@@ -38,7 +38,8 @@
         "B1-003",
         "B8-001"
       ],
-      "groomedAt": "2026-01-10"
+      "groomedAt": "2026-01-10",
+      "groomingNotes": null
     },
     {
       "id": "E4-003",
@@ -75,7 +76,8 @@
       "dependencies": [
         "E4-002"
       ],
-      "groomedAt": "2026-01-12"
+      "groomedAt": "2026-01-12",
+      "groomingNotes": null
     },
     {
       "id": "HW-007",
@@ -114,7 +116,8 @@
         "HW-002",
         "WF-009"
       ],
-      "groomedAt": "2026-01-12"
+      "groomedAt": "2026-01-12",
+      "groomingNotes": null
     },
     {
       "id": "G5-001",
@@ -126,7 +129,7 @@
       "steps": [
         "Create seasonal rotation project type",
         "Identify items tagged as seasonal",
-        "Guide swap: storage → home, home → storage",
+        "Guide swap: storage \u2192 home, home \u2192 storage",
         "Update locations in batch",
         "Track rotation history",
         "Prompt at season changes (spring/fall)"
@@ -134,7 +137,7 @@
       "acceptanceCriteria": [
         "Seasonal rotation project type available",
         "Items with 'seasonal' tag identified for rotation",
-        "Workflow guides swap: storage → home, home → storage",
+        "Workflow guides swap: storage \u2192 home, home \u2192 storage",
         "Batch location updates execute for all items in rotation",
         "Rotation history tracks swap dates",
         "Reminder suggests rotation at season changes",
@@ -153,7 +156,8 @@
         "WF-009",
         "C2-001"
       ],
-      "groomedAt": "2026-01-17"
+      "groomedAt": "2026-01-17",
+      "groomingNotes": null
     },
     {
       "id": "H4-001",
@@ -191,7 +195,8 @@
       "dependencies": [
         "B5-001"
       ],
-      "groomedAt": "2026-01-17"
+      "groomedAt": "2026-01-17",
+      "groomingNotes": null
     },
     {
       "id": "AI-005",
@@ -230,7 +235,8 @@
         "AI-003",
         "DATA-001"
       ],
-      "groomedAt": "2026-01-10"
+      "groomedAt": "2026-01-10",
+      "groomingNotes": null
     },
     {
       "id": "INT-006",
@@ -268,7 +274,8 @@
       "dependencies": [
         "INT-001"
       ],
-      "groomedAt": "2026-01-12"
+      "groomedAt": "2026-01-12",
+      "groomingNotes": null
     },
     {
       "id": "WF-017",
@@ -306,7 +313,8 @@
       "dependencies": [
         "DATA-002"
       ],
-      "groomedAt": "2026-01-10"
+      "groomedAt": "2026-01-10",
+      "groomingNotes": null
     },
     {
       "id": "MOV-INT-004",
@@ -345,7 +353,8 @@
         "INTEG-002",
         "WF-002"
       ],
-      "groomedAt": "2026-01-12"
+      "groomedAt": "2026-01-12",
+      "groomingNotes": null
     },
     {
       "id": "MOV-INT-006",
@@ -383,7 +392,8 @@
       "dependencies": [
         "WF-001"
       ],
-      "groomedAt": "2026-01-10"
+      "groomedAt": "2026-01-10",
+      "groomingNotes": null
     },
     {
       "id": "MOV-INT-007",
@@ -422,7 +432,8 @@
         "INTEG-002",
         "WF-001"
       ],
-      "groomedAt": "2026-01-12"
+      "groomedAt": "2026-01-12",
+      "groomingNotes": null
     },
     {
       "id": "STOR-INT-002",
@@ -461,7 +472,8 @@
         "INTEG-002",
         "WF-009"
       ],
-      "groomedAt": "2026-01-12"
+      "groomedAt": "2026-01-12",
+      "groomingNotes": null
     },
     {
       "id": "STOR-INT-003",
@@ -499,7 +511,8 @@
       "dependencies": [
         "INTEG-002"
       ],
-      "groomedAt": "2026-01-12"
+      "groomedAt": "2026-01-12",
+      "groomingNotes": null
     },
     {
       "id": "INS-INT-002",
@@ -538,7 +551,8 @@
         "INS-INT-001",
         "H3-001"
       ],
-      "groomedAt": "2026-01-10"
+      "groomedAt": "2026-01-10",
+      "groomingNotes": null
     },
     {
       "id": "INS-INT-003",
@@ -577,7 +591,8 @@
         "INTEG-002",
         "H4-001"
       ],
-      "groomedAt": "2026-01-10"
+      "groomedAt": "2026-01-10",
+      "groomingNotes": null
     },
     {
       "id": "SELL-INT-003",
@@ -588,9 +603,9 @@
       "priority": "could",
       "steps": [
         "Match items to appropriate platform by category",
-        "Clothing → Poshmark, ThredUp",
-        "Furniture → Chairish, Apartment Therapy",
-        "Luxury → 1stDibs, The RealReal",
+        "Clothing \u2192 Poshmark, ThredUp",
+        "Furniture \u2192 Chairish, Apartment Therapy",
+        "Luxury \u2192 1stDibs, The RealReal",
         "Generate platform-specific listings",
         "Deep link to consignment/listing"
       ],
@@ -617,7 +632,8 @@
         "J2-001",
         "C1-001"
       ],
-      "groomedAt": "2026-01-10"
+      "groomedAt": "2026-01-10",
+      "groomingNotes": null
     },
     {
       "id": "SELL-INT-004",
@@ -658,7 +674,8 @@
         "INTEG-002",
         "J2-001"
       ],
-      "groomedAt": "2026-01-10"
+      "groomedAt": "2026-01-10",
+      "groomingNotes": null
     },
     {
       "id": "SELL-INT-006",
@@ -697,7 +714,8 @@
         "INTEG-002",
         "J1-001"
       ],
-      "groomedAt": "2026-01-10"
+      "groomedAt": "2026-01-10",
+      "groomingNotes": null
     },
     {
       "id": "PROD-INT-003",
@@ -735,7 +753,8 @@
       "dependencies": [
         "PROD-INT-002"
       ],
-      "groomedAt": "2026-01-10"
+      "groomedAt": "2026-01-10",
+      "groomingNotes": null
     },
     {
       "id": "PROD-INT-004",
@@ -773,7 +792,8 @@
       "dependencies": [
         "PROD-INT-001"
       ],
-      "groomedAt": "2026-01-12"
+      "groomedAt": "2026-01-12",
+      "groomingNotes": null
     },
     {
       "id": "PROD-INT-005",
@@ -812,7 +832,8 @@
         "INTEG-002",
         "PROD-INT-001"
       ],
-      "groomedAt": "2026-01-12"
+      "groomedAt": "2026-01-12",
+      "groomingNotes": null
     },
     {
       "id": "PROMPT-003",
@@ -847,7 +868,8 @@
         "C1-001",
         "DATA-001"
       ],
-      "groomedAt": "2026-01-10"
+      "groomedAt": "2026-01-10",
+      "groomingNotes": null
     },
     {
       "id": "AI-REC-001",
@@ -882,7 +904,8 @@
         "DATA-009",
         "J1-001"
       ],
-      "groomedAt": "2026-01-10"
+      "groomedAt": "2026-01-10",
+      "groomingNotes": null
     },
     {
       "id": "CONTAINER-001",
@@ -916,7 +939,8 @@
         "B3-001",
         "B4-001"
       ],
-      "groomedAt": "2026-01-10"
+      "groomedAt": "2026-01-10",
+      "groomingNotes": null
     },
     {
       "id": "SEC-014",
@@ -942,7 +966,8 @@
       "status": "todo",
       "readyForSprint": true,
       "passes": false,
-      "groomedAt": "2026-01-12"
+      "groomedAt": "2026-01-12",
+      "groomingNotes": null
     },
     {
       "id": "SEC-016",
@@ -966,7 +991,8 @@
       "status": "todo",
       "readyForSprint": true,
       "passes": false,
-      "groomedAt": "2026-01-12"
+      "groomedAt": "2026-01-12",
+      "groomingNotes": null
     },
     {
       "id": "SEC-017",
@@ -992,7 +1018,8 @@
       "status": "todo",
       "readyForSprint": true,
       "passes": false,
-      "groomedAt": "2026-01-12"
+      "groomedAt": "2026-01-12",
+      "groomingNotes": null
     },
     {
       "id": "TEST-OPT-001",
@@ -1017,7 +1044,8 @@
       "status": "todo",
       "readyForSprint": true,
       "passes": false,
-      "groomedAt": "2026-01-12"
+      "groomedAt": "2026-01-12",
+      "groomingNotes": null
     },
     {
       "id": "TEST-OPT-002",
@@ -1047,7 +1075,8 @@
       "status": "todo",
       "readyForSprint": true,
       "passes": false,
-      "groomedAt": "2026-01-12"
+      "groomedAt": "2026-01-12",
+      "groomingNotes": null
     },
     {
       "id": "TEST-OPT-003",
@@ -1077,7 +1106,8 @@
       "dependencies": [
         "TEST-OPT-002"
       ],
-      "groomedAt": "2026-01-12"
+      "groomedAt": "2026-01-12",
+      "groomingNotes": null
     },
     {
       "id": "TEST-OPT-004",
@@ -1103,7 +1133,8 @@
       "status": "todo",
       "readyForSprint": true,
       "passes": false,
-      "groomedAt": "2026-01-12"
+      "groomedAt": "2026-01-12",
+      "groomingNotes": null
     },
     {
       "id": "TEST-OPT-005",
@@ -1130,7 +1161,8 @@
       "status": "todo",
       "readyForSprint": true,
       "passes": false,
-      "groomedAt": "2026-01-12"
+      "groomedAt": "2026-01-12",
+      "groomingNotes": null
     },
     {
       "id": "TEST-OPT-006",
@@ -1157,7 +1189,8 @@
       "status": "todo",
       "readyForSprint": true,
       "passes": false,
-      "groomedAt": "2026-01-12"
+      "groomedAt": "2026-01-12",
+      "groomingNotes": null
     },
     {
       "id": "FIX-004",
@@ -1179,7 +1212,8 @@
       "status": "todo",
       "readyForSprint": true,
       "passes": false,
-      "groomedAt": "2026-01-18"
+      "groomedAt": "2026-01-18",
+      "groomingNotes": null
     },
     {
       "id": "FIX-005",
@@ -1201,7 +1235,8 @@
       "status": "todo",
       "readyForSprint": true,
       "passes": false,
-      "groomedAt": "2026-01-18"
+      "groomedAt": "2026-01-18",
+      "groomingNotes": null
     },
     {
       "id": "FIX-006",
@@ -1225,7 +1260,8 @@
       "status": "todo",
       "readyForSprint": true,
       "passes": false,
-      "groomedAt": "2026-01-18"
+      "groomedAt": "2026-01-18",
+      "groomingNotes": null
     },
     {
       "id": "FIX-007",
@@ -1249,7 +1285,8 @@
       "status": "todo",
       "readyForSprint": true,
       "passes": false,
-      "groomedAt": "2026-01-18"
+      "groomedAt": "2026-01-18",
+      "groomingNotes": null
     },
     {
       "id": "FIX-008",
@@ -1271,23 +1308,24 @@
       "status": "todo",
       "readyForSprint": true,
       "passes": false,
-      "groomedAt": "2026-01-18"
+      "groomedAt": "2026-01-18",
+      "groomingNotes": null
     },
     {
       "id": "PERF-001",
-      "title": "Optimize duplicate detection to avoid O(n²) complexity",
+      "title": "Optimize duplicate detection to avoid O(n\u00b2) complexity",
       "intent": null,
       "description": "Architecture concern. L item. Won't scale for power users.",
       "category": "performance",
       "priority": "could",
       "steps": [
-        "Analyze current O(n²) comparison in detectDuplicates",
+        "Analyze current O(n\u00b2) comparison in detectDuplicates",
         "Implement indexing or hash-based comparison",
         "Consider limiting scope to recent items or specific categories",
         "Add performance benchmarks for large inventories"
       ],
       "acceptanceCriteria": [
-        "Duplicate detection scales better than O(n²)",
+        "Duplicate detection scales better than O(n\u00b2)",
         "Performance acceptable for 10,000+ items",
         "Accuracy not compromised by optimization",
         "Benchmark test documents performance characteristics"
@@ -1295,7 +1333,8 @@
       "status": "todo",
       "readyForSprint": true,
       "passes": false,
-      "groomedAt": "2026-01-18"
+      "groomedAt": "2026-01-18",
+      "groomingNotes": null
     },
     {
       "id": "FIX-012",
@@ -1318,7 +1357,8 @@
       "status": "todo",
       "readyForSprint": true,
       "passes": false,
-      "groomedAt": "2026-01-18"
+      "groomedAt": "2026-01-18",
+      "groomingNotes": null
     },
     {
       "id": "FIX-013",
@@ -1342,7 +1382,8 @@
       "status": "todo",
       "readyForSprint": true,
       "passes": false,
-      "groomedAt": "2026-01-18"
+      "groomedAt": "2026-01-18",
+      "groomingNotes": null
     },
     {
       "id": "FIX-014",
@@ -1366,7 +1407,8 @@
       "status": "todo",
       "readyForSprint": true,
       "passes": false,
-      "groomedAt": "2026-01-18"
+      "groomedAt": "2026-01-18",
+      "groomingNotes": null
     },
     {
       "id": "REFACTOR-001",
@@ -1391,7 +1433,8 @@
       "status": "todo",
       "readyForSprint": true,
       "passes": false,
-      "groomedAt": "2026-01-18"
+      "groomedAt": "2026-01-18",
+      "groomingNotes": null
     },
     {
       "id": "CONSIST-003",
@@ -1415,7 +1458,8 @@
       "status": "todo",
       "readyForSprint": true,
       "passes": false,
-      "groomedAt": "2026-01-20"
+      "groomedAt": "2026-01-20",
+      "groomingNotes": null
     },
     {
       "id": "CONSIST-004",
@@ -1439,7 +1483,8 @@
       "status": "todo",
       "readyForSprint": true,
       "passes": false,
-      "groomedAt": "2026-01-20"
+      "groomedAt": "2026-01-20",
+      "groomingNotes": null
     },
     {
       "id": "CONSIST-005",
@@ -1465,7 +1510,8 @@
       "status": "todo",
       "readyForSprint": true,
       "passes": false,
-      "groomedAt": "2026-01-20"
+      "groomedAt": "2026-01-20",
+      "groomingNotes": null
     },
     {
       "id": "CONSIST-006",
@@ -1489,7 +1535,8 @@
       "status": "todo",
       "readyForSprint": true,
       "passes": false,
-      "groomedAt": "2026-01-20"
+      "groomedAt": "2026-01-20",
+      "groomingNotes": null
     },
     {
       "id": "CONSIST-007",
@@ -1515,7 +1562,8 @@
       "status": "todo",
       "readyForSprint": true,
       "passes": false,
-      "groomedAt": "2026-01-20"
+      "groomedAt": "2026-01-20",
+      "groomingNotes": null
     },
     {
       "id": "CONSIST-008",
@@ -1539,7 +1587,8 @@
       "status": "todo",
       "readyForSprint": true,
       "passes": false,
-      "groomedAt": "2026-01-20"
+      "groomedAt": "2026-01-20",
+      "groomingNotes": null
     },
     {
       "id": "CONSIST-009",
@@ -1563,7 +1612,8 @@
       "status": "todo",
       "readyForSprint": true,
       "passes": false,
-      "groomedAt": "2026-01-20"
+      "groomedAt": "2026-01-20",
+      "groomingNotes": null
     },
     {
       "id": "CONSIST-010",
@@ -1587,7 +1637,8 @@
       "status": "todo",
       "readyForSprint": true,
       "passes": false,
-      "groomedAt": "2026-01-20"
+      "groomedAt": "2026-01-20",
+      "groomingNotes": null
     },
     {
       "id": "CONSIST-011",
@@ -1611,7 +1662,8 @@
       "status": "todo",
       "readyForSprint": true,
       "passes": false,
-      "groomedAt": "2026-01-20"
+      "groomedAt": "2026-01-20",
+      "groomingNotes": null
     },
     {
       "id": "CONSIST-012",
@@ -1637,7 +1689,8 @@
       "status": "todo",
       "readyForSprint": true,
       "passes": false,
-      "groomedAt": "2026-01-20"
+      "groomedAt": "2026-01-20",
+      "groomingNotes": null
     },
     {
       "id": "CONSIST-013",
@@ -1661,7 +1714,8 @@
       "status": "todo",
       "readyForSprint": true,
       "passes": false,
-      "groomedAt": "2026-01-20"
+      "groomedAt": "2026-01-20",
+      "groomingNotes": null
     },
     {
       "id": "CONSIST-014",
@@ -1685,7 +1739,8 @@
       "status": "todo",
       "readyForSprint": true,
       "passes": false,
-      "groomedAt": "2026-01-20"
+      "groomedAt": "2026-01-20",
+      "groomingNotes": null
     },
     {
       "id": "CONSIST-015",
@@ -1709,7 +1764,272 @@
       "status": "todo",
       "readyForSprint": true,
       "passes": false,
-      "groomedAt": "2026-01-20"
+      "groomedAt": "2026-01-20",
+      "groomingNotes": null
+    },
+    {
+      "id": "STUB-001",
+      "title": "LocationSuggestionService uses in-memory caches instead of Redis/DB",
+      "intent": null,
+      "description": "Location suggestion learning (corrections, recent locations) uses in-memory Maps that reset on every deploy. Data lost on server restart. Should persist to Redis or database.",
+      "category": "ai",
+      "priority": "should",
+      "steps": [
+        "Move recentLocationsCache from in-memory Map to Redis in src/services/location-suggestion/index.ts",
+        "Move correctionsCache from in-memory Map to database table",
+        "Update recordItemLocation() to persist to Redis",
+        "Update recordCorrection() to persist to database",
+        "Update getAccuracyStats() to query persistent store",
+        "Add TTL/expiry for Redis cache entries"
+      ],
+      "acceptanceCriteria": [
+        "Location suggestions persist across server restarts",
+        "User corrections survive deployments",
+        "Accuracy stats reflect historical data, not just current session",
+        "Redis unavailability degrades gracefully (empty suggestions, not errors)",
+        "Unit tests mock Redis/DB layer",
+        "All code passes TypeScript strict mode without errors"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "passes": false,
+      "groomedAt": "2026-03-23",
+      "groomingNotes": "HIGH priority. Core AI learning feature is effectively non-functional in production \u2014 suggestions don't improve over time because corrections are lost on deploy."
+    },
+    {
+      "id": "STUB-002",
+      "title": "DuplicateDetectionService photo similarity returns 0 (placeholder)",
+      "intent": null,
+      "description": "calculatePhotoSimilarity() in src/services/duplicate-detection/index.ts always returns 0. The includePhotoSimilarity option exists but does nothing. Needs perceptual hashing or CLIP embeddings.",
+      "category": "ai",
+      "priority": "could",
+      "steps": [
+        "Choose image comparison approach (pHash, CLIP embeddings, or image fingerprinting)",
+        "Implement calculatePhotoSimilarity() with real comparison logic",
+        "Store image hashes/embeddings at upload time for efficiency",
+        "Integrate photo similarity score into overall duplicate confidence",
+        "Add weight tuning for photo vs text similarity"
+      ],
+      "acceptanceCriteria": [
+        "Photo similarity returns meaningful scores (0-1) for item pairs",
+        "Photos of the same item score > 0.7",
+        "Photos of different items score < 0.3",
+        "Performance acceptable for batch duplicate scans",
+        "Graceful fallback when photos unavailable",
+        "Unit tests with sample image pairs"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "passes": false,
+      "groomedAt": "2026-03-23",
+      "groomingNotes": "MEDIUM. Duplicate detection works via text similarity but misses visually identical items with different names."
+    },
+    {
+      "id": "STUB-003",
+      "title": "Tile tracker service is entirely mocked \u2014 no real API integration",
+      "intent": null,
+      "description": "TileService in src/services/tile/index.ts uses a mock client that returns empty arrays and hardcoded values. OAuth flow, device fetching, ring, and lost mode are all fake. createMockClient() is the only client ever used.",
+      "category": "integration",
+      "priority": "could",
+      "steps": [
+        "Register for Tile developer API access",
+        "Implement real OAuth token exchange in exchangeOAuthCode()",
+        "Store encrypted OAuth tokens in database",
+        "Implement token refresh logic",
+        "Replace createMockClient() with real Tile SDK client in getTileClient()",
+        "Implement real getDevices(), getDevice(), ringDevice(), setLostMode()",
+        "Add proper token revocation in unlinkAccount()"
+      ],
+      "acceptanceCriteria": [
+        "OAuth flow completes with real Tile API",
+        "Devices list shows actual Tile trackers",
+        "Ring device triggers real Tile ring",
+        "Lost mode activates on real Tile network",
+        "Tokens stored encrypted and refresh automatically",
+        "Mock client only used when TILE_API_KEY not configured",
+        "All code passes TypeScript strict mode without errors"
+      ],
+      "status": "todo",
+      "readyForSprint": false,
+      "passes": false,
+      "groomedAt": "2026-03-23",
+      "groomingNotes": "Blocked on Tile developer API access. Entire service is non-functional. TrackerBatteryService also depends on this."
+    },
+    {
+      "id": "STUB-004",
+      "title": "Home insurance quote service returns mock data instead of real provider APIs",
+      "intent": null,
+      "description": "HomeInsuranceQuoteService generateMockQuote() returns fake premiums, ratings, and availability. No real integration with Lemonade, State Farm, Progressive, or Allstate APIs.",
+      "category": "integration",
+      "priority": "could",
+      "steps": [
+        "Research and register for insurance quote aggregator APIs",
+        "Implement real quote request for at least one provider",
+        "Replace generateMockQuote() with real API calls in executeWithRetry()",
+        "Handle real provider availability and error responses",
+        "Replace Math.random() ratings with real provider ratings",
+        "Add provider API key configuration to env"
+      ],
+      "acceptanceCriteria": [
+        "At least one provider returns real quotes",
+        "Mock fallback available when API keys not configured",
+        "Real provider ratings and availability shown",
+        "API errors handled gracefully with user-friendly messages",
+        "Rate limiting respects provider API limits"
+      ],
+      "status": "todo",
+      "readyForSprint": false,
+      "passes": false,
+      "groomedAt": "2026-03-23",
+      "groomingNotes": "Blocked on provider API partnerships. Same pattern applies to STUB-005, STUB-006, STUB-007, STUB-008."
+    },
+    {
+      "id": "STUB-005",
+      "title": "Truck rental quote service returns mock data instead of real provider APIs",
+      "intent": null,
+      "description": "TruckRentalQuoteService generateMockQuote() returns fake pricing with hardcoded estimatedMiles=150, Math.random() availability. No real U-Haul, Penske, or Budget API integration.",
+      "category": "integration",
+      "priority": "could",
+      "steps": [
+        "Research truck rental provider APIs (U-Haul, Penske, Budget)",
+        "Implement real quote requests for at least one provider",
+        "Replace generateMockQuote() and hardcoded mileage estimate",
+        "Handle real availability and pricing",
+        "Add provider API key configuration to env"
+      ],
+      "acceptanceCriteria": [
+        "At least one provider returns real truck rental quotes",
+        "Real mileage calculation based on origin/destination",
+        "Mock fallback when API keys not configured",
+        "API errors handled gracefully"
+      ],
+      "status": "todo",
+      "readyForSprint": false,
+      "passes": false,
+      "groomedAt": "2026-03-23",
+      "groomingNotes": "Blocked on provider API partnerships. See STUB-004 for shared pattern."
+    },
+    {
+      "id": "STUB-006",
+      "title": "Moving insurance quote service returns mock data instead of real APIs",
+      "intent": null,
+      "description": "MovingInsuranceService generateMockQuote() returns fake quotes. estimateTransitDays() uses oversimplified mock logic. No real moving insurance provider integration.",
+      "category": "integration",
+      "priority": "could",
+      "steps": [
+        "Research moving insurance provider APIs",
+        "Implement real quote generation",
+        "Replace mock transit day estimation with real distance-based calculation",
+        "Add provider API key configuration to env"
+      ],
+      "acceptanceCriteria": [
+        "At least one provider returns real moving insurance quotes",
+        "Transit day estimates based on real distance data",
+        "Mock fallback when API keys not configured",
+        "API errors handled gracefully"
+      ],
+      "status": "todo",
+      "readyForSprint": false,
+      "passes": false,
+      "groomedAt": "2026-03-23",
+      "groomingNotes": "Blocked on provider API partnerships. See STUB-004 for shared pattern."
+    },
+    {
+      "id": "STUB-007",
+      "title": "Moving labor quote service returns mock data instead of real APIs",
+      "intent": null,
+      "description": "MovingLaborService generateMockQuote() returns fake pricing with Math.random() availability. No real HireAHelper or similar API integration.",
+      "category": "integration",
+      "priority": "could",
+      "steps": [
+        "Research moving labor provider APIs",
+        "Implement real quote requests",
+        "Replace generateMockQuote() with real API calls",
+        "Add provider API key configuration to env"
+      ],
+      "acceptanceCriteria": [
+        "At least one provider returns real labor quotes",
+        "Mock fallback when API keys not configured",
+        "API errors handled gracefully"
+      ],
+      "status": "todo",
+      "readyForSprint": false,
+      "passes": false,
+      "groomedAt": "2026-03-23",
+      "groomingNotes": "Blocked on provider API partnerships. See STUB-004 for shared pattern."
+    },
+    {
+      "id": "STUB-008",
+      "title": "Trade-in quote service returns mock data instead of real APIs",
+      "intent": null,
+      "description": "TradeInService generateMockQuote() returns fake trade-in values with Math.random() promotional bonuses. No real Decluttr, Gazelle, or similar API integration.",
+      "category": "integration",
+      "priority": "could",
+      "steps": [
+        "Research trade-in provider APIs (Decluttr, Gazelle, Apple Trade In)",
+        "Implement real quote requests",
+        "Replace generateMockQuote() with real API calls",
+        "Add provider API key configuration to env"
+      ],
+      "acceptanceCriteria": [
+        "At least one provider returns real trade-in values",
+        "Mock fallback when API keys not configured",
+        "API errors handled gracefully"
+      ],
+      "status": "todo",
+      "readyForSprint": false,
+      "passes": false,
+      "groomedAt": "2026-03-23",
+      "groomingNotes": "Blocked on provider API partnerships. See STUB-004 for shared pattern."
+    },
+    {
+      "id": "STUB-009",
+      "title": "Storage finder service returns mock facility data",
+      "intent": null,
+      "description": "StorageFinderService generateMockFacilities() returns fake storage facility data. No real SpareFoot, SelfStorage.com, or similar API integration.",
+      "category": "integration",
+      "priority": "could",
+      "steps": [
+        "Research storage facility finder APIs",
+        "Implement real facility lookup by location",
+        "Replace generateMockFacilities() with real API calls",
+        "Add provider API key configuration to env"
+      ],
+      "acceptanceCriteria": [
+        "Facility search returns real nearby storage units",
+        "Mock fallback when API keys not configured",
+        "API errors handled gracefully"
+      ],
+      "status": "todo",
+      "readyForSprint": false,
+      "passes": false,
+      "groomedAt": "2026-03-23",
+      "groomingNotes": "Blocked on provider API partnerships. See STUB-004 for shared pattern."
+    },
+    {
+      "id": "STUB-010",
+      "title": "Marketplace services have placeholder analytics and affiliate tracking",
+      "intent": null,
+      "description": "PrinterMarketplaceService and TrackerMarketplaceService have placeholder analytics sections and mock conversion tracking (only log warnings). Affiliate URLs defined but unused.",
+      "category": "integration",
+      "priority": "could",
+      "steps": [
+        "Implement real conversion tracking in trackConversion() for both services",
+        "Connect affiliate URL templates to actual affiliate networks",
+        "Implement analytics recording for marketplace clicks and purchases",
+        "Add affiliate network API key configuration"
+      ],
+      "acceptanceCriteria": [
+        "Conversions recorded to analytics service, not just logged",
+        "Affiliate links include proper tracking parameters",
+        "Analytics data queryable for marketplace performance",
+        "Graceful fallback when analytics unavailable"
+      ],
+      "status": "todo",
+      "readyForSprint": false,
+      "passes": false,
+      "groomedAt": "2026-03-23",
+      "groomingNotes": "Low priority. Requires affiliate network partnerships. Revenue feature."
     }
   ]
 }

@@ -1,3 +1,7 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
 # Claude Code Guide - Possessions App
 
 **Project**: Personal inventory management with AI-powered features
@@ -179,11 +183,24 @@ npm run lint && npm run type-check && npm run format && npm run build
 ### Testing
 
 ```bash
-npm run test         # ~4800 tests in ~6 seconds (no DB required)
-npm run test:watch   # Watch mode
+npm run test                           # ~4800 tests in ~6 seconds (no DB required)
+npm run test:watch                     # Watch mode
+npx jest path/to/file.test.ts          # Run a single test file
+npx jest --testPathPattern="items"     # Run tests matching a pattern
+npx jest -t "should create item"       # Run tests matching a name
 ```
 
-Test locations: `src/components/__tests__/`, `src/services/**/__tests__/`, `src/app/api/**/__tests__/`, `src/lib/__tests__/`
+Tests use Jest with `node` test environment. No database required — all tests mock the DB layer.
+
+**Gotcha**: `jest.setup.js` suppresses all console output. Use `--silent=false` if you need to debug with `console.log`.
+
+Test locations: `src/components/__tests__/`, `src/services/__tests__/unit/`, `src/app/**/__tests__/`, `src/lib/__tests__/`, `src/hooks/__tests__/`
+
+**Test utilities** (`src/lib/test-utils/`): Use these instead of writing your own mocks.
+- Pre-defined UUIDs: `TEST_USER_ID`, `TEST_ITEM_ID`, `TEST_LOCATION_ID`, etc.
+- Request factories: `createMockRequest()`, `createGetRequest()`, `createPostRequest()`, etc.
+- AI mocks: `mockClaudeVisionResponse()`, `mockClaudeChatResponse()`, `mockAnthropicSdk()`
+- Session mock: `mockSession()` with 24-hour expiration
 
 ### Git
 
@@ -280,6 +297,12 @@ export const GET = withAuth(async (req, session) => {
 });
 ```
 
+**Middleware composition**: `withAuthAndRateLimit(config, handler)` applies rate limiting **before** auth to prevent auth bypass.
+
+**Two ownership strategies**:
+- `verifyOwnership()` — returns 404 for both missing and unauthorized (security by obscurity, use by default)
+- `verifyOwnershipExplicit()` — returns 404 for missing, 403 for unauthorized
+
 ---
 
 ## Feature Flags
@@ -348,6 +371,15 @@ logError(error, {
 | `critical` | System-wide issues               |
 
 Error boundaries: `src/app/(app)/error.tsx`, `src/app/global-error.tsx`
+
+---
+
+## Gotchas
+
+- **Build-time DB mock**: `src/db/client.ts` returns a no-op mock when `DATABASE_URL` is missing (during `next build`). Code that imports DB at module level won't fail at build time but won't execute queries either.
+- **`SKIP_ENV_VALIDATION=true`**: Required for CI builds — without it, `next build` fails due to missing env vars.
+- **AI model IDs**: Centralized in `src/lib/ai-models.ts`. Don't hardcode model strings elsewhere.
+- **PgBouncer**: DB client uses `prepare: false` for compatibility with transaction pooling mode.
 
 ---
 
