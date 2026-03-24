@@ -46,11 +46,10 @@ android
 capacitor.config.ts
 
 # Planning/docs (not needed in container)
-plan
+backlog
 scripts
 
 # CI/CD and infrastructure (not needed in container)
-terraform
 .github
 .aishore
 

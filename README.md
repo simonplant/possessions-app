@@ -190,15 +190,7 @@ npm run build        # Production build
 
 ### aiShore (AI Sprint Runner)
 
-Automated development with AI agents:
-
-```bash
-./.aishore/bin/aishore.sh              # Run 1 sprint
-./.aishore/bin/aishore.sh --auto-commit 5   # Run 5 sprints with auto-commit
-./.aishore/bin/groom.sh                # Prepare backlog items
-```
-
-See [.aishore/README.md](./.aishore/README.md) for details.
+Automated development with AI agents. Run `.aishore/aishore help` for usage.
 
 ---
 
@@ -214,7 +206,7 @@ src/
 
 .gcp/              # GCP configuration (Redis, workers service, Cloud Run)
 scripts/           # Infrastructure setup scripts (GCP, Redis, DNS)
-.aishore/          # AI sprint orchestration
+backlog/           # Sprint backlog, bugs, and definitions
 docs/              # Product and architecture documentation
 ```
 

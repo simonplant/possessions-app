@@ -34,9 +34,6 @@ yarn-error.log*
 # env files (can opt-in for committing if needed)
 .env*
 
-# vercel
-.vercel
-
 # typescript
 *.tsbuildinfo
 next-env.d.ts
@@ -51,10 +48,3 @@ coverage/
 
 # GCP credentials (never commit!)
 .gcp/*.json
-
-# aishore runtime files
-.aishore/data/logs/
-.aishore/data/status/result.json
-.aishore/data/status/.item_source
-.aishore/data/status/.aishore.lock
-.aishore/data/status/backlog-snapshot/
