@@ -2185,6 +2185,360 @@
       ],
       "status": "todo",
       "readyForSprint": false
+    },
+    {
+      "id": "INTEG-TILE-001",
+      "title": "Tile OAuth - Real token exchange and device sync",
+      "intent": "Tile tracker integration actually works end-to-end. Users can link their Tile account and see real device data instead of mock responses.",
+      "description": "TileService currently has a mock OAuth flow, mock API client, and returns empty/fake data. Needs real Tile API integration with token exchange, secure storage, and device sync.",
+      "category": "integration",
+      "priority": "should",
+      "steps": [
+        "Implement real OAuth code exchange with Tile API",
+        "Store encrypted tokens in database per user",
+        "Initialize TileApiClient with real tokens",
+        "Implement real getDevices(), getDevice(), ringDevice(), setLostMode()",
+        "Add token refresh logic",
+        "Add account unlinking with token revocation"
+      ],
+      "acceptanceCriteria": [
+        "OAuth flow exchanges code for real tokens",
+        "Tokens stored encrypted in database",
+        "getDevices returns real Tile device list",
+        "ringDevice triggers actual ring on device",
+        "setLostMode enables real lost mode",
+        "Token refresh handles expiration gracefully",
+        "Unlinking revokes tokens with Tile API",
+        "Unit test coverage meets minimum 80% for new code",
+        "All code passes TypeScript strict mode without errors"
+      ],
+      "status": "todo",
+      "readyForSprint": false,
+      "groomedAt": "2026-03-24",
+      "groomingNotes": "Stub identified in code scan. src/services/tile/index.ts has complete mock client. Requires Tile API partner agreement and credentials."
+    },
+    {
+      "id": "INTEG-TRUCK-001",
+      "title": "Truck rental quotes - Real provider API integration",
+      "intent": "Users get real truck rental quotes from U-Haul, Penske, Budget instead of mock data.",
+      "description": "TruckRentalQuoteService.fetchProviderQuote() calls generateMockQuote() instead of real APIs. Infrastructure (DB, routes, UI) is complete.",
+      "category": "integration",
+      "priority": "could",
+      "steps": [
+        "Integrate U-Haul API for real quotes",
+        "Integrate Penske API for real quotes",
+        "Integrate Budget API for real quotes",
+        "Replace generateMockQuote with real API calls",
+        "Add API key management and rate limiting",
+        "Add quote caching to reduce API calls"
+      ],
+      "acceptanceCriteria": [
+        "Real quotes returned from at least one provider",
+        "Mock quote generation removed or used only as fallback",
+        "API failures handled with user-friendly messages",
+        "Rate limits respected with backoff strategy",
+        "All code passes TypeScript strict mode without errors"
+      ],
+      "status": "todo",
+      "readyForSprint": false,
+      "groomedAt": "2026-03-24",
+      "groomingNotes": "Growth integration stub. src/services/truck-rental-quote/index.ts:323. Requires provider API agreements. P3 - post-MVP."
+    },
+    {
+      "id": "INTEG-MOVER-001",
+      "title": "Full-service mover quotes - Real provider API integration",
+      "intent": "Users get real moving company quotes instead of mock data.",
+      "description": "FullserviceMoverQuoteService.fetchProviderQuotes() calls generateMockQuotes() instead of real APIs. Infrastructure complete.",
+      "category": "integration",
+      "priority": "could",
+      "steps": [
+        "Integrate moving company APIs for real quotes",
+        "Replace generateMockQuotes with real API calls",
+        "Add provider credential management",
+        "Add quote comparison and caching"
+      ],
+      "acceptanceCriteria": [
+        "Real quotes returned from at least one provider",
+        "Mock generation removed or used only as fallback",
+        "API failures handled gracefully",
+        "All code passes TypeScript strict mode without errors"
+      ],
+      "status": "todo",
+      "readyForSprint": false,
+      "groomedAt": "2026-03-24",
+      "groomingNotes": "Growth integration stub. src/services/fullservice-mover-quote/index.ts:473. P3 - post-MVP."
+    },
+    {
+      "id": "INTEG-MOVINS-001",
+      "title": "Moving insurance quotes - Real provider API integration",
+      "intent": "Users get real moving insurance quotes instead of mock data.",
+      "description": "MovingInsuranceService.fetchProviderQuote() calls generateMockQuote() instead of real APIs. Infrastructure complete.",
+      "category": "integration",
+      "priority": "could",
+      "steps": [
+        "Integrate insurance provider APIs",
+        "Replace generateMockQuote with real API calls",
+        "Add provider credential management",
+        "Add quote caching"
+      ],
+      "acceptanceCriteria": [
+        "Real quotes returned from at least one provider",
+        "Mock generation removed or used only as fallback",
+        "API failures handled gracefully",
+        "All code passes TypeScript strict mode without errors"
+      ],
+      "status": "todo",
+      "readyForSprint": false,
+      "groomedAt": "2026-03-24",
+      "groomingNotes": "Growth integration stub. src/services/moving-insurance/index.ts:429. P3 - post-MVP."
+    },
+    {
+      "id": "INTEG-LABOR-001",
+      "title": "Moving labor quotes - Real provider API (HireAHelper)",
+      "intent": "Users get real moving labor quotes instead of mock data.",
+      "description": "MovingLaborService.fetchProviderQuote() calls generateMockQuote() instead of real APIs. Infrastructure complete.",
+      "category": "integration",
+      "priority": "could",
+      "steps": [
+        "Integrate HireAHelper API for real quotes",
+        "Replace generateMockQuote with real API calls",
+        "Add provider credential management",
+        "Add quote caching"
+      ],
+      "acceptanceCriteria": [
+        "Real quotes returned from at least one provider",
+        "Mock generation removed or used only as fallback",
+        "API failures handled gracefully",
+        "All code passes TypeScript strict mode without errors"
+      ],
+      "status": "todo",
+      "readyForSprint": false,
+      "groomedAt": "2026-03-24",
+      "groomingNotes": "Growth integration stub. src/services/moving-labor/index.ts:420. P3 - post-MVP."
+    },
+    {
+      "id": "INTEG-HOMEINS-001",
+      "title": "Home insurance quotes - Real provider API integration",
+      "intent": "Users get real home insurance quotes instead of mock data.",
+      "description": "HomeInsuranceQuoteService.fetchProviderQuote() calls generateMockQuote() instead of real APIs. Infrastructure complete.",
+      "category": "integration",
+      "priority": "could",
+      "steps": [
+        "Integrate insurance provider APIs",
+        "Replace generateMockQuote with real API calls",
+        "Add provider credential management",
+        "Add quote caching"
+      ],
+      "acceptanceCriteria": [
+        "Real quotes returned from at least one provider",
+        "Mock generation removed or used only as fallback",
+        "API failures handled gracefully",
+        "All code passes TypeScript strict mode without errors"
+      ],
+      "status": "todo",
+      "readyForSprint": false,
+      "groomedAt": "2026-03-24",
+      "groomingNotes": "Growth integration stub. src/services/home-insurance-quote/index.ts:462. P3 - post-MVP."
+    },
+    {
+      "id": "INTEG-STORAGE-001",
+      "title": "Storage finder - Real facility API integration",
+      "intent": "Users find real storage facilities instead of mock data.",
+      "description": "StorageFinderService.fetchProviderFacilities() calls generateMockFacilities() instead of real APIs. Infrastructure complete.",
+      "category": "integration",
+      "priority": "could",
+      "steps": [
+        "Integrate SpareFoot or similar API",
+        "Replace generateMockFacilities with real API calls",
+        "Add provider credential management",
+        "Add facility caching"
+      ],
+      "acceptanceCriteria": [
+        "Real facilities returned from at least one provider",
+        "Mock generation removed or used only as fallback",
+        "API failures handled gracefully",
+        "All code passes TypeScript strict mode without errors"
+      ],
+      "status": "todo",
+      "readyForSprint": false,
+      "groomedAt": "2026-03-24",
+      "groomingNotes": "Growth integration stub. src/services/storage-finder/index.ts:447. P3 - post-MVP."
+    },
+    {
+      "id": "INTEG-TRADE-001",
+      "title": "Trade-in quotes - Real provider API (Decluttr, etc.)",
+      "intent": "Users get real trade-in quotes instead of mock data.",
+      "description": "TradeInService.fetchProviderQuote() calls generateMockQuote() instead of real APIs. Infrastructure complete.",
+      "category": "integration",
+      "priority": "could",
+      "steps": [
+        "Integrate Decluttr or similar API",
+        "Replace generateMockQuote with real API calls",
+        "Add provider credential management",
+        "Add quote caching"
+      ],
+      "acceptanceCriteria": [
+        "Real quotes returned from at least one provider",
+        "Mock generation removed or used only as fallback",
+        "API failures handled gracefully",
+        "All code passes TypeScript strict mode without errors"
+      ],
+      "status": "todo",
+      "readyForSprint": false,
+      "groomedAt": "2026-03-24",
+      "groomingNotes": "Growth integration stub. src/services/trade-in/index.ts:420. P3 - post-MVP."
+    },
+    {
+      "id": "AI-PHOTO-001",
+      "title": "Photo similarity for duplicate detection (pHash/CLIP)",
+      "intent": "Duplicate detection uses visual similarity, not just text matching. Two photos of the same item should flag as duplicate even with different names.",
+      "description": "DuplicateDetectionService.calculatePhotoSimilarity() always returns 0. Documented as placeholder for perceptual hashing, CLIP embeddings, or image fingerprinting.",
+      "category": "ai",
+      "priority": "should",
+      "steps": [
+        "Choose approach: pHash, CLIP embeddings, or image fingerprinting",
+        "Implement image feature extraction on photo upload",
+        "Store image hashes/embeddings in database",
+        "Implement similarity comparison in calculatePhotoSimilarity()",
+        "Tune threshold for duplicate flagging",
+        "Add to duplicate detection pipeline"
+      ],
+      "acceptanceCriteria": [
+        "calculatePhotoSimilarity returns meaningful scores",
+        "Two photos of the same item score > 0.7",
+        "Different items score < 0.3",
+        "Performance: comparison completes in < 100ms",
+        "Image features computed on upload (not on comparison)",
+        "Unit test coverage meets minimum 80% for new code",
+        "All code passes TypeScript strict mode without errors"
+      ],
+      "status": "todo",
+      "readyForSprint": false,
+      "groomedAt": "2026-03-24",
+      "groomingNotes": "Stub identified in code scan. src/services/duplicate-detection/index.ts:373. includePhotoSimilarity option exists but is non-functional."
+    },
+    {
+      "id": "INFRA-CACHE-001",
+      "title": "Migrate location suggestion caches to Redis",
+      "intent": "Location suggestion caches survive server restarts and work across instances. In-memory Maps don't scale.",
+      "description": "LocationSuggestionService uses in-memory Maps for recentLocationsCache and correctionsCache. Comments say 'would use Redis in production'.",
+      "category": "infrastructure",
+      "priority": "should",
+      "steps": [
+        "Replace recentLocationsCache Map with Redis hash",
+        "Replace correctionsCache Map with database table",
+        "Add TTL for cache entries",
+        "Add cache warming on service startup"
+      ],
+      "acceptanceCriteria": [
+        "Caches persist across server restarts",
+        "Multi-instance deployment shares cache state",
+        "Cache entries expire with configurable TTL",
+        "Performance: cache reads complete in < 5ms",
+        "All code passes TypeScript strict mode without errors"
+      ],
+      "status": "todo",
+      "readyForSprint": true,
+      "groomedAt": "2026-03-24",
+      "groomingNotes": "Stub identified in code scan. src/services/location-suggestion/index.ts:63-67. Small scope, Redis already in stack."
+    },
+    {
+      "id": "INTEG-BATTERY-001",
+      "title": "Tile battery polling via cloud API",
+      "intent": "Battery levels for Tile trackers update automatically from the cloud, not just from BLE scans.",
+      "description": "TrackerBatteryService.pollTileBattery() is a placeholder. Needs to connect to TileService for cloud API battery status.",
+      "category": "integration",
+      "priority": "should",
+      "steps": [
+        "Implement pollTileBattery() using TileService",
+        "Fetch battery status from Tile cloud API",
+        "Update tracker battery records in database",
+        "Schedule periodic polling"
+      ],
+      "acceptanceCriteria": [
+        "Battery levels fetched from Tile cloud API",
+        "Battery records updated in database",
+        "Polling runs on configurable schedule",
+        "Handles API failures gracefully",
+        "All code passes TypeScript strict mode without errors"
+      ],
+      "status": "todo",
+      "readyForSprint": false,
+      "dependencies": ["INTEG-TILE-001"],
+      "groomedAt": "2026-03-24",
+      "groomingNotes": "Stub identified in code scan. src/services/tracker-battery/index.ts:490. Blocked by INTEG-TILE-001 (needs real Tile API)."
+    },
+    {
+      "id": "INTEG-AFFILIATE-001",
+      "title": "Real affiliate IDs for printer marketplace",
+      "intent": "Printer marketplace links use real affiliate tracking IDs to generate revenue.",
+      "description": "PrinterMarketplaceService has placeholder affiliate IDs. Needs real partner affiliate program enrollment and ID configuration.",
+      "category": "integration",
+      "priority": "could",
+      "steps": [
+        "Enroll in Brother affiliate program",
+        "Enroll in DYMO affiliate program",
+        "Configure real affiliate IDs via environment variables",
+        "Replace placeholder IDs in service"
+      ],
+      "acceptanceCriteria": [
+        "Affiliate links use real tracking IDs",
+        "IDs configured via environment variables",
+        "Click tracking works with real affiliate networks",
+        "All code passes TypeScript strict mode without errors"
+      ],
+      "status": "todo",
+      "readyForSprint": false,
+      "groomedAt": "2026-03-24",
+      "groomingNotes": "Stub identified in code scan. src/services/printer-marketplace/index.ts:102,112. Requires business agreements."
+    },
+    {
+      "id": "DATA-SIRI-001",
+      "title": "Dynamic Siri shortcut templates from database",
+      "intent": "Siri shortcut templates are data-driven and can be updated without code deploys.",
+      "description": "SiriShortcutsService.getAvailableTemplates() returns a hardcoded static array. Should query database for templates.",
+      "category": "data",
+      "priority": "could",
+      "steps": [
+        "Create shortcut_templates database table",
+        "Seed with current hardcoded templates",
+        "Update getAvailableTemplates() to query database",
+        "Add admin endpoint to manage templates"
+      ],
+      "acceptanceCriteria": [
+        "Templates loaded from database",
+        "Existing hardcoded templates migrated to DB",
+        "Templates can be added/updated without code deploy",
+        "All code passes TypeScript strict mode without errors"
+      ],
+      "status": "todo",
+      "readyForSprint": false,
+      "groomedAt": "2026-03-24",
+      "groomingNotes": "Stub identified in code scan. src/services/siri-shortcuts/index.ts:560. Low priority - hardcoded list works fine for now."
+    },
+    {
+      "id": "INTEG-PRINT-ANALYTICS-001",
+      "title": "Printer marketplace analytics implementation",
+      "intent": "Track printer marketplace engagement to measure conversion and optimize recommendations.",
+      "description": "PrinterMarketplaceService analytics section is marked as 'placeholder for future'. Needs real analytics tracking.",
+      "category": "integration",
+      "priority": "could",
+      "steps": [
+        "Define analytics events for marketplace interactions",
+        "Implement event tracking in analytics placeholder",
+        "Add analytics dashboard for marketplace metrics",
+        "Track click-through and conversion rates"
+      ],
+      "acceptanceCriteria": [
+        "Marketplace views, clicks, and conversions tracked",
+        "Analytics data queryable for reporting",
+        "Dashboard shows key marketplace metrics",
+        "All code passes TypeScript strict mode without errors"
+      ],
+      "status": "todo",
+      "readyForSprint": false,
+      "groomedAt": "2026-03-24",
+      "groomingNotes": "Stub identified in code scan. src/services/printer-marketplace/index.ts:771. Low priority - nice to have for optimization."
     }
   ]
 }

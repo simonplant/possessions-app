@@ -189,13 +189,18 @@ Return ONLY a valid JSON array of items, no markdown, no explanation:
       const content = firstBlock.text;
 
       // Try to extract JSON from response (may be wrapped in markdown)
-      const jsonMatch = content.match(/\[[\s\S]*\]/);
-      if (!jsonMatch) {
-        logWarning('No JSON array found in vision response', { componentName: 'VisionService', metadata: { contentLength: content.length } });
+      // First try array format, then single object format
+      const arrayMatch = content.match(/\[[\s\S]*\]/);
+      const objectMatch = !arrayMatch ? content.match(/\{[\s\S]*\}/) : null;
+
+      if (!arrayMatch && !objectMatch) {
+        logWarning('No JSON found in vision response', { componentName: 'VisionService', metadata: { contentLength: content.length } });
         return [];
       }
 
-      const parsed = JSON.parse(jsonMatch[0]);
+      const parsed = arrayMatch
+        ? JSON.parse(arrayMatch[0])
+        : [JSON.parse(objectMatch![0])];
 
       // Validate and normalize the data
       // eslint-disable-next-line @typescript-eslint/no-explicit-any

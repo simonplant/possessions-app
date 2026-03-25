@@ -292,8 +292,8 @@ export function BatchCaptureMode({
           throw new Error('Failed to analyze image');
         }
 
-        const data = await response.json();
-        const item = data.items?.[0];
+        const result = await response.json();
+        const item = result.data?.[0];
 
         // Update photo with AI result
         setPhotos((prev) =>

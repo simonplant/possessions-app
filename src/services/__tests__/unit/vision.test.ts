@@ -722,7 +722,7 @@ describe('VisionService', () => {
 
         expect(result).toEqual([]);
         expect(logWarning).toHaveBeenCalledWith(
-          'No JSON array found in vision response',
+          'No JSON found in vision response',
           expect.objectContaining({
             componentName: 'VisionService',
           })
@@ -870,8 +870,7 @@ describe('VisionService', () => {
     });
 
     describe('single object response handling', () => {
-      it('should handle single object JSON response wrapped in array pattern', async () => {
-        // The extractStructuredData looks for array pattern, so single object won't match
+      it('should parse single object JSON response from quickItemCapture', async () => {
         const singleObjectResponse: Anthropic.Message = {
           ...mockSuccessResponse,
           content: [
@@ -882,8 +881,11 @@ describe('VisionService', () => {
 
         const result = await service.quickItemCapture(validBase64Image);
 
-        // extractStructuredData expects array, so this should return null
-        expect(result).toBeNull();
+        expect(result).not.toBeNull();
+        expect(result!.name).toBe('Single Item');
+        expect(result!.category).toBe('misc');
+        expect(result!.estimatedValue).toBe(50);
+        expect(result!.confidence).toBe(0.9);
       });
     });
   });

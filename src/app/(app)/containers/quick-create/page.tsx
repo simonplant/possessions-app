@@ -135,8 +135,8 @@ export default function QuickCreateContainerPage() {
         throw new Error('Failed to analyze image');
       }
 
-      const data = await response.json();
-      const items = data.items || [];
+      const result = await response.json();
+      const items = result.data || [];
 
       // API timing tracked in server-side metrics
 
