@@ -70,4 +70,4 @@ docs/            product, architecture, MCP, website brief
 
 ## License
 
-Proprietary. See [LICENSE](./LICENSE).
+MIT. See [LICENSE](./LICENSE).
