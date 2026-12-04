@@ -3,21 +3,20 @@
  *
  * This file starts all BullMQ workers to process background jobs.
  * Run this as a separate process: npm run workers
- *
- * Includes HTTP health endpoint for Cloud Run health checks (port 8080)
+ * Health endpoint: GET /health on HEALTH_PORT (default 8080)
  */
 
 import * as dotenv from 'dotenv';
 dotenv.config({ path: '.env.local' });
 
 import { createServer } from 'http';
-import { visionWorker, itemWorker } from './lib/queue/workers';
+import { visionWorker, itemWorker, photoWorker } from './lib/queue/workers';
+
+const workers = { vision: visionWorker, item: itemWorker, photo: photoWorker };
 
 console.log('🚀 Starting BullMQ workers...');
-console.log('✓ Vision worker started');
-console.log('✓ Item worker started');
+for (const name of Object.keys(workers)) console.log(`✓ ${name} worker started`);
 
-// Health check HTTP server for Cloud Run
 const HEALTH_PORT = parseInt(process.env.HEALTH_PORT || '8080', 10);
 let isShuttingDown = false;
 
@@ -31,7 +30,7 @@ const healthServer = createServer((req, res) => {
       res.end(
         JSON.stringify({
           status: 'healthy',
-          workers: ['vision', 'item'],
+          workers: Object.keys(workers),
           uptime: process.uptime(),
         })
       );
@@ -56,7 +55,7 @@ const gracefulShutdown = async () => {
   healthServer.close();
 
   // Close workers
-  await Promise.all([visionWorker.close(), itemWorker.close()]);
+  await Promise.all(Object.values(workers).map((w) => w.close()));
 
   console.log('✓ Workers shut down successfully');
   process.exit(0);
