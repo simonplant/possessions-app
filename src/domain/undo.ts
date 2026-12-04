@@ -3,7 +3,14 @@ import { changeRows, changes, items } from '@/db/schema';
 import type { ChangeEntity } from '@/db/schema/changes';
 import { conflict, notFound } from './errors';
 import { withChange, type Row, type Writer } from './change';
-import { PlaceIndex, type PlaceRow } from './model';
+import {
+  PlaceIndex,
+  itemPlaceId,
+  placeColumns,
+  sameColumns,
+  type PlaceColumns,
+  type PlaceRow,
+} from './model';
 import { hasLiveContents, rederiveItemsUnder } from './places';
 import type { Actor } from './types';
 import * as v from './validate';
@@ -20,8 +27,43 @@ const HOLDS = 'undoing this would delete a place that holds live places or items
  * while it holds live contents (R5).
  */
 async function checkReferences(w: Writer) {
+  // Share-lock every place a restored live row points at, so a concurrent delete or move waits.
+  const refs: Record<PlaceRow['kind'], Set<string>> = {
+    location: new Set(),
+    area: new Set(),
+    container: new Set(),
+  };
+  const add = (kind: PlaceRow['kind'], id: unknown) => {
+    if (typeof id === 'string') refs[kind].add(id);
+  };
+  for (const { entity, after } of w.touched()) {
+    if (after.deletedAt) continue;
+    if (entity === 'area' || entity === 'container') {
+      add('location', after.locationId);
+      add('area', after.areaId);
+    } else if (entity === 'item') {
+      add('location', after.currentLocationId);
+      add('area', after.currentAreaId);
+      add('container', after.currentContainerId);
+    }
+  }
+  for (const kind of PLACE_ENTITIES as PlaceRow['kind'][]) {
+    await w.lock(kind, [...refs[kind]].sort(), { mode: 'share' });
+  }
+
   const idx = await PlaceIndex.load(w.tx, w.userId);
   const livePlace = (id: unknown) => id == null || idx.byId.has(id as string);
+
+  // A restored item takes its derived columns from its place as that place stands now.
+  for (const r of w.touched()) {
+    if (r.entity !== 'item' || r.after.deletedAt) continue;
+    const placeId = itemPlaceId(r.after as unknown as PlaceColumns);
+    if (placeId && !idx.byId.has(placeId)) throw conflict(DANGLING, 'changeId');
+    const want = placeColumns(placeId, idx);
+    if (!sameColumns(r.after as unknown as PlaceColumns, want))
+      await w.update('item', r.after, want);
+  }
+
   for (const r of w.touched()) {
     const row = r.after;
     if (isPlace(r.entity)) {
@@ -40,7 +82,11 @@ async function checkReferences(w: Writer) {
         .select({ id: items.id })
         .from(items)
         .where(
-          and(eq(items.id, row.itemId as string), eq(items.userId, w.userId), isNull(items.deletedAt))
+          and(
+            eq(items.id, row.itemId as string),
+            eq(items.userId, w.userId),
+            isNull(items.deletedAt)
+          )
         );
       if (!item) throw conflict(DANGLING, 'changeId');
     }

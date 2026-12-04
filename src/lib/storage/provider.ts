@@ -8,8 +8,6 @@
 export interface UploadOptions {
   /** Content type of the file */
   contentType: string;
-  /** Whether the file should be publicly accessible */
-  public?: boolean;
   /** Custom metadata to attach to the file */
   metadata?: Record<string, string>;
 }

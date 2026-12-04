@@ -1,5 +1,12 @@
 import { and, eq, isNull } from 'drizzle-orm';
-import { areas, containers, locations, type Area, type Container, type Location } from '@/db/schema';
+import {
+  areas,
+  containers,
+  locations,
+  type Area,
+  type Container,
+  type Location,
+} from '@/db/schema';
 import type { Item as ItemRow } from '@/db/schema/items';
 import type { ItemFileRow } from '@/db/schema/item-files';
 import { notFound } from './errors';
@@ -45,7 +52,7 @@ export class PlaceIndex {
 
   path(id: string | null): string {
     const names: string[] = [];
-    for (let p = id ? this.byId.get(id) : undefined; p; ) {
+    for (let p = id ? this.byId.get(id) : undefined; p;) {
       names.unshift(p.row.name);
       const parent = parentOf(p);
       p = parent ? this.byId.get(parent) : undefined;
@@ -113,6 +120,21 @@ export async function findPlace(
   throw notFound(field);
 }
 
+/**
+ * Share-locks a live place and, for a container, its area, so no concurrent delete or move can
+ * change the derived columns an item takes from it before this transaction commits.
+ */
+export async function lockPlaceForItems(
+  q: Q,
+  userId: string,
+  rawId: unknown,
+  field: string
+): Promise<PlaceRow> {
+  const place = await findPlace(q, userId, rawId, field, 'share');
+  if (place.kind === 'container') await findPlace(q, userId, place.row.areaId, field, 'share');
+  return place;
+}
+
 export type PlaceColumns = {
   currentLocationId: string | null;
   currentAreaId: string | null;
@@ -124,11 +146,16 @@ export type PlaceColumns = {
  * its area and that area's location; an area carries its location.
  */
 export function placeColumns(id: string | null, idx: PlaceIndex): PlaceColumns {
-  const none: PlaceColumns = { currentLocationId: null, currentAreaId: null, currentContainerId: null };
+  const none: PlaceColumns = {
+    currentLocationId: null,
+    currentAreaId: null,
+    currentContainerId: null,
+  };
   const p = id ? idx.byId.get(id) : undefined;
   if (!p) return none;
   if (p.kind === 'location') return { ...none, currentLocationId: p.row.id };
-  if (p.kind === 'area') return { ...none, currentLocationId: p.row.locationId, currentAreaId: p.row.id };
+  if (p.kind === 'area')
+    return { ...none, currentLocationId: p.row.locationId, currentAreaId: p.row.id };
   return {
     currentLocationId: placeColumns(p.row.areaId, idx).currentLocationId,
     currentAreaId: p.row.areaId,
@@ -141,8 +168,9 @@ export const sameColumns = (a: PlaceColumns, b: PlaceColumns) =>
   a.currentAreaId === b.currentAreaId &&
   a.currentContainerId === b.currentContainerId;
 
-export const itemPlaceId = (r: Pick<ItemRow, 'currentLocationId' | 'currentAreaId' | 'currentContainerId'>) =>
-  r.currentContainerId ?? r.currentAreaId ?? r.currentLocationId ?? null;
+export const itemPlaceId = (
+  r: Pick<ItemRow, 'currentLocationId' | 'currentAreaId' | 'currentContainerId'>
+) => r.currentContainerId ?? r.currentAreaId ?? r.currentLocationId ?? null;
 
 export function toItem(r: ItemRow, idx: PlaceIndex): Item {
   const placeId = itemPlaceId(r);

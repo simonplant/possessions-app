@@ -188,9 +188,7 @@ export class SearchService {
         );
       }
       if (filters.areaId) {
-        filteredItems = filteredItems.filter(
-          (item) => item.currentAreaId === filters.areaId
-        );
+        filteredItems = filteredItems.filter((item) => item.currentAreaId === filters.areaId);
       }
       if (filters.containerId) {
         filteredItems = filteredItems.filter(
@@ -382,7 +380,10 @@ export class SearchService {
     const duration = endTime - startTime;
 
     if (duration > 200) {
-      logWarning(`Search exceeded target time: ${duration.toFixed(2)}ms`, { componentName: 'SearchService', metadata: { query, durationMs: duration } });
+      logWarning(`Search exceeded target time: ${duration.toFixed(2)}ms`, {
+        componentName: 'SearchService',
+        metadata: { queryLength: query.length, durationMs: duration },
+      });
     }
 
     return results.slice(0, limit);
@@ -451,7 +452,7 @@ export class SearchService {
     for (const term of terms) {
       const synonyms = getSynonyms(term);
       // Only add if there are synonyms different from the original term
-      const otherSynonyms = synonyms.filter(s => s !== term);
+      const otherSynonyms = synonyms.filter((s) => s !== term);
       if (otherSynonyms.length > 0) {
         // Replace the term with a synonym in the query
         suggestions.push(...otherSynonyms.slice(0, 2));

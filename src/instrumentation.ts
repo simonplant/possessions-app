@@ -59,11 +59,17 @@ export const onRequestError = process.env.NEXT_PUBLIC_SENTRY_DSN
   ? async (
       error: Error,
       request: { method: string; url: string; headers: Record<string, string> },
-      context: { routerKind: string; routeType: string; routePath: string; revalidateReason?: string }
+      context: {
+        routerKind: string;
+        routeType: string;
+        routePath: string;
+        revalidateReason?: string;
+      }
     ) => {
       const Sentry = await import('@sentry/nextjs');
+      const { normalizeError } = await import('@/lib/error-logger');
 
-      Sentry.captureException(error, {
+      Sentry.captureException(normalizeError(error), {
         tags: {
           routerKind: context.routerKind,
           routeType: context.routeType,
@@ -71,7 +77,7 @@ export const onRequestError = process.env.NEXT_PUBLIC_SENTRY_DSN
         },
         extra: {
           method: request.method,
-          url: request.url,
+          path: request.url.split('?')[0],
           revalidateReason: context.revalidateReason,
         },
       });

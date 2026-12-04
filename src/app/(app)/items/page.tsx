@@ -1,7 +1,8 @@
 import { auth } from '@/lib/auth/config';
 import { db } from '@/db/client';
 import { items, type ItemState } from '@/db/schema';
-import { eq, ilike, and, or, notInArray, isNull, desc } from 'drizzle-orm';
+import { eq, ilike, and, or, notInArray, isNull, desc, sql } from 'drizzle-orm';
+import { isValidUUID } from '@/lib/uuid-validation';
 import Link from 'next/link';
 import { PlaceIndex, toItem } from '@/domain/model';
 import { ExportButton } from './ExportButton';
@@ -51,7 +52,9 @@ export default async function ItemsPage({
     conditions.push(notInArray(items.state, TERMINAL_STATES));
   }
   if (params.category) conditions.push(eq(items.category, params.category));
-  if (params.placeId) {
+  if (params.placeId && !isValidUUID(params.placeId)) {
+    conditions.push(sql`false`);
+  } else if (params.placeId) {
     conditions.push(
       or(
         eq(items.currentLocationId, params.placeId),
@@ -63,7 +66,11 @@ export default async function ItemsPage({
 
   const [idx, rows, allUserItems] = await Promise.all([
     PlaceIndex.load(db, userId),
-    db.select().from(items).where(and(...conditions)).orderBy(desc(items.createdAt)),
+    db
+      .select()
+      .from(items)
+      .where(and(...conditions))
+      .orderBy(desc(items.createdAt)),
     db.select({ category: items.category, state: items.state }).from(items).where(live),
   ]);
 
@@ -86,7 +93,9 @@ export default async function ItemsPage({
           <p className="text-muted-foreground mt-1">
             {listed.length} items
             {!showArchived && archivedCount > 0 && (
-              <span className="text-muted-foreground/60 ml-2">({archivedCount} archived hidden)</span>
+              <span className="text-muted-foreground/60 ml-2">
+                ({archivedCount} archived hidden)
+              </span>
             )}
           </p>
         </div>
@@ -122,7 +131,12 @@ export default async function ItemsPage({
               </div>
               <div className="space-y-2">
                 <Label htmlFor="category">Category</Label>
-                <select name="category" id="category" defaultValue={params.category || ''} className={SELECT}>
+                <select
+                  name="category"
+                  id="category"
+                  defaultValue={params.category || ''}
+                  className={SELECT}
+                >
                   <option value="">All Categories</option>
                   {categories.map((cat) => (
                     <option key={cat} value={cat}>
@@ -133,7 +147,12 @@ export default async function ItemsPage({
               </div>
               <div className="space-y-2">
                 <Label htmlFor="state">State</Label>
-                <select name="state" id="state" defaultValue={params.state || ''} className={SELECT}>
+                <select
+                  name="state"
+                  id="state"
+                  defaultValue={params.state || ''}
+                  className={SELECT}
+                >
                   <option value="">All States</option>
                   {states.map((state) => (
                     <option key={state} value={state}>
@@ -144,7 +163,12 @@ export default async function ItemsPage({
               </div>
               <div className="space-y-2">
                 <Label htmlFor="placeId">Place</Label>
-                <select name="placeId" id="placeId" defaultValue={params.placeId || ''} className={SELECT}>
+                <select
+                  name="placeId"
+                  id="placeId"
+                  defaultValue={params.placeId || ''}
+                  className={SELECT}
+                >
                   <option value="">Anywhere</option>
                   {places.map((p) => (
                     <option key={p.id} value={p.id}>

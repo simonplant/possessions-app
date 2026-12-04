@@ -41,7 +41,6 @@ describe('LocalStorageProvider', () => {
 
       const result = await provider.upload('photo_123.jpg', buffer, {
         contentType: 'image/jpeg',
-        public: true,
       });
 
       expect(mkdir).toHaveBeenCalled();

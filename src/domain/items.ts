@@ -2,12 +2,20 @@ import type { Item as ItemRow } from '@/db/schema/items';
 import { ItemState as STATES } from '@/db/schema/items';
 import { invalid, notFound } from './errors';
 import { withChange, type Row, type Writer } from './change';
-import { findPlace, PlaceIndex, placeColumns, toItem } from './model';
+import { lockPlaceForItems, PlaceIndex, placeColumns, toItem } from './model';
 import type { Actor, Item, ItemFields, ItemState, NewItem } from './types';
 import * as v from './validate';
 
 export const ITEM_STATES = Object.values(STATES) as ItemState[];
-const FIELD_KEYS = ['name', 'description', 'category', 'quantity', 'value', 'purchaseDate', 'notes'];
+const FIELD_KEYS = [
+  'name',
+  'description',
+  'category',
+  'quantity',
+  'value',
+  'purchaseDate',
+  'notes',
+];
 const MAX_ADD = 50;
 const MAX_MOVE = 100;
 
@@ -64,7 +72,7 @@ export async function addItems(
       if (!targets.has(id)) targets.set(id, p.field);
     }
     for (const [id, field] of [...targets].sort(([x], [y]) => (x < y ? -1 : 1))) {
-      await findPlace(w.tx, a.userId, id, field, 'share');
+      await lockPlaceForItems(w.tx, a.userId, id, field);
     }
     const idx = await PlaceIndex.load(w.tx, a.userId);
     const out: Item[] = [];
@@ -87,7 +95,8 @@ export async function updateItem(
   const input = v.record(f, 'fields');
   v.onlyKeys(input, FIELD_KEYS, '');
   const cols = itemColumns(input, '');
-  if (!Object.keys(cols).length) throw invalid('fields', `give at least one of ${FIELD_KEYS.join(', ')}`);
+  if (!Object.keys(cols).length)
+    throw invalid('fields', `give at least one of ${FIELD_KEYS.join(', ')}`);
 
   const { changeId, result } = await withChange(a, 'updateItem', 'Updated item', async (w) => {
     const [before] = await loadItems(w, [itemId], 'itemId');
@@ -108,12 +117,13 @@ export async function moveItems(
     throw invalid('itemIds', `itemIds must hold 1 to ${MAX_MOVE} IDs`);
   }
   const { changeId, result } = await withChange(a, 'moveItems', 'Moved items', async (w) => {
-    const target = await findPlace(w.tx, a.userId, toPlaceId, 'toPlaceId', 'share');
+    const target = await lockPlaceForItems(w.tx, a.userId, toPlaceId, 'toPlaceId');
     const rows = await loadItems(w, itemIds, 'itemIds');
     const idx = await PlaceIndex.load(w.tx, a.userId);
     const cols = placeColumns(target.row.id, idx);
     const moved = new Map<string, Item>();
-    for (const row of rows) moved.set(row.id, toItem(asItem(await w.update('item', row, cols)), idx));
+    for (const row of rows)
+      moved.set(row.id, toItem(asItem(await w.update('item', row, cols)), idx));
     w.summary = `Moved ${rows.length} item${rows.length === 1 ? '' : 's'} to ${idx.path(target.row.id)}`;
     return [...new Set(itemIds.map((id) => id.toLowerCase()))].map((id) => moved.get(id) as Item);
   });

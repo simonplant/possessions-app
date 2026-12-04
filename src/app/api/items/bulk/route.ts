@@ -22,9 +22,11 @@ export const POST = withAuth(async (request, { userId }) => {
     return ApiError.badRequest(`itemIds must hold 1 to ${BULK_LIMIT} IDs`);
   }
   if (!VALID_BULK_ACTIONS.includes(action as BulkAction)) {
-    return ApiError.badRequest('Invalid action. Use: delete, updateState, moveToArea, or assignCategory');
+    return ApiError.badRequest(
+      'Invalid action. Use: delete, updateState, moveToArea, or assignCategory'
+    );
   }
-  const ids = itemIds as string[];
+  const ids = [...new Set((itemIds as string[]).map((id) => String(id).toLowerCase()))];
   const actor = webActor(userId);
 
   if (action === 'moveToArea') {

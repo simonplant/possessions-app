@@ -129,7 +129,19 @@ function formatErrorForConsole(loggedError: LoggedError): string {
 /**
  * Convert an unknown error to an Error object
  */
-function normalizeError(error: unknown): Error {
+export function normalizeError(error: unknown): Error {
+  if (error instanceof Error && 'query' in error && 'params' in error) {
+    // A failed ORM query carries the SQL and its parameter values (item text, snapshots): keep only the driver's error.
+    const cause = error.cause as { code?: string; message?: string } | undefined;
+    const safe = new Error(
+      `Database query failed${cause?.code ? ` (${cause.code})` : ''}: ${cause?.message ?? 'unknown'}`
+    );
+    safe.stack = `${safe.message}\n${(error.stack ?? '')
+      .split('\n')
+      .filter((l) => l.trimStart().startsWith('at '))
+      .join('\n')}`;
+    return safe;
+  }
   if (error instanceof Error) {
     return error;
   }

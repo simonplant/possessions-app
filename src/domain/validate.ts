@@ -21,13 +21,17 @@ export function record(v: unknown, field: string): Record<string, unknown> {
 export function onlyKeys(v: Record<string, unknown>, allowed: readonly string[], field: string) {
   for (const k of Object.keys(v)) {
     if (!allowed.includes(k)) {
-      throw invalid(field ? `${field}.${k}` : k, `${k} is not accepted here; allowed: ${allowed.join(', ')}`);
+      throw invalid(
+        field ? `${field}.${k}` : k,
+        `${k} is not accepted here; allowed: ${allowed.join(', ')}`
+      );
     }
   }
 }
 
 export function name(v: unknown, field: string): string {
-  if (typeof v !== 'string' || !v.trim()) throw invalid(field, `${field} must be a non-empty string`);
+  if (typeof v !== 'string' || !v.trim())
+    throw invalid(field, `${field} must be a non-empty string`);
   const s = v.trim();
   if (s.length > 255) throw invalid(field, `${field} must be at most 255 characters`);
   return s;

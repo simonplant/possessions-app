@@ -58,7 +58,6 @@ describe('GCSStorageProvider', () => {
 
       const result = await provider.upload('photo_123.jpg', buffer, {
         contentType: 'image/jpeg',
-        public: true,
       });
 
       expect(mockBucket).toHaveBeenCalledWith('test-bucket');
@@ -68,9 +67,8 @@ describe('GCSStorageProvider', () => {
         metadata: {
           contentType: 'image/jpeg',
         },
-        public: true,
       });
-      expect(mockMakePublic).toHaveBeenCalled();
+      expect(mockMakePublic).not.toHaveBeenCalled();
       expect(result.url).toBe('https://storage.googleapis.com/test-bucket/photo_123.jpg');
       expect(result.path).toBe('photo_123.jpg');
       expect(result.size).toBe(buffer.length);
@@ -94,25 +92,11 @@ describe('GCSStorageProvider', () => {
       );
     });
 
-    it('makes file public by default', async () => {
-      const buffer = Buffer.from('test');
-
-      await provider.upload('photo.jpg', buffer, {
-        contentType: 'image/jpeg',
-      });
-
-      expect(mockMakePublic).toHaveBeenCalled();
-    });
-
-    it('skips makePublic when public is false', async () => {
-      const buffer = Buffer.from('test');
-
-      await provider.upload('private.jpg', buffer, {
-        contentType: 'image/jpeg',
-        public: false,
-      });
+    it('never makes a file public: bytes are served only by /api/files', async () => {
+      await provider.upload('photo.jpg', Buffer.from('test'), { contentType: 'image/jpeg' });
 
       expect(mockMakePublic).not.toHaveBeenCalled();
+      expect(mockSave).toHaveBeenCalledWith(expect.anything(), expect.not.objectContaining({ public: true }));
     });
   });
 

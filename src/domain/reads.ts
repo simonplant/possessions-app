@@ -53,7 +53,10 @@ export async function getPlace(
         : eq(items.currentContainerId, p.row.id);
   const [idx, rows] = await Promise.all([
     PlaceIndex.load(db, userId),
-    db.select().from(items).where(and(liveItems(userId), directly)),
+    db
+      .select()
+      .from(items)
+      .where(and(liveItems(userId), directly)),
   ]);
   return {
     place: idx.place(p.row.id),
@@ -157,7 +160,12 @@ export async function getHistory(
     ? await db
         .select()
         .from(changeRows)
-        .where(inArray(changeRows.changeId, shown.map((c) => c.id)))
+        .where(
+          inArray(
+            changeRows.changeId,
+            shown.map((c) => c.id)
+          )
+        )
     : [];
   const out: Change[] = shown.map((c) => ({
     changeId: c.id,
@@ -173,5 +181,7 @@ export async function getHistory(
       .filter((r) => r.changeId === c.id)
       .map((r) => ({ entity: r.entity, entityId: r.entityId, before: r.before, after: r.after })),
   }));
-  return page.length > limit ? { changes: out, nextCursor: String(shown[shown.length - 1].seq) } : { changes: out };
+  return page.length > limit
+    ? { changes: out, nextCursor: String(shown[shown.length - 1].seq) }
+    : { changes: out };
 }

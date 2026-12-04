@@ -69,38 +69,43 @@ export async function attachFile(
   const storage = await getStorageProvider();
   const written: string[] = [];
   try {
-    const { changeId, result } = await withChange(a, 'attachFile', `Attached ${kind}`, async (w) => {
-      const [item] = await loadItems(w, [itemId], 'itemId');
-      const id = crypto.randomUUID();
-      const storageKey = `users/${a.userId}/items/${item.id}/${id}`;
-      await storage.upload(storageKey, bytes, { contentType: detected });
-      written.push(storageKey);
-      let thumbnailKey: string | null = null;
-      if (thumb) {
-        thumbnailKey = `${storageKey}.thumb.webp`;
-        await storage.upload(thumbnailKey, thumb, { contentType: 'image/webp' });
-        written.push(thumbnailKey);
+    const { changeId, result } = await withChange(
+      a,
+      'attachFile',
+      `Attached ${kind}`,
+      async (w) => {
+        const [item] = await loadItems(w, [itemId], 'itemId');
+        const id = crypto.randomUUID();
+        const storageKey = `users/${a.userId}/items/${item.id}/${id}`;
+        await storage.upload(storageKey, bytes, { contentType: detected });
+        written.push(storageKey);
+        let thumbnailKey: string | null = null;
+        if (thumb) {
+          thumbnailKey = `${storageKey}.thumb.webp`;
+          await storage.upload(thumbnailKey, thumb, { contentType: 'image/webp' });
+          written.push(thumbnailKey);
+        }
+        const row = await w.insert('file', {
+          id,
+          itemId: item.id,
+          kind,
+          storageKey,
+          thumbnailKey,
+          mimeType: detected,
+          size: bytes.length,
+          sha256: createHash('sha256').update(bytes).digest('hex'),
+          filename,
+        });
+        w.summary = `Attached ${kind} to ${item.name as string}`;
+        return toItemFile(row as unknown as ItemFileRow);
       }
-      const row = await w.insert('file', {
-        id,
-        itemId: item.id,
-        kind,
-        storageKey,
-        thumbnailKey,
-        mimeType: detected,
-        size: bytes.length,
-        sha256: createHash('sha256').update(bytes).digest('hex'),
-        filename,
-      });
-      w.summary = `Attached ${kind} to ${item.name as string}`;
-      return toItemFile(row as unknown as ItemFileRow);
-    });
+    );
     return { changeId, file: result };
   } catch (error) {
     for (const key of written) {
-      await storage.delete(key).catch((e: unknown) =>
-        logError(e, { userAction: 'attachFile: remove orphaned upload' })
-      );
+      await storage
+        .delete(key)
+        .catch((e: unknown) => logError(e, { userAction: 'attachFile: remove orphaned upload' }));
     }
     throw error;
   }

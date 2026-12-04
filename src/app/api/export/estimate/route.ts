@@ -1,3 +1,4 @@
+import { isValidUUID } from '@/lib/uuid-validation';
 import { NextResponse, NextRequest } from 'next/server';
 import { db } from '@/db/client';
 import { items } from '@/db/schema';
@@ -13,6 +14,8 @@ export const GET = withAuth(async (request: NextRequest, { userId }) => {
   const url = new URL(request.url);
   const scope = url.searchParams.get('scope') || 'all';
   const locationId = url.searchParams.get('locationId');
+  if (scope === 'location' && locationId && !isValidUUID(locationId))
+    return ApiError.notFound('Location');
   const category = url.searchParams.get('category');
   const dateFromParam = url.searchParams.get('dateFrom');
   const dateToParam = url.searchParams.get('dateTo');

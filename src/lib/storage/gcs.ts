@@ -23,8 +23,7 @@ export class GCSStorageProvider implements StorageProvider {
   private bucket: string;
   private projectId?: string;
   private baseUrl: string;
-  private storageClient: InstanceType<typeof import('@google-cloud/storage').Storage> | null =
-    null;
+  private storageClient: InstanceType<typeof import('@google-cloud/storage').Storage> | null = null;
 
   constructor(config: GCSStorageConfig) {
     this.bucket = config.bucket;
@@ -63,14 +62,7 @@ export class GCSStorageProvider implements StorageProvider {
         contentType: options.contentType,
         ...options.metadata,
       },
-      // Make public if requested (default for photos)
-      public: options.public ?? true,
     });
-
-    // If public, make the file publicly accessible
-    if (options.public ?? true) {
-      await file.makePublic();
-    }
 
     return {
       url: this.getUrl(path),

@@ -54,7 +54,10 @@ export async function rederiveItemsUnder(w: Writer, p: PlaceRow) {
     .where(and(eq(items.userId, w.userId), isNull(items.deletedAt), under));
   if (!ids.length) return;
   const idx = await PlaceIndex.load(w.tx, w.userId);
-  for (const row of await w.lock('item', ids.map((r) => r.id))) {
+  for (const row of await w.lock(
+    'item',
+    ids.map((r) => r.id)
+  )) {
     const current = row as unknown as typeof items.$inferSelect;
     const want = placeColumns(itemPlaceId(current), idx);
     if (!sameColumns(current, want)) await w.update('item', row, want);
@@ -70,7 +73,11 @@ export async function hasLiveContents(w: Writer, p: PlaceRow): Promise<boolean> 
       : p.kind === 'area'
         ? eq(items.currentAreaId, p.row.id)
         : eq(items.currentContainerId, p.row.id);
-  const [item] = await w.tx.select({ id: items.id }).from(items).where(and(liveItem, holds)).limit(1);
+  const [item] = await w.tx
+    .select({ id: items.id })
+    .from(items)
+    .where(and(liveItem, holds))
+    .limit(1);
   if (item) return true;
   if (p.kind === 'location') {
     const [child] = await w.tx
@@ -113,16 +120,21 @@ export async function createPlace(
     throw invalid('parentId', 'a location has no parent');
   }
 
-  const { changeId, result } = await withChange(a, 'createPlace', `Created ${kind} ${name}`, async (w) => {
-    const values: Record<string, unknown> = { name, ...extra };
-    if (needsParent) {
-      const parent = await findPlace(w.tx, a.userId, input.parentId, 'parentId', 'update');
-      checkParent(kind, parent);
-      Object.assign(values, parentColumn(kind, parent.row.id));
+  const { changeId, result } = await withChange(
+    a,
+    'createPlace',
+    `Created ${kind} ${name}`,
+    async (w) => {
+      const values: Record<string, unknown> = { name, ...extra };
+      if (needsParent) {
+        const parent = await findPlace(w.tx, a.userId, input.parentId, 'parentId', 'update');
+        checkParent(kind, parent);
+        Object.assign(values, parentColumn(kind, parent.row.id));
+      }
+      const row = await w.insert(kind, values);
+      return placeOut(w, row.id);
     }
-    const row = await w.insert(kind, values);
-    return placeOut(w, row.id);
-  });
+  );
   return { changeId, place: result };
 }
 
