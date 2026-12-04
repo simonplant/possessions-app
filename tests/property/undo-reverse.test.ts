@@ -49,6 +49,8 @@ const op: fc.Arbitrary<Op> = fc.oneof(
   fc.record({ t: fc.constant('deleteEmptyArea' as const), area: pick })
 );
 
+// inferred: moving an item to its current place, or setting its current state, is a valid write.
+
 /** Live places and items as the test's own model, so every generated op is a valid write. */
 class Model {
   places: string[];

@@ -165,6 +165,7 @@ describe('R3 history: each write function records exactly one change carrying th
       // undoChange's own setup writes one extra change (the edit being undone).
       const setupWrites = fn === 'undoChange' ? 1 : 0;
       expect(after).toHaveLength(before.length + setupWrites + 1);
+      // inferred: newest first holds strictly for consecutive writes, even if their timestamps tie.
       expect(after[0].changeId).toBe(changeId);
       expect(before.map((c) => c.changeId)).not.toContain(changeId);
 

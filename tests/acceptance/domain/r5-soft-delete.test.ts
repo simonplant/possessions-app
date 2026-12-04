@@ -33,6 +33,7 @@ describe('R5 deleted items are excluded from every read and restored by undo', (
     await expectCode(d.getItem(user.userId, drill.id), 'NOT_FOUND');
     expect((await d.getPlace(user.userId, bin1.id)).items.map((i) => i.id)).toEqual([saw.id]);
     expect(findInTree(await d.listPlaces(user.userId), bin1.id)?.itemCount).toBe(1);
+    // inferred: R2 makes a deleted ID NOT_FOUND everywhere, getHistory filters included.
     await expectCode(d.getHistory(user.userId, { itemId: drill.id }), 'NOT_FOUND');
     // The deletion itself stays in the unfiltered history.
     expect((await allChanges(user.userId))[0]).toMatchObject({

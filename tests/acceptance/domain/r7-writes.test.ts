@@ -59,6 +59,7 @@ describe('R7 createPlace', () => {
       name: 'unknown kind',
       input: { kind: invalid<PlaceKind>('room'), name: 'X', parent: 'home' },
     },
+    // inferred: an empty name is INVALID_INPUT (the plan types name as a required string).
     { name: 'empty name', input: { kind: 'location', name: '' } },
     // inferred: a whitespace-only name is empty.
     { name: 'whitespace name', input: { kind: 'location', name: '   ' } },
@@ -95,6 +96,7 @@ describe('R7 updatePlace', () => {
     const { user, world } = await setup();
     const { place } = await d.updatePlace(user.agent, world.places.garage.id, { name: 'Workshop' });
     expect(place).toMatchObject({ name: 'Workshop', path: 'Home › Workshop' });
+    // inferred: path is derived on read, so a rename shows in descendants' and items' paths.
     expect((await d.getPlace(user.userId, world.places.bin1.id)).place.path).toBe(
       'Home › Workshop › Bin 1'
     );
@@ -371,6 +373,7 @@ describe('R7 setItemState', () => {
     });
     const read = await d.getItem(user.userId, world.items.saw.id);
     for (const i of [item, read]) {
+      // inferred: setItemState's `note` reads back as Item.stateNote.
       expect(i).toMatchObject({ state: 'LOANED', stateNote: 'For the deck', counterparty: 'Ana' });
       // inferred: dueDate reads back as the same calendar date, as a Date or an ISO string.
       const due = i.dueDate instanceof Date ? i.dueDate : new Date(String(i.dueDate));

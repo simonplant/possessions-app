@@ -238,12 +238,19 @@ export async function buildWorld(a: Actor) {
   const bin2 = await place('container', 'Bin 2', garage.id);
   const cabin = await place('location', 'Cabin');
   const shed = await place('area', 'Shed', cabin.id);
-  const {
-    items: [drill, saw],
-  } = await d.addItems(a, [
-    { name: 'Drill', placeId: bin1.id },
-    { name: 'Saw', placeId: bin1.id },
-  ]);
+  const pair = (
+    await d.addItems(a, [
+      { name: 'Drill', placeId: bin1.id },
+      { name: 'Saw', placeId: bin1.id },
+    ])
+  ).items;
+  const byName = (n: string) => {
+    const hit = pair.find((i) => i.name === n);
+    if (!hit) throw new Error(`addItems did not return ${n}`);
+    return hit;
+  };
+  const drill = byName('Drill');
+  const saw = byName('Saw');
   const {
     items: [lamp],
   } = await d.addItems(a, [{ name: 'Lamp', placeId: office.id }]);

@@ -3,6 +3,7 @@ import { createTestUser } from '../support/users';
 import { buildWorld, d, findInTree } from '../support/domain';
 
 // R7 conservation: item counts per place sum to the total before and after moveItems.
+// inferred: moving an item to the place it is already in succeeds.
 // Only leaf places hold items here, so direct and rolled-up itemCount agree.
 
 const leafKeys = ['bin1', 'bin2', 'office', 'shed'] as const;
@@ -34,7 +35,8 @@ describe('R7 property: moveItems conserves item counts', () => {
             user.agent,
             initial.map((p, i) => ({ name: `Thing ${i}`, placeId: w.places[p].id }))
           );
-          items.forEach((it, i) => where.set(it.id, initial[i]));
+          // Keyed by name, so the test does not depend on the order addItems returns.
+          for (const it of items) where.set(it.id, initial[Number(it.name.slice('Thing '.length))]);
           const ids = [...where.keys()];
           const total = ids.length;
 
