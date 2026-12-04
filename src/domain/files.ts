@@ -56,6 +56,9 @@ export async function attachFile(
   if (input.bytes.length > MAX_FILE_BYTES) {
     throw invalid('bytes', `files are limited to ${MAX_FILE_BYTES} bytes`);
   }
+  if (!ACCEPTED.includes(input.mimeType as SniffedMediaType)) {
+    throw invalid('mimeType', 'supported types are JPEG, PNG, WebP and PDF');
+  }
   const bytes = Buffer.from(input.bytes);
   const detected = detectMediaType(bytes);
   if (!detected) throw invalid('bytes', 'supported types are JPEG, PNG, WebP and PDF');
@@ -63,7 +66,7 @@ export async function attachFile(
     throw invalid('mimeType', `mimeType does not match the file's content (${detected})`);
   }
   if (kind === 'photo' && !isImage(detected)) throw invalid('kind', 'a photo must be an image');
-  const filename = v.text(input.filename, 'filename', 255) ?? null;
+  const filename = input.filename == null ? null : v.name(input.filename, 'filename');
   const thumb = isImage(detected) ? await thumbnail(bytes) : null;
 
   const storage = await getStorageProvider();

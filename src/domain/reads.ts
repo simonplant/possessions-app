@@ -111,7 +111,7 @@ export async function getHistory(
   userId: string,
   q: HistoryQuery
 ): Promise<{ changes: Change[]; nextCursor?: string }> {
-  const input = v.record(q ?? {}, 'query');
+  const input = v.record(q === undefined ? {} : q, 'query');
   v.onlyKeys(input, ['itemId', 'placeId', 'since', 'cursor', 'limit'], '');
   const limit = limitOf(input.limit);
   const where: SQL[] = [eq(changes.userId, userId)];

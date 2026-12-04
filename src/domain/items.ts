@@ -54,9 +54,9 @@ export async function addItems(
     throw invalid('items', `items must hold 1 to ${MAX_ADD} entries`);
   }
   const parsed = entries.map((raw, i) => {
-    const prefix = `items[${i}].`;
-    const e = v.record(raw, `items[${i}]`);
-    v.onlyKeys(e, [...FIELD_KEYS, 'placeId', 'state'], `items[${i}]`);
+    const prefix = `items.${i}.`;
+    const e = v.record(raw, `items.${i}`);
+    v.onlyKeys(e, [...FIELD_KEYS, 'placeId', 'state'], `items.${i}`);
     const cols = itemColumns(e, prefix);
     cols.name = v.name(e.name, `${prefix}name`);
     cols.state = e.state === undefined ? 'ACTIVE' : v.oneOf(e.state, ITEM_STATES, `${prefix}state`);
