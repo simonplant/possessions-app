@@ -1,13 +1,13 @@
-// eslint-disable-next-line @typescript-eslint/no-require-imports
-const nextJest = require('next/jest');
+import nextJest from 'next/jest.js';
 
 const createJestConfig = nextJest({
   dir: './',
 });
 
 // Simple config - unit tests only by default
-module.exports = createJestConfig({
+export default createJestConfig({
   testEnvironment: 'node',
+  modulePathIgnorePatterns: ['<rootDir>/.next/'],
   testTimeout: 10000,
   setupFilesAfterEnv: ['<rootDir>/jest.setup.js'],
   moduleNameMapper: {
@@ -22,6 +22,7 @@ module.exports = createJestConfig({
     '<rootDir>/src/hooks/__tests__/**/*.test.[jt]s?(x)',
     '<rootDir>/src/services/__tests__/unit/**/*.test.[jt]s?(x)',
     '<rootDir>/src/mcp/__tests__/**/*.test.[jt]s?(x)',
+    '<rootDir>/tests/{unit,property}/**/*.test.ts',
   ],
   // Skip coverage by default - it's slow
   collectCoverage: false,

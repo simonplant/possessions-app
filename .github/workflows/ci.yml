@@ -3,6 +3,8 @@ name: CI
 on:
   pull_request:
     branches: [main]
+  push:
+    branches: [main]
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -12,45 +14,72 @@ env:
   NEXT_TELEMETRY_DISABLED: 1
 
 jobs:
-  ci:
+  validate:
     name: Validate & Build
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v7
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: '26'
           cache: 'npm'
-
-      - name: Cache Next.js build
-        uses: actions/cache@v6
+      - uses: actions/cache@v6
         with:
           path: .next/cache
           key: nextjs-${{ runner.os }}-${{ hashFiles('**/package-lock.json') }}-${{ hashFiles('src/**/*.[jt]s', 'src/**/*.[jt]sx') }}
           restore-keys: |
             nextjs-${{ runner.os }}-${{ hashFiles('**/package-lock.json') }}-
-            nextjs-${{ runner.os }}-
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Type check
-        run: npm run type-check
-
-      - name: Lint
-        run: npm run lint
-
-      - name: Test
-        run: npm run test:ci
+      - run: npm ci
+      - run: npm audit --audit-level=moderate
+      - run: npm run type-check
+      - run: npm run lint
+      - run: npm run test:ci
         env:
           ANTHROPIC_API_KEY: mock-key
           NEXTAUTH_SECRET: mock-secret
-
-      - name: Build
-        run: npm run build
+      - run: npm run build
         env:
           SKIP_ENV_VALIDATION: true
+
+  e2e:
+    name: Acceptance (real path)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: possessions
+          POSTGRES_PASSWORD: possessions_dev
+          POSTGRES_DB: possessions
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U possessions" --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '26'
+          cache: 'npm'
+      - run: npm ci
+      - run: npm run build
+        env:
+          SKIP_ENV_VALIDATION: true
+      - run: npm run test:e2e:run
+      - name: Known bugs (reported, not blocking)
+        run: npm run test:known-bugs
+        continue-on-error: true
+
+  tests-guard:
+    name: Tests guard
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Implementer PRs leave tests/ alone
+        if: ${{ !endsWith(github.head_ref, '-tests') && !contains(github.event.pull_request.labels.*.name, 'tests-change-approved') }}
+        run: '! git diff --name-only "origin/${{ github.base_ref }}...HEAD" | grep -q "^tests/"'
+      - name: Tests not weakened
+        if: ${{ !contains(github.event.pull_request.labels.*.name, 'tests-change-approved') }}
+        run: scripts/check-tests.sh "origin/${{ github.base_ref }}"

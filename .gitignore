@@ -43,6 +43,11 @@ public/uploads/
 coverage/
 
 # claude code
-.claude/
+.claude/settings.local.json
+.claude/worktrees/
 
 # GCP credentials (never commit!)
+
+# mutation testing
+.stryker-tmp/
+reports/

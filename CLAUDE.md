@@ -46,9 +46,15 @@ Item states: `DRAFT ACTIVE PACKED IN_TRANSIT STORED LOANED LISTED SOLD DONATED D
 - **Git**: branches `feat/` `fix/` `chore/`; conventional commit prefixes.
 - No backwards-compatibility layers or legacy shims unless asked.
 
-## Testing
+## Verifying your work
 
-Jest, `node` environment, DB mocked; no services needed. `npx jest path/to/file.test.ts` or `-t "name"`. `jest.setup.js` silences console; pass `--silent=false` to debug.
+- One file: `npx jest path/to/file.test.ts` (healthy: "Tests: N passed")
+- Unit suite: `npm test` (all pass; never skip, `.only` or delete a failing test)
+- Real path: `npm run docker:up && npm run test:e2e` (builds, then runs `tests/acceptance` against `next start` + `possessions_test` + the fake Claude API)
+- Types and lint: `npm run type-check && npm run lint` (0 errors)
+- `scripts/check-tests.sh` ("tests not weakened")
+
+Run them before reporting a task done and paste the output, or use the `verify` skill. If a test fails, fix the code, not the test; a test you believe is wrong goes in KNOWN_BUGS.md. Only a session started as `TEST_AUTHOR=1 claude` may write `tests/`. Standard: `docs/TESTING.md`. Process: `docs/NEW-REPO-PLAYBOOK.md`.
 
 ## Gotchas
 

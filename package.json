@@ -18,6 +18,10 @@
     "test": "jest",
     "test:watch": "jest --watch",
     "test:ci": "jest --ci --maxWorkers=2",
+    "test:e2e": "next build && jest -c jest.e2e.config.mjs",
+    "test:e2e:run": "jest -c jest.e2e.config.mjs",
+    "test:known-bugs": "KNOWN_BUGS=1 jest -c jest.e2e.config.mjs --passWithNoTests",
+    "test:mutation": "stryker run",
     "db:seed": "tsx --env-file=.env.local scripts/seed-data.ts",
     "db:backup": "./scripts/db-backup.sh",
     "db:restore": "./scripts/db-restore.sh",
@@ -78,6 +82,9 @@
     "zxcvbn": "^4.4.2"
   },
   "devDependencies": {
+    "@stryker-mutator/core": "^10.1.1",
+    "@stryker-mutator/jest-runner": "^10.1.1",
+    "@stryker-mutator/typescript-checker": "^10.1.1",
     "@tailwindcss/postcss": "^4.3.5",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
@@ -94,6 +101,7 @@
     "eslint": "^10.16.0",
     "eslint-config-next": "^16.5.0",
     "eslint-config-prettier": "^10.1.9",
+    "fast-check": "^4.11.0",
     "husky": "^9.1.7",
     "jest": "^30.5.2",
     "jest-environment-jsdom": "^30.5.2",
@@ -109,6 +117,7 @@
   "overrides": {
     "esbuild": "^0.28.2",
     "glob": "^14.0.7",
-    "minimatch": "^11.0.10"
+    "minimatch": "^11.0.10",
+    "qs": "^6.17.1"
   }
 }

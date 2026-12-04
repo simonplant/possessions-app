@@ -30,6 +30,7 @@ When the same agent writes the code and the tests, the tests tend to fail in pre
 **Failure modes are first-class.** Every public function or endpoint gets tests for invalid input, missing data, boundary values, partial state, and dependency failure. Failures must fail closed: reject, raise, or return an explicit error. Never silently continue with a default.
 
 **Invariants are properties.** Rules that must hold for all inputs become property-based tests using the language's property-testing library. Typical shapes:
+
 - Round-trip: decode(encode(x)) == x
 - Idempotence: applying an operation twice equals applying it once
 - Conservation: totals before and after a transformation match
@@ -91,7 +92,7 @@ A test written from an approved expectation that fails on current code means eit
 
 1. Do not edit the test to match the code. Do not edit production code to make it pass unless the task is explicitly to fix it.
 2. Record it in `KNOWN_BUGS.md`: test name, expected vs actual, file and line.
-3. Keep it out of the passing suite and report it. A human decides.
+3. Move it, unedited, to `tests/known_bugs/`, which the default suite excludes, and report it. A human decides.
 
 ## Layout
 
@@ -101,10 +102,12 @@ Use the project's conventional test root with these divisions, or the stack's cl
 - `property/`: invariant tests
 - `golden/`: recorded input and approved expected output
 - `unit/`: focused tests for individual functions
+- `known_bugs/`: correct tests that fail, awaiting a ruling
 
 ## When to stop and ask
 
 Stop instead of guessing when:
+
 - Intended behavior is ambiguous or undocumented
 - A correct test would require changing production code
 - A boundary cannot be faked without refactoring
@@ -121,3 +124,24 @@ Replace step 1 with a read-only audit, written to `TEST_AUDIT.md`, then stop for
 4. Baseline: suite pass/fail counts and mutation score per module.
 
 After approval, rewrite one module at a time following steps 4 through 6, without modifying production code. Finish by updating `TEST_AUDIT.md` with tests added, deleted, and rewritten; mutation scores before and after; the contents of `KNOWN_BUGS.md`; behavior still unpinned; and golden cases awaiting human creation.
+
+## This repo
+
+| Need                                                             | Tool / command                                                                                             |
+| ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Behavior tables                                                  | `docs/CONTRACT.md` R numbers; the change's `intent/<topic>/plan.md` stands in for `TEST_PLAN.md`           |
+| Unit and property tests (`tests/unit`, `tests/property`)         | Jest + `fast-check`: `npm test`                                                                            |
+| Acceptance and golden tests (`tests/acceptance`, `tests/golden`) | `npm run docker:up && npm run test:e2e`: builds, migrates `possessions_test`, starts `next start` on :3100 |
+| Known bugs                                                       | `npm run test:known-bugs`                                                                                  |
+| Mutation                                                         | Stryker: `npm run test:mutation -- --mutate <file>`                                                        |
+| Test-weakening check                                             | `scripts/check-tests.sh [base]`                                                                            |
+
+Fakes and guards in `tests/support/`:
+
+- **Claude API**: `fake-anthropic.ts`, a local server at `ANTHROPIC_BASE_URL`. Tests queue replies and read the recorded requests; an unplanned call returns 500.
+- **Database**: `test-db.ts` refuses any database whose name does not end in `_test` and rebuilds it from migrations.
+- **Clock**: domain code reads `now()` from `src/lib/clock.ts`; `CLOCK_START` pins its start.
+- **Storage**: the server writes uploads to a fresh temp dir, never `public/uploads`.
+- **Sessions**: `client.ts` signs up and signs in through the real Auth.js routes.
+
+Tests under `src/**/__tests__/` predate this standard and mock the database; W2 replaces them module by module.
