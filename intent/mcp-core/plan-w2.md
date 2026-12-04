@@ -96,6 +96,23 @@ type ItemFile = {
 Container". `Change` = `{ changeId, kind, summary, actorType, principalId, clientName, createdAt, undoneBy?,
 undoes?, rows: { entity, entityId, before, after }[] }`.
 
+### Input limits
+
+Every violation is `INVALID_INPUT` with `field` naming the input (nested as `details.address`, `items.3.name`),
+and nothing is written.
+
+- Unknown keys, a non-object input, or an invalid `Actor` (`actorType` not `user|agent`) are rejected.
+- `name`, `counterparty`, `filename`: 1–255 characters (`filename` may be absent). `category`: ≤ 100. Other text
+  (`description`, `notes`, `note`, `details.*`): ≤ 10 000. `null` clears an optional text field.
+- `purchaseDate`, `dueDate`: a real calendar date `YYYY-MM-DD` (`2027-02-30` is rejected).
+- `updateItem` / `updatePlace` with nothing to change are rejected.
+- `attachFile` accepts `image/jpeg`, `image/png`, `image/webp`, `image/heic` and `application/pdf`; the bytes'
+  magic number must match `mimeType`; `kind: photo` requires an image. Photos get a `thumbnailUrl`, PDFs none.
+- `getHistory`: `limit` an integer 1–100 (default 50); `since` an ISO timestamp; `cursor` exactly as returned in
+  `nextCursor`.
+- Any ID that is not a well-formed UUID is `NOT_FOUND`, never a database error.
+- `deletePlace` is `CONFLICT` while anything live is under the place: items, areas or containers, empty or not.
+
 ### Schema (migration `0001_domain_core`)
 
 - **`changes`**: `id` uuid, `userId` FK cascade, `kind` (function name), `summary`, `actorType`, `principalId`,
