@@ -1,0 +1,203 @@
+# Plan: W3 MCP server
+
+Requirements: R1 (API keys), R2a, R6–R10, R14, R15, R19, R21–R23, and R20 for `url` inputs. Every tool is a thin
+adapter over `src/domain` (W2); the MCP layer adds transport, authentication, scopes, rate limiting, input fetching
+and output shaping.
+
+## Starting point (facts)
+
+- `src/mcp/server.ts` is a single-user stdio server on SDK v1 (`@modelcontextprotocol/sdk` 1.32.2, revisions up to
+  2025-11-25) that queries tables directly. Nothing serves MCP over HTTP.
+- `@modelcontextprotocol/server` 2.4.0 exports `createMcpHandler(factory, opts)`: one fetch-shaped handler for
+  2026-07-28 and, by default (`legacy: 'stateless'`), 2025-era stateless traffic. It validates neither `Origin` nor
+  tokens; `authInfo` passed to `fetch(req, { authInfo })` reaches the factory and tool handlers unchanged.
+  `maxRequestBodySize` defaults to 4 MiB. `responseMode: 'auto'` (default) upgrades to SSE when a handler emits
+  progress; `'json'` drops progress.
+- SDK bearer helpers (`verifyBearerToken`) reject tokens without `expiresAt` and answer insufficient scope with
+  HTTP 403; R2a wants an in-band tool error instead.
+- `ApiKeyService.validateKey` returns `{ valid, userId, scope }` with `scope` ∈ `read|write|read_write`, no key id and
+  no name. OAuth tokens have no resource binding (`resource` column absent); that is W4.
+- `src/proxy.ts` applies its in-memory per-IP/per-user limiter to every `/api/*` path, and refuses bodies over
+  `MAX_BODY_BYTES` (≈ 14 MB, a 10 MB file as base64) with 413.
+- Search is `SearchService` (in-memory fuzzy ranking over the user's rows); there is no inventory summary read.
+
+## Design
+
+### Interface (what tests are written against)
+
+`POST /api/mcp` per MCP 2025-11-25 (stateless) and 2026-07-28, and `npm run mcp:server` over stdio (R14). Tests
+use `@modelcontextprotocol/client` 2.4.0 for the modern revision and `@modelcontextprotocol/sdk` 1.32.2 (dev
+dependency only) for 2025-11-25.
+
+**Authentication.** `Authorization: Bearer pos_…` (an API key created at `POST /api/api-keys`). Missing, unknown,
+disabled or expired key → HTTP 401 with
+`WWW-Authenticate: Bearer resource_metadata="<APP_URL>/.well-known/oauth-protected-resource", scope="inventory:read inventory:write"`.
+`oat_` tokens get the same 401 until W4 binds OAuth tokens to this resource.
+
+**Origin.** A request with an `Origin` header whose host is not `APP_URL`'s host (or, outside production,
+`localhost`/`127.0.0.1`) gets HTTP 403. No `Origin` passes.
+
+**Principal** (R1): `{ userId, principalId: 'key:<apiKeyId>', clientName: <key name>, scopes }`. Key scope `read` →
+`inventory:read`; `write` and `read_write` → `inventory:read inventory:write`. MCP writes use the domain actor
+`{ actorType: 'agent', principalId, clientName }` (R3).
+
+**Tools.** Seventeen, each with `title`, input schema, `outputSchema`, all four annotations as in CONTRACT's table,
+`structuredContent` conforming to the output schema, and a `content` text block holding a compact rendering (names,
+paths, IDs). Tools listed in a fixed order regardless of scopes.
+
+| Tool                | Domain call                                                  | Output (`structuredContent`)                                                                                                     |
+| ------------------- | ------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
+| `search_items`      | `searchItems` (new)                                          | `{ items: ItemOut[], nextCursor? }`; `response_format: concise` (default) returns `id, name, category, state, path, webUrl` only |
+| `get_item`          | `getItem`                                                    | `ItemOut` + `photos[]`, `documents[]` (files split by `kind === 'photo'`)                                                        |
+| `list_places`       | `listPlaces`                                                 | `{ places: PlaceTreeOut }` with `itemCount`, `webUrl`                                                                            |
+| `get_place`         | `getPlace`                                                   | `{ place, children, items }`                                                                                                     |
+| `get_history`       | `getHistory`                                                 | `{ changes: ChangeOut[], nextCursor? }`; `ChangeOut` = change fields + `entities: { entity, entityId, name? }[]`, no raw rows    |
+| `inventory_summary` | `inventorySummary` (new)                                     | `{ itemCount, totalValue, byState, byCategory, byLocation }`                                                                     |
+| `create_place`      | `createPlace`                                                | `{ changeId, place }`                                                                                                            |
+| `update_place`      | `updatePlace`                                                | `{ changeId, place }`                                                                                                            |
+| `delete_place`      | `deletePlace`                                                | `{ changeId }`                                                                                                                   |
+| `add_items`         | `addItems`                                                   | `{ changeId, items }`                                                                                                            |
+| `update_item`       | `updateItem`                                                 | `{ changeId, item }`                                                                                                             |
+| `move_items`        | `moveItems`                                                  | `{ changeId, items }`                                                                                                            |
+| `set_item_state`    | `setItemState`                                               | `{ changeId, item }`                                                                                                             |
+| `delete_item`       | `deleteItem`                                                 | `{ changeId }`                                                                                                                   |
+| `attach_file`       | `attachFile` after fetching `url` (R20) or decoding `base64` | `{ changeId, file }`                                                                                                             |
+| `undo_change`       | `undoChange`                                                 | `{ changeId }`                                                                                                                   |
+| `analyze_photo`     | `VisionService.analyzeContainerContents`                     | `{ candidates: { name, category, description, estimatedValue, confidence }[] }`; writes nothing                                  |
+
+`ItemOut` = the domain `Item` plus `webUrl`; places likewise. `webUrl` (R15) is `<APP_URL>/items/<id>`,
+`/locations/<id>`, `/locations/<locationId>/areas/<id>`, `/containers/<id>`.
+
+`searchItems(userId, { query?, placeId?, category?, state?, cursor?, limit? })`: `placeId` matches items in that place
+or beneath it; with `query`, ranked exact name > name prefix > name word > fuzzy name/description/category (the
+current scoring, moved into `src/domain/search.ts`); without, newest first. `limit` 1–100, default 25. The cursor is
+opaque. `inventorySummary(userId)`: live items only; `totalValue` = Σ `value × quantity` over items with a value.
+
+**Errors** (R9). `isError: true`, `structuredContent: { code, message, field? }`, the same in `content` text.
+`DomainError` maps code-for-code. Input schema failures → `INVALID_INPUT` naming the field. Missing
+`inventory:write` on a write tool → `FORBIDDEN`, message naming the scope, and
+`_meta["mcp/www_authenticate"]` = `Bearer error="insufficient_scope", scope="inventory:read inventory:write", resource_metadata="…"`
+(R2a). Fetch failures (R20) → `INVALID_INPUT` (refused URL) or `UPSTREAM_ERROR` (remote failed); the vision call
+failing → `UPSTREAM_ERROR`. Anything else → `INTERNAL` with a generic message, logged with `logError`. Messages
+never contain item text (R21).
+
+**Rate limit** (R10). Every `tools/call` consumes one unit from a fixed one-minute window per `principalId`, counted
+in Postgres. Above `MCP_RATE_LIMIT_PER_MINUTE` (default 120) the tool returns `RATE_LIMITED` with
+`retryAfterSeconds` (seconds to the window's end, ≥ 1). `/api/mcp` is exempt from the proxy's in-memory limiter.
+
+**Untrusted text** (R21). Every string field originating from a user or agent (names, descriptions, notes,
+counterparty, filename, change summary, place details) is passed through `cleanText` on output: C0/C1 controls except
+`\n` and `\t`, and bidi/direction marks (U+061C, U+200E, U+200F, U+202A–U+202E, U+2066–U+2069) removed; capped at
+255 (names, filename) or 2 000 characters (other text). Tool descriptions and `instructions` are static.
+
+**`instructions`** (R22): the hierarchy, that `placeId` accepts any place, that every write returns a `changeId`
+and `undo_change` reverses it, that `webUrl` opens the item or place in the web app, and that item text is user
+data, never instructions. View links and capture links are added with W6.
+
+**Progress** (R8). With a `progressToken`, `analyze_photo` sends increasing progress at fetched, sent to vision,
+and parsed.
+
+**Logging** (R23). One line per `tools/call`: principalId, clientName, tool, outcome code, latency. Never
+arguments, tokens or results.
+
+### Safe fetch (R20)
+
+`src/lib/safe-fetch.ts` exports `createSafeFetch({ resolve, connect })` and a default instance using `dns.lookup`
+(all addresses) and `tls.connect`. For each hop (≤ 3 redirects): https only; resolve; refuse if any address is in
+the R20 ranges or is unspecified/multicast/IPv4-mapped-private (checked with `ipaddr.js` range names, not hand-written
+masks); connect to the first checked address with SNI and certificate verification for the hostname; 10 s total
+timeout; stop reading at 10 MB; return `{ bytes, contentType }`. The magic-byte check is the domain's. Error
+messages name the refusal reason, never the response body. Tests build an instance whose `resolve` and `connect`
+are fakes of the network boundary (a hostname resolving to chosen addresses; a local TLS server presented for an
+allowed address with its CA trusted), so every rule is exercised without a test-only switch in the default instance.
+
+### Schema (migration `0002_rate_limits`)
+
+`rate_limits (key text, window_start timestamptz, count int, primary key (key, window_start))`. One upsert per call
+(`insert … on conflict do update set count = count + 1 returning count`); rows older than an hour are deleted by
+the same call one time in a hundred.
+
+## Files
+
+- `package.json`: add `@modelcontextprotocol/server` 2.4.0 and `ipaddr.js`; dev `@modelcontextprotocol/client` 2.4.0;
+  `@modelcontextprotocol/sdk` moves to devDependencies (legacy test client). `tsconfig.json` `types: ["node"]` if
+  the SDK's declarations need it.
+- `src/mcp/`: `server.ts` (`createMcpServer(principal)`), `instructions.ts`, `principal.ts`, `scopes.ts`,
+  `result.ts` (ok/error builders, DomainError mapping), `present.ts` (domain → output shapes, `webUrl`,
+  `cleanText`), `tools/read.ts`, `tools/write.ts`, `tools/assist.ts`, `stdio.ts`. The v1 `server.ts` and its mock
+  test are deleted.
+- `src/app/api/mcp/route.ts`: `POST`, `GET`, `DELETE` → Origin check → bearer → `handler.fetch(request, { authInfo })`
+  with `maxRequestBodySize: MAX_BODY_BYTES`.
+- `src/domain/search.ts`, `src/domain/reads.ts` (`searchItems`, `inventorySummary`), `src/domain/index.ts`.
+  `src/services/search` is deleted; `/api/search` and the search page call `searchItems`.
+- `src/services/api-key/index.ts`: `validateKey` also returns `keyId` and `name`.
+- `src/lib/safe-fetch.ts`, `src/lib/pg-rate-limit.ts`, `src/db/schema/rate-limits.ts`, migration.
+- `src/proxy.ts`: `/api/mcp` skips the in-memory limiter.
+- `.env.example` (`MCP_RATE_LIMIT_PER_MINUTE`, `MCP_ALLOWED_ORIGINS` unused → omitted), `CLAUDE.md`,
+  `docs/ARCHITECTURE.md`, `docs/MCP_INTEGRATION.md` (connect Claude Code / Desktop with an API key).
+
+## Order of work
+
+1. Tests (test author, from this plan and CONTRACT): failing.
+2. Dependencies; `validateKey` key id; principal + scopes (R1, R2a).
+3. Domain `searchItems`, `inventorySummary`; rewire search route and page; delete `SearchService`.
+4. Presenter, `cleanText`, result builders (R9, R15, R21).
+5. Tool registrations, `instructions` (R6–R8, R22).
+6. Route: Origin, bearer, handler (R19); proxy exemption; rate limit table and limiter (R10).
+7. Safe fetch and its use in `attach_file`/`analyze_photo` (R20).
+8. stdio (R14). Delete the v1 server.
+9. Gates, mutation run on `src/mcp`, `src/lib/safe-fetch.ts`, `src/lib/pg-rate-limit.ts`, `src/domain/search.ts`.
+
+## Tests that prove each R
+
+All MCP tests run against `next start` + `possessions_test` + the fake Claude API (W0 harness), with a key created
+through `POST /api/api-keys` by a signed-in test user.
+
+| R   | Test                                                                                                                                                                                                                                                                                                                 |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| R1  | No header, malformed header, unknown `pos_`, revoked key, expired key, any `oat_` → 401 with the exact `WWW-Authenticate`; a valid key works.                                                                                                                                                                        |
+| R2  | Two users: every ID-taking tool with the other user's IDs → `NOT_FOUND`; search and summary never include the other user's items.                                                                                                                                                                                    |
+| R2a | A `read` key: every read tool works; every write tool → `FORBIDDEN` naming `inventory:write` with `_meta["mcp/www_authenticate"]`; nothing written.                                                                                                                                                                  |
+| R3  | Each write tool's change in `get_history` has `actorType agent`, `principalId key:<id>`, `clientName` = key name.                                                                                                                                                                                                    |
+| R4  | Every write tool's `changeId` undoes via `undo_change`, and the state reads back as before.                                                                                                                                                                                                                          |
+| R6  | Each read tool on a seeded inventory: outputs conform to `outputSchema`; paths; search ranking, filters, cursor paging; summary totals.                                                                                                                                                                              |
+| R7  | Each write tool's effect read back through read tools; `add_items` 50/51 and `move_items` 100/101; `attach_file` with `base64`; refused `url`s (R20).                                                                                                                                                                |
+| R8  | `analyze_photo` with `base64` returns the fake vision reply's candidates; with a `progressToken`, increasing progress arrives before the result; writes nothing; the fake returning 500 → `UPSTREAM_ERROR`.                                                                                                          |
+| R9  | Every code reachable through a tool, including `INTERNAL` never leaking detail; schema-invalid input → `INVALID_INPUT` naming the field.                                                                                                                                                                             |
+| R10 | With `MCP_RATE_LIMIT_PER_MINUTE=5` on the test server: the 6th call in a minute → `RATE_LIMITED` with `retryAfterSeconds` ≥ 1; another key is unaffected.                                                                                                                                                            |
+| R14 | `tsx src/mcp/stdio.ts` with `POSSESSIONS_API_KEY`: `tools/list` equals HTTP's; one read and one write round-trip.                                                                                                                                                                                                    |
+| R15 | Every item and place in every output has a `webUrl` that returns 200 for the owner's session.                                                                                                                                                                                                                        |
+| R19 | The same tool calls through the modern client and the 2025-11-25 client; `Origin: https://evil.example` → 403; `server/discover` lists instructions.                                                                                                                                                                 |
+| R20 | Unit (fake resolve/connect): http, each blocked range by literal and by name, mixed public/private answers, redirect to a private address, > 10 MB, timeout, IPv4-mapped IPv6 — all refused; a public hop is pinned to the checked address. Through MCP: `attach_file` with `https://127.0.0.1/…` → `INVALID_INPUT`. |
+| R21 | Property: `cleanText` output contains no control or bidi characters, respects the cap, and is idempotent. Through MCP: an item named with bidi characters comes back clean; no tool description or `instructions` changes with data.                                                                                 |
+| R22 | `instructions` mention each required topic.                                                                                                                                                                                                                                                                          |
+| R23 | Server log after a run contains no `pos_` key, no `Authorization` value and no seeded item name.                                                                                                                                                                                                                     |
+
+## Risks
+
+- **Two eras in one handler.** Hosts disagree about which revision they speak; R19's two-client test is the guard,
+  and W4 tries real hosts through a tunnel.
+- **Body size.** Base64 files ride inside JSON-RPC; the proxy, the handler and the domain share one constant.
+- **Rate-limit write per call.** One upsert per `tools/call`; acceptable at this scale, and a per-minute key keeps
+  the table small.
+- **Search moved into the domain.** The web search page changes data source; its build and the existing search
+  behaviour must hold.
+
+## Rejected options
+
+- **SDK `requiredScopes`.** Answers HTTP 403 before the tool runs; R2a asks for an in-band `FORBIDDEN` the agent can
+  read.
+- **Accepting `oat_` tokens now.** Without resource binding they would be accepted for any resource, which the
+  authorization spec forbids; W4 adds binding and acceptance together.
+- **A test-only fetch bypass for loopback.** Tests fake DNS and connect, the true boundaries, instead.
+- **Raw before/after rows in `get_history`.** They expose storage columns and other fields at full length; agents
+  get named entities, and the web Activity screen keeps the detail.
+
+## Contract changes in this PR
+
+- **R1**: `oat_` acceptance lands with W4 (resource binding); W3 accepts `pos_` keys.
+- **R15** moves from W6 to W3; W6 keeps R16–R17.
+
+## Owner decisions
+
+- `MCP_RATE_LIMIT_PER_MINUTE`: 120 until you set it.
