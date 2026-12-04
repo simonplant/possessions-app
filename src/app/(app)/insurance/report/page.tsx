@@ -45,10 +45,6 @@ export default function InsuranceReportPage() {
   const [report, setReport] = useState<Report | null>(null);
   const [loading, setLoading] = useState(false);
 
-  useEffect(() => {
-    fetchLocations();
-  }, []);
-
   const fetchLocations = async () => {
     try {
       const res = await fetch('/api/locations');
@@ -60,6 +56,10 @@ export default function InsuranceReportPage() {
       logError(error, { route: '/insurance/report', userAction: 'fetchLocations' });
     }
   };
+
+  useEffect(() => {
+    fetchLocations();
+  }, []);
 
   const generateReport = async () => {
     setLoading(true);
@@ -183,7 +183,9 @@ export default function InsuranceReportPage() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-muted-foreground">Minimum Value</label>
+              <label className="block text-sm font-medium text-muted-foreground">
+                Minimum Value
+              </label>
               <div className="mt-1 relative rounded-md shadow-sm">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                   <span className="text-muted-foreground sm:text-sm">$</span>
@@ -260,7 +262,9 @@ export default function InsuranceReportPage() {
                       <div key={category} className="flex items-center justify-between">
                         <div>
                           <span className="text-sm font-medium text-foreground">{category}</span>
-                          <span className="text-sm text-muted-foreground ml-2">({data.count} items)</span>
+                          <span className="text-sm text-muted-foreground ml-2">
+                            ({data.count} items)
+                          </span>
                         </div>
                         <span className="text-sm font-medium text-foreground">
                           {formatCurrency(data.value)}
@@ -330,7 +334,9 @@ export default function InsuranceReportPage() {
                             </div>
                           )}
                         </td>
-                        <td className="px-6 py-4 text-sm text-muted-foreground">{item.category || '-'}</td>
+                        <td className="px-6 py-4 text-sm text-muted-foreground">
+                          {item.category || '-'}
+                        </td>
                         <td className="px-6 py-4 text-sm font-medium text-foreground">
                           {formatCurrency(item.value)}
                         </td>

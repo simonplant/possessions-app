@@ -52,7 +52,7 @@ export class AccountDeletionService {
     // Initialize Stripe if API key is available
     if (process.env.STRIPE_SECRET_KEY) {
       this.stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
-        apiVersion: '2025-12-15.clover',
+        apiVersion: '2026-11-18.endive',
       });
     }
   }
@@ -140,20 +140,26 @@ export class AccountDeletionService {
           tablesCleared.push('stripe_customer');
         } catch (stripeError) {
           // Log but don't fail - Stripe data can be cleaned up later
-          logWarning('Stripe cleanup failed during account deletion', { componentName: 'AccountDeletionService', userId, metadata: { error: String(stripeError) } });
+          logWarning('Stripe cleanup failed during account deletion', {
+            componentName: 'AccountDeletionService',
+            userId,
+            metadata: { error: String(stripeError) },
+          });
         }
       }
 
       // 2. Delete moving tasks (references moving_projects, no cascade)
-      await this.db.delete(movingTasks).where(
-        eq(
-          movingTasks.projectId,
-          this.db
-            .select({ id: movingProjects.id })
-            .from(movingProjects)
-            .where(eq(movingProjects.userId, userId))
-        )
-      );
+      await this.db
+        .delete(movingTasks)
+        .where(
+          eq(
+            movingTasks.projectId,
+            this.db
+              .select({ id: movingProjects.id })
+              .from(movingProjects)
+              .where(eq(movingProjects.userId, userId))
+          )
+        );
       tablesCleared.push('moving_tasks');
 
       // 3. Delete moving projects (references user, no cascade)
@@ -161,15 +167,17 @@ export class AccountDeletionService {
       tablesCleared.push('moving_projects');
 
       // 4. Delete item_insurance (references insurance_policies, cascade on item)
-      await this.db.delete(itemInsurance).where(
-        eq(
-          itemInsurance.policyId,
-          this.db
-            .select({ id: insurancePolicies.id })
-            .from(insurancePolicies)
-            .where(eq(insurancePolicies.userId, userId))
-        )
-      );
+      await this.db
+        .delete(itemInsurance)
+        .where(
+          eq(
+            itemInsurance.policyId,
+            this.db
+              .select({ id: insurancePolicies.id })
+              .from(insurancePolicies)
+              .where(eq(insurancePolicies.userId, userId))
+          )
+        );
       tablesCleared.push('item_insurance');
 
       // 5. Delete insurance policies (references user, no cascade)
@@ -221,7 +229,11 @@ export class AccountDeletionService {
         stripeCustomerDeleted,
       };
     } catch (error) {
-      logError(error, { componentName: 'AccountDeletionService', userId, userAction: 'deleteAllUserData' });
+      logError(error, {
+        componentName: 'AccountDeletionService',
+        userId,
+        userAction: 'deleteAllUserData',
+      });
       return {
         success: false,
         deletedAt: new Date(),

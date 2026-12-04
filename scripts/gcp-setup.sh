@@ -159,7 +159,7 @@ if resource_exists "gcloud sql instances describe $SQL_INSTANCE --project=$GCP_P
   echo -e "  ${YELLOW}Cloud SQL instance already exists${NC}"
 else
   run_cmd gcloud sql instances create "$SQL_INSTANCE" \
-    --database-version=POSTGRES_16 \
+    --database-version=POSTGRES_18 \
     --edition=ENTERPRISE \
     --tier="$CLOUD_SQL_TIER" \
     --region="$GCP_REGION" \

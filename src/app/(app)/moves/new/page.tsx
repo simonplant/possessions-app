@@ -26,10 +26,6 @@ export default function NewMovePage() {
     withDefaultTasks: true,
   });
 
-  useEffect(() => {
-    loadLocations();
-  }, []);
-
   async function loadLocations() {
     try {
       const response = await fetch('/api/locations');
@@ -40,6 +36,10 @@ export default function NewMovePage() {
       logError(err, { route: '/moves/new', userAction: 'loadLocations' });
     }
   }
+
+  useEffect(() => {
+    loadLocations();
+  }, []);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -92,7 +92,9 @@ export default function NewMovePage() {
         <form onSubmit={handleSubmit} className="bg-background rounded-lg border border-border p-6">
           {/* Project Name */}
           <div className="mb-6">
-            <label className="block text-sm font-medium text-muted-foreground mb-2">Project Name *</label>
+            <label className="block text-sm font-medium text-muted-foreground mb-2">
+              Project Name *
+            </label>
             <input
               type="text"
               required
@@ -105,7 +107,9 @@ export default function NewMovePage() {
 
           {/* Description */}
           <div className="mb-6">
-            <label className="block text-sm font-medium text-muted-foreground mb-2">Description</label>
+            <label className="block text-sm font-medium text-muted-foreground mb-2">
+              Description
+            </label>
             <textarea
               value={formData.description}
               onChange={(e) => setFormData({ ...formData, description: e.target.value })}
@@ -118,7 +122,9 @@ export default function NewMovePage() {
           {/* From/To Locations */}
           <div className="mb-6 grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-muted-foreground mb-2">From Location</label>
+              <label className="block text-sm font-medium text-muted-foreground mb-2">
+                From Location
+              </label>
               <select
                 value={formData.fromLocationId}
                 onChange={(e) => setFormData({ ...formData, fromLocationId: e.target.value })}
@@ -134,7 +140,9 @@ export default function NewMovePage() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-muted-foreground mb-2">To Location</label>
+              <label className="block text-sm font-medium text-muted-foreground mb-2">
+                To Location
+              </label>
               <select
                 value={formData.toLocationId}
                 onChange={(e) => setFormData({ ...formData, toLocationId: e.target.value })}
@@ -153,7 +161,9 @@ export default function NewMovePage() {
           {/* Dates */}
           <div className="mb-6 grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-muted-foreground mb-2">Start Date</label>
+              <label className="block text-sm font-medium text-muted-foreground mb-2">
+                Start Date
+              </label>
               <input
                 type="date"
                 value={formData.startDate}
@@ -163,7 +173,9 @@ export default function NewMovePage() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-muted-foreground mb-2">Move Date</label>
+              <label className="block text-sm font-medium text-muted-foreground mb-2">
+                Move Date
+              </label>
               <input
                 type="date"
                 value={formData.moveDate}

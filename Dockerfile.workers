@@ -4,7 +4,7 @@
 # =============================================================================
 # Stage 1: Builder - Install all deps and compile
 # =============================================================================
-FROM node:22-alpine AS builder
+FROM node:26-alpine AS builder
 
 WORKDIR /app
 
@@ -22,7 +22,7 @@ RUN npm run build:workers
 # =============================================================================
 # Stage 2: Runner - Production deps only + compiled JS
 # =============================================================================
-FROM node:22-alpine AS runner
+FROM node:26-alpine AS runner
 
 WORKDIR /app
 

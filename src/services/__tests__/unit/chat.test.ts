@@ -35,6 +35,7 @@ function createToolUseBlock(
 ): Anthropic.ToolUseBlock {
   return {
     type: 'tool_use',
+    caller: { type: 'direct' },
     id,
     name,
     input,
@@ -86,9 +87,12 @@ describe('ChatService', () => {
     type: 'message',
     role: 'assistant',
     content: [createTextBlock('Your inventory has 50 items.')],
-    model: 'claude-sonnet-4-20250514',
+    model: 'claude-sonnet-5-5',
     stop_reason: 'end_turn',
     stop_sequence: null,
+    stop_details: null,
+    container: null,
+    diagnostics: null,
     usage: createUsage(100, 50),
   };
 
@@ -97,9 +101,12 @@ describe('ChatService', () => {
     type: 'message',
     role: 'assistant',
     content: [createToolUseBlock('search_items', { query: 'laptop' })],
-    model: 'claude-sonnet-4-20250514',
+    model: 'claude-sonnet-5-5',
     stop_reason: 'tool_use',
     stop_sequence: null,
+    stop_details: null,
+    container: null,
+    diagnostics: null,
     usage: createUsage(150, 30),
   };
 
@@ -107,10 +114,15 @@ describe('ChatService', () => {
     id: 'msg_test789',
     type: 'message',
     role: 'assistant',
-    content: [createTextBlock("I found your laptop in the office. It's a MacBook Pro worth $1,500.")],
-    model: 'claude-sonnet-4-20250514',
+    content: [
+      createTextBlock("I found your laptop in the office. It's a MacBook Pro worth $1,500."),
+    ],
+    model: 'claude-sonnet-5-5',
     stop_reason: 'end_turn',
     stop_sequence: null,
+    stop_details: null,
+    container: null,
+    diagnostics: null,
     usage: createUsage(200, 75),
   };
 
@@ -176,7 +188,7 @@ describe('ChatService', () => {
         ];
 
         const resultPromise = service.query('user-123', 'And my keyboard?', history);
-                await resultPromise;
+        await resultPromise;
 
         expect(mockCreate).toHaveBeenCalledWith(
           expect.objectContaining({
@@ -213,7 +225,7 @@ describe('ChatService', () => {
         ]);
 
         const resultPromise = service.query('user-123', 'Where is my laptop?');
-                const result = await resultPromise;
+        const result = await resultPromise;
 
         expect(result.toolsUsed).toContain('search_items');
         expect(result.tokenUsage.inputTokens).toBe(350); // 150 + 200
@@ -249,7 +261,7 @@ describe('ChatService', () => {
         ]);
 
         const resultPromise = service.query('user-123', 'Show my electronics');
-                const result = await resultPromise;
+        const result = await resultPromise;
 
         expect(result.itemLinks).toHaveLength(2);
         expect(result.itemLinks[0]).toEqual({
@@ -292,7 +304,7 @@ describe('ChatService', () => {
         });
 
         const resultPromise = service.query('user-123', 'Tell me about the camera');
-                const result = await resultPromise;
+        const result = await resultPromise;
 
         expect(result.itemLinks).toHaveLength(1);
         expect(result.itemLinks[0]).toEqual({
@@ -325,7 +337,7 @@ describe('ChatService', () => {
         ]);
 
         const resultPromise = service.query('user-123', 'Find my laptop or computer');
-                const result = await resultPromise;
+        const result = await resultPromise;
 
         // Should only have 1 link despite 2 search calls returning same item
         expect(result.itemLinks).toHaveLength(1);
@@ -335,7 +347,7 @@ describe('ChatService', () => {
     describe('timeout handling', () => {
       it('should return graceful fallback message on API timeout', async () => {
         // Use real timers for this test since we're testing actual timeout behavior
-        
+
         // Mock a timeout error directly (simulating what the service does)
         const timeoutError = new Error('API_TIMEOUT');
         mockCreate.mockRejectedValueOnce(timeoutError);
@@ -348,7 +360,6 @@ describe('ChatService', () => {
       });
 
       it('should track partial token usage before timeout', async () => {
-        
         // First call succeeds
         mockCreate.mockResolvedValueOnce(mockToolUseResponse);
 
@@ -370,7 +381,7 @@ describe('ChatService', () => {
         mockCreate.mockRejectedValueOnce(new Error('API unavailable'));
 
         const resultPromise = service.query('user-123', 'Hello');
-                const result = await resultPromise;
+        const result = await resultPromise;
 
         expect(result.response).toContain('trouble connecting');
         expect(result.response).toContain('search page');
@@ -384,7 +395,7 @@ describe('ChatService', () => {
         mockCreate.mockRejectedValueOnce(networkError);
 
         const resultPromise = service.query('user-123', 'Hello');
-                const result = await resultPromise;
+        const result = await resultPromise;
 
         expect(result.response).toContain('trouble connecting');
         expect(logError).toHaveBeenCalledWith(
@@ -403,7 +414,7 @@ describe('ChatService', () => {
         mockCreate.mockRejectedValueOnce(rateLimitError);
 
         const resultPromise = service.query('user-123', 'Hello');
-                const result = await resultPromise;
+        const result = await resultPromise;
 
         expect(result.response).toContain('trouble connecting');
       });
@@ -441,7 +452,7 @@ describe('ChatService', () => {
         mockDb.query.items.findMany.mockResolvedValue([]);
 
         const resultPromise = service.query('user-123', 'Find electronics phone');
-                await resultPromise;
+        await resultPromise;
 
         // Verify category filter was applied
         expect(mockDb.query.items.findMany).toHaveBeenCalled();
@@ -458,7 +469,7 @@ describe('ChatService', () => {
         mockDb.query.items.findMany.mockResolvedValue([]);
 
         const resultPromise = service.query('user-123', 'Find nonexistent item');
-                const result = await resultPromise;
+        const result = await resultPromise;
 
         expect(result.itemLinks).toEqual([]);
       });
@@ -477,7 +488,7 @@ describe('ChatService', () => {
         ]);
 
         const resultPromise = service.query('user-123', 'List my locations');
-                await resultPromise;
+        await resultPromise;
 
         expect(mockDb.query.locations.findMany).toHaveBeenCalled();
       });
@@ -494,7 +505,7 @@ describe('ChatService', () => {
         mockDb.query.locations.findFirst.mockResolvedValue(null);
 
         const resultPromise = service.query('user-123', 'List areas in location');
-                await resultPromise;
+        await resultPromise;
 
         expect(mockDb.query.locations.findFirst).toHaveBeenCalled();
       });
@@ -524,7 +535,7 @@ describe('ChatService', () => {
         ]);
 
         const resultPromise = service.query('user-123', "What's in the office?");
-                const result = await resultPromise;
+        const result = await resultPromise;
 
         expect(result.itemLinks).toHaveLength(1);
       });
@@ -545,7 +556,7 @@ describe('ChatService', () => {
         mockDb.query.locations.findMany.mockResolvedValue([{ id: 'l1' }, { id: 'l2' }]);
 
         const resultPromise = service.query('user-123', 'Summary of my inventory');
-                await resultPromise;
+        await resultPromise;
 
         expect(mockDb.query.items.findMany).toHaveBeenCalled();
         expect(mockDb.query.locations.findMany).toHaveBeenCalled();
@@ -560,7 +571,7 @@ describe('ChatService', () => {
         mockCreate.mockResolvedValueOnce(mockToolResultResponse);
 
         const resultPromise = service.query('user-123', 'Do something unknown');
-                const result = await resultPromise;
+        const result = await resultPromise;
 
         expect(result.toolsUsed).toContain('unknown_tool');
         // Should still complete without crashing
@@ -577,7 +588,7 @@ describe('ChatService', () => {
         mockDb.query.items.findMany.mockResolvedValue([]);
 
         const resultPromise = service.query('user-123', 'Search');
-                const result = await resultPromise;
+        const result = await resultPromise;
 
         // Should not crash, just return empty links
         expect(result.itemLinks).toEqual([]);
@@ -594,7 +605,7 @@ describe('ChatService', () => {
         ]);
 
         const resultPromise = service.query('user-123', 'Search');
-                const result = await resultPromise;
+        const result = await resultPromise;
 
         // Should only include complete items
         expect(result.itemLinks).toEqual([]);

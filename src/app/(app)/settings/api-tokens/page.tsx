@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
+import { useNow } from '@/hooks/useNow';
 import { useSession } from 'next-auth/react';
 import Link from 'next/link';
 import {
@@ -80,6 +81,7 @@ interface NewTokenResponse {
 export default function ApiTokensPage() {
   const { status: authStatus } = useSession();
 
+  const now = useNow();
   const [tokens, setTokens] = useState<ApiToken[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isPremium, setIsPremium] = useState(false);
@@ -247,7 +249,7 @@ export default function ApiTokensPage() {
   const formatTimeAgo = (dateStr: string | null): string => {
     if (!dateStr) return 'Never used';
     const date = new Date(dateStr);
-    const seconds = Math.floor((Date.now() - date.getTime()) / 1000);
+    const seconds = Math.floor((now - date.getTime()) / 1000);
 
     if (seconds < 60) return 'Just now';
     if (seconds < 3600) return `${Math.floor(seconds / 60)}m ago`;
@@ -522,16 +524,12 @@ export default function ApiTokensPage() {
                   <div className="flex items-center gap-1">
                     <Clock className="h-4 w-4" />
                     <span>
-                      {token.expiresAt
-                        ? `Expires ${formatDate(token.expiresAt)}`
-                        : 'Never expires'}
+                      {token.expiresAt ? `Expires ${formatDate(token.expiresAt)}` : 'Never expires'}
                     </span>
                   </div>
                   <div className="flex items-center gap-1">
                     <Activity className="h-4 w-4" />
-                    <span>
-                      {token.totalRequests.toLocaleString()} requests
-                    </span>
+                    <span>{token.totalRequests.toLocaleString()} requests</span>
                   </div>
                   <div>Last used: {formatTimeAgo(token.lastUsedAt)}</div>
                   <div>Created {formatDate(token.createdAt)}</div>
@@ -596,7 +594,10 @@ export default function ApiTokensPage() {
 
             <div className="space-y-2">
               <Label htmlFor="token-scope">Permissions</Label>
-              <Select value={newTokenScope} onValueChange={(v) => setNewTokenScope(v as typeof newTokenScope)}>
+              <Select
+                value={newTokenScope}
+                onValueChange={(v) => setNewTokenScope(v as typeof newTokenScope)}
+              >
                 <SelectTrigger className="min-h-[44px]" id="token-scope">
                   <SelectValue />
                 </SelectTrigger>
@@ -712,9 +713,7 @@ export default function ApiTokensPage() {
                   )}
                 </Button>
               </div>
-              {tokenCopied && (
-                <p className="text-sm text-green-600">Token copied to clipboard!</p>
-              )}
+              {tokenCopied && <p className="text-sm text-green-600">Token copied to clipboard!</p>}
             </div>
             <div className="flex items-start gap-2 p-3 bg-amber-50 dark:bg-amber-900/30 rounded-lg border border-amber-200 dark:border-amber-800">
               <AlertTriangle className="h-4 w-4 text-amber-500 shrink-0 mt-0.5" />

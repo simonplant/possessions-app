@@ -54,7 +54,7 @@ Complete guide for deploying the Possessions App to Google Cloud Platform.
     │   ┌────────────────────┐ ┌─────────────┐ ┌─────────────┐ ┌──────────────────────┐   │
     │   │    CLOUD SQL       │ │ SECRET MGR  │ │   GCE VM    │ │   CLOUD STORAGE      │   │
     │   │                    │ │             │ │             │ │                      │   │
-    │   │  PostgreSQL 16     │ │ Stores:     │ │ e2-micro    │ │  {project}-photos    │   │
+    │   │  PostgreSQL 18     │ │ Stores:     │ │ e2-micro    │ │  {project}-photos    │   │
     │   │  - db-f1-micro     │ │ - DB URL    │ │             │ │                      │   │
     │   │  - 10GB SSD        │ │ - Redis URL │ │ ┌─────────┐ │ │  - Public photos     │   │
     │   │  - Auto-backup     │ │ - Auth key  │ │ │  Redis  │ │ │  - CORS enabled      │   │
@@ -94,18 +94,18 @@ Complete guide for deploying the Possessions App to Google Cloud Platform.
 
 ### Component Summary
 
-| Component | GCP Service | Specification | Purpose |
-|-----------|-------------|---------------|---------|
-| Web App | Cloud Run | 0-10 instances, 512MB, 1 vCPU | Next.js application with API routes |
-| Database | Cloud SQL | PostgreSQL 16, db-f1-micro, 10GB | Persistent data storage |
-| **Connection Pool** | **PgBouncer on GCE** | **15 connections, transaction mode** | **Central DB connection pooling** |
-| Cloud SQL Proxy | Docker on GCE | Connects to Cloud SQL | Secure database access from GCE |
-| Queue | Redis on GCE | 256MB max memory | BullMQ job queue |
-| Workers | Docker on GCE | 384MB limit, 50% CPU | Background job processing |
-| Photos | Cloud Storage | Standard class, public read | User photo uploads |
-| Secrets | Secret Manager | 4 secrets | DATABASE_URL, REDIS_URL, AUTH_SECRET, API keys |
-| Images | Artifact Registry | Docker format | Container image storage |
-| Service Account | IAM | possessions-sa | Minimal-privilege access |
+| Component           | GCP Service          | Specification                        | Purpose                                        |
+| ------------------- | -------------------- | ------------------------------------ | ---------------------------------------------- |
+| Web App             | Cloud Run            | 0-10 instances, 512MB, 1 vCPU        | Next.js application with API routes            |
+| Database            | Cloud SQL            | PostgreSQL 18, db-f1-micro, 10GB     | Persistent data storage                        |
+| **Connection Pool** | **PgBouncer on GCE** | **15 connections, transaction mode** | **Central DB connection pooling**              |
+| Cloud SQL Proxy     | Docker on GCE        | Connects to Cloud SQL                | Secure database access from GCE                |
+| Queue               | Redis on GCE         | 256MB max memory                     | BullMQ job queue                               |
+| Workers             | Docker on GCE        | 384MB limit, 50% CPU                 | Background job processing                      |
+| Photos              | Cloud Storage        | Standard class, public read          | User photo uploads                             |
+| Secrets             | Secret Manager       | 4 secrets                            | DATABASE_URL, REDIS_URL, AUTH_SECRET, API keys |
+| Images              | Artifact Registry    | Docker format                        | Container image storage                        |
+| Service Account     | IAM                  | possessions-sa                       | Minimal-privilege access                       |
 
 ### Data Flow
 
@@ -171,7 +171,7 @@ docker --version
 docker info  # Should show Docker is running
 ```
 
-#### 3. Node.js 22+
+#### 3. Node.js 26+
 
 ```bash
 # Using nvm (recommended)
@@ -185,12 +185,12 @@ npm --version   # 10.x.x
 
 ### Required Accounts and Keys
 
-| Account | Purpose | How to Get |
-|---------|---------|------------|
-| GCP Account | Cloud infrastructure | [console.cloud.google.com](https://console.cloud.google.com) |
-| GCP Billing | Pay for resources | Enable in GCP Console > Billing |
-| Anthropic API | AI vision and chat | [console.anthropic.com](https://console.anthropic.com/settings/keys) |
-| GitHub | CI/CD automation | [github.com](https://github.com) |
+| Account       | Purpose              | How to Get                                                           |
+| ------------- | -------------------- | -------------------------------------------------------------------- |
+| GCP Account   | Cloud infrastructure | [console.cloud.google.com](https://console.cloud.google.com)         |
+| GCP Billing   | Pay for resources    | Enable in GCP Console > Billing                                      |
+| Anthropic API | AI vision and chat   | [console.anthropic.com](https://console.anthropic.com/settings/keys) |
+| GitHub        | CI/CD automation     | [github.com](https://github.com)                                     |
 
 ### Verify Prerequisites
 
@@ -208,7 +208,7 @@ gcloud auth list
 # 3. Docker running
 docker info > /dev/null 2>&1 && echo "Docker: OK" || echo "Docker: NOT RUNNING"
 
-# 4. Node.js 22+
+# 4. Node.js 26+
 node -v
 # Expected: v22.x.x
 
@@ -330,18 +330,18 @@ export GCE_MACHINE_TYPE=e2-micro       # Worker VM size
 
 #### What Gets Created
 
-| Resource | Name | Purpose |
-|----------|------|---------|
-| Cloud SQL Instance | `possessions-db` | PostgreSQL 16 database |
-| Cloud SQL Database | `possessions` | Application database |
-| Cloud SQL User | `possessions` | Database credentials |
-| GCE VM | `possessions-workers` | Redis + worker container host |
-| Storage Bucket | `{project}-possessions-photos` | Photo uploads |
-| Artifact Registry | `possessions` | Docker image repository |
-| Service Account | `possessions-sa` | Limited-privilege SA |
-| Firewall Rule | `allow-internal-redis` | Internal Redis access (port 6379) |
-| Firewall Rule | `allow-internal-pgbouncer` | Internal PgBouncer access (port 6432) |
-| Secrets (empty) | `database-url`, `redis-url`, `auth-secret`, `anthropic-api-key` | Placeholders |
+| Resource           | Name                                                            | Purpose                               |
+| ------------------ | --------------------------------------------------------------- | ------------------------------------- |
+| Cloud SQL Instance | `possessions-db`                                                | PostgreSQL 18 database                |
+| Cloud SQL Database | `possessions`                                                   | Application database                  |
+| Cloud SQL User     | `possessions`                                                   | Database credentials                  |
+| GCE VM             | `possessions-workers`                                           | Redis + worker container host         |
+| Storage Bucket     | `{project}-possessions-photos`                                  | Photo uploads                         |
+| Artifact Registry  | `possessions`                                                   | Docker image repository               |
+| Service Account    | `possessions-sa`                                                | Limited-privilege SA                  |
+| Firewall Rule      | `allow-internal-redis`                                          | Internal Redis access (port 6379)     |
+| Firewall Rule      | `allow-internal-pgbouncer`                                      | Internal PgBouncer access (port 6432) |
+| Secrets (empty)    | `database-url`, `redis-url`, `auth-secret`, `anthropic-api-key` | Placeholders                          |
 
 #### Save the Output
 
@@ -388,14 +388,14 @@ export DB_PASSWORD=<database-password-from-setup-output>
 
 #### What Gets Installed
 
-| Component | Configuration |
-|-----------|---------------|
-| Cloud SQL Auth Proxy | v2.14.3, connects to Cloud SQL via Unix socket |
-| PgBouncer | Transaction mode, 15 pool size, port 6432 |
-| Redis | Password auth, 256MB max memory, persistence enabled |
-| Docker | For running workers container |
-| Systemd Services | Auto-start for all components on boot |
-| Health Check | `/usr/local/bin/possessions-health` script |
+| Component            | Configuration                                        |
+| -------------------- | ---------------------------------------------------- |
+| Cloud SQL Auth Proxy | v2.14.3, connects to Cloud SQL via Unix socket       |
+| PgBouncer            | Transaction mode, 15 pool size, port 6432            |
+| Redis                | Password auth, 256MB max memory, persistence enabled |
+| Docker               | For running workers container                        |
+| Systemd Services     | Auto-start for all components on boot                |
+| Health Check         | `/usr/local/bin/possessions-health` script           |
 
 #### Verify Setup
 
@@ -487,12 +487,12 @@ The deployment workflow (`.github/workflows/deploy.yml`) needs these secrets.
 
 Navigate to: **Your Repository > Settings > Secrets and variables > Actions > New repository secret**
 
-| Secret Name | Description | How to Obtain |
-|-------------|-------------|---------------|
-| `GCP_PROJECT_ID` | Your GCP project ID | `gcloud config get project` |
-| `GCP_REGION` | Deployment region | e.g., `us-central1` |
-| `GCP_WORKLOAD_IDENTITY_PROVIDER` | WIF provider resource name | See `scripts/gcp-wif-setup.sh` |
-| `GCP_SERVICE_ACCOUNT` | Service account email | `possessions-sa@PROJECT.iam.gserviceaccount.com` |
+| Secret Name                      | Description                | How to Obtain                                    |
+| -------------------------------- | -------------------------- | ------------------------------------------------ |
+| `GCP_PROJECT_ID`                 | Your GCP project ID        | `gcloud config get project`                      |
+| `GCP_REGION`                     | Deployment region          | e.g., `us-central1`                              |
+| `GCP_WORKLOAD_IDENTITY_PROVIDER` | WIF provider resource name | See `scripts/gcp-wif-setup.sh`                   |
+| `GCP_SERVICE_ACCOUNT`            | Service account email      | `possessions-sa@PROJECT.iam.gserviceaccount.com` |
 
 #### Set Up Workload Identity Federation
 
@@ -623,35 +623,35 @@ gcloud compute ssh possessions-workers --zone=${GCP_REGION}-a \
 
 ### Application Environment Variables
 
-| Variable | Required | Description | Example |
-|----------|----------|-------------|---------|
-| `DATABASE_URL` | Yes | PostgreSQL connection string for Cloud SQL | `postgresql://possessions:pass@/possessions?host=/cloudsql/project:region:instance` |
-| `REDIS_URL` | Yes | Redis connection string (GCE internal IP) | `redis://:password@10.128.0.2:6379` |
-| `AUTH_SECRET` | Yes | NextAuth.js encryption secret (32+ chars) | `G8kP2mN4qR6tV8xZ...` (base64) |
-| `ANTHROPIC_API_KEY` | Yes | Claude API key for AI features | `sk-ant-api03-...` |
-| `NODE_ENV` | Yes | Environment mode | `production` |
-| `NEXT_PUBLIC_APP_URL` | Yes | Public URL of the application | `https://possessions-app-abc123-uc.a.run.app` |
-| `STORAGE_PROVIDER` | Yes | Storage backend type | `gcs` (production) or `local` (dev) |
-| `GCS_BUCKET_NAME` | Yes | Cloud Storage bucket name | `your-project-possessions-photos` |
-| `GCP_PROJECT_ID` | Yes | GCP project ID | `your-project-id` |
+| Variable              | Required | Description                                | Example                                                                             |
+| --------------------- | -------- | ------------------------------------------ | ----------------------------------------------------------------------------------- |
+| `DATABASE_URL`        | Yes      | PostgreSQL connection string for Cloud SQL | `postgresql://possessions:pass@/possessions?host=/cloudsql/project:region:instance` |
+| `REDIS_URL`           | Yes      | Redis connection string (GCE internal IP)  | `redis://:password@10.128.0.2:6379`                                                 |
+| `AUTH_SECRET`         | Yes      | NextAuth.js encryption secret (32+ chars)  | `G8kP2mN4qR6tV8xZ...` (base64)                                                      |
+| `ANTHROPIC_API_KEY`   | Yes      | Claude API key for AI features             | `sk-ant-api03-...`                                                                  |
+| `NODE_ENV`            | Yes      | Environment mode                           | `production`                                                                        |
+| `NEXT_PUBLIC_APP_URL` | Yes      | Public URL of the application              | `https://possessions-app-abc123-uc.a.run.app`                                       |
+| `STORAGE_PROVIDER`    | Yes      | Storage backend type                       | `gcs` (production) or `local` (dev)                                                 |
+| `GCS_BUCKET_NAME`     | Yes      | Cloud Storage bucket name                  | `your-project-possessions-photos`                                                   |
+| `GCP_PROJECT_ID`      | Yes      | GCP project ID                             | `your-project-id`                                                                   |
 
 ### GitHub Actions Secrets
 
-| Secret | Required | Description | How to Obtain |
-|--------|----------|-------------|---------------|
-| `GCP_PROJECT_ID` | Yes | Your GCP project ID | Run: `gcloud config get project` |
-| `GCP_SA_KEY` | Yes | Service account JSON key (base64 encoded) | Create key, then `cat key.json \| base64` |
-| `GCP_REGION` | Yes | GCP region for deployment | e.g., `us-central1`, `europe-west1` |
-| `APP_URL` | Yes | Public URL of your deployed app | Get from Cloud Run after first deploy |
+| Secret           | Required | Description                               | How to Obtain                             |
+| ---------------- | -------- | ----------------------------------------- | ----------------------------------------- |
+| `GCP_PROJECT_ID` | Yes      | Your GCP project ID                       | Run: `gcloud config get project`          |
+| `GCP_SA_KEY`     | Yes      | Service account JSON key (base64 encoded) | Create key, then `cat key.json \| base64` |
+| `GCP_REGION`     | Yes      | GCP region for deployment                 | e.g., `us-central1`, `europe-west1`       |
+| `APP_URL`        | Yes      | Public URL of your deployed app           | Get from Cloud Run after first deploy     |
 
 ### GCP Secret Manager Secrets
 
-| Secret | Format | Description |
-|--------|--------|-------------|
-| `database-url` | `postgresql://USER:PASS@/DB?host=/cloudsql/PROJECT:REGION:INSTANCE` | Cloud SQL connection string |
-| `redis-url` | `redis://:PASSWORD@IP:6379` | Redis connection (use GCE internal IP) |
-| `auth-secret` | Random string (32+ chars) | NextAuth.js session encryption |
-| `anthropic-api-key` | `sk-ant-api03-...` | Anthropic Claude API key |
+| Secret              | Format                                                              | Description                            |
+| ------------------- | ------------------------------------------------------------------- | -------------------------------------- |
+| `database-url`      | `postgresql://USER:PASS@/DB?host=/cloudsql/PROJECT:REGION:INSTANCE` | Cloud SQL connection string            |
+| `redis-url`         | `redis://:PASSWORD@IP:6379`                                         | Redis connection (use GCE internal IP) |
+| `auth-secret`       | Random string (32+ chars)                                           | NextAuth.js session encryption         |
+| `anthropic-api-key` | `sk-ant-api03-...`                                                  | Anthropic Claude API key               |
 
 ### Local Development (.env.local)
 
@@ -820,6 +820,7 @@ gcloud compute scp possessions-workers:/var/lib/redis/dump.rdb ./redis-backup.rd
 **Cause:** Service account missing required roles.
 
 **Solution:**
+
 ```bash
 # Re-grant required roles
 for role in roles/cloudsql.client roles/storage.admin roles/artifactregistry.reader roles/secretmanager.secretAccessor; do
@@ -836,6 +837,7 @@ done
 **Cause:** Image doesn't exist or wrong tag.
 
 **Solution:**
+
 ```bash
 # Verify image exists
 gcloud artifacts docker images list \
@@ -854,6 +856,7 @@ gcloud artifacts docker images list \
 **Cause:** Usually missing dependencies or build errors.
 
 **Solution:**
+
 ```bash
 # Test build locally first
 docker build -t test-build .
@@ -873,6 +876,7 @@ docker build -t test-build .
 **Cause:** Wrong connection string or Cloud SQL not accessible.
 
 **Solution:**
+
 ```bash
 # Verify Cloud SQL is running
 gcloud sql instances describe possessions-db --format="value(state)"
@@ -895,6 +899,7 @@ gcloud run services describe possessions-app --region=${GCP_REGION} \
 **Cause:** Cloud SQL Proxy not running or wrong credentials.
 
 **Solution:**
+
 ```bash
 # Ensure proxy is running
 ps aux | grep cloud-sql-proxy
@@ -915,6 +920,7 @@ gcloud auth application-default login
 **Cause:** Missing environment variables, Redis connection, or code errors.
 
 **Solution:**
+
 ```bash
 # Check logs for error message
 gcloud compute ssh possessions-workers --zone=${GCP_REGION}-a \
@@ -936,6 +942,7 @@ gcloud compute ssh possessions-workers --zone=${GCP_REGION}-a \
 **Cause:** Workers not running or Redis connection issue.
 
 **Solution:**
+
 ```bash
 # Check workers are running
 gcloud compute ssh possessions-workers --zone=${GCP_REGION}-a \
@@ -959,6 +966,7 @@ gcloud compute ssh possessions-workers --zone=${GCP_REGION}-a \
 **Cause:** Bucket CORS not configured.
 
 **Solution:**
+
 ```bash
 # Create CORS config
 cat > /tmp/cors.json << 'EOF'
@@ -984,6 +992,7 @@ gcloud storage buckets update gs://${GCP_PROJECT_ID}-possessions-photos \
 **Cause:** Storage provider misconfigured or permissions.
 
 **Solution:**
+
 ```bash
 # Verify bucket exists
 gcloud storage buckets describe gs://${GCP_PROJECT_ID}-possessions-photos
@@ -1008,6 +1017,7 @@ gcloud projects get-iam-policy ${GCP_PROJECT_ID} \
 **Cause:** Cloud Run scales to zero, needs to start fresh container.
 
 **Solution:**
+
 ```bash
 # Option 1: Keep minimum instances (adds ~$15-20/month)
 gcloud run services update possessions-app \
@@ -1032,6 +1042,7 @@ docker images | grep possessions/app
 **Cause:** Secret doesn't exist or has no versions.
 
 **Solution:**
+
 ```bash
 # List all secrets
 gcloud secrets list
@@ -1055,6 +1066,7 @@ gcloud secrets get-iam-policy database-url
 **Cause:** OS Login or firewall configuration.
 
 **Solution:**
+
 ```bash
 # Enable OS Login
 gcloud compute project-info add-metadata --metadata enable-oslogin=TRUE
@@ -1156,11 +1168,11 @@ gcloud storage rsync \
 
 ### Backup Retention Policy
 
-| Frequency | Retention | Type |
-|-----------|-----------|------|
-| Daily | 7 days | Cloud SQL automatic |
-| Weekly | 4 weeks | Manual export to Cloud Storage |
-| Monthly | 12 months | Archived to separate bucket |
+| Frequency | Retention | Type                           |
+| --------- | --------- | ------------------------------ |
+| Daily     | 7 days    | Cloud SQL automatic            |
+| Weekly    | 4 weeks   | Manual export to Cloud Storage |
+| Monthly   | 12 months | Archived to separate bucket    |
 
 ### Restore Procedure
 
@@ -1221,11 +1233,11 @@ gcloud compute ssh possessions-workers --zone=${GCP_REGION}-a \
 
 ### Typical Backup Sizes
 
-| Dataset Size | Backup Size | Restore Time |
-|-------------|-------------|-------------|
-| < 1,000 items | < 100MB | < 10 min |
-| 1,000-10,000 items | 100MB-1GB | 10-30 min |
-| 10,000+ items | 1GB+ | 30+ min |
+| Dataset Size       | Backup Size | Restore Time |
+| ------------------ | ----------- | ------------ |
+| < 1,000 items      | < 100MB     | < 10 min     |
+| 1,000-10,000 items | 100MB-1GB   | 10-30 min    |
+| 10,000+ items      | 1GB+        | 30+ min      |
 
 ### Pre-Migration Backup Checklist
 
@@ -1243,41 +1255,41 @@ gcloud compute ssh possessions-workers --zone=${GCP_REGION}-a \
 
 Estimated monthly costs for light usage:
 
-| Service | Tier | Monthly Cost | Notes |
-|---------|------|-------------|-------|
-| **Cloud Run** | Pay-per-use | $0-5 | Scales to zero when idle |
-| **Cloud SQL** | db-f1-micro | $7-10 | Shared vCPU, 614MB RAM, 10GB storage |
-| **GCE VM** | e2-micro | $0-7 | Free tier eligible (1 per account) |
-| **Cloud Storage** | Standard | $0-2 | $0.02/GB/month, first 5GB free |
-| **Artifact Registry** | Standard | $0-1 | $0.10/GB, first 500MB free |
-| **Secret Manager** | Standard | ~$0.06 | $0.03/10k accesses, 6 free secrets |
-| **Network Egress** | Standard | $0-1 | First 1GB/month free |
-| **Cloud Logging** | Standard | $0 | First 50GB/month free |
+| Service               | Tier        | Monthly Cost | Notes                                |
+| --------------------- | ----------- | ------------ | ------------------------------------ |
+| **Cloud Run**         | Pay-per-use | $0-5         | Scales to zero when idle             |
+| **Cloud SQL**         | db-f1-micro | $7-10        | Shared vCPU, 614MB RAM, 10GB storage |
+| **GCE VM**            | e2-micro    | $0-7         | Free tier eligible (1 per account)   |
+| **Cloud Storage**     | Standard    | $0-2         | $0.02/GB/month, first 5GB free       |
+| **Artifact Registry** | Standard    | $0-1         | $0.10/GB, first 500MB free           |
+| **Secret Manager**    | Standard    | ~$0.06       | $0.03/10k accesses, 6 free secrets   |
+| **Network Egress**    | Standard    | $0-1         | First 1GB/month free                 |
+| **Cloud Logging**     | Standard    | $0           | First 50GB/month free                |
 
 **Total Estimated: $7-25/month**
 
 ### Moderate Usage (Small Team)
 
-| Service | Tier | Monthly Cost | Notes |
-|---------|------|-------------|-------|
-| **Cloud Run** | 1 min instance | $20-40 | No cold starts |
-| **Cloud SQL** | db-g1-small | $35-45 | Dedicated vCPU, 1.7GB RAM |
-| **GCE VM** | e2-small | $15-20 | 2GB RAM for workers |
-| **Cloud Storage** | Standard | $2-5 | 50-100GB photos |
-| **Other** | Various | $5-10 | Registry, secrets, network |
+| Service           | Tier           | Monthly Cost | Notes                      |
+| ----------------- | -------------- | ------------ | -------------------------- |
+| **Cloud Run**     | 1 min instance | $20-40       | No cold starts             |
+| **Cloud SQL**     | db-g1-small    | $35-45       | Dedicated vCPU, 1.7GB RAM  |
+| **GCE VM**        | e2-small       | $15-20       | 2GB RAM for workers        |
+| **Cloud Storage** | Standard       | $2-5         | 50-100GB photos            |
+| **Other**         | Various        | $5-10        | Registry, secrets, network |
 
 **Total Estimated: $75-120/month**
 
 ### Production (High Traffic)
 
-| Service | Tier | Monthly Cost | Notes |
-|---------|------|-------------|-------|
-| **Cloud Run** | 2+ min instances | $100-200 | High availability |
-| **Cloud SQL** | db-custom-2-8192 | $100-150 | 2 vCPU, 8GB RAM |
-| **GCE VM** | e2-medium | $30-40 | More worker capacity |
-| **Cloud Storage** | Standard | $20-50 | 500GB+ photos |
-| **Cloud Armor** | Standard | $5-20 | DDoS protection |
-| **Other** | Various | $20-50 | Monitoring, logging |
+| Service           | Tier             | Monthly Cost | Notes                |
+| ----------------- | ---------------- | ------------ | -------------------- |
+| **Cloud Run**     | 2+ min instances | $100-200     | High availability    |
+| **Cloud SQL**     | db-custom-2-8192 | $100-150     | 2 vCPU, 8GB RAM      |
+| **GCE VM**        | e2-medium        | $30-40       | More worker capacity |
+| **Cloud Storage** | Standard         | $20-50       | 500GB+ photos        |
+| **Cloud Armor**   | Standard         | $5-20        | DDoS protection      |
+| **Other**         | Various          | $20-50       | Monitoring, logging  |
 
 **Total Estimated: $275-500/month**
 

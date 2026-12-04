@@ -139,7 +139,7 @@ export default function SubscriptionPage() {
       }
 
       // Redirect to Stripe Checkout
-      window.location.href = url;
+      window.location.assign(url);
     } catch (err) {
       logError(err, { route: '/settings/subscription', userAction: 'checkout' });
       setError(err instanceof Error ? err.message : 'Failed to start checkout. Please try again.');
@@ -179,7 +179,7 @@ export default function SubscriptionPage() {
         throw new Error('Invalid billing portal URL received from server');
       }
 
-      window.location.href = url;
+      window.location.assign(url);
     } catch (err) {
       logError(err, { route: '/settings/subscription', userAction: 'openPortal' });
       setError(
@@ -273,7 +273,9 @@ export default function SubscriptionPage() {
           <CardContent>
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div className="space-y-1">
-                <p className="font-medium">{formatPrice(subscription?.tierConfig.priceYearly || 0)}</p>
+                <p className="font-medium">
+                  {formatPrice(subscription?.tierConfig.priceYearly || 0)}
+                </p>
                 {subscription?.currentPeriodEnd && subscription.status === 'active' && (
                   <p className="text-sm text-muted-foreground">
                     Renews on {formatPeriodEnd(subscription.currentPeriodEnd)}
@@ -306,7 +308,11 @@ export default function SubscriptionPage() {
       <div className="space-y-4">
         <h2 className="text-xl font-semibold tracking-tight">Choose Your Plan</h2>
 
-        <div className="grid gap-4 md:grid-cols-3" role="radiogroup" aria-label="Subscription tiers">
+        <div
+          className="grid gap-4 md:grid-cols-3"
+          role="radiogroup"
+          aria-label="Subscription tiers"
+        >
           {tiers.map(({ key, config }) => {
             const isCurrentPlan = key === currentTier;
             const isUpgrade =
@@ -320,19 +326,14 @@ export default function SubscriptionPage() {
               <Card
                 key={key}
                 className={`relative transition-all ${
-                  isCurrentPlan
-                    ? 'border-primary ring-2 ring-primary'
-                    : 'hover:border-primary/50'
+                  isCurrentPlan ? 'border-primary ring-2 ring-primary' : 'hover:border-primary/50'
                 }`}
                 role="radio"
                 aria-checked={isCurrentPlan}
                 aria-label={`${config.name} plan`}
               >
                 {isCurrentPlan && (
-                  <Badge
-                    className="absolute -top-2 left-4"
-                    variant="default"
-                  >
+                  <Badge className="absolute -top-2 left-4" variant="default">
                     Current plan
                   </Badge>
                 )}
@@ -356,9 +357,7 @@ export default function SubscriptionPage() {
                     <span className="text-2xl font-bold text-foreground">
                       {config.priceYearly === 0 ? 'Free' : `$${config.priceYearly}`}
                     </span>
-                    {config.priceYearly > 0 && (
-                      <span className="text-muted-foreground">/year</span>
-                    )}
+                    {config.priceYearly > 0 && <span className="text-muted-foreground">/year</span>}
                   </CardDescription>
                 </CardHeader>
 

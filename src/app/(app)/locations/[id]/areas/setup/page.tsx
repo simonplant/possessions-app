@@ -53,6 +53,10 @@ const AREA_PRESETS: AreaPreset[] = [
 
 const FLOOR_OPTIONS = ['Ground Floor', '1st Floor', '2nd Floor', '3rd Floor', 'Basement', 'Attic'];
 
+function generateId() {
+  return Math.random().toString(36).substring(2, 9);
+}
+
 export default function AreaSetupPage() {
   const params = useParams();
   const router = useRouter();
@@ -84,10 +88,6 @@ export default function AreaSetupPage() {
     }
     loadLocation();
   }, [params.id]);
-
-  function generateId() {
-    return Math.random().toString(36).substring(2, 9);
-  }
 
   function addPresetArea(preset: AreaPreset) {
     // Check for duplicates
@@ -376,9 +376,7 @@ export default function AreaSetupPage() {
                       {area.floor && (
                         <span className="text-sm text-muted-foreground ml-2">({area.floor})</span>
                       )}
-                      {area.isCustom && (
-                        <span className="text-xs text-primary ml-2">Custom</span>
-                      )}
+                      {area.isCustom && <span className="text-xs text-primary ml-2">Custom</span>}
                     </div>
                   </div>
                   <button

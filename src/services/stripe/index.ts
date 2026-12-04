@@ -75,7 +75,7 @@ export class StripeService {
     const secretKey = process.env.STRIPE_SECRET_KEY;
     if (secretKey) {
       this.stripe = new Stripe(secretKey, {
-        apiVersion: '2025-12-15.clover',
+        apiVersion: '2026-11-18.endive',
         typescript: true,
       });
     }
@@ -152,7 +152,6 @@ export class StripeService {
     const session = await this.stripe.checkout.sessions.create({
       customer: customerId,
       mode: 'subscription',
-      payment_method_types: ['card'],
       line_items: [
         {
           price: tierConfig.stripePriceId,
@@ -292,7 +291,9 @@ export class StripeService {
       });
 
       if (!user) {
-        logWarning('Could not find user for subscription', { metadata: { subscriptionId: subscription.id } });
+        logWarning('Could not find user for subscription', {
+          metadata: { subscriptionId: subscription.id },
+        });
         return;
       }
 
@@ -307,16 +308,16 @@ export class StripeService {
    */
   private async handleSubscriptionCanceled(subscription: Stripe.Subscription): Promise<void> {
     const customerId =
-      typeof subscription.customer === 'string'
-        ? subscription.customer
-        : subscription.customer.id;
+      typeof subscription.customer === 'string' ? subscription.customer : subscription.customer.id;
 
     const user = await this.db.query.users.findFirst({
       where: eq(users.stripeCustomerId, customerId),
     });
 
     if (!user) {
-      logWarning('Could not find user for canceled subscription', { metadata: { subscriptionId: subscription.id } });
+      logWarning('Could not find user for canceled subscription', {
+        metadata: { subscriptionId: subscription.id },
+      });
       return;
     }
 
