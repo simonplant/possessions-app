@@ -237,7 +237,8 @@ describe('R7 addItems', () => {
     expect(rug).toMatchObject({ name: 'Rug', state: 'ACTIVE', quantity: 1, placeId: null });
   });
 
-  // The bad entry is second in the batch. inferred: `items.N.x` counts from 0 (plan: "items.3.name").
+  // The bad entry is second in the batch.
+  // inferred: `items.N.x` counts from 0 (plan: "items.3.name").
   const invalidEntries: Array<{ name: string; entry: NewItem; field: string }> = [
     { name: 'empty name', entry: { name: '' }, field: 'items.1.name' },
     // inferred: whitespace-only is empty
@@ -263,7 +264,8 @@ describe('R7 addItems', () => {
       entry: { name: 'X', state: invalid<ItemState>('DRAFT') },
       field: 'items.1.state',
     },
-    // Input limits: unknown keys are rejected. inferred: field names the unknown key.
+    // Input limits: unknown keys are rejected.
+    // inferred: field names the unknown key.
     {
       name: 'an unknown key beside a valid name',
       entry: invalid<NewItem>({ name: 'X', foo: 1 }),
@@ -344,7 +346,8 @@ describe('R7 updateItem', () => {
   });
 
   // inferred: fields outside ItemFields (place, state, owner) are rejected rather than ignored.
-  // Input limits: unknown keys are rejected. inferred: field names the unknown key.
+  // Input limits: unknown keys are rejected.
+  // inferred: field names the unknown key.
   const invalidUpdates: Array<{ name: string; fields: ItemFields; field: string }> = [
     { name: 'quantity 0', fields: { quantity: 0 }, field: 'quantity' },
     { name: 'empty name', fields: { name: '' }, field: 'name' },
@@ -661,7 +664,8 @@ describe('R7 attachFile', () => {
       bytes: () => PDF,
       mimeType: 'application/pdf',
     },
-    // Input limits: GIF is not an accepted type. inferred: field is mimeType.
+    // Input limits: GIF is not an accepted type.
+    // inferred: field is mimeType.
     {
       name: 'GIF bytes declared image/gif',
       kind: 'photo',
