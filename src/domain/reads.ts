@@ -1,0 +1,177 @@
+import { and, asc, desc, eq, exists, gte, inArray, isNull, lt, sql, type SQL } from 'drizzle-orm';
+import { db } from '@/db/client';
+import { changeRows, changes, itemFiles, items } from '@/db/schema';
+import type { Item as ItemRow } from '@/db/schema/items';
+import { invalid, notFound } from './errors';
+import { findPlace, PlaceIndex, toItem, toItemFile, byName } from './model';
+import type { Change, HistoryQuery, Item, ItemFile, Place, PlaceTree } from './types';
+import * as v from './validate';
+
+const DEFAULT_LIMIT = 50;
+const MAX_LIMIT = 100;
+
+async function liveItem(userId: string, itemId: unknown): Promise<ItemRow> {
+  const id = v.idOrNotFound(itemId, 'itemId');
+  const [row] = await db
+    .select()
+    .from(items)
+    .where(and(eq(items.id, id), eq(items.userId, userId), isNull(items.deletedAt)));
+  if (!row) throw notFound('itemId');
+  return row;
+}
+
+export async function getItem(
+  userId: string,
+  itemId: string
+): Promise<Item & { path: string; files: ItemFile[] }> {
+  const row = await liveItem(userId, itemId);
+  const [idx, files] = await Promise.all([
+    PlaceIndex.load(db, userId),
+    db
+      .select()
+      .from(itemFiles)
+      .where(
+        and(eq(itemFiles.itemId, row.id), eq(itemFiles.userId, userId), isNull(itemFiles.deletedAt))
+      )
+      .orderBy(asc(itemFiles.createdAt), asc(itemFiles.id)),
+  ]);
+  return { ...toItem(row, idx), files: files.map(toItemFile) };
+}
+
+const liveItems = (userId: string) => and(eq(items.userId, userId), isNull(items.deletedAt));
+
+export async function getPlace(
+  userId: string,
+  placeId: string
+): Promise<{ place: Place; children: Place[]; items: Item[] }> {
+  const p = await findPlace(db, userId, placeId, 'placeId');
+  const directly =
+    p.kind === 'location'
+      ? and(eq(items.currentLocationId, p.row.id), isNull(items.currentAreaId))
+      : p.kind === 'area'
+        ? and(eq(items.currentAreaId, p.row.id), isNull(items.currentContainerId))
+        : eq(items.currentContainerId, p.row.id);
+  const [idx, rows] = await Promise.all([
+    PlaceIndex.load(db, userId),
+    db.select().from(items).where(and(liveItems(userId), directly)),
+  ]);
+  return {
+    place: idx.place(p.row.id),
+    children: idx.children(p.row.id),
+    items: rows.map((r) => toItem(r, idx)).sort(byName),
+  };
+}
+
+/** Locations › areas › containers; itemCount counts every live item at or beneath a place. */
+export async function listPlaces(userId: string): Promise<PlaceTree> {
+  const [idx, rows] = await Promise.all([
+    PlaceIndex.load(db, userId),
+    db
+      .select({
+        currentLocationId: items.currentLocationId,
+        currentAreaId: items.currentAreaId,
+        currentContainerId: items.currentContainerId,
+      })
+      .from(items)
+      .where(liveItems(userId)),
+  ]);
+  const counts = new Map<string, number>();
+  for (const r of rows) {
+    for (const id of [r.currentLocationId, r.currentAreaId, r.currentContainerId]) {
+      if (id) counts.set(id, (counts.get(id) ?? 0) + 1);
+    }
+  }
+  const build = (parentId: string | null): PlaceTree =>
+    (parentId === null
+      ? [...idx.byId.values()].filter((p) => p.kind === 'location').map((p) => idx.place(p.row.id))
+      : idx.children(parentId)
+    )
+      .sort(byName)
+      .map((place) => ({
+        ...place,
+        itemCount: counts.get(place.id) ?? 0,
+        children: build(place.id),
+      }));
+  return build(null);
+}
+
+function limitOf(raw: unknown): number {
+  if (raw === undefined) return DEFAULT_LIMIT;
+  if (typeof raw !== 'number' || !Number.isInteger(raw) || raw < 1 || raw > MAX_LIMIT) {
+    throw invalid('limit', `limit must be an integer from 1 to ${MAX_LIMIT}`);
+  }
+  return raw;
+}
+
+/** Changes newest first, with the rows each wrote. Filters name a live item or place (R2). */
+export async function getHistory(
+  userId: string,
+  q: HistoryQuery
+): Promise<{ changes: Change[]; nextCursor?: string }> {
+  const input = v.record(q ?? {}, 'query');
+  v.onlyKeys(input, ['itemId', 'placeId', 'since', 'cursor', 'limit'], '');
+  const limit = limitOf(input.limit);
+  const where: SQL[] = [eq(changes.userId, userId)];
+
+  if (input.since !== undefined) {
+    const since = typeof input.since === 'string' ? new Date(input.since) : new Date(NaN);
+    if (Number.isNaN(since.getTime())) throw invalid('since', 'since must be an ISO 8601 instant');
+    where.push(gte(changes.createdAt, since));
+  }
+  if (input.cursor !== undefined) {
+    if (typeof input.cursor !== 'string' || !/^\d{1,18}$/.test(input.cursor)) {
+      throw invalid('cursor', 'cursor must be a nextCursor from an earlier page');
+    }
+    where.push(lt(changes.seq, Number(input.cursor)));
+  }
+  const touching = (entities: string[], entityId: string) =>
+    exists(
+      db
+        .select({ one: sql`1` })
+        .from(changeRows)
+        .where(
+          and(
+            eq(changeRows.changeId, changes.id),
+            inArray(changeRows.entity, entities as Array<'item'>),
+            eq(changeRows.entityId, entityId)
+          )
+        )
+    );
+  if (input.itemId !== undefined) {
+    const item = await liveItem(userId, input.itemId);
+    where.push(touching(['item'], item.id));
+  }
+  if (input.placeId !== undefined) {
+    const place = await findPlace(db, userId, input.placeId, 'placeId');
+    where.push(touching(['location', 'area', 'container'], place.row.id));
+  }
+
+  const page = await db
+    .select()
+    .from(changes)
+    .where(and(...where))
+    .orderBy(desc(changes.seq))
+    .limit(limit + 1);
+  const shown = page.slice(0, limit);
+  const rows = shown.length
+    ? await db
+        .select()
+        .from(changeRows)
+        .where(inArray(changeRows.changeId, shown.map((c) => c.id)))
+    : [];
+  const out: Change[] = shown.map((c) => ({
+    changeId: c.id,
+    kind: c.kind,
+    summary: c.summary,
+    actorType: c.actorType,
+    principalId: c.principalId,
+    clientName: c.clientName,
+    createdAt: c.createdAt,
+    undoneBy: c.undoneByChangeId,
+    undoes: c.undoesChangeId,
+    rows: rows
+      .filter((r) => r.changeId === c.id)
+      .map((r) => ({ entity: r.entity, entityId: r.entityId, before: r.before, after: r.after })),
+  }));
+  return page.length > limit ? { changes: out, nextCursor: String(shown[shown.length - 1].seq) } : { changes: out };
+}

@@ -79,6 +79,12 @@ export class GCSStorageProvider implements StorageProvider {
     };
   }
 
+  async read(path: string): Promise<Buffer> {
+    const storage = await this.getClient();
+    const [data] = await storage.bucket(this.bucket).file(path).download();
+    return data;
+  }
+
   async delete(path: string): Promise<void> {
     const storage = await this.getClient();
     const bucket = storage.bucket(this.bucket);

@@ -33,6 +33,9 @@ export interface StorageProvider {
    */
   upload(path: string, data: Buffer, options: UploadOptions): Promise<UploadResult>;
 
+  /** Read a file's bytes. */
+  read(path: string): Promise<Buffer>;
+
   /**
    * Delete a file from storage
    * @param path - Path/key of the file to delete
@@ -58,7 +61,7 @@ export type StorageProviderType = 'local' | 'gcs';
 export interface StorageConfig {
   /** Which storage provider to use */
   provider: StorageProviderType;
-  /** Base path for local storage (default: public/uploads) */
+  /** Base path for local storage (default: data/uploads) */
   localBasePath?: string;
   /** GCS bucket name */
   gcsBucket?: string;
@@ -76,7 +79,7 @@ export function getStorageConfig(): StorageConfig {
 
   return {
     provider,
-    localBasePath: process.env.LOCAL_STORAGE_PATH || 'public/uploads',
+    localBasePath: process.env.LOCAL_STORAGE_PATH || 'data/uploads',
     gcsBucket: process.env.GCS_BUCKET_NAME,
     gcsProjectId: process.env.GCP_PROJECT_ID,
     baseUrl: process.env.STORAGE_BASE_URL || '',
@@ -109,10 +112,7 @@ export async function getStorageProvider(): Promise<StorageProvider> {
     });
   } else {
     const { LocalStorageProvider } = await import('./local');
-    storageProviderInstance = new LocalStorageProvider({
-      basePath: config.localBasePath!,
-      baseUrl: config.baseUrl,
-    });
+    storageProviderInstance = new LocalStorageProvider({ basePath: config.localBasePath! });
   }
 
   return storageProviderInstance;
