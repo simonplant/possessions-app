@@ -1,3 +1,4 @@
+import { MAX_FILE_BYTES } from '@/lib/upload-limits';
 import { createHash } from 'node:crypto';
 import sharp from 'sharp';
 import { FILE_KINDS, type FileKind, type ItemFileRow } from '@/db/schema/item-files';
@@ -11,7 +12,6 @@ import { toItemFile } from './model';
 import type { Actor, ItemFile } from './types';
 import * as v from './validate';
 
-export const MAX_FILE_BYTES = 10 * 1024 * 1024;
 const THUMBNAIL_PX = 320;
 
 /** The types attachFile stores (R7): JPEG, PNG, WebP, PDF. */
