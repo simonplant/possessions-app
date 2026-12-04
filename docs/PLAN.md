@@ -40,6 +40,7 @@ Sharing/households, billing, native apps, offline sync, moving/insurance/commerc
 
 - Client OAuth quirks; Grok auth undocumented, Muse MCP support unverified (`intent/mcp-core/research.md`).
 - Chat clients do not pass user photos into tools; capture links (R17) are the path.
+- Rate limits key on the leftmost `X-Forwarded-For`, which a client can forge (`src/proxy.ts`, `src/lib/rate-limit.ts`, OAuth authorize); W10 keys on the address the chosen proxy appends. The e2e client sends a per-session address for the same reason.
 - Which hosts send MCP 2026-07-28 traffic is unverified; R19 serves both revisions.
 - Branch protection needs a public repo or GitHub Pro.
 - Cross-tenant leakage; guarded by R2 e2e tests on every tool.
