@@ -636,9 +636,11 @@ describe('R7 attachFile', () => {
     }
   });
 
-  // Error fields, attachFile. Each row carries exactly one fault: which of several is reported is unspecified.
-  // A mimeType outside the accepted list, or one the bytes (of another accepted type) do not match, names
+  // Error fields, attachFile. A row that asserts `field` carries exactly one fault: which of several is
+  // reported is unspecified. A mimeType outside the accepted list, or one the bytes do not match, names
   // mimeType; bytes of no accepted type, empty, or over 10 MB name bytes; a non-image photo names kind.
+  // inferred: "the bytes do not match" means bytes of another accepted type; bytes of no accepted type
+  // declared as an accepted mimeType name bytes.
   const rejected: Array<{
     name: string;
     kind: FileKind;
@@ -723,7 +725,19 @@ describe('R7 attachFile', () => {
       mimeType: 'application/pdf',
       field: 'kind',
     },
-    // GIF bytes declared image/gif carry two faults (unaccepted mimeType, bytes of no accepted type).
+    // Several faults each: rejected, field unspecified.
+    {
+      name: 'an unsupported type (text/plain) on text bytes',
+      kind: 'other',
+      bytes: () => TEXT,
+      mimeType: 'text/plain',
+    },
+    {
+      name: 'a photo of PDF bytes declared image/jpeg',
+      kind: 'photo',
+      bytes: () => PDF,
+      mimeType: 'image/jpeg',
+    },
     {
       name: 'GIF bytes declared image/gif',
       kind: 'photo',

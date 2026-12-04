@@ -104,6 +104,7 @@ const cases: Array<{
   {
     fn: 'addItems placeId (one bad entry in a batch)',
     kind: 'place',
+    // inferred: `items.N` counts from 0 (plan: "items.3.name").
     fields: ['items.1.placeId'],
     call: (fx, id) =>
       d.addItems(fx.me.agent, [

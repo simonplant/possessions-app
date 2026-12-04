@@ -51,6 +51,10 @@ describe('R4/R5 concurrency: concurrent writes keep item places consistent', () 
     const itemIds = seed.map((i) => i.id);
     const undoable: string[] = [];
     let areaCount = 2;
+    const tally = Object.fromEntries(OPS.map((op) => [op, { ok: 0, rejected: 0 }])) as Record<
+      Op,
+      { ok: number; rejected: number }
+    >;
 
     for (let round = 0; round < ROUNDS; round++) {
       // Sequential setup: a fresh undoable move, and an empty area the container is not in.
@@ -100,6 +104,7 @@ describe('R4/R5 concurrency: concurrent writes keep item places consistent', () 
         .filter((o) => !o.ok && !isDomainError(o.error))
         .map((o) => ({ round, op: o.op, error: String(!o.ok && o.error) }));
       expect(foreign).toEqual([]);
+      for (const o of outcomes) tally[o.op][o.ok ? 'ok' : 'rejected']++;
 
       // State after the round, re-derived from the reads.
       const places = index(await d.listPlaces(user.userId));
@@ -132,5 +137,11 @@ describe('R4/R5 concurrency: concurrent writes keep item places consistent', () 
         boxItems: [...inBox].sort(),
       });
     }
+
+    // The rounds exercised real writes: every op succeeded at least once, and the racing pairs that cannot
+    // both win (undo + undo of one change, deletePlace + deletePlace of one area) produced rejections.
+    expect(OPS.filter((op) => tally[op].ok === 0)).toEqual([]);
+    expect(tally.undo.rejected).toBeGreaterThan(0);
+    expect(tally.deleteArea.rejected).toBeGreaterThan(0);
   }, 180_000);
 });

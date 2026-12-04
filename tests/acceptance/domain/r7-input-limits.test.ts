@@ -135,6 +135,7 @@ const rows: Row[] = [
     field: 'items',
   },
   {
+    // inferred: `items.N` counts from 0 (plan: "items.3.name").
     name: 'addItems with a non-object entry',
     call: (u) => d.addItems(u.agent, [{ name: 'Valid' }, invalid(5)]),
     field: 'items.1',
