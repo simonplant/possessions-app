@@ -1,0 +1,172 @@
+# Plan: W2 domain core
+
+Requirements: R2, R3, R4, R5, and the write semantics of R7. Every inventory write goes through one module,
+`src/domain`, inside one Postgres transaction that records one change. W3 exposes the same functions as MCP tools;
+the web routes call them too.
+
+## Starting point (facts)
+
+- No soft delete, no transactions, no change grouping. `item_history` covers items only and has no principal,
+  client or change id.
+- Undo (`undo_operations`) is logged only by bulk edit, has no conflict detection, and cannot restore hard deletes.
+- `InventoryService` methods take no `userId`. Several routes accept unchecked place IDs, `PATCH /api/items/[id]`
+  mass-assigns the raw body (including `userId`), and backup restore matches other users' rows by name.
+- Items carry `currentLocationId`/`currentAreaId`/`currentContainerId` with nothing keeping them consistent.
+  `areas` has no `userId`; `locations.userId` and `containers.userId` have no FK.
+- Photos are a `jsonb` URL array on items, stored under `public/uploads` and served without auth.
+
+## Design
+
+### Interface (what tests are written against)
+
+`src/domain/index.ts` exports these and nothing else. Every write runs in one transaction and returns its
+`changeId`. Errors throw `DomainError { code, field?, message }` with `code` ∈ `INVALID_INPUT`, `NOT_FOUND`,
+`CONFLICT`; nothing is written when one is thrown.
+
+```ts
+type Actor = { userId: string; actorType: 'user' | 'agent'; principalId: string; clientName: string };
+type PlaceKind = 'location' | 'area' | 'container';
+type ItemState = 'ACTIVE' | 'LOANED' | 'SOLD' | 'DONATED' | 'DISPOSED' | 'UNKNOWN';
+
+// writes
+createPlace(a: Actor, p: { kind: PlaceKind; name: string; parentId?: string; details?: PlaceDetails }): Promise<{ changeId; place: Place }>
+updatePlace(a: Actor, placeId: string, f: { name?; details?; parentId? }): Promise<{ changeId; place: Place }>
+deletePlace(a: Actor, placeId: string): Promise<{ changeId }>
+addItems(a: Actor, items: NewItem[] /* 1..50 */): Promise<{ changeId; items: Item[] }>
+updateItem(a: Actor, itemId: string, f: ItemFields /* not place, not state */): Promise<{ changeId; item: Item }>
+moveItems(a: Actor, itemIds: string[] /* 1..100 */, toPlaceId: string): Promise<{ changeId; items: Item[] }>
+setItemState(a: Actor, itemId: string, s: { state: ItemState; note?; counterparty?; dueDate? }): Promise<{ changeId; item: Item }>
+deleteItem(a: Actor, itemId: string): Promise<{ changeId }>
+attachFile(a: Actor, itemId: string, f: { kind: FileKind; bytes: Uint8Array; mimeType: string; filename?: string }): Promise<{ changeId; file: ItemFile }>
+undoChange(a: Actor, changeId: string): Promise<{ changeId }>
+
+// reads (userId-scoped, exclude deleted rows)
+getItem(userId, itemId): Promise<Item & { path: string; files: ItemFile[] }>
+getPlace(userId, placeId): Promise<{ place: Place; children: Place[]; items: Item[] }>
+listPlaces(userId): Promise<PlaceTree>
+getHistory(userId, q: { itemId?; placeId?; since?; cursor?; limit? }): Promise<{ changes: Change[]; nextCursor? }>
+```
+
+`placeId` is any location, area or container ID; the domain resolves which. `path` is "Location › Area ›
+Container". `Change` = `{ changeId, kind, summary, actorType, principalId, clientName, createdAt, undoneBy?,
+undoes?, rows: { entity, entityId, before, after }[] }`.
+
+### Schema (migration `0001_domain_core`)
+
+- **`changes`**: `id` uuid, `userId` FK cascade, `kind` (function name), `summary`, `actorType`, `principalId`,
+  `clientName`, `undoesChangeId`, `undoneByChangeId`, `createdAt`. Index `(userId, createdAt desc)`.
+- **`change_rows`**: `changeId` FK, `entity` (`location|area|container|item|file`), `entityId`, `before` jsonb
+  (null when the row was created), `after` jsonb. Index `(entity, entityId)`. These are the history rows of R3.
+- **Every inventory table** (`locations`, `areas`, `containers`, `items`, `item_files`): `userId` FK → users
+  cascade (added to `areas`), `deletedAt`, `version` int (incremented on every write).
+- **Items** keep the three place columns. The domain derives them: an item in a container takes the container's
+  area and location; an item in an area takes its location. Moving a container rewrites its items' derived columns
+  in the same change.
+- **`item_files`** replaces `documents` and `items.images`: `kind` (`photo|receipt|warranty|manual|other`),
+  `storageKey`, `thumbnailKey`, `mimeType`, `size`, `sha256`, `filename`.
+- **State** is a check constraint on the six R7 states. No production data exists, so retired states need no
+  mapping.
+- **Dropped**: `item_history`, `undo_operations`, `documents`.
+
+### Changes and undo (R3, R4)
+
+- `withChange(actor, kind, summary, fn)` opens the transaction, inserts the `changes` row, and gives `fn` a writer
+  whose `insert/update/softDelete` lock the row (`FOR UPDATE`), bump `version`, set `updatedAt` from
+  `now()` (`src/lib/clock.ts`), and append a `change_rows` row with `before` and `after`.
+- `undoChange`:
+  - loads the change for `actor.userId` (`NOT_FOUND` otherwise);
+  - returns `CONFLICT` when the change is already undone, or when any touched row's current `version` differs
+    from its `after.version`;
+  - otherwise restores each row to `before`; a row created by the change is soft-deleted;
+  - records the undo as a new change with `undoesChangeId`, and sets `undoneByChangeId` on the original.
+- An undo change can itself be undone (redo). _(Inferred: R4 does not say.)_
+
+### Ownership (R2)
+
+- Every query filters `userId = actor.userId` and `deletedAt is null`.
+- `resolvePlace` and `loadItems` return `NOT_FOUND` for an ID that is absent, deleted or another user's. Batch
+  functions check every ID before writing anything.
+- `verifyOwnershipExplicit` and the area route's own check return 403 and so reveal that the ID exists; both
+  become 404.
+
+### Soft delete (R5)
+
+- `deleteItem` and `deletePlace` set `deletedAt`.
+- `deletePlace` returns `CONFLICT` while the place has live children or items.
+- Account deletion is the only hard delete.
+
+### Files
+
+- Storage moves out of `public/`: the local provider writes under `LOCAL_STORAGE_PATH` (default `data/uploads`,
+  gitignored), keyed `users/<userId>/items/<itemId>/<fileId>`.
+- `GET /api/files/[id]` streams a file to its owner's session; W6 adds signed links.
+- `attachFile` checks the type by magic bytes (JPEG, PNG, WebP, HEIC, PDF), caps size at 10 MB, and makes a sharp
+  thumbnail for photos. A thumbnail failure is an error, never a silent copy.
+- `VisionService` takes bytes plus the detected media type; the hard-coded `image/jpeg` goes.
+- The server-side URL fetch in `analyze-sync` is removed. URL input returns in W3 behind the R20 fetcher.
+
+### Callers
+
+- **Web actor**: `{ actorType: 'user', principalId: 'web', clientName: 'Possessions web' }`.
+- **Rewired to `src/domain`**: items CRUD, move, the lifecycle routes (via `setItemState`), bulk move/state/delete,
+  containers, areas, locations, documents upload, categories bulk assign.
+- **Undo routes**: `/api/undo*` is replaced by `POST /api/changes/[id]/undo` and `GET /api/changes`.
+- **Deleted**: services and routes outside R13, each of which writes around the domain. Their UI entry points go
+  too.
+  - CSV import
+  - backup and restore, which leaks across users
+  - duplicate detection and merge, which rewrites history
+  - item correction, whose undo lives in memory
+  - drafts and complete-draft
+  - document OCR
+  - `/api/search/index` and `SearchIndexService`, which no write path calls; W3 replaces search
+  - `HistoryService`, `UndoService`, `BulkEditService`, and the `InventoryService` write methods
+- **MCP server**: `src/mcp/server.ts` reads go through the domain reads, which fixes the `listByArea` leak.
+  W3 rebuilds the server.
+
+## Order of work
+
+1. **Test harness** (test author): in-process domain tests run against `possessions_test`. A Jest `setupFiles`
+   entry sets `DATABASE_URL` to the guarded test URL before `src/db/client` loads.
+2. **Tests** (test author, branch `w2-domain-tests`, from this plan and CONTRACT.md only) in
+   `tests/acceptance/domain/`. They fail first because `src/domain` does not exist.
+3. **Schema and migration** `0001`; `DomainError`; `withChange`.
+4. **Writes and undo.**
+5. **Reads.**
+6. **Files and vision fix.**
+7. **Rewire routes, delete superseded code, fix 403 → 404.**
+8. Mutation run on `src/domain`; the gates; the reviewer agent; PR.
+
+## Tests that prove each R
+
+| R   | Proof (`tests/acceptance/domain/` unless noted)                                                                                                                                                                               |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| R2  | Table over every domain function × {absent ID, deleted ID, other user's ID}: `NOT_FOUND`, no rows changed, same error for all three. Batch with one foreign ID: nothing written.                                              |
+| R3  | Every write function yields exactly one `changes` row with the actor's `actorType`, `principalId`, `clientName`, and ≥ 1 `change_rows` row per entity touched.                                                                |
+| R4  | Each write then `undoChange`: every read equals its pre-write value. Undo twice: `CONFLICT`. Write, edit the same row, undo the first: `CONFLICT`, nothing changed. Undo is itself a change.                                  |
+| R5  | Deleted item and place are absent from `getItem`, `getPlace`, `listPlaces` and `getHistory` parents' item lists; undo restores them. Place with live contents: `CONFLICT`.                                                    |
+| R7  | `addItems` / `moveItems` atomicity: one invalid entry, nothing written. Limits 50 / 100: `INVALID_INPUT`. Moving a container carries its items' derived location. `attachFile` rejects a mismatched magic number and > 10 MB. |
+| —   | `tests/property/`: for any sequence of writes, undoing them in reverse restores the initial state; item counts per place sum to the total before and after `moveItems`.                                                       |
+| —   | `tests/acceptance/harness.test.ts` keeps passing (vision route through the fake Claude API).                                                                                                                                  |
+
+## Risks
+
+- **Riskiest step: route rewiring (step 7).** The old UI pages call these routes, and the pages tied to deleted
+  features break until W5 replaces them. W2 removes their navigation entries, and `npm run build` must stay
+  green.
+- **Snapshot undo vs schema evolution.** `before`/`after` are whole-row JSON. A later column change must handle
+  old snapshots, so restore writes only columns that still exist.
+- **Lock order.** Batch writes lock rows in ID order to avoid deadlocks.
+
+## Rejected options
+
+- **Event-sourced log with inverse operations.** It needs a hand-written inverse per operation, and the existing
+  undo shows that drifting.
+- **One `placeId` column on items.** Reads would need a recursive join per item. The derived columns stay, kept
+  consistent by the domain.
+- **Keeping `item_history` beside `changes`.** Two sources of truth for history.
+
+## Contract changes in this PR
+
+- **R7**: add `delete_place` (`placeId`; R5), which R5 implies but no tool provided.
+- **R2–R5**: tested through `src/domain` (interface above), and from W3 also through the MCP tools.

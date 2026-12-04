@@ -15,9 +15,11 @@ Numbered requirements. Plans, tests and reviews cite them. Sources for MCP, OAut
 
 ## Writes
 
+R2–R5 are tested through `src/domain` (interface in `intent/mcp-core/plan-w2.md`) and, from W3, through the MCP tools.
+
 - **R3** Every write appends at least one history row carrying `actorType` (`user` | `agent`), `principalId`, `clientName` and a `changeId`. Web writes use `actorType: user`; MCP writes use `agent`.
 - **R4** Every write tool returns a `changeId`. `undo_change(changeId)` restores every row the change touched to its prior state, records the undo as a new change, and returns its `changeId`. Undoing an undone change, or a change whose rows were modified since, returns `CONFLICT` and changes nothing.
-- **R5** `delete_item` and deleting a place set `deletedAt`; deleted rows are excluded from every read and are restorable through `undo_change`. A place with live contents cannot be deleted (`CONFLICT`).
+- **R5** `delete_item` and `delete_place` set `deletedAt`; deleted rows are excluded from every read and are restorable through `undo_change`. A place with live contents cannot be deleted (`CONFLICT`).
 
 ## Tools
 
@@ -27,12 +29,12 @@ Every tool:
 - returns `content` as a compact text rendering with names, paths and IDs;
 - sets all four annotations explicitly:
 
-| Tools                                                                                       | readOnly | destructive | idempotent | openWorld |
-| ------------------------------------------------------------------------------------------- | -------- | ----------- | ---------- | --------- |
-| read tools (R6), `get_view_link`, `list_captures`                                           | true     | false       | true       | false     |
-| `create_place`, `add_items`, `create_capture_link`                                          | false    | false       | false      | false     |
-| `attach_file`, `analyze_photo` (fetch a URL)                                                | false    | false       | false      | true      |
-| `update_place`, `update_item`, `move_items`, `set_item_state`, `delete_item`, `undo_change` | false    | true        | false      | false     |
+| Tools                                                                                                       | readOnly | destructive | idempotent | openWorld |
+| ----------------------------------------------------------------------------------------------------------- | -------- | ----------- | ---------- | --------- |
+| read tools (R6), `get_view_link`, `list_captures`                                                           | true     | false       | true       | false     |
+| `create_place`, `add_items`, `create_capture_link`                                                          | false    | false       | false      | false     |
+| `attach_file`, `analyze_photo` (fetch a URL)                                                                | false    | false       | false      | true      |
+| `update_place`, `update_item`, `move_items`, `set_item_state`, `delete_item`, `delete_place`, `undo_change` | false    | true        | false      | false     |
 
 ### Read (R6)
 
@@ -56,6 +58,7 @@ Every tool:
 | `move_items`     | `itemIds[]` (≤ 100), `toPlaceId`                                                                                             | all items moved in one change; any invalid ID fails the whole call      |
 | `set_item_state` | `itemId`, `state` (`LOANED`, `ACTIVE`, `SOLD`, `DONATED`, `DISPOSED`, `UNKNOWN`), optional `note`, `counterparty`, `dueDate` | new state                                                               |
 | `delete_item`    | `itemId`                                                                                                                     | soft delete (R5)                                                        |
+| `delete_place`   | `placeId`                                                                                                                    | soft delete (R5)                                                        |
 | `attach_file`    | `itemId`, `kind` (`photo`/`receipt`/`warranty`/`manual`/`other`), `url` (https, R20) or `base64` + `mimeType`; ≤ 10 MB       | stored; photos get a thumbnail                                          |
 | `undo_change`    | `changeId`                                                                                                                   | R4                                                                      |
 
