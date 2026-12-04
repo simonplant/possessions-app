@@ -71,7 +71,27 @@ Every tool (R9) validates input, returns `structuredContent` and a one-line text
 
 ## Web app
 
-- **R13** A signed-in user can: browse and edit items and places; search; see all changes with actor and undo any change (R4); list and revoke OAuth grants and API keys and create API keys; export the inventory as JSON and CSV; delete the account and all data.
+The web app is a thin read-and-correct layer; agents do the managing.
+
+- **R13** Exactly these screens, for a signed-in user:
+
+| Screen                  | Job                                                                                                              |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Sign-in and consent     | Account sign-in; OAuth consent for an agent (R12)                                                                |
+| Inventory               | Places tree, photo grid of items, search                                                                         |
+| Item                    | Photos, details, documents, history; light edits (name, category, description, value)                            |
+| Activity                | Every change with actor and client; undo any change (R4)                                                         |
+| Capture                 | Upload photos from a phone to an item or a place (R17)                                                           |
+| Connections and account | List and revoke OAuth grants and API keys; create API keys; export JSON and CSV; delete the account and all data |
+
+There are no other creation or workflow screens. Web edits are history rows with `actorType: user` (R3).
+
+## Hybrid: agent ↔ web
+
+- **R15** Every item and place in a tool result carries `webUrl`, its canonical page in the web app (sign-in required).
+- **R16** `get_view_link` (`view`: `place` | `item` | `search` | `activity`, plus `id` or `query`) returns a signed URL that opens that one view read-only without sign-in. It expires after `VIEW_LINK_TTL_SECONDS`, is bound to one user and one view, and stops working when the user revokes view links in Connections. Writes are never possible through it.
+- **R17** `create_capture_link` (`itemId` or `placeId`) returns a signed URL to the Capture screen bound to that target, expiring after `CAPTURE_LINK_TTL_SECONDS`. Photos uploaded through it attach to the item, or are held as captures on the place. `list_captures` (`placeId`, optional `since`) returns unprocessed captures with image URLs; `add_item` accepts `captureIds[]` to attach them and mark them processed. Uploads are history rows with `actorType: user`.
+- **R18** Clients that support MCP Apps receive a UI resource for `get_place`, `search_items` and `get_item` that renders the same place grid and item card as the web app. Clients without support get the R9 result unchanged.
 
 ## Local use
 
