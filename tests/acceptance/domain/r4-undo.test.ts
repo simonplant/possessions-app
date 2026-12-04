@@ -4,6 +4,7 @@ import {
   buildWorld,
   d,
   expectCode,
+  findInTree,
   fullState,
   PDF,
   PNG,
@@ -164,6 +165,32 @@ describe('R4 undo is itself a change', () => {
     const undo = await d.undoChange(user.agent, edit.changeId);
     await d.undoChange(user.agent, undo.changeId);
     expect(await snapshot(user.userId, world.ids)).toEqual(afterEdit);
+  });
+});
+
+// Plan, web routes: a restored item takes its location and area from its container as the container
+// stands at undo time.
+describe('R4 undo restores an item into its container where the container is now', () => {
+  test('R4 move item to another location, move its container to another area, undo the item move', async () => {
+    const { user, world } = await setup();
+    const { drill } = world.items;
+    const { bin1, garage, shed } = world.places;
+    const x = await d.moveItems(user.agent, [drill.id], world.places.cabin.id);
+    await d.updatePlace(user.agent, bin1.id, { parentId: shed.id });
+
+    await d.undoChange(user.agent, x.changeId);
+
+    expect(await d.getItem(user.userId, drill.id)).toMatchObject({
+      placeId: bin1.id,
+      path: 'Cabin › Shed › Bin 1',
+    });
+    const tree = await d.listPlaces(user.userId);
+    // Garage holds neither Bin 1 nor any item now; Bin 1 holds Drill and Saw. Both itemCount readings agree.
+    expect({
+      garage: findInTree(tree, garage.id)?.itemCount,
+      bin1: findInTree(tree, bin1.id)?.itemCount,
+    }).toEqual({ garage: 0, bin1: 2 });
+    expect((await d.getPlace(user.userId, garage.id)).items.map((i) => i.id)).not.toContain(drill.id);
   });
 });
 
