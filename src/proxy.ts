@@ -14,6 +14,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@/lib/auth/config';
 import { getToken } from 'next-auth/jwt';
+import { MAX_BODY_BYTES } from '@/lib/upload-limits';
 
 // ============================================================================
 // Rate Limiting
@@ -155,6 +156,14 @@ function isPublicRoute(pathname: string): boolean {
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+
+  // Bodies past the proxy's buffer reach routes cut off; refuse them while the declared length is still visible.
+  if (Number(request.headers.get('content-length')) > MAX_BODY_BYTES) {
+    return NextResponse.json(
+      { error: 'files are limited to 10 MB', code: 'INVALID_INPUT', field: 'bytes' },
+      { status: 413 }
+    );
+  }
 
   // --- Rate Limiting (API routes only) ---
   if (pathname.startsWith('/api/') && isRateLimitEnabled()) {
