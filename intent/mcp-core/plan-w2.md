@@ -205,6 +205,19 @@ undoes?, rows: { entity, entityId, before, after }[] }`.
 | —   | `tests/property/`: for any sequence of writes, undoing them in reverse restores the initial state; item counts per place sum to the total before and after `moveItems`.                                                                                      |
 | —   | `tests/acceptance/harness.test.ts` keeps passing (vision route through the fake Claude API).                                                                                                                                                                 |
 
+## As built (differences from the design above)
+
+- `changes` has a `seq` identity column; history orders and pages by `(userId, seq desc)`, since several changes
+  can share a `createdAt`. `withChange` inserts the `changes` row after `fn` runs, in the same transaction.
+- A container's parent is its area (`containers.area_id`, required); items keep the three derived columns.
+- Also deleted, as writes around the domain: `/api/upload` (photos attach through `POST /api/items/[id]/documents`
+  with `kind=photo`), container seal/unseal and batch-create, `/api/items/[id]/history` and `location-history`
+  (history is `GET /api/changes?itemId=`), and `DELETE` on documents (no file-delete function in the interface).
+- Export CSV columns follow the new item shape (state note, counterparty, due date, place path).
+- Prebuilt sharp decodes AVIF-coded HEIF only; an HEVC-coded HEIC photo fails its thumbnail and `attachFile`
+  returns `INVALID_INPUT`. Quick capture and quick add re-encode to JPEG in the browser; the item form and the
+  documents dialog upload the file as chosen.
+
 ## Risks
 
 - **Riskiest step: route rewiring (step 7).** The old UI pages call these routes, and the pages tied to deleted
