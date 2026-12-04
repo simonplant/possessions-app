@@ -47,6 +47,51 @@ listPlaces(userId): Promise<PlaceTree>
 getHistory(userId, q: { itemId?; placeId?; since?; cursor?; limit? }): Promise<{ changes: Change[]; nextCursor? }>
 ```
 
+```ts
+type FileKind = 'photo' | 'receipt' | 'warranty' | 'manual' | 'other';
+type PlaceDetails = {
+  description?: string;
+  address?: string /* location */;
+  label?: string; /* container */
+};
+type Place = { id; kind: PlaceKind; name; parentId: string | null; path: string } & PlaceDetails & {
+    createdAt;
+    updatedAt;
+  };
+type PlaceTree = Array<Place & { itemCount: number; children: PlaceTree }>;
+type ItemFields = {
+  name?;
+  description?;
+  category?;
+  quantity?: number /* int ≥ 1 */;
+  value?: number | null /* USD */;
+  purchaseDate?: string;
+  notes?;
+};
+type NewItem = ItemFields & { name: string; placeId?: string; state?: ItemState };
+type Item = Required<ItemFields> & {
+  id;
+  state: ItemState;
+  stateNote;
+  counterparty;
+  dueDate;
+  placeId: string | null;
+  path: string;
+  createdAt;
+  updatedAt;
+};
+type ItemFile = {
+  id;
+  kind: FileKind;
+  mimeType;
+  size;
+  filename;
+  url: string /* /api/files/<id> */;
+  thumbnailUrl?: string;
+  createdAt;
+};
+```
+
 `placeId` is any location, area or container ID; the domain resolves which. `path` is "Location › Area ›
 Container". `Change` = `{ changeId, kind, summary, actorType, principalId, clientName, createdAt, undoneBy?,
 undoes?, rows: { entity, entityId, before, after }[] }`.
@@ -64,9 +109,11 @@ undoes?, rows: { entity, entityId, before, after }[] }`.
   in the same change.
 - **`item_files`** replaces `documents` and `items.images`: `kind` (`photo|receipt|warranty|manual|other`),
   `storageKey`, `thumbnailKey`, `mimeType`, `size`, `sha256`, `filename`.
+- **Item columns** are trimmed to the `Item` type above; moving, listing, condition, staleness and NFC columns go.
 - **State** is a check constraint on the six R7 states. No production data exists, so retired states need no
   mapping.
-- **Dropped**: `item_history`, `undo_operations`, `documents`.
+- **Dropped**: `item_history`, `undo_operations`, `documents`, `search_index`. Web search keeps using
+  `SearchService`, which reads `items` directly, now filtered by `userId` and `deletedAt`; W3 replaces it.
 
 ### Changes and undo (R3, R4)
 
@@ -75,8 +122,9 @@ undoes?, rows: { entity, entityId, before, after }[] }`.
   `now()` (`src/lib/clock.ts`), and append a `change_rows` row with `before` and `after`.
 - `undoChange`:
   - loads the change for `actor.userId` (`NOT_FOUND` otherwise);
-  - returns `CONFLICT` when the change is already undone, or when any touched row's current `version` differs
-    from its `after.version`;
+  - returns `CONFLICT` when the change is already undone, when any touched row's current `version` differs from
+    its `after.version`, or when a restored row would reference a place or item that is deleted now (for example:
+    move items out of a bin, delete the bin, undo the move);
   - otherwise restores each row to `before`; a row created by the change is soft-deleted;
   - records the undo as a new change with `undoesChangeId`, and sets `undoneByChangeId` on the original.
 - An undo change can itself be undone (redo). _(Inferred: R4 does not say.)_
@@ -108,7 +156,7 @@ undoes?, rows: { entity, entityId, before, after }[] }`.
 ### Callers
 
 - **Web actor**: `{ actorType: 'user', principalId: 'web', clientName: 'Possessions web' }`.
-- **Rewired to `src/domain`**: items CRUD, move, the lifecycle routes (via `setItemState`), bulk move/state/delete,
+- **Rewired to `src/domain`**: items CRUD, move, the loan/return/sold/donate/dispose routes and `ItemActions` (via `setItemState`), bulk move/state/delete,
   containers, areas, locations, documents upload, categories bulk assign.
 - **Undo routes**: `/api/undo*` is replaced by `POST /api/changes/[id]/undo` and `GET /api/changes`.
 - **Deleted**: services and routes outside R13, each of which writes around the domain. Their UI entry points go
@@ -117,7 +165,8 @@ undoes?, rows: { entity, entityId, before, after }[] }`.
   - backup and restore, which leaks across users
   - duplicate detection and merge, which rewrites history
   - item correction, whose undo lives in memory
-  - drafts and complete-draft
+  - drafts and complete-draft (`DRAFT` is gone)
+  - `list` / `unlist` routes and their `ItemActions` buttons (`LISTED` is gone)
   - document OCR
   - `/api/search/index` and `SearchIndexService`, which no write path calls; W3 replaces search
   - `HistoryService`, `UndoService`, `BulkEditService`, and the `InventoryService` write methods
@@ -126,8 +175,14 @@ undoes?, rows: { entity, entityId, before, after }[] }`.
 
 ## Order of work
 
-1. **Test harness** (test author): in-process domain tests run against `possessions_test`. A Jest `setupFiles`
-   entry sets `DATABASE_URL` to the guarded test URL before `src/db/client` loads.
+1. **Test harness** (test author):
+   - `jest.db.config.mjs` runs `tests/acceptance/domain/` and `tests/property/` in process against
+     `possessions_test`: `globalSetup` resets the database (no server), and a `setupFiles` entry sets `DATABASE_URL`
+     to the guarded test URL before `src/db/client` loads. `maxWorkers: 1`. Script `npm run test:db`;
+     `npm run test:e2e` runs it before the server suite. `npm test` keeps `tests/unit` only.
+   - `tests/support/users.ts`: `createTestUser()` inserts a user and returns `{ userId, agent: Actor, web: Actor }`.
+   - `stryker.config.json` adds `src/domain/**` to `mutate`, uses `jest.db.config.mjs`, `concurrency: 1` (one test
+     database).
 2. **Tests** (test author, branch `w2-domain-tests`, from this plan and CONTRACT.md only) in
    `tests/acceptance/domain/`. They fail first because `src/domain` does not exist.
 3. **Schema and migration** `0001`; `DomainError`; `withChange`.
@@ -135,19 +190,20 @@ undoes?, rows: { entity, entityId, before, after }[] }`.
 5. **Reads.**
 6. **Files and vision fix.**
 7. **Rewire routes, delete superseded code, fix 403 → 404.**
-8. Mutation run on `src/domain`; the gates; the reviewer agent; PR.
+8. Mutation run on `src/domain`; the gates; the reviewer agent; PR. It deletes the legacy tests of removed services,
+   so it needs the owner's `tests-change-approved` label.
 
 ## Tests that prove each R
 
-| R   | Proof (`tests/acceptance/domain/` unless noted)                                                                                                                                                                               |
-| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| R2  | Table over every domain function × {absent ID, deleted ID, other user's ID}: `NOT_FOUND`, no rows changed, same error for all three. Batch with one foreign ID: nothing written.                                              |
-| R3  | Every write function yields exactly one `changes` row with the actor's `actorType`, `principalId`, `clientName`, and ≥ 1 `change_rows` row per entity touched.                                                                |
-| R4  | Each write then `undoChange`: every read equals its pre-write value. Undo twice: `CONFLICT`. Write, edit the same row, undo the first: `CONFLICT`, nothing changed. Undo is itself a change.                                  |
-| R5  | Deleted item and place are absent from `getItem`, `getPlace`, `listPlaces` and `getHistory` parents' item lists; undo restores them. Place with live contents: `CONFLICT`.                                                    |
-| R7  | `addItems` / `moveItems` atomicity: one invalid entry, nothing written. Limits 50 / 100: `INVALID_INPUT`. Moving a container carries its items' derived location. `attachFile` rejects a mismatched magic number and > 10 MB. |
-| —   | `tests/property/`: for any sequence of writes, undoing them in reverse restores the initial state; item counts per place sum to the total before and after `moveItems`.                                                       |
-| —   | `tests/acceptance/harness.test.ts` keeps passing (vision route through the fake Claude API).                                                                                                                                  |
+| R   | Proof (`tests/acceptance/domain/` unless noted)                                                                                                                                                                                                              |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| R2  | Table over every domain function × {absent ID, deleted ID, other user's ID}: `NOT_FOUND`, no rows changed, same error for all three. Batch with one foreign ID: nothing written.                                                                             |
+| R3  | Every write function yields exactly one `changes` row with the actor's `actorType`, `principalId`, `clientName`, and ≥ 1 `change_rows` row per entity touched.                                                                                               |
+| R4  | Each write then `undoChange`: every read equals its pre-write value. Undo twice: `CONFLICT`. Write, edit the same row, undo the first: `CONFLICT`, nothing changed. Move items, delete the source place, undo the move: `CONFLICT`. Undo is itself a change. |
+| R5  | Deleted item and place are absent from `getItem`, `getPlace`, `listPlaces` and `getHistory` parents' item lists; undo restores them. Place with live contents: `CONFLICT`.                                                                                   |
+| R7  | `addItems` / `moveItems` atomicity: one invalid entry, nothing written. Limits 50 / 100: `INVALID_INPUT`. Moving a container carries its items' derived location. `attachFile` rejects a mismatched magic number and > 10 MB.                                |
+| —   | `tests/property/`: for any sequence of writes, undoing them in reverse restores the initial state; item counts per place sum to the total before and after `moveItems`.                                                                                      |
+| —   | `tests/acceptance/harness.test.ts` keeps passing (vision route through the fake Claude API).                                                                                                                                                                 |
 
 ## Risks
 
