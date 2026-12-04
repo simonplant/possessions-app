@@ -180,7 +180,6 @@ Open [http://localhost:3000](http://localhost:3000)
 | [CLAUDE.md](./CLAUDE.md)                       | Technical reference for developers |
 | [docs/PRODUCT.md](./docs/PRODUCT.md)           | Product specification and roadmap  |
 | [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) | System architecture (C4 diagrams)  |
-| [DEPLOYMENT.md](./DEPLOYMENT.md)               | Production deployment guide        |
 
 ---
 
@@ -212,8 +211,7 @@ src/
 ├── db/            # Database schema (38 tables)
 └── lib/           # Utilities, middleware, queues
 
-.gcp/              # GCP configuration (Redis, workers service, Cloud Run)
-scripts/           # Infrastructure setup scripts (GCP, Redis, DNS)
+scripts/           # DB backup/restore, seed data, native icons
 backlog/           # Sprint backlog, bugs, and definitions
 docs/              # Product and architecture documentation
 ```

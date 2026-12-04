@@ -2130,36 +2130,6 @@
       "groomingNotes": null
     },
     {
-      "id": "OPS-001",
-      "title": "OPS: Document GCP deployment architecture and runbook",
-      "intent": "A new team member can understand, deploy, debug, and operate the full GCP stack from documentation alone. Tribal knowledge is a liability.",
-      "category": "operations",
-      "priority": "could",
-      "steps": [
-        "Document full GCP architecture: Cloud Run, GCE VM (PgBouncer + Redis + Cloud SQL Proxy), Cloud SQL, VPC connector",
-        "Document networking: VPC connector (10.8.0.0/28), firewall rules (tcp:6432, tcp:6379), private IP connectivity",
-        "Document secrets: Secret Manager entries (database-url, redis-url, auth-secret, anthropic-api-key)",
-        "Document deploy pipeline: CI → Build → Migrate → Deploy (Cloud Run + GCE workers) → Verify",
-        "Document database connectivity: Cloud SQL → Cloud SQL Proxy (socket) → PgBouncer (6432) → Cloud Run (VPC)",
-        "Document domain setup: Cloud DNS, domain mapping, AUTH_TRUST_HOST requirement",
-        "Document IAM: service account roles, Workload Identity Federation for GitHub Actions",
-        "Document troubleshooting: common failures (UntrustedHost, docker auth, SSH permissions, health check)",
-        "Document runbook: how to re-run failed deploys, check logs, SSH to VM, restart services"
-      ],
-      "acceptanceCriteria": [
-        "Architecture diagram showing all GCP resources and connectivity",
-        "Step-by-step setup guide from scratch (beyond just running gcp-setup.sh)",
-        "Troubleshooting guide covering all failure modes encountered in deploy hardening",
-        "Runbook for common operational tasks (restart workers, check logs, rollback)",
-        "Secret rotation procedure documented",
-        "New team member can understand and debug the deployment from docs alone"
-      ],
-      "status": "todo",
-      "readyForSprint": false,
-      "groomedAt": "2026-03-23",
-      "groomingNotes": "Demoting to could. Zero direct user value — this is internal operational documentation. Important eventually (bus factor, new team members), but it does not belong at should priority alongside user-facing features. Promote when team size grows."
-    },
-    {
       "id": "UX-010",
       "title": "Demo mode - Pre-populated sample inventory for exploration",
       "intent": "Prospective users experience a realistic inventory demo without creating an account. Try-before-you-buy, zero friction.",

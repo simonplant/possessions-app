@@ -47,4 +47,3 @@ coverage/
 .aishore/
 
 # GCP credentials (never commit!)
-.gcp/*.json

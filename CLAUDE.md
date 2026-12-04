@@ -212,32 +212,12 @@ Test locations: `src/components/__tests__/`, `src/services/__tests__/unit/`, `sr
 
 **Hooks**: Pre-commit (lint, format, type-check), Pre-push (tests)
 
-### Deployment
+### Build
+
+CI (`.github/workflows/ci.yml`) runs on PRs to `main`: type-check, lint, tests, build. No deploy target.
 
 ```bash
-./scripts/gcp-setup.sh           # Initial GCP infrastructure
-./scripts/gcp-redis-setup.sh     # Redis, PgBouncer, workers VM setup
-./scripts/gcp-domain-setup.sh    # DNS and domain mapping
-```
-
-Push to `main` triggers automated deployment via `.github/workflows/deploy.yml`.
-
-**Pipeline**: CI and Docker build run in parallel. Deploy syncs the workers
-service file to the GCE VM, tags the image, and restarts the systemd service.
-
-```
-Push to main
-    ├── CI (lint, type-check, test)
-    └── Build Images (app + workers)
-         ↓ (both must pass)
-    DB Migrate → Deploy (Cloud Run + GCE workers)
-```
-
-**Workers build**: esbuild bundles `src/workers.ts` → `dist/workers.js`, runs
-with `node` in a multi-stage Docker image with production deps only.
-
-```bash
-npm run build:workers    # Local esbuild bundle
+npm run build:workers    # esbuild bundles src/workers.ts → dist/workers.js
 ```
 
 ### aiShore

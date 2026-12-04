@@ -16,7 +16,6 @@ import { resolve } from 'path';
 const projectRoot = resolve(__dirname, '../../..');
 const backupScript = resolve(projectRoot, 'scripts/db-backup.sh');
 const restoreScript = resolve(projectRoot, 'scripts/db-restore.sh');
-const deploymentDoc = resolve(projectRoot, 'DEPLOYMENT.md');
 const packageJson = resolve(projectRoot, 'package.json');
 
 describe('database backup scripts', () => {
@@ -150,54 +149,6 @@ describe('database backup scripts', () => {
     it('has db:restore script', () => {
       expect(pkg.scripts).toHaveProperty('db:restore');
       expect(pkg.scripts!['db:restore']).toContain('db-restore.sh');
-    });
-  });
-
-  describe('DEPLOYMENT.md documentation', () => {
-    let docContent: string;
-
-    beforeAll(() => {
-      docContent = readFileSync(deploymentDoc, 'utf8');
-    });
-
-    it('documents backup procedure', () => {
-      expect(docContent).toContain('## Backup Strategy');
-      expect(docContent).toContain('npm run db:backup');
-    });
-
-    it('documents restore procedure', () => {
-      expect(docContent).toContain('### Restore Procedure');
-      expect(docContent).toContain('npm run db:restore');
-    });
-
-    it('documents backup retention policy', () => {
-      expect(docContent).toContain('### Backup Retention Policy');
-      expect(docContent).toContain('Daily');
-      expect(docContent).toContain('Weekly');
-      expect(docContent).toContain('Monthly');
-    });
-
-    it('includes disaster recovery procedure', () => {
-      expect(docContent).toContain('### Disaster Recovery Procedure');
-    });
-
-    it('includes backup verification checklist', () => {
-      expect(docContent).toContain('### Backup Verification Checklist');
-    });
-
-    it('documents Cloud SQL managed database backups', () => {
-      expect(docContent).toContain('Cloud SQL');
-      expect(docContent).toContain('Point-in-time recovery');
-    });
-
-    it('documents typical backup sizes', () => {
-      expect(docContent).toContain('### Typical Backup Sizes');
-      expect(docContent).toContain('< 100MB');
-      expect(docContent).toContain('< 10 min');
-    });
-
-    it('includes pre-migration backup checklist', () => {
-      expect(docContent).toContain('### Pre-Migration Backup Checklist');
     });
   });
 });
