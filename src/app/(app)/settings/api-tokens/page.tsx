@@ -451,23 +451,6 @@ export default function ApiTokensPage() {
         </div>
       )}
 
-      {/* API Documentation Link */}
-      <Card className="border-dashed">
-        <CardContent className="py-4">
-          <div className="flex items-start gap-3">
-            <Key className="h-5 w-5 text-muted-foreground shrink-0 mt-0.5" />
-            <div>
-              <p className="font-medium text-sm">API Documentation</p>
-              <p className="text-sm text-muted-foreground">
-                Access the full API documentation at{' '}
-                <code className="text-xs bg-muted px-1 py-0.5 rounded">/api/v1/openapi</code> to see
-                all available endpoints and how to authenticate your requests.
-              </p>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-
       {/* Create Token Dialog */}
       <Dialog
         open={showCreateDialog}

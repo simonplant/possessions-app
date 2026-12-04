@@ -40,11 +40,6 @@ __mocks__
 !README.md
 docs
 
-# Native app builds
-ios
-android
-capacitor.config.ts
-
 # Planning/docs (not needed in container)
 backlog
 scripts
