@@ -256,6 +256,19 @@ and nothing is written.
 - Export CSV columns follow the new item shape (state note, counterparty, due date, place path).
 - HEIC is not an accepted type (see Input limits); no file picker lists it.
 
+### Mutation (Stryker, `src/domain`)
+
+Score 88.6: 753 killed, 9 timed out, 87 survived, 11 not covered. What survives:
+
+- **Unspecified output** (about 45): error message text, thumbnail size, fit and quality, the orphaned-upload log
+  line. The spec names codes and fields, not wording or thumbnail dimensions.
+- **No observable difference** (about 15): the restore loop skipping `id`/`userId` (identical in the snapshot), an
+  empty ID list or empty row list short-circuiting, ID lower-casing (Postgres `uuid` compares case-insensitively),
+  the date regex (the calendar check rejects the same inputs), trimming before the 255 check.
+- **Deadlock retry** (about 15): `withChange` retrying on `40P01`/`40001`, its attempt cap and backoff. Killing these
+  needs a forced deadlock; the concurrency property test exercises the path without asserting a retry happened.
+- **Unspecified edge** (2): a whitespace-only optional text clears to null; the spec covers `null` only.
+
 ## Risks
 
 - **Riskiest step: route rewiring (step 7).** The old UI pages call these routes, and the pages tied to deleted

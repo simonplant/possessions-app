@@ -180,6 +180,30 @@ describe('R7 updatePlace', () => {
     }
   );
 
+  test('R7 updatePlace sets an area’s details.description and getPlace reads it back', async () => {
+    const { user, world } = await setup();
+    const { place } = await d.updatePlace(user.agent, world.places.office.id, {
+      details: { description: 'Second floor' },
+    });
+    expect(place).toMatchObject({ kind: 'area', name: 'Office', description: 'Second floor' });
+    expect((await d.getPlace(user.userId, world.places.office.id)).place).toMatchObject({
+      name: 'Office',
+      description: 'Second floor',
+    });
+  });
+
+  test('R7 updatePlace replaces an area description set by createPlace', async () => {
+    const { user, world } = await setup();
+    const { place } = await d.createPlace(user.agent, {
+      kind: 'area',
+      name: 'Pantry',
+      parentId: world.places.home.id,
+      details: { description: 'Under the stairs' },
+    });
+    await d.updatePlace(user.agent, place.id, { details: { description: 'Behind the kitchen' } });
+    expect((await d.getPlace(user.userId, place.id)).place.description).toBe('Behind the kitchen');
+  });
+
   test('R7 updatePlace rejects an empty name', async () => {
     const { user, world } = await setup();
     await expectCode(
@@ -308,7 +332,8 @@ describe('R7 addItems', () => {
         user.agent,
         names(count).map((name) => ({ name, placeId: world.places.bin2.id }))
       ),
-      'INVALID_INPUT'
+      'INVALID_INPUT',
+      'items'
     );
     expect(await fullState(user.userId, world.ids)).toEqual(before);
   });
@@ -429,8 +454,8 @@ describe('R7 moveItems', () => {
     const all = { places: world.ids.places, items: [...world.ids.items, ...ids] };
     const before = await fullState(user.userId, all);
 
-    await expectCode(d.moveItems(user.agent, [], world.places.shed.id), 'INVALID_INPUT');
-    await expectCode(d.moveItems(user.agent, ids, world.places.shed.id), 'INVALID_INPUT');
+    await expectCode(d.moveItems(user.agent, [], world.places.shed.id), 'INVALID_INPUT', 'itemIds');
+    await expectCode(d.moveItems(user.agent, ids, world.places.shed.id), 'INVALID_INPUT', 'itemIds');
     expect(await fullState(user.userId, all)).toEqual(before);
 
     const res = await d.moveItems(user.agent, ids.slice(0, 100), world.places.shed.id);
@@ -602,11 +627,20 @@ describe('R7 attachFile', () => {
     const [read] = (await d.getItem(user.userId, world.items.saw.id)).files;
     expect(read.id).toBe(file.id);
     for (const f of [file, read]) {
-      if (row.has) expect(f.thumbnailUrl).toEqual(expect.any(String));
-      else expect(f.thumbnailUrl ?? null).toBeNull();
+      if (row.has) {
+        // A thumbnail is its own resource: a non-empty URL that is not the original's.
+        expect(typeof f.thumbnailUrl).toBe('string');
+        expect(f.thumbnailUrl).not.toBe('');
+        expect(f.thumbnailUrl).not.toBe(f.url);
+      } else expect(f.thumbnailUrl ?? null).toBeNull();
     }
   });
 
+  // Error fields, attachFile. A row that asserts `field` carries exactly one fault: which of several is
+  // reported is unspecified. A mimeType outside the accepted list, or one the bytes do not match, names
+  // mimeType; bytes of no accepted type, empty, or over 10 MB name bytes; a non-image photo names kind.
+  // inferred: "the bytes do not match" means bytes of another accepted type; bytes of no accepted type
+  // declared as an accepted mimeType name bytes.
   const rejected: Array<{
     name: string;
     kind: FileKind;
@@ -615,40 +649,67 @@ describe('R7 attachFile', () => {
     field?: string;
   }> = [
     {
-      name: 'text bytes declared image/png',
+      name: 'unrecognised (text) bytes declared image/png',
       kind: 'photo',
       bytes: () => TEXT,
       mimeType: 'image/png',
+      field: 'bytes',
+    },
+    {
+      name: 'unrecognised (text) bytes declared application/pdf',
+      kind: 'receipt',
+      bytes: () => TEXT,
+      mimeType: 'application/pdf',
+      field: 'bytes',
     },
     {
       name: 'PNG bytes declared application/pdf',
       kind: 'receipt',
       bytes: () => PNG,
       mimeType: 'application/pdf',
+      field: 'mimeType',
     },
     {
       name: 'PDF bytes declared image/jpeg',
-      kind: 'photo',
+      kind: 'other',
       bytes: () => PDF,
       mimeType: 'image/jpeg',
+      field: 'mimeType',
     },
     {
-      name: 'an unsupported type (text/plain)',
+      name: 'an unaccepted mimeType (text/plain) on PNG bytes',
       kind: 'other',
-      bytes: () => TEXT,
+      bytes: () => PNG,
       mimeType: 'text/plain',
+      field: 'mimeType',
+    },
+    {
+      name: 'an unaccepted mimeType (image/gif) on PNG bytes',
+      kind: 'photo',
+      bytes: () => PNG,
+      mimeType: 'image/gif',
+      field: 'mimeType',
+    },
+    {
+      name: 'GIF bytes declared image/png',
+      kind: 'photo',
+      bytes: () => GIF,
+      mimeType: 'image/png',
+      field: 'bytes',
     },
     {
       name: 'empty bytes',
       kind: 'other',
       bytes: () => new Uint8Array(0),
       mimeType: 'application/pdf',
+      field: 'bytes',
     },
     {
       name: 'a valid PDF one byte over 10 MB',
       kind: 'receipt',
       bytes: () => pdfOfSize(MAX_FILE_BYTES + 1),
       mimeType: 'application/pdf',
+      field: 'bytes',
     },
     {
       name: 'an unknown kind',
@@ -657,21 +718,31 @@ describe('R7 attachFile', () => {
       mimeType: 'application/pdf',
       field: 'kind',
     },
-    // Input limits: kind photo requires an image.
     {
       name: 'a photo that is a PDF (matching bytes and mimeType)',
       kind: 'photo',
       bytes: () => PDF,
       mimeType: 'application/pdf',
+      field: 'kind',
     },
-    // Input limits: GIF is not an accepted type.
-    // inferred: field is mimeType.
+    // Several faults each: rejected, field unspecified.
+    {
+      name: 'an unsupported type (text/plain) on text bytes',
+      kind: 'other',
+      bytes: () => TEXT,
+      mimeType: 'text/plain',
+    },
+    {
+      name: 'a photo of PDF bytes declared image/jpeg',
+      kind: 'photo',
+      bytes: () => PDF,
+      mimeType: 'image/jpeg',
+    },
     {
       name: 'GIF bytes declared image/gif',
       kind: 'photo',
       bytes: () => GIF,
       mimeType: 'image/gif',
-      field: 'mimeType',
     },
     // inferred: a thumbnail failure surfaces as INVALID_INPUT (the plan says only "an error").
     {

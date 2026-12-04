@@ -178,6 +178,13 @@ describe('R3 history: each write function records exactly one change carrying th
         principalId: a.principalId,
         clientName: a.clientName,
       });
+      // Error fields: every Change has a non-empty summary.
+      for (const c of after) {
+        expect({ kind: c.kind, summary: typeof c.summary === 'string' && c.summary.trim() !== '' }).toEqual({
+          kind: c.kind,
+          summary: true,
+        });
+      }
       for (const r of rows) {
         const matching = change.rows.filter(
           (x) => x.entity === r.entity && x.entityId === r.entityId
