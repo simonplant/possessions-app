@@ -149,13 +149,17 @@ export async function updatePlace(
   const name = input.name === undefined ? undefined : v.name(input.name, 'name');
 
   const { changeId, result } = await withChange(a, 'updatePlace', 'Updated place', async (w) => {
+    // Parent before child: places lock top-down (location › area › container) everywhere.
+    const parent =
+      input.parentId === undefined
+        ? undefined
+        : await findPlace(w.tx, a.userId, input.parentId, 'parentId', 'update');
     const place = await findPlace(w.tx, a.userId, placeId, 'placeId', 'update');
     const patch: Record<string, unknown> = { ...details(place.kind, input.details) };
     if (name !== undefined) patch.name = name;
     let moved = false;
-    if (input.parentId !== undefined) {
+    if (parent) {
       if (place.kind === 'location') throw invalid('parentId', 'a location has no parent');
-      const parent = await findPlace(w.tx, a.userId, input.parentId, 'parentId', 'update');
       checkParent(place.kind, parent);
       Object.assign(patch, parentColumn(place.kind, parent.row.id));
       moved = true;

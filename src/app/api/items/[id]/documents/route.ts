@@ -31,7 +31,8 @@ export const POST = withAuth<RouteParams>(async (request, { userId }, params) =>
       { status: 411 }
     );
   if (length > MAX_BODY_BYTES) return tooLarge();
-  const form = await request.formData();
+  const form = await request.formData().catch(() => null);
+  if (!form) return ApiError.badRequest('send multipart/form-data with a file field');
   const file = form.get('file');
   if (!(file instanceof File)) return ApiError.badRequest('file is required');
   if (file.size > MAX_FILE_BYTES) return tooLarge();
@@ -41,7 +42,7 @@ export const POST = withAuth<RouteParams>(async (request, { userId }, params) =>
     kind,
     bytes: new Uint8Array(await file.arrayBuffer()),
     mimeType: file.type,
-    filename: file.name || undefined,
+    filename: file.name.trim().slice(0, 255) || undefined,
   });
   return NextResponse.json({ data: attached, meta: { changeId } }, { status: 201 });
 });

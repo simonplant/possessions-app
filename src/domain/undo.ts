@@ -1,7 +1,7 @@
 import { and, eq, isNull } from 'drizzle-orm';
 import { changeRows, changes, items } from '@/db/schema';
 import type { ChangeEntity } from '@/db/schema/changes';
-import { conflict, notFound } from './errors';
+import { conflict, DomainError, notFound } from './errors';
 import { withChange, type Row, type Writer } from './change';
 import {
   PlaceIndex,
@@ -10,6 +10,7 @@ import {
   sameColumns,
   type PlaceColumns,
   type PlaceRow,
+  lockPlaceForItems,
 } from './model';
 import { hasLiveContents, rederiveItemsUnder } from './places';
 import type { Actor } from './types';
@@ -41,14 +42,22 @@ async function checkReferences(w: Writer) {
     if (entity === 'area' || entity === 'container') {
       add('location', after.locationId);
       add('area', after.areaId);
-    } else if (entity === 'item') {
-      add('location', after.currentLocationId);
-      add('area', after.currentAreaId);
-      add('container', after.currentContainerId);
     }
   }
   for (const kind of PLACE_ENTITIES as PlaceRow['kind'][]) {
     await w.lock(kind, [...refs[kind]].sort(), { mode: 'share' });
+  }
+  // An item is locked with its place as that place stands now (a container's current area).
+  for (const { entity, after } of w.touched()) {
+    if (entity !== 'item' || after.deletedAt) continue;
+    const placeId = itemPlaceId(after as unknown as PlaceColumns);
+    if (!placeId) continue;
+    try {
+      await lockPlaceForItems(w.tx, w.userId, placeId, 'changeId');
+    } catch (e) {
+      if (e instanceof DomainError && e.code === 'NOT_FOUND') throw conflict(DANGLING, 'changeId');
+      throw e;
+    }
   }
 
   const idx = await PlaceIndex.load(w.tx, w.userId);

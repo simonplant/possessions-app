@@ -141,6 +141,32 @@ export async function withChange<T>(
   fn: (w: Writer) => Promise<T>,
   opts: { undoes?: string } = {}
 ): Promise<{ changeId: string; result: T }> {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await runChange(actor, kind, summary, fn, opts);
+    } catch (e) {
+      if (attempt >= MAX_ATTEMPTS || !isRetryable(e)) throw e;
+      // Concurrent writes locking the same places in different orders: one side is aborted; run it again.
+      await new Promise((r) => setTimeout(r, 5 + Math.random() * 20 * attempt));
+    }
+  }
+}
+
+const MAX_ATTEMPTS = 4;
+/** Postgres deadlock_detected and serialization_failure, raw or wrapped by the ORM. */
+function isRetryable(e: unknown): boolean {
+  const code = (x: unknown) => (x as { code?: string } | null)?.code;
+  const c = code(e) ?? code((e as { cause?: unknown } | null)?.cause);
+  return c === '40P01' || c === '40001';
+}
+
+async function runChange<T>(
+  actor: Actor,
+  kind: string,
+  summary: string,
+  fn: (w: Writer) => Promise<T>,
+  opts: { undoes?: string }
+): Promise<{ changeId: string; result: T }> {
   return db.transaction(async (tx) => {
     const w = new Writer(tx, actor.userId, crypto.randomUUID(), now(), summary);
     const result = await fn(w);

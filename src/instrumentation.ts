@@ -14,6 +14,16 @@ export async function register() {
   if (process.env.NEXT_RUNTIME === 'nodejs') {
     // Import server-side Sentry config
     await import('../sentry.server.config');
+
+    // Next prints uncaught route and render errors itself; a failed ORM query would print its SQL params (R23).
+    const { normalizeError } = await import('@/lib/error-logger');
+    const print = console.error.bind(console);
+    console.error = (...args: unknown[]) =>
+      print(
+        ...args.map((a) =>
+          a instanceof Error && 'query' in a && 'params' in a ? normalizeError(a) : a
+        )
+      );
   }
 
   // Register Sentry for edge runtime

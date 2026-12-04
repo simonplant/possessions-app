@@ -31,6 +31,12 @@ if (SENTRY_DSN) {
 
     // PII scrubbing
     beforeSend(event) {
+      // R23: no query strings (search text, OAuth codes) or bodies (item text) leave the server.
+      if (event.request) {
+        delete event.request.query_string;
+        delete event.request.data;
+        if (event.request.url) event.request.url = event.request.url.split('?')[0];
+      }
       if (event.request?.cookies) {
         event.request.cookies = {};
       }
