@@ -76,10 +76,78 @@ const rows: Row[] = [
     call: (u) => d.createPlace(u.agent, { kind: 'location', name: chars(256) }),
     field: 'name',
   },
-  { name: 'createPlace with null input', call: (u) => d.createPlace(u.agent, invalid(null)) },
+  // Error fields: a non-object top-level argument names itself.
   {
+    name: 'createPlace with null input',
+    call: (u) => d.createPlace(u.agent, invalid(null)),
+    field: 'place',
+  },
+  {
+    name: "createPlace with input 'x'",
+    call: (u) => d.createPlace(u.agent, invalid('x')),
+    field: 'place',
+  },
+  {
+    // inferred: Error fields name `actor` for a non-object actor; an invalid actorType names it too.
     name: "createPlace by actorType 'robot'",
     call: (u) => d.createPlace(robot(u.agent), { kind: 'location', name: 'X' }),
+    field: 'actor',
+  },
+  {
+    name: 'createPlace with a null actor',
+    call: () => d.createPlace(invalid(null), { kind: 'location', name: 'X' }),
+    field: 'actor',
+  },
+  {
+    name: 'deleteItem with actor 5',
+    call: (_u, w) => d.deleteItem(invalid(5), w.items.lamp.id),
+    field: 'actor',
+  },
+  {
+    // inferred: as createPlace by actorType 'robot'.
+    name: "moveItems by actorType 'robot'",
+    call: (u, w) => d.moveItems(robot(u.agent), [w.items.lamp.id], w.places.shed.id),
+    field: 'actor',
+  },
+  {
+    name: 'updatePlace with null input',
+    call: (u, w) => d.updatePlace(u.agent, w.places.garage.id, invalid(null)),
+    field: 'fields',
+  },
+  {
+    name: 'setItemState with null input',
+    call: (u, w) => d.setItemState(u.agent, w.items.saw.id, invalid(null)),
+    field: 'state',
+  },
+  {
+    name: 'setItemState with input 5',
+    call: (u, w) => d.setItemState(u.agent, w.items.saw.id, invalid(5)),
+    field: 'state',
+  },
+  {
+    name: 'addItems with null input',
+    call: (u) => d.addItems(u.agent, invalid(null)),
+    field: 'items',
+  },
+  {
+    name: 'addItems with an object instead of an array',
+    call: (u) => d.addItems(u.agent, invalid({ name: 'X' })),
+    field: 'items',
+  },
+  {
+    name: 'addItems with a non-object entry',
+    call: (u) => d.addItems(u.agent, [{ name: 'Valid' }, invalid(5)]),
+    field: 'items.1',
+  },
+  {
+    name: 'moveItems with null itemIds',
+    call: (u, w) => d.moveItems(u.agent, invalid(null), w.places.shed.id),
+    field: 'itemIds',
+  },
+  {
+    name: 'moveItems with a string for itemIds',
+    call: (u, w) => d.moveItems(u.agent, invalid(w.items.lamp.id), w.places.shed.id),
+    field: 'itemIds',
   },
 
   // updatePlace, updateItem: nothing to change, non-object input
@@ -95,6 +163,7 @@ const rows: Row[] = [
   {
     name: 'updateItem with null input',
     call: (u, w) => d.updateItem(u.agent, w.items.drill.id, invalid(null)),
+    field: 'fields',
   },
 
   // updateItem text and date limits
@@ -170,10 +239,13 @@ const rows: Row[] = [
   {
     name: 'attachFile with null input',
     call: (u, w) => d.attachFile(u.agent, w.items.drill.id, invalid(null)),
+    field: 'file',
   },
   {
+    // inferred: as createPlace by actorType 'robot'.
     name: "attachFile by actorType 'robot'",
     call: (u, w) => d.attachFile(robot(u.agent), w.items.drill.id, photo),
+    field: 'actor',
   },
 
   // getHistory
@@ -183,7 +255,16 @@ const rows: Row[] = [
     call: (u) => d.getHistory(u.userId, invalid<HistoryQuery>({ foo: 1 })),
     field: 'foo',
   },
-  { name: 'getHistory with a null query', call: (u) => d.getHistory(u.userId, invalid(null)) },
+  {
+    name: 'getHistory with a null query',
+    call: (u) => d.getHistory(u.userId, invalid(null)),
+    field: 'query',
+  },
+  {
+    name: "getHistory with query 'x'",
+    call: (u) => d.getHistory(u.userId, invalid('x')),
+    field: 'query',
+  },
   ...[0, -1, 101, 1.5].map((limit) => ({
     name: `getHistory limit ${limit}`,
     call: (u: TestUser) => d.getHistory(u.userId, { limit }),
@@ -230,6 +311,18 @@ describe('R7 input limits: the boundary values are accepted', () => {
     await buildWorld(user.agent);
     const res = await d.getHistory(user.userId, { limit: 100 });
     // buildWorld makes 9 changes, all within one page of 100.
+    expect(res.changes).toHaveLength(9);
+  });
+
+  // Error fields: an omitted query means {}.
+  test('R7 getHistory with the query omitted returns the default page', async () => {
+    const user = await createTestUser();
+    await buildWorld(user.agent);
+    const getHistory = d.getHistory as (userId: string) => ReturnType<typeof d.getHistory>;
+    const res = await getHistory(user.userId);
+    expect(res.changes.map((c) => c.changeId)).toEqual(
+      (await d.getHistory(user.userId, {})).changes.map((c) => c.changeId)
+    );
     expect(res.changes).toHaveLength(9);
   });
 });

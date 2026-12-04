@@ -99,7 +99,7 @@ describe('R5 a place with live contents cannot be deleted: CONFLICT, nothing cha
   test.each(cases)('R5 deletePlace on a $name', async ({ place }) => {
     const { user, world } = await setup();
     const before = await fullState(user.userId, world.ids);
-    await expectCode(d.deletePlace(user.agent, world.places[place].id), 'CONFLICT');
+    await expectCode(d.deletePlace(user.agent, world.places[place].id), 'CONFLICT', 'placeId');
     expect(await fullState(user.userId, world.ids)).toEqual(before);
   });
 
@@ -141,7 +141,7 @@ describe('R5 a place with live contents cannot be deleted: CONFLICT, nothing cha
       items: [...world.ids.items, ...extra.items],
     };
     const before = await fullState(user.userId, ids);
-    await expectCode(d.deletePlace(user.agent, extra.target), 'CONFLICT');
+    await expectCode(d.deletePlace(user.agent, extra.target), 'CONFLICT', 'placeId');
     expect(await fullState(user.userId, ids)).toEqual(before);
   });
 });

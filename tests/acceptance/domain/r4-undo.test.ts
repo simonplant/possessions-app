@@ -192,6 +192,33 @@ describe('R4 undo restores an item into its container where the container is now
     }).toEqual({ garage: 0, bin1: 2 });
     expect((await d.getPlace(user.userId, garage.id)).items.map((i) => i.id)).not.toContain(drill.id);
   });
+
+  // The item's pre-move row names Garage as its derived area; the undo restores it into Bin 1 and takes
+  // Bin 1's current area, so the deleted Garage is not referenced and the undo is not a CONFLICT.
+  test('R4 same, with the original area deleted before the undo: the undo succeeds and the item follows the container', async () => {
+    const { user, world } = await setup();
+    const { drill, saw } = world.items;
+    const { bin1, bin2, garage, shed } = world.places;
+    const x = await d.moveItems(user.agent, [drill.id], world.places.cabin.id);
+    await d.updatePlace(user.agent, bin1.id, { parentId: shed.id });
+    await d.deletePlace(user.agent, bin2.id);
+    await d.deletePlace(user.agent, garage.id);
+
+    await d.undoChange(user.agent, x.changeId);
+
+    for (const id of [drill.id, saw.id]) {
+      expect(await d.getItem(user.userId, id)).toMatchObject({
+        placeId: bin1.id,
+        path: 'Cabin › Shed › Bin 1',
+      });
+    }
+    expect((await d.getPlace(user.userId, bin1.id)).items.map((i) => i.id).sort()).toEqual(
+      [drill.id, saw.id].sort()
+    );
+    const tree = await d.listPlaces(user.userId);
+    expect(findInTree(tree, garage.id)).toBeUndefined();
+    expect(findInTree(tree, bin1.id)?.itemCount).toBe(2);
+  });
 });
 
 describe('R4 undo conflicts: CONFLICT and nothing changes', () => {
@@ -201,7 +228,7 @@ describe('R4 undo conflicts: CONFLICT and nothing changes', () => {
     await d.undoChange(user.agent, edit.changeId);
     const before = await fullState(user.userId, world.ids);
 
-    await expectCode(d.undoChange(user.agent, edit.changeId), 'CONFLICT');
+    await expectCode(d.undoChange(user.agent, edit.changeId), 'CONFLICT', 'changeId');
     expect(await fullState(user.userId, world.ids)).toEqual(before);
   });
 
@@ -211,7 +238,7 @@ describe('R4 undo conflicts: CONFLICT and nothing changes', () => {
     await d.updateItem(user.web, world.items.drill.id, { description: 'Edited on the web' });
     const before = await fullState(user.userId, world.ids);
 
-    await expectCode(d.undoChange(user.agent, first.changeId), 'CONFLICT');
+    await expectCode(d.undoChange(user.agent, first.changeId), 'CONFLICT', 'changeId');
     expect(await fullState(user.userId, world.ids)).toEqual(before);
   });
 
@@ -225,7 +252,7 @@ describe('R4 undo conflicts: CONFLICT and nothing changes', () => {
     await d.setItemState(user.agent, world.items.saw.id, { state: 'SOLD' });
     const before = await fullState(user.userId, world.ids);
 
-    await expectCode(d.undoChange(user.agent, move.changeId), 'CONFLICT');
+    await expectCode(d.undoChange(user.agent, move.changeId), 'CONFLICT', 'changeId');
     expect(await fullState(user.userId, world.ids)).toEqual(before);
   });
 
@@ -239,7 +266,7 @@ describe('R4 undo conflicts: CONFLICT and nothing changes', () => {
     await d.deletePlace(user.agent, world.places.bin1.id);
     const before = await fullState(user.userId, world.ids);
 
-    await expectCode(d.undoChange(user.agent, move.changeId), 'CONFLICT');
+    await expectCode(d.undoChange(user.agent, move.changeId), 'CONFLICT', 'changeId');
     expect(await fullState(user.userId, world.ids)).toEqual(before);
     expect((await d.getItem(user.userId, world.items.drill.id)).placeId).toBe(world.places.bin2.id);
   });
@@ -256,7 +283,7 @@ describe('R4 undo conflicts: CONFLICT and nothing changes', () => {
     const before = await fullState(user.userId, ids);
 
     // inferred: undo would soft-delete a place with live contents, which R5 forbids, so CONFLICT.
-    await expectCode(d.undoChange(user.agent, created.changeId), 'CONFLICT');
+    await expectCode(d.undoChange(user.agent, created.changeId), 'CONFLICT', 'changeId');
     expect(await fullState(user.userId, ids)).toEqual(before);
   });
 
@@ -277,7 +304,7 @@ describe('R4 undo conflicts: CONFLICT and nothing changes', () => {
     const ids = withCreated(world.ids, { places: [loft.place.id, box.place.id] });
     const before = await fullState(user.userId, ids);
 
-    await expectCode(d.undoChange(user.agent, delBox.changeId), 'CONFLICT');
+    await expectCode(d.undoChange(user.agent, delBox.changeId), 'CONFLICT', 'changeId');
     expect(await fullState(user.userId, ids)).toEqual(before);
   });
 
@@ -293,7 +320,7 @@ describe('R4 undo conflicts: CONFLICT and nothing changes', () => {
     await d.deleteItem(user.agent, world.items.saw.id);
     const before = await fullState(user.userId, world.ids);
 
-    await expectCode(d.undoChange(user.agent, undo.changeId), 'CONFLICT');
+    await expectCode(d.undoChange(user.agent, undo.changeId), 'CONFLICT', 'changeId');
     expect(await fullState(user.userId, world.ids)).toEqual(before);
   });
 

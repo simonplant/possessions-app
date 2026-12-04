@@ -70,26 +70,41 @@ async function fixture(): Promise<Fx> {
   };
 }
 
-const cases: Array<{ fn: string; kind: IdKind; call: (fx: Fx, id: string) => Promise<unknown> }> = [
+// Error fields: NOT_FOUND names the ID input. `fields` lists the accepted names; one entry unless inferred.
+const cases: Array<{
+  fn: string;
+  kind: IdKind;
+  fields: string[];
+  call: (fx: Fx, id: string) => Promise<unknown>;
+}> = [
   {
     fn: 'createPlace parentId',
     kind: 'place',
+    fields: ['parentId'],
     call: (fx, id) => d.createPlace(fx.me.agent, { kind: 'container', name: 'Box', parentId: id }),
   },
   {
     fn: 'updatePlace placeId',
     kind: 'place',
+    fields: ['placeId'],
     call: (fx, id) => d.updatePlace(fx.me.agent, id, { name: 'Renamed' }),
   },
   {
     fn: 'updatePlace parentId',
     kind: 'place',
+    fields: ['parentId'],
     call: (fx, id) => d.updatePlace(fx.me.agent, fx.world.places.bin2.id, { parentId: id }),
   },
-  { fn: 'deletePlace', kind: 'place', call: (fx, id) => d.deletePlace(fx.me.agent, id) },
+  {
+    fn: 'deletePlace',
+    kind: 'place',
+    fields: ['placeId'],
+    call: (fx, id) => d.deletePlace(fx.me.agent, id),
+  },
   {
     fn: 'addItems placeId (one bad entry in a batch)',
     kind: 'place',
+    fields: ['items.1.placeId'],
     call: (fx, id) =>
       d.addItems(fx.me.agent, [
         { name: 'Valid', placeId: fx.world.places.office.id },
@@ -99,42 +114,65 @@ const cases: Array<{ fn: string; kind: IdKind; call: (fx: Fx, id: string) => Pro
   {
     fn: 'updateItem',
     kind: 'item',
+    fields: ['itemId'],
     call: (fx, id) => d.updateItem(fx.me.agent, id, { name: 'Renamed' }),
   },
   {
     fn: 'moveItems itemIds (one bad ID in a batch)',
     kind: 'item',
+    // inferred: the plan's NOT_FOUND list has no entry for an ID inside itemIds; the input or its index.
+    fields: ['itemIds', 'itemIds.1'],
     call: (fx, id) =>
       d.moveItems(fx.me.agent, [fx.world.items.drill.id, id], fx.world.places.office.id),
   },
   {
     fn: 'moveItems toPlaceId',
     kind: 'place',
+    fields: ['toPlaceId'],
     call: (fx, id) => d.moveItems(fx.me.agent, [fx.world.items.drill.id], id),
   },
   {
     fn: 'setItemState',
     kind: 'item',
+    fields: ['itemId'],
     call: (fx, id) => d.setItemState(fx.me.agent, id, { state: 'SOLD' }),
   },
-  { fn: 'deleteItem', kind: 'item', call: (fx, id) => d.deleteItem(fx.me.agent, id) },
+  {
+    fn: 'deleteItem',
+    kind: 'item',
+    fields: ['itemId'],
+    call: (fx, id) => d.deleteItem(fx.me.agent, id),
+  },
   {
     fn: 'attachFile',
     kind: 'item',
+    fields: ['itemId'],
     call: (fx, id) =>
       d.attachFile(fx.me.agent, id, { kind: 'photo', bytes: PNG, mimeType: 'image/png' }),
   },
-  { fn: 'undoChange', kind: 'change', call: (fx, id) => d.undoChange(fx.me.agent, id) },
-  { fn: 'getItem', kind: 'item', call: (fx, id) => d.getItem(fx.me.userId, id) },
-  { fn: 'getPlace', kind: 'place', call: (fx, id) => d.getPlace(fx.me.userId, id) },
+  {
+    fn: 'undoChange',
+    kind: 'change',
+    fields: ['changeId'],
+    call: (fx, id) => d.undoChange(fx.me.agent, id),
+  },
+  { fn: 'getItem', kind: 'item', fields: ['itemId'], call: (fx, id) => d.getItem(fx.me.userId, id) },
+  {
+    fn: 'getPlace',
+    kind: 'place',
+    fields: ['placeId'],
+    call: (fx, id) => d.getPlace(fx.me.userId, id),
+  },
   {
     fn: 'getHistory itemId',
     kind: 'item',
+    fields: ['itemId'],
     call: (fx, id) => d.getHistory(fx.me.userId, { itemId: id }),
   },
   {
     fn: 'getHistory placeId',
     kind: 'place',
+    fields: ['placeId'],
     call: (fx, id) => d.getHistory(fx.me.userId, { placeId: id }),
   },
 ];
@@ -153,8 +191,8 @@ const isUuid = (id: string) => /^[0-9a-f-]{36}$/i.test(id);
 
 describe('R2 ownership: every domain function × {absent, deleted, other user’s} ID', () => {
   test.each(cases)(
-    'R2 $fn: NOT_FOUND for every variant, one indistinguishable error, nothing written',
-    async ({ kind, call }) => {
+    'R2 $fn: NOT_FOUND naming the ID for every variant, one indistinguishable error, nothing written',
+    async ({ kind, fields, call }) => {
       const fx = await fixture();
       const before = await bothStates(fx);
 
@@ -172,6 +210,12 @@ describe('R2 ownership: every domain function × {absent, deleted, other user’
       expect(errors.map(({ variant, code }) => ({ variant, code }))).toEqual(
         fx.bad[kind].map(({ variant }) => ({ variant, code: 'NOT_FOUND' }))
       );
+      for (const { variant, field } of errors) {
+        expect({ variant, field: fields.includes(field ?? '') ? fields[0] : field }).toEqual({
+          variant,
+          field: fields[0],
+        });
+      }
       const shapes = errors.map(({ code, field, message }) => ({ code, field, message }));
       for (const s of shapes) expect(s).toEqual(shapes[0]);
       expect(await bothStates(fx)).toEqual(before);
