@@ -52,11 +52,7 @@ function getStateBadgeVariant(
 ): 'default' | 'secondary' | 'destructive' | 'outline' {
   const variants: Record<string, 'default' | 'secondary' | 'destructive' | 'outline'> = {
     ACTIVE: 'default',
-    STORED: 'secondary',
-    PACKED: 'outline',
-    IN_TRANSIT: 'destructive',
     LOANED: 'secondary',
-    LISTED: 'outline',
     UNKNOWN: 'outline',
     SOLD: 'outline',
     DONATED: 'outline',
@@ -71,11 +67,7 @@ function getStateBadgeVariant(
 function getStateBorderClass(state: string | null | undefined): string {
   const borderClasses: Record<string, string> = {
     ACTIVE: 'border-l-state-active',
-    STORED: 'border-l-state-stored',
-    PACKED: 'border-l-state-packed',
-    IN_TRANSIT: 'border-l-state-transit',
     LOANED: 'border-l-state-loaned',
-    LISTED: 'border-l-primary',
     UNKNOWN: 'border-l-state-warning',
     SOLD: 'border-l-muted-foreground',
     DONATED: 'border-l-muted-foreground',

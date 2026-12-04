@@ -9,6 +9,7 @@ import {
   type RateLimitConfig,
 } from '@/lib/rate-limit';
 import { validateUUID } from '@/lib/uuid-validation';
+import { DomainError } from '@/domain/errors';
 
 /**
  * API Middleware Helpers
@@ -79,8 +80,9 @@ export function withAuth<T = unknown>(
       userId = session.user.id;
       const params = context?.params ? await context.params : undefined;
 
-      return handler(request, { session, userId }, params);
+      return await handler(request, { session, userId }, params);
     } catch (error) {
+      if (error instanceof DomainError) return domainErrorResponse(error);
       logError(error, {
         userId,
         userAction: `API ${request.method}`,
@@ -124,27 +126,14 @@ export function verifyOwnership<T>(
   return { success: true, resource };
 }
 
-/**
- * Verifies resource ownership with explicit 403 for unauthorized access.
- * Use when you want to distinguish between not-found and forbidden.
- *
- * @example
- * const result = verifyOwnershipExplicit(container, container?.userId, userId, 'Container');
- * if (!result.success) return result.response;
- */
-export function verifyOwnershipExplicit<T>(
-  resource: T | null | undefined,
-  resourceUserId: string | null | undefined,
-  currentUserId: string,
-  resourceName = 'Resource'
-): OwnershipResult<T> {
-  if (!resource) {
-    return { success: false, response: ApiError.notFound(resourceName) };
-  }
-  if (resourceUserId !== currentUserId) {
-    return { success: false, response: ApiError.forbidden() };
-  }
-  return { success: true, resource };
+const DOMAIN_STATUS = { INVALID_INPUT: 400, NOT_FOUND: 404, CONFLICT: 409 } as const;
+
+/** A DomainError as `{ error, code, field? }` with 400, 404 or 409. */
+export function domainErrorResponse(error: DomainError): NextResponse {
+  return NextResponse.json(
+    { error: error.message, code: error.code, ...(error.field && { field: error.field }) },
+    { status: DOMAIN_STATUS[error.code] }
+  );
 }
 
 /**

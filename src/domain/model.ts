@@ -1,5 +1,5 @@
 import { and, eq, isNull } from 'drizzle-orm';
-import { areas, containers, items, locations, type Area, type Container, type Location } from '@/db/schema';
+import { areas, containers, locations, type Area, type Container, type Location } from '@/db/schema';
 import type { Item as ItemRow } from '@/db/schema/items';
 import type { ItemFileRow } from '@/db/schema/item-files';
 import { notFound } from './errors';

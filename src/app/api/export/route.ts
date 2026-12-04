@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/db/client';
 import { items } from '@/db/schema';
-import { eq, and, gte, lte, SQL } from 'drizzle-orm';
+import { eq, and, gte, isNull, lte, SQL } from 'drizzle-orm';
 import { withAuth, ApiError } from '@/lib/api';
 import { ServiceFactory } from '@/lib/service-factory';
 import { safeParseISO8601DateOptional } from '@/lib/validation';
@@ -20,7 +20,7 @@ function buildFilterConditions(
   dateFrom: Date | null,
   dateTo: Date | null
 ): SQL[] {
-  const conditions: SQL[] = [eq(items.userId, userId)];
+  const conditions: SQL[] = [eq(items.userId, userId), isNull(items.deletedAt)];
 
   if (scope === 'location' && locationId) {
     conditions.push(eq(items.currentLocationId, locationId));
@@ -126,21 +126,11 @@ export const GET = withAuth(async (request, { userId }) => {
       },
     });
   } else if (format === 'json') {
-    // Fetch items with location relationships, applying filters
-    const userItems = (await db.query.items.findMany({
+    const userItems = await db.query.items.findMany({
       where: and(...conditions),
-      with: {
-        currentLocation: true,
-        currentArea: {
-          with: { location: true },
-        },
-        currentContainer: {
-          with: { currentLocation: true },
-        },
-      },
+      with: { currentLocation: true, currentArea: true, currentContainer: true },
       orderBy: (items, { desc }) => [desc(items.createdAt)],
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    })) as any[];
+    });
 
     const exportData = {
       exportDate: new Date().toISOString(),
@@ -157,29 +147,17 @@ export const GET = withAuth(async (request, { userId }) => {
         name: item.name,
         description: item.description,
         category: item.category,
-        subCategory: item.subCategory,
         quantity: item.quantity,
         value: item.value,
         state: item.state,
-        location: item.currentArea
-          ? {
-              type: 'area',
-              location: item.currentArea.location?.name ?? item.currentLocation?.name,
-              area: item.currentArea.name,
-            }
-          : item.currentContainer
-            ? {
-                type: 'container',
-                location: item.currentContainer.currentLocation?.name || null,
-                container: item.currentContainer.name,
-              }
-            : null,
+        stateNote: item.stateNote,
+        counterparty: item.counterparty,
+        dueDate: item.dueDate,
+        location: item.currentLocation?.name ?? null,
+        area: item.currentArea?.name ?? null,
+        container: item.currentContainer?.name ?? null,
         notes: item.notes,
-        images: item.images,
         purchaseDate: item.purchaseDate,
-        purchasePrice: item.purchasePrice,
-        currentValue: item.currentValue,
-        lastVerifiedAt: item.lastVerifiedAt,
         createdAt: item.createdAt,
         updatedAt: item.updatedAt,
       })),

@@ -9,7 +9,8 @@
 
 import { Database } from '@/db/client';
 import { logError } from '@/lib/error-logger';
-import { users, locations, areas, containers } from '@/db/schema';
+import { users, itemFiles } from '@/db/schema';
+import { getStorageProvider } from '@/lib/storage';
 import { eq } from 'drizzle-orm';
 import bcrypt from 'bcryptjs';
 
@@ -77,17 +78,10 @@ export class AccountDeletionService {
   }
 
   /**
-   * Delete all user data from the database
-   *
-   * Deletion order matters due to foreign key relationships:
-   * 1. Delete tables without cascade (containers, areas, locations)
-   * 2. Delete user (cascades to items, accounts, sessions, search_index, undo_operations)
-   *
-   * Note: Many tables have ON DELETE CASCADE, so they'll be automatically deleted when user is deleted
+   * Hard-deletes the user. Every user-owned table references users with ON DELETE CASCADE, so one
+   * delete clears them all; stored file bytes are removed afterwards.
    */
   async deleteAllUserData(userId: string): Promise<DeletionResult> {
-    const tablesCleared: string[] = [];
-
     try {
       const user = await this.db.query.users.findFirst({
         where: eq(users.id, userId),
@@ -102,49 +96,15 @@ export class AccountDeletionService {
         };
       }
 
-      // 6. Delete containers (references user, no cascade)
-      await this.db.delete(containers).where(eq(containers.userId, userId));
-      tablesCleared.push('containers');
+      const files = await this.db
+        .select({ storageKey: itemFiles.storageKey, thumbnailKey: itemFiles.thumbnailKey })
+        .from(itemFiles)
+        .where(eq(itemFiles.userId, userId));
 
-      // 7. Delete areas (references locations, cascade)
-      // Will be handled by location deletion cascade
-
-      // 8. Delete locations (references user, no cascade)
-      // First get location IDs to delete areas
-      const userLocations = await this.db.query.locations.findMany({
-        where: eq(locations.userId, userId),
-        columns: { id: true },
-      });
-
-      for (const location of userLocations) {
-        await this.db.delete(areas).where(eq(areas.locationId, location.id));
-      }
-      tablesCleared.push('areas');
-
-      await this.db.delete(locations).where(eq(locations.userId, userId));
-      tablesCleared.push('locations');
-
-      // 9. Delete user (cascades to: items, accounts, sessions, search_index, undo_operations)
-      // The following are deleted by cascade:
-      // - items (ON DELETE CASCADE) → item_history, documents (cascade on items)
-      // - api_keys, OAuth clients/consents/tokens (ON DELETE CASCADE)
-      // - accounts (ON DELETE CASCADE)
-      // - sessions (ON DELETE CASCADE)
-      // - search_index (ON DELETE CASCADE)
-      // - undo_operations (ON DELETE CASCADE)
       await this.db.delete(users).where(eq(users.id, userId));
-      tablesCleared.push('items', 'item_history', 'documents', 'api_keys');
-      tablesCleared.push('accounts', 'sessions', 'search_index', 'undo_operations');
-      tablesCleared.push('users');
+      await this.deleteStoredFiles(userId, files);
 
-      // Audit log for account deletion (intentionally kept for compliance)
-      // In production, this would go to a secure audit log system
-
-      return {
-        success: true,
-        deletedAt: new Date(),
-        tablesCleared,
-      };
+      return { success: true, deletedAt: new Date(), tablesCleared: [...CASCADED_TABLES] };
     } catch (error) {
       logError(error, {
         componentName: 'AccountDeletionService',
@@ -154,9 +114,49 @@ export class AccountDeletionService {
       return {
         success: false,
         deletedAt: new Date(),
-        tablesCleared,
+        tablesCleared: [],
         error: error instanceof Error ? error.message : 'Unknown error',
       };
     }
   }
+
+  /** The rows are gone already; a byte that fails to delete is logged, not retried. */
+  private async deleteStoredFiles(
+    userId: string,
+    files: { storageKey: string; thumbnailKey: string | null }[]
+  ) {
+    if (files.length === 0) return;
+    const storage = await getStorageProvider();
+    const keys = files.flatMap((f) => (f.thumbnailKey ? [f.storageKey, f.thumbnailKey] : [f.storageKey]));
+    const results = await Promise.allSettled(keys.map((key) => storage.delete(key)));
+    const failed = results.filter((r) => r.status === 'rejected').length;
+    if (failed) {
+      logError(new Error(`${failed} stored files not deleted`), {
+        componentName: 'AccountDeletionService',
+        userId,
+        userAction: 'deleteStoredFiles',
+      });
+    }
+  }
 }
+
+/** Tables cleared by the cascade on users.id. */
+const CASCADED_TABLES = [
+  'users',
+  'accounts',
+  'sessions',
+  'api_keys',
+  'oauth_clients',
+  'oauth_authorization_codes',
+  'oauth_access_tokens',
+  'oauth_refresh_tokens',
+  'oauth_consents',
+  'oauth_grants_log',
+  'locations',
+  'areas',
+  'containers',
+  'items',
+  'item_files',
+  'changes',
+  'change_rows',
+] as const;

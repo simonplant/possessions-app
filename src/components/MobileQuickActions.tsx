@@ -69,7 +69,7 @@ export function MobileQuickActions({ itemCount }: MobileQuickActionsProps) {
 
           {isNewUser && (
             <Button variant="outline" asChild className="col-span-2 min-h-[44px] w-full justify-center">
-              <Link href="/locations/new?type=home">
+              <Link href="/locations/new">
                 <Home className="mr-2 h-4 w-4" aria-hidden="true" />
                 Add Your First Location
               </Link>

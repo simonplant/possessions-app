@@ -9,12 +9,12 @@ import {
   Loader2,
   Sparkles,
   Plus,
-  FileEdit,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { compressImage } from '@/lib/capture-performance';
 import { logWarning, logError } from '@/lib/error-logger';
+import { attachPhoto } from '@/lib/attach-photo';
 
 interface QuickAddFlowProps {
   isOpen: boolean;
@@ -35,7 +35,7 @@ type FlowState = 'camera' | 'name-input' | 'saving' | 'success';
  * 1. Camera opens immediately
  * 2. User takes photo
  * 3. Show minimal form: name only (with AI-suggested placeholder)
- * 4. Save as DRAFT state immediately
+ * 4. Save immediately
  * 5. AI processes in background to extract category, value, etc.
  * 6. Show 'Complete later' / 'Add another' prompts
  *
@@ -169,38 +169,12 @@ export function QuickAddFlow({
     setError(null);
 
     try {
-      // First upload the image
-      const blob = await fetch(capturedImage).then((r) => r.blob());
-      const formData = new FormData();
-      formData.append('file', blob, 'capture.jpg');
-
-      const uploadResponse = await fetch('/api/upload', {
-        method: 'POST',
-        body: formData,
-      });
-
-      if (!uploadResponse.ok) {
-        throw new Error('Upload failed');
-      }
-
-      const uploadResult = await uploadResponse.json();
-      const imageUrl = uploadResult.data?.url;
-
-      // Create the item as DRAFT
       const itemResponse = await fetch('/api/items', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           name: finalName,
-          currentLocationId: defaultLocationId,
-          currentAreaId: defaultAreaId,
-          images: imageUrl ? [imageUrl] : [],
-          state: 'DRAFT',
-          aiExtractedData: {
-            capturedAt: new Date().toISOString(),
-            captureMethod: 'quick-add',
-            pendingAiAnalysis: true,
-          },
+          placeId: defaultAreaId || defaultLocationId || undefined,
         }),
       });
 
@@ -212,6 +186,9 @@ export function QuickAddFlow({
       const itemResult = await itemResponse.json();
       const itemId = itemResult.data.id;
       setSavedItemId(itemId);
+
+      const blob = await fetch(capturedImage).then((r) => r.blob());
+      await attachPhoto(itemId, blob, 'capture.jpg');
 
       setFlowState('success');
       onSuccess?.(itemId);
@@ -244,11 +221,6 @@ export function QuickAddFlow({
       fileInputRef.current?.click();
     }, 100);
   }, []);
-
-  const handleGoToDrafts = useCallback(() => {
-    router.push('/drafts');
-    onClose();
-  }, [router, onClose]);
 
   if (!isOpen) return null;
 
@@ -364,13 +336,9 @@ export function QuickAddFlow({
               </Button>
               <Button className="flex-1" onClick={handleSave}>
                 <Check className="h-4 w-4 mr-2" />
-                Save Draft
+                Save
               </Button>
             </div>
-
-            <p className="text-xs text-center text-muted-foreground">
-              AI will fill in category, value, and more in the background
-            </p>
           </div>
         )}
 
@@ -393,10 +361,7 @@ export function QuickAddFlow({
             </div>
 
             <div>
-              <h2 className="text-xl font-semibold text-green-700">Saved as Draft!</h2>
-              <p className="text-sm text-muted-foreground mt-1">
-                AI is analyzing your photo in the background
-              </p>
+              <h2 className="text-xl font-semibold text-green-700">Saved!</h2>
             </div>
 
             <div className="flex flex-col gap-2 w-full max-w-xs mx-auto">
@@ -404,9 +369,8 @@ export function QuickAddFlow({
                 <Plus className="h-4 w-4 mr-2" />
                 Add Another
               </Button>
-              <Button variant="outline" onClick={handleGoToDrafts}>
-                <FileEdit className="h-4 w-4 mr-2" />
-                Complete Later
+              <Button variant="outline" onClick={onClose}>
+                Done
               </Button>
               {savedItemId && (
                 <Button

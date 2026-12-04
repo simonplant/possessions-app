@@ -1,7 +1,7 @@
 import { NextResponse, NextRequest } from 'next/server';
 import { db } from '@/db/client';
 import { items } from '@/db/schema';
-import { eq, and, gte, lte, count } from 'drizzle-orm';
+import { eq, and, gte, isNull, lte, count } from 'drizzle-orm';
 import { withAuth, ApiError } from '@/lib/api';
 import { safeParseISO8601DateOptional } from '@/lib/validation';
 
@@ -29,7 +29,7 @@ export const GET = withAuth(async (request: NextRequest, { userId }) => {
   }
 
   // Build where conditions
-  const conditions = [eq(items.userId, userId)];
+  const conditions = [eq(items.userId, userId), isNull(items.deletedAt)];
 
   if (scope === 'location' && locationId) {
     conditions.push(eq(items.currentLocationId, locationId));

@@ -9,13 +9,17 @@ import type { StorageProvider, UploadOptions, UploadResult } from './provider';
 
 export interface LocalStorageConfig {
   basePath: string;
+  /** Prefix for getUrl; files are served only by authenticated routes, never statically. */
+  baseUrl?: string;
 }
 
 export class LocalStorageProvider implements StorageProvider {
   private root: string;
+  private baseUrl: string;
 
   constructor(config: LocalStorageConfig) {
     this.root = resolve(config.basePath);
+    this.baseUrl = config.baseUrl || '/uploads';
   }
 
   /** Absolute path for a key; refuses keys that escape the root. */
@@ -54,6 +58,6 @@ export class LocalStorageProvider implements StorageProvider {
   }
 
   getUrl(path: string): string {
-    return path;
+    return `${this.baseUrl}/${path.replace(/^\/+/, '')}`;
   }
 }

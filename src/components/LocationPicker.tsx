@@ -10,30 +10,10 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import {
-  Home,
-  Warehouse,
-  Building2,
-  MapPin,
-  Search,
-  Plus,
-  Clock,
-  Check,
-  ChevronRight,
-  FolderOpen,
-  Sparkles,
-  Lightbulb,
-} from 'lucide-react';
+import { Home, MapPin, Search, Plus, Clock, Check, ChevronRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { logError } from '@/lib/error-logger';
-
-// Map location types to icons
-const LOCATION_TYPE_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
-  home: Home,
-  storage_unit: Warehouse,
-  office: Building2,
-  other: FolderOpen,
-};
+import type { Place, PlaceTree } from '@/domain/types';
 
 // Local storage key for recently selected areas
 const RECENT_AREAS_KEY = 'possessions_recent_areas';
@@ -42,15 +22,11 @@ const MAX_RECENT_AREAS = 5;
 interface Location {
   id: string;
   name: string;
-  type: string;
 }
 
 interface Area {
   id: string;
   name: string;
-  locationId: string;
-  type?: string | null;
-  floor?: string | null;
 }
 
 export interface LocationPath {
@@ -58,30 +34,11 @@ export interface LocationPath {
   area: Area;
 }
 
-/**
- * AI-powered area suggestion
- */
-export interface AreaSuggestion {
-  locationId: string;
-  locationName: string;
-  areaId: string;
-  areaName: string;
-  confidence: number;
-  reason: 'recent' | 'category_pattern' | 'template' | 'similar_items' | 'frequent';
-  matchDetails?: string;
-}
-
 interface LocationPickerProps {
   value: LocationPath | null;
   onChange: (location: LocationPath) => void;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  // AI suggestion context (optional)
-  itemName?: string;
-  category?: string;
-  templateId?: string;
-  // Callback when user accepts/rejects suggestion
-  onSuggestionUsed?: (suggestion: AreaSuggestion, accepted: boolean) => void;
 }
 
 interface RecentArea {
@@ -89,62 +46,22 @@ interface RecentArea {
   locationName: string;
   areaId: string;
   areaName: string;
-  locationType: string;
 }
 
-export function LocationPicker({
-  value,
-  onChange,
-  open,
-  onOpenChange,
-  itemName,
-  category,
-  templateId,
-  onSuggestionUsed,
-}: LocationPickerProps) {
+const named = (p: Place) => ({ id: p.id, name: p.name });
+
+export function LocationPicker({ value, onChange, open, onOpenChange }: LocationPickerProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const [locations, setLocations] = useState<Location[]>([]);
   const [areas, setAreas] = useState<Record<string, Area[]>>({});
   const [loading, setLoading] = useState(false);
-  const [loadingAreas, setLoadingAreas] = useState<string | null>(null);
   const [expandedLocationId, setExpandedLocationId] = useState<string | null>(null);
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [newAreaName, setNewAreaName] = useState('');
   const [creatingArea, setCreatingArea] = useState(false);
   const [recentAreas, setRecentAreas] = useState<RecentArea[]>([]);
-  const [aiSuggestions, setAiSuggestions] = useState<AreaSuggestion[]>([]);
-  const [loadingSuggestions, setLoadingSuggestions] = useState(false);
 
-  // Load AI suggestions when dialog opens with context
-  useEffect(() => {
-    if (open && (itemName || category || templateId)) {
-      const loadSuggestions = async () => {
-        setLoadingSuggestions(true);
-        try {
-          const params = new URLSearchParams();
-          if (itemName) params.set('itemName', itemName);
-          if (category) params.set('category', category);
-          if (templateId) params.set('templateId', templateId);
-          params.set('limit', '3');
-
-          const res = await fetch(`/api/areas/suggest?${params}`);
-          if (res.ok) {
-            const data = await res.json();
-            setAiSuggestions(data.data || []);
-          }
-        } catch (error) {
-          logError(error, { componentName: 'LocationPicker', userAction: 'loadSuggestions' });
-        } finally {
-          setLoadingSuggestions(false);
-        }
-      };
-      loadSuggestions();
-    } else if (!open) {
-      setAiSuggestions([]);
-    }
-  }, [open, itemName, category, templateId]);
-
-  // Load locations from API when dialog opens
+  // Load the place tree when the dialog opens: locations, each with its areas
   useEffect(() => {
     if (open && locations.length === 0) {
       const loadLocations = async () => {
@@ -152,8 +69,9 @@ export function LocationPicker({
         try {
           const res = await fetch('/api/locations');
           if (res.ok) {
-            const data = await res.json();
-            setLocations(data.data || []);
+            const tree: PlaceTree = (await res.json()).data;
+            setLocations(tree.map(named));
+            setAreas(Object.fromEntries(tree.map((l) => [l.id, l.children.map(named)])));
           }
         } catch (error) {
           logError(error, { componentName: 'LocationPicker', userAction: 'loadLocations' });
@@ -179,29 +97,6 @@ export function LocationPicker({
     }
   }, [open]);
 
-  // Load areas for a specific location
-  const loadAreasForLocation = async (locationId: string) => {
-    if (areas[locationId]) {
-      return; // Already loaded
-    }
-
-    setLoadingAreas(locationId);
-    try {
-      const res = await fetch(`/api/locations/${locationId}/areas`);
-      if (res.ok) {
-        const data = await res.json();
-        setAreas((prev) => ({
-          ...prev,
-          [locationId]: data.data || [],
-        }));
-      }
-    } catch (error) {
-      logError(error, { componentName: 'LocationPicker', userAction: 'loadAreas' });
-    } finally {
-      setLoadingAreas(null);
-    }
-  };
-
   // Save area to recent list
   const saveToRecent = (path: LocationPath) => {
     try {
@@ -210,7 +105,6 @@ export function LocationPicker({
         locationName: path.location.name,
         areaId: path.area.id,
         areaName: path.area.name,
-        locationType: path.location.type,
       };
 
       const updated = [
@@ -286,13 +180,8 @@ export function LocationPicker({
   }, [recentAreas, searchQuery, value]);
 
   // Handle location expansion
-  const handleLocationClick = async (location: Location) => {
-    if (expandedLocationId === location.id) {
-      setExpandedLocationId(null);
-    } else {
-      setExpandedLocationId(location.id);
-      await loadAreasForLocation(location.id);
-    }
+  const handleLocationClick = (location: Location) => {
+    setExpandedLocationId(expandedLocationId === location.id ? null : location.id);
   };
 
   // Handle area selection
@@ -308,56 +197,17 @@ export function LocationPicker({
     setNewAreaName('');
   };
 
-  // Handle AI suggestion selection
-  const handleSelectSuggestion = (suggestion: AreaSuggestion) => {
-    const location: Location = {
-      id: suggestion.locationId,
-      name: suggestion.locationName,
-      type: 'home', // Default, could be enhanced
-    };
-    const area: Area = {
-      id: suggestion.areaId,
-      name: suggestion.areaName,
-      locationId: suggestion.locationId,
-    };
-
-    // Notify that suggestion was accepted
-    onSuggestionUsed?.(suggestion, true);
-
-    handleSelectArea(location, area);
-  };
-
-  // Handle recent area selection
+  // Handle recent area selection; current names win over the stored ones
   const handleSelectRecent = (recent: RecentArea) => {
-    const location = locations.find((l) => l.id === recent.locationId);
-    const areaList = areas[recent.locationId];
-    const area = areaList?.find((a) => a.id === recent.areaId);
-
-    // If we have the data, select it
-    if (location && area) {
-      handleSelectArea(location, area);
-    } else if (location) {
-      // We have the location but need to construct the area from recent
-      const constructedArea: Area = {
-        id: recent.areaId,
-        name: recent.areaName,
-        locationId: recent.locationId,
-      };
-      handleSelectArea(location, constructedArea);
-    } else {
-      // Create both from recent data
-      const constructedLocation: Location = {
-        id: recent.locationId,
-        name: recent.locationName,
-        type: recent.locationType,
-      };
-      const constructedArea: Area = {
-        id: recent.areaId,
-        name: recent.areaName,
-        locationId: recent.locationId,
-      };
-      handleSelectArea(constructedLocation, constructedArea);
-    }
+    const location = locations.find((l) => l.id === recent.locationId) ?? {
+      id: recent.locationId,
+      name: recent.locationName,
+    };
+    const area = areas[recent.locationId]?.find((a) => a.id === recent.areaId) ?? {
+      id: recent.areaId,
+      name: recent.areaName,
+    };
+    handleSelectArea(location, area);
   };
 
   // Create new area inline
@@ -373,8 +223,7 @@ export function LocationPicker({
       });
 
       if (res.ok) {
-        const data = await res.json();
-        const newArea: Area = data.data;
+        const newArea = named((await res.json()).data);
         const location = locations.find((l) => l.id === expandedLocationId);
 
         // Update areas cache
@@ -397,11 +246,6 @@ export function LocationPicker({
     } finally {
       setCreatingArea(false);
     }
-  };
-
-  // Get icon for location type
-  const getLocationIcon = (type: string) => {
-    return LOCATION_TYPE_ICONS[type] || FolderOpen;
   };
 
   // Check if an area is currently selected
@@ -442,81 +286,6 @@ export function LocationPicker({
             <div className="py-8 text-center text-muted-foreground">Loading locations...</div>
           ) : (
             <>
-              {/* AI Suggestions Section */}
-              {!searchQuery && aiSuggestions.length > 0 && (
-                <div className="mb-2">
-                  <div
-                    className={cn(
-                      'flex items-center gap-2 text-sm font-medium',
-                      'text-primary mb-2'
-                    )}
-                  >
-                    <Sparkles className="h-4 w-4" />
-                    <span>Suggested for you</span>
-                  </div>
-                  <div className="space-y-1">
-                    {aiSuggestions.map((suggestion, index) => {
-                      const isSelected =
-                        value?.location.id === suggestion.locationId &&
-                        value?.area.id === suggestion.areaId;
-                      const isTopSuggestion = index === 0;
-
-                      return (
-                        <button
-                          key={`suggestion-${suggestion.areaId}`}
-                          onClick={() => handleSelectSuggestion(suggestion)}
-                          className={cn(
-                            'flex items-center gap-2 w-full p-3 rounded-md border',
-                            'text-left transition-colors min-h-[44px]',
-                            'hover:bg-accent hover:text-accent-foreground',
-                            'focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2',
-                            isSelected && 'border-primary bg-primary/10',
-                            isTopSuggestion && !isSelected && 'border-primary/50 bg-primary/5'
-                          )}
-                          role="option"
-                          aria-selected={isSelected}
-                          aria-label={`AI suggestion: ${suggestion.locationName}, ${suggestion.areaName}`}
-                        >
-                          <Lightbulb
-                            className={cn(
-                              'h-4 w-4 shrink-0',
-                              isTopSuggestion ? 'text-primary' : 'text-muted-foreground'
-                            )}
-                          />
-                          <div className="flex-1 min-w-0">
-                            <div className="flex items-center gap-1 text-sm">
-                              <span className="truncate">{suggestion.locationName}</span>
-                              <ChevronRight className="h-3 w-3 shrink-0 text-muted-foreground" />
-                              <span className="truncate font-medium">{suggestion.areaName}</span>
-                            </div>
-                            {suggestion.matchDetails && (
-                              <div className="text-xs text-muted-foreground mt-0.5 truncate">
-                                {suggestion.matchDetails}
-                              </div>
-                            )}
-                          </div>
-                          {isSelected ? (
-                            <Check className="h-4 w-4 shrink-0 text-primary" />
-                          ) : (
-                            <span className="text-xs text-muted-foreground shrink-0">
-                              {Math.round(suggestion.confidence * 100)}%
-                            </span>
-                          )}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
-
-              {/* Loading suggestions indicator */}
-              {!searchQuery && loadingSuggestions && (
-                <div className="flex items-center gap-2 text-sm text-muted-foreground py-2">
-                  <Sparkles className="h-4 w-4 animate-pulse" />
-                  <span>Finding suggestions...</span>
-                </div>
-              )}
-
               {/* Recently Used Section */}
               {filteredRecentAreas.length > 0 && (
                 <div>
@@ -531,7 +300,6 @@ export function LocationPicker({
                   </div>
                   <div className="space-y-1">
                     {filteredRecentAreas.map((recent) => {
-                      const LocationIcon = getLocationIcon(recent.locationType);
                       const isSelected =
                         value?.location.id === recent.locationId &&
                         value?.area.id === recent.areaId;
@@ -551,7 +319,7 @@ export function LocationPicker({
                           aria-selected={isSelected}
                           aria-label={`Select ${recent.locationName}, ${recent.areaName}`}
                         >
-                          <LocationIcon className="h-4 w-4 shrink-0 text-muted-foreground" />
+                          <Home className="h-4 w-4 shrink-0 text-muted-foreground" />
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center gap-1 text-sm">
                               <span className="truncate">{recent.locationName}</span>
@@ -575,12 +343,10 @@ export function LocationPicker({
                   </div>
                   <div className="space-y-1">
                     {filteredData.locations.map((location) => {
-                      const LocationIcon = getLocationIcon(location.type);
                       const isExpanded = expandedLocationId === location.id;
                       const locationAreas = areas[location.id] || [];
                       const searchMatchedAreas = filteredData.matchedAreas[location.id];
                       const displayAreas = searchMatchedAreas || locationAreas;
-                      const isLoadingThisLocation = loadingAreas === location.id;
 
                       return (
                         <div key={location.id} className="border rounded-md overflow-hidden">
@@ -600,7 +366,7 @@ export function LocationPicker({
                               isExpanded ? 'collapse' : 'expand'
                             } to see areas`}
                           >
-                            <LocationIcon className="h-4 w-4 shrink-0 text-muted-foreground" />
+                            <Home className="h-4 w-4 shrink-0 text-muted-foreground" />
                             <span className="flex-1 truncate font-medium text-sm">
                               {location.name}
                             </span>
@@ -615,11 +381,7 @@ export function LocationPicker({
                           {/* Areas */}
                           {isExpanded && (
                             <div className="border-t bg-muted/30">
-                              {isLoadingThisLocation ? (
-                                <div className="p-3 text-center text-sm text-muted-foreground">
-                                  Loading areas...
-                                </div>
-                              ) : displayAreas.length > 0 ? (
+                              {displayAreas.length > 0 ? (
                                 <div className="p-1">
                                   {displayAreas.map((area) => {
                                     const isSelected = isAreaSelected(location.id, area.id);
@@ -643,11 +405,6 @@ export function LocationPicker({
                                         <span className="flex-1 truncate text-sm">
                                           {area.name}
                                         </span>
-                                        {area.floor && (
-                                          <span className="text-xs text-muted-foreground shrink-0">
-                                            {area.floor}
-                                          </span>
-                                        )}
                                         {isSelected && (
                                           <Check className="h-4 w-4 shrink-0 text-primary" />
                                         )}
@@ -791,7 +548,7 @@ export function LocationPickerTrigger({
   disabled,
   placeholder = 'Select area...',
 }: LocationPickerTriggerProps) {
-  const LocationIcon = value ? LOCATION_TYPE_ICONS[value.location.type] || FolderOpen : MapPin;
+  const LocationIcon = value ? Home : MapPin;
 
   return (
     <button

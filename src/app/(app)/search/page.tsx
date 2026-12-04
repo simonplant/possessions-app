@@ -8,7 +8,6 @@ import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-import Image from 'next/image';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { VoiceInputButton } from '@/components/VoiceInputButton';
 import {
@@ -27,30 +26,34 @@ import { BulkActionBar } from '@/components/BulkActionBar';
 import { cn } from '@/lib/utils';
 import { LocationPicker, LocationPath } from '@/components/LocationPicker';
 import { toast } from 'sonner';
+import type { PlaceTree } from '@/domain/types';
 
 interface SearchResult {
   id: string;
   name: string;
   category: string | null;
-  images: string[];
   state: string | null;
   matchType: 'exact' | 'prefix' | 'fuzzy' | 'synonym';
   matchScore: number;
   matchedField?: string;
 }
 
-interface RecentItem {
-  id: string;
-  name: string;
-  category: string | null;
-  images: string[];
-  state: string | null;
-  accessType: 'viewed' | 'added' | 'edited';
-}
+/** /api/search with an empty query returns the most recently updated items. */
+const RECENT_ITEMS_URL = '/api/search?q=&limit=10';
 
-interface Location {
-  id: string;
-  name: string;
+/** The location and area holding a place: the area itself, or the area around a container. */
+function areaPathOf(tree: PlaceTree, placeId: string | null): LocationPath | null {
+  for (const location of tree) {
+    for (const area of location.children) {
+      if (area.id === placeId || area.children.some((c) => c.id === placeId)) {
+        return {
+          location: { id: location.id, name: location.name },
+          area: { id: area.id, name: area.name },
+        };
+      }
+    }
+  }
+  return null;
 }
 
 /**
@@ -174,7 +177,7 @@ function SearchPageContent() {
   const [searchQuery, setSearchQuery] = useState('');
   const [debouncedQuery, setDebouncedQuery] = useState('');
   const [searchResults, setSearchResults] = useState<SearchResult[]>([]);
-  const [recentItems, setRecentItems] = useState<RecentItem[]>([]);
+  const [recentItems, setRecentItems] = useState<SearchResult[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isSearching, setIsSearching] = useState(false);
   const [searchTime, setSearchTime] = useState<number | null>(null);
@@ -182,7 +185,7 @@ function SearchPageContent() {
   // Filter state (D1-004)
   const [filters, setFilters] = useState<SearchFilterState>({});
   const [activeFilterCount, setActiveFilterCount] = useState(0);
-  const [locations, setLocations] = useState<Location[]>([]);
+  const [locations, setLocations] = useState<PlaceTree>([]);
 
   // SEARCH-001: High confidence only filter
   const [highConfidenceOnly, setHighConfidenceOnly] = useState(false);
@@ -220,7 +223,6 @@ function SearchPageContent() {
               id: item.id,
               name: item.name,
               category: item.category,
-              images: item.images || [],
               state: item.state,
               matchType: 'exact',
               matchScore: 100,
@@ -248,13 +250,13 @@ function SearchPageContent() {
     async function fetchInitialData() {
       try {
         const [recentRes, locationsRes] = await Promise.all([
-          fetch('/api/items/recent?limit=10'),
+          fetch(RECENT_ITEMS_URL),
           fetch('/api/locations'),
         ]);
 
         if (recentRes.ok) {
           const data = await recentRes.json();
-          setRecentItems(data.items || []);
+          setRecentItems(data.results || []);
         }
 
         if (locationsRes.ok) {
@@ -338,24 +340,10 @@ function SearchPageContent() {
   const getStateBadge = (state: string | null) => {
     const variants: Record<string, 'default' | 'secondary' | 'destructive' | 'outline'> = {
       ACTIVE: 'default',
-      STORED: 'secondary',
-      PACKED: 'outline',
-      IN_TRANSIT: 'destructive',
       LOANED: 'secondary',
       UNKNOWN: 'outline',
     };
     return variants[state || 'UNKNOWN'] || 'outline';
-  };
-
-  const getAccessTypeLabel = (type: 'viewed' | 'added' | 'edited') => {
-    switch (type) {
-      case 'viewed':
-        return 'Recently viewed';
-      case 'edited':
-        return 'Recently edited';
-      case 'added':
-        return 'Recently added';
-    }
   };
 
   // Filter handlers (D1-004)
@@ -376,46 +364,23 @@ function SearchPageContent() {
   };
 
   // SEARCH-002: Handle opening location correction picker
-  const handleCorrectLocation = useCallback(async (itemId: string) => {
-    setCorrectionItemId(itemId);
-    // Fetch current item location to pre-select in picker
-    try {
-      const res = await fetch(`/api/items/${itemId}`);
-      if (res.ok) {
-        const data = await res.json();
-        const item = data.data;
-        if (item.currentLocationId && item.currentAreaId) {
-          // Fetch location and area details for pre-selection
-          const [locationRes, areaRes] = await Promise.all([
-            fetch(`/api/locations/${item.currentLocationId}`),
-            fetch(`/api/areas/${item.currentAreaId}`),
-          ]);
-          if (locationRes.ok && areaRes.ok) {
-            const locationData = await locationRes.json();
-            const areaData = await areaRes.json();
-            setCorrectionCurrentLocation({
-              location: {
-                id: locationData.data.id,
-                name: locationData.data.name,
-                type: locationData.data.type || 'home',
-              },
-              area: {
-                id: areaData.data.id,
-                name: areaData.data.name,
-                locationId: locationData.data.id,
-              },
-            });
-          }
-        } else {
-          setCorrectionCurrentLocation(null);
-        }
+  const handleCorrectLocation = useCallback(
+    async (itemId: string) => {
+      setCorrectionItemId(itemId);
+      // Pre-select the item's current area, found in the place tree by its placeId
+      try {
+        const res = await fetch(`/api/items/${itemId}`);
+        setCorrectionCurrentLocation(
+          res.ok ? areaPathOf(locations, (await res.json()).data.placeId) : null
+        );
+      } catch {
+        // Continue without pre-selection
+        setCorrectionCurrentLocation(null);
       }
-    } catch {
-      // Continue without pre-selection
-      setCorrectionCurrentLocation(null);
-    }
-    setIsLocationPickerOpen(true);
-  }, []);
+      setIsLocationPickerOpen(true);
+    },
+    [locations]
+  );
 
   // SEARCH-002: Handle location update from picker
   const handleLocationChange = useCallback(async (newLocation: LocationPath) => {
@@ -426,11 +391,7 @@ function SearchPageContent() {
       const res = await fetch(`/api/items/${correctionItemId}/move`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          toLocationId: newLocation.location.id,
-          toAreaId: newLocation.area.id,
-          notes: 'search correction',
-        }),
+        body: JSON.stringify({ toPlaceId: newLocation.area.id }),
       });
 
       if (res.ok) {
@@ -495,11 +456,11 @@ function SearchPageContent() {
       setTimeout(() => setDebouncedQuery(debouncedQuery), 0);
     } else {
       // Refresh recent items
-      fetch('/api/items/recent?limit=10')
+      fetch(RECENT_ITEMS_URL)
         .then((res) => res.ok ? res.json() : null)
         .then((data) => {
-          if (data?.items) {
-            setRecentItems(data.items);
+          if (data?.results) {
+            setRecentItems(data.results);
           }
         });
     }
@@ -517,18 +478,8 @@ function SearchPageContent() {
         <Card className="border-green-500 bg-green-50 dark:bg-green-950/20" data-testid="newly-added-item-card">
           <CardContent className="py-4">
             <div className="flex items-center gap-3">
-              <div className="h-10 w-10 rounded bg-green-100 dark:bg-green-900/50 flex items-center justify-center flex-shrink-0 relative overflow-hidden">
-                {newlyAddedItem.images && newlyAddedItem.images.length > 0 ? (
-                  <Image
-                    src={newlyAddedItem.images[0]}
-                    alt=""
-                    fill
-                    sizes="40px"
-                    className="object-cover"
-                  />
-                ) : (
-                  <Package className="h-5 w-5 text-green-600" />
-                )}
+              <div className="h-10 w-10 rounded bg-green-100 dark:bg-green-900/50 flex items-center justify-center flex-shrink-0">
+                <Package className="h-5 w-5 text-green-600" />
               </div>
               <div className="flex-1 min-w-0">
                 <p className="font-medium text-green-800 dark:text-green-200">
@@ -762,20 +713,10 @@ function SearchPageContent() {
                       >
                         <div className="flex items-center gap-3 flex-1 min-w-0">
                           <div
-                            className="h-10 w-10 rounded bg-muted flex items-center justify-center flex-shrink-0 relative overflow-hidden"
+                            className="h-10 w-10 rounded bg-muted flex items-center justify-center flex-shrink-0"
                             aria-hidden="true"
                           >
-                            {result.images && result.images.length > 0 ? (
-                              <Image
-                                src={result.images[0]}
-                                alt=""
-                                fill
-                                sizes="40px"
-                                className="object-cover"
-                              />
-                            ) : (
-                              <Package className="h-5 w-5 text-muted-foreground" />
-                            )}
+                            <Package className="h-5 w-5 text-muted-foreground" />
                           </div>
                           <div className="flex-1 min-w-0">
                             {/* SEARCH-001: Highlight matched terms in result name */}
@@ -1014,31 +955,20 @@ function SearchPageContent() {
                         ariaLabel={
                           isSelectionMode
                             ? `${isItemSelected ? 'Deselect' : 'Select'} ${item.name}`
-                            : `View ${item.name}, ${item.category || 'Uncategorized'}, ${getAccessTypeLabel(item.accessType)}`
+                            : `View ${item.name}, ${item.category || 'Uncategorized'}`
                         }
                       >
                         <div className="flex items-center gap-3 flex-1 min-w-0">
                           <div
-                            className="h-10 w-10 rounded bg-muted flex items-center justify-center flex-shrink-0 relative overflow-hidden"
+                            className="h-10 w-10 rounded bg-muted flex items-center justify-center flex-shrink-0"
                             aria-hidden="true"
                           >
-                            {item.images && item.images.length > 0 ? (
-                              <Image
-                                src={item.images[0]}
-                                alt=""
-                                fill
-                                sizes="40px"
-                                className="object-cover"
-                              />
-                            ) : (
-                              <Package className="h-5 w-5 text-muted-foreground" />
-                            )}
+                            <Package className="h-5 w-5 text-muted-foreground" />
                           </div>
                           <div className="flex-1 min-w-0">
                             <p className="font-medium truncate">{item.name}</p>
                             <p className="text-sm text-muted-foreground truncate">
-                              {item.category || 'Uncategorized'} •{' '}
-                              {getAccessTypeLabel(item.accessType)}
+                              {item.category || 'Uncategorized'}
                             </p>
                           </div>
                         </div>
@@ -1058,7 +988,7 @@ function SearchPageContent() {
                 />
                 <p className="text-muted-foreground">No recent items yet</p>
                 <p className="text-sm text-muted-foreground mt-1">
-                  Items you view or add will appear here
+                  Items you add or edit will appear here
                 </p>
               </div>
             )}

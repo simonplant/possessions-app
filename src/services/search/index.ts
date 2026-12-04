@@ -1,6 +1,6 @@
 import { Database } from '@/db/client';
 import { items } from '@/db/schema';
-import { eq, sql, desc } from 'drizzle-orm';
+import { and, eq, isNull, desc } from 'drizzle-orm';
 import Fuse from 'fuse.js';
 import { logWarning } from '@/lib/error-logger';
 
@@ -78,7 +78,6 @@ export interface SearchResult {
   category: string | null;
   description: string | null;
   notes: string | null;
-  images: string[];
   state: string | null;
   value: string | null;
   currentLocationId: string | null;
@@ -145,14 +144,9 @@ export class SearchService {
     const limit = Math.min(Math.max(1, options.limit ?? 20), 100);
     const fuzzyThreshold = Math.min(Math.max(0, options.fuzzyThreshold ?? 0.4), 1);
 
-    // Handle empty query - return recent items
-    if (!query || query.trim().length === 0) {
-      return this.getRecentItems(userId, limit);
-    }
-
-    const trimmedQuery = query.trim();
+    const trimmedQuery = (query ?? '').trim();
     const lowerQuery = trimmedQuery.toLowerCase();
-    const synonyms = getSynonyms(trimmedQuery);
+    const synonyms = trimmedQuery ? getSynonyms(trimmedQuery) : [];
 
     // Get all user items for fuzzy search
     const userItems = await this.db
@@ -162,7 +156,6 @@ export class SearchService {
         category: items.category,
         description: items.description,
         notes: items.notes,
-        images: items.images,
         state: items.state,
         value: items.value,
         currentLocationId: items.currentLocationId,
@@ -172,7 +165,7 @@ export class SearchService {
         updatedAt: items.updatedAt,
       })
       .from(items)
-      .where(eq(items.userId, userId))
+      .where(and(eq(items.userId, userId), isNull(items.deletedAt)))
       .orderBy(desc(items.updatedAt));
 
     // Filter by state if specified
@@ -221,6 +214,13 @@ export class SearchService {
           return itemValue <= filters.maxValue!;
         });
       }
+    }
+
+    // Empty query: the most recently updated items that pass the filters
+    if (!trimmedQuery) {
+      return filteredItems
+        .slice(0, limit)
+        .map((item) => this.createSearchResult(item, 'exact', 100, 'recent'));
     }
 
     // Results with match info
@@ -389,34 +389,6 @@ export class SearchService {
   }
 
   /**
-   * Get recent items when search query is empty
-   */
-  private async getRecentItems(userId: string, limit: number): Promise<SearchResult[]> {
-    const recentItems = await this.db
-      .select({
-        id: items.id,
-        name: items.name,
-        category: items.category,
-        description: items.description,
-        notes: items.notes,
-        images: items.images,
-        state: items.state,
-        value: items.value,
-        currentLocationId: items.currentLocationId,
-        currentAreaId: items.currentAreaId,
-        currentContainerId: items.currentContainerId,
-        createdAt: items.createdAt,
-        updatedAt: items.updatedAt,
-      })
-      .from(items)
-      .where(eq(items.userId, userId))
-      .orderBy(desc(sql`COALESCE(${items.lastAccessedAt}, ${items.createdAt})`))
-      .limit(limit);
-
-    return recentItems.map((item) => this.createSearchResult(item, 'exact', 100, 'recent'));
-  }
-
-  /**
    * Create a search result object
    */
   private createSearchResult(
@@ -426,7 +398,6 @@ export class SearchService {
       category: string | null;
       description: string | null;
       notes: string | null;
-      images: unknown;
       state: string | null;
       value: string | null;
       currentLocationId: string | null;
@@ -445,7 +416,6 @@ export class SearchService {
       category: item.category,
       description: item.description,
       notes: item.notes,
-      images: (item.images as string[]) ?? [],
       state: item.state,
       value: item.value,
       currentLocationId: item.currentLocationId,
@@ -492,7 +462,7 @@ export class SearchService {
     const userItems = await this.db
       .select({ name: items.name })
       .from(items)
-      .where(eq(items.userId, userId))
+      .where(and(eq(items.userId, userId), isNull(items.deletedAt)))
       .limit(100);
 
     if (userItems.length > 0) {

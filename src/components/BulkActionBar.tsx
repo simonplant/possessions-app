@@ -89,12 +89,9 @@ export function BulkActionBar({
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          action: 'moveToLocation',
+          action: 'moveToArea',
           itemIds: Array.from(selectedIds),
-          data: {
-            locationType: 'location',
-            locationId: location.location.id,
-          },
+          data: { placeId: location.area.id },
         }),
       });
 

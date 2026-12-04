@@ -1,408 +1,150 @@
 'use client';
 import { logError } from '@/lib/error-logger';
-import { validateListingUrl } from '@/lib/url-validation';
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { DisposeFlow } from './DisposeFlow';
+import type { PlaceTree } from '@/domain/types';
 
-interface Location {
+interface PlaceOption {
   id: string;
-  name: string;
-  areas?: Area[];
-}
-
-interface Area {
-  id: string;
-  name: string;
-  locationId: string;
-}
-
-interface Container {
-  id: string;
-  name: string;
-  currentLocationId?: string | null;
-  currentAreaId?: string | null;
+  path: string;
 }
 
 interface ItemActionsProps {
   itemId: string;
   itemName: string;
   itemState: string;
-  loanedTo?: string | null;
-  listingPlatform?: string | null;
-  listingPrice?: string | null;
-  currentLocationId?: string | null;
-  currentAreaId?: string | null;
-  currentContainerId?: string | null;
+  counterparty: string | null;
+  placeId: string | null;
 }
 
-export function ItemActions({
-  itemId,
-  itemName,
-  itemState,
-  loanedTo,
-  listingPlatform,
-  listingPrice,
-  currentLocationId,
-  currentAreaId,
-  currentContainerId,
-}: ItemActionsProps) {
+function flatten(tree: PlaceTree): PlaceOption[] {
+  return tree.flatMap((p) => [{ id: p.id, path: p.path }, ...flatten(p.children)]);
+}
+
+export function ItemActions({ itemId, itemName, itemState, counterparty, placeId }: ItemActionsProps) {
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
   const [showLoanDialog, setShowLoanDialog] = useState(false);
-  const [showListDialog, setShowListDialog] = useState(false);
-  const [showSoldDialog, setShowSoldDialog] = useState(false);
   const [showRemoveFlow, setShowRemoveFlow] = useState(false);
   const [showMoveDialog, setShowMoveDialog] = useState(false);
-  const [moveSuccess, setMoveSuccess] = useState(false);
-
-  // Form state
   const [loanTo, setLoanTo] = useState('');
   const [returnDate, setReturnDate] = useState('');
-  const [platform, setPlatform] = useState('');
-  const [price, setPrice] = useState('');
-  const [listingUrl, setListingUrl] = useState('');
-  const [listingUrlError, setListingUrlError] = useState('');
-  const [soldPrice, setSoldPrice] = useState('');
+  const [places, setPlaces] = useState<PlaceOption[]>([]);
+  const [targetId, setTargetId] = useState(placeId ?? '');
 
-  // Move dialog state
-  const [locations, setLocations] = useState<Location[]>([]);
-  const [containers, setContainers] = useState<Container[]>([]);
-  const [selectedLocationId, setSelectedLocationId] = useState<string>('');
-  const [selectedAreaId, setSelectedAreaId] = useState<string>('');
-  const [selectedContainerId, setSelectedContainerId] = useState<string>('');
-  const [loadingAreas, setLoadingAreas] = useState(false);
-
-  // Fetch locations and containers when move dialog opens
   useEffect(() => {
-    if (showMoveDialog) {
-      const loadData = async () => {
-        try {
-          const [locationsRes, containersRes] = await Promise.all([
-            fetch('/api/locations'),
-            fetch('/api/containers'),
-          ]);
+    if (!showMoveDialog) return;
+    fetch('/api/locations')
+      .then((res) => (res.ok ? res.json() : { data: [] }))
+      .then(({ data }) => setPlaces(flatten(data)))
+      .catch((error) => logError(error, { componentName: 'ItemActions', userAction: 'fetchPlaces' }));
+  }, [showMoveDialog]);
 
-          if (locationsRes.ok) {
-            const locationsData = await locationsRes.json();
-            setLocations(locationsData.data || []);
-            // Pre-select current location
-            if (currentLocationId) {
-              setSelectedLocationId(currentLocationId);
-            }
-          }
-
-          if (containersRes.ok) {
-            const containersData = await containersRes.json();
-            setContainers(containersData.data || []);
-          }
-        } catch (error) {
-          logError(error, { componentName: 'ItemActions', userAction: 'fetchLocationsContainers' });
-        }
-      };
-      loadData();
-    }
-  }, [showMoveDialog, currentLocationId]);
-
-  // Fetch areas when location changes
-  useEffect(() => {
-    if (selectedLocationId && showMoveDialog) {
-      const loadAreas = async () => {
-        setLoadingAreas(true);
-        try {
-          const res = await fetch(`/api/locations/${selectedLocationId}/areas`);
-          if (res.ok) {
-            const data = await res.json();
-            // Update location with areas
-            setLocations((prev) =>
-              prev.map((l) =>
-                l.id === selectedLocationId ? { ...l, areas: data.data || [] } : l
-              )
-            );
-            // Pre-select current area if in this location
-            if (currentLocationId === selectedLocationId && currentAreaId) {
-              setSelectedAreaId(currentAreaId);
-            } else {
-              setSelectedAreaId('');
-            }
-          }
-        } catch (error) {
-          logError(error, { componentName: 'ItemActions', userAction: 'fetchAreas' });
-        } finally {
-          setLoadingAreas(false);
-        }
-      };
-      loadAreas();
-    }
-  }, [selectedLocationId, showMoveDialog, currentLocationId, currentAreaId]);
-
-  const handleLocationChange = (locationId: string) => {
-    setSelectedLocationId(locationId);
-    setSelectedAreaId('');
-    setSelectedContainerId('');
-  };
-
-  const handleAreaChange = (areaId: string) => {
-    setSelectedAreaId(areaId);
-    setSelectedContainerId('');
-  };
-
-  // Get available containers for current selection
-  const availableContainers = containers.filter((c) => {
-    if (selectedAreaId) {
-      return c.currentAreaId === selectedAreaId;
-    }
-    if (selectedLocationId) {
-      return c.currentLocationId === selectedLocationId;
-    }
-    return false;
-  });
-
-  // Get current location areas
-  const currentLocationAreas =
-    locations.find((l) => l.id === selectedLocationId)?.areas || [];
-
-  const handleAction = async (action: string, body: Record<string, unknown> = {}) => {
+  const post = async (path: string, body: Record<string, unknown> = {}) => {
     setIsLoading(true);
     try {
-      const response = await fetch(`/api/items/${itemId}/${action}`, {
+      const response = await fetch(`/api/items/${itemId}/${path}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body),
       });
-
       if (!response.ok) {
         const error = await response.json();
         throw new Error(error.error || 'Action failed');
       }
-
+      setShowLoanDialog(false);
+      setShowMoveDialog(false);
       router.refresh();
-      return true;
     } catch (error) {
       alert(error instanceof Error ? error.message : 'Action failed');
-      return false;
-    } finally {
-      setIsLoading(false);
-      setShowLoanDialog(false);
-      setShowListDialog(false);
-      setShowSoldDialog(false);
-      setListingUrlError('');
-    }
-  };
-
-  const handleMove = async () => {
-    if (!selectedLocationId && !selectedAreaId && !selectedContainerId) {
-      alert('Please select a destination');
-      return;
-    }
-
-    setIsLoading(true);
-    try {
-      const response = await fetch(`/api/items/${itemId}/move`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          toLocationId: selectedLocationId || undefined,
-          toAreaId: selectedAreaId || undefined,
-          toContainerId: selectedContainerId || undefined,
-        }),
-      });
-
-      if (!response.ok) {
-        const error = await response.json();
-        throw new Error(error.error || 'Move failed');
-      }
-
-      setShowMoveDialog(false);
-      setMoveSuccess(true);
-      setTimeout(() => setMoveSuccess(false), 3000);
-      router.refresh();
-    } catch (error) {
-      alert(error instanceof Error ? error.message : 'Move failed');
     } finally {
       setIsLoading(false);
     }
   };
 
-  const resetMoveDialog = () => {
-    setShowMoveDialog(false);
-    setSelectedLocationId(currentLocationId || '');
-    setSelectedAreaId(currentAreaId || '');
-    setSelectedContainerId(currentContainerId || '');
-  };
-
-  // Terminal states - no actions available
   if (['SOLD', 'DONATED', 'DISPOSED'].includes(itemState)) {
     return (
       <div className="bg-muted rounded-lg p-4 text-center text-muted-foreground">
-        <p className="text-sm">
-          This item has been{' '}
-          {itemState === 'SOLD' ? 'sold' : itemState === 'DONATED' ? 'donated' : 'disposed'}.
-        </p>
+        <p className="text-sm">This item is {itemState.toLowerCase()}.</p>
       </div>
     );
   }
+
+  const button =
+    'min-h-[44px] px-4 py-2 rounded-md disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-ring';
 
   return (
     <div className="bg-background shadow rounded-lg p-6 mt-6">
       <h3 className="text-lg font-medium text-foreground mb-4">Actions</h3>
 
-      {/* Success Toast */}
-      {moveSuccess && (
-        <div
-          className="fixed bottom-4 right-4 bg-green-600 text-white px-6 py-3 rounded-lg shadow-lg z-50 flex items-center gap-2"
-          role="alert"
-          aria-live="polite"
-        >
-          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-          </svg>
-          Item moved successfully
-        </div>
-      )}
-
       <div className="flex flex-wrap gap-3">
-        {/* Move - available for most states */}
-        {['ACTIVE', 'STORED', 'PACKED', 'IN_TRANSIT'].includes(itemState) && (
-          <button
-            onClick={() => setShowMoveDialog(true)}
-            disabled={isLoading}
-            className="min-h-[44px] min-w-[44px] px-4 py-2 bg-primary text-white rounded-md hover:bg-primary/90 disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
-            aria-label="Move item to another location"
-          >
-            Move
-          </button>
-        )}
-
-        {/* Loan / Return */}
+        <button
+          onClick={() => setShowMoveDialog(true)}
+          disabled={isLoading}
+          className={`${button} bg-primary text-white hover:bg-primary/90`}
+        >
+          Move
+        </button>
         {itemState === 'LOANED' ? (
           <button
-            onClick={() => handleAction('return')}
+            onClick={() => post('return')}
             disabled={isLoading}
-            className="px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 disabled:opacity-50"
+            className={`${button} bg-green-600 text-white hover:bg-green-700`}
           >
             Return Item
           </button>
-        ) : itemState === 'ACTIVE' ? (
+        ) : (
           <button
             onClick={() => setShowLoanDialog(true)}
             disabled={isLoading}
-            className="px-4 py-2 border border-border rounded-md text-muted-foreground hover:bg-muted disabled:opacity-50"
+            className={`${button} border border-border text-muted-foreground hover:bg-muted`}
           >
             Loan to Someone
           </button>
-        ) : null}
-
-        {/* List / Unlist / Sold */}
-        {itemState === 'LISTED' ? (
-          <>
-            <button
-              onClick={() => setShowSoldDialog(true)}
-              disabled={isLoading}
-              className="px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 disabled:opacity-50"
-            >
-              Mark as Sold
-            </button>
-            <button
-              onClick={() => handleAction('unlist')}
-              disabled={isLoading}
-              className="px-4 py-2 border border-border rounded-md text-muted-foreground hover:bg-muted disabled:opacity-50"
-            >
-              Remove Listing
-            </button>
-          </>
-        ) : ['ACTIVE', 'STORED'].includes(itemState) ? (
-          <button
-            onClick={() => setShowListDialog(true)}
-            disabled={isLoading}
-            className="px-4 py-2 border border-border rounded-md text-muted-foreground hover:bg-muted disabled:opacity-50"
-          >
-            List for Sale
-          </button>
-        ) : null}
-
-        {/* Update Condition - scrolls to condition section */}
-        {['ACTIVE', 'STORED', 'PACKED', 'IN_TRANSIT'].includes(itemState) && (
-          <button
-            onClick={() => {
-              const conditionSection = document.getElementById('condition-section');
-              if (conditionSection) {
-                conditionSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                // Focus the update button for accessibility
-                const updateBtn = conditionSection.querySelector('[aria-label="Update item condition"]');
-                if (updateBtn instanceof HTMLElement) {
-                  setTimeout(() => updateBtn.focus(), 500);
-                }
-              }
-            }}
-            disabled={isLoading}
-            className="min-h-[44px] min-w-[44px] px-4 py-2 border border-border rounded-md text-muted-foreground hover:bg-muted disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2"
-            aria-label="Update item condition"
-          >
-            Update Condition
-          </button>
         )}
-
-        {/* Remove - unified disposal flow */}
-        {['ACTIVE', 'STORED'].includes(itemState) && (
-          <button
-            onClick={() => setShowRemoveFlow(true)}
-            disabled={isLoading}
-            className="min-h-[44px] min-w-[44px] px-4 py-2 border border-red-300 rounded-md text-red-700 hover:bg-red-50 disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2"
-            aria-label="Remove item from inventory"
-          >
-            Remove
-          </button>
-        )}
+        <button
+          onClick={() => setShowRemoveFlow(true)}
+          disabled={isLoading}
+          className={`${button} border border-red-300 text-red-700 hover:bg-red-50`}
+        >
+          Remove
+        </button>
       </div>
 
-      {/* Loan Info */}
-      {itemState === 'LOANED' && loanedTo && (
+      {itemState === 'LOANED' && counterparty && (
         <div className="mt-4 p-3 bg-yellow-50 rounded-md">
           <p className="text-sm text-yellow-800">
-            Currently loaned to: <strong>{loanedTo}</strong>
+            Currently loaned to: <strong>{counterparty}</strong>
           </p>
         </div>
       )}
 
-      {/* Listing Info */}
-      {itemState === 'LISTED' && (
-        <div className="mt-4 p-3 bg-blue-50 rounded-md">
-          <p className="text-sm text-blue-800">
-            Listed on <strong>{listingPlatform}</strong> for{' '}
-            <strong>${parseFloat(listingPrice || '0').toLocaleString()}</strong>
-          </p>
-        </div>
-      )}
-
-      {/* Loan Dialog */}
       {showLoanDialog && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
           <div className="bg-background rounded-lg p-6 max-w-md w-full mx-4">
             <h3 className="text-lg font-medium mb-4">Loan Item</h3>
             <div className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-muted-foreground mb-1">Loaned to *</label>
+              <label className="block text-sm font-medium text-muted-foreground">
+                Loaned to *
                 <input
                   type="text"
                   value={loanTo}
                   onChange={(e) => setLoanTo(e.target.value)}
                   placeholder="Person's name"
-                  className="w-full px-3 py-2 border border-border rounded-md"
+                  className="mt-1 w-full px-3 py-2 border border-border rounded-md"
                 />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-muted-foreground mb-1">
-                  Expected return date
-                </label>
+              </label>
+              <label className="block text-sm font-medium text-muted-foreground">
+                Expected return date
                 <input
                   type="date"
                   value={returnDate}
                   onChange={(e) => setReturnDate(e.target.value)}
-                  className="w-full px-3 py-2 border border-border rounded-md"
+                  className="mt-1 w-full px-3 py-2 border border-border rounded-md"
                 />
-              </div>
+              </label>
             </div>
             <div className="mt-6 flex justify-end space-x-3">
               <button
@@ -413,10 +155,7 @@ export function ItemActions({
               </button>
               <button
                 onClick={() =>
-                  handleAction('loan', {
-                    loanedTo: loanTo,
-                    expectedReturnDate: returnDate || undefined,
-                  })
+                  post('loan', { loanedTo: loanTo, expectedReturnDate: returnDate || undefined })
                 }
                 disabled={!loanTo || isLoading}
                 className="px-4 py-2 bg-primary text-white rounded-md hover:bg-primary/90 disabled:opacity-50"
@@ -428,183 +167,13 @@ export function ItemActions({
         </div>
       )}
 
-      {/* List Dialog */}
-      {showListDialog && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-background rounded-lg p-6 max-w-md w-full mx-4">
-            <h3 className="text-lg font-medium mb-4">List for Sale</h3>
-            <div className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-muted-foreground mb-1">Platform *</label>
-                <select
-                  value={platform}
-                  onChange={(e) => setPlatform(e.target.value)}
-                  className="w-full px-3 py-2 border border-border rounded-md"
-                >
-                  <option value="">Select platform...</option>
-                  <option value="eBay">eBay</option>
-                  <option value="Facebook Marketplace">Facebook Marketplace</option>
-                  <option value="Craigslist">Craigslist</option>
-                  <option value="OfferUp">OfferUp</option>
-                  <option value="Poshmark">Poshmark</option>
-                  <option value="Mercari">Mercari</option>
-                  <option value="Other">Other</option>
-                </select>
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-muted-foreground mb-1">
-                  Asking Price *
-                </label>
-                <div className="relative">
-                  <span className="absolute left-3 top-2 text-muted-foreground">$</span>
-                  <input
-                    type="number"
-                    value={price}
-                    onChange={(e) => setPrice(e.target.value)}
-                    placeholder="0.00"
-                    min="0"
-                    step="0.01"
-                    className="w-full pl-7 pr-3 py-2 border border-border rounded-md"
-                  />
-                </div>
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-muted-foreground mb-1">
-                  Listing URL (optional)
-                </label>
-                <input
-                  type="url"
-                  value={listingUrl}
-                  onChange={(e) => {
-                    const url = e.target.value;
-                    setListingUrl(url);
-                    // Clear error when user starts typing
-                    if (listingUrlError) {
-                      setListingUrlError('');
-                    }
-                  }}
-                  onBlur={() => {
-                    // Validate on blur if URL is provided
-                    if (listingUrl.trim()) {
-                      const result = validateListingUrl(listingUrl.trim());
-                      if (!result.valid) {
-                        setListingUrlError(result.error || 'Invalid URL');
-                      }
-                    }
-                  }}
-                  placeholder="https://www.ebay.com/itm/..."
-                  className={`w-full px-3 py-2 border rounded-md ${
-                    listingUrlError ? 'border-red-500' : 'border-border'
-                  }`}
-                  aria-invalid={!!listingUrlError}
-                  aria-describedby={listingUrlError ? 'listing-url-error' : undefined}
-                />
-                {listingUrlError && (
-                  <p id="listing-url-error" className="mt-1 text-sm text-destructive">
-                    {listingUrlError}
-                  </p>
-                )}
-                <p className="mt-1 text-xs text-muted-foreground">
-                  Must be https:// from a known marketplace (eBay, Facebook, etc.)
-                </p>
-              </div>
-            </div>
-            <div className="mt-6 flex justify-end space-x-3">
-              <button
-                onClick={() => {
-                  setShowListDialog(false);
-                  setListingUrlError('');
-                }}
-                className="px-4 py-2 border border-border rounded-md text-muted-foreground"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={() => {
-                  // Validate URL before submitting if provided
-                  if (listingUrl.trim()) {
-                    const result = validateListingUrl(listingUrl.trim());
-                    if (!result.valid) {
-                      setListingUrlError(result.error || 'Invalid URL');
-                      return;
-                    }
-                  }
-                  handleAction('list', {
-                    platform,
-                    price: parseFloat(price),
-                    listingUrl: listingUrl.trim() || undefined,
-                  });
-                }}
-                disabled={!platform || !price || isLoading || !!listingUrlError}
-                className="px-4 py-2 bg-primary text-white rounded-md hover:bg-primary/90 disabled:opacity-50"
-              >
-                {isLoading ? 'Saving...' : 'Create Listing'}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Sold Dialog */}
-      {showSoldDialog && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-background rounded-lg p-6 max-w-md w-full mx-4">
-            <h3 className="text-lg font-medium mb-4">Mark as Sold</h3>
-            <div className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-muted-foreground mb-1">Sold Price *</label>
-                <div className="relative">
-                  <span className="absolute left-3 top-2 text-muted-foreground">$</span>
-                  <input
-                    type="number"
-                    value={soldPrice}
-                    onChange={(e) => setSoldPrice(e.target.value)}
-                    placeholder={listingPrice || '0.00'}
-                    min="0"
-                    step="0.01"
-                    className="w-full pl-7 pr-3 py-2 border border-border rounded-md"
-                  />
-                </div>
-                {listingPrice && (
-                  <p className="text-xs text-muted-foreground mt-1">
-                    Listed for ${parseFloat(listingPrice).toLocaleString()}
-                  </p>
-                )}
-              </div>
-            </div>
-            <div className="mt-6 flex justify-end space-x-3">
-              <button
-                onClick={() => setShowSoldDialog(false)}
-                className="px-4 py-2 border border-border rounded-md text-muted-foreground"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={() =>
-                  handleAction('sold', {
-                    soldPrice: parseFloat(soldPrice),
-                  })
-                }
-                disabled={!soldPrice || isLoading}
-                className="px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 disabled:opacity-50"
-              >
-                {isLoading ? 'Saving...' : 'Confirm Sale'}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Remove Item Flow */}
       <DisposeFlow
         itemId={itemId}
         itemName={itemName}
         isOpen={showRemoveFlow}
         onClose={() => setShowRemoveFlow(false)}
-        initialListingPrice={listingPrice}
       />
 
-      {/* Move Dialog */}
       {showMoveDialog && (
         <div
           className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50"
@@ -612,147 +181,38 @@ export function ItemActions({
           aria-modal="true"
           aria-labelledby="move-dialog-title"
         >
-          <div className="bg-background rounded-lg p-6 max-w-md w-full mx-4 max-h-[90vh] overflow-y-auto">
+          <div className="bg-background rounded-lg p-6 max-w-md w-full mx-4">
             <h3 id="move-dialog-title" className="text-lg font-medium mb-4">
               Move Item
             </h3>
-            <p className="text-sm text-muted-foreground mb-4">Select a new location for this item.</p>
-
-            <div className="space-y-4">
-              {/* Location Selector */}
-              <div>
-                <label
-                  htmlFor="move-location"
-                  className="block text-sm font-medium text-muted-foreground mb-1"
-                >
-                  Location *
-                </label>
-                <select
-                  id="move-location"
-                  value={selectedLocationId}
-                  onChange={(e) => handleLocationChange(e.target.value)}
-                  className="w-full min-h-[44px] px-3 py-2 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-ring"
-                  aria-describedby="location-current"
-                >
-                  <option value="">Select location...</option>
-                  {locations.map((location) => (
-                    <option key={location.id} value={location.id}>
-                      {location.name}
-                      {location.id === currentLocationId ? ' (Current)' : ''}
-                    </option>
-                  ))}
-                </select>
-                {currentLocationId && (
-                  <p id="location-current" className="text-xs text-muted-foreground mt-1">
-                    Currently at:{' '}
-                    {locations.find((l) => l.id === currentLocationId)?.name || 'Unknown'}
-                  </p>
-                )}
-              </div>
-
-              {/* Area Selector */}
-              {selectedLocationId && (
-                <div>
-                  <label
-                    htmlFor="move-area"
-                    className="block text-sm font-medium text-muted-foreground mb-1"
-                  >
-                    Area (Room/Zone)
-                  </label>
-                  {loadingAreas ? (
-                    <div className="h-11 w-full bg-muted animate-pulse rounded-md" />
-                  ) : (
-                    <select
-                      id="move-area"
-                      value={selectedAreaId}
-                      onChange={(e) => handleAreaChange(e.target.value)}
-                      className="w-full min-h-[44px] px-3 py-2 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-ring"
-                      aria-describedby="area-current"
-                    >
-                      <option value="">Select area...</option>
-                      {currentLocationAreas.map((area) => (
-                        <option key={area.id} value={area.id}>
-                          {area.name}
-                          {area.id === currentAreaId ? ' (Current)' : ''}
-                        </option>
-                      ))}
-                    </select>
-                  )}
-                  {currentAreaId && selectedLocationId === currentLocationId && (
-                    <p id="area-current" className="text-xs text-muted-foreground mt-1">
-                      Currently in:{' '}
-                      {currentLocationAreas.find((a) => a.id === currentAreaId)?.name ||
-                        'Unknown'}
-                    </p>
-                  )}
-                </div>
-              )}
-
-              {/* Container Selector - only show if there are containers at the selected area */}
-              {(selectedLocationId || selectedAreaId) && availableContainers.length > 0 && (
-                <div>
-                  <label
-                    htmlFor="move-container"
-                    className="block text-sm font-medium text-muted-foreground mb-1"
-                  >
-                    Container (Optional)
-                  </label>
-                  <select
-                    id="move-container"
-                    value={selectedContainerId}
-                    onChange={(e) => setSelectedContainerId(e.target.value)}
-                    className="w-full min-h-[44px] px-3 py-2 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-ring"
-                    aria-describedby="container-current"
-                  >
-                    <option value="">No container (loose item)</option>
-                    {availableContainers.map((container) => (
-                      <option key={container.id} value={container.id}>
-                        {container.name}
-                        {container.id === currentContainerId ? ' (Current)' : ''}
-                      </option>
-                    ))}
-                  </select>
-                  {currentContainerId && (
-                    <p id="container-current" className="text-xs text-muted-foreground mt-1">
-                      Currently in:{' '}
-                      {containers.find((c) => c.id === currentContainerId)?.name ||
-                        'Unknown container'}
-                    </p>
-                  )}
-                </div>
-              )}
-
-              {/* Preview */}
-              {selectedLocationId && (
-                <div className="mt-4 p-3 bg-blue-50 rounded-md">
-                  <p className="text-sm text-blue-800">
-                    <span className="font-medium">Moving to:</span>{' '}
-                    {locations.find((l) => l.id === selectedLocationId)?.name}
-                    {selectedAreaId && (
-                      <>
-                        {' '}
-                        &rarr; {currentLocationAreas.find((a) => a.id === selectedAreaId)?.name}
-                      </>
-                    )}
-                    {selectedContainerId && (
-                      <> &rarr; {availableContainers.find((c) => c.id === selectedContainerId)?.name}</>
-                    )}
-                  </p>
-                </div>
-              )}
-            </div>
-
+            <label htmlFor="move-place" className="block text-sm font-medium text-muted-foreground mb-1">
+              Destination *
+            </label>
+            <select
+              id="move-place"
+              value={targetId}
+              onChange={(e) => setTargetId(e.target.value)}
+              className="w-full min-h-[44px] px-3 py-2 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-ring"
+            >
+              <option value="">Select a place...</option>
+              {places.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.path}
+                  {p.id === placeId ? ' (Current)' : ''}
+                </option>
+              ))}
+            </select>
             <div className="mt-6 flex justify-end space-x-3">
               <button
-                onClick={resetMoveDialog}
-                className="min-h-[44px] px-4 py-2 border border-border rounded-md text-muted-foreground hover:bg-muted focus:outline-none focus:ring-2 focus:ring-gray-500"
+                onClick={() => setShowMoveDialog(false)}
+                className="min-h-[44px] px-4 py-2 border border-border rounded-md text-muted-foreground hover:bg-muted"
               >
                 Cancel
               </button>
               <button
-                onClick={handleMove}
-                disabled={!selectedLocationId || isLoading}
-                className="min-h-[44px] px-4 py-2 bg-primary text-white rounded-md hover:bg-primary/90 disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-ring"
+                onClick={() => post('move', { toPlaceId: targetId })}
+                disabled={!targetId || targetId === placeId || isLoading}
+                className="min-h-[44px] px-4 py-2 bg-primary text-white rounded-md hover:bg-primary/90 disabled:opacity-50"
               >
                 {isLoading ? 'Moving...' : 'Move Item'}
               </button>

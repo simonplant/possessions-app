@@ -112,7 +112,10 @@ export async function getStorageProvider(): Promise<StorageProvider> {
     });
   } else {
     const { LocalStorageProvider } = await import('./local');
-    storageProviderInstance = new LocalStorageProvider({ basePath: config.localBasePath! });
+    storageProviderInstance = new LocalStorageProvider({
+      basePath: config.localBasePath!,
+      baseUrl: config.baseUrl,
+    });
   }
 
   return storageProviderInstance;

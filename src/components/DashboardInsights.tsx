@@ -20,7 +20,6 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import {
   Home,
-  Archive,
   Package,
   ChevronDown,
   ChevronUp,
@@ -30,8 +29,8 @@ import { useDashboardDensity, DASHBOARD_DENSITY_THRESHOLDS } from '@/contexts/Us
 
 export interface DashboardInsightsProps {
   itemCount: number;
-  itemsInHomes: number;
-  itemsInStorage: number;
+  /** [location name, live item count], largest first */
+  byLocation: [string, number][];
   itemsUnlocated: number;
   stateCounts: Record<string, number>;
   topCategories: [string, number][];
@@ -40,9 +39,6 @@ export interface DashboardInsightsProps {
 function getStateBadge(state: string) {
   const variants: Record<string, 'default' | 'secondary' | 'destructive' | 'outline'> = {
     ACTIVE: 'default',
-    STORED: 'secondary',
-    PACKED: 'outline',
-    IN_TRANSIT: 'destructive',
     LOANED: 'secondary',
     UNKNOWN: 'outline',
   };
@@ -51,8 +47,7 @@ function getStateBadge(state: string) {
 
 export function DashboardInsights({
   itemCount,
-  itemsInHomes,
-  itemsInStorage,
+  byLocation,
   itemsUnlocated,
   stateCounts,
   topCategories,
@@ -91,57 +86,31 @@ export function DashboardInsights({
           <CardTitle id="location-breakdown-heading">Items by Location</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4" aria-labelledby="location-breakdown-heading">
-          <div className="space-y-2">
-            <div className="flex items-center justify-between text-sm">
-              <div className="flex items-center gap-2">
-                <Home className="h-4 w-4 text-state-active" aria-hidden="true" />
-                <span id="homes-label">In Homes</span>
+          {byLocation.map(([name, n], i) => (
+            <div key={name} className="space-y-2">
+              <div className="flex items-center justify-between text-sm">
+                <div className="flex items-center gap-2">
+                  <Home className="h-4 w-4 text-state-active" aria-hidden="true" />
+                  <span id={`location-label-${i}`}>{name}</span>
+                </div>
+                <span className="font-medium">{n}</span>
               </div>
-              <span className="font-medium">{itemsInHomes}</span>
-            </div>
-            <div
-              role="progressbar"
-              aria-labelledby="homes-label"
-              aria-valuenow={itemsInHomes}
-              aria-valuemin={0}
-              aria-valuemax={itemCount}
-              aria-valuetext={`${itemsInHomes} of ${itemCount} items in homes`}
-              className="h-3 bg-secondary rounded-full overflow-hidden"
-            >
               <div
-                className="h-full bg-state-active rounded-full transition-all"
-                style={{
-                  width: `${itemCount > 0 ? (itemsInHomes / itemCount) * 100 : 0}%`,
-                }}
-              />
-            </div>
-          </div>
-
-          <div className="space-y-2">
-            <div className="flex items-center justify-between text-sm">
-              <div className="flex items-center gap-2">
-                <Archive className="h-4 w-4 text-state-stored" aria-hidden="true" />
-                <span id="storage-label">In Storage</span>
+                role="progressbar"
+                aria-labelledby={`location-label-${i}`}
+                aria-valuenow={n}
+                aria-valuemin={0}
+                aria-valuemax={itemCount}
+                aria-valuetext={`${n} of ${itemCount} items in ${name}`}
+                className="h-3 bg-secondary rounded-full overflow-hidden"
+              >
+                <div
+                  className="h-full bg-state-active rounded-full transition-all"
+                  style={{ width: `${itemCount > 0 ? (n / itemCount) * 100 : 0}%` }}
+                />
               </div>
-              <span className="font-medium">{itemsInStorage}</span>
             </div>
-            <div
-              role="progressbar"
-              aria-labelledby="storage-label"
-              aria-valuenow={itemsInStorage}
-              aria-valuemin={0}
-              aria-valuemax={itemCount}
-              aria-valuetext={`${itemsInStorage} of ${itemCount} items in storage`}
-              className="h-3 bg-secondary rounded-full overflow-hidden"
-            >
-              <div
-                className="h-full bg-state-stored rounded-full transition-all"
-                style={{
-                  width: `${itemCount > 0 ? (itemsInStorage / itemCount) * 100 : 0}%`,
-                }}
-              />
-            </div>
-          </div>
+          ))}
 
           {itemsUnlocated > 0 && (
             <div className="space-y-2">

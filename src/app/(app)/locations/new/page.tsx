@@ -9,23 +9,18 @@ import { ArrowLeft } from 'lucide-react';
 export default function NewLocationPage() {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
 
   const [formData, setFormData] = useState({
     name: '',
-    type: 'home',
     address: '',
-    notes: '',
-    monthlyCost: '',
-    costStartDate: '',
-    // Storage unit specific fields (A3-001)
-    facilityName: '',
-    unitNumber: '',
-    accessCode: '',
+    description: '',
   });
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setLoading(true);
+    setError('');
 
     try {
       const response = await fetch('/api/locations', {
@@ -34,25 +29,20 @@ export default function NewLocationPage() {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          ...formData,
-          monthlyCost: formData.monthlyCost ? formData.monthlyCost : undefined,
-          costStartDate: formData.costStartDate || undefined,
-          // Only include storage-specific fields for storage units
-          facilityName: formData.type === 'storage_unit' && formData.facilityName ? formData.facilityName : undefined,
-          unitNumber: formData.type === 'storage_unit' && formData.unitNumber ? formData.unitNumber : undefined,
-          accessCode: formData.type === 'storage_unit' && formData.accessCode ? formData.accessCode : undefined,
+          name: formData.name,
+          ...(formData.address.trim() && { address: formData.address.trim() }),
+          ...(formData.description.trim() && { description: formData.description.trim() }),
         }),
       });
 
+      const body = await response.json().catch(() => ({}));
       if (!response.ok) {
-        throw new Error('Failed to create location');
+        throw new Error(body.error || 'Failed to create location');
       }
 
-      const { data } = await response.json();
-
-      router.push(`/locations/${data.id}`);
+      router.push(`/locations/${body.data.id}`);
     } catch (err) {
-      alert('Failed to create location');
+      setError(err instanceof Error ? err.message : 'Failed to create location');
       logError(err, { route: '/locations/new', userAction: 'createLocation' });
     } finally {
       setLoading(false);
@@ -79,10 +69,22 @@ export default function NewLocationPage() {
       {/* Form */}
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <form onSubmit={handleSubmit} className="bg-background rounded-lg border border-border p-6">
+          {error && (
+            <div
+              className="mb-6 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded"
+              role="alert"
+            >
+              {error}
+            </div>
+          )}
+
           {/* Location Name */}
           <div className="mb-6">
-            <label className="block text-sm font-medium text-muted-foreground mb-2">Location Name *</label>
+            <label htmlFor="name" className="block text-sm font-medium text-muted-foreground mb-2">
+              Location Name *
+            </label>
             <input
+              id="name"
               type="text"
               required
               value={formData.name}
@@ -92,26 +94,13 @@ export default function NewLocationPage() {
             />
           </div>
 
-          {/* Location Type */}
-          <div className="mb-6">
-            <label className="block text-sm font-medium text-muted-foreground mb-2">Location Type *</label>
-            <select
-              required
-              value={formData.type}
-              onChange={(e) => setFormData({ ...formData, type: e.target.value })}
-              className="w-full px-4 py-2 border border-border rounded-lg focus:ring-2 focus:ring-ring focus:border-transparent"
-            >
-              <option value="home">Home</option>
-              <option value="storage_unit">Storage Unit</option>
-              <option value="office">Office</option>
-              <option value="other">Other</option>
-            </select>
-          </div>
-
           {/* Address */}
           <div className="mb-6">
-            <label className="block text-sm font-medium text-muted-foreground mb-2">Address</label>
+            <label htmlFor="address" className="block text-sm font-medium text-muted-foreground mb-2">
+              Address
+            </label>
             <textarea
+              id="address"
               value={formData.address}
               onChange={(e) => setFormData({ ...formData, address: e.target.value })}
               rows={3}
@@ -120,93 +109,21 @@ export default function NewLocationPage() {
             />
           </div>
 
-          {/* Storage Unit Specific Fields (A3-001) */}
-          {formData.type === 'storage_unit' && (
-            <>
-              {/* Facility Info */}
-              <div className="mb-6 grid grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm font-medium text-muted-foreground mb-2">
-                    Facility Name
-                  </label>
-                  <input
-                    type="text"
-                    value={formData.facilityName}
-                    onChange={(e) => setFormData({ ...formData, facilityName: e.target.value })}
-                    className="w-full px-4 py-2 border border-border rounded-lg focus:ring-2 focus:ring-ring focus:border-transparent"
-                    placeholder="e.g., Public Storage, Extra Space"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium text-muted-foreground mb-2">
-                    Unit Number
-                  </label>
-                  <input
-                    type="text"
-                    value={formData.unitNumber}
-                    onChange={(e) => setFormData({ ...formData, unitNumber: e.target.value })}
-                    className="w-full px-4 py-2 border border-border rounded-lg focus:ring-2 focus:ring-ring focus:border-transparent"
-                    placeholder="e.g., A-123, Unit 45"
-                  />
-                </div>
-              </div>
-
-              {/* Access Code */}
-              <div className="mb-6">
-                <label className="block text-sm font-medium text-muted-foreground mb-2">
-                  Access Code
-                </label>
-                <input
-                  type="text"
-                  value={formData.accessCode}
-                  onChange={(e) => setFormData({ ...formData, accessCode: e.target.value })}
-                  className="w-full px-4 py-2 border border-border rounded-lg focus:ring-2 focus:ring-ring focus:border-transparent"
-                  placeholder="Gate or door access code"
-                />
-              </div>
-
-              {/* Cost Info */}
-              <div className="mb-6 grid grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm font-medium text-muted-foreground mb-2">Monthly Cost</label>
-                  <div className="relative">
-                    <span className="absolute left-3 top-2.5 text-muted-foreground">$</span>
-                    <input
-                      type="number"
-                      step="0.01"
-                      value={formData.monthlyCost}
-                      onChange={(e) => setFormData({ ...formData, monthlyCost: e.target.value })}
-                      className="w-full pl-8 pr-4 py-2 border border-border rounded-lg focus:ring-2 focus:ring-ring focus:border-transparent"
-                      placeholder="0.00"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium text-muted-foreground mb-2">
-                    Cost Start Date
-                  </label>
-                  <input
-                    type="date"
-                    value={formData.costStartDate}
-                    onChange={(e) => setFormData({ ...formData, costStartDate: e.target.value })}
-                    className="w-full px-4 py-2 border border-border rounded-lg focus:ring-2 focus:ring-ring focus:border-transparent"
-                  />
-                </div>
-              </div>
-            </>
-          )}
-
-          {/* Notes */}
+          {/* Description */}
           <div className="mb-6">
-            <label className="block text-sm font-medium text-muted-foreground mb-2">Notes</label>
+            <label
+              htmlFor="description"
+              className="block text-sm font-medium text-muted-foreground mb-2"
+            >
+              Description
+            </label>
             <textarea
-              value={formData.notes}
-              onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
+              id="description"
+              value={formData.description}
+              onChange={(e) => setFormData({ ...formData, description: e.target.value })}
               rows={4}
               className="w-full px-4 py-2 border border-border rounded-lg focus:ring-2 focus:ring-ring focus:border-transparent"
-              placeholder="Additional notes about this location..."
+              placeholder="Unit number, access details, anything else about this location..."
             />
           </div>
 

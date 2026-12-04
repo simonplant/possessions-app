@@ -103,32 +103,22 @@ export function UndoToastProvider({ children }: UndoToastProviderProps) {
     setIsUndoing(true);
 
     try {
-      const response = await fetch('/api/undo/execute', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ operationId }),
-      });
+      const response = await fetch(`/api/changes/${operationId}/undo`, { method: 'POST' });
 
       if (!response.ok) {
         const data = await response.json();
-
-        // Check if undo is no longer available
-        if (data.code === 'UNDO_NOT_AVAILABLE') {
+        if (data.code === 'CONFLICT') {
           toast.error('Undo no longer available', {
-            description: data.error || 'This operation has expired or was already undone',
+            description: data.error || 'This change was already undone or later changes depend on it',
             icon: <AlertCircle className="h-5 w-5" aria-hidden="true" />,
           });
           return false;
         }
-
         throw new Error(data.error || 'Failed to undo operation');
       }
 
-      const data = await response.json();
-
-      // Show success toast
       toast.success('Operation undone', {
-        description: data.description || 'Successfully restored previous state',
+        description: 'Successfully restored previous state',
         icon: <CheckCircle className="h-5 w-5" aria-hidden="true" />,
       });
 

@@ -1,34 +1,26 @@
 import { NextResponse } from 'next/server';
-import { ServiceFactory } from '@/lib/service-factory';
 import { withAuth, parseJsonBody } from '@/lib/api';
+import { pick } from '@/lib/api/fields';
+import { createPlace, listPlaces } from '@/domain';
+import { webActor, type PlaceTree } from '@/domain/types';
 
-const factory = ServiceFactory.getInstance();
-const inventoryService = factory.getInventoryService();
+const containersIn = (tree: PlaceTree): PlaceTree =>
+  tree.flatMap((p) => (p.kind === 'container' ? [p] : containersIn(p.children)));
 
-// GET /api/containers - Get all containers for the current user
+// GET /api/containers - every container the user owns, with item counts and paths
 export const GET = withAuth(async (_request, { userId }) => {
-  const containers = await inventoryService.getUserContainers(userId);
-  return NextResponse.json({ data: containers });
+  return NextResponse.json({ data: containersIn(await listPlaces(userId)) });
 });
 
-// POST /api/containers - Create a new container
+// POST /api/containers - create a container in an area (`areaId`)
 export const POST = withAuth(async (request, { userId }) => {
   const parsed = await parseJsonBody<Record<string, unknown>>(request);
   if (!parsed.success) return parsed.response;
-
-  const body = parsed.data;
-  const container = await inventoryService.createContainer({
-    userId,
-    name: body.name as string,
-    type: body.type as string | undefined,
-    description: body.description as string | undefined,
-    currentLocationId: body.currentLocationId as string | undefined,
-    currentAreaId: body.currentAreaId as string | undefined,
-    label: body.label as string | undefined,
-    externalId: body.externalId as string | undefined,
-    isSealed: (body.isSealed as boolean) || false,
-    isPacked: (body.isPacked as boolean) || false,
+  const { changeId, place } = await createPlace(webActor(userId), {
+    kind: 'container',
+    name: parsed.data.name as string,
+    parentId: parsed.data.areaId as string,
+    details: pick(parsed.data, ['description', 'label']),
   });
-
-  return NextResponse.json({ data: container }, { status: 201 });
+  return NextResponse.json({ data: place, meta: { changeId } }, { status: 201 });
 });

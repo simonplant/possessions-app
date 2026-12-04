@@ -100,8 +100,8 @@ export function DisposeFlow({
     switch (disposalType) {
       case 'sold':
         return {
-          soldPrice: parseFloat(salePrice) || 0,
-          notes: notes || undefined,
+          notes:
+            [salePrice && `Sold for $${salePrice}`, notes].filter(Boolean).join('. ') || undefined,
         };
       case 'donated':
         return {

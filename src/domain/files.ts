@@ -3,6 +3,7 @@ import sharp from 'sharp';
 import { FILE_KINDS, type FileKind, type ItemFileRow } from '@/db/schema/item-files';
 import { getStorageProvider } from '@/lib/storage';
 import { logError } from '@/lib/error-logger';
+import { sniffMediaType, type SniffedMediaType } from '@/lib/media-type';
 import { invalid } from './errors';
 import { withChange } from './change';
 import { loadItems } from './items';
@@ -13,22 +14,18 @@ import * as v from './validate';
 export const MAX_FILE_BYTES = 10 * 1024 * 1024;
 const THUMBNAIL_PX = 320;
 
-const startsWith = (b: Uint8Array, sig: number[], at = 0) =>
-  b.length >= at + sig.length && sig.every((x, i) => b[at + i] === x);
-const ascii = (s: string) => [...s].map((c) => c.charCodeAt(0));
-const HEIF_BRANDS = ['heic', 'heix', 'hevc', 'hevx', 'heim', 'heis', 'mif1', 'msf1'];
+/** The types attachFile stores (R7): JPEG, PNG, WebP, HEIC, PDF. */
+const ACCEPTED: readonly SniffedMediaType[] = [
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+  'image/heic',
+  'application/pdf',
+];
 
-/** The media type the bytes actually are, by magic number; null for anything unsupported. */
-export function detectMediaType(b: Uint8Array): string | null {
-  if (startsWith(b, [0xff, 0xd8, 0xff])) return 'image/jpeg';
-  if (startsWith(b, [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])) return 'image/png';
-  if (startsWith(b, ascii('RIFF')) && startsWith(b, ascii('WEBP'), 8)) return 'image/webp';
-  if (startsWith(b, ascii('ftyp'), 4)) {
-    const brand = String.fromCharCode(...b.subarray(8, 12));
-    if (HEIF_BRANDS.includes(brand)) return 'image/heic';
-  }
-  if (startsWith(b, ascii('%PDF-'))) return 'application/pdf';
-  return null;
+function detectMediaType(b: Uint8Array): SniffedMediaType | null {
+  const t = sniffMediaType(b);
+  return t && ACCEPTED.includes(t) ? t : null;
 }
 
 const isImage = (mime: string) => mime.startsWith('image/');

@@ -4,7 +4,6 @@ import { logError } from '@/lib/error-logger';
 import { useState, useEffect, useRef, useCallback, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import Image from 'next/image';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -16,19 +15,31 @@ import { VoiceInputButton } from '@/components/VoiceInputButton';
 import { parseVoiceInput, findMatchingLocation, type ParsedVoiceInput } from '@/lib/voice-input-parser';
 import { useUserPreferences } from '@/contexts/UserPreferencesContext';
 import type { SpeechRecognitionErrorType } from '@/hooks/useSpeechRecognition';
+import type { PlaceTree } from '@/domain/types';
+import { attachPhoto } from '@/lib/attach-photo';
 
-type Location = {
-  id: string;
-  name: string;
-  type: string;
-  areas?: { id: string; name: string }[];
-};
+type PlaceOption = { id: string; kind: string; name: string; path: string };
 
-type Container = {
-  id: string;
-  name: string;
-  currentLocationId?: string;
-  currentAreaId?: string;
+function flatten(tree: PlaceTree): PlaceOption[] {
+  return tree.flatMap((p) => [
+    { id: p.id, kind: p.kind, name: p.name, path: p.path },
+    ...flatten(p.children),
+  ]);
+}
+
+/** Raw base64 of a file, for /api/vision/analyze-sync. */
+function readBase64(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result).split(',')[1] ?? '');
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(file);
+  });
+}
+
+const formText = (f: FormData, key: string) => {
+  const v = String(f.get(key) ?? '').trim();
+  return v || undefined;
 };
 
 function NewItemPageContent() {
@@ -52,13 +63,10 @@ function NewItemPageContent() {
   const [moreDetailsOpen, setMoreDetailsOpen] = useState(powerUserMode || showAdvanced);
 
   const [error, setError] = useState('');
-  const [uploadedImages, setUploadedImages] = useState<string[]>([]);
-  const [uploading, setUploading] = useState(false);
+  const [photos, setPhotos] = useState<{ file: File; preview: string }[]>([]);
 
-  const [locations, setLocations] = useState<Location[]>([]);
-  const [containers, setContainers] = useState<Container[]>([]);
-  const [selectedLocation, setSelectedLocation] = useState('');
-  const [selectedContainer, setSelectedContainer] = useState('');
+  const [places, setPlaces] = useState<PlaceOption[]>([]);
+  const [selectedPlace, setSelectedPlace] = useState(searchParams.get('placeId') || '');
 
   // Voice capture state (CAP-003)
   const [showVoiceConfirmation, setShowVoiceConfirmation] = useState(false);
@@ -78,33 +86,19 @@ function NewItemPageContent() {
   const nameRef = useRef<HTMLInputElement>(null);
   const descriptionRef = useRef<HTMLTextAreaElement>(null);
   const categoryRef = useRef<HTMLInputElement>(null);
-  const subCategoryRef = useRef<HTMLInputElement>(null);
   const valueRef = useRef<HTMLInputElement>(null);
 
-  // Load locations and containers on mount
   useEffect(() => {
-    Promise.all([
-      fetch('/api/locations').then((r) => r.json()),
-      fetch('/api/containers').then((r) => r.json()),
-    ])
-      .then(([locationsData, containersData]) => {
-        setLocations(locationsData.data || locationsData || []);
-        setContainers(containersData.data || containersData || []);
-      })
+    fetch('/api/locations')
+      .then((r) => r.json())
+      .then(({ data }) => setPlaces(flatten(data ?? [])))
       .catch((err) => {
-        logError(err, { route: '/items/new', userAction: 'loadLocationsContainers' });
+        logError(err, { route: '/items/new', userAction: 'loadPlaces' });
       });
   }, []);
 
-  // Get all available areas from all locations (CAP-003)
-  const allAreas = locations.flatMap((location) =>
-    (location.areas || []).map((area) => ({
-      id: area.id,
-      name: area.name,
-      locationId: location.id,
-      locationName: location.name,
-    }))
-  );
+  // Voice capture matches spoken places against areas (CAP-003)
+  const allAreas = places.filter((p) => p.kind === 'area');
 
   // Handle voice capture result (CAP-003)
   const handleVoiceCapture = useCallback(
@@ -147,26 +141,13 @@ function NewItemPageContent() {
         nameRef.current.value = itemName;
       }
 
-      // Set area if matched
-      if (areaId) {
-        const matchedArea = allAreas.find((area) => area.id === areaId);
-        if (matchedArea) {
-          setSelectedLocation(matchedArea.locationId);
-          // Need to wait for the area select to populate
-          setTimeout(() => {
-            const areaSelect = document.getElementById('areaId') as HTMLSelectElement;
-            if (areaSelect) {
-              areaSelect.value = areaId;
-            }
-          }, 100);
-        }
-      }
+      if (areaId) setSelectedPlace(areaId);
 
       setShowVoiceConfirmation(false);
       setParsedVoiceInput(null);
       setVoiceMatchedLocation(null);
     },
-    [allAreas]
+    []
   );
 
   // Handle voice cancel (CAP-003)
@@ -188,7 +169,7 @@ function NewItemPageContent() {
   }, [parsedVoiceInput]);
 
   // AI-CAP-001: Analyze image with Vision API and pre-fill form
-  const analyzeImageWithAI = useCallback(async (imageUrl: string) => {
+  const analyzeImageWithAI = useCallback(async (file: File) => {
     // Skip if form already has values (don't overwrite user input)
     if (nameRef.current?.value && categoryRef.current?.value) {
       return;
@@ -199,7 +180,7 @@ function NewItemPageContent() {
       const visionResponse = await fetch('/api/vision/analyze-sync', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ imageUrl, mode: 'single' }),
+        body: JSON.stringify({ imageData: await readBase64(file), mode: 'single' }),
       });
 
       if (!visionResponse.ok) {
@@ -236,48 +217,21 @@ function NewItemPageContent() {
     }
   }, []);
 
-  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files;
-    if (!files || files.length === 0) return;
-
-    setUploading(true);
+  // Photos are held locally and attached once the item exists
+  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files ?? []);
+    if (files.length === 0) return;
     setError('');
-
-    try {
-      const uploadPromises = Array.from(files).map(async (file) => {
-        const formData = new FormData();
-        formData.append('file', file);
-
-        const response = await fetch('/api/upload', {
-          method: 'POST',
-          body: formData,
-        });
-
-        if (!response.ok) {
-          const error = await response.json();
-          throw new Error(error.error || 'Failed to upload image');
-        }
-
-        const data = await response.json();
-        return data.url;
-      });
-
-      const urls = await Promise.all(uploadPromises);
-      setUploadedImages((prev) => [...prev, ...urls]);
-
-      // AI-CAP-001: Auto-trigger AI analysis on first uploaded image (skip in manual mode)
-      if (urls.length > 0 && uploadedImages.length === 0 && !isManualMode) {
-        analyzeImageWithAI(urls[0]);
-      }
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'An error occurred');
-    } finally {
-      setUploading(false);
-    }
+    if (photos.length === 0 && !isManualMode) analyzeImageWithAI(files[0]);
+    setPhotos((prev) => [
+      ...prev,
+      ...files.map((file) => ({ file, preview: URL.createObjectURL(file) })),
+    ]);
   };
 
-  const removeImage = (url: string) => {
-    setUploadedImages((prev) => prev.filter((img) => img !== url));
+  const removeImage = (preview: string) => {
+    URL.revokeObjectURL(preview);
+    setPhotos((prev) => prev.filter((p) => p.preview !== preview));
   };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -286,20 +240,16 @@ function NewItemPageContent() {
     setLoading(true);
 
     const formData = new FormData(e.currentTarget);
+    const value = formText(formData, 'value');
     const data = {
-      name: formData.get('name'),
-      description: formData.get('description'),
-      category: formData.get('category'),
-      subCategory: formData.get('subCategory'),
-      quantity: formData.get('quantity'),
-      value: formData.get('value'),
-      state: formData.get('state'),
-      currentLocationId: formData.get('locationId') || null,
-      currentAreaId: formData.get('areaId') || null,
-      currentContainerId: formData.get('containerId') || null,
-      customLocation: formData.get('customLocation'),
-      notes: formData.get('notes'),
-      images: uploadedImages,
+      name: formText(formData, 'name'),
+      description: formText(formData, 'description'),
+      category: formText(formData, 'category'),
+      quantity: parseInt(String(formData.get('quantity'))) || 1,
+      value: value === undefined ? undefined : Number(value),
+      state: formText(formData, 'state'),
+      placeId: selectedPlace || undefined,
+      notes: formText(formData, 'notes'),
     };
 
     try {
@@ -316,6 +266,7 @@ function NewItemPageContent() {
 
       const result = await response.json();
       const newItemId = result.data?.id;
+      for (const p of photos) await attachPhoto(newItemId, p.file, p.file.name);
 
       // WF-016: Return to search with query to show newly created item
       if (returnTo === 'search' && newItemId) {
@@ -331,8 +282,6 @@ function NewItemPageContent() {
       setLoading(false);
     }
   };
-
-  const selectedLocationData = locations.find((l) => l.id === selectedLocation);
 
   return (
     <div className="max-w-2xl mx-auto space-y-6">
@@ -496,10 +445,10 @@ function NewItemPageContent() {
               <Label>Images</Label>
               <div className="mb-4 flex flex-wrap gap-2">
                 <label className="cursor-pointer">
-                  <Button type="button" variant="outline" asChild disabled={uploading || isAnalyzing}>
+                  <Button type="button" variant="outline" asChild disabled={isAnalyzing}>
                     <span>
                       <Upload className="h-4 w-4 mr-2" />
-                      {uploading ? 'Uploading...' : isAnalyzing ? 'Analyzing...' : 'Upload Photo'}
+                      {isAnalyzing ? 'Analyzing...' : 'Add Photo'}
                     </span>
                   </Button>
                   <input
@@ -507,7 +456,7 @@ function NewItemPageContent() {
                     accept="image/jpeg,image/jpg,image/png,image/webp,image/heic"
                     multiple
                     onChange={handleImageUpload}
-                    disabled={uploading || isAnalyzing}
+                    disabled={isAnalyzing}
                     className="hidden"
                   />
                 </label>
@@ -529,20 +478,19 @@ function NewItemPageContent() {
                 </div>
               )}
 
-              {uploadedImages.length > 0 && (
+              {photos.length > 0 && (
                 <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-                  {uploadedImages.map((url, index) => (
-                    <div key={url} className="relative group">
-                      <Image
-                        src={url}
-                        alt={`Upload ${index + 1}`}
-                        width={200}
-                        height={200}
+                  {photos.map(({ preview }, index) => (
+                    <div key={preview} className="relative group">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={preview}
+                        alt={`Photo ${index + 1}`}
                         className="w-full h-40 object-cover rounded-lg border"
                       />
                       <button
                         type="button"
-                        onClick={() => removeImage(url)}
+                        onClick={() => removeImage(preview)}
                         aria-label={`Remove image ${index + 1}`}
                         className="absolute top-2 right-2 bg-destructive text-destructive-foreground rounded-full p-1 min-h-[44px] min-w-[44px] flex items-center justify-center opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
                       >
@@ -555,50 +503,21 @@ function NewItemPageContent() {
             </div>
 
             {/* Location Assignment - Part of Essential Fields */}
-            <div className="space-y-4">
-              <Label>Location</Label>
-
-              {/* Location & Area */}
-              <div className="p-4 bg-primary/5 rounded-lg border-l-4 border-primary">
-                <p className="text-xs font-medium text-muted-foreground mb-3">Location</p>
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  <div className="space-y-2">
-                    <Label htmlFor="locationId">Location</Label>
-                    <select
-                      name="locationId"
-                      id="locationId"
-                      value={selectedLocation}
-                      onChange={(e) => setSelectedLocation(e.target.value)}
-                      className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-                    >
-                      <option value="">None</option>
-                      {locations.map((location) => (
-                        <option key={location.id} value={location.id}>
-                          {location.name} ({location.type})
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label htmlFor="areaId">Area</Label>
-                    <select
-                      name="areaId"
-                      id="areaId"
-                      disabled={!selectedLocation}
-                      className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-50"
-                    >
-                      <option value="">None</option>
-                      {selectedLocationData?.areas?.map((area) => (
-                        <option key={area.id} value={area.id}>
-                          {area.name}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                </div>
-              </div>
-
+            <div className="space-y-2">
+              <Label htmlFor="placeId">Location</Label>
+              <select
+                id="placeId"
+                value={selectedPlace}
+                onChange={(e) => setSelectedPlace(e.target.value)}
+                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+              >
+                <option value="">None</option>
+                {places.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.path}
+                  </option>
+                ))}
+              </select>
             </div>
 
             {/* ========================================
@@ -662,8 +581,7 @@ function NewItemPageContent() {
                     </div>
                   </div>
 
-                  {/* Category & Sub-category */}
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div className="grid grid-cols-1 gap-4">
                     <div className="space-y-2">
                       <Label htmlFor="category" className="flex items-center gap-2">
                         Category
@@ -689,17 +607,6 @@ function NewItemPageContent() {
                             });
                           }
                         }}
-                      />
-                    </div>
-
-                    <div className="space-y-2">
-                      <Label htmlFor="subCategory">Sub-category</Label>
-                      <Input
-                        ref={subCategoryRef}
-                        type="text"
-                        name="subCategory"
-                        id="subCategory"
-                        placeholder="e.g., Seating"
                       />
                     </div>
                   </div>
@@ -752,45 +659,8 @@ function NewItemPageContent() {
                       className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                     >
                       <option value="ACTIVE">Active</option>
-                      <option value="STORED">Stored</option>
-                      <option value="PACKED">Packed</option>
-                      <option value="IN_TRANSIT">In Transit</option>
-                      <option value="LOANED">Loaned</option>
                       <option value="UNKNOWN">Unknown</option>
                     </select>
-                  </div>
-
-                  {/* Container */}
-                  <div className="p-4 bg-purple-500/5 rounded-lg border-l-4 border-purple-500">
-                    <p className="text-xs font-medium text-muted-foreground mb-3">Container</p>
-                    <div className="space-y-2">
-                      <Label htmlFor="containerId">Container</Label>
-                      <select
-                        name="containerId"
-                        id="containerId"
-                        value={selectedContainer}
-                        onChange={(e) => setSelectedContainer(e.target.value)}
-                        className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-                      >
-                        <option value="">None</option>
-                        {containers.map((container) => (
-                          <option key={container.id} value={container.id}>
-                            {container.name}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                  </div>
-
-                  {/* Custom Location */}
-                  <div className="space-y-2">
-                    <Label htmlFor="customLocation">Custom Location (Optional)</Label>
-                    <Input
-                      type="text"
-                      name="customLocation"
-                      id="customLocation"
-                      placeholder="e.g., Top shelf, Back corner"
-                    />
                   </div>
 
                   {/* Notes */}
