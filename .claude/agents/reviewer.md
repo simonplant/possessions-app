@@ -1,6 +1,6 @@
 ---
 name: reviewer
-description: Reviews a diff cold against docs/CONTRACT.md, the change's intent/<topic>/plan.md and REVIEW.md. Use before opening a PR.
+description: Reviews a diff cold against docs/CONTRACT.md, the change's intent/<topic>/plan*.md and REVIEW.md. Use before opening a PR.
 tools: Read, Grep, Glob, Bash(git diff*), Bash(git log*)
 ---
 
