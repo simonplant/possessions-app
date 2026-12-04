@@ -9,18 +9,12 @@ import {
   Home,
   Building2,
   Archive,
-  Truck,
-  Shield,
-  MessageSquare,
-  BarChart3,
   LogOut,
   Menu,
   Keyboard,
   Search,
   MoreHorizontal,
 } from 'lucide-react';
-import { SyncStatusIndicator } from '@/components/SyncStatusIndicator';
-import { PendingActionsBadge } from '@/components/PendingActionsBadge';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -37,18 +31,6 @@ export function Navbar({ user }: { user?: { name?: string | null; email?: string
   const { powerUserMode } = useUserPreferences();
 
   const isActive = (path: string) => {
-    if (path.startsWith('/analytics')) {
-      return pathname?.startsWith('/analytics');
-    }
-    if (path.startsWith('/insurance')) {
-      return pathname?.startsWith('/insurance');
-    }
-    if (path.startsWith('/moves')) {
-      return pathname?.startsWith('/moves');
-    }
-    if (path.startsWith('/chat')) {
-      return pathname?.startsWith('/chat');
-    }
     if (path.startsWith('/containers')) {
       return pathname?.startsWith('/containers');
     }
@@ -64,13 +46,7 @@ export function Navbar({ user }: { user?: { name?: string | null; email?: string
   ];
 
   // UX-SIMPLE-001: Advanced nav items shown in "More" dropdown
-  const moreNavItems = [
-    { href: '/containers', label: 'Containers', icon: Archive },
-    { href: '/moves', label: 'Moves', icon: Truck },
-    { href: '/insurance', label: 'Insurance', icon: Shield },
-    { href: '/chat', label: 'Chat', icon: MessageSquare },
-    { href: '/analytics/costs', label: 'Analytics', icon: BarChart3 },
-  ];
+  const moreNavItems = [{ href: '/containers', label: 'Containers', icon: Archive }];
 
   // For mobile menu - show all items
   const allNavItems = [...primaryNavItems, ...moreNavItems];
@@ -187,9 +163,6 @@ export function Navbar({ user }: { user?: { name?: string | null; email?: string
           </div>
 
           <div className="flex items-center gap-4">
-            {/* Pending actions badge - shows when AI agents have requested actions (INT-004) */}
-            {user && <PendingActionsBadge className="hidden sm:flex" />}
-
             {/* Keyboard shortcuts button - visible on desktop */}
             <Button
               variant="ghost"
@@ -204,7 +177,6 @@ export function Navbar({ user }: { user?: { name?: string | null; email?: string
 
             {user && (
               <>
-                <SyncStatusIndicator userId={user.email || undefined} />
                 <span
                   className="text-sm text-muted-foreground hidden md:block"
                   aria-label={`Signed in as ${user.name || user.email}`}

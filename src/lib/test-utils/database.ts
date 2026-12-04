@@ -33,8 +33,6 @@ export async function cleanDatabase() {
   // Delete in reverse order of dependencies
   await db.delete(schema.itemHistory);
   await db.delete(schema.items);
-  await db.delete(schema.movingTasks);
-  await db.delete(schema.movingProjects);
   await db.delete(schema.containers);
   await db.delete(schema.areas);
   await db.delete(schema.locations);

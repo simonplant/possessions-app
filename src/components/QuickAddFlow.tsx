@@ -10,7 +10,6 @@ import {
   Sparkles,
   Plus,
   FileEdit,
-  WifiOff,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -25,7 +24,7 @@ interface QuickAddFlowProps {
   defaultAreaId?: string;
 }
 
-type FlowState = 'camera' | 'name-input' | 'saving' | 'success' | 'offline-queued';
+type FlowState = 'camera' | 'name-input' | 'saving' | 'success';
 
 /**
  * QuickAddFlow - Ultra-fast photo + name capture
@@ -123,13 +122,6 @@ export function QuickAddFlow({
 
         setCapturedImage(`data:image/jpeg;base64,${finalData}`);
 
-        // Check if offline
-        if (!navigator.onLine) {
-          // Queue for later
-          await queueOfflineCapture(finalData, defaultLocationId, defaultAreaId);
-          setFlowState('offline-queued');
-          return;
-        }
 
         // Move to name input
         setFlowState('name-input');
@@ -164,7 +156,7 @@ export function QuickAddFlow({
       };
       reader.readAsDataURL(file);
     },
-    [onClose, defaultLocationId, defaultAreaId]
+    [onClose]
   );
 
   const handleSave = useCallback(async () => {
@@ -220,26 +212,6 @@ export function QuickAddFlow({
       const itemResult = await itemResponse.json();
       const itemId = itemResult.data.id;
       setSavedItemId(itemId);
-
-      // Queue background AI analysis to fill in category, value, etc.
-      if (imageUrl) {
-        try {
-          await fetch('/api/vision/analyze', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              imageUrl,
-              itemId,
-            }),
-          });
-        } catch {
-          // Non-critical - background analysis can be retried
-          logWarning('Failed to queue background AI analysis', {
-            componentName: 'QuickAddFlow',
-            metadata: { itemId },
-          });
-        }
-      }
 
       setFlowState('success');
       onSuccess?.(itemId);
@@ -452,66 +424,7 @@ export function QuickAddFlow({
           </div>
         )}
 
-        {/* Offline Queued State */}
-        {flowState === 'offline-queued' && (
-          <div className="text-center space-y-6">
-            <div className="h-20 w-20 mx-auto rounded-full bg-amber-100 flex items-center justify-center">
-              <WifiOff className="h-10 w-10 text-amber-600" />
-            </div>
-
-            <div>
-              <h2 className="text-xl font-semibold text-amber-700">Saved Offline</h2>
-              <p className="text-sm text-muted-foreground mt-1">
-                Your photo has been saved. It will be processed when you&apos;re back online.
-              </p>
-            </div>
-
-            <div className="flex gap-2">
-              <Button variant="outline" onClick={onClose}>
-                Done
-              </Button>
-              <Button onClick={handleAddAnother}>
-                <Plus className="h-4 w-4 mr-2" />
-                Add Another
-              </Button>
-            </div>
-          </div>
-        )}
       </div>
     </div>
   );
-}
-
-/**
- * Queue capture for offline processing
- * Stores in IndexedDB via Dexie for later sync
- */
-async function queueOfflineCapture(
-  imageData: string,
-  locationId?: string,
-  areaId?: string
-): Promise<void> {
-  try {
-    // Dynamic import to avoid SSR issues
-    const { getLocalDB } = await import('@/lib/local-db');
-    const db = getLocalDB();
-
-    if (!db) {
-      throw new Error('Local database not available');
-    }
-
-    await db.pendingCaptures.add({
-      imageData,
-      locationId,
-      areaId,
-      capturedAt: new Date().toISOString(),
-      status: 'pending',
-    });
-  } catch (err) {
-    logError(err, {
-      componentName: 'QuickAddFlow',
-      userAction: 'queueOfflineCapture',
-    });
-    throw err;
-  }
 }

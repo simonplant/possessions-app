@@ -8,20 +8,10 @@
  */
 
 import { Database } from '@/db/client';
-import { logError, logWarning } from '@/lib/error-logger';
-import {
-  users,
-  locations,
-  areas,
-  containers,
-  movingProjects,
-  movingTasks,
-  insurancePolicies,
-  itemInsurance,
-} from '@/db/schema';
+import { logError } from '@/lib/error-logger';
+import { users, locations, areas, containers } from '@/db/schema';
 import { eq } from 'drizzle-orm';
 import bcrypt from 'bcryptjs';
-import Stripe from 'stripe';
 
 /**
  * Result of account deletion
@@ -30,7 +20,6 @@ export interface DeletionResult {
   success: boolean;
   deletedAt: Date;
   tablesCleared: string[];
-  stripeCustomerDeleted: boolean;
   error?: string;
 }
 
@@ -46,16 +35,7 @@ export interface PasswordVerificationResult {
  * Account Deletion Service
  */
 export class AccountDeletionService {
-  private stripe: Stripe | null = null;
-
-  constructor(private db: Database) {
-    // Initialize Stripe if API key is available
-    if (process.env.STRIPE_SECRET_KEY) {
-      this.stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
-        apiVersion: '2026-11-18.endive',
-      });
-    }
-  }
+  constructor(private db: Database) {}
 
   /**
    * Verify user's password before deletion
@@ -100,18 +80,15 @@ export class AccountDeletionService {
    * Delete all user data from the database
    *
    * Deletion order matters due to foreign key relationships:
-   * 1. Cancel Stripe subscription if exists
-   * 2. Delete tables without cascade (containers, buildings, insurance_policies, moving_projects)
-   * 3. Delete user (cascades to items, projects, accounts, sessions, search_index, undo_operations)
+   * 1. Delete tables without cascade (containers, areas, locations)
+   * 2. Delete user (cascades to items, accounts, sessions, search_index, undo_operations)
    *
    * Note: Many tables have ON DELETE CASCADE, so they'll be automatically deleted when user is deleted
    */
   async deleteAllUserData(userId: string): Promise<DeletionResult> {
     const tablesCleared: string[] = [];
-    let stripeCustomerDeleted = false;
 
     try {
-      // Get user info for Stripe cleanup
       const user = await this.db.query.users.findFirst({
         where: eq(users.id, userId),
       });
@@ -121,68 +98,9 @@ export class AccountDeletionService {
           success: false,
           deletedAt: new Date(),
           tablesCleared: [],
-          stripeCustomerDeleted: false,
           error: 'User not found',
         };
       }
-
-      // 1. Cancel Stripe subscription and delete customer if exists
-      if (this.stripe && user.stripeCustomerId) {
-        try {
-          // Cancel subscription immediately (not at period end)
-          if (user.stripeSubscriptionId) {
-            await this.stripe.subscriptions.cancel(user.stripeSubscriptionId);
-          }
-
-          // Delete Stripe customer (removes all payment methods, subscriptions, invoices)
-          await this.stripe.customers.del(user.stripeCustomerId);
-          stripeCustomerDeleted = true;
-          tablesCleared.push('stripe_customer');
-        } catch (stripeError) {
-          // Log but don't fail - Stripe data can be cleaned up later
-          logWarning('Stripe cleanup failed during account deletion', {
-            componentName: 'AccountDeletionService',
-            userId,
-            metadata: { error: String(stripeError) },
-          });
-        }
-      }
-
-      // 2. Delete moving tasks (references moving_projects, no cascade)
-      await this.db
-        .delete(movingTasks)
-        .where(
-          eq(
-            movingTasks.projectId,
-            this.db
-              .select({ id: movingProjects.id })
-              .from(movingProjects)
-              .where(eq(movingProjects.userId, userId))
-          )
-        );
-      tablesCleared.push('moving_tasks');
-
-      // 3. Delete moving projects (references user, no cascade)
-      await this.db.delete(movingProjects).where(eq(movingProjects.userId, userId));
-      tablesCleared.push('moving_projects');
-
-      // 4. Delete item_insurance (references insurance_policies, cascade on item)
-      await this.db
-        .delete(itemInsurance)
-        .where(
-          eq(
-            itemInsurance.policyId,
-            this.db
-              .select({ id: insurancePolicies.id })
-              .from(insurancePolicies)
-              .where(eq(insurancePolicies.userId, userId))
-          )
-        );
-      tablesCleared.push('item_insurance');
-
-      // 5. Delete insurance policies (references user, no cascade)
-      await this.db.delete(insurancePolicies).where(eq(insurancePolicies.userId, userId));
-      tablesCleared.push('insurance_policies');
 
       // 6. Delete containers (references user, no cascade)
       await this.db.delete(containers).where(eq(containers.userId, userId));
@@ -206,16 +124,16 @@ export class AccountDeletionService {
       await this.db.delete(locations).where(eq(locations.userId, userId));
       tablesCleared.push('locations');
 
-      // 9. Delete user (cascades to: items, projects, accounts, sessions, search_index, undo_operations)
+      // 9. Delete user (cascades to: items, accounts, sessions, search_index, undo_operations)
       // The following are deleted by cascade:
-      // - items (ON DELETE CASCADE) → item_history, valuations, project_items (all cascade on items)
-      // - projects (ON DELETE CASCADE) → project_items (cascade on projects)
+      // - items (ON DELETE CASCADE) → item_history, documents (cascade on items)
+      // - api_keys, OAuth clients/consents/tokens (ON DELETE CASCADE)
       // - accounts (ON DELETE CASCADE)
       // - sessions (ON DELETE CASCADE)
       // - search_index (ON DELETE CASCADE)
       // - undo_operations (ON DELETE CASCADE)
       await this.db.delete(users).where(eq(users.id, userId));
-      tablesCleared.push('items', 'item_history', 'valuations', 'projects', 'project_items');
+      tablesCleared.push('items', 'item_history', 'documents', 'api_keys');
       tablesCleared.push('accounts', 'sessions', 'search_index', 'undo_operations');
       tablesCleared.push('users');
 
@@ -226,7 +144,6 @@ export class AccountDeletionService {
         success: true,
         deletedAt: new Date(),
         tablesCleared,
-        stripeCustomerDeleted,
       };
     } catch (error) {
       logError(error, {
@@ -238,7 +155,6 @@ export class AccountDeletionService {
         success: false,
         deletedAt: new Date(),
         tablesCleared,
-        stripeCustomerDeleted,
         error: error instanceof Error ? error.message : 'Unknown error',
       };
     }

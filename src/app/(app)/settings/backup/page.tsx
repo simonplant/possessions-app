@@ -78,10 +78,7 @@ interface BackupSummary {
   containers: number;
   items: number;
   itemHistory: number;
-  valuations: number;
-  insurancePolicies: number;
   documents: number;
-  movingProjects: number;
 }
 
 interface ValidationResult {
@@ -122,8 +119,6 @@ export default function BackupPage() {
   // Restore options
   const [mergeStrategy, setMergeStrategy] = useState<MergeStrategy>('skip_existing');
   const [restoreHistory, _setRestoreHistory] = useState(true);
-  const [restoreValuations, _setRestoreValuations] = useState(true);
-  const [restoreInsurance, _setRestoreInsurance] = useState(true);
   // Note: Setters prefixed with _ are available for future UI controls
 
   // Dialogs
@@ -264,10 +259,7 @@ export default function BackupPage() {
           options: {
             mergeStrategy,
             restoreHistory,
-            restoreValuations,
-            restoreInsurance,
             restoreDocuments: true,
-            restoreMovingProjects: true,
           },
         }),
       });
@@ -286,7 +278,7 @@ export default function BackupPage() {
     } finally {
       setIsRestoring(false);
     }
-  }, [backupData, mergeStrategy, restoreHistory, restoreValuations, restoreInsurance]);
+  }, [backupData, mergeStrategy, restoreHistory]);
 
   // Reset restore state
   const handleReset = useCallback(() => {
@@ -402,9 +394,7 @@ export default function BackupPage() {
               <ul className="mt-1 space-y-0.5 text-blue-700 dark:text-blue-300">
                 <li>- All locations, areas, and containers</li>
                 <li>- Complete item data with photos (as URLs)</li>
-                <li>- Item history and valuations</li>
-                <li>- Insurance policies and documents</li>
-                <li>- Moving projects and tasks</li>
+                <li>- Item history and documents</li>
               </ul>
             </div>
           </div>
@@ -555,10 +545,6 @@ export default function BackupPage() {
                       <div className="text-center p-2 bg-background rounded">
                         <div className="text-lg font-bold">{validation.summary?.itemHistory ?? 0}</div>
                         <div className="text-xs text-muted-foreground">History</div>
-                      </div>
-                      <div className="text-center p-2 bg-background rounded">
-                        <div className="text-lg font-bold">{validation.summary?.valuations ?? 0}</div>
-                        <div className="text-xs text-muted-foreground">Valuations</div>
                       </div>
                       <div className="text-center p-2 bg-background rounded">
                         <div className="text-lg font-bold">{validation.summary?.documents ?? 0}</div>

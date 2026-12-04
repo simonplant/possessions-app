@@ -15,7 +15,6 @@ import {
   AlertCircle,
   Printer,
   Camera,
-  Nfc,
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -30,7 +29,6 @@ import {
 import { logError } from '@/lib/error-logger';
 import { ContainerLabel, ContainerLabelData } from '@/components/ContainerLabel';
 import { CameraCapture } from '@/components/CameraCapture';
-import { NfcWriteButton } from '@/components/NfcWriteButton';
 
 type Container = {
   id: string;
@@ -356,47 +354,6 @@ export default function ContainerDetailPage() {
         </Card>
       </div>
 
-      {/* NFC Tag Section */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Nfc className="h-5 w-5" />
-            NFC Tag
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <div>
-              {container.nfcTagId ? (
-                <div className="space-y-1">
-                  <p className="text-sm font-medium text-green-600 dark:text-green-400">
-                    NFC tag linked
-                  </p>
-                  <p className="text-xs text-muted-foreground font-mono">
-                    Tag ID: {container.nfcTagId.slice(0, 24)}
-                    {container.nfcTagId.length > 24 ? '...' : ''}
-                  </p>
-                </div>
-              ) : (
-                <div className="space-y-1">
-                  <p className="text-sm text-muted-foreground">
-                    No NFC tag linked
-                  </p>
-                  <p className="text-xs text-muted-foreground">
-                    Write an NFC tag to identify this container by tap
-                  </p>
-                </div>
-              )}
-            </div>
-            <NfcWriteButton
-              containerId={container.id}
-              containerName={container.name}
-              currentNfcTagId={container.nfcTagId}
-              onWriteSuccess={() => loadContainer()}
-            />
-          </div>
-        </CardContent>
-      </Card>
 
       {/* Location Info */}
       <Card>

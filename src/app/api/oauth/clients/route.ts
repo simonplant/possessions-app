@@ -13,7 +13,6 @@ import { OAuthScope } from '@/db/schema';
 
 const factory = ServiceFactory.getInstance();
 const oauthService = factory.getOAuthService();
-const stripeService = factory.getStripeService();
 
 // GET - List user's OAuth clients
 export const GET = withAuth(async (_request, { userId }) => {
@@ -39,15 +38,6 @@ export const GET = withAuth(async (_request, { userId }) => {
 
 // POST - Register a new OAuth client
 export const POST = withAuth(async (request, { userId }) => {
-  // Verify premium tier (OAuth requires premium)
-  const subscription = await stripeService.getUserSubscription(userId);
-  if (subscription.tier !== 'premium') {
-    return NextResponse.json(
-      { error: 'OAuth client registration requires Premium subscription' },
-      { status: 403 }
-    );
-  }
-
   const parsed = await parseJsonBody<{
     name: string;
     description?: string;

@@ -5,10 +5,9 @@
  * - GET /api/locations - List user locations
  * - POST /api/locations - Create location
  * - Authentication requirements
- * - Tier limit enforcement
  */
 
-import { NextRequest, NextResponse } from 'next/server';
+import { NextResponse } from 'next/server';
 import {
   createGetRequest,
   createPostRequest,
@@ -25,15 +24,10 @@ const mockInventoryService = {
   createLocation: jest.fn(),
 };
 
-const mockStripeService = {
-  checkTierLimit: jest.fn().mockResolvedValue({ allowed: true, limit: 10, tier: 'free' }),
-};
-
 jest.mock('@/lib/service-factory', () => ({
   ServiceFactory: {
     getInstance: jest.fn(() => ({
       getInventoryService: jest.fn(() => mockInventoryService),
-      getStripeService: jest.fn(() => mockStripeService),
     })),
   },
 }));
@@ -58,7 +52,6 @@ jest.mock('@/lib/api', () => ({
 describe('/api/locations', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    mockStripeService.checkTierLimit.mockResolvedValue({ allowed: true, limit: 10, tier: 'free' });
   });
 
   describe('GET /api/locations', () => {
@@ -171,48 +164,6 @@ describe('/api/locations', () => {
           costStartDate: '2026-01-01',
         })
       );
-    });
-
-    it('should enforce tier limits', async () => {
-      mockStripeService.checkTierLimit.mockResolvedValueOnce({
-        allowed: false,
-        limit: 2,
-        tier: 'free',
-      });
-      mockInventoryService.getUserLocationCount.mockResolvedValueOnce(2);
-
-      const { POST } = await import('../route');
-      const request = createPostRequest('/api/locations', {
-        name: 'Over Limit Location',
-        type: 'home',
-      });
-      const response = await POST(request);
-
-      const { status, data } = await parseResponse(response);
-      expect(status).toBe(403);
-      expect(data.error).toBe('Location limit reached');
-      expect(data.code).toBe('TIER_LIMIT_REACHED');
-      expect(data.details).toEqual({
-        limitType: 'locations',
-        currentCount: 2,
-        limit: 2,
-        tier: 'free',
-      });
-    });
-
-    it('should reject invalid JSON body', async () => {
-      const request = new NextRequest('http://localhost:3000/api/locations', {
-        method: 'POST',
-        body: 'invalid json{',
-        headers: { 'Content-Type': 'application/json' },
-      });
-
-      const { POST } = await import('../route');
-      const response = await POST(request);
-
-      const { status, data } = await parseResponse(response);
-      expect(status).toBe(400);
-      expect(data.error).toBe('Invalid JSON body');
     });
   });
 

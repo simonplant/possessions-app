@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback, Suspense, useRef } from 'react';
-import { Search as SearchIcon, Clock, Package, Sparkles, Plus, CheckSquare, Square, X, MapPin, MessageCircle, Mic, Loader2, ArrowRight } from 'lucide-react';
+import { Search as SearchIcon, Clock, Package, Sparkles, Plus, CheckSquare, Square, X, MapPin } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -10,7 +10,6 @@ import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useSearchParams, useRouter } from 'next/navigation';
-import { useSpeechRecognition } from '@/hooks/useSpeechRecognition';
 import { VoiceInputButton } from '@/components/VoiceInputButton';
 import {
   SearchFilters,
@@ -52,43 +51,6 @@ interface RecentItem {
 interface Location {
   id: string;
   name: string;
-}
-
-/**
- * UX-021: Conversational search response from ChatService
- */
-interface ConversationalResult {
-  response: string;
-  itemLinks: Array<{
-    itemId: string;
-    itemName: string;
-    url: string;
-  }>;
-  isLoading: boolean;
-}
-
-/**
- * UX-021: Detect if a query is conversational (natural language question)
- * Matches patterns like "Where is my X?", "Find my X", "What's in the Y?", etc.
- */
-function isConversationalQuery(query: string): boolean {
-  const trimmed = query.trim().toLowerCase();
-  if (!trimmed) return false;
-
-  // Check for question patterns
-  const questionPatterns = [
-    /^where\s+(is|are)\s+(my|the|a|an)?\s*/i,
-    /^find\s+(my|the|a|an)?\s*/i,
-    /^what('s|s)?\s+(in|inside)\s*/i,
-    /^do\s+i\s+have\s*/i,
-    /^how\s+many\s*/i,
-    /^show\s+me\s*/i,
-    /^look\s+for\s*/i,
-    /^locate\s+(my|the|a|an)?\s*/i,
-    /\?$/, // Ends with question mark
-  ];
-
-  return questionPatterns.some(pattern => pattern.test(trimmed));
 }
 
 /**
@@ -237,79 +199,7 @@ function SearchPageContent() {
   const [isLocationPickerOpen, setIsLocationPickerOpen] = useState(false);
   const [isUpdatingLocation, setIsUpdatingLocation] = useState(false);
 
-  // UX-021: Conversational search state
-  const [conversationalResult, setConversationalResult] = useState<ConversationalResult>({
-    response: '',
-    itemLinks: [],
-    isLoading: false,
-  });
-  const [showConversationalResult, setShowConversationalResult] = useState(false);
-  const conversationalInputRef = useRef<HTMLInputElement>(null);
   const searchPreVoiceRef = useRef<string>('');
-
-  // UX-021: Voice input state using speech recognition hook
-  const handleVoiceResult = useCallback((transcript: string) => {
-    setSearchQuery(transcript);
-    // Focus the input after voice capture
-    conversationalInputRef.current?.focus();
-  }, []);
-
-  const {
-    isListening: isVoiceListening,
-    isSupported: isVoiceSupported,
-    startListening: startVoiceListening,
-    stopListening: stopVoiceListening,
-    interimTranscript,
-  } = useSpeechRecognition({
-    onResult: handleVoiceResult,
-  });
-
-  // UX-021: Handle conversational search submission
-  const handleConversationalSearch = useCallback(async (query: string) => {
-    const trimmed = query.trim();
-    if (!trimmed) return;
-
-    // Check if this looks like a conversational query
-    if (!isConversationalQuery(trimmed)) {
-      // Fall back to standard search - results will show via existing debounced search
-      setShowConversationalResult(false);
-      return;
-    }
-
-    setShowConversationalResult(true);
-    setConversationalResult(prev => ({ ...prev, isLoading: true, response: '' }));
-
-    try {
-      const response = await fetch('/api/chat', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: trimmed }),
-      });
-
-      if (response.ok) {
-        const data = await response.json();
-        setConversationalResult({
-          response: data.data.message,
-          itemLinks: data.data.itemLinks || [],
-          isLoading: false,
-        });
-      } else {
-        // Fall back to standard search on error
-        setShowConversationalResult(false);
-        setConversationalResult({ response: '', itemLinks: [], isLoading: false });
-      }
-    } catch {
-      // Fall back to standard search on error
-      setShowConversationalResult(false);
-      setConversationalResult({ response: '', itemLinks: [], isLoading: false });
-    }
-  }, []);
-
-  // UX-021: Handle form submission (Enter key or button click)
-  const handleSearchSubmit = useCallback((e: React.FormEvent) => {
-    e.preventDefault();
-    handleConversationalSearch(searchQuery);
-  }, [searchQuery, handleConversationalSearch]);
 
   // WF-016: Fetch highlighted item (just added from search) and show it
   useEffect(() => {
@@ -663,123 +553,6 @@ function SearchPageContent() {
           </CardContent>
         </Card>
       )}
-
-      {/* UX-021: Conversational Search Card */}
-      <Card className="border-primary/20 bg-primary/5">
-        <CardHeader className="pb-2">
-          <div className="flex items-center gap-2">
-            <MessageCircle className="h-5 w-5 text-primary" aria-hidden="true" />
-            <CardTitle className="text-base">Ask About Your Items</CardTitle>
-          </div>
-        </CardHeader>
-        <CardContent className="space-y-3">
-          <form onSubmit={handleSearchSubmit} className="flex gap-2">
-            <div className="relative flex-1">
-              <Input
-                ref={conversationalInputRef}
-                type="text"
-                placeholder="Where is my passport?"
-                className="min-h-[48px] pr-10 text-base"
-                value={isVoiceListening ? interimTranscript || searchQuery : searchQuery}
-                onChange={(e) => {
-                  setSearchQuery(e.target.value);
-                  // Clear conversational result when typing
-                  if (showConversationalResult) {
-                    setShowConversationalResult(false);
-                  }
-                }}
-                aria-label="Ask about your items"
-                aria-describedby="conversational-search-help"
-                data-testid="conversational-search-input"
-              />
-              {/* UX-021: Voice input button */}
-              {isVoiceSupported && (
-                <Button
-                  type="button"
-                  variant={isVoiceListening ? 'default' : 'ghost'}
-                  size="icon"
-                  className={cn(
-                    'absolute right-1 top-1/2 -translate-y-1/2 h-9 w-9',
-                    isVoiceListening && 'animate-pulse bg-red-500 hover:bg-red-600'
-                  )}
-                  onClick={isVoiceListening ? stopVoiceListening : startVoiceListening}
-                  aria-label={isVoiceListening ? 'Stop listening' : 'Voice input'}
-                  data-testid="voice-input-button"
-                >
-                  <Mic className="h-4 w-4" />
-                </Button>
-              )}
-            </div>
-            <Button
-              type="submit"
-              className="min-h-[48px] min-w-[48px]"
-              disabled={!searchQuery.trim() || conversationalResult.isLoading}
-              aria-label="Search"
-              data-testid="conversational-search-submit"
-            >
-              {conversationalResult.isLoading ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <ArrowRight className="h-4 w-4" />
-              )}
-            </Button>
-          </form>
-          <p id="conversational-search-help" className="text-xs text-muted-foreground">
-            Try: &quot;Where is my passport?&quot; • &quot;What&apos;s in the garage?&quot; • &quot;Find my camera&quot;
-          </p>
-
-          {/* UX-021: Conversational search result */}
-          {showConversationalResult && (
-            <div
-              className="mt-4 rounded-lg border bg-background p-4"
-              data-testid="conversational-result"
-              role="region"
-              aria-label="Search result"
-            >
-              {conversationalResult.isLoading ? (
-                <div className="flex items-center gap-3">
-                  <Loader2 className="h-5 w-5 animate-spin text-primary" />
-                  <span className="text-muted-foreground">Finding your items...</span>
-                </div>
-              ) : (
-                <div className="space-y-3">
-                  {/* AI Response */}
-                  <p className="text-sm leading-relaxed whitespace-pre-wrap">
-                    {conversationalResult.response}
-                  </p>
-
-                  {/* Item links with location context */}
-                  {conversationalResult.itemLinks.length > 0 && (
-                    <div className="flex flex-wrap gap-2 pt-2 border-t">
-                      {conversationalResult.itemLinks.map((link) => (
-                        <Link
-                          key={link.itemId}
-                          href={link.url}
-                          className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1.5 text-sm font-medium text-primary hover:bg-primary/20 transition-colors min-h-[36px]"
-                        >
-                          <Package className="h-3.5 w-3.5" />
-                          {link.itemName}
-                        </Link>
-                      ))}
-                    </div>
-                  )}
-
-                  {/* Dismiss/try standard search */}
-                  <div className="flex items-center gap-2 pt-2 text-xs text-muted-foreground">
-                    <button
-                      type="button"
-                      onClick={() => setShowConversationalResult(false)}
-                      className="hover:text-primary underline-offset-2 hover:underline"
-                    >
-                      Try standard search instead
-                    </button>
-                  </div>
-                </div>
-              )}
-            </div>
-          )}
-        </CardContent>
-      </Card>
 
       {/* Standard Search Card */}
       <Card>

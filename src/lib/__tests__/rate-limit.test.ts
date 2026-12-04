@@ -1,22 +1,12 @@
-jest.mock('@/lib/error-logger', () => ({
-  ...jest.requireActual('@/lib/error-logger'),
-  logWarning: jest.fn(),
-}));
-
 import {
   parseEnvInt,
   isRateLimitEnabled,
-  getFailMode,
   RATE_LIMITS,
   checkRateLimit,
   getRateLimitHeaders,
   getClientIdentifier,
-  closeRateLimiter,
   RateLimitResult,
 } from '../rate-limit';
-import { logWarning } from '@/lib/error-logger';
-
-const mockLogWarning = logWarning as jest.Mock;
 
 describe('rate-limit', () => {
   const originalEnv = process.env;
@@ -86,52 +76,6 @@ describe('rate-limit', () => {
     it('returns true for any other value', () => {
       process.env.RATE_LIMIT_ENABLED = 'yes';
       expect(isRateLimitEnabled()).toBe(true);
-    });
-  });
-
-  describe('getFailMode', () => {
-    it('returns "open" when RATE_LIMIT_FAIL_MODE is "open"', () => {
-      process.env.RATE_LIMIT_FAIL_MODE = 'open';
-      expect(getFailMode()).toBe('open');
-    });
-
-    it('returns "closed" when RATE_LIMIT_FAIL_MODE is "closed"', () => {
-      process.env.RATE_LIMIT_FAIL_MODE = 'closed';
-      expect(getFailMode()).toBe('closed');
-    });
-
-    it('handles case insensitivity', () => {
-      process.env.RATE_LIMIT_FAIL_MODE = 'OPEN';
-      expect(getFailMode()).toBe('open');
-
-      process.env.RATE_LIMIT_FAIL_MODE = 'CLOSED';
-      expect(getFailMode()).toBe('closed');
-    });
-
-    it('returns "closed" in production when not explicitly set', () => {
-      process.env = { ...originalEnv, NODE_ENV: 'production' };
-      delete process.env.RATE_LIMIT_FAIL_MODE;
-      expect(getFailMode()).toBe('closed');
-    });
-
-    it('returns "open" in development when not explicitly set', () => {
-      process.env = { ...originalEnv, NODE_ENV: 'development' };
-      delete process.env.RATE_LIMIT_FAIL_MODE;
-      expect(getFailMode()).toBe('open');
-    });
-
-    it('returns "open" in test when not explicitly set', () => {
-      process.env = { ...originalEnv, NODE_ENV: 'test' };
-      delete process.env.RATE_LIMIT_FAIL_MODE;
-      expect(getFailMode()).toBe('open');
-    });
-
-    it('explicit setting overrides environment default', () => {
-      process.env = { ...originalEnv, NODE_ENV: 'production', RATE_LIMIT_FAIL_MODE: 'open' };
-      expect(getFailMode()).toBe('open');
-
-      process.env = { ...originalEnv, NODE_ENV: 'development', RATE_LIMIT_FAIL_MODE: 'closed' };
-      expect(getFailMode()).toBe('closed');
     });
   });
 
@@ -232,109 +176,43 @@ describe('rate-limit', () => {
       expect(result.limit).toBe(100);
     });
 
-    it('allows requests when Redis is not configured (fail-open mode)', async () => {
-      delete process.env.REDIS_URL;
+    it('allows up to the limit, then denies within the window', async () => {
       process.env.RATE_LIMIT_ENABLED = 'true';
-      process.env.RATE_LIMIT_FAIL_MODE = 'open';
+      const config = { limit: 3, windowSeconds: 60, keyPrefix: 'rl:test-window' };
 
-      const result = await checkRateLimit('test-id', RATE_LIMITS.api);
+      const results = [];
+      for (let i = 0; i < 4; i++) {
+        results.push(await checkRateLimit('window-id', config));
+      }
 
-      expect(result.allowed).toBe(true);
-      expect(result.remaining).toBe(100);
+      expect(results.map((r) => r.allowed)).toEqual([true, true, true, false]);
+      expect(results.map((r) => r.remaining)).toEqual([2, 1, 0, 0]);
+      expect(results[3].resetIn).toBeGreaterThan(0);
+      expect(results[3].resetIn).toBeLessThanOrEqual(60);
     });
 
-    it('denies requests when Redis is not configured (fail-closed mode)', async () => {
-      delete process.env.REDIS_URL;
+    it('counts identifiers independently', async () => {
       process.env.RATE_LIMIT_ENABLED = 'true';
-      process.env.RATE_LIMIT_FAIL_MODE = 'closed';
+      const config = { limit: 1, windowSeconds: 60, keyPrefix: 'rl:test-ids' };
 
-      const result = await checkRateLimit('test-id', RATE_LIMITS.api);
-
-      expect(result.allowed).toBe(false);
-      expect(result.remaining).toBe(0);
-      expect(result.limit).toBe(100);
+      expect((await checkRateLimit('a', config)).allowed).toBe(true);
+      expect((await checkRateLimit('a', config)).allowed).toBe(false);
+      expect((await checkRateLimit('b', config)).allowed).toBe(true);
     });
 
-    it('denies requests in production by default when Redis unavailable', async () => {
-      process.env = {
-        ...originalEnv,
-        NODE_ENV: 'production',
-        RATE_LIMIT_ENABLED: 'true',
-      };
-      delete process.env.REDIS_URL;
-      delete process.env.RATE_LIMIT_FAIL_MODE;
-
-      const result = await checkRateLimit('test-id', RATE_LIMITS.api);
-
-      expect(result.allowed).toBe(false);
-      expect(result.remaining).toBe(0);
-    });
-
-    it('allows requests in development by default when Redis unavailable', async () => {
-      process.env = {
-        ...originalEnv,
-        NODE_ENV: 'development',
-        RATE_LIMIT_ENABLED: 'true',
-      };
-      delete process.env.REDIS_URL;
-      delete process.env.RATE_LIMIT_FAIL_MODE;
-
-      const result = await checkRateLimit('test-id', RATE_LIMITS.api);
-
-      expect(result.allowed).toBe(true);
-      expect(result.remaining).toBe(100);
-    });
-
-    it('logs warning when Redis is unavailable', async () => {
-      mockLogWarning.mockClear();
-
-      delete process.env.REDIS_URL;
+    it('starts a new window after the previous one expires', async () => {
       process.env.RATE_LIMIT_ENABLED = 'true';
-      process.env.RATE_LIMIT_FAIL_MODE = 'open';
-
-      await checkRateLimit('test-id', RATE_LIMITS.api);
-
-      expect(mockLogWarning).toHaveBeenCalledWith(
-        'Rate limiter Redis unavailable - no REDIS_URL configured',
-        expect.objectContaining({
-          componentName: 'RateLimiter',
-          metadata: expect.objectContaining({
-            identifier: 'test-id',
-            failMode: 'open',
-          }),
-        })
-      );
-    });
-
-    it('returns reason: redis_unavailable when fail-closed and Redis unavailable', async () => {
-      delete process.env.REDIS_URL;
-      process.env.RATE_LIMIT_ENABLED = 'true';
-      process.env.RATE_LIMIT_FAIL_MODE = 'closed';
-
-      const result = await checkRateLimit('test-id', RATE_LIMITS.api);
-
-      expect(result.allowed).toBe(false);
-      expect(result.reason).toBe('redis_unavailable');
-    });
-
-    it('returns reason: null when fail-open and Redis unavailable', async () => {
-      delete process.env.REDIS_URL;
-      process.env.RATE_LIMIT_ENABLED = 'true';
-      process.env.RATE_LIMIT_FAIL_MODE = 'open';
-
-      const result = await checkRateLimit('test-id', RATE_LIMITS.api);
-
-      expect(result.allowed).toBe(true);
-      expect(result.reason).toBe(null);
-    });
-
-    it('returns reason: null when rate limiting is disabled', async () => {
-      process.env.RATE_LIMIT_ENABLED = 'false';
-
-      const result = await checkRateLimit('test-id', RATE_LIMITS.api);
-
-      expect(result.allowed).toBe(true);
-      expect(result.reason).toBe(null);
+      const config = { limit: 1, windowSeconds: 60, keyPrefix: 'rl:test-expiry' };
+      const nowSpy = jest.spyOn(Date, 'now');
+      try {
+        nowSpy.mockReturnValue(1_000_000);
+        expect((await checkRateLimit('x', config)).allowed).toBe(true);
+        expect((await checkRateLimit('x', config)).allowed).toBe(false);
+        nowSpy.mockReturnValue(1_000_000 + 61_000);
+        expect((await checkRateLimit('x', config)).allowed).toBe(true);
+      } finally {
+        nowSpy.mockRestore();
+      }
     });
 
     it('returns correct structure in result', async () => {
@@ -362,7 +240,6 @@ describe('rate-limit', () => {
         remaining: 95,
         resetIn: 45,
         limit: 100,
-        reason: null,
       };
 
       const headers = getRateLimitHeaders(result);
@@ -379,7 +256,6 @@ describe('rate-limit', () => {
         remaining: 0,
         resetIn: 30,
         limit: 100,
-        reason: 'rate_limit_exceeded',
       };
 
       const headers = getRateLimitHeaders(result);
@@ -395,7 +271,6 @@ describe('rate-limit', () => {
         remaining: 50,
         resetIn: 60,
         limit: 100,
-        reason: null,
       };
 
       const before = Math.ceil(Date.now() / 1000);
@@ -491,12 +366,6 @@ describe('rate-limit', () => {
 
       const identifier = getClientIdentifier(request);
       expect(identifier).toMatch(/^anon-[a-z0-9]+$/);
-    });
-  });
-
-  describe('closeRateLimiter', () => {
-    it('completes without error when Redis is not initialized', async () => {
-      await expect(closeRateLimiter()).resolves.not.toThrow();
     });
   });
 });

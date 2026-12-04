@@ -88,27 +88,3 @@ export function mockSession(userId: string = 'test-user-123') {
     expires: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
   };
 }
-
-/**
- * Mock Redis client (for queue tests)
- */
-export function mockRedisClient() {
-  const store = new Map<string, string>();
-
-  return {
-    get: jest.fn((key: string) => Promise.resolve(store.get(key) || null)),
-    set: jest.fn((key: string, value: string) => {
-      store.set(key, value);
-      return Promise.resolve('OK');
-    }),
-    del: jest.fn((key: string) => {
-      store.delete(key);
-      return Promise.resolve(1);
-    }),
-    keys: jest.fn(() => Promise.resolve(Array.from(store.keys()))),
-    flushdb: jest.fn(() => {
-      store.clear();
-      return Promise.resolve('OK');
-    }),
-  };
-}

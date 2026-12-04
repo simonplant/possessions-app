@@ -47,7 +47,6 @@ describe('env validation', () => {
   function setupValidEnv() {
     process.env.DATABASE_URL = 'postgres://test:test@localhost:5432/test';
     process.env.AUTH_SECRET = 'test-secret-at-least-32-characters';
-    process.env.REDIS_URL = 'redis://localhost:6379';
     process.env.ANTHROPIC_API_KEY = 'sk-ant-test-key';
     delete process.env.SKIP_ENV_VALIDATION;
   }
@@ -58,7 +57,6 @@ describe('env validation', () => {
   function clearRequiredEnv() {
     delete process.env.DATABASE_URL;
     delete process.env.AUTH_SECRET;
-    delete process.env.REDIS_URL;
     delete process.env.ANTHROPIC_API_KEY;
     delete process.env.SKIP_ENV_VALIDATION;
   }
@@ -67,7 +65,6 @@ describe('env validation', () => {
     it('fails if DATABASE_URL is missing', () => {
       clearRequiredEnv();
       process.env.AUTH_SECRET = 'test-secret';
-      process.env.REDIS_URL = 'redis://localhost:6379';
       process.env.ANTHROPIC_API_KEY = 'sk-ant-test';
 
       expect(() => validateEnv()).toThrow(EnvValidationError);
@@ -77,28 +74,16 @@ describe('env validation', () => {
     it('fails if AUTH_SECRET is missing', () => {
       clearRequiredEnv();
       process.env.DATABASE_URL = 'postgres://test@localhost:5432/test';
-      process.env.REDIS_URL = 'redis://localhost:6379';
       process.env.ANTHROPIC_API_KEY = 'sk-ant-test';
 
       expect(() => validateEnv()).toThrow(EnvValidationError);
       expect(() => validateEnv()).toThrow('AUTH_SECRET');
     });
 
-    it('fails if REDIS_URL is missing', () => {
-      clearRequiredEnv();
-      process.env.DATABASE_URL = 'postgres://test@localhost:5432/test';
-      process.env.AUTH_SECRET = 'test-secret';
-      process.env.ANTHROPIC_API_KEY = 'sk-ant-test';
-
-      expect(() => validateEnv()).toThrow(EnvValidationError);
-      expect(() => validateEnv()).toThrow('REDIS_URL');
-    });
-
     it('fails if ANTHROPIC_API_KEY is missing', () => {
       clearRequiredEnv();
       process.env.DATABASE_URL = 'postgres://test@localhost:5432/test';
       process.env.AUTH_SECRET = 'test-secret';
-      process.env.REDIS_URL = 'redis://localhost:6379';
 
       expect(() => validateEnv()).toThrow(EnvValidationError);
       expect(() => validateEnv()).toThrow('ANTHROPIC_API_KEY');
@@ -115,7 +100,6 @@ describe('env validation', () => {
         const envError = error as EnvValidationError;
         expect(envError.missingVars).toContain('DATABASE_URL');
         expect(envError.missingVars).toContain('AUTH_SECRET');
-        expect(envError.missingVars).toContain('REDIS_URL');
         expect(envError.missingVars).toContain('ANTHROPIC_API_KEY');
       }
     });
@@ -123,7 +107,6 @@ describe('env validation', () => {
     it('includes all required variables', () => {
       expect(REQUIRED_SERVER_VARS).toContain('DATABASE_URL');
       expect(REQUIRED_SERVER_VARS).toContain('AUTH_SECRET');
-      expect(REQUIRED_SERVER_VARS).toContain('REDIS_URL');
       expect(REQUIRED_SERVER_VARS).toContain('ANTHROPIC_API_KEY');
     });
   });
@@ -133,7 +116,6 @@ describe('env validation', () => {
       clearRequiredEnv();
       process.env.DATABASE_URL = 'postgres://test@localhost:5432/test';
       process.env.AUTH_SECRET = 'your_secret_key_here';
-      process.env.REDIS_URL = 'redis://localhost:6379';
       process.env.ANTHROPIC_API_KEY = 'sk-ant-test';
 
       expect(() => validateEnv()).toThrow(WeakAuthSecretError);
@@ -144,7 +126,6 @@ describe('env validation', () => {
       clearRequiredEnv();
       process.env.DATABASE_URL = 'postgres://test@localhost:5432/test';
       process.env.AUTH_SECRET = 'short-secret'; // 12 characters
-      process.env.REDIS_URL = 'redis://localhost:6379';
       process.env.ANTHROPIC_API_KEY = 'sk-ant-test';
 
       expect(() => validateEnv()).toThrow(WeakAuthSecretError);
@@ -155,7 +136,6 @@ describe('env validation', () => {
       clearRequiredEnv();
       process.env.DATABASE_URL = 'postgres://test@localhost:5432/test';
       process.env.AUTH_SECRET = 'a'.repeat(31); // 31 characters
-      process.env.REDIS_URL = 'redis://localhost:6379';
       process.env.ANTHROPIC_API_KEY = 'sk-ant-test';
 
       expect(() => validateEnv()).toThrow(WeakAuthSecretError);
@@ -165,7 +145,6 @@ describe('env validation', () => {
       clearRequiredEnv();
       process.env.DATABASE_URL = 'postgres://test@localhost:5432/test';
       process.env.AUTH_SECRET = 'a'.repeat(32); // 32 characters
-      process.env.REDIS_URL = 'redis://localhost:6379';
       process.env.ANTHROPIC_API_KEY = 'sk-ant-test';
 
       expect(() => validateEnv()).not.toThrow();
@@ -175,7 +154,6 @@ describe('env validation', () => {
       clearRequiredEnv();
       process.env.DATABASE_URL = 'postgres://test@localhost:5432/test';
       process.env.AUTH_SECRET = 'this-is-a-very-long-secret-that-is-definitely-more-than-32-characters';
-      process.env.REDIS_URL = 'redis://localhost:6379';
       process.env.ANTHROPIC_API_KEY = 'sk-ant-test';
 
       expect(() => validateEnv()).not.toThrow();
@@ -185,7 +163,6 @@ describe('env validation', () => {
       clearRequiredEnv();
       process.env.DATABASE_URL = 'postgres://test@localhost:5432/test';
       process.env.AUTH_SECRET = 'short';
-      process.env.REDIS_URL = 'redis://localhost:6379';
       process.env.ANTHROPIC_API_KEY = 'sk-ant-test';
 
       try {
@@ -201,7 +178,6 @@ describe('env validation', () => {
       clearRequiredEnv();
       process.env.DATABASE_URL = 'postgres://test@localhost:5432/test';
       process.env.AUTH_SECRET = 'your_secret_key_here';
-      process.env.REDIS_URL = 'redis://localhost:6379';
       process.env.ANTHROPIC_API_KEY = 'sk-ant-test';
 
       try {
@@ -217,7 +193,6 @@ describe('env validation', () => {
       clearRequiredEnv();
       process.env.DATABASE_URL = 'postgres://test@localhost:5432/test';
       process.env.AUTH_SECRET = 'short-secret';
-      process.env.REDIS_URL = 'redis://localhost:6379';
       process.env.ANTHROPIC_API_KEY = 'sk-ant-test';
 
       try {
@@ -242,7 +217,6 @@ describe('env validation', () => {
     it('error message clearly states which variable is missing', () => {
       clearRequiredEnv();
       process.env.AUTH_SECRET = 'test-secret';
-      process.env.REDIS_URL = 'redis://localhost:6379';
       process.env.ANTHROPIC_API_KEY = 'sk-ant-test';
 
       try {
@@ -304,28 +278,18 @@ describe('env validation', () => {
       expect(() => validateEnv()).not.toThrow();
     });
 
-    it('does not fail when STRIPE_SECRET_KEY is missing', () => {
-      setupValidEnv();
-      delete process.env.STRIPE_SECRET_KEY;
-
-      expect(() => validateEnv()).not.toThrow();
-    });
-
     it('includes optional variables in config when present', () => {
       setupValidEnv();
       process.env.GOOGLE_CLIENT_ID = 'google-client-id';
-      process.env.STRIPE_SECRET_KEY = 'sk_test_stripe';
 
       const config = validateEnv();
       expect(config.GOOGLE_CLIENT_ID).toBe('google-client-id');
-      expect(config.STRIPE_SECRET_KEY).toBe('sk_test_stripe');
     });
 
     it('includes all expected optional variables', () => {
       expect(OPTIONAL_SERVER_VARS).toContain('GOOGLE_CLIENT_ID');
       expect(OPTIONAL_SERVER_VARS).toContain('GOOGLE_CLIENT_SECRET');
       expect(OPTIONAL_SERVER_VARS).toContain('APPLE_CLIENT_ID');
-      expect(OPTIONAL_SERVER_VARS).toContain('STRIPE_SECRET_KEY');
       expect(OPTIONAL_SERVER_VARS).toContain('NEXT_PUBLIC_APP_URL');
     });
   });
@@ -345,7 +309,6 @@ describe('env validation', () => {
       const config = validateEnv();
       expect(config.DATABASE_URL).toBeDefined();
       expect(config.AUTH_SECRET).toBeDefined();
-      expect(config.REDIS_URL).toBeDefined();
       expect(config.ANTHROPIC_API_KEY).toBeDefined();
     });
 
@@ -420,7 +383,6 @@ describe('env validation', () => {
       const missing = getMissingRequiredVars();
       expect(missing).not.toContain('DATABASE_URL');
       expect(missing).toContain('AUTH_SECRET');
-      expect(missing).toContain('REDIS_URL');
       expect(missing).toContain('ANTHROPIC_API_KEY');
     });
 
@@ -464,19 +426,18 @@ describe('env validation', () => {
 
       expect(config.DATABASE_URL).toBe(process.env.DATABASE_URL);
       expect(config.AUTH_SECRET).toBe(process.env.AUTH_SECRET);
-      expect(config.REDIS_URL).toBe(process.env.REDIS_URL);
       expect(config.ANTHROPIC_API_KEY).toBe(process.env.ANTHROPIC_API_KEY);
     });
 
     it('includes optional vars when provided', () => {
       setupValidEnv();
       process.env.GOOGLE_CLIENT_ID = 'google-id';
-      process.env.NEXT_PUBLIC_ENABLE_HISTORY = 'true';
+      process.env.SENTRY_DSN = 'https://dsn.example/1';
 
       const config = validateEnv();
 
       expect(config.GOOGLE_CLIENT_ID).toBe('google-id');
-      expect(config.NEXT_PUBLIC_ENABLE_HISTORY).toBe('true');
+      expect(config.SENTRY_DSN).toBe('https://dsn.example/1');
     });
   });
 });

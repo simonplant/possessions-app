@@ -31,12 +31,7 @@ const mockDb = {
     containers: { findMany: mockFindMany, findFirst: mockFindFirst },
     items: { findMany: mockFindMany, findFirst: mockFindFirst },
     itemHistory: { findMany: mockFindMany },
-    valuations: { findMany: mockFindMany },
-    insurancePolicies: { findMany: mockFindMany },
-    itemInsurance: { findMany: mockFindMany },
     documents: { findMany: mockFindMany },
-    movingProjects: { findMany: mockFindMany },
-    movingTasks: { findMany: mockFindMany },
   },
   select: mockSelect,
   insert: mockInsert,
@@ -240,12 +235,7 @@ describe('BackupService', () => {
         .mockResolvedValueOnce([mockItem]) // items
         .mockResolvedValueOnce([mockArea]) // areas
         .mockResolvedValueOnce([]) // history
-        .mockResolvedValueOnce([]) // valuations
-        .mockResolvedValueOnce([]) // documents
-        .mockResolvedValueOnce([]) // insurance policies
-        .mockResolvedValueOnce([]) // moving projects
-        .mockResolvedValueOnce([]) // item insurance
-        .mockResolvedValueOnce([]); // moving tasks
+        .mockResolvedValueOnce([]); // documents
 
       const backup = await service.createBackup('user-123');
 
@@ -382,12 +372,7 @@ describe('BackupService', () => {
         },
       ],
       itemHistory: [],
-      valuations: [],
-      insurancePolicies: [],
-      itemInsurance: [],
       documents: [],
-      movingProjects: [],
-      movingTasks: [],
     };
 
     it('should validate a correct backup file', () => {
@@ -518,21 +503,13 @@ describe('BackupService', () => {
         },
       ],
       itemHistory: [],
-      valuations: [],
-      insurancePolicies: [],
-      itemInsurance: [],
       documents: [],
-      movingProjects: [],
-      movingTasks: [],
     };
 
     const defaultOptions: RestoreOptions = {
       mergeStrategy: 'skip_existing',
       restoreHistory: true,
-      restoreValuations: true,
-      restoreInsurance: true,
       restoreDocuments: true,
-      restoreMovingProjects: true,
     };
 
     beforeEach(() => {
@@ -751,21 +728,6 @@ describe('BackupService', () => {
     });
   });
 
-  describe('RestoreOptions interface', () => {
-    it('should define all option fields', () => {
-      const options: RestoreOptions = {
-        mergeStrategy: 'skip_existing',
-        restoreHistory: true,
-        restoreValuations: true,
-        restoreInsurance: true,
-        restoreDocuments: true,
-        restoreMovingProjects: true,
-      };
-
-      expect(Object.keys(options).length).toBe(6);
-    });
-  });
-
   describe('Edge cases', () => {
     it('should handle items with null images array', async () => {
       const itemWithNullImages = {
@@ -855,21 +817,13 @@ describe('BackupService', () => {
         containers: [],
         items: [],
         itemHistory: [],
-        valuations: [],
-        insurancePolicies: [],
-        itemInsurance: [],
         documents: [],
-        movingProjects: [],
-        movingTasks: [],
       };
 
       const result = await service.restoreFromBackup('user-456', backupWithOrphanArea, {
         mergeStrategy: 'skip_existing',
         restoreHistory: false,
-        restoreValuations: false,
-        restoreInsurance: false,
         restoreDocuments: false,
-        restoreMovingProjects: false,
       });
 
       // Should report error for orphan area

@@ -12,19 +12,9 @@ import { withAuth, parseJsonBody, ApiError } from '@/lib/api/middleware';
 
 const factory = ServiceFactory.getInstance();
 const apiKeyService = factory.getApiKeyService();
-const stripeService = factory.getStripeService();
 
 // GET /api/api-keys - List API keys (without revealing actual keys)
 export const GET = withAuth(async (_request, { userId }) => {
-  // Verify premium tier
-  const subscription = await stripeService.getUserSubscription(userId);
-  if (subscription.tier !== 'premium') {
-    return NextResponse.json(
-      { error: 'API access requires Premium subscription' },
-      { status: 403 }
-    );
-  }
-
   const keys = await apiKeyService.getUserKeys(userId);
 
   const data = keys.map((key) => ({
@@ -46,15 +36,6 @@ export const GET = withAuth(async (_request, { userId }) => {
 
 // POST /api/api-keys - Create new API key
 export const POST = withAuth(async (request, { userId }) => {
-  // Verify premium tier
-  const subscription = await stripeService.getUserSubscription(userId);
-  if (subscription.tier !== 'premium') {
-    return NextResponse.json(
-      { error: 'API access requires Premium subscription' },
-      { status: 403 }
-    );
-  }
-
   const parsed = await parseJsonBody<{
     name: string;
     scope?: 'read' | 'write' | 'read_write';

@@ -2,15 +2,12 @@
  * Capture Performance Utilities
  *
  * B1-006: Capture timing optimization - Achieve <10 second capture
- * PERF-001: Integration with PerformanceMonitoringService
  *
  * Features:
  * - Image compression to target <500KB
  * - Capture timing measurement and logging
  * - Performance metrics collection
  */
-
-import { getPerformanceMonitoringService } from '@/services/performance-monitoring';
 
 export interface CaptureMetrics {
   captureStart: number;
@@ -199,7 +196,6 @@ const MAX_STORED_METRICS = 100;
 
 /**
  * Store metrics for later analysis
- * Also records to PerformanceMonitoringService for unified tracking
  */
 export function storeMetrics(metrics: CaptureMetrics): void {
   metricsStorage.push({ ...metrics });
@@ -207,16 +203,6 @@ export function storeMetrics(metrics: CaptureMetrics): void {
   // Keep only recent metrics
   if (metricsStorage.length > MAX_STORED_METRICS) {
     metricsStorage.shift();
-  }
-
-  // Record to PerformanceMonitoringService for unified tracking (PERF-001)
-  if (metrics.totalDuration) {
-    const perfService = getPerformanceMonitoringService();
-    perfService.recordMetric('capture', metrics.totalDuration, {
-      compressionRatio: metrics.compressionRatio,
-      originalSize: metrics.originalSize,
-      compressedSize: metrics.compressedSize,
-    });
   }
 }
 

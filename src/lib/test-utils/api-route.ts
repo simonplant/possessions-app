@@ -384,26 +384,14 @@ export function createMockInventoryService(overrides?: Record<string, jest.Mock>
 }
 
 /**
- * Create a mock stripe service
- */
-export function createMockStripeService(overrides?: Record<string, jest.Mock>) {
-  return {
-    checkTierLimit: jest.fn().mockResolvedValue({ allowed: true, limit: 100, tier: 'free' }),
-    ...overrides,
-  };
-}
-
-/**
  * Create a mock ServiceFactory that returns the provided services
  */
 export function createMockServiceFactory(services: {
   inventoryService?: ReturnType<typeof createMockInventoryService>;
-  stripeService?: ReturnType<typeof createMockStripeService>;
 }) {
   return {
     getInstance: jest.fn(() => ({
       getInventoryService: jest.fn(() => services.inventoryService || createMockInventoryService()),
-      getStripeService: jest.fn(() => services.stripeService || createMockStripeService()),
     })),
   };
 }

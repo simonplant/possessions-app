@@ -218,26 +218,7 @@ describe('ApiKeyService', () => {
       expect(result.error).toBe('API key has expired');
     });
 
-    it('should return invalid for non-premium user', async () => {
-      mockDb.query.apiKeys.findFirst.mockResolvedValue({
-        id: 'key-id',
-        userId: 'user-123',
-        isActive: true,
-        expiresAt: null,
-        scope: 'read',
-      });
-
-      mockDb.query.users.findFirst.mockResolvedValue({
-        id: 'user-123',
-        subscriptionTier: 'free',
-      });
-
-      const result = await service.validateKey('pos_test_key');
-      expect(result.valid).toBe(false);
-      expect(result.error).toBe('API access requires Premium subscription');
-    });
-
-    it('should return valid for premium user with active key', async () => {
+    it('should return valid for an active key', async () => {
       mockDb.query.apiKeys.findFirst.mockResolvedValue({
         id: 'key-id',
         userId: 'user-123',
@@ -246,100 +227,10 @@ describe('ApiKeyService', () => {
         scope: 'read_write',
       });
 
-      mockDb.query.users.findFirst.mockResolvedValue({
-        id: 'user-123',
-        subscriptionTier: 'premium',
-      });
-
       const result = await service.validateKey('pos_test_key');
       expect(result.valid).toBe(true);
       expect(result.userId).toBe('user-123');
       expect(result.scope).toBe('read_write');
-    });
-  });
-
-  describe('checkRateLimit', () => {
-    const mockRedis = {
-      incr: jest.fn(),
-      expire: jest.fn(),
-      ttl: jest.fn(),
-    };
-
-    beforeEach(() => {
-      jest.clearAllMocks();
-    });
-
-    it('should return not allowed for non-existent key', async () => {
-      mockDb.query.apiKeys.findFirst.mockResolvedValue(null);
-
-      const result = await service.checkRateLimit('nonexistent-key', mockRedis);
-      expect(result.allowed).toBe(false);
-      expect(result.remaining).toBe(0);
-    });
-
-    it('should allow request within minute limit', async () => {
-      mockDb.query.apiKeys.findFirst.mockResolvedValue({
-        id: 'key-id',
-        rateLimitPerMinute: 60,
-        rateLimitPerHour: 1000,
-      });
-
-      mockRedis.incr.mockResolvedValue(5);
-      mockRedis.expire.mockResolvedValue(1);
-      mockRedis.ttl.mockResolvedValue(45);
-
-      const result = await service.checkRateLimit('key-id', mockRedis);
-      expect(result.allowed).toBe(true);
-      expect(result.remaining).toBeGreaterThan(0);
-    });
-
-    it('should reject request exceeding minute limit', async () => {
-      mockDb.query.apiKeys.findFirst.mockResolvedValue({
-        id: 'key-id',
-        rateLimitPerMinute: 60,
-        rateLimitPerHour: 1000,
-      });
-
-      mockRedis.incr.mockResolvedValueOnce(61); // Exceeds minute limit
-      mockRedis.ttl.mockResolvedValue(30);
-
-      const result = await service.checkRateLimit('key-id', mockRedis);
-      expect(result.allowed).toBe(false);
-      expect(result.remaining).toBe(0);
-      expect(result.limit).toBe(60);
-    });
-
-    it('should reject request exceeding hour limit', async () => {
-      mockDb.query.apiKeys.findFirst.mockResolvedValue({
-        id: 'key-id',
-        rateLimitPerMinute: 60,
-        rateLimitPerHour: 1000,
-      });
-
-      mockRedis.incr
-        .mockResolvedValueOnce(30) // Within minute limit
-        .mockResolvedValueOnce(1001); // Exceeds hour limit
-      mockRedis.expire.mockResolvedValue(1);
-      mockRedis.ttl.mockResolvedValue(1800);
-
-      const result = await service.checkRateLimit('key-id', mockRedis);
-      expect(result.allowed).toBe(false);
-      expect(result.remaining).toBe(0);
-    });
-
-    it('should set expire on first request', async () => {
-      mockDb.query.apiKeys.findFirst.mockResolvedValue({
-        id: 'key-id',
-        rateLimitPerMinute: 60,
-        rateLimitPerHour: 1000,
-      });
-
-      mockRedis.incr.mockResolvedValue(1); // First request
-      mockRedis.expire.mockResolvedValue(1);
-      mockRedis.ttl.mockResolvedValue(60);
-
-      await service.checkRateLimit('key-id', mockRedis);
-      expect(mockRedis.expire).toHaveBeenCalledWith(expect.any(String), 60);
     });
   });
 

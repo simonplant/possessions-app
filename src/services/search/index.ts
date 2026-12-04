@@ -3,7 +3,6 @@ import { items } from '@/db/schema';
 import { eq, sql, desc } from 'drizzle-orm';
 import Fuse from 'fuse.js';
 import { logWarning } from '@/lib/error-logger';
-import { getPerformanceMonitoringService } from '@/services/performance-monitoring';
 
 /**
  * Synonym dictionary for common household items
@@ -378,13 +377,9 @@ export class SearchService {
     // Sort by score (descending)
     results.sort((a, b) => b.matchScore - a.matchScore);
 
-    // Performance check and metrics recording
+    // Performance check
     const endTime = performance.now();
     const duration = endTime - startTime;
-
-    // Record metric to PerformanceMonitoringService
-    const perfService = getPerformanceMonitoringService();
-    perfService.recordMetric('search', duration, { query, resultCount: results.length });
 
     if (duration > 200) {
       logWarning(`Search exceeded target time: ${duration.toFixed(2)}ms`, { componentName: 'SearchService', metadata: { query, durationMs: duration } });

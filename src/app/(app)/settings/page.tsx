@@ -2,42 +2,28 @@
 import { logError } from '@/lib/error-logger';
 
 import { useState, useEffect, useCallback } from 'react';
-import { useNow } from '@/hooks/useNow';
 import {
   Settings as SettingsIcon,
-  Smartphone,
-  Cloud,
-  AlertTriangle,
   Database,
   User,
   LogOut,
   Shield,
-  RefreshCw,
   FileDown,
   HardDrive,
   ExternalLink,
   Check,
-  CloudOff,
   Loader2,
   Trash2,
   Key,
-  Fingerprint,
-  Clock,
-  Lock,
   Accessibility,
   Monitor,
   Zap,
-  Users,
-  Printer,
   Type,
-  ClipboardCheck,
-  BellRing,
 } from 'lucide-react';
 import Link from 'next/link';
 import { useSession, signOut } from 'next-auth/react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import {
   Dialog,
@@ -54,9 +40,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { useLocalMode } from '@/contexts/LocalModeContext';
-import { getSyncService, getSyncState, type SyncState } from '@/services/sync';
-import { useBiometric } from '@/contexts/BiometricContext';
 import { useReducedMotion } from '@/contexts/ReducedMotionContext';
 import { useUserPreferences } from '@/contexts/UserPreferencesContext';
 import { useFontSize, type FontSizePreference } from '@/contexts/FontSizeContext';
@@ -67,14 +50,11 @@ import { useFontSize, type FontSizePreference } from '@/contexts/FontSizeContext
  * Provides user settings with sections for:
  * - Account: Email display and sign out
  * - Privacy: Data usage explanation
- * - Backup: Sync status and last backup timestamp
- * - Export: CSV and PDF export links
+ * - Backup, export, import and API token links
  * - Data Portability: "You can always leave" footer message
  */
 export default function SettingsPage() {
   const { data: session, status } = useSession();
-  const { isLocalMode, stats, localUser } = useLocalMode();
-  const now = useNow();
   const [showSignOutDialog, setShowSignOutDialog] = useState(false);
   const [showDeleteAccountDialog, setShowDeleteAccountDialog] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -82,22 +62,6 @@ export default function SettingsPage() {
   const [deletePassword, setDeletePassword] = useState('');
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [isOAuthUser, setIsOAuthUser] = useState(false);
-  const [syncState, setSyncState] = useState<SyncState | null>(null);
-  const [isSyncing, setIsSyncing] = useState(false);
-
-  // Initialize sync state
-  useEffect(() => {
-    setSyncState(getSyncState());
-
-    const syncService = getSyncService();
-    const unsubscribe = syncService.onStatusChange((newState) => {
-      setSyncState(newState);
-    });
-
-    return () => {
-      unsubscribe();
-    };
-  }, []);
 
   // Check if user is OAuth-only (no password required for deletion)
   useEffect(() => {
@@ -117,23 +81,6 @@ export default function SettingsPage() {
     }
     checkOAuthStatus();
   }, [status, session?.user?.id]);
-
-  // Handle manual sync
-  const handleManualSync = useCallback(async () => {
-    if (isSyncing || !syncState?.isOnline) return;
-
-    setIsSyncing(true);
-    const syncService = getSyncService();
-
-    try {
-      await syncService.pushChanges();
-      if (session?.user?.id) {
-        await syncService.pullChanges(session.user.id);
-      }
-    } finally {
-      setIsSyncing(false);
-    }
-  }, [isSyncing, syncState?.isOnline, session?.user?.id]);
 
   // Handle sign out with confirmation
   const handleSignOut = useCallback(async () => {
@@ -178,57 +125,6 @@ export default function SettingsPage() {
     }
   }, [deleteConfirmText, deletePassword, isOAuthUser]);
 
-  // Format time ago for last synced
-  const formatTimeAgo = (date: Date | null): string => {
-    if (!date) return 'Never';
-
-    const seconds = Math.floor((now - date.getTime()) / 1000);
-
-    if (seconds < 60) return 'Just now';
-    if (seconds < 3600) return `${Math.floor(seconds / 60)} minutes ago`;
-    if (seconds < 86400) return `${Math.floor(seconds / 3600)} hours ago`;
-    return `${Math.floor(seconds / 86400)} days ago`;
-  };
-
-  // Get sync status display
-  const getSyncStatusDisplay = () => {
-    if (!syncState) {
-      return {
-        icon: <CloudOff className="h-5 w-5" />,
-        label: 'Loading...',
-        color: 'text-muted-foreground',
-      };
-    }
-
-    switch (syncState.status) {
-      case 'synced':
-        return {
-          icon: <Check className="h-5 w-5" />,
-          label: 'All changes synced',
-          color: 'text-green-600',
-        };
-      case 'syncing':
-        return {
-          icon: <Loader2 className="h-5 w-5 animate-spin" />,
-          label: 'Syncing...',
-          color: 'text-primary',
-        };
-      case 'pending':
-        return {
-          icon: <Cloud className="h-5 w-5" />,
-          label: `${syncState.pendingCount} pending changes`,
-          color: 'text-yellow-600',
-        };
-      case 'offline':
-        return {
-          icon: <CloudOff className="h-5 w-5" />,
-          label: 'Offline',
-          color: 'text-muted-foreground',
-        };
-    }
-  };
-
-  const syncDisplay = getSyncStatusDisplay();
   const isLoading = status === 'loading';
   const isAuthenticated = status === 'authenticated' && session?.user;
 
@@ -247,11 +143,7 @@ export default function SettingsPage() {
             <User className="h-5 w-5 text-primary" />
             <div>
               <CardTitle>Account</CardTitle>
-              <CardDescription>
-                {isLocalMode
-                  ? 'You are using the app without an account'
-                  : 'Manage your account settings'}
-              </CardDescription>
+              <CardDescription>Manage your account settings</CardDescription>
             </div>
           </div>
         </CardHeader>
@@ -261,29 +153,6 @@ export default function SettingsPage() {
               <Loader2 className="h-5 w-5 animate-spin" />
               <span>Loading account information...</span>
             </div>
-          ) : isLocalMode ? (
-            <>
-              <div className="flex items-center gap-3 p-3 bg-muted rounded-lg">
-                <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
-                  <Smartphone className="h-5 w-5 text-primary" />
-                </div>
-                <div>
-                  <p className="font-medium">{localUser?.name || 'Local User'}</p>
-                  <p className="text-sm text-muted-foreground">No account</p>
-                </div>
-              </div>
-              <p className="text-sm text-muted-foreground">
-                Create an account to sync your data across devices and enable cloud backup.
-              </p>
-              <div className="flex gap-3">
-                <Button asChild variant="outline" className="min-h-[44px]">
-                  <Link href="/auth/signin">Sign in</Link>
-                </Button>
-                <Button asChild variant="outline" className="min-h-[44px]">
-                  <Link href="/auth/signup">Create account</Link>
-                </Button>
-              </div>
-            </>
           ) : isAuthenticated && session?.user ? (
             <>
               <div className="flex items-center gap-3 p-3 bg-muted rounded-lg">
@@ -362,171 +231,15 @@ export default function SettingsPage() {
                 </p>
               </div>
             </div>
-            {isLocalMode && (
-              <div className="flex items-start gap-3 p-3 bg-amber-50 dark:bg-amber-950/30 rounded-lg border border-amber-200 dark:border-amber-900">
-                <Smartphone className="h-5 w-5 text-amber-500 shrink-0 mt-0.5" />
-                <div>
-                  <p className="font-medium text-amber-800 dark:text-amber-200">Local-only mode</p>
-                  <p className="text-amber-700 dark:text-amber-300 mt-1">
-                    All your data is stored only on this device. Nothing is sent to any server.
-                  </p>
-                </div>
-              </div>
-            )}
           </div>
         </CardContent>
       </Card>
-
-      {/* Security Section - A1-004: Biometric Authentication */}
-      <SecuritySection userId={session?.user?.id} />
 
       {/* Accessibility Section - A11-006: Reduced Motion Mode */}
       <AccessibilitySection />
 
       {/* UX-SIMPLE-001: User Mode Section - Power User vs Simplified */}
       <UserModeSection />
-
-      {/* Backup / Sync Section */}
-      <Card>
-        <CardHeader>
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              {isLocalMode ? (
-                <Smartphone className="h-5 w-5 text-amber-500" />
-              ) : (
-                <Cloud className="h-5 w-5 text-primary" />
-              )}
-              <div>
-                <CardTitle>Backup & Sync</CardTitle>
-                <CardDescription>
-                  {isLocalMode
-                    ? 'Your data is stored locally on this device'
-                    : 'Your data is synced to the cloud'}
-                </CardDescription>
-              </div>
-            </div>
-            <Badge variant={isLocalMode ? 'outline' : 'default'}>
-              {isLocalMode ? 'Local only' : 'Cloud sync'}
-            </Badge>
-          </div>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          {isLocalMode ? (
-            <>
-              <div className="flex items-start gap-3 p-3 bg-amber-50 dark:bg-amber-950/30 rounded-lg border border-amber-200 dark:border-amber-900">
-                <AlertTriangle className="h-5 w-5 text-amber-500 shrink-0 mt-0.5" />
-                <div className="space-y-1">
-                  <p className="text-sm font-medium text-amber-800 dark:text-amber-200">
-                    Local only - data not backed up
-                  </p>
-                  <p className="text-sm text-amber-700 dark:text-amber-300">
-                    Your inventory data is stored only on this device. If you clear your browser
-                    data or switch devices, your data will be lost.
-                  </p>
-                </div>
-              </div>
-
-              {stats && (
-                <div className="grid grid-cols-3 gap-4 pt-2">
-                  <div className="text-center p-3 bg-muted rounded-lg">
-                    <div className="text-2xl font-bold">{stats.itemCount}</div>
-                    <div className="text-xs text-muted-foreground">Items</div>
-                  </div>
-                  <div className="text-center p-3 bg-muted rounded-lg">
-                    <div className="text-2xl font-bold">{stats.locationCount}</div>
-                    <div className="text-xs text-muted-foreground">Locations</div>
-                  </div>
-                  <div className="text-center p-3 bg-muted rounded-lg">
-                    <div className="text-2xl font-bold">{stats.containerCount}</div>
-                    <div className="text-xs text-muted-foreground">Containers</div>
-                  </div>
-                </div>
-              )}
-
-              {stats?.firstUseDate && (
-                <p className="text-xs text-muted-foreground">
-                  Using local mode since {stats.firstUseDate.toLocaleDateString()}
-                </p>
-              )}
-
-              <div className="pt-2">
-                <Button asChild className="w-full sm:w-auto min-h-[44px]">
-                  <Link href="/auth/signin">
-                    <Cloud className="mr-2 h-4 w-4" />
-                    Sign in to sync your data
-                  </Link>
-                </Button>
-              </div>
-            </>
-          ) : (
-            <>
-              <div className="flex items-center justify-between p-3 bg-muted rounded-lg">
-                <div className="flex items-center gap-3">
-                  <div className={`${syncDisplay.color}`}>{syncDisplay.icon}</div>
-                  <div>
-                    <p className={`text-sm font-medium ${syncDisplay.color}`}>
-                      {syncDisplay.label}
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      Last backup: {formatTimeAgo(syncState?.lastSyncedAt || null)}
-                    </p>
-                  </div>
-                </div>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={handleManualSync}
-                  disabled={isSyncing || !syncState?.isOnline}
-                  className="min-h-[44px]"
-                  aria-label="Sync data now"
-                >
-                  <RefreshCw className={`h-4 w-4 mr-2 ${isSyncing ? 'animate-spin' : ''}`} />
-                  Sync now
-                </Button>
-              </div>
-
-              <div className="flex items-start gap-3 p-3 bg-blue-50 dark:bg-blue-950/30 rounded-lg border border-blue-200 dark:border-blue-900">
-                <Database className="h-5 w-5 text-primary shrink-0 mt-0.5" />
-                <div className="space-y-1">
-                  <p className="text-sm font-medium text-blue-800 dark:text-blue-200">
-                    Cloud sync enabled
-                  </p>
-                  <p className="text-sm text-blue-700 dark:text-blue-300">
-                    Your inventory data is securely backed up to the cloud and can be accessed from
-                    any device.
-                  </p>
-                </div>
-              </div>
-
-              {/* Sync Conflicts Link */}
-              {(syncState?.conflictCount ?? 0) > 0 && (
-                <div className="flex items-center justify-between p-3 bg-amber-50 dark:bg-amber-950/30 rounded-lg border border-amber-200 dark:border-amber-900">
-                  <div className="flex items-center gap-3">
-                    <AlertTriangle className="h-5 w-5 text-amber-500" />
-                    <div>
-                      <p className="text-sm font-medium text-amber-800 dark:text-amber-200">
-                        Sync conflicts detected
-                      </p>
-                      <p className="text-xs text-amber-700 dark:text-amber-300">
-                        {syncState?.conflictCount} item{syncState?.conflictCount !== 1 ? 's' : ''}{' '}
-                        need your attention
-                      </p>
-                    </div>
-                  </div>
-                  <Button variant="outline" size="sm" asChild className="min-h-[44px]">
-                    <Link href="/settings/conflicts">
-                      Resolve
-                      <Badge variant="destructive" className="ml-2">
-                        {syncState?.conflictCount}
-                      </Badge>
-                    </Link>
-                  </Button>
-                </div>
-              )}
-            </>
-          )}
-        </CardContent>
-      </Card>
 
       {/* Backup & Restore Section */}
       <Card>
@@ -568,7 +281,7 @@ export default function SettingsPage() {
         <CardContent className="space-y-4">
           <p className="text-sm text-muted-foreground">
             Export your complete inventory to keep a local backup or use your data in other
-            applications. Choose from CSV, PDF, or JSON formats with customizable filters.
+            applications. Choose CSV or JSON with customizable filters.
           </p>
 
           <Button className="w-full sm:w-auto min-h-[44px]" asChild>
@@ -594,119 +307,13 @@ export default function SettingsPage() {
         <CardContent className="space-y-4">
           <p className="text-sm text-muted-foreground">
             Generate API tokens to access your inventory data from external applications, scripts,
-            or integrations. Requires Premium subscription.
+            or integrations.
           </p>
 
           <Button variant="outline" className="w-full sm:w-auto min-h-[44px]" asChild>
             <Link href="/settings/api-tokens" aria-label="Manage API tokens">
               <Key className="h-4 w-4 mr-2" />
               Manage API Tokens
-            </Link>
-          </Button>
-        </CardContent>
-      </Card>
-
-      {/* Sharing & Permissions Section - L3-001 */}
-      <Card>
-        <CardHeader>
-          <div className="flex items-center gap-3">
-            <Users className="h-5 w-5 text-primary" />
-            <div>
-              <CardTitle>Sharing & Permissions</CardTitle>
-              <CardDescription>Control who can access your inventory</CardDescription>
-            </div>
-          </div>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <p className="text-sm text-muted-foreground">
-            Manage household members and control access to your locations, containers, and items.
-            Grant specific permissions for fine-grained sharing control.
-          </p>
-
-          <Button variant="outline" className="w-full sm:w-auto min-h-[44px]" asChild>
-            <Link href="/settings/sharing" aria-label="Manage sharing and permissions">
-              <Users className="h-4 w-4 mr-2" />
-              Manage Sharing
-            </Link>
-          </Button>
-        </CardContent>
-      </Card>
-
-      {/* Notifications & Prompts Settings - PROMPT-005 */}
-      <Card>
-        <CardHeader>
-          <div className="flex items-center gap-3">
-            <BellRing className="h-5 w-5 text-primary" />
-            <div>
-              <CardTitle>Notifications & Prompts</CardTitle>
-              <CardDescription>Control prompt frequency and notification timing</CardDescription>
-            </div>
-          </div>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <p className="text-sm text-muted-foreground">
-            Choose how often you receive prompts (aggressive, balanced, or minimal), set quiet hours
-            to avoid interruptions, and enable/disable specific prompt types.
-          </p>
-
-          <Button variant="outline" className="w-full sm:w-auto min-h-[44px]" asChild>
-            <Link href="/settings/notifications" aria-label="Configure notification settings">
-              <BellRing className="h-4 w-4 mr-2" />
-              Notification Settings
-            </Link>
-          </Button>
-        </CardContent>
-      </Card>
-
-      {/* High-Value Verification Settings - PROMPT-002 */}
-      <Card>
-        <CardHeader>
-          <div className="flex items-center gap-3">
-            <ClipboardCheck className="h-5 w-5 text-primary" />
-            <div>
-              <CardTitle>High-Value Item Verification</CardTitle>
-              <CardDescription>
-                Configure periodic verification prompts for valuable items
-              </CardDescription>
-            </div>
-          </div>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <p className="text-sm text-muted-foreground">
-            Set a value threshold to identify high-value items and receive quarterly reminders to
-            verify they&apos;re still where you expect them to be.
-          </p>
-
-          <Button variant="outline" className="w-full sm:w-auto min-h-[44px]" asChild>
-            <Link href="/settings/verification" aria-label="Configure verification settings">
-              <ClipboardCheck className="h-4 w-4 mr-2" />
-              Verification Settings
-            </Link>
-          </Button>
-        </CardContent>
-      </Card>
-
-      {/* Label Printers Section - HW-INT-001 */}
-      <Card>
-        <CardHeader>
-          <div className="flex items-center gap-3">
-            <Printer className="h-5 w-5 text-primary" />
-            <div>
-              <CardTitle>Label Printers</CardTitle>
-              <CardDescription>Find compatible printers and supplies</CardDescription>
-            </div>
-          </div>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <p className="text-sm text-muted-foreground">
-            Browse recommended label printers from Brother, DYMO, and Rollo. Get setup guides, find
-            compatible label supplies, and access troubleshooting resources.
-          </p>
-
-          <Button variant="outline" className="w-full sm:w-auto min-h-[44px]" asChild>
-            <Link href="/hardware/printers" aria-label="Browse label printers">
-              <Printer className="h-4 w-4 mr-2" />
-              Printer Marketplace
             </Link>
           </Button>
         </CardContent>
@@ -879,335 +486,6 @@ export default function SettingsPage() {
         </DialogContent>
       </Dialog>
     </div>
-  );
-}
-
-/**
- * Security Section Component
- *
- * Handles biometric authentication settings:
- * - Enable/disable Face ID / Touch ID
- * - Session timeout configuration
- * - Destructive operation protection
- *
- * A1-004: Biometric authentication - Face ID / Touch ID for app access
- */
-function SecuritySection({ userId }: { userId?: string }) {
-  const {
-    isAvailable,
-    isEnrolled,
-    isEnabled,
-    settings,
-    isAuthenticating,
-    authError,
-    isLoading,
-    enableBiometric,
-    disableBiometric,
-    updateSessionTimeout,
-    updateDestructiveProtection,
-    getBiometryDisplayName,
-  } = useBiometric();
-
-  const [showEnableDialog, setShowEnableDialog] = useState(false);
-  const [showDisableDialog, setShowDisableDialog] = useState(false);
-  const [isUpdating, setIsUpdating] = useState(false);
-
-  const biometryName = getBiometryDisplayName();
-
-  // Handle enabling biometric
-  const handleEnable = async () => {
-    if (!userId) return;
-
-    const result = await enableBiometric(userId);
-    if (result.success) {
-      setShowEnableDialog(false);
-    }
-  };
-
-  // Handle disabling biometric
-  const handleDisable = async () => {
-    const success = await disableBiometric();
-    if (success) {
-      setShowDisableDialog(false);
-    }
-  };
-
-  // Handle session timeout change
-  const handleSessionTimeoutChange = async (value: string) => {
-    setIsUpdating(true);
-    await updateSessionTimeout(parseInt(value, 10));
-    setIsUpdating(false);
-  };
-
-  // Handle destructive protection toggle
-  const handleDestructiveToggle = async () => {
-    if (!settings) return;
-    setIsUpdating(true);
-    await updateDestructiveProtection(!settings.requireForDestructive);
-    setIsUpdating(false);
-  };
-
-  // Don't show section if biometric is not available
-  if (isLoading) {
-    return (
-      <Card>
-        <CardHeader>
-          <div className="flex items-center gap-3">
-            <Fingerprint className="h-5 w-5 text-primary" />
-            <div>
-              <CardTitle>Security</CardTitle>
-              <CardDescription>Loading security settings...</CardDescription>
-            </div>
-          </div>
-        </CardHeader>
-        <CardContent>
-          <div className="flex items-center justify-center p-4">
-            <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
-          </div>
-        </CardContent>
-      </Card>
-    );
-  }
-
-  return (
-    <>
-      <Card>
-        <CardHeader>
-          <div className="flex items-center gap-3">
-            <Fingerprint className="h-5 w-5 text-primary" />
-            <div>
-              <CardTitle>Security</CardTitle>
-              <CardDescription>Protect your app with biometric authentication</CardDescription>
-            </div>
-          </div>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          {/* Biometric availability */}
-          {!isAvailable ? (
-            <div className="flex items-start gap-3 p-3 bg-muted rounded-lg">
-              <Fingerprint className="h-5 w-5 text-muted-foreground shrink-0 mt-0.5" />
-              <div>
-                <p className="font-medium">Biometric not available</p>
-                <p className="text-sm text-muted-foreground mt-1">
-                  This device does not support Face ID, Touch ID, or fingerprint authentication. You
-                  can still use your password to access the app.
-                </p>
-              </div>
-            </div>
-          ) : !isEnrolled ? (
-            <div className="flex items-start gap-3 p-3 bg-amber-50 dark:bg-amber-950/30 rounded-lg border border-amber-200 dark:border-amber-900">
-              <AlertTriangle className="h-5 w-5 text-amber-500 shrink-0 mt-0.5" />
-              <div>
-                <p className="font-medium text-amber-800 dark:text-amber-200">
-                  {biometryName} not set up
-                </p>
-                <p className="text-sm text-amber-700 dark:text-amber-300 mt-1">
-                  Set up {biometryName} in your device settings to enable biometric login.
-                </p>
-              </div>
-            </div>
-          ) : (
-            <>
-              {/* Biometric toggle */}
-              <div className="flex items-center justify-between p-3 bg-muted rounded-lg">
-                <div className="flex items-center gap-3">
-                  <Fingerprint className="h-5 w-5 text-primary" />
-                  <div>
-                    <p className="font-medium">{biometryName}</p>
-                    <p className="text-sm text-muted-foreground">
-                      {isEnabled ? 'Enabled for app access' : 'Tap to enable'}
-                    </p>
-                  </div>
-                </div>
-                <Button
-                  variant={isEnabled ? 'outline' : 'default'}
-                  size="sm"
-                  onClick={() =>
-                    isEnabled ? setShowDisableDialog(true) : setShowEnableDialog(true)
-                  }
-                  disabled={isAuthenticating || !userId}
-                  className="min-h-[44px]"
-                  aria-label={isEnabled ? `Disable ${biometryName}` : `Enable ${biometryName}`}
-                >
-                  {isAuthenticating ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                  ) : isEnabled ? (
-                    'Disable'
-                  ) : (
-                    'Enable'
-                  )}
-                </Button>
-              </div>
-
-              {/* Additional settings when enabled */}
-              {isEnabled && settings && (
-                <>
-                  {/* Session timeout */}
-                  <div className="flex items-center justify-between p-3 bg-muted rounded-lg">
-                    <div className="flex items-center gap-3">
-                      <Clock className="h-5 w-5 text-primary" />
-                      <div>
-                        <p className="font-medium">Session timeout</p>
-                        <p className="text-sm text-muted-foreground">
-                          Re-authenticate after inactivity
-                        </p>
-                      </div>
-                    </div>
-                    <Select
-                      value={settings.sessionTimeoutMinutes.toString()}
-                      onValueChange={handleSessionTimeoutChange}
-                      disabled={isUpdating}
-                    >
-                      <SelectTrigger
-                        className="w-[130px] min-h-[44px]"
-                        aria-label="Session timeout duration"
-                      >
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="5">5 minutes</SelectItem>
-                        <SelectItem value="15">15 minutes</SelectItem>
-                        <SelectItem value="30">30 minutes</SelectItem>
-                        <SelectItem value="60">1 hour</SelectItem>
-                        <SelectItem value="1440">24 hours</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-
-                  {/* Destructive operations protection */}
-                  <div className="flex items-center justify-between p-3 bg-muted rounded-lg">
-                    <div className="flex items-center gap-3">
-                      <Lock className="h-5 w-5 text-primary" />
-                      <div>
-                        <p className="font-medium">Protect sensitive actions</p>
-                        <p className="text-sm text-muted-foreground">
-                          Require {biometryName} for delete and export
-                        </p>
-                      </div>
-                    </div>
-                    <Button
-                      variant={settings.requireForDestructive ? 'default' : 'outline'}
-                      size="sm"
-                      onClick={handleDestructiveToggle}
-                      disabled={isUpdating}
-                      className="min-h-[44px]"
-                      aria-label={
-                        settings.requireForDestructive
-                          ? 'Disable protection for sensitive actions'
-                          : 'Enable protection for sensitive actions'
-                      }
-                    >
-                      {isUpdating ? (
-                        <Loader2 className="h-4 w-4 animate-spin" />
-                      ) : settings.requireForDestructive ? (
-                        <>
-                          <Check className="h-4 w-4 mr-2" />
-                          On
-                        </>
-                      ) : (
-                        'Off'
-                      )}
-                    </Button>
-                  </div>
-                </>
-              )}
-
-              {/* Error display */}
-              {authError && (
-                <div
-                  className="p-3 bg-destructive/10 text-destructive text-sm rounded-lg"
-                  role="alert"
-                  aria-live="polite"
-                >
-                  {authError}
-                </div>
-              )}
-            </>
-          )}
-        </CardContent>
-      </Card>
-
-      {/* Enable Biometric Dialog */}
-      <Dialog open={showEnableDialog} onOpenChange={setShowEnableDialog}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Enable {biometryName}</DialogTitle>
-            <DialogDescription>
-              Use {biometryName} to quickly and securely unlock the app. You can still use your
-              password if needed.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="py-4">
-            <div className="flex items-center gap-3 p-3 bg-muted rounded-lg">
-              <Fingerprint className="h-8 w-8 text-primary" />
-              <div>
-                <p className="font-medium">Verify your identity</p>
-                <p className="text-sm text-muted-foreground">
-                  You&apos;ll need to authenticate with {biometryName} to enable this feature.
-                </p>
-              </div>
-            </div>
-          </div>
-          <DialogFooter className="gap-2 sm:gap-0">
-            <Button
-              variant="outline"
-              onClick={() => setShowEnableDialog(false)}
-              className="min-h-[44px]"
-            >
-              Cancel
-            </Button>
-            <Button
-              onClick={handleEnable}
-              disabled={isAuthenticating}
-              className="min-h-[44px]"
-              aria-label={`Enable ${biometryName}`}
-            >
-              {isAuthenticating ? (
-                <>
-                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                  Verifying...
-                </>
-              ) : (
-                <>
-                  <Fingerprint className="h-4 w-4 mr-2" />
-                  Enable {biometryName}
-                </>
-              )}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-
-      {/* Disable Biometric Dialog */}
-      <Dialog open={showDisableDialog} onOpenChange={setShowDisableDialog}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Disable {biometryName}?</DialogTitle>
-            <DialogDescription>
-              You&apos;ll no longer be able to unlock the app with {biometryName}. You can re-enable
-              it at any time.
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter className="gap-2 sm:gap-0">
-            <Button
-              variant="outline"
-              onClick={() => setShowDisableDialog(false)}
-              className="min-h-[44px]"
-            >
-              Cancel
-            </Button>
-            <Button
-              variant="destructive"
-              onClick={handleDisable}
-              className="min-h-[44px]"
-              aria-label={`Disable ${biometryName}`}
-            >
-              Disable
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-    </>
   );
 }
 

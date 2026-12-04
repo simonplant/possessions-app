@@ -44,7 +44,7 @@ function buildFilterConditions(
   return conditions;
 }
 
-// GET /api/export - Export inventory as CSV, JSON, or PDF
+// GET /api/export - Export inventory as CSV or JSON
 export const GET = withAuth(async (request, { userId }) => {
   const url = new URL(request.url);
   const format = url.searchParams.get('format') || 'csv';
@@ -125,37 +125,6 @@ export const GET = withAuth(async (request, { userId }) => {
         'Content-Disposition': `attachment; filename="inventory-${new Date().toISOString().split('T')[0]}.csv"`,
       },
     });
-  } else if (format === 'pdf') {
-    const pdfService = ServiceFactory.getInstance().getPDFReportService();
-
-    // Check if PDF can be generated (limit to 1000 items)
-    const validation = await pdfService.canGeneratePDF(userId, {
-      scope: scope as 'all' | 'location' | 'category',
-      locationId: locationId || undefined,
-      category: category || undefined,
-      dateFrom: dateFromStr,
-      dateTo: dateToStr,
-    });
-    if (!validation.canGenerate) {
-      return ApiError.badRequest(validation.reason || 'Unable to generate PDF');
-    }
-
-    // Generate PDF report
-    const pdfBuffer = await pdfService.generatePDF({
-      userId,
-      scope: scope as 'all' | 'location' | 'category',
-      locationId: locationId || undefined,
-      category: category || undefined,
-      dateFrom: dateFromStr,
-      dateTo: dateToStr,
-    });
-
-    return new NextResponse(pdfBuffer, {
-      headers: {
-        'Content-Type': 'application/pdf',
-        'Content-Disposition': `attachment; filename="inventory-report-${new Date().toISOString().split('T')[0]}.pdf"`,
-      },
-    });
   } else if (format === 'json') {
     // Fetch items with location relationships, applying filters
     const userItems = (await db.query.items.findMany({
@@ -224,7 +193,7 @@ export const GET = withAuth(async (request, { userId }) => {
     });
   }
 
-  return ApiError.badRequest('Invalid format. Supported: csv, json, pdf');
+  return ApiError.badRequest('Invalid format. Supported: csv, json');
 });
 
 // GET /api/export/count - Get item count for progress estimation

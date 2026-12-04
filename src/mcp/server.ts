@@ -10,8 +10,6 @@
  * - getItem: Get details of a specific item
  * - listByArea: List items in a location/area/container
  * - generateReport: Generate inventory summaries
- * - requestAdd: Request to add a new item (creates pending action)
- * - requestMove: Request to move an item (creates pending action)
  *
  * Usage:
  *   npm run mcp:server
@@ -36,7 +34,7 @@ import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { z } from 'zod';
 
 import { db } from '@/db/client';
-import { items, locations, areas, containers, pendingActions } from '@/db/schema';
+import { items, locations, areas, containers } from '@/db/schema';
 import { eq, and, desc, sql, gte } from 'drizzle-orm';
 import { logError, logWarning } from '@/lib/error-logger';
 
@@ -124,12 +122,9 @@ const server = new McpServer(
 This MCP server provides access to a personal inventory management system.
 
 You can search for items, get item details, list items by location, and generate reports.
-For modifications (adding or moving items), you can create pending actions that the user
-must confirm in the app before they are executed.
 
 The user has granted you read access to their inventory. Use the search and listing tools
-to help them find items and understand their inventory. For modifications, use requestAdd
-or requestMove to queue changes for user approval.
+to help them find items and understand their inventory.
     `.trim(),
   }
 );
@@ -800,225 +795,6 @@ server.registerTool(
       });
       return {
         content: [{ type: 'text' as const, text: `Error generating report: ${error}` }],
-        isError: true,
-      };
-    }
-  }
-);
-
-// ============================================================================
-// Tool: requestAdd
-// ============================================================================
-server.registerTool(
-  'requestAdd',
-  {
-    description:
-      'Request to add a new item to the inventory. Creates a pending action that the user must confirm in the app before the item is created.',
-    inputSchema: z.object({
-      name: z.string().describe('Name of the item to add'),
-      category: z.string().optional().describe('Category of the item'),
-      description: z.string().optional().describe('Description of the item'),
-      locationId: z.string().uuid().optional().describe('Location to place the item in'),
-      areaId: z
-        .string()
-        .uuid()
-        .optional()
-        .describe('Area within location to place the item'),
-      containerId: z.string().uuid().optional().describe('Container to place the item in'),
-      notes: z.string().optional().describe('Notes about the item'),
-      reason: z
-        .string()
-        .optional()
-        .describe('Reason for adding this item (shown to user)'),
-    }),
-  },
-  async (args) => {
-    // Rate limit check
-    if (!checkRateLimit('requestAdd')) {
-      return rateLimitResponse('requestAdd');
-    }
-
-    try {
-      const { name, category, description, locationId, areaId, containerId, notes, reason } =
-        args;
-
-      // Calculate expiration (24 hours from now)
-      const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
-
-      // Create pending action
-      const [action] = await db
-        .insert(pendingActions)
-        .values({
-          userId: userId!,
-          actionType: 'ADD_ITEM',
-          data: {
-            name,
-            category,
-            description,
-            locationId,
-            areaId,
-            containerId,
-            notes,
-          },
-          agentMessage:
-            reason ?? `Agent requested to add item: ${name}`,
-          expiresAt,
-        })
-        .returning();
-
-      return {
-        content: [
-          {
-            type: 'text' as const,
-            text: JSON.stringify(
-              {
-                success: true,
-                message: 'Pending action created. User must confirm in the app.',
-                pendingActionId: action.id,
-                expiresAt: action.expiresAt.toISOString(),
-                data: {
-                  name,
-                  category,
-                  locationId,
-                  areaId,
-                  containerId,
-                },
-              },
-              null,
-              2
-            ),
-          },
-        ],
-      };
-    } catch (error) {
-      logError(error, {
-        componentName: 'MCP Server',
-        userAction: 'requestAdd',
-        userId: userId!,
-        metadata: args,
-      });
-      return {
-        content: [
-          { type: 'text' as const, text: `Error creating pending action: ${error}` },
-        ],
-        isError: true,
-      };
-    }
-  }
-);
-
-// ============================================================================
-// Tool: requestMove
-// ============================================================================
-server.registerTool(
-  'requestMove',
-  {
-    description:
-      'Request to move an item to a different location. Creates a pending action that the user must confirm in the app before the item is moved.',
-    inputSchema: z.object({
-      itemId: z.string().uuid().describe('ID of the item to move'),
-      toLocationId: z.string().uuid().describe('Destination location ID'),
-      toAreaId: z.string().uuid().optional().describe('Destination area ID'),
-      toContainerId: z.string().uuid().optional().describe('Destination container ID'),
-      reason: z
-        .string()
-        .optional()
-        .describe('Reason for moving this item (shown to user)'),
-    }),
-  },
-  async (args) => {
-    // Rate limit check
-    if (!checkRateLimit('requestMove')) {
-      return rateLimitResponse('requestMove');
-    }
-
-    try {
-      const { itemId, toLocationId, toAreaId, toContainerId, reason } = args;
-
-      // Get the current item to verify it exists and capture current location
-      const [item] = await db
-        .select({
-          id: items.id,
-          name: items.name,
-          currentLocationId: items.currentLocationId,
-          currentAreaId: items.currentAreaId,
-          currentContainerId: items.currentContainerId,
-        })
-        .from(items)
-        .where(and(eq(items.id, itemId), eq(items.userId, userId!)))
-        .limit(1);
-
-      if (!item) {
-        return {
-          content: [
-            { type: 'text' as const, text: 'Item not found or not owned by user' },
-          ],
-          isError: true,
-        };
-      }
-
-      // Calculate expiration (24 hours from now)
-      const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
-
-      // Create pending action
-      const [action] = await db
-        .insert(pendingActions)
-        .values({
-          userId: userId!,
-          actionType: 'MOVE_ITEM',
-          data: {
-            itemId,
-            itemName: item.name,
-            fromLocationId: item.currentLocationId ?? undefined,
-            fromAreaId: item.currentAreaId ?? undefined,
-            fromContainerId: item.currentContainerId ?? undefined,
-            toLocationId,
-            toAreaId,
-            toContainerId,
-            reason,
-          },
-          agentMessage:
-            reason ?? `Agent requested to move item: ${item.name}`,
-          expiresAt,
-        })
-        .returning();
-
-      return {
-        content: [
-          {
-            type: 'text' as const,
-            text: JSON.stringify(
-              {
-                success: true,
-                message: 'Pending action created. User must confirm in the app.',
-                pendingActionId: action.id,
-                expiresAt: action.expiresAt.toISOString(),
-                data: {
-                  itemId,
-                  itemName: item.name,
-                  fromLocationId: item.currentLocationId,
-                  toLocationId,
-                  toAreaId,
-                  toContainerId,
-                },
-              },
-              null,
-              2
-            ),
-          },
-        ],
-      };
-    } catch (error) {
-      logError(error, {
-        componentName: 'MCP Server',
-        userAction: 'requestMove',
-        userId: userId!,
-        metadata: args,
-      });
-      return {
-        content: [
-          { type: 'text' as const, text: `Error creating pending action: ${error}` },
-        ],
         isError: true,
       };
     }

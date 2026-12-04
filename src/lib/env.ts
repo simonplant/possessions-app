@@ -11,12 +11,7 @@
 /**
  * Required environment variables - server will not start without these
  */
-const REQUIRED_SERVER_VARS = [
-  'DATABASE_URL',
-  'AUTH_SECRET',
-  'REDIS_URL',
-  'ANTHROPIC_API_KEY',
-] as const;
+const REQUIRED_SERVER_VARS = ['DATABASE_URL', 'AUTH_SECRET', 'ANTHROPIC_API_KEY'] as const;
 
 /**
  * Optional environment variables - app works without these
@@ -27,14 +22,7 @@ const OPTIONAL_SERVER_VARS = [
   'GOOGLE_CLIENT_SECRET',
   'APPLE_CLIENT_ID',
   'APPLE_CLIENT_SECRET',
-  'STRIPE_SECRET_KEY',
-  'STRIPE_WEBHOOK_SECRET',
   'SENTRY_DSN',
-  // Feature flags
-  'NEXT_PUBLIC_ENABLE_HISTORY',
-  'NEXT_PUBLIC_ENABLE_MOVES',
-  'NEXT_PUBLIC_ENABLE_VIDEO',
-  'NEXT_PUBLIC_OFFLINE_MODE',
 ] as const;
 
 type RequiredVar = (typeof REQUIRED_SERVER_VARS)[number];
@@ -47,7 +35,6 @@ export interface EnvConfig {
   // Required - server will not start without these
   DATABASE_URL: string;
   AUTH_SECRET: string;
-  REDIS_URL: string;
   ANTHROPIC_API_KEY: string;
 
   // Optional - app works without these
@@ -56,15 +43,7 @@ export interface EnvConfig {
   GOOGLE_CLIENT_SECRET?: string;
   APPLE_CLIENT_ID?: string;
   APPLE_CLIENT_SECRET?: string;
-  STRIPE_SECRET_KEY?: string;
-  STRIPE_WEBHOOK_SECRET?: string;
   SENTRY_DSN?: string;
-
-  // Feature flags
-  NEXT_PUBLIC_ENABLE_HISTORY?: string;
-  NEXT_PUBLIC_ENABLE_MOVES?: string;
-  NEXT_PUBLIC_ENABLE_VIDEO?: string;
-  NEXT_PUBLIC_OFFLINE_MODE?: string;
 }
 
 /**
@@ -134,7 +113,6 @@ export function validateEnv(): EnvConfig {
     return {
       DATABASE_URL: 'postgres://build:build@localhost:5432/build',
       AUTH_SECRET: 'build-secret',
-      REDIS_URL: 'redis://localhost:6379',
       ANTHROPIC_API_KEY: 'build-key',
       NEXT_PUBLIC_APP_URL: 'http://localhost:3000',
     };
@@ -170,7 +148,6 @@ export function validateEnv(): EnvConfig {
   const config: EnvConfig = {
     DATABASE_URL: process.env.DATABASE_URL!,
     AUTH_SECRET: process.env.AUTH_SECRET!,
-    REDIS_URL: process.env.REDIS_URL!,
     ANTHROPIC_API_KEY: process.env.ANTHROPIC_API_KEY!,
     NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000',
   };
@@ -253,9 +230,6 @@ export const env = {
   },
   get AUTH_SECRET() {
     return getEnv().AUTH_SECRET;
-  },
-  get REDIS_URL() {
-    return getEnv().REDIS_URL;
   },
   get ANTHROPIC_API_KEY() {
     return getEnv().ANTHROPIC_API_KEY;

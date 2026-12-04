@@ -6,7 +6,6 @@
  * - POST /api/items - Create item
  * - Authentication requirements
  * - Input validation
- * - Tier limit enforcement
  */
 
 import { NextRequest, NextResponse } from 'next/server';
@@ -30,15 +29,10 @@ const mockInventoryService = {
   createItem: jest.fn(),
 };
 
-const mockStripeService = {
-  checkTierLimit: jest.fn().mockResolvedValue({ allowed: true, limit: 100, tier: 'free' }),
-};
-
 jest.mock('@/lib/service-factory', () => ({
   ServiceFactory: {
     getInstance: jest.fn(() => ({
       getInventoryService: jest.fn(() => mockInventoryService),
-      getStripeService: jest.fn(() => mockStripeService),
     })),
   },
 }));
@@ -67,7 +61,6 @@ jest.mock('@/lib/api', () => ({
 describe('/api/items', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    mockStripeService.checkTierLimit.mockResolvedValue({ allowed: true, limit: 100, tier: 'free' });
   });
 
   describe('GET /api/items', () => {
@@ -169,32 +162,6 @@ describe('/api/items', () => {
       const { status, data } = await parseResponse<ApiResponse>(response);
       expect(status).toBe(400);
       expect(data.error).toBe('Invalid JSON body');
-    });
-
-    it('should enforce tier limits', async () => {
-      mockStripeService.checkTierLimit.mockResolvedValueOnce({
-        allowed: false,
-        limit: 10,
-        tier: 'free',
-      });
-      mockInventoryService.getUserItemCount.mockResolvedValueOnce(10);
-
-      const { POST } = await import('../route');
-      const request = createPostRequest('/api/items', {
-        name: 'Over Limit Item',
-      });
-      const response = await POST(request);
-
-      const { status, data } = await parseResponse<ApiResponse>(response);
-      expect(status).toBe(403);
-      expect(data.error).toBe('Item limit reached');
-      expect(data.code).toBe('TIER_LIMIT_REACHED');
-      expect(data.details).toEqual({
-        limitType: 'items',
-        currentCount: 10,
-        limit: 10,
-        tier: 'free',
-      });
     });
   });
 

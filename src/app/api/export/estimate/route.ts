@@ -60,7 +60,6 @@ export const GET = withAuth(async (request: NextRequest, { userId }) => {
 
   // Estimate file size based on format assumptions
   // CSV: ~500 bytes per item on average
-  // PDF: ~2KB per item (includes some image space)
   // JSON: ~800 bytes per item
   const avgBytesPerItem = 600; // Use middle estimate
   const estimatedBytes = itemCount * avgBytesPerItem;

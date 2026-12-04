@@ -41,18 +41,6 @@ const mockDb = {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
 } as any;
 
-// Mock Stripe
-jest.mock('stripe', () => {
-  return jest.fn().mockImplementation(() => ({
-    subscriptions: {
-      cancel: jest.fn().mockResolvedValue({}),
-    },
-    customers: {
-      del: jest.fn().mockResolvedValue({}),
-    },
-  }));
-});
-
 describe('AccountDeletionService', () => {
   let service: AccountDeletionService;
 
@@ -62,9 +50,6 @@ describe('AccountDeletionService', () => {
     mockFindMany.mockReset();
     mockDb.delete.mockClear();
     mockDb.select.mockClear();
-
-    // Reset environment variable
-    delete process.env.STRIPE_SECRET_KEY;
 
     service = new AccountDeletionService(mockDb);
   });
@@ -173,8 +158,6 @@ describe('AccountDeletionService', () => {
       mockFindFirst.mockResolvedValue({
         id: userId,
         email: 'test@example.com',
-        stripeCustomerId: null,
-        stripeSubscriptionId: null,
       });
 
       // Mock buildings query
@@ -199,8 +182,6 @@ describe('AccountDeletionService', () => {
       mockFindFirst.mockResolvedValue({
         id: userId,
         email: 'test@example.com',
-        stripeCustomerId: null,
-        stripeSubscriptionId: null,
       });
       mockFindMany.mockResolvedValue([]);
 
@@ -208,9 +189,6 @@ describe('AccountDeletionService', () => {
 
       expect(result.success).toBe(true);
       expect(result.deletedAt).toBeInstanceOf(Date);
-      expect(result.tablesCleared).toContain('moving_tasks');
-      expect(result.tablesCleared).toContain('moving_projects');
-      expect(result.tablesCleared).toContain('insurance_policies');
       expect(result.tablesCleared).toContain('containers');
       expect(result.tablesCleared).toContain('locations');
       expect(result.tablesCleared).toContain('areas');
@@ -223,8 +201,6 @@ describe('AccountDeletionService', () => {
       mockFindFirst.mockResolvedValue({
         id: userId,
         email: 'test@example.com',
-        stripeCustomerId: null,
-        stripeSubscriptionId: null,
       });
       mockFindMany.mockResolvedValue([{ id: locationId }]);
 
@@ -235,19 +211,10 @@ describe('AccountDeletionService', () => {
       expect(result.tablesCleared).toContain('locations');
     });
 
-    it('should handle deletion without Stripe configured', async () => {
-      const result = await service.deleteAllUserData(userId);
-
-      expect(result.success).toBe(true);
-      expect(result.stripeCustomerDeleted).toBe(false);
-    });
-
     it('should handle database errors gracefully', async () => {
       mockFindFirst.mockResolvedValue({
         id: userId,
         email: 'test@example.com',
-        stripeCustomerId: null,
-        stripeSubscriptionId: null,
       });
       mockDb.delete = jest.fn().mockReturnValue({
         where: jest.fn().mockRejectedValue(new Error('Database error')),
@@ -266,74 +233,10 @@ describe('AccountDeletionService', () => {
       // These tables are deleted by cascade on users.id
       expect(result.tablesCleared).toContain('items');
       expect(result.tablesCleared).toContain('item_history');
-      expect(result.tablesCleared).toContain('valuations');
-      expect(result.tablesCleared).toContain('projects');
-      expect(result.tablesCleared).toContain('project_items');
       expect(result.tablesCleared).toContain('accounts');
       expect(result.tablesCleared).toContain('sessions');
       expect(result.tablesCleared).toContain('search_index');
       expect(result.tablesCleared).toContain('undo_operations');
-    });
-  });
-
-  describe('deleteAllUserData with Stripe', () => {
-    const userId = 'user-123';
-
-    beforeEach(() => {
-      // Enable Stripe
-      process.env.STRIPE_SECRET_KEY = 'sk_test_123';
-
-      // Re-create service with Stripe enabled
-      service = new AccountDeletionService(mockDb);
-
-      // Default mock for user lookup with Stripe
-      mockFindFirst.mockResolvedValue({
-        id: userId,
-        email: 'test@example.com',
-        stripeCustomerId: 'cus_123',
-        stripeSubscriptionId: 'sub_123',
-      });
-
-      mockFindMany.mockResolvedValue([]);
-
-      // Mock delete chain
-      mockDb.delete = jest.fn().mockReturnValue({
-        where: jest.fn().mockResolvedValue(undefined),
-      });
-    });
-
-    afterEach(() => {
-      delete process.env.STRIPE_SECRET_KEY;
-    });
-
-    it('should cancel Stripe subscription and delete customer', async () => {
-      const result = await service.deleteAllUserData(userId);
-
-      expect(result.success).toBe(true);
-      expect(result.stripeCustomerDeleted).toBe(true);
-      expect(result.tablesCleared).toContain('stripe_customer');
-    });
-
-    it('should continue deletion even if Stripe fails', async () => {
-      // Mock Stripe to throw error by re-mocking
-      jest.doMock('stripe', () => {
-        return jest.fn().mockImplementation(() => ({
-          subscriptions: {
-            cancel: jest.fn().mockRejectedValue(new Error('Stripe error')),
-          },
-          customers: {
-            del: jest.fn().mockRejectedValue(new Error('Stripe error')),
-          },
-        }));
-      });
-
-      // Re-create service with new Stripe mock
-      service = new AccountDeletionService(mockDb);
-
-      const result = await service.deleteAllUserData(userId);
-
-      // Should still succeed (Stripe error is logged but doesn't block deletion)
-      expect(result.success).toBe(true);
     });
   });
 });
@@ -381,8 +284,6 @@ describe('AccountDeletionService - Acceptance Criteria', () => {
       mockFindFirst.mockResolvedValue({
         id: 'user-123',
         email: 'test@example.com',
-        stripeCustomerId: null,
-        stripeSubscriptionId: null,
       });
       mockFindMany.mockResolvedValue([]);
       mockDb.delete = jest.fn().mockReturnValue({
@@ -401,8 +302,6 @@ describe('AccountDeletionService - Acceptance Criteria', () => {
       mockFindFirst.mockResolvedValue({
         id: 'user-123',
         email: 'test@example.com',
-        stripeCustomerId: null,
-        stripeSubscriptionId: null,
       });
       mockFindMany.mockResolvedValue([]);
       mockDb.delete = jest.fn().mockReturnValue({

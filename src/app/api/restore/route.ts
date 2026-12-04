@@ -47,10 +47,7 @@ export const POST = withAuth(async (request: NextRequest, { userId }) => {
           containers: backupData.containers?.length ?? 0,
           items: backupData.items?.length ?? 0,
           itemHistory: backupData.itemHistory?.length ?? 0,
-          valuations: backupData.valuations?.length ?? 0,
-          insurancePolicies: backupData.insurancePolicies?.length ?? 0,
           documents: backupData.documents?.length ?? 0,
-          movingProjects: backupData.movingProjects?.length ?? 0,
         },
       },
     });
@@ -98,10 +95,7 @@ export const PUT = withAuth(async (request: NextRequest, { userId }) => {
     const restoreOptions: RestoreOptions = {
       mergeStrategy: options?.mergeStrategy ?? 'skip_existing',
       restoreHistory: options?.restoreHistory ?? true,
-      restoreValuations: options?.restoreValuations ?? true,
-      restoreInsurance: options?.restoreInsurance ?? true,
       restoreDocuments: options?.restoreDocuments ?? true,
-      restoreMovingProjects: options?.restoreMovingProjects ?? true,
     };
 
     // Execute restore

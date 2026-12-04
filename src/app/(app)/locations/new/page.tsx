@@ -1,42 +1,14 @@
 'use client';
 import { logError } from '@/lib/error-logger';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
-import {
-  getActiveSession,
-  markStepStart,
-  markStepComplete,
-  logDropOff,
-} from '@/lib/onboarding-performance';
 
 export default function NewLocationPage() {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
-  const [isOnboarding, setIsOnboarding] = useState(false);
-
-  // ONBOARD-001: Track location creation step
-  useEffect(() => {
-    const session = getActiveSession();
-    if (session) {
-      setIsOnboarding(true);
-      markStepStart('location_started');
-    }
-
-    // Track if user navigates away during onboarding
-    const handleBeforeUnload = () => {
-      if (getActiveSession()) {
-        logDropOff('location_abandoned');
-      }
-    };
-
-    window.addEventListener('beforeunload', handleBeforeUnload);
-    return () => {
-      window.removeEventListener('beforeunload', handleBeforeUnload);
-    };
-  }, []);
 
   const [formData, setFormData] = useState({
     name: '',
@@ -77,13 +49,6 @@ export default function NewLocationPage() {
       }
 
       const { data } = await response.json();
-
-      // ONBOARD-001: Mark location creation complete
-      if (isOnboarding) {
-        markStepComplete('location_started');
-        markStepStart('location_created');
-        markStepComplete('location_created');
-      }
 
       router.push(`/locations/${data.id}`);
     } catch (err) {

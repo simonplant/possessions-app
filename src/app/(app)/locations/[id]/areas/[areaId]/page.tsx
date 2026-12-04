@@ -4,8 +4,7 @@ import { logError } from '@/lib/error-logger';
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
-import { Package, Box, ArrowLeft, ChevronRight, Home, Activity } from 'lucide-react';
-import { getScoreColor, getScoreLabel } from '@/components/DataCurrencyScoreCard';
+import { Package, Box, ArrowLeft, ChevronRight, Home } from 'lucide-react';
 
 type Item = {
   id: string;
@@ -37,14 +36,6 @@ type Area = {
   containers?: Container[];
 };
 
-type DataQualityScore = {
-  score: number;
-  totalItems: number;
-  verifiedRecently: number;
-  staleItems: number;
-  unknownItems: number;
-};
-
 const ITEMS_PER_PAGE = 20;
 
 export default function AreaDetailPage() {
@@ -52,7 +43,6 @@ export default function AreaDetailPage() {
   const [area, setArea] = useState<Area | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [dataQualityScore, setDataQualityScore] = useState<DataQualityScore | null>(null);
 
   // Infinite scroll state
   const [displayedItems, setDisplayedItems] = useState<Item[]>([]);
@@ -90,24 +80,9 @@ export default function AreaDetailPage() {
     }
   }, [params.areaId]);
 
-  // Load data quality score for this area (CURRENCY-001)
-  const loadDataQualityScore = useCallback(async () => {
-    try {
-      const response = await fetch(`/api/areas/${params.areaId}/data-quality`);
-      if (response.ok) {
-        const data = await response.json();
-        setDataQualityScore(data.data);
-      }
-    } catch (err) {
-      // Non-critical - silently fail if data quality score cannot be loaded
-      logError(err, { route: '/locations/[id]/areas/[areaId]/data-quality' });
-    }
-  }, [params.areaId]);
-
   useEffect(() => {
     loadArea();
-    loadDataQualityScore();
-  }, [loadArea, loadDataQualityScore]);
+  }, [loadArea]);
 
   // Infinite scroll - load more items
   const loadMore = useCallback(() => {
@@ -273,25 +248,6 @@ export default function AreaDetailPage() {
                 {itemCount + totalItemsInContainers}
               </div>
             </div>
-            {/* Data Currency Score (CURRENCY-001) */}
-            {dataQualityScore && dataQualityScore.totalItems > 0 && (
-              <Link
-                href="/analytics/data-quality"
-                className="bg-muted rounded-lg p-4 hover:bg-muted transition-colors"
-                aria-label={`Data freshness score: ${dataQualityScore.score}. ${getScoreLabel(dataQualityScore.score)}. View data quality details`}
-              >
-                <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                  <Activity className="w-4 h-4" aria-hidden="true" />
-                  <span>Freshness</span>
-                </div>
-                <div className={`text-2xl font-bold mt-1 ${getScoreColor(dataQualityScore.score)}`}>
-                  {dataQualityScore.score}
-                </div>
-                <div className={`text-xs mt-1 ${getScoreColor(dataQualityScore.score)}`}>
-                  {getScoreLabel(dataQualityScore.score)}
-                </div>
-              </Link>
-            )}
           </div>
         </div>
       </div>
