@@ -132,7 +132,6 @@ describe('/api/auth/delete-account', () => {
         success: true,
         deletedAt: new Date(),
         tablesCleared: ['items', 'buildings', 'users'],
-        stripeCustomerDeleted: false,
       };
       expect(result.success).toBe(true);
       expect(result.tablesCleared.length).toBeGreaterThan(0);
@@ -143,22 +142,10 @@ describe('/api/auth/delete-account', () => {
         success: false,
         deletedAt: new Date(),
         tablesCleared: [],
-        stripeCustomerDeleted: false,
         error: 'User not found',
       };
       expect(result.success).toBe(false);
       expect(result.error).toBe('User not found');
-    });
-
-    it('tracks Stripe customer deletion', () => {
-      const result: DeletionResult = {
-        success: true,
-        deletedAt: new Date(),
-        tablesCleared: ['items', 'stripe_customer', 'users'],
-        stripeCustomerDeleted: true,
-      };
-      expect(result.stripeCustomerDeleted).toBe(true);
-      expect(result.tablesCleared).toContain('stripe_customer');
     });
   });
 
@@ -224,7 +211,6 @@ describe('/api/auth/delete-account', () => {
         actor: 'test@example.com',
         timestamp: new Date().toISOString(),
         tablesCleared: ['items', 'buildings', 'users'],
-        stripeCustomerDeleted: false,
       };
       expect(logEntry.tablesCleared.length).toBeGreaterThan(0);
     });

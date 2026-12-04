@@ -5,7 +5,6 @@
  * Supports both local development (filesystem) and production (cloud storage).
  *
  * Features:
- * - Background upload via BullMQ queue
  * - Thumbnail generation using sharp
  * - Exponential backoff retry on failures
  * - CDN URL generation for fast delivery

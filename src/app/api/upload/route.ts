@@ -1,7 +1,6 @@
 import { NextResponse } from 'next/server';
 import { withAuth, ApiError } from '@/lib/api';
 import { getPhotoService } from '@/services/photo';
-import { photoQueue } from '@/lib/queue/queues';
 import { logWarning } from '@/lib/error-logger';
 import { getStorageProvider } from '@/lib/storage';
 
@@ -10,21 +9,9 @@ const ALLOWED_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'im
 const MAX_SIZE_BYTES = 10 * 1024 * 1024; // 10MB
 
 /**
- * POST /api/upload - Upload an image file
- *
- * Supports two modes:
- * - Synchronous (default): Immediately saves file and returns URL
- * - Background (async=true): Queues upload for background processing with thumbnail generation
- *
- * Query params:
- * - async: boolean - If true, queues upload for background processing
- * - itemId: string - Optional item ID to associate the photo with
+ * POST /api/upload - Upload an image file; saves it with a thumbnail and returns the URLs
  */
-export const POST = withAuth(async (request, { userId }) => {
-  const url = new URL(request.url);
-  const asyncMode = url.searchParams.get('async') === 'true';
-  const itemId = url.searchParams.get('itemId') || undefined;
-
+export const POST = withAuth(async (request) => {
   const formData = await request.formData();
   const file = formData.get('file') as File;
 
@@ -65,36 +52,6 @@ export const POST = withAuth(async (request, { userId }) => {
   // Get file bytes
   const bytes = await file.arrayBuffer();
   const buffer = Buffer.from(bytes);
-
-  if (asyncMode) {
-    // Queue for background processing
-    const base64Data = buffer.toString('base64');
-
-    const job = await photoQueue.add('upload', {
-      photoId,
-      userId,
-      itemId,
-      imageData: base64Data,
-      mimeType: file.type,
-      originalFileName: file.name,
-    });
-
-    // Return job info immediately - photo will be processed in background
-    const urls = photoService.generateUrls(photoId, extension);
-
-    return NextResponse.json({
-      data: {
-        jobId: job.id,
-        photoId,
-        status: 'queued',
-        urls: {
-          original: urls.originalUrl,
-          thumbnail: urls.thumbnailUrl.replace(`.${extension}`, '.jpg'),
-        },
-      },
-      message: 'Photo queued for upload. Check /api/upload/status/:jobId for progress.',
-    });
-  }
 
   // Synchronous upload using storage provider
   const storage = await getStorageProvider();

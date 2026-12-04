@@ -8,7 +8,6 @@
  */
 
 import { InventoryService } from '@/services/inventory';
-import { MovingService } from '@/services/moving';
 import { HistoryService } from '@/services/history';
 import {
   getTestDb,
@@ -21,14 +20,12 @@ import type { Database } from '@/db/client';
 describe('End-to-End Workflow Integration Tests', () => {
   let db: Database;
   let inventoryService: InventoryService;
-  let movingService: MovingService;
   let historyService: HistoryService;
   let testUserId: string;
 
   beforeAll(() => {
     db = getTestDb();
     inventoryService = new InventoryService(db);
-    movingService = new MovingService(db);
     historyService = new HistoryService(db);
   });
 
@@ -357,116 +354,6 @@ describe('End-to-End Workflow Integration Tests', () => {
 
       const stateChanges = speakerHistory.filter((h) => h.eventType === 'state_changed');
       expect(stateChanges.some((h) => h.newState === 'ACTIVE')).toBe(true);
-    });
-  });
-
-  // =============================================================================
-  // Workflow 3: Moving Project Workflow
-  // =============================================================================
-  describe('Workflow 3: Moving Project Workflow', () => {
-    it('should complete moving project workflow: create -> tasks -> complete', async () => {
-      // Setup: Create source and destination locations
-      const sourceLocation = await inventoryService.createLocation({
-        userId: testUserId,
-        name: 'Old Apartment',
-        type: 'home',
-        address: '100 Old St',
-      });
-
-      const destLocation = await inventoryService.createLocation({
-        userId: testUserId,
-        name: 'New House',
-        type: 'home',
-        address: '200 New Ave',
-      });
-
-      // Step 1: Create moving project with default tasks
-      const project = await movingService.createProjectWithDefaultTasks({
-        userId: testUserId,
-        name: 'Move to New House',
-        description: 'Moving from apartment to house',
-        fromLocationId: sourceLocation.id,
-        toLocationId: destLocation.id,
-        moveDate: '2026-02-01',
-      });
-
-      expect(project).toBeDefined();
-      expect(project.name).toBe('Move to New House');
-      expect(project.status).toBe('planning');
-
-      // Verify default tasks were created
-      const tasks = await movingService.getProjectTasks(project.id);
-      expect(tasks.length).toBeGreaterThan(0);
-
-      // Step 2: Update project status as work progresses
-      await movingService.updateProjectStatus(project.id, 'packing');
-      let updatedProject = await movingService.getProject(project.id);
-      expect(updatedProject?.status).toBe('packing');
-
-      // Step 3: Complete some tasks
-      const packingTasks = tasks.filter((t) => t.category === 'packing');
-      for (const task of packingTasks.slice(0, 2)) {
-        await movingService.completeTask(task.id, testUserId);
-      }
-
-      // Verify task completion
-      const completedTask = await movingService.getTask(packingTasks[0].id);
-      expect(completedTask?.isCompleted).toBe(true);
-      expect(completedTask?.completedBy).toBe(testUserId);
-      expect(completedTask?.completedAt).toBeDefined();
-
-      // Step 4: Check project progress
-      const progress = await movingService.getProjectProgress(project.id);
-      expect(progress).toBeGreaterThan(0);
-
-      // Step 5: Complete all tasks and mark project as completed
-      for (const task of tasks) {
-        if (!task.isCompleted) {
-          await movingService.completeTask(task.id, testUserId);
-        }
-      }
-
-      const finalProgress = await movingService.getProjectProgress(project.id);
-      expect(finalProgress).toBe(100);
-
-      await movingService.updateProjectStatus(project.id, 'completed');
-      updatedProject = await movingService.getProject(project.id);
-      expect(updatedProject?.status).toBe('completed');
-
-      // Step 6: Archive completed project
-      await movingService.archiveProject(project.id);
-      const archivedProject = await movingService.getProject(project.id);
-      expect(archivedProject?.isArchived).toBe(true);
-    });
-
-    it('should handle task uncomplete for error correction', async () => {
-      // Setup: Create project with tasks
-      const location = await inventoryService.createLocation({
-        userId: testUserId,
-        name: 'Test Location',
-        type: 'home',
-      });
-
-      const project = await movingService.createProjectWithDefaultTasks({
-        userId: testUserId,
-        name: 'Test Move',
-        fromLocationId: location.id,
-      });
-
-      const tasks = await movingService.getProjectTasks(project.id);
-      const task = tasks[0];
-
-      // Complete task
-      await movingService.completeTask(task.id, testUserId);
-      let updatedTask = await movingService.getTask(task.id);
-      expect(updatedTask?.isCompleted).toBe(true);
-
-      // Undo completion (error recovery)
-      await movingService.uncompleteTask(task.id);
-      updatedTask = await movingService.getTask(task.id);
-      expect(updatedTask?.isCompleted).toBe(false);
-      expect(updatedTask?.completedAt).toBeNull();
-      expect(updatedTask?.completedBy).toBeNull();
     });
   });
 

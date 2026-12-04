@@ -6,7 +6,6 @@ import Link from 'next/link';
 import {
   ArrowLeft,
   FileDown,
-  FileText,
   FileJson,
   FileSpreadsheet,
   Loader2,
@@ -34,12 +33,12 @@ import {
  * K2-002: Export options screen - Choose format and scope
  *
  * Enables users to customize their export experience by choosing:
- * - Format: CSV, PDF, or JSON
+ * - Format: CSV or JSON
  * - Scope: All items, by location, or by category
  * - Date range: Filter by creation date
  */
 
-type ExportFormat = 'csv' | 'pdf' | 'json';
+type ExportFormat = 'csv' | 'json';
 type ExportScope = 'all' | 'location' | 'category';
 
 interface Location {
@@ -204,14 +203,12 @@ export default function ExportOptionsPage() {
   // Format icons
   const formatIcons: Record<ExportFormat, React.ReactNode> = {
     csv: <FileSpreadsheet className="h-5 w-5" />,
-    pdf: <FileText className="h-5 w-5" />,
     json: <FileJson className="h-5 w-5" />,
   };
 
   // Format descriptions
   const formatDescriptions: Record<ExportFormat, string> = {
     csv: 'Spreadsheet format, opens in Excel, Google Sheets, Numbers',
-    pdf: 'Printable report with photos, organized by location',
     json: 'Full data backup for developers or data migration',
   };
 
@@ -269,7 +266,7 @@ export default function ExportOptionsPage() {
             role="radiogroup"
             aria-label="Export format selection"
           >
-            {(['csv', 'pdf', 'json'] as const).map((f) => (
+            {(['csv', 'json'] as const).map((f) => (
               <button
                 key={f}
                 type="button"
@@ -481,17 +478,6 @@ export default function ExportOptionsPage() {
             </div>
           ) : (
             <p className="text-sm text-muted-foreground">Unable to estimate export size</p>
-          )}
-
-          {format === 'pdf' && estimate && estimate.itemCount > 1000 && (
-            <div
-              className="mt-4 p-3 bg-amber-50 dark:bg-amber-950/30 rounded-lg border border-amber-200 dark:border-amber-900"
-              role="alert"
-            >
-              <p className="text-sm text-amber-800 dark:text-amber-200">
-                PDF exports are limited to 1,000 items. Consider using CSV for larger exports.
-              </p>
-            </div>
           )}
         </CardContent>
       </Card>

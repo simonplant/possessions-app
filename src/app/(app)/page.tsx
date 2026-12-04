@@ -1,30 +1,16 @@
 import { auth } from '@/lib/auth/config';
 import { db } from '@/db/client';
-import { items, locations, users, ItemState } from '@/db/schema';
-import { eq, count, and, lt, sql } from 'drizzle-orm';
-import { RecentItemsService } from '@/services/recent-items';
-import { PendingActionService } from '@/services/pending-action';
-import { DataCurrencyService } from '@/services/data-currency';
-import { MovingService } from '@/services/moving';
-import { buildMoveReminderPrompt } from '@/lib/move-reminder';
+import { items, locations, ItemState } from '@/db/schema';
+import { eq, count, and, lt, sql, desc } from 'drizzle-orm';
 import Link from 'next/link';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Package, DollarSign, Home, Archive, Camera, ArrowRight } from 'lucide-react';
-import { PendingActionsNotification } from '@/components/PendingActionsNotification';
-import { OnboardingDashboardTracker } from '@/components/OnboardingDashboardTracker';
-import { OnboardingWizardWrapper } from '@/components/OnboardingWizardWrapper';
-import { DataCurrencyScoreCard } from '@/components/DataCurrencyScoreCard';
 import { DraftsAttentionCard } from '@/components/DraftsAttentionCard';
-import { MoveRemindersSection } from '@/components/MoveRemindersSection';
-import { ActiveMoveCard } from '@/components/ActiveMoveCard';
 import { QuickAddWrapper } from '@/components/QuickAddWrapper';
-import { SmartAlertsCard } from '@/components/SmartAlertsCard';
 import { AddItemButton } from '@/components/AddItemButton';
 import { QuickAddButtonInline } from '@/components/QuickAddButtonInline';
-import { NewUserWelcome } from '@/components/NewUserWelcome';
-import { FirstItemCaptureCard } from '@/components/FirstItemCaptureCard';
 import { DashboardInsights } from '@/components/DashboardInsights';
 import { MobileQuickActions } from '@/components/MobileQuickActions';
 
@@ -114,61 +100,12 @@ export default async function Dashboard() {
     .sort((a, b) => b[1] - a[1])
     .slice(0, 5);
 
-  // Get recent items using the RecentItemsService (DATA-009)
-  // Returns items sorted by last access time (viewed, edited, or added)
-  const recentItemsService = new RecentItemsService(db);
-  const recentItems = await recentItemsService.getRecentItems(userId, {
+  // Recently updated items
+  const recentItems = await db.query.items.findMany({
+    where: eq(items.userId, userId),
+    orderBy: [desc(items.updatedAt)],
     limit: 5,
-    includeViewed: true,
-    includeAdded: true,
   });
-
-  // Get pending actions from AI agents (INT-004)
-  const pendingActionService = new PendingActionService(db);
-  await pendingActionService.expirePendingActions(); // Expire any past-due actions
-  const pendingActions = await pendingActionService.getPending(userId);
-
-  // Get data currency score (CURRENCY-001)
-  const dataCurrencyService = new DataCurrencyService(db);
-  const dataCurrencyScore = await dataCurrencyService.getDataQualityScore(userId);
-
-  // Get move reminders (PROMPT-001)
-  const movingService = new MovingService(db);
-  const projectsNeedingReminders = await movingService.getProjectsNeedingReminders(userId);
-  const moveReminders = projectsNeedingReminders
-    .map((project) => {
-      if (!project.moveDate) return null;
-      const prompt = buildMoveReminderPrompt(project.moveDate);
-      if (!prompt) return null;
-      return {
-        projectId: project.id,
-        projectName: project.name,
-        prompt,
-      };
-    })
-    .filter((r): r is NonNullable<typeof r> => r !== null)
-    .sort((a, b) => a.prompt.daysUntilMove - b.prompt.daysUntilMove);
-
-  // Get active moving projects for homepage display (F1-001)
-  const activeProjects = await movingService.getActiveProjects(userId);
-  const activeMoves = await Promise.all(
-    activeProjects
-      .filter((p) => p.status !== 'completed' && p.status !== 'cancelled')
-      .slice(0, 2) // Show max 2 on homepage
-      .map(async (project) => ({
-        id: project.id,
-        name: project.name,
-        status: project.status,
-        moveDate: project.moveDate ?? undefined,
-        fromLocation: project.fromLocation
-          ? { id: project.fromLocation.id, name: project.fromLocation.name }
-          : undefined,
-        toLocation: project.toLocation
-          ? { id: project.toLocation.id, name: project.toLocation.name }
-          : undefined,
-        progress: await movingService.getProjectProgress(project.id),
-      }))
-  );
 
   // Helper function for recent items badge styling
   const getStateBadge = (state: string) => {
@@ -183,17 +120,6 @@ export default async function Dashboard() {
     return variants[state] || 'outline';
   };
 
-  // UX-001: Check if user has completed onboarding
-  const [user] = await db
-    .select({ onboardingCompletedAt: users.onboardingCompletedAt })
-    .from(users)
-    .where(eq(users.id, userId));
-
-  const hasCompletedOnboardingDb = !!user?.onboardingCompletedAt;
-
-  // ONBOARD-001: Track if this is a new user (no items and no locations = likely onboarding)
-  const isNewUser = itemsCount.count === 0 && locationsCount.count === 0;
-
   // UX-003: Data for progressive disclosure insights component
   const insightsData = {
     itemCount: itemsCount.count,
@@ -205,17 +131,7 @@ export default async function Dashboard() {
   };
 
   return (
-    <>
-      {/* UX-001: Show guided onboarding wizard for new users */}
-      <OnboardingWizardWrapper
-        isNewUser={isNewUser}
-        hasCompletedOnboardingDb={hasCompletedOnboardingDb}
-      />
-
-      <div className="space-y-8">
-        {/* ONBOARD-001: Track dashboard load for onboarding timing */}
-        <OnboardingDashboardTracker isNewUser={isNewUser} />
-
+    <div className="space-y-8">
       {/* Header */}
       <div>
         <h1 className="page-title">Dashboard</h1>
@@ -224,39 +140,8 @@ export default async function Dashboard() {
         </p>
       </div>
 
-      {/* Pending Actions from AI Agents (INT-004) */}
-      {pendingActions.length > 0 && (
-        <PendingActionsNotification
-          initialActions={pendingActions.map((a) => ({
-            id: a.id,
-            actionType: a.actionType as 'ADD_ITEM' | 'MOVE_ITEM',
-            status: a.status as 'PENDING' | 'CONFIRMED' | 'REJECTED' | 'EXPIRED',
-            data: a.data as {
-              name?: string;
-              itemName?: string;
-              category?: string;
-              toLocationId?: string;
-              reason?: string;
-            },
-            agentMessage: a.agentMessage,
-            createdAt: a.createdAt.toISOString(),
-            expiresAt: a.expiresAt.toISOString(),
-          }))}
-          maxDisplay={3}
-        />
-      )}
-
       {/* DRAFT-002: Drafts Attention Card */}
       <DraftsAttentionCard draftCount={draftCount.count} oldDraftCount={oldDraftCount.count} />
-
-      {/* PROMPT-001: Move Date Reminder Prompts */}
-      <MoveRemindersSection initialReminders={moveReminders} />
-
-      {/* AI-ASSIST-001: Smart AI Alerts */}
-      <SmartAlertsCard maxDisplay={3} />
-
-      {/* F1-001: Active Moving Projects */}
-      <ActiveMoveCard moves={activeMoves} />
 
       {/* Stats Section */}
       <section aria-label="Inventory statistics" className="space-y-4">
@@ -268,12 +153,15 @@ export default async function Dashboard() {
           <CardContent className="pt-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-muted-foreground mb-1">Total Portfolio Value</p>
+                <p className="text-sm font-medium text-muted-foreground mb-1">
+                  Total Portfolio Value
+                </p>
                 <div className="text-4xl sm:text-5xl font-bold text-primary tracking-tight">
                   ${totalValue.toLocaleString()}
                 </div>
                 <p className="text-sm text-muted-foreground mt-2">
-                  {itemsCount.count} items across {locationsCount.count} location{locationsCount.count !== 1 ? 's' : ''}
+                  {itemsCount.count} items across {locationsCount.count} location
+                  {locationsCount.count !== 1 ? 's' : ''}
                 </p>
               </div>
               <div className="hidden sm:flex h-16 w-16 rounded-2xl bg-primary/10 items-center justify-center">
@@ -341,15 +229,6 @@ export default async function Dashboard() {
               </CardContent>
             </Card>
           </Link>
-
-          {/* Data Currency Score (CURRENCY-001) */}
-          <DataCurrencyScoreCard
-            score={dataCurrencyScore.score}
-            totalItems={dataCurrencyScore.totalItems}
-            staleItems={dataCurrencyScore.staleItems}
-            verifiedRecently={dataCurrencyScore.verifiedRecently}
-            compact
-          />
         </div>
       </section>
 
@@ -440,15 +319,8 @@ export default async function Dashboard() {
         </Card>
       )}
 
-      {/* AI-ONBOARD-001: New user welcome with conversational onboarding */}
-      {itemsCount.count === 0 && locationsCount.count === 0 && <NewUserWelcome />}
-
-      {/* UX-024: First item capture - shown when user has location but no items */}
-      {itemsCount.count === 0 && locationsCount.count > 0 && <FirstItemCaptureCard />}
-
       {/* UX-002: Quick Add floating action button - photo + name, AI fills rest */}
       <QuickAddWrapper />
-      </div>
-    </>
+    </div>
   );
 }

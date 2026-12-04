@@ -1,7 +1,6 @@
 import { NextResponse } from 'next/server';
 import { sql } from 'drizzle-orm';
 import { db } from '@/db/client';
-import Redis from 'ioredis';
 import { auth } from '@/lib/auth/config';
 
 interface HealthCheck {
@@ -13,7 +12,7 @@ interface HealthCheck {
 
 // Public response - minimal info for monitoring
 interface PublicHealthResponse {
-  status: 'healthy' | 'degraded' | 'unhealthy';
+  status: 'healthy' | 'unhealthy';
   timestamp: string;
 }
 
@@ -45,65 +44,13 @@ async function checkDatabase(): Promise<HealthCheck> {
   }
 }
 
-async function checkRedis(): Promise<HealthCheck> {
-  const start = Date.now();
-
-  // Skip Redis check if REDIS_URL not configured
-  if (!process.env.REDIS_URL) {
-    return {
-      name: 'redis',
-      status: 'unhealthy',
-      error: 'REDIS_URL not configured',
-    };
-  }
-
-  const redis = new Redis(process.env.REDIS_URL, {
-    connectTimeout: 5000,
-    lazyConnect: true,
-  });
-
-  try {
-    await redis.connect();
-    await redis.ping();
-    await redis.quit();
-    return {
-      name: 'redis',
-      status: 'healthy',
-      latencyMs: Date.now() - start,
-    };
-  } catch (error) {
-    try {
-      await redis.quit();
-    } catch {
-      // Ignore cleanup errors
-    }
-    return {
-      name: 'redis',
-      status: 'unhealthy',
-      latencyMs: Date.now() - start,
-      error: error instanceof Error ? error.message : 'Unknown error',
-    };
-  }
-}
-
 export async function GET() {
-  const checks = await Promise.all([checkDatabase(), checkRedis()]);
-
-  const unhealthyCount = checks.filter((c) => c.status === 'unhealthy').length;
-
-  let status: 'healthy' | 'degraded' | 'unhealthy';
-  if (unhealthyCount === 0) {
-    status = 'healthy';
-  } else if (unhealthyCount < checks.length) {
-    status = 'degraded';
-  } else {
-    status = 'unhealthy';
-  }
-
+  const checks = [await checkDatabase()];
+  const status: 'healthy' | 'unhealthy' = checks.every((c) => c.status === 'healthy')
+    ? 'healthy'
+    : 'unhealthy';
   const timestamp = new Date().toISOString();
-
-  // Return 200 for healthy/degraded, 503 only if all checks fail
-  const httpStatus = status === 'unhealthy' ? 503 : 200;
+  const httpStatus = status === 'healthy' ? 200 : 503;
 
   // Check if user is authenticated - detailed info only for authenticated users
   let session = null;

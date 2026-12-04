@@ -1,8 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { Geist, Geist_Mono, DM_Serif_Display } from 'next/font/google';
 import './globals.css';
-import { ServiceWorkerRegistration } from '@/components/ServiceWorkerRegistration';
-import { LocalModeProvider } from '@/contexts/LocalModeContext';
 import { ReducedMotionProvider } from '@/contexts/ReducedMotionContext';
 import { UserPreferencesProvider } from '@/contexts/UserPreferencesContext';
 import { FontSizeProvider } from '@/contexts/FontSizeContext';
@@ -60,10 +58,7 @@ export default function RootLayout({
         <ReducedMotionProvider>
           <FontSizeProvider>
             <UserPreferencesProvider>
-              <LocalModeProvider>
-                {children}
-                <ServiceWorkerRegistration />
-              </LocalModeProvider>
+              {children}
             </UserPreferencesProvider>
           </FontSizeProvider>
         </ReducedMotionProvider>

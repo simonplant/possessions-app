@@ -1,5 +1,5 @@
 import { Database } from '@/db/client';
-import { apiKeys, ApiKey, users } from '@/db/schema';
+import { apiKeys, ApiKey } from '@/db/schema';
 import { eq, and } from 'drizzle-orm';
 import { createHash, randomBytes } from 'crypto';
 
@@ -13,23 +13,8 @@ export type ApiKeyScope = 'read' | 'write' | 'read_write';
  * Handles:
  * - API key generation with secure hashing
  * - Key validation and authentication
- * - Rate limiting with Redis
  * - Usage tracking
  */
-
-// Rate limiting configuration
-export interface RateLimitConfig {
-  perMinute: number;
-  perHour: number;
-}
-
-// Rate limit check result
-export interface RateLimitResult {
-  allowed: boolean;
-  remaining: number;
-  resetAt: Date;
-  limit: number;
-}
 
 // API key validation result
 export interface ApiKeyValidationResult {
@@ -37,7 +22,6 @@ export interface ApiKeyValidationResult {
   userId?: string;
   scope?: ApiKeyScope;
   error?: string;
-  rateLimitResult?: RateLimitResult;
 }
 
 // Generated key info (returned only on creation)
@@ -138,92 +122,10 @@ export class ApiKeyService {
       return { valid: false, error: 'API key has expired' };
     }
 
-    // Verify user has premium tier (API access is premium-only)
-    const user = await this.db.query.users.findFirst({
-      where: eq(users.id, apiKey.userId),
-    });
-
-    if (!user || user.subscriptionTier !== 'premium') {
-      return { valid: false, error: 'API access requires Premium subscription' };
-    }
-
     return {
       valid: true,
       userId: apiKey.userId,
       scope: apiKey.scope as ApiKeyScope,
-    };
-  }
-
-  /**
-   * Check rate limits for an API key using Redis
-   * Implements sliding window rate limiting
-   */
-  async checkRateLimit(
-    keyId: string,
-    redis: { incr: (key: string) => Promise<number>; expire: (key: string, seconds: number) => Promise<number>; ttl: (key: string) => Promise<number> }
-  ): Promise<RateLimitResult> {
-    // Get the key's rate limits
-    const apiKey = await this.db.query.apiKeys.findFirst({
-      where: eq(apiKeys.id, keyId),
-    });
-
-    if (!apiKey) {
-      return {
-        allowed: false,
-        remaining: 0,
-        resetAt: new Date(),
-        limit: 0,
-      };
-    }
-
-    const minuteKey = `ratelimit:${keyId}:minute:${Math.floor(Date.now() / 60000)}`;
-    const hourKey = `ratelimit:${keyId}:hour:${Math.floor(Date.now() / 3600000)}`;
-
-    // Check minute limit
-    const minuteCount = await redis.incr(minuteKey);
-    if (minuteCount === 1) {
-      await redis.expire(minuteKey, 60);
-    }
-
-    if (minuteCount > apiKey.rateLimitPerMinute) {
-      const ttl = await redis.ttl(minuteKey);
-      return {
-        allowed: false,
-        remaining: 0,
-        resetAt: new Date(Date.now() + ttl * 1000),
-        limit: apiKey.rateLimitPerMinute,
-      };
-    }
-
-    // Check hour limit
-    const hourCount = await redis.incr(hourKey);
-    if (hourCount === 1) {
-      await redis.expire(hourKey, 3600);
-    }
-
-    if (hourCount > apiKey.rateLimitPerHour) {
-      const ttl = await redis.ttl(hourKey);
-      return {
-        allowed: false,
-        remaining: 0,
-        resetAt: new Date(Date.now() + ttl * 1000),
-        limit: apiKey.rateLimitPerHour,
-      };
-    }
-
-    // Calculate remaining requests (use the more restrictive limit)
-    const minuteRemaining = apiKey.rateLimitPerMinute - minuteCount;
-    const hourRemaining = apiKey.rateLimitPerHour - hourCount;
-    const remaining = Math.min(minuteRemaining, hourRemaining);
-
-    const minuteTtl = await redis.ttl(minuteKey);
-    const resetAt = new Date(Date.now() + minuteTtl * 1000);
-
-    return {
-      allowed: true,
-      remaining: Math.max(0, remaining),
-      resetAt,
-      limit: apiKey.rateLimitPerMinute,
     };
   }
 

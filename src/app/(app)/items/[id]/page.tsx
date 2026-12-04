@@ -6,17 +6,11 @@ import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
 import { DeleteItemButton } from './DeleteItemButton';
-import { AnalyzeButton } from './AnalyzeButton';
-import { ValuationHistory } from './ValuationHistory';
 import { ItemHistoryTimeline } from './ItemHistoryTimeline';
 import { LocationJourneyTimeline } from './LocationJourneyTimeline';
 import { ItemActions } from './ItemActions';
 import { CompleteDraftButton } from './CompleteDraftButton';
 import { DocumentsSection } from './DocumentsSection';
-import { ConditionSection } from './ConditionSection';
-import { ShareItemButton } from './ShareItemButton';
-import { AmazonProductSection } from './AmazonProductSection';
-import type { ItemCondition } from '@/db/schema/items';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -49,7 +43,6 @@ export default async function ItemDetailPage({ params }: { params: Promise<{ id:
     notFound();
   }
 
-  const hasImages = Boolean(item.images && (item.images as string[]).length > 0);
 
   // Fetch documents for this item
   const itemDocuments = await db.query.documents.findMany({
@@ -100,8 +93,6 @@ export default async function ItemDetailPage({ params }: { params: Promise<{ id:
             {item.state === 'DRAFT' && (
               <CompleteDraftButton itemId={item.id} itemName={item.name} />
             )}
-            <ShareItemButton itemId={item.id} itemName={item.name} />
-            <AnalyzeButton itemId={item.id} hasImages={hasImages} />
             <Button variant="outline" size="sm" asChild>
               <Link href={`/items/${item.id}/edit`}>
                 <Edit className="h-4 w-4 mr-2" />
@@ -321,23 +312,8 @@ export default async function ItemDetailPage({ params }: { params: Promise<{ id:
         currentContainerId={item.currentContainerId ?? undefined}
       />
 
-      {/* Amazon Product Section */}
-      <AmazonProductSection
-        itemId={item.id}
-        itemName={item.name}
-        purchasePrice={item.purchasePrice}
-        category={item.category}
-        amazonAsin={(item.aiExtractedData as Record<string, unknown> | null)?.amazonAsin as string | undefined}
-      />
-
       {/* Documents Section */}
       <DocumentsSection itemId={item.id} initialDocuments={itemDocuments} />
-
-      {/* Condition Tracking */}
-      <ConditionSection itemId={item.id} itemName={item.name} currentCondition={item.condition as ItemCondition | null} />
-
-      {/* Valuation History */}
-      <ValuationHistory itemId={item.id} currentValue={item.currentValue} />
 
       {/* Location Journey Timeline */}
       <LocationJourneyTimeline itemId={item.id} />

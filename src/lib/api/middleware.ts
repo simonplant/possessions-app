@@ -224,21 +224,9 @@ export function withRateLimit<T = unknown>(
     const headers = getRateLimitHeaders(result);
 
     if (!result.allowed) {
-      const errorMessage =
-        result.reason === 'redis_unavailable'
-          ? 'Service temporarily unavailable. Please try again later.'
-          : 'Too Many Requests';
-
       return NextResponse.json(
-        {
-          error: errorMessage,
-          code: result.reason === 'redis_unavailable' ? 'SERVICE_UNAVAILABLE' : 'RATE_LIMITED',
-          retryAfter: result.resetIn,
-        },
-        {
-          status: result.reason === 'redis_unavailable' ? 503 : 429,
-          headers,
-        }
+        { error: 'Too Many Requests', code: 'RATE_LIMITED', retryAfter: result.resetIn },
+        { status: 429, headers }
       );
     }
 

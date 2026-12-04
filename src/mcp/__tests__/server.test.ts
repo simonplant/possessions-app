@@ -7,8 +7,6 @@
  * - getItem: Get item details by ID
  * - listByLocation: List items by location/area/container
  * - generateReport: Generate inventory reports
- * - requestAdd: Create pending action to add item
- * - requestMove: Create pending action to move item
  *
  * All database calls are mocked to enable unit testing without DB.
  */
@@ -103,18 +101,6 @@ const mockItems = [
     updatedAt: new Date('2024-01-01'),
   },
 ];
-
-const mockPendingAction = {
-  id: 'action-1',
-  userId: mockUserId,
-  actionType: 'ADD_ITEM',
-  status: 'PENDING',
-  data: { name: 'New Item' },
-  agentMessage: 'Test message',
-  expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
-  createdAt: new Date(),
-  updatedAt: new Date(),
-};
 
 // ============================================================================
 // Helper to create chainable mock
@@ -216,25 +202,6 @@ const generateReportInputSchema = z.object({
   minValue: z.number().optional(),
 });
 
-const requestAddInputSchema = z.object({
-  name: z.string(),
-  category: z.string().optional(),
-  description: z.string().optional(),
-  locationId: z.string().uuid().optional(),
-  areaId: z.string().uuid().optional(),
-  containerId: z.string().uuid().optional(),
-  notes: z.string().optional(),
-  reason: z.string().optional(),
-});
-
-const requestMoveInputSchema = z.object({
-  itemId: z.string().uuid(),
-  toLocationId: z.string().uuid(),
-  toAreaId: z.string().uuid().optional(),
-  toContainerId: z.string().uuid().optional(),
-  reason: z.string().optional(),
-});
-
 // ============================================================================
 // Tests
 // ============================================================================
@@ -329,62 +296,6 @@ describe('MCP Server', () => {
       it('should accept minValue for highValue report', () => {
         const input = { type: 'highValue', minValue: 500 };
         const result = generateReportInputSchema.safeParse(input);
-        expect(result.success).toBe(true);
-      });
-    });
-
-    describe('requestAdd schema', () => {
-      it('should accept valid add request', () => {
-        const input = {
-          name: 'New Item',
-          category: 'Electronics',
-          locationId: '550e8400-e29b-41d4-a716-446655440000',
-          reason: 'User requested to add',
-        };
-        const result = requestAddInputSchema.safeParse(input);
-        expect(result.success).toBe(true);
-      });
-
-      it('should require name field', () => {
-        const input = { category: 'Electronics' };
-        const result = requestAddInputSchema.safeParse(input);
-        expect(result.success).toBe(false);
-      });
-
-      it('should accept minimal add request', () => {
-        const input = { name: 'Test Item' };
-        const result = requestAddInputSchema.safeParse(input);
-        expect(result.success).toBe(true);
-      });
-    });
-
-    describe('requestMove schema', () => {
-      it('should accept valid move request', () => {
-        const input = {
-          itemId: '550e8400-e29b-41d4-a716-446655440000',
-          toLocationId: '550e8400-e29b-41d4-a716-446655440001',
-        };
-        const result = requestMoveInputSchema.safeParse(input);
-        expect(result.success).toBe(true);
-      });
-
-      it('should require itemId and toLocationId', () => {
-        const input1 = { itemId: '550e8400-e29b-41d4-a716-446655440000' };
-        const input2 = { toLocationId: '550e8400-e29b-41d4-a716-446655440001' };
-
-        expect(requestMoveInputSchema.safeParse(input1).success).toBe(false);
-        expect(requestMoveInputSchema.safeParse(input2).success).toBe(false);
-      });
-
-      it('should accept optional destination area and container', () => {
-        const input = {
-          itemId: '550e8400-e29b-41d4-a716-446655440000',
-          toLocationId: '550e8400-e29b-41d4-a716-446655440001',
-          toAreaId: '550e8400-e29b-41d4-a716-446655440002',
-          toContainerId: '550e8400-e29b-41d4-a716-446655440003',
-          reason: 'Reorganizing',
-        };
-        const result = requestMoveInputSchema.safeParse(input);
         expect(result.success).toBe(true);
       });
     });
@@ -594,83 +505,6 @@ describe('MCP Server', () => {
     });
   });
 
-  describe('RequestAdd Tool Logic', () => {
-    it('should calculate 24-hour expiration', () => {
-      const now = Date.now();
-      const expiresAt = new Date(now + 24 * 60 * 60 * 1000);
-
-      const diffHours = (expiresAt.getTime() - now) / (1000 * 60 * 60);
-      expect(diffHours).toBeCloseTo(24, 1);
-    });
-
-    it('should format pending action data correctly', () => {
-      const args = {
-        name: 'New Laptop',
-        category: 'Electronics',
-        locationId: 'building-1',
-        notes: 'Work laptop',
-      };
-
-      const pendingData = {
-        name: args.name,
-        category: args.category,
-        description: undefined,
-        locationId: args.locationId,
-        areaId: undefined,
-        containerId: undefined,
-        notes: args.notes,
-      };
-
-      expect(pendingData.name).toBe('New Laptop');
-      expect(pendingData.category).toBe('Electronics');
-    });
-
-    it('should use reason or generate default message', () => {
-      const name = 'Test Item';
-      const reason = 'User mentioned this item';
-      const noReason = undefined;
-
-      const message1 = reason ?? `Agent requested to add item: ${name}`;
-      const message2 = noReason ?? `Agent requested to add item: ${name}`;
-
-      expect(message1).toBe('User mentioned this item');
-      expect(message2).toBe('Agent requested to add item: Test Item');
-    });
-  });
-
-  describe('RequestMove Tool Logic', () => {
-    it('should verify item exists and belongs to user', () => {
-      const item = mockItems.find(
-        (i) => i.id === 'item-1' && i.userId === mockUserId
-      );
-      expect(item).toBeDefined();
-      expect(item?.name).toBe('Blue Sofa');
-    });
-
-    it('should return error for non-existent item', () => {
-      const item = mockItems.find((i) => i.id === 'non-existent-id');
-      expect(item).toBeUndefined();
-    });
-
-    it('should capture current location in pending action', () => {
-      const item = mockItems[0];
-      const pendingData = {
-        itemId: item.id,
-        itemName: item.name,
-        fromLocationId: item.currentLocationId ?? undefined,
-        fromAreaId: item.currentAreaId ?? undefined,
-        fromContainerId: item.currentContainerId ?? undefined,
-        toLocationId: 'building-2',
-        toAreaId: undefined,
-        toContainerId: undefined,
-      };
-
-      expect(pendingData.fromLocationId).toBe('building-1');
-      expect(pendingData.fromAreaId).toBe('location-1');
-      expect(pendingData.fromContainerId).toBeUndefined();
-    });
-  });
-
   describe('Response Format', () => {
     it('should format success response with JSON content', () => {
       const data = { count: 5, items: [] };
@@ -848,8 +682,6 @@ describe('MCP Server', () => {
         'getItem',
         'listByLocation',
         'generateReport',
-        'requestAdd',
-        'requestMove',
       ];
 
       const limiter = createRateLimiter();
@@ -893,115 +725,11 @@ describe('MCP Server', () => {
     });
   });
 
-  describe('Pending Action Types', () => {
-    it('should support ADD_ITEM action type', () => {
-      const actionType = 'ADD_ITEM';
-      const validTypes = ['ADD_ITEM', 'MOVE_ITEM'];
-      expect(validTypes).toContain(actionType);
-    });
-
-    it('should support MOVE_ITEM action type', () => {
-      const actionType = 'MOVE_ITEM';
-      const validTypes = ['ADD_ITEM', 'MOVE_ITEM'];
-      expect(validTypes).toContain(actionType);
-    });
-
-    it('should support PENDING status', () => {
-      const status = 'PENDING';
-      const validStatuses = ['PENDING', 'APPROVED', 'REJECTED', 'EXPIRED', 'EXECUTED'];
-      expect(validStatuses).toContain(status);
-    });
-  });
-
   describe('Environment Configuration', () => {
     it('should require POSSESSIONS_USER_ID', () => {
       const userId = process.env.POSSESSIONS_USER_ID;
       expect(userId).toBeDefined();
       expect(userId).toBe(mockUserId);
-    });
-  });
-});
-
-describe('Pending Actions Schema', () => {
-  describe('Action Data Structure', () => {
-    it('should include all required fields for ADD_ITEM', () => {
-      const addItemData = {
-        name: 'New Item',
-        category: 'Electronics',
-        description: 'A new electronic device',
-        locationId: 'building-1',
-        areaId: 'location-1',
-        containerId: undefined,
-        notes: 'Test notes',
-      };
-
-      expect(addItemData).toHaveProperty('name');
-      expect(addItemData).toHaveProperty('category');
-      expect(addItemData).toHaveProperty('locationId');
-    });
-
-    it('should include all required fields for MOVE_ITEM', () => {
-      const moveItemData = {
-        itemId: 'item-1',
-        itemName: 'Blue Sofa',
-        fromLocationId: 'building-1',
-        fromAreaId: 'location-1',
-        fromContainerId: undefined,
-        toLocationId: 'building-2',
-        toAreaId: 'location-3',
-        toContainerId: undefined,
-        reason: 'Moving to storage',
-      };
-
-      expect(moveItemData).toHaveProperty('itemId');
-      expect(moveItemData).toHaveProperty('fromLocationId');
-      expect(moveItemData).toHaveProperty('toLocationId');
-    });
-  });
-
-  describe('Status Transitions', () => {
-    it('should start with PENDING status', () => {
-      const action = mockPendingAction;
-      expect(action.status).toBe('PENDING');
-    });
-
-    it('should support status values', () => {
-      const statuses = ['PENDING', 'APPROVED', 'REJECTED', 'EXPIRED', 'EXECUTED'];
-      statuses.forEach((status) => {
-        expect(typeof status).toBe('string');
-      });
-    });
-  });
-
-  describe('Expiration Logic', () => {
-    it('should set expiration 24 hours in future', () => {
-      const now = new Date();
-      const expiresAt = new Date(now.getTime() + 24 * 60 * 60 * 1000);
-
-      expect(expiresAt.getTime()).toBeGreaterThan(now.getTime());
-      expect(expiresAt.getTime() - now.getTime()).toBe(24 * 60 * 60 * 1000);
-    });
-
-    it('should detect expired actions', () => {
-      const now = new Date();
-      const expiredAction = {
-        ...mockPendingAction,
-        expiresAt: new Date(now.getTime() - 1000), // 1 second ago
-      };
-
-      const isExpired = expiredAction.expiresAt < now;
-      expect(isExpired).toBe(true);
-    });
-
-    it('should detect valid (non-expired) actions', () => {
-      const now = new Date();
-      const validAction = {
-        ...mockPendingAction,
-        expiresAt: new Date(now.getTime() + 60000), // 1 minute in future
-      };
-
-      const isExpired = validAction.expiresAt < now;
-      expect(isExpired).toBe(false);
     });
   });
 });

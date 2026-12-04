@@ -31,20 +31,12 @@ const mockInventoryService = {
   deleteItem: jest.fn(),
 };
 
-const mockRecentItemsService = {
-  recordAccess: jest.fn().mockResolvedValue(undefined),
-};
-
 jest.mock('@/db/client', () => ({
   db: {},
 }));
 
 jest.mock('@/services/inventory', () => ({
   InventoryService: jest.fn(() => mockInventoryService),
-}));
-
-jest.mock('@/services/recent-items', () => ({
-  RecentItemsService: jest.fn(() => mockRecentItemsService),
 }));
 
 // Mock middleware
@@ -116,7 +108,6 @@ describe('/api/items/[id]', () => {
       expect(status).toBe(200);
       expect(data).toEqual({ data: mockItem });
       expect(mockInventoryService.getItem).toHaveBeenCalledWith(TEST_ITEM_ID);
-      expect(mockRecentItemsService.recordAccess).toHaveBeenCalledWith(TEST_ITEM_ID, 'view');
     });
 
     it('should return 404 for non-existent item', async () => {
@@ -173,7 +164,6 @@ describe('/api/items/[id]', () => {
         TEST_ITEM_ID,
         expect.objectContaining({ name: 'Updated Name' })
       );
-      expect(mockRecentItemsService.recordAccess).toHaveBeenCalledWith(TEST_ITEM_ID, 'edit');
     });
 
     it('should return 404 for non-existent item', async () => {

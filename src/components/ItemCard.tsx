@@ -6,7 +6,6 @@ import Link from 'next/link';
 import { Package, MapPin, Tag, Check } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
-import { SharingIndicator } from '@/components/SharingIndicator';
 
 /**
  * Item data shape for ItemCard component
@@ -21,10 +20,6 @@ export interface ItemCardData {
   currentLocation?: { id: string; name: string } | null;
   currentArea?: { id: string; name: string } | null;
   currentContainer?: { id: string; name: string } | null;
-  /** Whether this item is shared with other household members (L3-001) */
-  isShared?: boolean;
-  /** Number of people this item is shared with */
-  shareCount?: number;
 }
 
 /**
@@ -262,12 +257,9 @@ export const ItemCard = React.memo(function ItemCard({
         )}
       </div>
 
-      {/* Right side - sharing indicator, state badge and value */}
+      {/* Right side - state badge and value */}
       <div className="shrink-0 flex flex-col items-end gap-1">
         <div className="flex items-center gap-1.5">
-          {item.isShared && (
-            <SharingIndicator isShared={true} shareCount={item.shareCount} size="sm" />
-          )}
           {item.state && (
             <Badge variant={getStateBadgeVariant(item.state)} className="text-xs">
               {item.state.replace('_', ' ').toLowerCase()}

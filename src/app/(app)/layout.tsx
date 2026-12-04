@@ -1,39 +1,30 @@
+import { redirect } from 'next/navigation';
+import { SessionProvider } from 'next-auth/react';
 import { auth } from '@/lib/auth/config';
 import { Navbar } from '@/components/Navbar';
 import { BottomNavWithQuickAdd } from '@/components/BottomNavWithQuickAdd';
-import { LocalModeGate } from '@/components/LocalModeGate';
-import { LocalModeNavbar } from '@/components/LocalModeNavbar';
 import { SkipLink } from '@/components/SkipLink';
 import { Toaster } from '@/components/ui/sonner';
 import { UndoToastProvider } from '@/contexts/UndoToastContext';
 import { KeyboardShortcutsProvider } from '@/contexts/KeyboardShortcutsContext';
-import { OfflineBannerProvider } from '@/components/OfflineBannerProvider';
-import { BiometricGate } from '@/components/BiometricGate';
-import { OnboardingProvider } from '@/contexts/OnboardingContext';
-import { OnboardingTimingOverlay } from '@/components/OnboardingTimingOverlay';
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const session = await auth();
-  const hasSession = !!session?.user;
+  if (!session?.user) {
+    redirect('/auth/signin');
+  }
 
   return (
-    <LocalModeGate hasSession={hasSession}>
+    <SessionProvider session={session}>
       <UndoToastProvider>
         <KeyboardShortcutsProvider>
-          <OnboardingProvider>
-          <BiometricGate userId={session?.user?.id}>
-            {/* ONBOARD-001: Development mode timing overlay */}
-            <OnboardingTimingOverlay />
-            <div className="min-h-screen bg-background">
+          <div className="min-h-screen bg-background">
             {/* Skip link for keyboard/screen reader users - AC5 */}
             <SkipLink href="main-content">Skip to main content</SkipLink>
 
-            {/* Offline banner at top of screen - F2-005 */}
-            <OfflineBannerProvider />
-
             {/* Header landmark with navigation - AC7 */}
             <header role="banner">
-              {hasSession ? <Navbar user={session.user} /> : <LocalModeNavbar />}
+              <Navbar user={session.user} />
             </header>
 
             {/* Main content landmark - AC7 */}
@@ -52,18 +43,16 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             </footer>
           </div>
 
-            {/* Toast notifications for undo and other actions */}
-            <Toaster
-              position="bottom-center"
-              expand={false}
-              richColors
-              closeButton
-              duration={10000}
-            />
-          </BiometricGate>
-          </OnboardingProvider>
+          {/* Toast notifications for undo and other actions */}
+          <Toaster
+            position="bottom-center"
+            expand={false}
+            richColors
+            closeButton
+            duration={10000}
+          />
         </KeyboardShortcutsProvider>
       </UndoToastProvider>
-    </LocalModeGate>
+    </SessionProvider>
   );
 }

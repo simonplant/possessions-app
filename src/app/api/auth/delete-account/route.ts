@@ -79,7 +79,6 @@ export const DELETE = withAuth(async (request, { userId, session }) => {
         actor: session.user?.email || userId,
         deletedAt: result.deletedAt.toISOString(),
         tablesCleared: result.tablesCleared,
-        stripeCustomerDeleted: result.stripeCustomerDeleted,
       },
     });
 

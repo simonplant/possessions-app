@@ -13,7 +13,6 @@ import {
   Sparkles,
   Plus,
   Edit2,
-  WifiOff,
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -41,7 +40,7 @@ interface QuickCaptureFlowProps {
   isFirstItem?: boolean;
 }
 
-type FlowState = 'camera' | 'analyzing' | 'confirm' | 'saving' | 'success' | 'offline-queued';
+type FlowState = 'camera' | 'analyzing' | 'confirm' | 'saving' | 'success';
 
 /**
  * QuickCaptureFlow - One-tap AI capture flow
@@ -129,13 +128,6 @@ export function QuickCaptureFlow({
 
         setCapturedImage(`data:image/jpeg;base64,${finalData}`);
 
-        // Check if online
-        if (!navigator.onLine) {
-          // Queue for later
-          await queueOfflineCapture(finalData, defaultLocationId, defaultAreaId);
-          setFlowState('offline-queued');
-          return;
-        }
 
         // Start AI analysis
         setFlowState('analyzing');
@@ -178,7 +170,7 @@ export function QuickCaptureFlow({
       };
       reader.readAsDataURL(file);
     },
-    [onClose, defaultLocationId, defaultAreaId]
+    [onClose]
   );
 
   const handleConfirm = useCallback(async () => {
@@ -519,66 +511,7 @@ export function QuickCaptureFlow({
           </div>
         )}
 
-        {/* Offline Queued State */}
-        {flowState === 'offline-queued' && (
-          <div className="text-center space-y-6">
-            <div className="h-20 w-20 mx-auto rounded-full bg-amber-100 flex items-center justify-center">
-              <WifiOff className="h-10 w-10 text-amber-600" />
-            </div>
-
-            <div>
-              <h2 className="text-xl font-semibold text-amber-700">Saved Offline</h2>
-              <p className="text-sm text-muted-foreground mt-1">
-                Your photo has been saved. It will be analyzed when you&apos;re back online.
-              </p>
-            </div>
-
-            <div className="flex gap-2">
-              <Button variant="outline" onClick={onClose}>
-                Done
-              </Button>
-              <Button onClick={handleAddAnother}>
-                <Plus className="h-4 w-4 mr-2" />
-                Add Another
-              </Button>
-            </div>
-          </div>
-        )}
       </div>
     </div>
   );
-}
-
-/**
- * Queue capture for offline processing
- * Stores in IndexedDB via Dexie for later sync
- */
-async function queueOfflineCapture(
-  imageData: string,
-  locationId?: string,
-  areaId?: string
-): Promise<void> {
-  try {
-    // Dynamic import to avoid SSR issues
-    const { getLocalDB } = await import('@/lib/local-db');
-    const db = getLocalDB();
-
-    if (!db) {
-      throw new Error('Local database not available');
-    }
-
-    await db.pendingCaptures.add({
-      imageData,
-      locationId,
-      areaId,
-      capturedAt: new Date().toISOString(),
-      status: 'pending',
-    });
-  } catch (err) {
-    logError(err, {
-      componentName: 'QuickCaptureFlow',
-      userAction: 'queueOfflineCapture',
-    });
-    throw err;
-  }
 }

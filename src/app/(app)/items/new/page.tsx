@@ -9,23 +9,13 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { ArrowLeft, Upload, X, AlertCircle, ScanBarcode, Zap, Sparkles, Check, Loader2, Wand2, ChevronDown } from 'lucide-react';
-import { BarcodeScanner, type BarcodeScanResult } from '@/components/BarcodeScanner';
-import { TemplatePicker, type TemplateDefaults } from '@/components/TemplatePicker';
+import { ArrowLeft, Upload, X, AlertCircle, Loader2, Wand2, ChevronDown } from 'lucide-react';
 import { VoiceCaptureButton } from '@/components/VoiceCaptureButton';
 import { VoiceConfirmationDialog } from '@/components/VoiceConfirmationDialog';
 import { VoiceInputButton } from '@/components/VoiceInputButton';
 import { parseVoiceInput, findMatchingLocation, type ParsedVoiceInput } from '@/lib/voice-input-parser';
 import { useUserPreferences } from '@/contexts/UserPreferencesContext';
-import type { ProductInfo } from '@/services/barcode';
 import type { SpeechRecognitionErrorType } from '@/hooks/useSpeechRecognition';
-import {
-  getActiveSession,
-  markStepStart,
-  markStepComplete,
-  logDropOff,
-  markOnboardingCompleted,
-} from '@/lib/onboarding-performance';
 
 type Location = {
   id: string;
@@ -56,32 +46,11 @@ function NewItemPageContent() {
   const showAdvanced = searchParams.get('advanced') === 'true';
 
   const [loading, setLoading] = useState(false);
-  const [isOnboarding, setIsOnboarding] = useState(false);
 
   // UX-SIMPLE-001: Collapsible "More details" section state
   // Default to expanded for power users or when advanced=true param is set
   const [moreDetailsOpen, setMoreDetailsOpen] = useState(powerUserMode || showAdvanced);
 
-  // ONBOARD-001: Track item creation step
-  useEffect(() => {
-    const session = getActiveSession();
-    if (session) {
-      setIsOnboarding(true);
-      markStepStart('item_started');
-    }
-
-    // Track if user navigates away during onboarding
-    const handleBeforeUnload = () => {
-      if (getActiveSession()) {
-        logDropOff('item_abandoned');
-      }
-    };
-
-    window.addEventListener('beforeunload', handleBeforeUnload);
-    return () => {
-      window.removeEventListener('beforeunload', handleBeforeUnload);
-    };
-  }, []);
   const [error, setError] = useState('');
   const [uploadedImages, setUploadedImages] = useState<string[]>([]);
   const [uploading, setUploading] = useState(false);
@@ -91,18 +60,11 @@ function NewItemPageContent() {
   const [selectedLocation, setSelectedLocation] = useState('');
   const [selectedContainer, setSelectedContainer] = useState('');
 
-  // Barcode scanner state
-  const [showBarcodeScanner, setShowBarcodeScanner] = useState(false);
-  const [scannedProduct, setScannedProduct] = useState<ProductInfo | null>(null);
-
   // Voice capture state (CAP-003)
   const [showVoiceConfirmation, setShowVoiceConfirmation] = useState(false);
   const [parsedVoiceInput, setParsedVoiceInput] = useState<ParsedVoiceInput | null>(null);
   const [voiceMatchedLocation, setVoiceMatchedLocation] = useState<{ id: string; name: string } | null>(null);
   const [voiceError, setVoiceError] = useState<string | null>(null);
-
-  // Template state (AI-CAP-002)
-  const [selectedTemplate, setSelectedTemplate] = useState<TemplateDefaults | null>(null);
 
   // AI analysis state (AI-CAP-001)
   const [isAnalyzing, setIsAnalyzing] = useState(false);
@@ -112,20 +74,7 @@ function NewItemPageContent() {
     value?: { value: number; confidence: number };
   }>({});
 
-  // Location suggestion state (AI-CAP-003)
-  interface LocationSuggestion {
-    locationId: string;
-    locationName: string;
-    areaId: string;
-    areaName: string;
-    confidence: number;
-    reason: string;
-    matchDetails?: string;
-  }
-  const [locationSuggestion, setLocationSuggestion] = useState<LocationSuggestion | null>(null);
-  const [suggestionApplied, setSuggestionApplied] = useState(false);
-
-  // Form refs for pre-filling from barcode scan
+  // Form refs for pre-filling
   const nameRef = useRef<HTMLInputElement>(null);
   const descriptionRef = useRef<HTMLTextAreaElement>(null);
   const categoryRef = useRef<HTMLInputElement>(null);
@@ -146,132 +95,6 @@ function NewItemPageContent() {
         logError(err, { route: '/items/new', userAction: 'loadLocationsContainers' });
       });
   }, []);
-
-  // Trigger AI vision recognition fallback
-  const triggerAIRecognition = async () => {
-    // Open file picker for user to select an image
-    const input = document.createElement('input');
-    input.type = 'file';
-    input.accept = 'image/*';
-    input.capture = 'environment';
-
-    input.onchange = async (e) => {
-      const file = (e.target as HTMLInputElement).files?.[0];
-      if (!file) return;
-
-      setUploading(true);
-      try {
-        // Upload the image first
-        const formData = new FormData();
-        formData.append('file', file);
-
-        const uploadResponse = await fetch('/api/upload', {
-          method: 'POST',
-          body: formData,
-        });
-
-        if (!uploadResponse.ok) {
-          throw new Error('Failed to upload image');
-        }
-
-        const { url } = await uploadResponse.json();
-        setUploadedImages((prev) => [...prev, url]);
-
-        // Trigger AI vision analysis
-        const visionResponse = await fetch('/api/vision/analyze-sync', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ imageUrl: url }),
-        });
-
-        if (visionResponse.ok) {
-          const visionData = await visionResponse.json();
-          const detected = Array.isArray(visionData.data) ? visionData.data[0] : visionData.data;
-
-          if (detected) {
-            // AI-CAP-002: If AI detected a template match, use template defaults
-            if (detected.suggestedTemplate?.template) {
-              const template = detected.suggestedTemplate.template;
-              // Fetch full template defaults with user price adjustment
-              try {
-                const defaultsResponse = await fetch('/api/templates/defaults', {
-                  method: 'POST',
-                  headers: { 'Content-Type': 'application/json' },
-                  body: JSON.stringify({ templateId: template.id }),
-                });
-                if (defaultsResponse.ok) {
-                  const { data: defaults } = await defaultsResponse.json();
-                  handleTemplateSelect(defaults);
-                }
-              } catch {
-                // Fall back to basic AI detection
-                if (detected.name && nameRef.current) nameRef.current.value = detected.name;
-                if (detected.category && categoryRef.current) categoryRef.current.value = detected.category;
-                if (detected.estimatedValue && valueRef.current) {
-                  valueRef.current.value = detected.estimatedValue.toFixed(2);
-                }
-              }
-            } else {
-              // No template match, use raw AI detection
-              if (detected.name && nameRef.current) nameRef.current.value = detected.name;
-              if (detected.category && categoryRef.current) categoryRef.current.value = detected.category;
-              if (detected.estimatedValue && valueRef.current) {
-                valueRef.current.value = detected.estimatedValue.toFixed(2);
-              }
-            }
-          }
-        }
-      } catch (err) {
-        logError(err, { route: '/items/new', userAction: 'aiRecognition' });
-        setError(err instanceof Error ? err.message : 'AI recognition failed');
-      } finally {
-        setUploading(false);
-      }
-    };
-
-    input.click();
-  };
-
-  // Handle barcode scan result
-  const handleBarcodeScan = async (result: BarcodeScanResult) => {
-    setShowBarcodeScanner(false);
-
-    // If AI fallback was requested, trigger AI recognition flow
-    if (result.useAIFallback) {
-      triggerAIRecognition();
-      return;
-    }
-
-    if (result.product) {
-      const product = result.product;
-      setScannedProduct(product);
-
-      // Pre-fill form fields from product data
-      if (nameRef.current && product.name) {
-        nameRef.current.value = product.brand
-          ? `${product.brand} ${product.name}`
-          : product.name;
-      }
-      if (categoryRef.current && product.category) {
-        categoryRef.current.value = product.category;
-      }
-      if (subCategoryRef.current && product.subCategory) {
-        subCategoryRef.current.value = product.subCategory;
-      }
-      if (valueRef.current && product.estimatedValue) {
-        valueRef.current.value = product.estimatedValue.toFixed(2);
-      }
-
-      // Add product image to uploaded images if available
-      if (product.imageUrl) {
-        setUploadedImages((prev) => {
-          // Avoid duplicates
-          if (prev.includes(product.imageUrl!)) return prev;
-          return [...prev, product.imageUrl!];
-        });
-      }
-    }
-  };
 
   // Get all available areas from all locations (CAP-003)
   const allAreas = locations.flatMap((location) =>
@@ -353,57 +176,6 @@ function NewItemPageContent() {
     setVoiceMatchedLocation(null);
   }, []);
 
-  // Handle template selection (AI-CAP-002)
-  const handleTemplateSelect = useCallback((defaults: TemplateDefaults) => {
-    setSelectedTemplate(defaults);
-    // Pre-fill form fields
-    if (nameRef.current) nameRef.current.value = defaults.name;
-    if (categoryRef.current) categoryRef.current.value = defaults.category;
-    if (subCategoryRef.current && defaults.subCategory) {
-      subCategoryRef.current.value = defaults.subCategory;
-    }
-    if (valueRef.current && defaults.value) {
-      valueRef.current.value = defaults.value.toFixed(2);
-    }
-
-    // Fetch area suggestion based on template (AI-CAP-003)
-    setSuggestionApplied(false);
-    const params = new URLSearchParams();
-    params.set('itemName', defaults.name);
-    params.set('category', defaults.category);
-    if (defaults.templateId) params.set('templateId', defaults.templateId);
-    params.set('limit', '1');
-
-    fetch(`/api/areas/suggest?${params}`)
-      .then((res) => res.ok ? res.json() : null)
-      .then((data) => {
-        if (data?.data?.[0]) {
-          setLocationSuggestion(data.data[0]);
-        }
-      })
-      .catch((err) => {
-        logError(err, { componentName: 'NewItemPage', userAction: 'fetchAreaSuggestion' });
-      });
-  }, []);
-
-  // Apply location suggestion (AI-CAP-003)
-  const applyLocationSuggestion = useCallback(() => {
-    if (!locationSuggestion) return;
-
-    // Set location
-    setSelectedLocation(locationSuggestion.locationId);
-
-    // Wait for areas to load then set area
-    setTimeout(() => {
-      const areaSelect = document.getElementById('areaId') as HTMLSelectElement;
-      if (areaSelect) {
-        areaSelect.value = locationSuggestion.areaId;
-      }
-    }, 100);
-
-    setSuggestionApplied(true);
-  }, [locationSuggestion]);
-
   // Handle edit manually from voice dialog (CAP-003)
   const handleVoiceEditManually = useCallback(() => {
     // Pre-fill the name field with parsed item name
@@ -440,33 +212,6 @@ function NewItemPageContent() {
       if (detected) {
         const newAiFields: typeof aiFilledFields = {};
 
-        // AI-CAP-002: If AI detected a template match, use template defaults
-        if (detected.suggestedTemplate?.template) {
-          const template = detected.suggestedTemplate.template;
-          try {
-            const defaultsResponse = await fetch('/api/templates/defaults', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ templateId: template.id }),
-            });
-            if (defaultsResponse.ok) {
-              const { data: defaults } = await defaultsResponse.json();
-              handleTemplateSelect(defaults);
-              // Track AI-filled fields with confidence
-              newAiFields.name = { value: defaults.name, confidence: detected.suggestedTemplate.score || 0.8 };
-              newAiFields.category = { value: defaults.category, confidence: detected.suggestedTemplate.score || 0.8 };
-              if (defaults.value) {
-                newAiFields.value = { value: defaults.value, confidence: 0.7 };
-              }
-              setAiFilledFields(newAiFields);
-              return; // Template handled everything
-            }
-          } catch {
-            // Fall through to basic AI detection
-          }
-        }
-
-        // No template match - use raw AI detection
         if (detected.name && nameRef.current && !nameRef.current.value) {
           nameRef.current.value = detected.name;
           newAiFields.name = { value: detected.name, confidence: detected.confidence || 0.7 };
@@ -482,25 +227,6 @@ function NewItemPageContent() {
 
         setAiFilledFields(newAiFields);
 
-        // AI-CAP-003: Fetch area suggestion based on detected item
-        if (detected.name || detected.category) {
-          const params = new URLSearchParams();
-          if (detected.name) params.set('itemName', detected.name);
-          if (detected.category) params.set('category', detected.category);
-          params.set('limit', '1');
-
-          fetch(`/api/areas/suggest?${params}`)
-            .then((res) => res.ok ? res.json() : null)
-            .then((data) => {
-              if (data?.data?.[0]) {
-                setLocationSuggestion(data.data[0]);
-                setSuggestionApplied(false);
-              }
-            })
-            .catch((err) => {
-              logError(err, { componentName: 'NewItemPage', userAction: 'fetchAreaSuggestionFromAI' });
-            });
-        }
       }
     } catch (err) {
       logError(err, { route: '/items/new', userAction: 'autoAIAnalysis' });
@@ -508,7 +234,7 @@ function NewItemPageContent() {
     } finally {
       setIsAnalyzing(false);
     }
-  }, [handleTemplateSelect]);
+  }, []);
 
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
@@ -591,35 +317,6 @@ function NewItemPageContent() {
       const result = await response.json();
       const newItemId = result.data?.id;
 
-      // AI-CAP-003: Record area for suggestion learning
-      if (newItemId && data.currentLocationId && data.currentAreaId) {
-        try {
-          await fetch('/api/areas/suggest', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              itemId: newItemId,
-              locationId: data.currentLocationId,
-              areaId: data.currentAreaId,
-              suggestedAreaId: locationSuggestion?.locationId,
-              category: data.category,
-              templateId: selectedTemplate?.templateId,
-            }),
-          });
-        } catch (err) {
-          // Non-critical, don't block the main flow
-          logError(err, { componentName: 'NewItemPage', userAction: 'recordAreaForSuggestion' });
-        }
-      }
-
-      // ONBOARD-001: Mark first item saved (completes onboarding)
-      if (isOnboarding) {
-        markStepComplete('item_started');
-        markStepStart('item_saved');
-        markStepComplete('item_saved');
-        markOnboardingCompleted();
-      }
-
       // WF-016: Return to search with query to show newly created item
       if (returnTo === 'search' && newItemId) {
         router.push(`/search?highlight=${newItemId}`);
@@ -639,16 +336,6 @@ function NewItemPageContent() {
 
   return (
     <div className="max-w-2xl mx-auto space-y-6">
-      {/* Barcode Scanner Modal */}
-      {showBarcodeScanner && (
-        <BarcodeScanner
-          onScan={handleBarcodeScan}
-          onClose={() => setShowBarcodeScanner(false)}
-          autoLookup={true}
-          autoClose={true}
-        />
-      )}
-
       {/* Voice Confirmation Dialog (CAP-003) */}
       <VoiceConfirmationDialog
         open={showVoiceConfirmation}
@@ -797,24 +484,14 @@ function NewItemPageContent() {
                   aria-label="Voice input for item name"
                 />
               </div>
-              {prefilledName && !scannedProduct && !selectedTemplate && !aiFilledFields.name && (
+              {prefilledName && !aiFilledFields.name && (
                 <p className="text-xs text-muted-foreground">
                   Pre-filled from search
                 </p>
               )}
-              {scannedProduct && !selectedTemplate && (
-                <p className="text-xs text-muted-foreground">
-                  Pre-filled from barcode scan ({scannedProduct.source})
-                </p>
-              )}
-              {selectedTemplate && (
-                <p className="text-xs text-muted-foreground">
-                  Pre-filled from template &ldquo;{selectedTemplate.name}&rdquo; — typical value ${selectedTemplate.valueRange.typical}
-                </p>
-              )}
             </div>
 
-            {/* Images & Barcode Scanner */}
+            {/* Images */}
             <div className="space-y-2">
               <Label>Images</Label>
               <div className="mb-4 flex flex-wrap gap-2">
@@ -834,32 +511,15 @@ function NewItemPageContent() {
                     className="hidden"
                   />
                 </label>
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => setShowBarcodeScanner(true)}
-                >
-                  <ScanBarcode className="h-4 w-4 mr-2" />
-                  Scan Barcode
-                </Button>
                 <VoiceCaptureButton
                   onCapture={handleVoiceCapture}
                   onError={handleVoiceError}
                   size="default"
                   showTranscript={true}
                 />
-                <TemplatePicker
-                  onSelect={handleTemplateSelect}
-                  trigger={
-                    <Button type="button" variant="outline" className="gap-2">
-                      <Zap className="h-4 w-4" />
-                      Quick Add
-                    </Button>
-                  }
-                />
               </div>
               <p className="text-sm text-muted-foreground">
-                Upload a photo and AI will detect item details automatically. Or use Quick Add for common items, scan a barcode, or voice: &ldquo;Add toaster to kitchen&rdquo;.
+                Upload a photo and AI will detect item details automatically, or use voice: &ldquo;Add toaster to kitchen&rdquo;.
               </p>
               {/* Voice error message (CAP-003) */}
               {voiceError && (
@@ -897,42 +557,6 @@ function NewItemPageContent() {
             {/* Location Assignment - Part of Essential Fields */}
             <div className="space-y-4">
               <Label>Location</Label>
-
-              {/* AI Location Suggestion Banner (AI-CAP-003) */}
-              {locationSuggestion && !suggestionApplied && (
-                <div className="p-3 bg-primary/10 border border-primary/30 rounded-lg">
-                  <div className="flex items-start gap-3">
-                    <Sparkles className="h-5 w-5 text-primary shrink-0 mt-0.5" />
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium text-foreground">
-                        Put in {locationSuggestion.locationName}?
-                      </p>
-                      <p className="text-xs text-muted-foreground mt-0.5">
-                        {locationSuggestion.matchDetails || `Like your other items in ${locationSuggestion.locationName}`}
-                      </p>
-                    </div>
-                    <Button
-                      type="button"
-                      size="sm"
-                      onClick={applyLocationSuggestion}
-                      className="shrink-0"
-                    >
-                      <Check className="h-4 w-4 mr-1" />
-                      Yes
-                    </Button>
-                  </div>
-                </div>
-              )}
-
-              {/* Applied suggestion indicator */}
-              {suggestionApplied && locationSuggestion && (
-                <div className="p-3 bg-green-500/10 border border-green-500/30 rounded-lg">
-                  <div className="flex items-center gap-2 text-sm text-green-700 dark:text-green-400">
-                    <Check className="h-4 w-4" />
-                    <span>Location set to {locationSuggestion.locationName} → {locationSuggestion.areaName}</span>
-                  </div>
-                </div>
-              )}
 
               {/* Location & Area */}
               <div className="p-4 bg-primary/5 rounded-lg border-l-4 border-primary">

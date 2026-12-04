@@ -15,7 +15,6 @@ import {
   AlertTriangle,
   Clock,
   Activity,
-  Crown,
   Eye,
   EyeOff,
 } from 'lucide-react';
@@ -45,7 +44,7 @@ import { logError } from '@/lib/error-logger';
  * API Tokens Settings Page
  * INT-002: Personal API tokens - User-managed API access
  *
- * Premium users can:
+ * Users can:
  * - View their existing API tokens
  * - Create new tokens with scopes and expiry
  * - Copy tokens securely
@@ -84,7 +83,6 @@ export default function ApiTokensPage() {
   const now = useNow();
   const [tokens, setTokens] = useState<ApiToken[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [isPremium, setIsPremium] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   // Create token dialog state
@@ -112,20 +110,12 @@ export default function ApiTokensPage() {
 
       const response = await fetch('/api/api-keys');
 
-      if (response.status === 403) {
-        // Not premium
-        setIsPremium(false);
-        setTokens([]);
-        return;
-      }
-
       if (!response.ok) {
         throw new Error('Failed to fetch API tokens');
       }
 
       const { data } = await response.json();
       setTokens(data);
-      setIsPremium(true);
     } catch (err) {
       logError(err, { route: '/settings/api-tokens', userAction: 'fetchTokens' });
       setError(err instanceof Error ? err.message : 'Failed to load tokens');
@@ -328,85 +318,6 @@ export default function ApiTokensPage() {
             <Button asChild className="min-h-[44px]">
               <Link href="/auth/signin?callbackUrl=/settings/api-tokens">Sign In</Link>
             </Button>
-          </CardContent>
-        </Card>
-      </div>
-    );
-  }
-
-  // Not premium
-  if (!isPremium) {
-    return (
-      <div className="space-y-6">
-        <div className="flex items-center gap-3">
-          <Button
-            variant="ghost"
-            size="sm"
-            asChild
-            className="min-h-[44px] min-w-[44px] -ml-2"
-            aria-label="Back to settings"
-          >
-            <Link href="/settings">
-              <ArrowLeft className="h-5 w-5" />
-            </Link>
-          </Button>
-          <div>
-            <h1 className="page-title">API Tokens</h1>
-            <p className="text-muted-foreground">Manage your API access tokens</p>
-          </div>
-        </div>
-
-        <Card>
-          <CardContent className="py-8 text-center space-y-4">
-            <div className="mx-auto w-16 h-16 rounded-full bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center">
-              <Crown className="h-8 w-8 text-amber-500" />
-            </div>
-            <div>
-              <p className="font-medium text-lg">Premium Feature</p>
-              <p className="text-sm text-muted-foreground mt-1">
-                API access is available for Premium subscribers. Upgrade to create personal API
-                tokens and integrate with external tools.
-              </p>
-            </div>
-            <Button asChild className="min-h-[44px]">
-              <Link href="/settings/subscription">
-                <Crown className="h-4 w-4 mr-2" />
-                Upgrade to Premium
-              </Link>
-            </Button>
-          </CardContent>
-        </Card>
-
-        <Card className="border-dashed">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Key className="h-5 w-5 text-primary" />
-              What can you do with API tokens?
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <ul className="space-y-3 text-sm">
-              <li className="flex items-start gap-2">
-                <Check className="h-4 w-4 text-green-500 shrink-0 mt-0.5" />
-                <span>Access your inventory data programmatically</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <Check className="h-4 w-4 text-green-500 shrink-0 mt-0.5" />
-                <span>Build custom integrations and automations</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <Check className="h-4 w-4 text-green-500 shrink-0 mt-0.5" />
-                <span>Control access with scoped permissions (read-only or read-write)</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <Check className="h-4 w-4 text-green-500 shrink-0 mt-0.5" />
-                <span>Set expiration dates for temporary access</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <Check className="h-4 w-4 text-green-500 shrink-0 mt-0.5" />
-                <span>Revoke tokens instantly when no longer needed</span>
-              </li>
-            </ul>
           </CardContent>
         </Card>
       </div>

@@ -4,7 +4,6 @@ import { withAuth, parseJsonBody } from '@/lib/api';
 
 const factory = ServiceFactory.getInstance();
 const inventoryService = factory.getInventoryService();
-const stripeService = factory.getStripeService();
 
 // GET /api/locations - Get all locations for the current user
 export const GET = withAuth(async (_request, { userId }) => {
@@ -18,30 +17,6 @@ export const POST = withAuth(async (request, { userId }) => {
   if (!parsed.success) return parsed.response;
 
   const body = parsed.data;
-
-  // PAY-003: Check tier limit before creating location (property)
-  const currentLocationCount = await inventoryService.getUserLocationCount(userId);
-  const { allowed, limit, tier } = await stripeService.checkTierLimit(
-    userId,
-    'properties',
-    currentLocationCount
-  );
-
-  if (!allowed) {
-    return NextResponse.json(
-      {
-        error: 'Location limit reached',
-        code: 'TIER_LIMIT_REACHED',
-        details: {
-          limitType: 'locations',
-          currentCount: currentLocationCount,
-          limit,
-          tier,
-        },
-      },
-      { status: 403 }
-    );
-  }
 
   const location = await inventoryService.createLocation({
     userId,

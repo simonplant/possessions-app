@@ -5,12 +5,7 @@ import {
   containers,
   items,
   itemHistory,
-  valuations,
-  insurancePolicies,
-  itemInsurance,
   documents,
-  movingProjects,
-  movingTasks,
 } from '@/db/schema';
 import { eq, count, inArray } from 'drizzle-orm';
 
@@ -44,12 +39,7 @@ export interface BackupData {
   containers: Record<string, unknown>[];
   items: Record<string, unknown>[];
   itemHistory: Record<string, unknown>[];
-  valuations: Record<string, unknown>[];
-  insurancePolicies: Record<string, unknown>[];
-  itemInsurance: Record<string, unknown>[];
   documents: Record<string, unknown>[];
-  movingProjects: Record<string, unknown>[];
-  movingTasks: Record<string, unknown>[];
   photos?: Record<string, string>;
 }
 
@@ -59,10 +49,7 @@ export interface BackupData {
 export interface RestoreOptions {
   mergeStrategy: 'replace' | 'merge' | 'skip_existing';
   restoreHistory: boolean;
-  restoreValuations: boolean;
-  restoreInsurance: boolean;
   restoreDocuments: boolean;
-  restoreMovingProjects: boolean;
 }
 
 /**
@@ -181,48 +168,15 @@ export class BackupService {
     const itemIds = userItems.map((i) => i.id);
 
     // Fetch item-related data
-    const [userHistory, userValuations, userDocuments] = await Promise.all([
+    const [userHistory, userDocuments] = await Promise.all([
       itemIds.length > 0
         ? this.db.query.itemHistory.findMany({
             where: inArray(itemHistory.itemId, itemIds),
           })
         : [],
       itemIds.length > 0
-        ? this.db.query.valuations.findMany({
-            where: inArray(valuations.itemId, itemIds),
-          })
-        : [],
-      itemIds.length > 0
         ? this.db.query.documents.findMany({
             where: inArray(documents.itemId, itemIds),
-          })
-        : [],
-    ]);
-
-    // Fetch insurance policies and moving projects for user
-    const [userInsurancePolicies, userMovingProjects] = await Promise.all([
-      this.db.query.insurancePolicies.findMany({
-        where: eq(insurancePolicies.userId, userId),
-      }),
-      this.db.query.movingProjects.findMany({
-        where: eq(movingProjects.userId, userId),
-      }),
-    ]);
-
-    // Get policy IDs and project IDs
-    const policyIds = userInsurancePolicies.map((p) => p.id);
-    const projectIds = userMovingProjects.map((p) => p.id);
-
-    // Fetch item insurance and moving tasks
-    const [userItemInsurance, userMovingTasks] = await Promise.all([
-      policyIds.length > 0
-        ? this.db.query.itemInsurance.findMany({
-            where: inArray(itemInsurance.policyId, policyIds),
-          })
-        : [],
-      projectIds.length > 0
-        ? this.db.query.movingTasks.findMany({
-            where: inArray(movingTasks.projectId, projectIds),
           })
         : [],
     ]);
@@ -264,12 +218,7 @@ export class BackupService {
       containers: userContainers.map(serializeEntity),
       items: userItems.map(serializeEntity),
       itemHistory: userHistory.map(serializeEntity),
-      valuations: userValuations.map(serializeEntity),
-      insurancePolicies: userInsurancePolicies.map(serializeEntity),
-      itemInsurance: userItemInsurance.map(serializeEntity),
       documents: userDocuments.map(serializeEntity),
-      movingProjects: userMovingProjects.map(serializeEntity),
-      movingTasks: userMovingTasks.map(serializeEntity),
     };
 
     return backup;
@@ -348,8 +297,6 @@ export class BackupService {
       const areaIdMap = new Map<string, string>();
       const containerIdMap = new Map<string, string>();
       const itemIdMap = new Map<string, string>();
-      const policyIdMap = new Map<string, string>();
-      const projectIdMap = new Map<string, string>();
 
       // Restore locations
       for (const loc of backup.locations) {
@@ -606,82 +553,6 @@ export class BackupService {
         }
       }
 
-      // Restore valuations if requested
-      if (options.restoreValuations && backup.valuations) {
-        for (const valuation of backup.valuations) {
-          try {
-            const valuationItemId = valuation.itemId as string;
-            const newItemId = itemIdMap.get(valuationItemId);
-            if (!newItemId) continue;
-
-            await this.db.insert(valuations).values({
-              itemId: newItemId,
-              value: valuation.value as string,
-              valuationType: valuation.valuationType as string,
-              valuedAt: valuation.valuedAt
-                ? new Date(valuation.valuedAt as string)
-                : new Date(),
-              source: valuation.source as string | null,
-              notes: valuation.notes as string | null,
-              evidenceUrl: valuation.evidenceUrl as string | null,
-            });
-          } catch (err) {
-            result.errors.push(`Failed to restore valuation: ${err}`);
-          }
-        }
-      }
-
-      // Restore insurance if requested
-      if (options.restoreInsurance && backup.insurancePolicies) {
-        for (const policy of backup.insurancePolicies) {
-          try {
-            const policyId = policy.id as string;
-            const [newPolicy] = await this.db
-              .insert(insurancePolicies)
-              .values({
-                userId,
-                name: policy.name as string,
-                provider: policy.provider as string | null,
-                policyNumber: policy.policyNumber as string | null,
-                coverageAmount: policy.coverageAmount as string | null,
-                deductible: policy.deductible as string | null,
-                premiumMonthly: policy.premiumMonthly as string | null,
-                startDate: policy.startDate as string | null,
-                renewalDate: policy.renewalDate as string | null,
-                notes: policy.notes as string | null,
-              })
-              .returning();
-
-            policyIdMap.set(policyId, newPolicy.id);
-          } catch (err) {
-            result.errors.push(`Failed to restore insurance policy ${policy.name}: ${err}`);
-          }
-        }
-
-        // Restore item insurance associations
-        if (backup.itemInsurance) {
-          for (const ii of backup.itemInsurance) {
-            try {
-              const iiItemId = ii.itemId as string;
-              const iiPolicyId = ii.policyId as string;
-              const newItemId = itemIdMap.get(iiItemId);
-              const newPolicyId = policyIdMap.get(iiPolicyId);
-              if (!newItemId || !newPolicyId) continue;
-
-              await this.db.insert(itemInsurance).values({
-                itemId: newItemId,
-                policyId: newPolicyId,
-                coveredValue: ii.coveredValue as string | null,
-                riderRequired: (ii.riderRequired as boolean) ?? false,
-                notes: ii.notes as string | null,
-              });
-            } catch (err) {
-              result.errors.push(`Failed to restore item insurance: ${err}`);
-            }
-          }
-        }
-      }
-
       // Restore documents if requested
       if (options.restoreDocuments && backup.documents) {
         for (const doc of backup.documents) {
@@ -704,63 +575,6 @@ export class BackupService {
             });
           } catch (err) {
             result.errors.push(`Failed to restore document: ${err}`);
-          }
-        }
-      }
-
-      // Restore moving projects if requested
-      if (options.restoreMovingProjects && backup.movingProjects) {
-        for (const project of backup.movingProjects) {
-          try {
-            const projectId = project.id as string;
-            const fromLocationId = project.fromLocationId as string | null;
-            const toLocationId = project.toLocationId as string | null;
-
-            const [newProject] = await this.db
-              .insert(movingProjects)
-              .values({
-                userId,
-                name: project.name as string,
-                description: project.description as string | null,
-                fromLocationId: fromLocationId
-                  ? locationIdMap.get(fromLocationId)
-                  : null,
-                toLocationId: toLocationId ? locationIdMap.get(toLocationId) : null,
-                status: (project.status as string) || 'planning',
-                moveDate: project.moveDate as string | null,
-                notes: project.notes as string | null,
-              })
-              .returning();
-
-            projectIdMap.set(projectId, newProject.id);
-          } catch (err) {
-            result.errors.push(`Failed to restore moving project ${project.name}: ${err}`);
-          }
-        }
-
-        // Restore moving tasks
-        if (backup.movingTasks) {
-          for (const task of backup.movingTasks) {
-            try {
-              const taskProjectId = task.projectId as string;
-              const newProjectId = projectIdMap.get(taskProjectId);
-              if (!newProjectId) continue;
-
-              await this.db.insert(movingTasks).values({
-                projectId: newProjectId,
-                title: task.title as string,
-                description: task.description as string | null,
-                category: task.category as string | null,
-                isCompleted: (task.isCompleted as boolean) ?? false,
-                completedAt: task.completedAt
-                  ? new Date(task.completedAt as string)
-                  : null,
-                dueDate: task.dueDate as string | null,
-                priority: task.priority as string | null,
-              });
-            } catch (err) {
-              result.errors.push(`Failed to restore moving task: ${err}`);
-            }
           }
         }
       }
