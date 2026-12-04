@@ -113,6 +113,17 @@ and nothing is written.
 - Any ID that is not a well-formed UUID is `NOT_FOUND`, never a database error.
 - `deletePlace` is `CONFLICT` while anything live is under the place: items, areas or containers, empty or not.
 
+### Web routes over the domain
+
+- `POST /api/items/[id]/documents` (multipart `file`, `kind`): 201 `{data: ItemFile, meta: {changeId}}`. A body over
+  10 MB is refused with 413 before it is read, and nothing is written.
+- `GET /api/files/[id]`: the bytes, with the stored type and `nosniff`, only to the file's owner; anyone else, or a
+  deleted file, gets 404.
+- `GET /api/export?scope=location&locationId=<malformed>` and `/api/export/estimate`: 404.
+- `POST /api/items/bulk` with repeated IDs acts once per distinct item.
+- `GET /api/changes`, `POST /api/changes/[id]/undo`: another user's or a malformed change ID is 404.
+- A restored item takes its location and area from its container as the container stands at undo time.
+
 ### Schema (migration `0001_domain_core`)
 
 - **`changes`**: `id` uuid, `userId` FK cascade, `kind` (function name), `summary`, `actorType`, `principalId`,
