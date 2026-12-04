@@ -1,326 +1,161 @@
-# Architecture Documentation
+# Architecture
 
-This document provides a high-level overview of the Possessions application architecture using the C4 Model and Mermaid.js diagrams.
+Possessions is a personal inventory app: AI photo capture, conversational search, multi-location tracking and a moving workflow. It is a single Next.js monolith plus a BullMQ worker process, backed by PostgreSQL and Redis. There is no deployment target; it runs locally.
 
-## System Overview
-
-Possessions is a mobile-first web application for personal inventory management with AI-powered features. It helps users track items across homes and storage units, manage moving logistics, and maintain documentation for insurance and estate planning.
-
-The application follows a **monolith architecture** with clearly separated service boundaries, allowing for single-codebase deployment while maintaining the flexibility to extract services if needed in the future.
-
----
-
-## C4 Model - Level 2: Container Diagram
-
-The following diagram shows the high-level containers (applications, databases, and external services) and how they interact:
+## Containers
 
 ```mermaid
-C4Context
-    title Container Diagram - Possessions Application
+C4Container
+    title Possessions - containers
 
-    Person(user, "User", "Personal inventory manager")
+    Person(user, "User", "Web browser or Capacitor native app")
+    System_Ext(mcp, "MCP client", "Claude Desktop etc.")
 
-    System_Boundary(app, "Possessions Application") {
-        Container(webapp, "Next.js Web Application", "Next.js 16, React 19", "Serves web UI and API routes. Handles authentication, routing, and request coordination.")
-        Container(workers, "Worker Process", "TypeScript, BullMQ", "Background job processor for AI vision analysis, batch operations, and exports.")
-        ContainerDb(postgres, "PostgreSQL Database", "PostgreSQL 18", "Stores users, items, homes, rooms, storage units, boxes, and inventory data.")
-        ContainerDb(redis, "Redis", "Redis 8", "Message queue backend for BullMQ workers. Manages job queues for vision processing, item operations, and exports.")
+    System_Boundary(app, "Possessions") {
+        Container(web, "Web app", "Next.js 16, React 19", "UI pages and API routes")
+        Container(workers, "Workers", "Node 26, BullMQ", "vision, item and photo queues")
+        Container(mcpserver, "MCP server", "Node 26, stdio", "src/mcp/server.ts")
+        ContainerDb(pg, "PostgreSQL 18", "Drizzle ORM", "All application data")
+        ContainerDb(redis, "Redis 8", "", "BullMQ queues, rate-limit counters")
     }
 
-    System_Ext(claude, "Anthropic Claude API", "External AI service for vision analysis and chat functionality.")
+    System_Ext(claude, "Anthropic API", "Vision and chat")
+    System_Ext(stripe, "Stripe", "Subscriptions")
+    System_Ext(sentry, "Sentry", "Error reporting")
+    System_Ext(gcs, "Google Cloud Storage", "Optional photo storage")
 
-    Rel(user, webapp, "Uses", "HTTPS")
-    Rel(webapp, postgres, "Reads from and writes to", "SQL")
-    Rel(webapp, redis, "Enqueues jobs", "Redis Protocol")
-    Rel(workers, redis, "Consumes jobs from", "Redis Protocol")
-    Rel(workers, postgres, "Reads from and writes to", "SQL")
-    Rel(workers, claude, "Calls", "HTTPS/REST")
-    Rel(webapp, claude, "Calls", "HTTPS/REST")
+    Rel(user, web, "HTTPS")
+    Rel(mcp, mcpserver, "MCP over stdio")
+    Rel(web, pg, "SQL")
+    Rel(web, redis, "Enqueue jobs, rate limits")
+    Rel(workers, redis, "Consume jobs")
+    Rel(workers, pg, "SQL")
+    Rel(mcpserver, pg, "SQL")
+    Rel(web, claude, "Messages API")
+    Rel(workers, claude, "Messages API")
+    Rel(web, stripe, "API, webhooks")
+    Rel(web, sentry, "Errors")
+    Rel(web, gcs, "Uploads when STORAGE_PROVIDER=gcs")
+    Rel(workers, gcs, "Uploads when STORAGE_PROVIDER=gcs")
 ```
 
-### Container Responsibilities
+| Container         | Entry point                                                       | Run                                             |
+| ----------------- | ----------------------------------------------------------------- | ----------------------------------------------- |
+| Web app           | `src/app/` (App Router), `src/proxy.ts`, `src/instrumentation.ts` | `npm run dev` (localhost:3000)                  |
+| Workers           | `src/workers.ts` → `src/lib/queue/workers.ts`                     | `npm run workers`                               |
+| MCP server        | `src/mcp/server.ts`                                               | `npm run mcp:server` (see `MCP_INTEGRATION.md`) |
+| PostgreSQL, Redis | `docker-compose.yml`                                              | `npm run docker:up`                             |
 
-#### Next.js Web Application
+## Stack
 
-- **Purpose**: Serves as both frontend (React) and API Gateway
-- **Responsibilities**:
-  - Render React components for UI
-  - Handle authentication via NextAuth.js
-  - Process API requests and route to appropriate services
-  - Enqueue background jobs to Redis queues
-  - Serve static assets and handle image uploads
+| Layer    | Choice                                                                                                             |
+| -------- | ------------------------------------------------------------------------------------------------------------------ |
+| Runtime  | Node 26, TypeScript 6.0                                                                                            |
+| Web      | Next.js 16.5 App Router, React 19.3, Tailwind CSS 4, shadcn/ui (Radix), Lucide                                     |
+| Auth     | NextAuth 5 beta: Credentials, Google and Apple providers, JWT sessions, Drizzle adapter (`src/lib/auth/config.ts`) |
+| Data     | PostgreSQL 18, Drizzle ORM + Drizzle Kit; 38 schema files in `src/db/schema/`                                      |
+| Queue    | Redis 8, BullMQ, ioredis                                                                                           |
+| AI       | `@anthropic-ai/sdk` 1.x; model IDs only in `src/lib/ai-models.ts` (`claude-sonnet-5-5` for vision and chat)        |
+| Payments | Stripe (`src/services/stripe`, `/api/stripe`)                                                                      |
+| Errors   | Sentry 11 (`sentry.*.config.ts`)                                                                                   |
+| Native   | Capacitor 9 (`capacitor.config.ts`, `ios/`, `android/`); Dexie for offline storage (`src/lib/local-db.ts`)         |
+| Storage  | `STORAGE_PROVIDER=local` (default, `public/uploads`) or `gcs` (`src/lib/storage/`)                                 |
 
-#### Worker Process
+## Code layout
 
-- **Purpose**: Process background jobs asynchronously
-- **Responsibilities**:
-  - Process vision analysis jobs (image analysis via Claude)
-  - Execute batch item operations (updates, deletes, moves)
-  - Generate exports (CSV, PDF, JSON)
-  - Update database with processed results
+| Path             | Contents                                                                                                                                        |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/app/(app)/` | 63 authenticated UI pages; auth, share and short-link pages sit outside the group                                                               |
+| `src/app/api/`   | 272 route files; `/api/v1/*` is the public API (API-key auth, `src/lib/api/v1-middleware.ts`)                                                   |
+| `src/services/`  | 75 service dirs; most obtained via `ServiceFactory.getInstance()` (`src/lib/service-factory.ts`), some through their own `get*Service()` getter |
+| `src/db/`        | `client.ts` (postgres-js, `prepare: false`), `schema/`, `migrations/`                                                                           |
+| `src/lib/queue/` | `connection.ts`, `queues.ts`, `workers.ts`                                                                                                      |
+| `src/lib/api/`   | `withAuth`, `withAuthAndRateLimit`, ownership checks, `ApiError`                                                                                |
+| `src/mcp/`       | MCP server                                                                                                                                      |
 
-#### PostgreSQL Database
+## Request path
 
-- **Purpose**: Primary data store
-- **Stores**:
-  - User accounts and authentication data
-  - Items with hierarchical location tracking (locations → areas → containers)
-  - Item metadata (categories, values, dimensions, images)
-  - AI-extracted data from vision analysis
-  - Item history and state changes
-
-#### Redis
-
-- **Purpose**: Message queue and job scheduling
-- **Used by**:
-  - BullMQ for job queues (vision, item operations, exports)
-  - Queue persistence and retry logic
-  - Job status tracking
-
-#### Anthropic Claude API (External)
-
-- **Purpose**: AI-powered features
-- **Used for**:
-  - Vision analysis: Extract item information from uploaded images
-  - Chat interface: Natural language queries about inventory
-
----
-
-## Key Sequence Diagram
-
-The following sequence diagram illustrates the core business flow: **AI-Powered Item Analysis from Image Upload**
-
-```mermaid
-sequenceDiagram
-    actor User
-    participant WebApp as Next.js Web App
-    participant Auth as NextAuth
-    participant API as API Route<br/>(/api/items/[id]/analyze)
-    participant Queue as Redis Queue<br/>(BullMQ)
-    participant Worker as Vision Worker
-    participant VisionSvc as Vision Service
-    participant Claude as Claude API
-    participant DB as PostgreSQL
-
-    User->>WebApp: Upload image for item
-    WebApp->>DB: Save image to item record
-    User->>WebApp: Click "Analyze with AI"
-    WebApp->>Auth: Validate session
-    Auth-->>WebApp: Session valid
-
-    WebApp->>API: POST /api/items/[id]/analyze
-    API->>DB: Fetch item and images
-    DB-->>API: Item data with image paths
-
-    API->>API: Read image files, convert to base64
-    API->>Queue: Enqueue vision analysis jobs
-    Queue-->>API: Job IDs
-
-    API-->>WebApp: Return job IDs
-    WebApp-->>User: "Analysis queued"
-
-    Note over Worker,Claude: Background Processing
-
-    Worker->>Queue: Poll for jobs
-    Queue-->>Worker: Vision job available
-    Worker->>VisionSvc: Analyze image
-    VisionSvc->>Claude: POST /v1/messages<br/>(Vision API call)
-    Claude-->>VisionSvc: Extracted item data (JSON)
-    VisionSvc-->>Worker: Structured item metadata
-
-    Worker->>DB: Update item with AI-extracted data
-    DB-->>Worker: Update confirmed
-
-    Worker->>Queue: Mark job complete
-
-    Note over User,DB: User can now see enriched item data
-```
-
-### Alternative Flow: Chat Interface
-
-```mermaid
-sequenceDiagram
-    actor User
-    participant WebApp as Next.js Web App
-    participant Auth as NextAuth
-    participant API as API Route<br/>(/api/chat)
-    participant ChatSvc as Chat Service
-    participant DB as PostgreSQL
-    participant Claude as Claude API
-
-    User->>WebApp: Ask "Where is my laptop?"
-    WebApp->>Auth: Validate session
-    Auth-->>WebApp: Session valid
-
-    WebApp->>API: POST /api/chat<br/>(message + history)
-    API->>DB: Fetch user's inventory
-    DB-->>API: All items with locations
-
-    API->>ChatSvc: Process chat message<br/>(with inventory context)
-    ChatSvc->>ChatSvc: Build system prompt<br/>(include inventory data)
-    ChatSvc->>Claude: POST /v1/messages<br/>(with inventory context)
-    Claude-->>ChatSvc: Natural language response
-    ChatSvc-->>API: Formatted response
-
-    API-->>WebApp: Chat response
-    WebApp-->>User: Display answer
-```
-
----
-
-## Tech Stack Summary
-
-### Frontend
-
-- **Framework**: Next.js 16.1.1 (App Router)
-- **UI Library**: React 19.2.3
-- **Component Library**: shadcn/ui (Radix UI primitives)
-- **Styling**: Tailwind CSS 4 with CSS variables for theming
-- **Icons**: Lucide React
-- **Language**: TypeScript 5
-
-### Backend
-
-- **Runtime**: Node.js 20+
-- **Framework**: Next.js API Routes (monolithic)
-- **Authentication**: NextAuth.js 5.0.0-beta.30 (Credentials provider)
-- **Password Hashing**: bcryptjs
-
-### Data Layer
-
-- **Database**: PostgreSQL 18 (via Docker)
-- **ORM**: Drizzle ORM 0.45.1
-- **Migrations**: Drizzle Kit 0.31.8
-
-### Infrastructure
-
-- **Container Orchestration**: Docker Compose
-- **Message Queue**: Redis 8 (via Docker) with BullMQ 5.66.4
-- **File Storage**: Local filesystem (`public/uploads/`)
-
-### External Services
-
-- **AI/ML**: Anthropic Claude API (Claude 3.5 Sonnet)
-  - Vision API for image analysis
-  - Chat API for natural language interface
-- **Queue Management**: BullMQ (Redis-backed)
-
-### Development Tools
-
-- **Package Manager**: npm
-- **Linting**: ESLint 9 with Next.js config
-- **Formatting**: Prettier 3.7.4
-- **Type Checking**: TypeScript compiler
-
----
-
-## Architecture Patterns
-
-### Service Layer Architecture
-
-The application uses a **Service Factory pattern** for dependency injection:
-
-- Services are defined in `src/services/` (76 services)
-- ServiceFactory (`src/lib/service-factory.ts`) provides centralized instantiation
-- Services receive dependencies (database, API keys) via constructor injection
-- Key services include: InventoryService, VisionService, BackupService, PermissionService, BlePrinterService, NfcService
-
-### API Gateway Pattern
-
-Next.js API routes (`src/app/api/`) act as the API Gateway:
-
-- Request validation
-- Authentication middleware
-- Service coordination
-- Response formatting
-- Job enqueueing for background processing
-
-### API Response Standard
-
-All API endpoints use a standardized response envelope for consistency:
+1. `src/proxy.ts` redirects unauthenticated page requests to sign-in and applies a coarse in-memory rate limit (`/api/auth/*` 5/min per IP, other `/api/*` 100/min per user, `/api/health` exempt).
+2. Route handlers wrap in `withAuth(handler)` or `withAuthAndRateLimit(config, handler)`; the latter runs the Redis sliding-window limiter (`src/lib/rate-limit.ts`) before auth.
+3. Handlers call services through `ServiceFactory` and return the standard envelope:
 
 ```typescript
-// Success - data payload
-{ data: resource }              // Single resource
-{ data: [resources] }           // Collection
-{ data: results, meta: {...} }  // With pagination/timing metadata
-
-// Success - action confirmation
-{ success: true }
-{ success: true, message: '...' }
-
-// Error responses
-{ error: 'Message' }
-{ error: 'Message', code: 'ERROR_CODE' }
+{ data }                 // resource or list
+{ data, meta }           // with metadata
+{ success: true }        // action confirmation
+{ error, code? }         // failure
 ```
 
-This pattern enables:
+`GET /api/health` reports database and Redis status.
 
-- Consistent frontend data access via `response.data`
-- Unified error handling across all endpoints
-- Optional metadata without polluting the main payload
+## Data model
 
-### Queue-Based Background Processing
+User → Location → Area → Container → Item. Items carry `currentLocationId`, `currentAreaId`, `currentContainerId`, a state, JSONB metadata (including `aiExtractedData`) and images. `item_history` is append-only; `InventoryService.createItemWithHistory()` and `moveItem()` write the item and its history entry together.
 
-Asynchronous operations use BullMQ:
+Item states: `DRAFT ACTIVE PACKED IN_TRANSIT STORED LOANED LISTED SOLD DONATED DISPOSED UNKNOWN`.
 
-- **Vision Queue**: Image analysis jobs (5 concurrent workers)
-- **Item Queue**: Batch operations (3 concurrent workers)
-- **Export Queue**: Report generation (2 concurrent workers)
-- Jobs are persisted in Redis with retry logic and failure handling
+Other schema groups: moving projects and tasks, pending actions, undo operations, valuations, insurance and quotes, households and resource permissions, API keys, OAuth, integrations, trackers, deep links, search index, AI analytics, inventory templates.
 
-### Centralized Error Logging
+## Background jobs
 
-All errors use the centralized logger (`src/lib/error-logger.ts`):
+Queues are defined in `src/lib/queue/queues.ts`; importing `src/lib/queue/workers.ts` starts all three workers.
 
-- **Structured logging** with severity levels (warning, error, critical)
-- **Context-rich** - includes userId, route, userAction, and metadata
-- **Environment-aware** - automatically tags client vs server errors
-- **Production-ready** - designed for integration with error services (Sentry, DataDog)
+| Queue    | Producer                                                                | Worker                                                                  | Concurrency | Attempts |
+| -------- | ----------------------------------------------------------------------- | ----------------------------------------------------------------------- | ----------- | -------- |
+| `vision` | `/api/items/[id]/analyze`, `/api/vision/analyze`                        | `VisionService.analyzeImage`, then writes `aiExtractedData` to the item | 5           | 3        |
+| `item`   | none in `src/`                                                          | `bulk_update`, `bulk_delete`, `move_items` via `InventoryService`       | 3           | 3        |
+| `photo`  | `/api/upload` with `async=true`; status at `/api/upload/status/[jobId]` | upload original, generate thumbnail with sharp                          | 3           | 5        |
 
-Error boundaries at page and global levels capture React errors and route them through the same logging infrastructure.
+All queues use exponential backoff and keep the last 100 completed / 500 failed jobs. Failures go to `logError`. `src/workers.ts` also serves `GET /health` on `HEALTH_PORT` (default 8080).
 
-### Data Model
+## Flows
 
-Hierarchical organization:
+### Image analysis
 
-**Primary Path**: User → Location → Area → Container → Item
+```mermaid
+sequenceDiagram
+    actor User
+    participant API as POST /api/items/[id]/analyze
+    participant Q as vision queue
+    participant W as vision worker
+    participant Claude as Anthropic API
+    participant DB as PostgreSQL
 
-- **Location**: Homes, storage units, offices (unified model)
-- **Area**: Fixed areas within locations (rooms, zones, shelves)
-- **Container**: Movable storage units (boxes, bins, suitcases)
-- **Item**: Individual possessions with state tracking
+    User->>API: Analyze item
+    API->>DB: Load item (scoped to user)
+    API->>API: Read each image from public/, base64-encode
+    API->>Q: One job per image (first image priority 1)
+    API-->>User: { message, jobIds }
+    W->>Q: Take job
+    W->>Claude: Vision request
+    Claude-->>W: Structured item data
+    W->>DB: Update item.aiExtractedData
+```
 
-Items support:
+The route reads image files from `public/`, so it works with the local storage provider.
 
-- Flexible metadata (JSONB for dimensions, weight, AI data)
-- Multiple images per item
-- Location tracking across locations
-- State machine for item lifecycle (ACTIVE, PACKED, IN_TRANSIT, etc.)
+### Chat
 
----
+`POST /api/chat` takes `{ message, conversationHistory? }` and calls `ChatService.query()` (`src/services/chat`). The system prompt carries the user's item and location counts; Claude answers through a tool-use loop over `search_items`, `get_item_details`, `list_locations`, `list_areas`, `list_containers`, `get_items_in_location` and `get_inventory_summary`. Calls send `thinking: { type: 'between_tools' }`, so `max_tokens` covers output only. The response is `{ data: { message, toolsUsed, itemLinks, tokenUsage } }`.
 
-## Deployment Assumptions
+### Agent-requested changes
 
-- **Containerization**: Docker Compose for local development
-- **Production**: Assumed to deploy Next.js app as container or serverless function
-- **Database**: PostgreSQL can be containerized or managed service (e.g., AWS RDS, Supabase)
-- **Redis**: Can be containerized or managed service (e.g., AWS ElastiCache, Redis Cloud)
-- **File Storage**: Currently local filesystem; assumed migration to object storage (S3, Cloudflare R2) in production
-- **Workers**: Separate process/container; can scale horizontally based on queue depth
+The MCP server writes `ADD_ITEM` / `MOVE_ITEM` rows to `pending_actions` with a 24-hour expiry. The user confirms or rejects them on the `pending-actions` page (`/api/pending-actions/[id]/confirm|reject`); `PendingActionService` executes confirmed actions and records history.
 
----
+## Error handling
 
-## Notes and Assumptions
+`logError` / `logWarning` / `logCritical` (`src/lib/error-logger.ts`) produce structured entries with user, route, action and metadata. When `NEXT_PUBLIC_SENTRY_DSN` is set, `src/lib/sentry.ts` registers a reporter that forwards them to Sentry. Error boundaries: `src/app/(app)/error.tsx`, `src/app/global-error.tsx`.
 
-1. **Authentication**: NextAuth.js uses JWT sessions (stateless). Session data is stored in JWT tokens, not in the database.
+## Local runtime and CI
 
-2. **Image Storage**: Currently stores images in `public/uploads/`. Assumption: In production, images should be stored in object storage (S3, Cloudflare R2, etc.) with CDN distribution.
+`docker-compose.yml` runs `postgres:18-alpine` and `redis:8-alpine`, both bound to `127.0.0.1` (5432, 6379) with named volumes. Configuration comes from `.env.local` (template `.env.example`); required: `DATABASE_URL`, `REDIS_URL`, `AUTH_SECRET`, `ANTHROPIC_API_KEY`.
 
-3. **Worker Scaling**: Workers can be scaled independently. Multiple worker processes can consume from the same Redis queues.
+```bash
+npm run docker:up && npm run db:push
+npm run dev
+npm run workers
+```
 
-4. **API Rate Limiting**: Not explicitly implemented in codebase scan. Assumption: Rate limiting should be added for production (via middleware or API gateway).
+When `DATABASE_URL` or `REDIS_URL` is missing or a placeholder, the DB client and Redis connection fall back to inert stand-ins so `next build` succeeds without services.
 
-5. **Error Handling**: Centralized error logging via `src/lib/error-logger.ts` with severity levels and structured context. Workers have retry logic configured in BullMQ. Error boundaries capture React errors.
-
-6. **Monitoring**: Centralized error logger is production-ready for integration with monitoring services (Sentry, DataDog). Queue monitoring available via BullMQ Dashboard.
+CI (`.github/workflows/ci.yml`) runs on pull requests to `main`: type-check, lint, `test:ci`, build.

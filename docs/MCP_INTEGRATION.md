@@ -1,441 +1,174 @@
-# MCP Integration Guide
+# MCP Integration
 
-This document describes how to integrate the Possessions App with Claude Desktop and other MCP-compatible clients using the Model Context Protocol (MCP).
+`src/mcp/server.ts` is a Model Context Protocol server over stdio. It gives an MCP client (Claude Desktop, Claude Code, others) read access to one user's inventory and lets it propose additions and moves, which the user confirms in the app.
 
-## Overview
-
-The Possessions MCP Server provides Claude with access to your personal inventory system. It enables AI-powered queries and controlled modifications through a permission-based workflow.
-
-**Capabilities:**
-- Search items by name, category, or notes
-- Get detailed item information
-- Browse inventory by location hierarchy
-- Generate inventory reports
-- Request item additions (requires user approval)
-- Request item moves (requires user approval)
-
-## Setup
-
-### Prerequisites
-
-1. Node.js 18+ installed
-2. Possessions App configured with PostgreSQL database
-3. A valid user account in the system
-
-### Claude Desktop Configuration
-
-Add the following to your Claude Desktop configuration file:
-
-**macOS**: `~/Library/Application Support/Claude/claude_desktop_config.json`
-**Windows**: `%APPDATA%\Claude\claude_desktop_config.json`
-
-```json
-{
-  "mcpServers": {
-    "possessions": {
-      "command": "node",
-      "args": ["/path/to/possessions-app/dist/mcp/server.js"],
-      "env": {
-        "DATABASE_URL": "postgres://user:pass@localhost:5432/possessions",
-        "POSSESSIONS_USER_ID": "your-user-id-here"
-      }
-    }
-  }
-}
+```
+MCP client ──stdio──> src/mcp/server.ts ──Drizzle──> PostgreSQL
+                                                     items, locations, areas,
+                                                     containers, pending_actions
 ```
 
-For development, you can run the server directly with tsx:
+The server talks to the database directly; it does not go through the web app, Redis or the Anthropic API.
 
-```json
-{
-  "mcpServers": {
-    "possessions": {
-      "command": "npx",
-      "args": ["tsx", "/path/to/possessions-app/src/mcp/server.ts"],
-      "env": {
-        "DATABASE_URL": "postgres://user:pass@localhost:5432/possessions",
-        "POSSESSIONS_USER_ID": "your-user-id-here"
-      }
-    }
-  }
-}
-```
-
-### Environment Variables
-
-| Variable | Required | Description |
-|----------|----------|-------------|
-| `DATABASE_URL` | Yes | PostgreSQL connection string |
-| `POSSESSIONS_USER_ID` | Yes | UUID of the user whose inventory to access |
-
-### Running the Server
+## Run
 
 ```bash
-# Development mode
-npm run mcp:server
-
-# Or with custom env file
-POSSESSIONS_USER_ID=your-user-id npm run mcp:server
+npm run docker:up                  # Postgres on 127.0.0.1:5432
+npm run mcp:server                 # tsx --env-file=.env.local src/mcp/server.ts
 ```
 
-## Tools Reference
+| Variable              | Required | Source                                                                   |
+| --------------------- | -------- | ------------------------------------------------------------------------ |
+| `DATABASE_URL`        | Yes      | `.env.local`                                                             |
+| `POSSESSIONS_USER_ID` | Yes      | `.env.local` or the process environment; the server exits if it is unset |
+
+Variables already in the environment take precedence over `.env.local`, so `POSSESSIONS_USER_ID=<uuid> npm run mcp:server` works.
+
+If `DATABASE_URL` is missing or a placeholder, `src/db/client.ts` substitutes a build-time stand-in and every tool fails or returns nothing.
+
+### Claude Desktop
+
+Config file: `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS), `%APPDATA%\Claude\claude_desktop_config.json` (Windows).
+
+```json
+{
+  "mcpServers": {
+    "possessions": {
+      "command": "npm",
+      "args": ["run", "--silent", "--prefix", "/path/to/possessions", "mcp:server"],
+      "env": { "POSSESSIONS_USER_ID": "<user uuid>" }
+    }
+  }
+}
+```
+
+`--prefix` runs the script from the repo root, so `.env.local` and the `@/` path alias resolve. `--silent` keeps npm's banner off stdout, which carries the protocol. Server logs go to stderr.
+
+### Claude Code
+
+```bash
+claude mcp add possessions -e POSSESSIONS_USER_ID=<user uuid> -- npm run --silent --prefix /path/to/possessions mcp:server
+```
+
+## Tools
+
+Every query is filtered by `POSSESSIONS_USER_ID`. Each tool returns one text content block holding pretty-printed JSON.
 
 ### search
 
-Search for items by name, category, or notes.
+Case-insensitive substring match (`ILIKE`) on name, category, notes and description, newest-updated first. All states are included unless `state` is given.
 
-**Parameters:**
-- `query` (required): Search query string
-- `limit` (optional): Maximum results (default: 20, max: 100)
-- `category` (optional): Filter by category
-- `state` (optional): Filter by item state (ACTIVE, PACKED, IN_TRANSIT, STORED, LOANED, LISTED, SOLD, DONATED, DISPOSED, UNKNOWN)
+| Parameter  | Type                                                                          | Default              |
+| ---------- | ----------------------------------------------------------------------------- | -------------------- |
+| `query`    | string, required                                                              |                      |
+| `limit`    | number                                                                        | 20, clamped to 1-100 |
+| `category` | string, exact match                                                           |                      |
+| `state`    | `ACTIVE PACKED IN_TRANSIT STORED LOANED LISTED SOLD DONATED DISPOSED UNKNOWN` |                      |
 
-**Example:**
-```
-Search for "camera" in Electronics
-```
-
-**Response:**
-```json
-{
-  "count": 1,
-  "query": "camera",
-  "items": [
-    {
-      "id": "uuid",
-      "name": "Canon Camera",
-      "category": "Electronics",
-      "state": "ACTIVE",
-      "value": "1299.99",
-      "location": "Home > Living Room > Storage Box A"
-    }
-  ]
-}
-```
+Returns `{ count, query, items }`. Each item has `id, name, category, state, value, notes, locationId, areaId, containerId, images, createdAt, updatedAt, locationName, areaName, containerName` and `location` (`"Home > Office > Box 3"`).
 
 ### getItem
 
-Get detailed information about a specific item.
+| Parameter | Type           |
+| --------- | -------------- |
+| `itemId`  | UUID, required |
 
-**Parameters:**
-- `itemId` (required): UUID of the item
+Returns every column of the item plus `locationName`, `areaName`, `containerName` and `location`. A missing or foreign item returns `Item not found` with `isError: true`.
 
-**Example:**
-```
-Get details for item abc123
-```
+### listByArea
 
-**Response:**
-```json
-{
-  "id": "uuid",
-  "name": "Canon Camera",
-  "category": "Electronics",
-  "description": "DSLR camera for photography",
-  "notes": "Family photos",
-  "state": "ACTIVE",
-  "value": "1299.99",
-  "images": ["camera.jpg"],
-  "buildingName": "Home",
-  "locationName": "Living Room",
-  "containerName": "Storage Box A",
-  "location": "Home > Living Room > Storage Box A",
-  "createdAt": "2024-01-08T00:00:00.000Z",
-  "updatedAt": "2024-01-08T00:00:00.000Z"
-}
-```
+Lists items ordered by name. The most specific filter wins (container, then area, then location); with no filter it lists all of the user's items.
 
-### listByLocation
+| Parameter      | Type    | Default                      |
+| -------------- | ------- | ---------------------------- |
+| `locationId`   | UUID    |                              |
+| `areaId`       | UUID    |                              |
+| `containerId`  | UUID    |                              |
+| `limit`        | number  | 50, clamped to 1-200         |
+| `includeEmpty` | boolean | false; accepted but not used |
 
-Browse items by building, location, or container.
+Returns `{ location, area, container, subAreas, subContainers, itemCount, items }`:
 
-**Parameters:**
-- `locationId` (optional): UUID of building to filter by
-- `areaId` (optional): UUID of location to filter by
-- `containerId` (optional): UUID of container to filter by
-- `limit` (optional): Maximum items (default: 50, max: 200)
-- `includeEmpty` (optional): Include empty locations (default: false)
-
-**Example:**
-```
-List items in the Living Room
-```
-
-**Response:**
-```json
-{
-  "building": { "id": "uuid", "name": "Home", "type": "HOUSE" },
-  "location": { "id": "uuid", "name": "Living Room" },
-  "container": null,
-  "subLocations": [],
-  "subContainers": [
-    { "id": "uuid", "name": "Storage Box A", "state": "OPEN" }
-  ],
-  "itemCount": 5,
-  "items": [
-    {
-      "id": "uuid",
-      "name": "Blue Sofa",
-      "category": "Furniture",
-      "state": "ACTIVE",
-      "value": "599.99"
-    }
-  ]
-}
-```
+- `location`: `{ id, name, type }` when `locationId` is given
+- `area`: `{ id, name, locationId }` when `areaId` is given
+- `container`: `{ id, name, isSealed, areaId }` when `containerId` is given
+- `subAreas`: areas of the location, when `locationId` is given without `areaId`
+- `subContainers`: `{ id, name, isSealed }` in the area, when `areaId` is given without `containerId`
+- `items`: `{ id, name, category, state, value, containerId, areaId }`
 
 ### generateReport
 
-Generate inventory summary reports.
+| Parameter  | Type                                                                    | Default |
+| ---------- | ----------------------------------------------------------------------- | ------- |
+| `type`     | `summary`, `byCategory`, `byLocation`, `byState`, `highValue`; required |         |
+| `minValue` | number, `highValue` only                                                | 100     |
 
-**Parameters:**
-- `type` (required): Report type (summary, byCategory, byLocation, byState, highValue)
-- `minValue` (optional): Minimum value filter for highValue report (default: 100)
+| Type         | Returns                                                                                            |
+| ------------ | -------------------------------------------------------------------------------------------------- |
+| `summary`    | `{ totalItems, totalValue, totalLocations, itemsByState: [{ state, count }] }`                     |
+| `byCategory` | `categories: [{ category, count, totalValue }]`, null category as `Uncategorized`                  |
+| `byLocation` | `locations: [{ locationId, locationName, count, totalValue }]`                                     |
+| `byState`    | `states: [{ state, count, totalValue }]`                                                           |
+| `highValue`  | `{ threshold, count, totalValue, items: [{ id, name, category, value, state }] }`, top 50 by value |
 
-**Report Types:**
-
-| Type | Description |
-|------|-------------|
-| `summary` | Overall inventory statistics |
-| `byCategory` | Items grouped by category |
-| `byLocation` | Items grouped by building |
-| `byState` | Items grouped by state |
-| `highValue` | Items above minimum value threshold |
-
-**Example:**
-```
-Generate a summary report of my inventory
-```
-
-**Response (summary):**
-```json
-{
-  "reportType": "summary",
-  "totalItems": 150,
-  "totalValue": 25000.00,
-  "totalBuildings": 3,
-  "itemsByState": [
-    { "state": "ACTIVE", "count": 120 },
-    { "state": "STORED", "count": 25 },
-    { "state": "PACKED", "count": 5 }
-  ]
-}
-```
+Each response also carries `reportType`. Groups are ordered by count, descending.
 
 ### requestAdd
 
-Request to add a new item. Creates a pending action that requires user approval in the app.
+Creates an `ADD_ITEM` pending action.
 
-**Parameters:**
-- `name` (required): Name of the item
-- `category` (optional): Category
-- `description` (optional): Description
-- `locationId` (optional): UUID of location
-- `areaId` (optional): UUID of area
-- `containerId` (optional): UUID of container
-- `notes` (optional): Notes about the item
-- `reason` (optional): Reason for adding (shown to user)
+| Parameter                             | Type                      |
+| ------------------------------------- | ------------------------- |
+| `name`                                | string, required          |
+| `category`, `description`, `notes`    | string                    |
+| `locationId`, `areaId`, `containerId` | UUID                      |
+| `reason`                              | string, shown to the user |
 
-**Example:**
-```
-Add a new "Standing Desk" to my Home Office
-```
-
-**Response:**
-```json
-{
-  "success": true,
-  "message": "Pending action created. User must confirm in the app.",
-  "pendingActionId": "uuid",
-  "expiresAt": "2024-01-16T00:00:00.000Z",
-  "data": {
-    "name": "Standing Desk",
-    "category": "Furniture",
-    "locationId": "uuid"
-  }
-}
-```
+Returns `{ success, message, pendingActionId, expiresAt, data: { name, category, locationId, areaId, containerId } }`.
 
 ### requestMove
 
-Request to move an item to a new location. Creates a pending action that requires user approval.
+Creates a `MOVE_ITEM` pending action, capturing the item's current location as the origin. A missing or foreign item returns `Item not found or not owned by user` with `isError: true`.
 
-**Parameters:**
-- `itemId` (required): UUID of item to move
-- `toLocationId` (required): UUID of destination building
-- `toAreaId` (optional): UUID of destination location
-- `toContainerId` (optional): UUID of destination container
-- `reason` (optional): Reason for moving (shown to user)
+| Parameter                   | Type                      |
+| --------------------------- | ------------------------- |
+| `itemId`                    | UUID, required            |
+| `toLocationId`              | UUID, required            |
+| `toAreaId`, `toContainerId` | UUID                      |
+| `reason`                    | string, shown to the user |
 
-**Example:**
-```
-Move the Canon Camera to the Storage Unit
-```
+Returns `{ success, message, pendingActionId, expiresAt, data: { itemId, itemName, fromLocationId, toLocationId, toAreaId, toContainerId } }`.
 
-**Response:**
-```json
-{
-  "success": true,
-  "message": "Pending action created. User must confirm in the app.",
-  "pendingActionId": "uuid",
-  "expiresAt": "2024-01-16T00:00:00.000Z",
-  "data": {
-    "itemId": "uuid",
-    "itemName": "Canon Camera",
-    "fromLocationId": "uuid",
-    "toLocationId": "uuid"
-  }
-}
-```
+## Pending actions
 
-## Pending Actions
+`requestAdd` and `requestMove` insert a row in `pending_actions` (`src/db/schema/pending-actions.ts`) with `status: PENDING`, the `reason` (or a default) as `agentMessage`, and `expiresAt` 24 hours out. Nothing changes in the inventory until the user acts.
 
-When Claude requests modifications (requestAdd or requestMove), a pending action is created with:
+| Status      | Meaning                    |
+| ----------- | -------------------------- |
+| `PENDING`   | Awaiting the user          |
+| `CONFIRMED` | Confirmed and executed     |
+| `REJECTED`  | Rejected; nothing executed |
+| `EXPIRED`   | Past `expiresAt`           |
 
-- **24-hour expiration**: Actions must be approved within 24 hours
-- **User approval required**: The user must explicitly approve in the app
-- **Full context**: The action includes all relevant details and the agent's reason
+The user reviews them on the `pending-actions` page. API:
 
-### Approval Workflow
+| Route                                    | Effect                                                              |
+| ---------------------------------------- | ------------------------------------------------------------------- |
+| `GET /api/pending-actions`               | List; expires overdue actions first                                 |
+| `GET /api/pending-actions/count`         | Pending count; expires overdue actions first                        |
+| `POST /api/pending-actions/[id]/confirm` | `PendingActionService.confirm()`: executes and records item history |
+| `POST /api/pending-actions/[id]/reject`  | Marks rejected                                                      |
 
-1. Claude calls requestAdd or requestMove
-2. Pending action is created in the database
-3. User sees notification in the app
-4. User reviews the request with full details
-5. User approves or rejects
-6. If approved, the action is executed
+Confirming `ADD_ITEM` creates an `ACTIVE` item; confirming `MOVE_ITEM` sets the item's location, area and container (unset destination fields become null).
 
-### Pending Action Statuses
+## Limits and errors
 
-| Status | Description |
-|--------|-------------|
-| `PENDING` | Awaiting user review |
-| `APPROVED` | User approved, ready for execution |
-| `REJECTED` | User rejected the request |
-| `EXPIRED` | 24-hour window passed |
-| `EXECUTED` | Action was successfully completed |
+- Rate limit: 100 calls per tool per rolling minute, in process memory. Over the limit the tool returns `Rate limit exceeded for <tool>...` with `isError: true`.
+- Invalid arguments (non-UUID IDs, unknown enum values) fail the zod input schema before the handler runs and return `Input validation error: ...` with `isError: true`.
+- Handler failures return `{ content: [{ type: "text", text: "Error ...: <message>" }], isError: true }` and are logged through `logError`.
 
-## Security Considerations
+## Security
 
-### User Isolation
-
-The MCP server only accesses data belonging to the user specified by `POSSESSIONS_USER_ID`. All queries are automatically filtered by user ID.
-
-### Read vs Write Operations
-
-- **Read operations** (search, getItem, listByLocation, generateReport): Immediate access to inventory data
-- **Write operations** (requestAdd, requestMove): Create pending actions requiring user approval
-
-### Environment Security
-
-- Never commit `.env` files with credentials
-- Use secure methods to pass DATABASE_URL and user ID
-- Consider using a dedicated read-only database user for MCP access
-
-## Rate Limits
-
-The MCP server enforces reasonable rate limits:
-
-- **100 requests per minute** per tool
-- Burst allowance for interactive sessions
-- Graceful degradation under load
-
-## Error Handling
-
-All errors are returned in the MCP response format:
-
-```json
-{
-  "content": [{ "type": "text", "text": "Error message" }],
-  "isError": true
-}
-```
-
-Common error scenarios:
-- Item not found
-- Invalid UUID format
-- Database connection issues
-- Rate limit exceeded
-
-## Examples
-
-### Conversation Examples
-
-**Finding items:**
-```
-User: Where is my camera?
-Claude: [Uses search tool with query "camera"]
-Claude: I found your Canon Camera in Home > Living Room > Storage Box A.
-        It's valued at $1,299.99 and was last updated on January 8th.
-```
-
-**Getting inventory summary:**
-```
-User: How much is all my stuff worth?
-Claude: [Uses generateReport with type "summary"]
-Claude: Your inventory contains 150 items with a total value of $25,000.
-        Most items (120) are active, with 25 in storage and 5 packed for moving.
-```
-
-**Adding an item:**
-```
-User: I just bought a new laptop for the office
-Claude: [Uses requestAdd with name "Laptop" and location details]
-Claude: I've created a request to add "Laptop" to your inventory.
-        Please open the app to confirm this addition. The request expires in 24 hours.
-```
-
-**Moving an item:**
-```
-User: I want to move the vintage watch to the bank safe deposit box
-Claude: [Uses requestMove with item and destination]
-Claude: I've created a request to move "Vintage Watch" from Home to Bank Safe Deposit Box.
-        Please confirm this move in the app within 24 hours.
-```
-
-## Troubleshooting
-
-### Server won't start
-
-1. Check that `POSSESSIONS_USER_ID` is set
-2. Verify `DATABASE_URL` is correct
-3. Ensure the user exists in the database
-4. Check that the database is running
-
-### No results returned
-
-1. Verify the user has items in their inventory
-2. Check that items are in a searchable state (not SOLD/DONATED/DISPOSED)
-3. Try broader search queries
-
-### Pending actions not appearing
-
-1. Check the `pending_actions` table in the database
-2. Verify the user ID matches
-3. Ensure actions haven't expired (24-hour window)
-
-## Architecture
-
-```
-Claude Desktop
-     |
-     | MCP Protocol (stdio)
-     v
-+----------------+
-| MCP Server     |
-| (server.ts)    |
-+----------------+
-     |
-     | Drizzle ORM
-     v
-+----------------+
-| PostgreSQL     |
-| - items        |
-| - buildings    |
-| - locations    |
-| - containers   |
-| - pending_actions |
-+----------------+
-```
-
-The MCP server runs as a separate process, communicating with Claude Desktop via stdio. It connects directly to the PostgreSQL database using Drizzle ORM.
+- Access is scoped to one user ID set by whoever launches the process; there is no per-request authentication. Anyone who can start the server with a given `POSSESSIONS_USER_ID` reads that user's inventory.
+- Reads are immediate; writes are only pending actions the user must confirm in the app.
+- The server uses the same `DATABASE_URL` credentials as the app.

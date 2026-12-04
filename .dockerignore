@@ -51,7 +51,6 @@ scripts
 
 # CI/CD and infrastructure (not needed in container)
 .github
-.aishore
 
 # Misc
 *.log

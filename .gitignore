@@ -44,6 +44,5 @@ coverage/
 
 # claude code
 .claude/
-.aishore/
 
 # GCP credentials (never commit!)

@@ -1,264 +1,73 @@
-# Possessions.app
+# Possessions
 
-**The system of record for everything you own.**
+Personal inventory: know what you own, where it is, and get it back when you need it.
 
-Know what you have. Know where it is. Get it back when you need it.
+## Features
 
----
+- **AI capture**: photo → Claude identifies the item, category and value; confirm or save as draft. Barcode lookup and voice entry.
+- **Conversational search**: "Where's my camping gear?" answered with photos.
+- **Locations**: locations → areas → containers → items, with a move history per item.
+- **Moving**: planning, packing, loading, transit and unpacking verification; QR labels.
+- **Hardware**: QR codes, NFC read/write, Brother/DYMO Bluetooth label printing.
+- **Insurance**: PDF reports, coverage gap detection, valuation history.
+- **Households**: shared inventory with scoped viewer/editor/admin permissions.
+- **Your data**: CSV/PDF/JSON export, local backup and restore, account deletion.
+- **Native**: iOS/Android via Capacitor; PWA.
+- **MCP server**: query and update the inventory from Claude Desktop ([docs/MCP_INTEGRATION.md](./docs/MCP_INTEGRATION.md)).
 
-## The Problem
+## Stack
 
-People don't struggle because they own too much. They struggle because they **lose track** of what they own, where it is, and what to do with it — especially during moves, storage, insurance claims, and life transitions.
+| Layer  | Technology                                               |
+| ------ | -------------------------------------------------------- |
+| App    | Next.js 16 (App Router), React 19, TypeScript 6, Node 26 |
+| Data   | PostgreSQL 18, Drizzle ORM                               |
+| Queue  | BullMQ, Redis 8                                          |
+| AI     | Anthropic Claude (vision + chat)                         |
+| UI     | Tailwind CSS 4, shadcn/ui                                |
+| Native | Capacitor 9                                              |
 
-Spreadsheets fail. Note apps fail. "Inventory tools" fail. They assume perfect data entry, static locations, and users willing to maintain a catalog forever.
+## Setup
 
-**That's not how real life works.**
-
-## The Solution
-
-Possessions.app is an AI-powered personal inventory that actually works:
-
-- **Snap a photo** → AI fills in the details → Confirm in 10 seconds
-- **Ask "Where's my passport?"** → Get an answer with photo proof
-- **Moving?** → Guided workflow tracks every box from origin to destination
-- **Insurance claim?** → Generate a PDF report with photos and values
-
-Low maintenance between life events. Indispensable during them.
-
----
-
-## Key Features
-
-### AI-First Capture
-
-Take a photo. That's it. Claude Vision identifies items, suggests categories, estimates values, and fills in details. You just confirm.
-
-- Single item capture (< 10 seconds)
-- Batch mode for rapid inventory (25 items in 15 minutes)
-- Barcode scanning for instant product lookup
-- Voice entry for hands-free addition
-- Draft items save incomplete data — refine later or never
-
-### Conversational Search
-
-Stop scrolling through lists. Just ask:
-
-- "Where's my camping gear?"
-- "What's in my storage unit?"
-- "Show me electronics worth over $500"
-- "What haven't I verified in 6 months?"
-
-Natural language queries return answers with photo evidence and confidence scores.
-
-### Location Truth
-
-Multi-location tracking with evidence:
-
-- **Locations**: Homes, storage units, offices, vehicles
-- **Areas**: Rooms, zones, shelves within locations
-- **Containers**: Boxes, bins, suitcases — first-class objects with QR codes
-- **History**: Every move logged with timestamp and photo proof
-
-### Moving Workflow
-
-Purpose-built for the most stressful life event:
-
-- **Planning**: Checklists, supply lists, timeline
-- **Packing**: Scan containers, track contents, print QR labels
-- **Loading**: Verify items loaded, track high-value boxes
-- **Transit**: Real-time container status
-- **Unpacking**: Guided verification, missing item detection
-- **Essentials Box**: Never lose your meds, chargers, or coffee maker
-
-### Hardware Integration
-
-Connect the physical and digital worlds:
-
-- **QR Codes**: Print labels, scan to see contents instantly
-- **NFC Tags**: Tap container to identify (read and write)
-- **Bluetooth Trackers**: AirTag/Tile proximity for high-value items
-- **Label Printers**: Brother/DYMO Bluetooth printing
-- **Offline Mode**: Full functionality during moves when WiFi fails
-
-### Insurance & Documentation
-
-Be prepared before you need it:
-
-- **Insurance Reports**: PDF with photos, values, serial numbers
-- **Claim Packets**: Export bundle for loss events
-- **Coverage Gap Analysis**: Flag high-value items missing documentation
-- **Valuation Tracking**: Monitor depreciation over time
-
-### Multi-User & Sharing
-
-Possessions are rarely individual:
-
-- **Households**: Share inventory with family
-- **Permissions**: Viewer, editor, admin roles
-- **Permission Scoping**: Share by location, collection, or single item
-- **Activity History**: See who changed what
-
-### Data You Control
-
-Your data. Your rules. Forever.
-
-- **Export Anytime**: CSV, PDF, JSON with full schema
-- **Local Backup**: Full backup to device with restore
-- **Delete Account**: One click, all data gone
-- **No Lock-in**: We earn retention through value, not traps
-
----
-
-## What Makes Us Different
-
-| Capability                  | Possessions.app   | Sortly     | Home Inventory Apps |
-| --------------------------- | ----------------- | ---------- | ------------------- |
-| **Pricing**                 | One-time purchase | $74+/month | Free (limited)      |
-| **AI Recognition**          | Core feature      | No         | No                  |
-| **Natural Language Search** | Yes               | Basic      | No                  |
-| **Moving Workflow**         | Purpose-built     | Generic    | No                  |
-| **NFC/Bluetooth Hardware**  | Yes               | No         | No                  |
-| **Offline Mode**            | Full              | Limited    | Varies              |
-| **Data Export**             | Always free       | Paid tier  | Varies              |
-
----
-
-## Tech Stack
-
-| Layer     | Technology                           |
-| --------- | ------------------------------------ |
-| Framework | Next.js 16 (App Router), TypeScript  |
-| Database  | PostgreSQL 18, Drizzle ORM           |
-| Queue     | BullMQ, Redis 8                      |
-| AI        | Anthropic Claude API (Vision + Chat) |
-| Styling   | Tailwind CSS 4, shadcn/ui            |
-| Native    | Capacitor (iOS/Android), PWA         |
-
-**Scale**: 76 services, 272 API endpoints, 88 components, 63 pages, ~4800 tests
-
----
-
-## Quick Start
+Requires Node 26 and Docker.
 
 ```bash
-# Clone and install
-git clone https://github.com/simonplant/possessions-app.git
-cd possessions-app
 npm install
-
-# Configure environment
-cp .env.example .env.local
-# Add your ANTHROPIC_API_KEY and database credentials
-
-# Start infrastructure
-npm run docker:up
-
-# Initialize database
+cp .env.example .env.local   # set AUTH_SECRET (openssl rand -base64 32) and ANTHROPIC_API_KEY
+npm run docker:up            # Postgres + Redis on 127.0.0.1
 npm run db:push
-
-# Run development server
-npm run dev
+npm run dev                  # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000)
+| Command                                 | Purpose                         |
+| --------------------------------------- | ------------------------------- |
+| `npm run workers`                       | Background job workers          |
+| `npm run db:studio`                     | Database viewer                 |
+| `npm test`                              | Jest suite (no services needed) |
+| `npm run type-check` / `lint` / `build` | CI checks                       |
 
-### Required Environment Variables
-
-| Variable            | Description                                 |
-| ------------------- | ------------------------------------------- |
-| `DATABASE_URL`      | PostgreSQL connection string                |
-| `REDIS_URL`         | Redis connection string                     |
-| `AUTH_SECRET`       | NextAuth secret (`openssl rand -base64 32`) |
-| `ANTHROPIC_API_KEY` | Claude API key for AI features              |
-
----
-
-## Documentation
-
-| Document                                       | Purpose                            |
-| ---------------------------------------------- | ---------------------------------- |
-| [CLAUDE.md](./CLAUDE.md)                       | Technical reference for developers |
-| [docs/PRODUCT.md](./docs/PRODUCT.md)           | Product specification and roadmap  |
-| [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) | System architecture (C4 diagrams)  |
-
----
-
-## Development
-
-```bash
-npm run dev          # Start dev server
-npm run workers      # Start background workers (separate terminal)
-npm run db:studio    # Database viewer
-npm run test         # Run tests (~4800 in ~6s)
-npm run type-check   # TypeScript validation
-npm run lint         # ESLint
-npm run build        # Production build
-```
-
-### aiShore (AI Sprint Runner)
-
-Automated development with AI agents. Run `.aishore/aishore help` for usage.
-
----
-
-## Project Structure
+## Structure
 
 ```
-src/
-├── app/           # Next.js pages (63) and API routes (272)
-├── components/    # React components (16 shadcn/ui + 88 custom)
-├── services/      # Business logic (76 services)
-├── db/            # Database schema (38 tables)
-└── lib/           # Utilities, middleware, queues
-
-scripts/           # DB backup/restore, seed data, native icons
-backlog/           # Sprint backlog, bugs, and definitions
-docs/              # Product and architecture documentation
+src/app/         pages and API routes
+src/services/    business logic
+src/db/schema/   Drizzle schema
+src/lib/         middleware, queues, utilities
+src/mcp/         MCP server
+scripts/         DB backup/restore, seed data, native icons
+backlog/         feature and bug backlog
+docs/            product, architecture, MCP, website brief
 ```
 
----
+## Docs
 
-## Roadmap
-
-### Completed
-
-- Core inventory with AI capture
-- Multi-location hierarchy
-- Moving workflow with QR/NFC
-- Conversational search
-- Insurance documentation
-- Household sharing with permissions
-- Bluetooth label printing
-- Local backup/restore
-- Native apps (iOS/Android)
-- Inventory templates (life stage cohorts)
-- AI insurance gap detection
-- Enhanced moving workflow integrations
-- Accessibility improvements (WCAG)
-
-### In Progress
-
-- AirTag/Tile SDK integration
-- Estate planning features
-- Marketplace listing export
-- Advanced AI (video sweep, visual search)
-
-See [docs/PRODUCT.md](./docs/PRODUCT.md) for the full roadmap.
-
----
-
-## Contributing
-
-This is currently a solo project with AI-assisted development. See [CLAUDE.md](./CLAUDE.md) for development patterns and conventions.
-
----
+| Document                                             | Purpose               |
+| ---------------------------------------------------- | --------------------- |
+| [CLAUDE.md](./CLAUDE.md)                             | Developer reference   |
+| [docs/PRODUCT.md](./docs/PRODUCT.md)                 | Product specification |
+| [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md)       | Architecture          |
+| [docs/MCP_INTEGRATION.md](./docs/MCP_INTEGRATION.md) | MCP server            |
+| [docs/WEBSITE_BRIEF.md](./docs/WEBSITE_BRIEF.md)     | Marketing site brief  |
 
 ## License
 
-Proprietary. All rights reserved. See [LICENSE](./LICENSE).
-
----
-
-<p align="center">
-  <strong>All your stuff, managed — without the chaos.</strong>
-</p>
+Proprietary. See [LICENSE](./LICENSE).
