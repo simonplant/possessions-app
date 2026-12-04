@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useCallback } from 'react';
+import Image from 'next/image';
 import { FileText, Plus, ExternalLink } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -65,10 +66,12 @@ export function DocumentsSection({ itemId, initialFiles }: DocumentsSectionProps
                   className="flex-shrink-0 flex items-center justify-center w-16 h-16 bg-muted rounded border overflow-hidden"
                 >
                   {file.thumbnailUrl ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
+                    <Image
                       src={file.thumbnailUrl}
                       alt={file.filename ?? FILE_KIND_LABELS[file.kind]}
+                      width={64}
+                      height={64}
+                      unoptimized
                       className="w-16 h-16 object-cover"
                     />
                   ) : (

@@ -4,6 +4,7 @@ import { logError } from '@/lib/error-logger';
 import { useState, useEffect, useRef, useCallback, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
+import Image from 'next/image';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -482,10 +483,12 @@ function NewItemPageContent() {
                 <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
                   {photos.map(({ preview }, index) => (
                     <div key={preview} className="relative group">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
+                      <Image
                         src={preview}
                         alt={`Photo ${index + 1}`}
+                        width={320}
+                        height={160}
+                        unoptimized
                         className="w-full h-40 object-cover rounded-lg border"
                       />
                       <button
