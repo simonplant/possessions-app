@@ -134,7 +134,6 @@ export async function updatePlace(
   v.actor(a);
   const input = v.record(f, 'fields');
   v.onlyKeys(input, ['name', 'details', 'parentId'], '');
-  if (!Object.keys(input).length) throw invalid('fields', 'give at least one of name, details, parentId');
   const name = input.name === undefined ? undefined : v.name(input.name, 'name');
 
   const { changeId, result } = await withChange(a, 'updatePlace', 'Updated place', async (w) => {
@@ -148,6 +147,9 @@ export async function updatePlace(
       checkParent(place.kind, parent);
       Object.assign(patch, parentColumn(place.kind, parent.row.id));
       moved = true;
+    }
+    if (!Object.keys(patch).length) {
+      throw invalid('fields', 'give at least one of name, details, parentId');
     }
     const row = await w.update(place.kind, place.row as unknown as Row, patch);
     w.summary = `Updated ${place.kind} ${row.name as string}`;
