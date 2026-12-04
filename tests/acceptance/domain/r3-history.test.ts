@@ -254,6 +254,47 @@ describe('R3 history reads (getHistory, R6 shape)', () => {
     expect(first.nextCursor).toEqual(expect.any(String));
   });
 
+  test.each([
+    { kind: 'location', parent: undefined },
+    { kind: 'container', parent: 'garage' },
+  ] as const)(
+    'R3 getHistory placeId for a $kind includes the createPlace change that made it',
+    async ({ kind, parent }) => {
+      const user = await createTestUser();
+      const w = await buildWorld(user.agent);
+      const created = await d.createPlace(user.agent, {
+        kind,
+        name: 'New place',
+        parentId: parent ? w.places[parent].id : undefined,
+      });
+      await d.updatePlace(user.agent, w.places.office.id, { name: 'Study' });
+
+      const changes = await allChanges(user.userId, { placeId: created.place.id });
+      expect(changes.map((c) => ({ changeId: c.changeId, kind: c.kind }))).toContainEqual({
+        changeId: created.changeId,
+        kind: 'createPlace',
+      });
+    }
+  );
+
+  test('R3 paging with limit 1 across 12 changes returns each exactly once, newest first', async () => {
+    const user = await createTestUser();
+    const written: string[] = [];
+    for (let i = 0; i < 12; i++) {
+      written.push((await d.createPlace(user.agent, { kind: 'location', name: `L${i}` })).changeId);
+    }
+    const seen: string[] = [];
+    let cursor: string | undefined;
+    for (let page = 0; page < 20; page++) {
+      const res = await d.getHistory(user.userId, { limit: 1, cursor });
+      expect(res.changes.length).toBeLessThanOrEqual(1);
+      seen.push(...res.changes.map((c) => c.changeId));
+      cursor = res.nextCursor ?? undefined;
+      if (!cursor) break;
+    }
+    expect(seen).toEqual([...written].reverse());
+  });
+
   test('R3 getHistory since a time after every change returns no changes', async () => {
     const user = await createTestUser();
     await buildWorld(user.agent);

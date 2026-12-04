@@ -39,11 +39,15 @@ async function fixture(): Promise<Fx> {
   await d.deleteItem(me.agent, goneItem.id);
   const otherChange = await d.updateItem(other.agent, otherWorld.items.lamp.id, { name: 'Lamp 2' });
 
-  // inferred: a malformed ID is an absent ID (NOT_FOUND), not a database error.
-  const absent = [
+  // Input limits: an ID that is not a well-formed UUID is NOT_FOUND, never a database error. The padded
+  // variants wrap one of the caller's own live IDs, so only exact matching keeps them NOT_FOUND.
+  const absent = (live: string) => [
     { variant: 'absent', id: crypto.randomUUID() },
     { variant: 'malformed', id: 'not-a-uuid' },
+    { variant: "'x' + live id", id: `x${live}` },
+    { variant: "live id + 'x'", id: `${live}x` },
   ];
+  const myChange = (await d.getHistory(me.userId, { limit: 1 })).changes[0].changeId;
   return {
     me,
     world,
@@ -51,17 +55,17 @@ async function fixture(): Promise<Fx> {
     otherWorld,
     bad: {
       place: [
-        ...absent,
+        ...absent(world.places.garage.id),
         { variant: 'deleted', id: gonePlace.id },
         { variant: "other user's", id: otherWorld.places.garage.id },
       ],
       item: [
-        ...absent,
+        ...absent(world.items.saw.id),
         { variant: 'deleted', id: goneItem.id },
         { variant: "other user's", id: otherWorld.items.drill.id },
       ],
       // Changes are never deleted, so a change ID has no "deleted" variant.
-      change: [...absent, { variant: "other user's", id: otherChange.changeId }],
+      change: [...absent(myChange), { variant: "other user's", id: otherChange.changeId }],
     },
   };
 }

@@ -1,9 +1,11 @@
-import { createTestUser } from '../../support/users';
+import { createTestUser, type Actor } from '../../support/users';
 import {
   buildWorld,
   d,
   expectCode,
+  findInTree,
   fullState,
+  GIF,
   invalid,
   MAX_FILE_BYTES,
   pdfOfSize,
@@ -15,6 +17,7 @@ import {
   type ItemState,
   type NewItem,
   type PlaceKind,
+  type World,
 } from '../../support/domain';
 
 // R7 write semantics through src/domain. Paths are "Location › Area › Container" (plan, R6).
@@ -54,41 +57,77 @@ describe('R7 createPlace', () => {
   const invalidPlaces: Array<{
     name: string;
     input: { kind: PlaceKind; name: string; parent?: 'home' | 'garage' | 'bin1' };
+    field: string;
   }> = [
     {
       name: 'unknown kind',
       input: { kind: invalid<PlaceKind>('room'), name: 'X', parent: 'home' },
+      field: 'kind',
     },
-    // inferred: an empty name is INVALID_INPUT (the plan types name as a required string).
-    { name: 'empty name', input: { kind: 'location', name: '' } },
+    // Input limits: name is 1–255 characters.
+    { name: 'empty name', input: { kind: 'location', name: '' }, field: 'name' },
     // inferred: a whitespace-only name is empty.
-    { name: 'whitespace name', input: { kind: 'location', name: '   ' } },
-    { name: 'area without parentId', input: { kind: 'area', name: 'X' } },
-    { name: 'container without parentId', input: { kind: 'container', name: 'X' } },
+    { name: 'whitespace name', input: { kind: 'location', name: '   ' }, field: 'name' },
+    { name: 'area without parentId', input: { kind: 'area', name: 'X' }, field: 'parentId' },
+    {
+      name: 'container without parentId',
+      input: { kind: 'container', name: 'X' },
+      field: 'parentId',
+    },
     // inferred: the hierarchy is fixed (location › area › container), so parents must be one level up.
-    { name: 'location with a parent', input: { kind: 'location', name: 'X', parent: 'home' } },
-    { name: 'area under an area', input: { kind: 'area', name: 'X', parent: 'garage' } },
-    { name: 'area under a container', input: { kind: 'area', name: 'X', parent: 'bin1' } },
-    { name: 'container under a location', input: { kind: 'container', name: 'X', parent: 'home' } },
+    {
+      name: 'location with a parent',
+      input: { kind: 'location', name: 'X', parent: 'home' },
+      field: 'parentId',
+    },
+    {
+      name: 'area under an area',
+      input: { kind: 'area', name: 'X', parent: 'garage' },
+      field: 'parentId',
+    },
+    {
+      name: 'area under a container',
+      input: { kind: 'area', name: 'X', parent: 'bin1' },
+      field: 'parentId',
+    },
+    {
+      name: 'container under a location',
+      input: { kind: 'container', name: 'X', parent: 'home' },
+      field: 'parentId',
+    },
     {
       name: 'container under a container',
       input: { kind: 'container', name: 'X', parent: 'bin1' },
+      field: 'parentId',
     },
   ];
 
   test.each(invalidPlaces)(
     'R7 createPlace rejects $name: INVALID_INPUT, nothing written',
-    async ({ input }) => {
+    async ({ input, field }) => {
       const { user, world } = await setup();
       const before = await fullState(user.userId, world.ids);
       const parentId = input.parent ? world.places[input.parent].id : undefined;
       await expectCode(
         d.createPlace(user.agent, { kind: input.kind, name: input.name, parentId }),
-        'INVALID_INPUT'
+        'INVALID_INPUT',
+        field
       );
       expect(await fullState(user.userId, world.ids)).toEqual(before);
     }
   );
+
+  test('R7 an area stores and returns details.description', async () => {
+    const { user, world } = await setup();
+    const { place } = await d.createPlace(user.agent, {
+      kind: 'area',
+      name: 'Pantry',
+      parentId: world.places.home.id,
+      details: { description: 'Under the stairs' },
+    });
+    expect(place).toMatchObject({ kind: 'area', description: 'Under the stairs' });
+    expect((await d.getPlace(user.userId, place.id)).place.description).toBe('Under the stairs');
+  });
 });
 
 describe('R7 updatePlace', () => {
@@ -134,7 +173,8 @@ describe('R7 updatePlace', () => {
       const before = await fullState(user.userId, world.ids);
       await expectCode(
         d.updatePlace(user.agent, world.places[place].id, { parentId: world.places[parent].id }),
-        'INVALID_INPUT'
+        'INVALID_INPUT',
+        'parentId'
       );
       expect(await fullState(user.userId, world.ids)).toEqual(before);
     }
@@ -144,7 +184,8 @@ describe('R7 updatePlace', () => {
     const { user, world } = await setup();
     await expectCode(
       d.updatePlace(user.agent, world.places.home.id, { name: '' }),
-      'INVALID_INPUT'
+      'INVALID_INPUT',
+      'name'
     );
   });
 });
@@ -181,6 +222,10 @@ describe('R7 addItems', () => {
     for (const item of res.items) {
       expect(await d.getItem(user.userId, item.id)).toMatchObject({ id: item.id, name: item.name });
     }
+    // An item placed directly in a location is one of that location's items.
+    expect((await d.getPlace(user.userId, world.places.home.id)).items.map((i) => i.id)).toEqual([
+      res.items[2].id,
+    ]);
   });
 
   // inferred: an omitted state is ACTIVE and an omitted quantity is 1.
@@ -192,26 +237,49 @@ describe('R7 addItems', () => {
     expect(rug).toMatchObject({ name: 'Rug', state: 'ACTIVE', quantity: 1, placeId: null });
   });
 
-  const invalidEntries: Array<{ name: string; entry: NewItem }> = [
-    { name: 'empty name', entry: { name: '' } },
-    { name: 'whitespace name', entry: { name: '  ' } }, // inferred: whitespace-only is empty
-    { name: 'missing name', entry: invalid<NewItem>({ quantity: 1 }) },
-    { name: 'quantity 0', entry: { name: 'X', quantity: 0 } },
-    { name: 'negative quantity', entry: { name: 'X', quantity: -1 } },
-    { name: 'fractional quantity', entry: { name: 'X', quantity: 1.5 } },
-    { name: 'negative value', entry: { name: 'X', value: -1 } }, // inferred: value is a non-negative USD amount
-    { name: 'retired state LISTED', entry: { name: 'X', state: invalid<ItemState>('LISTED') } },
-    { name: 'retired state DRAFT', entry: { name: 'X', state: invalid<ItemState>('DRAFT') } },
+  // The bad entry is second in the batch. inferred: `items.N.x` counts from 0 (plan: "items.3.name").
+  const invalidEntries: Array<{ name: string; entry: NewItem; field: string }> = [
+    { name: 'empty name', entry: { name: '' }, field: 'items.1.name' },
+    // inferred: whitespace-only is empty
+    { name: 'whitespace name', entry: { name: '  ' }, field: 'items.1.name' },
+    { name: 'missing name', entry: invalid<NewItem>({ quantity: 1 }), field: 'items.1.name' },
+    { name: 'name of 256 characters', entry: { name: 'n'.repeat(256) }, field: 'items.1.name' },
+    { name: 'quantity 0', entry: { name: 'X', quantity: 0 }, field: 'items.1.quantity' },
+    { name: 'negative quantity', entry: { name: 'X', quantity: -1 }, field: 'items.1.quantity' },
+    {
+      name: 'fractional quantity',
+      entry: { name: 'X', quantity: 1.5 },
+      field: 'items.1.quantity',
+    },
+    // inferred: value is a non-negative USD amount
+    { name: 'negative value', entry: { name: 'X', value: -1 }, field: 'items.1.value' },
+    {
+      name: 'retired state LISTED',
+      entry: { name: 'X', state: invalid<ItemState>('LISTED') },
+      field: 'items.1.state',
+    },
+    {
+      name: 'retired state DRAFT',
+      entry: { name: 'X', state: invalid<ItemState>('DRAFT') },
+      field: 'items.1.state',
+    },
+    // Input limits: unknown keys are rejected. inferred: field names the unknown key.
+    {
+      name: 'an unknown key beside a valid name',
+      entry: invalid<NewItem>({ name: 'X', foo: 1 }),
+      field: 'items.1.foo',
+    },
   ];
 
   test.each(invalidEntries)(
     'R7 one invalid entry ($name) fails the whole call: INVALID_INPUT, nothing written',
-    async ({ entry }) => {
+    async ({ entry, field }) => {
       const { user, world } = await setup();
       const before = await fullState(user.userId, world.ids);
       await expectCode(
         d.addItems(user.agent, [{ name: 'Valid', placeId: world.places.bin2.id }, entry]),
-        'INVALID_INPUT'
+        'INVALID_INPUT',
+        field
       );
       expect(await fullState(user.userId, world.ids)).toEqual(before);
       expect((await d.getPlace(user.userId, world.places.bin2.id)).items).toEqual([]);
@@ -276,19 +344,33 @@ describe('R7 updateItem', () => {
   });
 
   // inferred: fields outside ItemFields (place, state, owner) are rejected rather than ignored.
-  const invalidUpdates: Array<{ name: string; fields: ItemFields }> = [
-    { name: 'quantity 0', fields: { quantity: 0 } },
-    { name: 'empty name', fields: { name: '' } },
-    { name: 'state', fields: invalid<ItemFields>({ state: 'SOLD' }) },
-    { name: 'placeId', fields: invalid<ItemFields>({ placeId: 'x' }) },
-    { name: 'userId', fields: invalid<ItemFields>({ userId: crypto.randomUUID() }) },
+  // Input limits: unknown keys are rejected. inferred: field names the unknown key.
+  const invalidUpdates: Array<{ name: string; fields: ItemFields; field: string }> = [
+    { name: 'quantity 0', fields: { quantity: 0 }, field: 'quantity' },
+    { name: 'empty name', fields: { name: '' }, field: 'name' },
+    { name: 'state', fields: invalid<ItemFields>({ state: 'SOLD' }), field: 'state' },
+    { name: 'placeId', fields: invalid<ItemFields>({ placeId: 'x' }), field: 'placeId' },
+    {
+      name: 'userId',
+      fields: invalid<ItemFields>({ userId: crypto.randomUUID() }),
+      field: 'userId',
+    },
+    {
+      name: 'state beside a valid name',
+      fields: invalid<ItemFields>({ name: 'Renamed', state: 'SOLD' }),
+      field: 'state',
+    },
   ];
   test.each(invalidUpdates)(
     'R7 updateItem rejects $name: INVALID_INPUT, nothing written',
-    async ({ fields }) => {
+    async ({ fields, field }) => {
       const { user, world } = await setup();
       const before = await fullState(user.userId, world.ids);
-      await expectCode(d.updateItem(user.agent, world.items.drill.id, fields), 'INVALID_INPUT');
+      await expectCode(
+        d.updateItem(user.agent, world.items.drill.id, fields),
+        'INVALID_INPUT',
+        field
+      );
       expect(await fullState(user.userId, world.ids)).toEqual(before);
     }
   );
@@ -354,6 +436,69 @@ describe('R7 moveItems', () => {
   });
 });
 
+type PlaceKey = keyof World['places'];
+type Counts = Partial<Record<PlaceKey, number>>;
+
+describe('R7 listPlaces itemCount follows moved places (derived place columns)', () => {
+  // `direct` counts items placed in the place itself; `rolledUp` also counts its descendants'.
+  const cases: Array<{
+    name: string;
+    act: (a: Actor, w: World) => Promise<unknown>;
+    direct: Counts;
+    rolledUp: Counts;
+    paths: Partial<Record<'drill' | 'lamp', string>>;
+  }> = [
+    {
+      name: 'a container moved to another area of the same location',
+      act: (a, w) => d.updatePlace(a, w.places.bin1.id, { parentId: w.places.office.id }),
+      direct: { home: 0, garage: 0, office: 1, bin1: 2, bin2: 0 },
+      rolledUp: { home: 3, garage: 0, office: 3, bin1: 2, bin2: 0 },
+      paths: { drill: 'Home › Office › Bin 1' },
+    },
+    {
+      name: 'an area moved to another location',
+      act: (a, w) => d.updatePlace(a, w.places.garage.id, { parentId: w.places.cabin.id }),
+      direct: { home: 0, garage: 0, office: 1, bin1: 2, bin2: 0, cabin: 0, shed: 0 },
+      rolledUp: { home: 1, garage: 2, office: 1, bin1: 2, bin2: 0, cabin: 2, shed: 0 },
+      paths: { drill: 'Cabin › Garage › Bin 1', lamp: 'Home › Office' },
+    },
+    {
+      // The undone change never touched Lamp, so the undo succeeds (R4) and Lamp follows Bin 1 back.
+      name: 'a container move undone after an item was moved into it',
+      act: async (a, w) => {
+        const move = await d.updatePlace(a, w.places.bin1.id, { parentId: w.places.office.id });
+        await d.moveItems(a, [w.items.lamp.id], w.places.bin1.id);
+        await d.undoChange(a, move.changeId);
+      },
+      direct: { home: 0, garage: 0, office: 0, bin1: 3, bin2: 0 },
+      rolledUp: { home: 3, garage: 3, office: 0, bin1: 3, bin2: 0 },
+      paths: { drill: 'Home › Garage › Bin 1', lamp: 'Home › Garage › Bin 1' },
+    },
+  ];
+
+  test.each(cases)('R7 itemCount after $name', async ({ act, direct, rolledUp, paths }) => {
+    const { user, world } = await setup();
+    await act(user.agent, world);
+    const tree = await d.listPlaces(user.userId);
+    const keys = Object.keys(direct) as PlaceKey[];
+    const actual = Object.fromEntries(
+      keys.map((k) => [k, findInTree(tree, world.places[k].id)?.itemCount])
+    );
+    // Counts both readings agree on.
+    const agreed = keys.filter((k) => direct[k] === rolledUp[k]);
+    expect(Object.fromEntries(agreed.map((k) => [k, actual[k]]))).toEqual(
+      Object.fromEntries(agreed.map((k) => [k, direct[k]]))
+    );
+    // inferred: the plan does not say whether itemCount is direct or rolled up; it must be one, consistently.
+    expect([direct, rolledUp]).toContainEqual(actual);
+    for (const [item, path] of Object.entries(paths)) {
+      expect({ item, path: (await d.getItem(user.userId, world.items[item as 'drill'].id)).path }).toEqual(
+        { item, path }
+      );
+    }
+  });
+});
+
 describe('R7 setItemState', () => {
   const states: ItemState[] = ['LOANED', 'ACTIVE', 'SOLD', 'DONATED', 'DISPOSED', 'UNKNOWN'];
   test.each(states)('R7 sets state %s', async (state) => {
@@ -388,7 +533,8 @@ describe('R7 setItemState', () => {
       const before = await fullState(user.userId, world.ids);
       await expectCode(
         d.setItemState(user.agent, world.items.saw.id, { state: invalid<ItemState>(state) }),
-        'INVALID_INPUT'
+        'INVALID_INPUT',
+        'state'
       );
       expect(await fullState(user.userId, world.ids)).toEqual(before);
     }
@@ -432,11 +578,38 @@ describe('R7 attachFile', () => {
     });
   });
 
+  // Input limits: photos get a thumbnailUrl, PDFs none.
+  const thumbnails = [
+    { name: 'a PNG photo has one', kind: 'photo', bytes: PNG, mimeType: 'image/png', has: true },
+    {
+      name: 'a PDF receipt has none',
+      kind: 'receipt',
+      bytes: PDF,
+      mimeType: 'application/pdf',
+      has: false,
+    },
+  ] as const;
+  test.each(thumbnails)('R7 thumbnailUrl: $name, on write and on read', async (row) => {
+    const { user, world } = await setup();
+    const { file } = await d.attachFile(user.agent, world.items.saw.id, {
+      kind: row.kind,
+      bytes: row.bytes,
+      mimeType: row.mimeType,
+    });
+    const [read] = (await d.getItem(user.userId, world.items.saw.id)).files;
+    expect(read.id).toBe(file.id);
+    for (const f of [file, read]) {
+      if (row.has) expect(f.thumbnailUrl).toEqual(expect.any(String));
+      else expect(f.thumbnailUrl ?? null).toBeNull();
+    }
+  });
+
   const rejected: Array<{
     name: string;
     kind: FileKind;
     bytes: () => Uint8Array;
     mimeType: string;
+    field?: string;
   }> = [
     {
       name: 'text bytes declared image/png',
@@ -479,6 +652,22 @@ describe('R7 attachFile', () => {
       kind: invalid<FileKind>('video'),
       bytes: () => PDF,
       mimeType: 'application/pdf',
+      field: 'kind',
+    },
+    // Input limits: kind photo requires an image.
+    {
+      name: 'a photo that is a PDF (matching bytes and mimeType)',
+      kind: 'photo',
+      bytes: () => PDF,
+      mimeType: 'application/pdf',
+    },
+    // Input limits: GIF is not an accepted type. inferred: field is mimeType.
+    {
+      name: 'GIF bytes declared image/gif',
+      kind: 'photo',
+      bytes: () => GIF,
+      mimeType: 'image/gif',
+      field: 'mimeType',
     },
     // inferred: a thumbnail failure surfaces as INVALID_INPUT (the plan says only "an error").
     {
@@ -491,12 +680,13 @@ describe('R7 attachFile', () => {
 
   test.each(rejected)(
     'R7 attachFile rejects $name: INVALID_INPUT, nothing written',
-    async ({ kind, bytes, mimeType }) => {
+    async ({ kind, bytes, mimeType, field }) => {
       const { user, world } = await setup();
       const before = await fullState(user.userId, world.ids);
       await expectCode(
         d.attachFile(user.agent, world.items.drill.id, { kind, bytes: bytes(), mimeType }),
-        'INVALID_INPUT'
+        'INVALID_INPUT',
+        field
       );
       expect(await fullState(user.userId, world.ids)).toEqual(before);
     }

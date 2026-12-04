@@ -233,6 +233,59 @@ describe('R4 undo conflicts: CONFLICT and nothing changes', () => {
     expect(await fullState(user.userId, ids)).toEqual(before);
   });
 
+  test('R4 undoing the delete of a container whose area was deleted since', async () => {
+    const { user, world } = await setup();
+    const loft = await d.createPlace(user.agent, {
+      kind: 'area',
+      name: 'Loft',
+      parentId: world.places.cabin.id,
+    });
+    const box = await d.createPlace(user.agent, {
+      kind: 'container',
+      name: 'Box',
+      parentId: loft.place.id,
+    });
+    const delBox = await d.deletePlace(user.agent, box.place.id);
+    await d.deletePlace(user.agent, loft.place.id);
+    const ids = withCreated(world.ids, { places: [loft.place.id, box.place.id] });
+    const before = await fullState(user.userId, ids);
+
+    await expectCode(d.undoChange(user.agent, delBox.changeId), 'CONFLICT');
+    expect(await fullState(user.userId, ids)).toEqual(before);
+  });
+
+  // inferred: redo (plan: "R4 does not say") obeys the same deleted-reference rule as undo.
+  test('R4 redoing an attachFile after its item was deleted', async () => {
+    const { user, world } = await setup();
+    const attach = await d.attachFile(user.agent, world.items.saw.id, {
+      kind: 'photo',
+      bytes: PNG,
+      mimeType: 'image/png',
+    });
+    const undo = await d.undoChange(user.agent, attach.changeId);
+    await d.deleteItem(user.agent, world.items.saw.id);
+    const before = await fullState(user.userId, world.ids);
+
+    await expectCode(d.undoChange(user.agent, undo.changeId), 'CONFLICT');
+    expect(await fullState(user.userId, world.ids)).toEqual(before);
+  });
+
+  // inferred: the plan marks redo as inferred.
+  test('R4 redoing an attachFile lists the file on the item again', async () => {
+    const { user, world } = await setup();
+    const attach = await d.attachFile(user.agent, world.items.saw.id, {
+      kind: 'photo',
+      bytes: PNG,
+      mimeType: 'image/png',
+    });
+    const undo = await d.undoChange(user.agent, attach.changeId);
+    expect((await d.getItem(user.userId, world.items.saw.id)).files).toEqual([]);
+    await d.undoChange(user.agent, undo.changeId);
+    expect((await d.getItem(user.userId, world.items.saw.id)).files.map((f) => f.id)).toEqual([
+      attach.file.id,
+    ]);
+  });
+
   test('R4 undo of an attachFile leaves the item without the file', async () => {
     const { user, world } = await setup();
     const r = await d.attachFile(user.agent, world.items.saw.id, {

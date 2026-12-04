@@ -138,9 +138,15 @@ export async function rejection(p: Promise<unknown>): Promise<DomainErrorShape> 
   return { code: String(e.code), field: e.field, message: String(e.message) };
 }
 
-export async function expectCode(p: Promise<unknown>, code: string): Promise<DomainErrorShape> {
+/** Asserts the DomainError code and, when `field` is given, its field (plan-w2 "Input limits"). */
+export async function expectCode(
+  p: Promise<unknown>,
+  code: string,
+  field?: string
+): Promise<DomainErrorShape> {
   const e = await rejection(p);
-  expect(e.code).toBe(code);
+  if (field === undefined) expect(e.code).toBe(code);
+  else expect({ code: e.code, field: e.field }).toEqual({ code, field });
   return e;
 }
 
@@ -274,7 +280,11 @@ export const PNG = Uint8Array.from(
 export const PDF = Uint8Array.from(
   Buffer.from('%PDF-1.4\n1 0 obj <<>> endobj\ntrailer <<>>\n%%EOF\n', 'latin1')
 );
-export const TEXT = Uint8Array.from(Buffer.from('just some text, no magic number', 'utf8'));
+/** 1×1 GIF: a real image of a type attachFile does not accept. */
+export const GIF = Uint8Array.from(
+  Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7', 'base64')
+);
+export const TEXT =Uint8Array.from(Buffer.from('just some text, no magic number', 'utf8'));
 export const MAX_FILE_BYTES = 10 * 1024 * 1024;
 
 /** A PDF header padded to `size` bytes. */

@@ -1,4 +1,4 @@
-import { createTestUser } from '../../support/users';
+import { createTestUser, type Actor } from '../../support/users';
 import {
   allChanges,
   buildWorld,
@@ -8,6 +8,7 @@ import {
   fullState,
   normalize,
   treeIds,
+  type World,
 } from '../../support/domain';
 
 // R5: deleteItem and deletePlace set deletedAt; deleted rows are excluded from every read and are
@@ -100,5 +101,47 @@ describe('R5 a place with live contents cannot be deleted: CONFLICT, nothing cha
     const before = await fullState(user.userId, world.ids);
     await expectCode(d.deletePlace(user.agent, world.places[place].id), 'CONFLICT');
     expect(await fullState(user.userId, world.ids)).toEqual(before);
+  });
+
+  // Input limits: CONFLICT while anything live is under the place, empty or not.
+  const only: Array<{
+    name: string;
+    build: (a: Actor, w: World) => Promise<{ target: string; places: string[]; items: string[] }>;
+  }> = [
+    {
+      name: 'location whose only content is one direct item',
+      build: async (a) => {
+        const loc = (await d.createPlace(a, { kind: 'location', name: 'Flat' })).place;
+        const { items } = await d.addItems(a, [{ name: 'Sofa', placeId: loc.id }]);
+        return { target: loc.id, places: [loc.id], items: items.map((i) => i.id) };
+      },
+    },
+    {
+      name: 'location whose only content is an empty area',
+      build: async (_a, w) => ({ target: w.places.cabin.id, places: [], items: [] }),
+    },
+    {
+      name: 'area whose only content is an empty container',
+      build: async (a, w) => {
+        const attic = (await d.createPlace(a, { kind: 'area', name: 'Attic', parentId: w.places.home.id }))
+          .place;
+        const crate = (
+          await d.createPlace(a, { kind: 'container', name: 'Crate', parentId: attic.id })
+        ).place;
+        return { target: attic.id, places: [attic.id, crate.id], items: [] };
+      },
+    },
+  ];
+
+  test.each(only)('R5 deletePlace on a $name', async ({ build }) => {
+    const { user, world } = await setup();
+    const extra = await build(user.agent, world);
+    const ids = {
+      places: [...world.ids.places, ...extra.places],
+      items: [...world.ids.items, ...extra.items],
+    };
+    const before = await fullState(user.userId, ids);
+    await expectCode(d.deletePlace(user.agent, extra.target), 'CONFLICT');
+    expect(await fullState(user.userId, ids)).toEqual(before);
   });
 });
