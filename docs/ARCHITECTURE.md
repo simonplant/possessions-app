@@ -23,8 +23,8 @@ C4Context
     System_Boundary(app, "Possessions Application") {
         Container(webapp, "Next.js Web Application", "Next.js 16, React 19", "Serves web UI and API routes. Handles authentication, routing, and request coordination.")
         Container(workers, "Worker Process", "TypeScript, BullMQ", "Background job processor for AI vision analysis, batch operations, and exports.")
-        ContainerDb(postgres, "PostgreSQL Database", "PostgreSQL 16", "Stores users, items, homes, rooms, storage units, boxes, and inventory data.")
-        ContainerDb(redis, "Redis", "Redis 7", "Message queue backend for BullMQ workers. Manages job queues for vision processing, item operations, and exports.")
+        ContainerDb(postgres, "PostgreSQL Database", "PostgreSQL 18", "Stores users, items, homes, rooms, storage units, boxes, and inventory data.")
+        ContainerDb(redis, "Redis", "Redis 8", "Message queue backend for BullMQ workers. Manages job queues for vision processing, item operations, and exports.")
     }
 
     System_Ext(claude, "Anthropic Claude API", "External AI service for vision analysis and chat functionality.")
@@ -188,14 +188,14 @@ sequenceDiagram
 
 ### Data Layer
 
-- **Database**: PostgreSQL 16 (via Docker)
+- **Database**: PostgreSQL 18 (via Docker)
 - **ORM**: Drizzle ORM 0.45.1
 - **Migrations**: Drizzle Kit 0.31.8
 
 ### Infrastructure
 
 - **Container Orchestration**: Docker Compose
-- **Message Queue**: Redis 7 (via Docker) with BullMQ 5.66.4
+- **Message Queue**: Redis 8 (via Docker) with BullMQ 5.66.4
 - **File Storage**: Local filesystem (`public/uploads/`)
 
 ### External Services
@@ -255,6 +255,7 @@ All API endpoints use a standardized response envelope for consistency:
 ```
 
 This pattern enables:
+
 - Consistent frontend data access via `response.data`
 - Unified error handling across all endpoints
 - Optional metadata without polluting the main payload
@@ -323,4 +324,3 @@ Items support:
 5. **Error Handling**: Centralized error logging via `src/lib/error-logger.ts` with severity levels and structured context. Workers have retry logic configured in BullMQ. Error boundaries capture React errors.
 
 6. **Monitoring**: Centralized error logger is production-ready for integration with monitoring services (Sentry, DataDog). Queue monitoring available via BullMQ Dashboard.
-

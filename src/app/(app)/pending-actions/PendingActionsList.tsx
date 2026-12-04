@@ -1,20 +1,13 @@
 'use client';
 
 import { useState } from 'react';
+import { useNow } from '@/hooks/useNow';
 import { useRouter } from 'next/navigation';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import {
-  Bot,
-  Plus,
-  MapPin,
-  Clock,
-  CheckCircle,
-  XCircle,
-  AlertCircle,
-} from 'lucide-react';
+import { Bot, Plus, MapPin, Clock, CheckCircle, XCircle, AlertCircle } from 'lucide-react';
 import { toast } from 'sonner';
 import { formatDistanceToNow } from 'date-fns';
 
@@ -44,6 +37,7 @@ interface PendingActionsListProps {
 
 export function PendingActionsList({ initialActions }: PendingActionsListProps) {
   const router = useRouter();
+  const now = useNow();
   const [actions] = useState<PendingAction[]>(initialActions);
   const [processing, setProcessing] = useState<string | null>(null);
 
@@ -104,7 +98,7 @@ export function PendingActionsList({ initialActions }: PendingActionsListProps) 
 
   const getTimeRemaining = (expiresAt: string | Date) => {
     const expireDate = typeof expiresAt === 'string' ? new Date(expiresAt) : expiresAt;
-    const diff = expireDate.getTime() - Date.now();
+    const diff = expireDate.getTime() - now;
     if (diff <= 0) return 'Expired';
     const hours = Math.floor(diff / (1000 * 60 * 60));
     const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
@@ -190,7 +184,9 @@ export function PendingActionsList({ initialActions }: PendingActionsListProps) 
             </p>
 
             <div className="flex items-center gap-3 text-xs text-muted-foreground">
-              <span>Created {formatDistanceToNow(new Date(action.createdAt), { addSuffix: true })}</span>
+              <span>
+                Created {formatDistanceToNow(new Date(action.createdAt), { addSuffix: true })}
+              </span>
               {action.status === 'PENDING' && (
                 <>
                   <span>•</span>
@@ -240,7 +236,8 @@ export function PendingActionsList({ initialActions }: PendingActionsListProps) 
           <Bot className="h-12 w-12 mx-auto text-muted-foreground mb-4" aria-hidden="true" />
           <h3 className="text-lg font-semibold mb-2">No agent actions</h3>
           <p className="text-muted-foreground">
-            When AI agents request to modify your inventory, their requests will appear here for your approval.
+            When AI agents request to modify your inventory, their requests will appear here for
+            your approval.
           </p>
         </div>
       </Card>
@@ -278,7 +275,9 @@ export function PendingActionsList({ initialActions }: PendingActionsListProps) 
             <div className="text-center" role="status">
               <Clock className="h-10 w-10 mx-auto text-muted-foreground mb-3" aria-hidden="true" />
               <h3 className="text-lg font-semibold mb-1">No history yet</h3>
-              <p className="text-muted-foreground">Confirmed and rejected actions will appear here.</p>
+              <p className="text-muted-foreground">
+                Confirmed and rejected actions will appear here.
+              </p>
             </div>
           </Card>
         ) : (

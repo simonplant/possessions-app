@@ -30,6 +30,7 @@ Low maintenance between life events. Indispensable during them.
 ## Key Features
 
 ### AI-First Capture
+
 Take a photo. That's it. Claude Vision identifies items, suggests categories, estimates values, and fills in details. You just confirm.
 
 - Single item capture (< 10 seconds)
@@ -39,6 +40,7 @@ Take a photo. That's it. Claude Vision identifies items, suggests categories, es
 - Draft items save incomplete data — refine later or never
 
 ### Conversational Search
+
 Stop scrolling through lists. Just ask:
 
 - "Where's my camping gear?"
@@ -49,6 +51,7 @@ Stop scrolling through lists. Just ask:
 Natural language queries return answers with photo evidence and confidence scores.
 
 ### Location Truth
+
 Multi-location tracking with evidence:
 
 - **Locations**: Homes, storage units, offices, vehicles
@@ -57,6 +60,7 @@ Multi-location tracking with evidence:
 - **History**: Every move logged with timestamp and photo proof
 
 ### Moving Workflow
+
 Purpose-built for the most stressful life event:
 
 - **Planning**: Checklists, supply lists, timeline
@@ -67,6 +71,7 @@ Purpose-built for the most stressful life event:
 - **Essentials Box**: Never lose your meds, chargers, or coffee maker
 
 ### Hardware Integration
+
 Connect the physical and digital worlds:
 
 - **QR Codes**: Print labels, scan to see contents instantly
@@ -76,6 +81,7 @@ Connect the physical and digital worlds:
 - **Offline Mode**: Full functionality during moves when WiFi fails
 
 ### Insurance & Documentation
+
 Be prepared before you need it:
 
 - **Insurance Reports**: PDF with photos, values, serial numbers
@@ -84,6 +90,7 @@ Be prepared before you need it:
 - **Valuation Tracking**: Monitor depreciation over time
 
 ### Multi-User & Sharing
+
 Possessions are rarely individual:
 
 - **Households**: Share inventory with family
@@ -92,6 +99,7 @@ Possessions are rarely individual:
 - **Activity History**: See who changed what
 
 ### Data You Control
+
 Your data. Your rules. Forever.
 
 - **Export Anytime**: CSV, PDF, JSON with full schema
@@ -103,28 +111,28 @@ Your data. Your rules. Forever.
 
 ## What Makes Us Different
 
-| Capability | Possessions.app | Sortly | Home Inventory Apps |
-|------------|-----------------|--------|---------------------|
-| **Pricing** | One-time purchase | $74+/month | Free (limited) |
-| **AI Recognition** | Core feature | No | No |
-| **Natural Language Search** | Yes | Basic | No |
-| **Moving Workflow** | Purpose-built | Generic | No |
-| **NFC/Bluetooth Hardware** | Yes | No | No |
-| **Offline Mode** | Full | Limited | Varies |
-| **Data Export** | Always free | Paid tier | Varies |
+| Capability                  | Possessions.app   | Sortly     | Home Inventory Apps |
+| --------------------------- | ----------------- | ---------- | ------------------- |
+| **Pricing**                 | One-time purchase | $74+/month | Free (limited)      |
+| **AI Recognition**          | Core feature      | No         | No                  |
+| **Natural Language Search** | Yes               | Basic      | No                  |
+| **Moving Workflow**         | Purpose-built     | Generic    | No                  |
+| **NFC/Bluetooth Hardware**  | Yes               | No         | No                  |
+| **Offline Mode**            | Full              | Limited    | Varies              |
+| **Data Export**             | Always free       | Paid tier  | Varies              |
 
 ---
 
 ## Tech Stack
 
-| Layer | Technology |
-|-------|------------|
-| Framework | Next.js 16 (App Router), TypeScript |
-| Database | PostgreSQL 16, Drizzle ORM |
-| Queue | BullMQ, Redis 7 |
-| AI | Anthropic Claude API (Vision + Chat) |
-| Styling | Tailwind CSS 4, shadcn/ui |
-| Native | Capacitor (iOS/Android), PWA |
+| Layer     | Technology                           |
+| --------- | ------------------------------------ |
+| Framework | Next.js 16 (App Router), TypeScript  |
+| Database  | PostgreSQL 18, Drizzle ORM           |
+| Queue     | BullMQ, Redis 8                      |
+| AI        | Anthropic Claude API (Vision + Chat) |
+| Styling   | Tailwind CSS 4, shadcn/ui            |
+| Native    | Capacitor (iOS/Android), PWA         |
 
 **Scale**: 76 services, 272 API endpoints, 88 components, 63 pages, ~4800 tests
 
@@ -156,23 +164,23 @@ Open [http://localhost:3000](http://localhost:3000)
 
 ### Required Environment Variables
 
-| Variable | Description |
-|----------|-------------|
-| `DATABASE_URL` | PostgreSQL connection string |
-| `REDIS_URL` | Redis connection string |
-| `AUTH_SECRET` | NextAuth secret (`openssl rand -base64 32`) |
-| `ANTHROPIC_API_KEY` | Claude API key for AI features |
+| Variable            | Description                                 |
+| ------------------- | ------------------------------------------- |
+| `DATABASE_URL`      | PostgreSQL connection string                |
+| `REDIS_URL`         | Redis connection string                     |
+| `AUTH_SECRET`       | NextAuth secret (`openssl rand -base64 32`) |
+| `ANTHROPIC_API_KEY` | Claude API key for AI features              |
 
 ---
 
 ## Documentation
 
-| Document | Purpose |
-|----------|---------|
-| [CLAUDE.md](./CLAUDE.md) | Technical reference for developers |
-| [docs/PRODUCT.md](./docs/PRODUCT.md) | Product specification and roadmap |
-| [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) | System architecture (C4 diagrams) |
-| [DEPLOYMENT.md](./DEPLOYMENT.md) | Production deployment guide |
+| Document                                       | Purpose                            |
+| ---------------------------------------------- | ---------------------------------- |
+| [CLAUDE.md](./CLAUDE.md)                       | Technical reference for developers |
+| [docs/PRODUCT.md](./docs/PRODUCT.md)           | Product specification and roadmap  |
+| [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) | System architecture (C4 diagrams)  |
+| [DEPLOYMENT.md](./DEPLOYMENT.md)               | Production deployment guide        |
 
 ---
 
@@ -215,6 +223,7 @@ docs/              # Product and architecture documentation
 ## Roadmap
 
 ### Completed
+
 - Core inventory with AI capture
 - Multi-location hierarchy
 - Moving workflow with QR/NFC
@@ -230,6 +239,7 @@ docs/              # Product and architecture documentation
 - Accessibility improvements (WCAG)
 
 ### In Progress
+
 - AirTag/Tile SDK integration
 - Estate planning features
 - Marketplace listing export

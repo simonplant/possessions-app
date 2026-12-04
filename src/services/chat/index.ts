@@ -211,7 +211,11 @@ export class ChatService {
           return JSON.stringify({ error: `Unknown tool: ${toolName}` });
       }
     } catch (error) {
-      logError(error, { componentName: 'ChatService', userAction: 'executeTool', metadata: { toolName } });
+      logError(error, {
+        componentName: 'ChatService',
+        userAction: 'executeTool',
+        metadata: { toolName },
+      });
       return JSON.stringify({ error: `Failed to execute ${toolName}` });
     }
   }
@@ -340,9 +344,7 @@ export class ChatService {
       location: item.currentLocation
         ? { id: item.currentLocation.id, name: item.currentLocation.name }
         : null,
-      area: item.currentArea
-        ? { id: item.currentArea.id, name: item.currentArea.name }
-        : null,
+      area: item.currentArea ? { id: item.currentArea.id, name: item.currentArea.name } : null,
       container: item.currentContainer
         ? { id: item.currentContainer.id, name: item.currentContainer.name }
         : null,
@@ -683,6 +685,7 @@ When users ask "What's in [location]?", list items directly:
       let response = await this.callWithTimeout(
         this.client.messages.create({
           model: AI_MODELS.CHAT,
+          thinking: { type: 'between_tools' },
           max_tokens: 2048,
           system: systemPrompt,
           tools,
@@ -731,6 +734,7 @@ When users ask "What's in [location]?", list items directly:
         response = await this.callWithTimeout(
           this.client.messages.create({
             model: AI_MODELS.CHAT,
+            thinking: { type: 'between_tools' },
             max_tokens: 2048,
             system: systemPrompt,
             tools,

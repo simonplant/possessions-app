@@ -9,14 +9,7 @@
  * A1-004: Biometric authentication - Face ID / Touch ID for app access
  */
 
-import React, {
-  createContext,
-  useContext,
-  useEffect,
-  useState,
-  useCallback,
-  useRef,
-} from 'react';
+import React, { createContext, useContext, useEffect, useState, useCallback, useRef } from 'react';
 import {
   getBiometricScanner,
   type BiometricAvailability,
@@ -87,8 +80,12 @@ export function BiometricProvider({ children, userId }: BiometricProviderProps) 
   const [isLoading, setIsLoading] = useState(true);
 
   // Track app visibility for session timeout
-  const lastActiveTime = useRef<number>(Date.now());
+  const lastActiveTime = useRef(0);
   const scanner = useRef(getBiometricScanner());
+
+  useEffect(() => {
+    lastActiveTime.current = Date.now();
+  }, []);
 
   // Initialize on mount
   useEffect(() => {
@@ -182,30 +179,27 @@ export function BiometricProvider({ children, userId }: BiometricProviderProps) 
   }, []);
 
   // Enable biometric
-  const enableBiometric = useCallback(
-    async (newUserId: string) => {
-      setIsAuthenticating(true);
-      setAuthError(null);
+  const enableBiometric = useCallback(async (newUserId: string) => {
+    setIsAuthenticating(true);
+    setAuthError(null);
 
-      try {
-        const result = await scanner.current.enableBiometric(newUserId);
+    try {
+      const result = await scanner.current.enableBiometric(newUserId);
 
-        if (result.success) {
-          const newSettings = await scanner.current.getSettings();
-          setSettings(newSettings);
-          setIsEnabled(true);
-          setIsLocked(false);
-        } else {
-          setAuthError(result.error || 'Failed to enable biometric');
-        }
-
-        return result;
-      } finally {
-        setIsAuthenticating(false);
+      if (result.success) {
+        const newSettings = await scanner.current.getSettings();
+        setSettings(newSettings);
+        setIsEnabled(true);
+        setIsLocked(false);
+      } else {
+        setAuthError(result.error || 'Failed to enable biometric');
       }
-    },
-    []
-  );
+
+      return result;
+    } finally {
+      setIsAuthenticating(false);
+    }
+  }, []);
 
   // Disable biometric
   const disableBiometric = useCallback(async () => {
@@ -304,11 +298,7 @@ export function BiometricProvider({ children, userId }: BiometricProviderProps) 
     getBiometryDisplayName,
   };
 
-  return (
-    <BiometricContext.Provider value={value}>
-      {children}
-    </BiometricContext.Provider>
-  );
+  return <BiometricContext.Provider value={value}>{children}</BiometricContext.Provider>;
 }
 
 /**

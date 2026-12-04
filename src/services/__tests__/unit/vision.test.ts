@@ -44,29 +44,35 @@ describe('VisionService', () => {
   let service: VisionService;
   let mockCreate: jest.Mock;
 
-  const validBase64Image = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+  const validBase64Image =
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
 
   const mockSuccessResponse: Anthropic.Message = {
     id: 'msg_test123',
     type: 'message',
     role: 'assistant',
     content: [
-      createTextBlock(JSON.stringify([
-        {
-          name: 'Blue Coffee Mug',
-          category: 'kitchenware',
-          subCategory: 'drinkware',
-          quantity: 1,
-          estimatedValue: 15,
-          condition: 'good',
-          features: ['blue', 'ceramic', 'handle'],
-          confidence: 0.95,
-        },
-      ])),
+      createTextBlock(
+        JSON.stringify([
+          {
+            name: 'Blue Coffee Mug',
+            category: 'kitchenware',
+            subCategory: 'drinkware',
+            quantity: 1,
+            estimatedValue: 15,
+            condition: 'good',
+            features: ['blue', 'ceramic', 'handle'],
+            confidence: 0.95,
+          },
+        ])
+      ),
     ],
-    model: 'claude-sonnet-4-20250514',
+    model: 'claude-sonnet-5-5',
     stop_reason: 'end_turn',
     stop_sequence: null,
+    stop_details: null,
+    container: null,
+    diagnostics: null,
     usage: createUsage(100, 50),
   };
 
@@ -75,32 +81,37 @@ describe('VisionService', () => {
     type: 'message',
     role: 'assistant',
     content: [
-      createTextBlock(JSON.stringify([
-        {
-          name: 'MacBook Pro',
-          category: 'electronics',
-          subCategory: 'laptop',
-          quantity: 1,
-          estimatedValue: 1500,
-          condition: 'excellent',
-          features: ['silver', 'Apple', '14-inch'],
-          confidence: 0.98,
-        },
-        {
-          name: 'Wireless Mouse',
-          category: 'electronics',
-          subCategory: 'accessories',
-          quantity: 1,
-          estimatedValue: 50,
-          condition: 'good',
-          features: ['black', 'Logitech'],
-          confidence: 0.85,
-        },
-      ])),
+      createTextBlock(
+        JSON.stringify([
+          {
+            name: 'MacBook Pro',
+            category: 'electronics',
+            subCategory: 'laptop',
+            quantity: 1,
+            estimatedValue: 1500,
+            condition: 'excellent',
+            features: ['silver', 'Apple', '14-inch'],
+            confidence: 0.98,
+          },
+          {
+            name: 'Wireless Mouse',
+            category: 'electronics',
+            subCategory: 'accessories',
+            quantity: 1,
+            estimatedValue: 50,
+            condition: 'good',
+            features: ['black', 'Logitech'],
+            confidence: 0.85,
+          },
+        ])
+      ),
     ],
-    model: 'claude-sonnet-4-20250514',
+    model: 'claude-sonnet-5-5',
     stop_reason: 'end_turn',
     stop_sequence: null,
+    stop_details: null,
+    container: null,
+    diagnostics: null,
     usage: createUsage(150, 100),
   };
 
@@ -110,23 +121,29 @@ describe('VisionService', () => {
     type: 'message',
     role: 'assistant',
     content: [
-      createTextBlock(JSON.stringify({
-        name: 'Vintage Lamp',
-        category: 'lighting',
-        estimatedValue: 75,
-        confidence: 0.88,
-      })),
+      createTextBlock(
+        JSON.stringify({
+          name: 'Vintage Lamp',
+          category: 'lighting',
+          estimatedValue: 75,
+          confidence: 0.88,
+        })
+      ),
     ],
-    model: 'claude-sonnet-4-20250514',
+    model: 'claude-sonnet-5-5',
     stop_reason: 'end_turn',
     stop_sequence: null,
+    stop_details: null,
+    container: null,
+    diagnostics: null,
     usage: createUsage(80, 30),
   };
 
   beforeEach(() => {
     jest.clearAllMocks();
     service = new VisionService('test-api-key');
-    mockCreate = (service as unknown as { client: { messages: { create: jest.Mock } } }).client.messages.create;
+    mockCreate = (service as unknown as { client: { messages: { create: jest.Mock } } }).client
+      .messages.create;
   });
 
   describe('constructor', () => {
@@ -149,7 +166,8 @@ describe('VisionService', () => {
         const result = await service.analyzeImage(validBase64Image);
 
         expect(mockCreate).toHaveBeenCalledWith({
-          model: 'claude-sonnet-4-20250514',
+          model: 'claude-sonnet-5-5',
+          thinking: { type: 'between_tools' },
           max_tokens: 1024,
           messages: [
             {
@@ -336,7 +354,9 @@ describe('VisionService', () => {
         });
         mockCreate.mockRejectedValueOnce(invalidImageError);
 
-        await expect(service.analyzeImage('not-valid-base64')).rejects.toThrow('Invalid base64 data');
+        await expect(service.analyzeImage('not-valid-base64')).rejects.toThrow(
+          'Invalid base64 data'
+        );
       });
 
       it('should propagate unsupported media type errors', async () => {
@@ -346,7 +366,9 @@ describe('VisionService', () => {
         });
         mockCreate.mockRejectedValueOnce(mediaTypeError);
 
-        await expect(service.analyzeImage(validBase64Image)).rejects.toThrow('Unsupported media type');
+        await expect(service.analyzeImage(validBase64Image)).rejects.toThrow(
+          'Unsupported media type'
+        );
       });
     });
 
@@ -567,9 +589,7 @@ describe('VisionService', () => {
       it('should handle JSON wrapped in markdown code blocks', () => {
         const markdownResponse: Anthropic.Message = {
           ...mockSuccessResponse,
-          content: [
-            createTextBlock('```json\n[{"name": "Test Item", "category": "test"}]\n```'),
-          ],
+          content: [createTextBlock('```json\n[{"name": "Test Item", "category": "test"}]\n```')],
         };
 
         const result = service.extractStructuredData(markdownResponse);
@@ -582,7 +602,9 @@ describe('VisionService', () => {
         const textAroundJsonResponse: Anthropic.Message = {
           ...mockSuccessResponse,
           content: [
-            createTextBlock('Here are the items I found:\n[{"name": "Found Item", "category": "misc"}]\nLet me know if you need more details.'),
+            createTextBlock(
+              'Here are the items I found:\n[{"name": "Found Item", "category": "misc"}]\nLet me know if you need more details.'
+            ),
           ],
         };
 
@@ -596,7 +618,9 @@ describe('VisionService', () => {
         const snakeCaseResponse: Anthropic.Message = {
           ...mockSuccessResponse,
           content: [
-            createTextBlock('[{"name": "Item", "category": "test", "sub_category": "subcategory_value"}]'),
+            createTextBlock(
+              '[{"name": "Item", "category": "test", "sub_category": "subcategory_value"}]'
+            ),
           ],
         };
 
@@ -608,9 +632,7 @@ describe('VisionService', () => {
       it('should normalize estimated_value to estimatedValue', () => {
         const snakeCaseResponse: Anthropic.Message = {
           ...mockSuccessResponse,
-          content: [
-            createTextBlock('[{"name": "Item", "estimated_value": 100}]'),
-          ],
+          content: [createTextBlock('[{"name": "Item", "estimated_value": 100}]')],
         };
 
         const result = service.extractStructuredData(snakeCaseResponse);
@@ -621,9 +643,7 @@ describe('VisionService', () => {
       it('should normalize value to estimatedValue', () => {
         const valueResponse: Anthropic.Message = {
           ...mockSuccessResponse,
-          content: [
-            createTextBlock('[{"name": "Item", "value": 200}]'),
-          ],
+          content: [createTextBlock('[{"name": "Item", "value": 200}]')],
         };
 
         const result = service.extractStructuredData(valueResponse);
@@ -874,7 +894,9 @@ describe('VisionService', () => {
         const singleObjectResponse: Anthropic.Message = {
           ...mockSuccessResponse,
           content: [
-            createTextBlock('{"name": "Single Item", "category": "misc", "estimatedValue": 50, "confidence": 0.9}'),
+            createTextBlock(
+              '{"name": "Single Item", "category": "misc", "estimatedValue": 50, "confidence": 0.9}'
+            ),
           ],
         };
         mockCreate.mockResolvedValueOnce(singleObjectResponse);
@@ -898,9 +920,7 @@ describe('VisionService', () => {
       });
       mockCreate.mockRejectedValueOnce(serverError);
 
-      await expect(service.analyzeImage(validBase64Image)).rejects.toThrow(
-        'Internal server error'
-      );
+      await expect(service.analyzeImage(validBase64Image)).rejects.toThrow('Internal server error');
     });
 
     it('should handle API returning 502 errors', async () => {

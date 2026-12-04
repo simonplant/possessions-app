@@ -9,7 +9,7 @@
  * A1-004: Biometric authentication - Face ID / Touch ID for app access
  */
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useEffectEvent, useCallback } from 'react';
 import { Fingerprint, Lock, Loader2, AlertTriangle, KeyRound } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -22,14 +22,8 @@ interface BiometricLockScreenProps {
 }
 
 export function BiometricLockScreen({ onPasswordFallback }: BiometricLockScreenProps) {
-  const {
-    isLocked,
-    isAuthenticating,
-    authError,
-    unlock,
-    getBiometryDisplayName,
-    settings,
-  } = useBiometric();
+  const { isLocked, isAuthenticating, authError, unlock, getBiometryDisplayName, settings } =
+    useBiometric();
 
   const [showPasswordFallback, setShowPasswordFallback] = useState(false);
   const [password, setPassword] = useState('');
@@ -38,17 +32,6 @@ export function BiometricLockScreen({ onPasswordFallback }: BiometricLockScreenP
   const [attemptCount, setAttemptCount] = useState(0);
 
   const biometryName = getBiometryDisplayName();
-
-  // Auto-prompt for biometric on mount
-  useEffect(() => {
-    if (isLocked && !isAuthenticating && !showPasswordFallback) {
-      // Small delay to allow UI to render
-      const timer = setTimeout(() => {
-        handleUnlock();
-      }, 500);
-      return () => clearTimeout(timer);
-    }
-  }, [isLocked]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleUnlock = useCallback(async () => {
     const result = await unlock();
@@ -70,6 +53,22 @@ export function BiometricLockScreen({ onPasswordFallback }: BiometricLockScreenP
     }
   }, [unlock]);
 
+  // Auto-prompt reads current auth state without re-arming on its changes
+  const shouldAutoPrompt = useEffectEvent(() => !isAuthenticating && !showPasswordFallback);
+  const autoPrompt = useEffectEvent(() => {
+    handleUnlock();
+  });
+
+  // Auto-prompt for biometric when locked
+  useEffect(() => {
+    if (isLocked && shouldAutoPrompt()) {
+      // Small delay to allow UI to render
+      const timer = setTimeout(autoPrompt, 500);
+      return () => clearTimeout(timer);
+    }
+  }, [isLocked]);
+
+  const fallbackUserId = settings?.userId;
   const handlePasswordSubmit = useCallback(
     async (e: React.FormEvent) => {
       e.preventDefault();
@@ -81,7 +80,7 @@ export function BiometricLockScreen({ onPasswordFallback }: BiometricLockScreenP
       try {
         // Use NextAuth to verify credentials
         const result = await signIn('credentials', {
-          email: settings?.userId, // userId is typically email
+          email: fallbackUserId, // userId is typically email
           password,
           redirect: false,
         });
@@ -100,7 +99,7 @@ export function BiometricLockScreen({ onPasswordFallback }: BiometricLockScreenP
         setIsVerifyingPassword(false);
       }
     },
-    [password, isVerifyingPassword, settings?.userId, onPasswordFallback]
+    [password, isVerifyingPassword, fallbackUserId, onPasswordFallback]
   );
 
   // Don't render if not locked

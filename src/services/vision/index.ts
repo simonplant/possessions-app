@@ -52,6 +52,7 @@ export class VisionService {
     try {
       const response = await this.client.messages.create({
         model: AI_MODELS.VISION,
+        thinking: { type: 'between_tools' },
         max_tokens: 1024,
         messages: [
           {
@@ -143,6 +144,7 @@ Return ONLY a valid JSON array of items, no markdown, no explanation:
     try {
       const response = await this.client.messages.create({
         model: AI_MODELS.VISION,
+        thinking: { type: 'between_tools' },
         max_tokens: 4096,
         messages: [
           {
@@ -183,7 +185,10 @@ Return ONLY a valid JSON array of items, no markdown, no explanation:
     try {
       const firstBlock = response.content[0];
       if (firstBlock.type !== 'text') {
-        logWarning('First content block is not text', { componentName: 'VisionService', metadata: { type: firstBlock.type } });
+        logWarning('First content block is not text', {
+          componentName: 'VisionService',
+          metadata: { type: firstBlock.type },
+        });
         return [];
       }
       const content = firstBlock.text;
@@ -194,13 +199,14 @@ Return ONLY a valid JSON array of items, no markdown, no explanation:
       const objectMatch = !arrayMatch ? content.match(/\{[\s\S]*\}/) : null;
 
       if (!arrayMatch && !objectMatch) {
-        logWarning('No JSON found in vision response', { componentName: 'VisionService', metadata: { contentLength: content.length } });
+        logWarning('No JSON found in vision response', {
+          componentName: 'VisionService',
+          metadata: { contentLength: content.length },
+        });
         return [];
       }
 
-      const parsed = arrayMatch
-        ? JSON.parse(arrayMatch[0])
-        : [JSON.parse(objectMatch![0])];
+      const parsed = arrayMatch ? JSON.parse(arrayMatch[0]) : [JSON.parse(objectMatch![0])];
 
       // Validate and normalize the data
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -219,7 +225,9 @@ Return ONLY a valid JSON array of items, no markdown, no explanation:
       logError(error, {
         componentName: 'VisionService',
         userAction: 'extractStructuredData',
-        metadata: { responseContent: firstBlock.type === 'text' ? firstBlock.text.slice(0, 500) : undefined },
+        metadata: {
+          responseContent: firstBlock.type === 'text' ? firstBlock.text.slice(0, 500) : undefined,
+        },
       });
       return [];
     }
@@ -249,6 +257,7 @@ Return ONLY a JSON object (no markdown):
     try {
       const response = await this.client.messages.create({
         model: AI_MODELS.VISION,
+        thinking: { type: 'between_tools' },
         max_tokens: 512,
         messages: [
           {
@@ -327,6 +336,7 @@ Example:
     try {
       const response = await this.client.messages.create({
         model: AI_MODELS.VISION,
+        thinking: { type: 'between_tools' },
         max_tokens: 1024,
         messages: [
           {

@@ -18,7 +18,7 @@ export function mockClaudeVisionResponse(
     id: 'msg_test',
     type: 'message',
     role: 'assistant',
-    model: 'claude-sonnet-4-20250514',
+    model: 'claude-sonnet-5-5',
     content: [
       {
         type: 'text',
@@ -27,6 +27,9 @@ export function mockClaudeVisionResponse(
     ],
     stop_reason: 'end_turn',
     stop_sequence: null,
+    stop_details: null,
+    container: null,
+    diagnostics: null,
     usage: {
       input_tokens: 100,
       output_tokens: 50,
@@ -42,7 +45,7 @@ export function mockClaudeChatResponse(text: string): Anthropic.Messages.Message
     id: 'msg_test',
     type: 'message',
     role: 'assistant',
-    model: 'claude-sonnet-4-20250514',
+    model: 'claude-sonnet-5-5',
     content: [
       {
         type: 'text',
@@ -51,6 +54,9 @@ export function mockClaudeChatResponse(text: string): Anthropic.Messages.Message
     ],
     stop_reason: 'end_turn',
     stop_sequence: null,
+    stop_details: null,
+    container: null,
+    diagnostics: null,
     usage: {
       input_tokens: 100,
       output_tokens: 50,

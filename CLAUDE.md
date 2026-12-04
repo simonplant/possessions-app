@@ -17,6 +17,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 **Priorities**: AI-first capture → Conversational search → Proactive alerts → Guided workflows → Hide complexity
 
 **Phases**:
+
 - **Phase 1**: One-tap capture, item templates, smart location memory, conversational search
 - **Phase 2**: Voice capture, moving assistant, insurance assistant
 - **Phase 3**: Receipt scanning, visual search, weekly insights, background enrichment
@@ -46,8 +47,8 @@ AI items in `backlog/backlog.json` (prefixed `AI-`).
 ### Tech Stack
 
 - **Framework**: Next.js 16 (App Router) + TypeScript
-- **Database**: PostgreSQL 16 + Drizzle ORM
-- **Queue**: BullMQ + Redis 7
+- **Database**: PostgreSQL 18 + Drizzle ORM
+- **Queue**: BullMQ + Redis 8
 - **AI**: Anthropic Claude API (Vision + Messages)
 - **Styling**: Tailwind CSS 4 + shadcn/ui
 - **Native**: Capacitor, Dexie (IndexedDB)
@@ -197,6 +198,7 @@ Tests use Jest with `node` test environment. No database required — all tests 
 Test locations: `src/components/__tests__/`, `src/services/__tests__/unit/`, `src/app/**/__tests__/`, `src/lib/__tests__/`, `src/hooks/__tests__/`
 
 **Test utilities** (`src/lib/test-utils/`): Use these instead of writing your own mocks.
+
 - Pre-defined UUIDs: `TEST_USER_ID`, `TEST_ITEM_ID`, `TEST_LOCATION_ID`, etc.
 - Request factories: `createMockRequest()`, `createGetRequest()`, `createPostRequest()`, etc.
 - AI mocks: `mockClaudeVisionResponse()`, `mockClaudeChatResponse()`, `mockAnthropicSdk()`
@@ -267,7 +269,9 @@ await inventoryService.createItemWithHistory({
 
 ```typescript
 await inventoryService.moveItem({
-  itemId, toLocationId, toAreaId,
+  itemId,
+  toLocationId,
+  toAreaId,
   actorId: session.user.id,
   evidencePhotoUrl: 'https://...',
 });
@@ -300,6 +304,7 @@ export const GET = withAuth(async (req, session) => {
 **Middleware composition**: `withAuthAndRateLimit(config, handler)` applies rate limiting **before** auth to prevent auth bypass.
 
 **Two ownership strategies**:
+
 - `verifyOwnership()` — returns 404 for both missing and unauthorized (security by obscurity, use by default)
 - `verifyOwnershipExplicit()` — returns 404 for missing, 403 for unauthorized
 
@@ -406,6 +411,7 @@ find src/app/\(app\) -name "page.tsx" # UI pages
 ```
 
 **Common paths**:
+
 - Schema: `src/db/schema/*.ts`
 - Services: `src/services/*/index.ts`
 - API: `src/app/api/*/route.ts`

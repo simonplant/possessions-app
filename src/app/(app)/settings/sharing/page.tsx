@@ -250,6 +250,15 @@ export default function SharingSettingsPage() {
     loadResources();
   }, [status]);
 
+  // Reset grant form
+  const resetGrantForm = () => {
+    setGrantUserId('');
+    setGrantLevel('view');
+    setGrantType('all');
+    setGrantResourceId('');
+    setGrantError(null);
+  };
+
   // Handle granting permission
   const handleGrantPermission = useCallback(async () => {
     if (!selectedHousehold || !grantUserId) return;
@@ -320,15 +329,6 @@ export default function SharingSettingsPage() {
       setIsRevoking(false);
     }
   }, [selectedHousehold, permissionToRevoke]);
-
-  // Reset grant form
-  const resetGrantForm = () => {
-    setGrantUserId('');
-    setGrantLevel('view');
-    setGrantType('all');
-    setGrantResourceId('');
-    setGrantError(null);
-  };
 
   // Check if current user is admin of selected household
   const isAdmin = selectedHousehold?.members.some(
@@ -439,7 +439,8 @@ export default function SharingSettingsPage() {
                     <CardTitle>Members</CardTitle>
                     <CardDescription>
                       {selectedHousehold.members.length} member
-                      {selectedHousehold.members.length !== 1 ? 's' : ''} in {selectedHousehold.name}
+                      {selectedHousehold.members.length !== 1 ? 's' : ''} in{' '}
+                      {selectedHousehold.name}
                     </CardDescription>
                   </div>
                 </div>
@@ -513,8 +514,8 @@ export default function SharingSettingsPage() {
                   <Shield className="h-12 w-12 mx-auto mb-4 opacity-50" />
                   <p>No scoped permissions granted yet.</p>
                   <p className="text-sm mt-1">
-                    Members have access based on their role. Use scoped permissions for
-                    fine-grained control.
+                    Members have access based on their role. Use scoped permissions for fine-grained
+                    control.
                   </p>
                 </div>
               ) : (
@@ -537,7 +538,9 @@ export default function SharingSettingsPage() {
                           </div>
                           <div>
                             <p className="font-medium">
-                              {permission.grantedTo?.name || permission.grantedTo?.email || 'Unknown'}
+                              {permission.grantedTo?.name ||
+                                permission.grantedTo?.email ||
+                                'Unknown'}
                             </p>
                             <p className="text-sm text-muted-foreground">
                               {levelInfo.label} access to {typeInfo.label.toLowerCase()}
@@ -641,7 +644,10 @@ export default function SharingSettingsPage() {
             {/* Permission level */}
             <div className="space-y-2">
               <label className="text-sm font-medium">Permission Level</label>
-              <Select value={grantLevel} onValueChange={(v) => setGrantLevel(v as typeof grantLevel)}>
+              <Select
+                value={grantLevel}
+                onValueChange={(v) => setGrantLevel(v as typeof grantLevel)}
+              >
                 <SelectTrigger className="min-h-[44px]">
                   <SelectValue />
                 </SelectTrigger>
@@ -752,11 +758,7 @@ export default function SharingSettingsPage() {
             </Button>
             <Button
               onClick={handleGrantPermission}
-              disabled={
-                isGranting ||
-                !grantUserId ||
-                (grantType !== 'all' && !grantResourceId)
-              }
+              disabled={isGranting || !grantUserId || (grantType !== 'all' && !grantResourceId)}
               className="min-h-[44px]"
             >
               {isGranting ? (

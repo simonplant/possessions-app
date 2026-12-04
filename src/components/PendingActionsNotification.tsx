@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { useNow } from '@/hooks/useNow';
 import Link from 'next/link';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -48,15 +49,10 @@ export function PendingActionsNotification({
   maxDisplay = 3,
   onActionHandled,
 }: PendingActionsNotificationProps) {
+  const now = useNow();
   const [actions, setActions] = useState<PendingAction[]>(initialActions || []);
   const [isLoading, setIsLoading] = useState(!initialActions);
   const [processing, setProcessing] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!initialActions) {
-      fetchPendingActions();
-    }
-  }, [initialActions]);
 
   const fetchPendingActions = async () => {
     try {
@@ -66,11 +62,20 @@ export function PendingActionsNotification({
         setActions(data);
       }
     } catch (error) {
-      logError(error, { componentName: 'PendingActionsNotification', userAction: 'fetchPendingActions' });
+      logError(error, {
+        componentName: 'PendingActionsNotification',
+        userAction: 'fetchPendingActions',
+      });
     } finally {
       setIsLoading(false);
     }
   };
+
+  useEffect(() => {
+    if (!initialActions) {
+      fetchPendingActions();
+    }
+  }, [initialActions]);
 
   const handleConfirm = async (actionId: string) => {
     setProcessing(actionId);
@@ -126,7 +131,7 @@ export function PendingActionsNotification({
   };
 
   const getTimeRemaining = (expiresAt: string) => {
-    const diff = new Date(expiresAt).getTime() - Date.now();
+    const diff = new Date(expiresAt).getTime() - now;
     const hours = Math.floor(diff / (1000 * 60 * 60));
     const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
     if (hours > 0) return `${hours}h ${minutes}m remaining`;
@@ -199,11 +204,7 @@ export function PendingActionsNotification({
       )}
       <CardContent className="space-y-3">
         {displayActions.map((action) => (
-          <div
-            key={action.id}
-            className="bg-background rounded-lg p-3 border"
-            role="listitem"
-          >
+          <div key={action.id} className="bg-background rounded-lg p-3 border" role="listitem">
             <div className="flex items-start justify-between gap-2 mb-2">
               <div className="flex items-center gap-2">
                 <Badge variant="outline" className="gap-1">

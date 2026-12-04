@@ -2,6 +2,7 @@
 import { logError } from '@/lib/error-logger';
 
 import { useState, useEffect, useCallback } from 'react';
+import { useNow } from '@/hooks/useNow';
 import {
   Settings as SettingsIcon,
   Smartphone,
@@ -73,6 +74,7 @@ import { useFontSize, type FontSizePreference } from '@/contexts/FontSizeContext
 export default function SettingsPage() {
   const { data: session, status } = useSession();
   const { isLocalMode, stats, localUser } = useLocalMode();
+  const now = useNow();
   const [showSignOutDialog, setShowSignOutDialog] = useState(false);
   const [showDeleteAccountDialog, setShowDeleteAccountDialog] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -180,7 +182,7 @@ export default function SettingsPage() {
   const formatTimeAgo = (date: Date | null): string => {
     if (!date) return 'Never';
 
-    const seconds = Math.floor((Date.now() - date.getTime()) / 1000);
+    const seconds = Math.floor((now - date.getTime()) / 1000);
 
     if (seconds < 60) return 'Just now';
     if (seconds < 3600) return `${Math.floor(seconds / 60)} minutes ago`;
@@ -218,7 +220,11 @@ export default function SettingsPage() {
           color: 'text-yellow-600',
         };
       case 'offline':
-        return { icon: <CloudOff className="h-5 w-5" />, label: 'Offline', color: 'text-muted-foreground' };
+        return {
+          icon: <CloudOff className="h-5 w-5" />,
+          label: 'Offline',
+          color: 'text-muted-foreground',
+        };
     }
   };
 
@@ -502,7 +508,8 @@ export default function SettingsPage() {
                         Sync conflicts detected
                       </p>
                       <p className="text-xs text-amber-700 dark:text-amber-300">
-                        {syncState?.conflictCount} item{syncState?.conflictCount !== 1 ? 's' : ''} need your attention
+                        {syncState?.conflictCount} item{syncState?.conflictCount !== 1 ? 's' : ''}{' '}
+                        need your attention
                       </p>
                     </div>
                   </div>
@@ -534,8 +541,8 @@ export default function SettingsPage() {
         </CardHeader>
         <CardContent className="space-y-4">
           <p className="text-sm text-muted-foreground">
-            Download a full backup of your inventory data as a JSON file. You can restore from
-            this backup at any time to recover your data.
+            Download a full backup of your inventory data as a JSON file. You can restore from this
+            backup at any time to recover your data.
           </p>
 
           <Button className="w-full sm:w-auto min-h-[44px]" asChild>
@@ -632,9 +639,7 @@ export default function SettingsPage() {
             <BellRing className="h-5 w-5 text-primary" />
             <div>
               <CardTitle>Notifications & Prompts</CardTitle>
-              <CardDescription>
-                Control prompt frequency and notification timing
-              </CardDescription>
+              <CardDescription>Control prompt frequency and notification timing</CardDescription>
             </div>
           </div>
         </CardHeader>
@@ -694,8 +699,8 @@ export default function SettingsPage() {
         </CardHeader>
         <CardContent className="space-y-4">
           <p className="text-sm text-muted-foreground">
-            Browse recommended label printers from Brother, DYMO, and Rollo. Get setup guides,
-            find compatible label supplies, and access troubleshooting resources.
+            Browse recommended label printers from Brother, DYMO, and Rollo. Get setup guides, find
+            compatible label supplies, and access troubleshooting resources.
           </p>
 
           <Button variant="outline" className="w-full sm:w-auto min-h-[44px]" asChild>
@@ -853,9 +858,7 @@ export default function SettingsPage() {
               variant="destructive"
               onClick={handleDeleteAccount}
               disabled={
-                deleteConfirmText !== 'DELETE' ||
-                isDeleting ||
-                (!isOAuthUser && !deletePassword)
+                deleteConfirmText !== 'DELETE' || isDeleting || (!isOAuthUser && !deletePassword)
               }
               className="min-h-[44px]"
               aria-label="Permanently delete account"
@@ -986,8 +989,8 @@ function SecuritySection({ userId }: { userId?: string }) {
               <div>
                 <p className="font-medium">Biometric not available</p>
                 <p className="text-sm text-muted-foreground mt-1">
-                  This device does not support Face ID, Touch ID, or fingerprint authentication.
-                  You can still use your password to access the app.
+                  This device does not support Face ID, Touch ID, or fingerprint authentication. You
+                  can still use your password to access the app.
                 </p>
               </div>
             </div>
@@ -1019,7 +1022,9 @@ function SecuritySection({ userId }: { userId?: string }) {
                 <Button
                   variant={isEnabled ? 'outline' : 'default'}
                   size="sm"
-                  onClick={() => (isEnabled ? setShowDisableDialog(true) : setShowEnableDialog(true))}
+                  onClick={() =>
+                    isEnabled ? setShowDisableDialog(true) : setShowEnableDialog(true)
+                  }
                   disabled={isAuthenticating || !userId}
                   className="min-h-[44px]"
                   aria-label={isEnabled ? `Disable ${biometryName}` : `Enable ${biometryName}`}
@@ -1217,7 +1222,11 @@ function SecuritySection({ userId }: { userId?: string }) {
  * A11-006: Reduced motion mode - Respect prefers-reduced-motion
  */
 function AccessibilitySection() {
-  const { preference: motionPreference, systemPrefersReducedMotion, setPreference: setMotionPreference } = useReducedMotion();
+  const {
+    preference: motionPreference,
+    systemPrefersReducedMotion,
+    setPreference: setMotionPreference,
+  } = useReducedMotion();
   const { preference: fontPreference, setPreference: setFontPreference } = useFontSize();
 
   return (
@@ -1238,19 +1247,14 @@ function AccessibilitySection() {
             <Type className="h-5 w-5 text-primary" />
             <div>
               <p className="font-medium">Text size</p>
-              <p className="text-sm text-muted-foreground">
-                Adjust font size for readability
-              </p>
+              <p className="text-sm text-muted-foreground">Adjust font size for readability</p>
             </div>
           </div>
           <Select
             value={fontPreference}
             onValueChange={(value) => setFontPreference(value as FontSizePreference)}
           >
-            <SelectTrigger
-              className="w-[150px] min-h-[44px]"
-              aria-label="Text size preference"
-            >
+            <SelectTrigger className="w-[150px] min-h-[44px]" aria-label="Text size preference">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -1282,9 +1286,7 @@ function AccessibilitySection() {
             <Monitor className="h-5 w-5 text-primary" />
             <div>
               <p className="font-medium">Reduce motion</p>
-              <p className="text-sm text-muted-foreground">
-                Minimize animations and transitions
-              </p>
+              <p className="text-sm text-muted-foreground">Minimize animations and transitions</p>
             </div>
           </div>
           <Select
@@ -1397,8 +1399,8 @@ function UserModeSection() {
           ) : (
             <>
               <p>
-                <strong>Simplified mode</strong> shows essential features first. Advanced options are
-                available in collapsible sections and the &quot;More&quot; menu.
+                <strong>Simplified mode</strong> shows essential features first. Advanced options
+                are available in collapsible sections and the &quot;More&quot; menu.
               </p>
               <p>
                 As your inventory grows, more features will automatically become visible. Enable
