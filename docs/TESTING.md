@@ -129,7 +129,7 @@ After approval, rewrite one module at a time following steps 4 through 6, withou
 
 | Need                                                             | Tool / command                                                                                             |
 | ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| Behavior tables                                                  | `docs/CONTRACT.md` R numbers; the change's `intent/<topic>/plan*.md` stands in for `TEST_PLAN.md`           |
+| Behavior tables                                                  | `docs/CONTRACT.md` R numbers; the change's `intent/<topic>/plan*.md` stands in for `TEST_PLAN.md`          |
 | Unit and property tests (`tests/unit`, `tests/property`)         | Jest + `fast-check`: `npm test`                                                                            |
 | Acceptance and golden tests (`tests/acceptance`, `tests/golden`) | `npm run docker:up && npm run test:e2e`: builds, migrates `possessions_test`, starts `next start` on :3100 |
 | Known bugs                                                       | `npm run test:known-bugs`                                                                                  |

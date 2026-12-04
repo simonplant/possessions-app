@@ -103,7 +103,7 @@ undoes?, rows: { entity, entityId, before, after }[] }`.
 - **`change_rows`**: `changeId` FK, `entity` (`location|area|container|item|file`), `entityId`, `before` jsonb
   (null when the row was created), `after` jsonb. Index `(entity, entityId)`. These are the history rows of R3.
 - **Every inventory table** (`locations`, `areas`, `containers`, `items`, `item_files`): `userId` FK → users
-  cascade (added to `areas`), `deletedAt`, `version` int (incremented on every write).
+  cascade (added to `areas`), `deletedAt`, `lastChangeId` (the change that last wrote the row).
 - **Items** keep the three place columns. The domain derives them: an item in a container takes the container's
   area and location; an item in an area takes its location. Moving a container rewrites its items' derived columns
   in the same change.
@@ -118,14 +118,14 @@ undoes?, rows: { entity, entityId, before, after }[] }`.
 ### Changes and undo (R3, R4)
 
 - `withChange(actor, kind, summary, fn)` opens the transaction, inserts the `changes` row, and gives `fn` a writer
-  whose `insert/update/softDelete` lock the row (`FOR UPDATE`), bump `version`, set `updatedAt` from
+  whose `insert/update/softDelete` lock the row (`FOR UPDATE`), set `lastChangeId`, set `updatedAt` from
   `now()` (`src/lib/clock.ts`), and append a `change_rows` row with `before` and `after`.
 - `undoChange`:
   - loads the change for `actor.userId` (`NOT_FOUND` otherwise);
-  - returns `CONFLICT` when the change is already undone, when any touched row's current `version` differs from
-    its `after.version`, or when a restored row would reference a place or item that is deleted now (for example:
+  - returns `CONFLICT` when the change is already undone, when any touched row's `lastChangeId` is not this change (it was written since), or when a restored row would reference a place or item that is deleted now (for example:
     move items out of a bin, delete the bin, undo the move);
-  - otherwise restores each row to `before`; a row created by the change is soft-deleted;
+  - otherwise restores each row to `before`, including its `lastChangeId`, so undoing several changes in
+    reverse order succeeds; a row created by the change is soft-deleted;
   - records the undo as a new change with `undoesChangeId`, and sets `undoneByChangeId` on the original.
 - An undo change can itself be undone (redo). _(Inferred: R4 does not say.)_
 
