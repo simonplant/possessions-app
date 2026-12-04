@@ -38,16 +38,16 @@ C4Container
 
 ## Code layout
 
-| Path             | Contents                                                                                       |
-| ---------------- | ---------------------------------------------------------------------------------------------- |
-| `src/app/(app)/` | Authenticated UI pages                                                                         |
-| `src/app/api/`   | API routes; inventory routes are thin adapters over `src/domain` with the web actor            |
-| `src/domain/`    | Inventory reads and writes; the only code that writes inventory tables                         |
-| `src/services/`  | Vision, search, categorization, export, account deletion, API keys, OAuth (`ServiceFactory`)   |
-| `src/db/`        | `client.ts` (postgres-js, `prepare: false`), `schema/`, `migrations/`                          |
-| `src/lib/api/`   | `withAuth`, `withAuthAndRateLimit`, ownership checks, `ApiError`, `DomainError` → HTTP mapping |
-| `src/lib/storage/` | `local` (default `data/uploads`, outside `public/`) or `gcs`                                 |
-| `src/mcp/`       | MCP server: `search`, `getItem`, `listByArea`, `generateReport`                                |
+| Path               | Contents                                                                                       |
+| ------------------ | ---------------------------------------------------------------------------------------------- |
+| `src/app/(app)/`   | Authenticated UI pages                                                                         |
+| `src/app/api/`     | API routes; inventory routes are thin adapters over `src/domain` with the web actor            |
+| `src/domain/`      | Inventory reads and writes; the only code that writes inventory tables                         |
+| `src/services/`    | Vision, search, categorization, export, account deletion, API keys, OAuth (`ServiceFactory`)   |
+| `src/db/`          | `client.ts` (postgres-js, `prepare: false`), `schema/`, `migrations/`                          |
+| `src/lib/api/`     | `withAuth`, `withAuthAndRateLimit`, ownership checks, `ApiError`, `DomainError` → HTTP mapping |
+| `src/lib/storage/` | `local` (default `data/uploads`, outside `public/`) or `gcs`                                   |
+| `src/mcp/`         | MCP server: `search`, `getItem`, `listByArea`, `generateReport`                                |
 
 ## Request path
 
@@ -68,7 +68,7 @@ User → Location → Area → Container → Item. A container sits in an area. 
 
 Deletes are soft (`deletedAt`). Every write is one row in `changes` (actor, kind, summary) plus one `change_rows` row per touched entity with its before and after image; each touched row's `lastChangeId` points at it. `undoChange` writes the before images back as a new change, refused with `CONFLICT` when a touched row has changed since. `getHistory` reads changes newest first by `seq`.
 
-`item_files` holds photos and documents. Uploads are checked by magic bytes (JPEG, PNG, WebP, HEIC, PDF; 10 MB), images get a 320px WebP thumbnail via sharp, and bytes are served only by `GET /api/files/[id]` to their owner.
+`item_files` holds photos and documents. Uploads are checked by magic bytes (JPEG, PNG, WebP, PDF; 10 MB), images get a 320px WebP thumbnail via sharp, and bytes are served only by `GET /api/files/[id]` to their owner.
 
 ## Error handling
 

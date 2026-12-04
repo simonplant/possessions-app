@@ -454,7 +454,7 @@ function NewItemPageContent() {
                   </Button>
                   <input
                     type="file"
-                    accept="image/jpeg,image/jpg,image/png,image/webp,image/heic"
+                    accept="image/jpeg,image/jpg,image/png,image/webp"
                     multiple
                     onChange={handleImageUpload}
                     disabled={isAnalyzing}

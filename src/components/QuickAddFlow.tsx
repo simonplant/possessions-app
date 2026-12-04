@@ -230,7 +230,7 @@ export function QuickAddFlow({
       <input
         ref={fileInputRef}
         type="file"
-        accept="image/jpeg,image/png,image/webp,image/heic"
+        accept="image/jpeg,image/png,image/webp"
         capture="environment"
         onChange={handleFileSelect}
         className="hidden"

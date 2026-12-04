@@ -32,7 +32,7 @@ export function CameraCapture({
   onCapture,
   onCancel,
   label = 'Take Photo',
-  acceptedFormats = 'image/jpeg,image/png,image/webp,image/heic',
+  acceptedFormats = 'image/jpeg,image/png,image/webp',
   enableCompression = true,
   targetSizeKB = 500,
 }: CameraCaptureProps) {

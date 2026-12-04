@@ -14,12 +14,11 @@ import * as v from './validate';
 export const MAX_FILE_BYTES = 10 * 1024 * 1024;
 const THUMBNAIL_PX = 320;
 
-/** The types attachFile stores (R7): JPEG, PNG, WebP, HEIC, PDF. */
+/** The types attachFile stores (R7): JPEG, PNG, WebP, PDF. */
 const ACCEPTED: readonly SniffedMediaType[] = [
   'image/jpeg',
   'image/png',
   'image/webp',
-  'image/heic',
   'application/pdf',
 ];
 
@@ -59,7 +58,7 @@ export async function attachFile(
   }
   const bytes = Buffer.from(input.bytes);
   const detected = detectMediaType(bytes);
-  if (!detected) throw invalid('bytes', 'supported types are JPEG, PNG, WebP, HEIC and PDF');
+  if (!detected) throw invalid('bytes', 'supported types are JPEG, PNG, WebP and PDF');
   if (input.mimeType !== detected) {
     throw invalid('mimeType', `mimeType does not match the file's content (${detected})`);
   }

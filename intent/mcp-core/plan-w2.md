@@ -106,7 +106,7 @@ and nothing is written.
   (`description`, `notes`, `note`, `details.*`): ≤ 10 000. `null` clears an optional text field.
 - `purchaseDate`, `dueDate`: a real calendar date `YYYY-MM-DD` (`2027-02-30` is rejected).
 - `updateItem` / `updatePlace` with nothing to change are rejected.
-- `attachFile` accepts `image/jpeg`, `image/png`, `image/webp`, `image/heic` and `application/pdf`; the bytes'
+- `attachFile` accepts `image/jpeg`, `image/png`, `image/webp` and `application/pdf` (HEIC is refused: sharp cannot decode iPhone HEVC and browsers cannot show it; iOS converts to JPEG when the picker does not list it); the bytes'
   magic number must match `mimeType`; `kind: photo` requires an image. Photos get a `thumbnailUrl`, PDFs none.
 - `getHistory`: `limit` an integer 1–100 (default 50); `since` an ISO timestamp; `cursor` exactly as returned in
   `nextCursor`.
@@ -165,7 +165,7 @@ and nothing is written.
 - Storage moves out of `public/`: the local provider writes under `LOCAL_STORAGE_PATH` (default `data/uploads`,
   gitignored), keyed `users/<userId>/items/<itemId>/<fileId>`.
 - `GET /api/files/[id]` streams a file to its owner's session; W6 adds signed links.
-- `attachFile` checks the type by magic bytes (JPEG, PNG, WebP, HEIC, PDF), caps size at 10 MB, and makes a sharp
+- `attachFile` checks the type by magic bytes (JPEG, PNG, WebP, PDF), caps size at 10 MB, and makes a sharp
   thumbnail for photos. A thumbnail failure is an error, never a silent copy.
 - `VisionService` takes bytes plus the detected media type; the hard-coded `image/jpeg` goes.
 - The server-side URL fetch in `analyze-sync` is removed. URL input returns in W3 behind the R20 fetcher.
@@ -231,9 +231,7 @@ and nothing is written.
   with `kind=photo`), container seal/unseal and batch-create, `/api/items/[id]/history` and `location-history`
   (history is `GET /api/changes?itemId=`), and `DELETE` on documents (no file-delete function in the interface).
 - Export CSV columns follow the new item shape (state note, counterparty, due date, place path).
-- Prebuilt sharp decodes AVIF-coded HEIF only; an HEVC-coded HEIC photo fails its thumbnail and `attachFile`
-  returns `INVALID_INPUT`. Quick capture and quick add re-encode to JPEG in the browser; the item form and the
-  documents dialog upload the file as chosen.
+- HEIC is not an accepted type (see Input limits); no file picker lists it.
 
 ## Risks
 

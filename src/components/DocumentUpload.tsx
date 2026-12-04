@@ -20,7 +20,7 @@ interface DocumentUploadProps {
   onCancel?: () => void;
 }
 
-const ACCEPTED_TYPES = 'image/jpeg,image/png,image/webp,image/heic,application/pdf';
+const ACCEPTED_TYPES = 'image/jpeg,image/png,image/webp,application/pdf';
 const MAX_SIZE_MB = 10;
 const MAX_SIZE_BYTES = MAX_SIZE_MB * 1024 * 1024;
 
@@ -49,7 +49,7 @@ export function DocumentUpload({ itemId, onUploadComplete, onCancel }: DocumentU
       return;
     }
     if (!ACCEPTED_TYPES.split(',').includes(file.type)) {
-      setError('Invalid file type. Please upload an image (JPEG, PNG, WebP, HEIC) or PDF.');
+      setError('Invalid file type. Please upload an image (JPEG, PNG, WebP) or PDF.');
       return;
     }
     setSelectedFile(file);
@@ -130,7 +130,7 @@ export function DocumentUpload({ itemId, onUploadComplete, onCancel }: DocumentU
                   Photo, receipt, warranty or manual
                 </p>
                 <p className="text-xs text-muted-foreground mt-2">
-                  JPEG, PNG, WebP, HEIC or PDF (max {MAX_SIZE_MB}MB)
+                  JPEG, PNG, WebP or PDF (max {MAX_SIZE_MB}MB)
                 </p>
               </div>
             </div>
