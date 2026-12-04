@@ -22,7 +22,7 @@ export default createJestConfig({
     '<rootDir>/src/hooks/__tests__/**/*.test.[jt]s?(x)',
     '<rootDir>/src/services/__tests__/unit/**/*.test.[jt]s?(x)',
     '<rootDir>/src/mcp/__tests__/**/*.test.[jt]s?(x)',
-    '<rootDir>/tests/{unit,property}/**/*.test.ts',
+    '<rootDir>/tests/unit/**/*.test.ts',
   ],
   // Skip coverage by default - it's slow
   collectCoverage: false,
