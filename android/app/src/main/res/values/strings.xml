@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="app_name">Possessions</string>
-    <string name="title_activity_main">Possessions</string>
-    <string name="package_name">app.possessions.inventory</string>
-    <string name="custom_url_scheme">possessions</string>
-    <string name="camera_permission_reason">Camera access is needed to capture photos of your items for inventory tracking.</string>
-    <string name="storage_permission_reason">Storage access is needed to save and access photos of your items.</string>
-</resources>
