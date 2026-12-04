@@ -113,6 +113,18 @@ and nothing is written.
 - Any ID that is not a well-formed UUID is `NOT_FOUND`, never a database error.
 - `deletePlace` is `CONFLICT` while anything live is under the place: items, areas or containers, empty or not.
 
+### Error fields
+
+- A non-object top-level argument names itself: `place` (createPlace), `fields` (updatePlace, updateItem), `state`
+  (setItemState), `file` (attachFile), `query` (getHistory; omitted means `{}`), `items` / `items.N` (addItems),
+  `itemIds` (moveItems), `actor`.
+- `NOT_FOUND` names the ID input (`itemId`, `placeId`, `parentId`, `toPlaceId`, `changeId`, `items.N.placeId`).
+  `CONFLICT` names `changeId` on undo and `placeId` on `deletePlace`.
+- `attachFile`: a `mimeType` outside the accepted list, or one the bytes do not match, names `mimeType`; bytes of no
+  accepted type (unrecognised, GIF, HEIC), empty, or over 10 MB name `bytes`; a non-image photo names `kind`.
+- When several inputs are invalid, which one is reported is unspecified.
+- Every `Change` has a non-empty `summary`. An image that decodes with warnings is accepted.
+
 ### Web routes over the domain
 
 - `POST /api/items/[id]/documents` (multipart `file`, `kind`): 201 `{data: ItemFile, meta: {changeId}}`. A body over
