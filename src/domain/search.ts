@@ -225,7 +225,7 @@ export async function searchItems(
   const text = ((input.query as string | undefined) ?? '').trim();
   const category = (input.category as string | undefined)?.toLowerCase();
   const placeKey = typeof input.placeId === 'string' ? input.placeId.toLowerCase() : undefined;
-  const binding = bindingOf([text, placeKey, category, state]);
+  const binding = bindingOf([text.toLowerCase(), placeKey, category, state]);
   const offset = input.cursor === undefined ? 0 : decodeCursor(input.cursor, binding);
 
   const place =
