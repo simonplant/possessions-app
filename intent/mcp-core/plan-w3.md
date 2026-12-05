@@ -72,7 +72,7 @@ paths, IDs). Tools listed in a fixed order regardless of scopes.
 or beneath it; with `query`, ranked exact name > name prefix > name word > fuzzy name/description/category (the
 current scoring, moved into `src/domain/search.ts`); without, newest first. Without `state`, items that are SOLD, DONATED or DISPOSED are left out, as in web search.
 `limit` 1–100, default 25. The cursor is
-opaque and bound to its query and filters: reused with different ones it is `INVALID_INPUT` naming `cursor`. `inventorySummary(userId)`: live items only; `totalValue` = Σ `value × quantity` over items with a value.
+opaque, strictly decoded (any character outside the issued text is `INVALID_INPUT`), and bound to its query and filters: reused with different ones it is `INVALID_INPUT` naming `cursor`. `inventorySummary(userId)`: live items only; `totalValue` = Σ `value × quantity` over items with a value.
 
 **Errors** (R9). `isError: true`, `structuredContent: { code, message, field? }`, the same in `content` text.
 Every `outputSchema` is `{ type: "object", anyOf: [<success>, <error>] }`, because 2025-11-25 clients validate the
@@ -81,7 +81,8 @@ through unvalidated, so the tool itself answers a bad argument with `INVALID_INP
 `DomainError` maps code-for-code. Input schema failures → `INVALID_INPUT` naming the field. Missing
 `inventory:write` on a write tool → `FORBIDDEN`, message naming the scope, and
 `_meta["mcp/www_authenticate"]` = `Bearer error="insufficient_scope", scope="inventory:read inventory:write", resource_metadata="…"`
-(R2a). Fetch failures (R20) → `INVALID_INPUT` (refused URL) or `UPSTREAM_ERROR` (remote failed); the vision call
+(R2a). `analyze_photo` writes nothing, so `inventory:read` suffices. `arguments` that is not an object is a JSON-RPC
+`-32602` protocol error from the SDK, before any tool runs. Fetch failures (R20) → `INVALID_INPUT` (refused URL) or `UPSTREAM_ERROR` (remote failed); the vision call
 failing → `UPSTREAM_ERROR`. Anything else → `INTERNAL` with a generic message, logged with `logError`. Messages
 never contain item text (R21).
 
