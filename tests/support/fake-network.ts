@@ -158,6 +158,7 @@ export async function startFakeNetwork(): Promise<FakeNetwork> {
     if (path === '/to-loopback-literal') return redirect('https://127.0.0.1/photo.png');
     if (path === '/to-cdn') return redirect('https://cdn.example/photo.png');
     if (path === '/to-http') return redirect('http://files.example/photo.png');
+    if (path === '/to-unparseable') return redirect('https://[');
     if (path === '/big') {
       res.writeHead(200, { 'content-type': 'image/png' });
       res.write(PNG);

@@ -1,32 +1,48 @@
 /**
- * R21's character rule (plan-w3.md, Untrusted text): C0/C1 controls except \n and \t, and the bidi and
- * direction marks U+061C, U+200E, U+200F, U+202A–U+202E, U+2066–U+2069, are stripped on output.
+ * R21's character rule (plan-w3.md, Untrusted text): control (Cc, DEL included) except \n and \t, format
+ * (Cf: bidi marks, zero-width, BOM, tag characters) except U+200D, private-use (Co), unassigned (Cn), and
+ * U+2028/U+2029 are stripped on output.
  */
-export const isStripped = (cp: number) =>
-  (cp <= 0x1f && cp !== 0x09 && cp !== 0x0a) ||
-  (cp >= 0x80 && cp <= 0x9f) ||
-  cp === 0x061c ||
-  cp === 0x200e ||
-  cp === 0x200f ||
-  (cp >= 0x202a && cp <= 0x202e) ||
-  (cp >= 0x2066 && cp <= 0x2069);
+const CLASSES = new RegExp('^[\\p{Cc}\\p{Cf}\\p{Co}\\p{Cn}\\u2028\\u2029]$', 'u');
 
-/** Every stripped code point (excluding U+007F, which the plan does not name). */
+export const isStripped = (cp: number) =>
+  cp !== 0x09 && cp !== 0x0a && cp !== 0x200d && CLASSES.test(String.fromCodePoint(cp));
+
+/** A representative of every stripped class and every range the plan names. */
 export const STRIPPED: string[] = [
   ...Array.from({ length: 0x20 }, (_, i) => i),
+  0x7f,
   ...Array.from({ length: 0x20 }, (_, i) => 0x80 + i),
+  0x00ad,
   0x061c,
+  0x200b,
+  0x200c,
   0x200e,
   0x200f,
+  0x2028,
+  0x2029,
   0x202a,
   0x202b,
   0x202c,
   0x202d,
   0x202e,
+  0x2060,
   0x2066,
   0x2067,
   0x2068,
   0x2069,
+  0xfeff,
+  0xfff9,
+  0xe0001,
+  ...Array.from({ length: 0x60 }, (_, i) => 0xe0020 + i),
+  0xe000,
+  0xf8ff,
+  0xf0000,
+  0x10fffd,
+  0x0378,
+  0xfdd0,
+  0xffff,
+  0x10ffff,
 ]
   .filter(isStripped)
   .map((cp) => String.fromCodePoint(cp));

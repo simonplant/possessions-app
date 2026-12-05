@@ -97,6 +97,33 @@ test.each([404, 500, 503])(
   }
 );
 
+test('R9 R20 a redirect to an unparseable Location ("https://[") → UPSTREAM_ERROR; nothing attached', async () => {
+  const before = { files: await files(), changes: (await allHistory(agent)).length };
+  const e = await agent.err('attach_file', {
+    itemId,
+    kind: 'photo',
+    url: 'https://files.example/to-unparseable',
+  });
+  expect(e.code).toBe('UPSTREAM_ERROR');
+  expect(net.requests.map((r) => r.path)).toEqual(['/to-unparseable']);
+  expect({ files: await files(), changes: (await allHistory(agent)).length }).toEqual(before);
+});
+
+test.each([
+  ['URL literal', 'https://[::7f00:1]/photo.png'],
+  ['AAAA answer', 'https://compat.example/photo.png'],
+])(
+  'R9 R20 IPv4-compatible loopback ::7f00:1 as %s → INVALID_INPUT; nothing connected or attached',
+  async (_l, url) => {
+    net.dns['compat.example'] = ['::7f00:1'];
+    const before = { files: await files(), changes: (await allHistory(agent)).length };
+    const e = await agent.err('attach_file', { itemId, kind: 'photo', url });
+    expect(e.code).toBe('INVALID_INPUT');
+    expect(net.connects).toEqual([]);
+    expect({ files: await files(), changes: (await allHistory(agent)).length }).toEqual(before);
+  }
+);
+
 // inferred: `url` and `base64` are alternatives (CONTRACT: "url … or base64"); both is bad input.
 test('R9 attach_file with both url and base64 → INVALID_INPUT; nothing fetched or attached', async () => {
   const before = { files: await files(), changes: (await allHistory(agent)).length };

@@ -2,8 +2,9 @@ import fc from 'fast-check';
 import { cleanText } from '@/mcp/present';
 import { STRIPPED, hasStripped, strip } from '../support/untrusted';
 
-// R21: cleanText (src/mcp/present.ts, plan-w3.md "Untrusted text") strips C0/C1 controls except \n and \t
-// and the bidi/direction marks, then caps the length (255 for names and filenames, 2 000 for other text).
+// R21: cleanText (src/mcp/present.ts, plan-w3.md "Untrusted text") strips control (Cc, DEL included)
+// except \n and \t, format (Cf) except U+200D, private-use, unassigned and U+2028/U+2029, then caps the
+// length (255 for names and filenames, 2 000 for other text).
 
 // inferred: the signature is cleanText(text: string, max: number): string; the cap counts UTF-16 code
 // units (String.length) and truncates without an ellipsis, never splitting a surrogate pair.
@@ -22,13 +23,21 @@ const ordinary = fc.constantFrom(
   '\t',
   '.',
   '"',
-  '<'
+  '<',
+  '‍',
+  '👨‍👩'
 );
+/** Any Unicode scalar value: every class the rule names, and everything it keeps. */
+const anyScalar = fc
+  .integer({ min: 0, max: 0x10ffff })
+  .filter((cp) => cp < 0xd800 || cp > 0xdfff)
+  .map((cp) => String.fromCodePoint(cp));
 const text = fc
   .array(
     fc.oneof(
       { weight: 3, arbitrary: ordinary },
-      { weight: 1, arbitrary: fc.constantFrom(...STRIPPED) }
+      { weight: 1, arbitrary: fc.constantFrom(...STRIPPED) },
+      { weight: 1, arbitrary: anyScalar }
     ),
     {
       maxLength: 400,
@@ -38,14 +47,14 @@ const text = fc
 const cap = fc.constantFrom(255, 2000, 1, 10);
 
 describe('R21 property: cleanText', () => {
-  test('R21 output holds no control or bidi character, \\n and \\t survive', () => {
+  test('R21 output holds no stripped-class character; \\n, \\t and U+200D survive', () => {
+    const kept = (x: string) =>
+      [...x].filter((c) => c === '\n' || c === '\t' || c === '‍').length;
     fc.assert(
       fc.property(text, (s) => {
         const out = clean(s, 2000);
         expect(hasStripped(out)).toBe(false);
-        expect([...out].filter((c) => c === '\n' || c === '\t').length).toBe(
-          [...s].filter((c) => c === '\n' || c === '\t').length
-        );
+        expect(kept(out)).toBe(kept(s));
       }),
       { seed: 2121, numRuns: 500 }
     );
@@ -89,6 +98,14 @@ describe('R21 property: cleanText', () => {
     ['isolates and marks', '⁦a⁩‎b‏c؜', 'abc'],
     ['C0 controls but not \\n \\t', 'a\u0000b\u0007c\rd\ne\tf\u001B', 'abcd\ne\tf'],
     ['C1 controls', 'x\u0080y\u0085z\u009F', 'xyz'],
+    ['DEL', 'a\u007Fb', 'ab'],
+    ['zero-width characters, joiner kept', 'a​b‌c‍d⁠e', 'abc‍de'],
+    ['BOM and soft hyphen', '﻿Lamp­', 'Lamp'],
+    ['tag characters', 'Lamp\u{E0001}\u{E0041}\u{E0042}\u{E007F}', 'Lamp'],
+    ['private use', 'abc\u{F0000}d\u{10FFFD}', 'abcd'],
+    ['unassigned and noncharacters', 'a͸b﷐c￿d', 'abcd'],
+    ['line and paragraph separators', 'a b c', 'abc'],
+    ['emoji ZWJ sequence unchanged', '👨‍👩‍👧', '👨‍👩‍👧'],
     ['plain text unchanged', 'Home › Garage › Bin 3', 'Home › Garage › Bin 3'],
   ])('R21 %s', (_l, input, expected) => {
     expect(clean(input, 255)).toBe(expected);
