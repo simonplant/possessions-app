@@ -10,6 +10,7 @@ import {
   callback,
   connected,
   consentPage,
+  decisions,
   formBody,
   freshIp,
   grantsOf,
@@ -103,10 +104,7 @@ describe('R12 R13 the consent page', () => {
       action: new URL(form.action, issuer()).pathname,
       request: hidden.request,
       csrf: hidden.csrf,
-      buttons: form.fields
-        .filter((f) => f.tag === 'button' && f.name === 'decision')
-        .map((f) => f.value)
-        .sort(),
+      buttons: decisions(form).sort(),
       writeTicked: form.fields.filter(isWriteBox).map((f) => f.checked),
     }).toEqual({
       method: 'post',

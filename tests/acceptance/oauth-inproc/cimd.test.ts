@@ -1,4 +1,4 @@
-import { startFakeNetwork, type FakeNetwork } from '../../support/fake-network';
+import { DNS, startFakeNetwork, type FakeNetwork } from '../../support/fake-network';
 import { withTestSql } from '../../support/sql';
 import { createTestUser } from '../../support/users';
 import {
@@ -36,6 +36,7 @@ beforeAll(async () => {
   userId = (await createTestUser()).userId;
 });
 afterEach(() => {
+  net.dns = { ...DNS };
   net.unserveAll();
   net.requests.length = 0;
   net.accepts.length = 0;

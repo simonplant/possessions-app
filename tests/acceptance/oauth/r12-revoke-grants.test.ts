@@ -92,7 +92,12 @@ describe('R13 grants API', () => {
     const res = await browser.fetch('/api/oauth/grants');
     const { data } = (await res.json()) as { data: GrantOut[] };
     expect(
-      data.map((g) => ({ ...g, id: typeof g.id, createdAt: Number.isNaN(Date.parse(g.createdAt)) }))
+      data.map((g) => ({
+        ...g,
+        id: typeof g.id,
+        scopes: [...g.scopes].sort(),
+        createdAt: Number.isNaN(Date.parse(g.createdAt)),
+      }))
     ).toEqual([
       {
         id: 'string',

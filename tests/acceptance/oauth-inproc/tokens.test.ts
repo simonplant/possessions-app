@@ -10,8 +10,10 @@ import {
   bootOAuth,
   connect,
   decide,
+  grantIdOfCode,
   grantOf,
   json,
+  revokedReason,
   pendingOf,
   pkce,
   refreshCall,
@@ -115,6 +117,7 @@ describe('R12 lifetimes (now() from src/lib/clock.ts)', () => {
 describe('R12 concurrency: exactly one winner, the loser is reuse and revokes the grant', () => {
   test('R12 two concurrent exchanges of one code', async () => {
     const { code, verifier } = await approved();
+    const grantId = await grantIdOfCode(code);
     const results = await Promise.all([exchangeCode(code, verifier), exchangeCode(code, verifier)]);
     const bodies = await Promise.all(results.map(json));
     const winner = bodies.find((b) => typeof b.access_token === 'string');
@@ -122,12 +125,13 @@ describe('R12 concurrency: exactly one winner, the loser is reuse and revokes th
       statuses: results.map((r) => r.status).sort(),
       loser: bodies.find((b) => b.error)?.error,
     }).toEqual({ statuses: [200, 400], loser: 'invalid_grant' });
-    expect((await grantOf(String(winner?.access_token))).revoked_reason).toBe('code_reuse');
+    expect(await revokedReason(String(grantId))).toBe('code_reuse');
     expect(await mcp401(String(winner?.access_token))).toEqual(UNAUTHORIZED());
   });
 
   test('R12 two concurrent refreshes of one token', async () => {
     const { tokens } = await connect(userId, client.client_id, LOOPBACK);
+    const grant = await grantOf(tokens.access_token);
     const results = await Promise.all([
       refreshCall(client.client_id, tokens.refresh_token),
       refreshCall(client.client_id, tokens.refresh_token),
@@ -138,7 +142,7 @@ describe('R12 concurrency: exactly one winner, the loser is reuse and revokes th
       statuses: results.map((r) => r.status).sort(),
       loser: bodies.find((b) => b.error)?.error,
     }).toEqual({ statuses: [200, 400], loser: 'invalid_grant' });
-    expect((await grantOf(tokens.access_token)).revoked_reason).toBe('refresh_reuse');
+    expect(await revokedReason(grant.id)).toBe('refresh_reuse');
     expect(await mcp401(String(winner?.access_token))).toEqual(UNAUTHORIZED());
     expect(await mcp401(tokens.access_token)).toEqual(UNAUTHORIZED());
   });
@@ -252,7 +256,9 @@ describe('R1 R3 the OAuth principal', () => {
     expect((await reader.err('add_items', { items: [{ name: 'No' }] })).code).toBe('FORBIDDEN');
     await reader.close();
 
-    await withTestSql((sql) => sql`update oauth_grants set scopes = ${['inventory:read', 'inventory:write']} where id = ${grant.id}`);
+    await withTestSql(
+      (sql) => sql`update oauth_grants set scopes = array['inventory:read', 'inventory:write'] where id = ${grant.id}`
+    );
     const writer = await tokenAgent(userId, tokens.access_token);
     const first = await writer.ok<{ items: Array<{ id: string }> }>('add_items', { items: [{ name: 'By grant' }] });
     await writer.close();

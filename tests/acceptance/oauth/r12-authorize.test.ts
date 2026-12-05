@@ -58,7 +58,8 @@ describe('R12 errors after the redirect URI is trusted redirect with error, stat
     const params = valid(overrides);
     const res = await authorize(params);
     const { target, query } = callback(res);
-    // inferred: error redirects use 302, as the success redirect does.
+    // inferred: error redirects use 302, as the success redirect does, and set no __Host- cookie
+    // (the cookie belongs to a stored request, which only success creates).
     expect({
       label,
       status: res.status,

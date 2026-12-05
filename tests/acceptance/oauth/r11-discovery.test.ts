@@ -59,6 +59,7 @@ describe('R11 discovery documents', () => {
     }).toEqual({ label, status: 200, cors: '*', cache: 'no-store', body: doc() });
   });
 
+  // plan-w4.md, Interface: "Discovery, registration, token and revocation answer CORS … and OPTIONS 204".
   test.each(DOCS)('R11 %s: OPTIONS preflight → 204 with CORS *', async (label, path) => {
     const res = await get(path, {
       method: 'OPTIONS',

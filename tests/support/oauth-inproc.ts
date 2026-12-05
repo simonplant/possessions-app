@@ -207,6 +207,22 @@ export const grantOf = (accessToken: string) =>
     return row;
   });
 
+/** A grant's revocation state by id (rows found before the grant was revoked). */
+export const revokedReason = (grantId: string) =>
+  withTestSql(async (sql) => {
+    const [row] = await sql<Array<{ revoked_reason: string | null }>>`
+      select revoked_reason from oauth_grants where id = ${grantId}`;
+    return row?.revoked_reason;
+  });
+
+/** The grant an authorization code was issued for. */
+export const grantIdOfCode = (code: string) =>
+  withTestSql(async (sql) => {
+    const [row] = await sql<Array<{ grant_id: string }>>`
+      select grant_id from oauth_codes where code_hash = ${sha256hex(code)}`;
+    return row?.grant_id;
+  });
+
 // ---- The network boundary -----------------------------------------------------------------------
 
 type LookupCb = (err: Error | null, address?: unknown, family?: number) => void;

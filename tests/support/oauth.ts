@@ -224,12 +224,18 @@ export function parseForm(html: string): ParsedForm {
   return { action: f.action ?? '', method: (f.method ?? 'get').toLowerCase(), fields };
 }
 
-/** Visible text of a page: no scripts, no tags, entities decoded, whitespace collapsed. */
+/**
+ * Visible text of a page: no scripts, styles or comments (React's `<!-- -->` text separators); inline
+ * tags vanish so `<b>host</b>:<b>port</b>` reads `host:port`; other tags become a space; entities
+ * decoded; whitespace collapsed.
+ */
 export const pageText = (html: string) =>
   decode(
     html
       .replace(/<script[\s\S]*?<\/script>/gi, ' ')
       .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+      .replace(/<!--[\s\S]*?-->/g, '')
+      .replace(/<\/?(?:span|strong|b|i|em|code|a|small|mark|abbr|time|kbd|samp|var)\b[^>]*>/gi, '')
       .replace(/<[^>]+>/g, ' ')
   )
     .replace(/\s+/g, ' ')
@@ -240,6 +246,13 @@ export const pageText = (html: string) =>
 export const isWriteBox = (f: FormField) =>
   f.type === 'checkbox' && (f.name.includes('inventory:write') || f.value.includes('inventory:write'));
 
+/** A submit control: a `<button>` (submit by default) or an `<input type="submit">`. */
+export const isSubmit = (f: FormField) => f.type === 'submit';
+
+/** The decision values the form's submit controls named `decision` carry. */
+export const decisions = (form: ParsedForm) =>
+  form.fields.filter((f) => isSubmit(f) && f.name === 'decision').map((f) => f.value);
+
 /** The body a browser submits for `decision`: hidden fields, ticked boxes, the pressed button. */
 export function formBody(
   form: ParsedForm,
@@ -248,13 +261,13 @@ export function formBody(
 ): URLSearchParams {
   const body = new URLSearchParams();
   for (const f of form.fields) {
-    if (f.tag === 'button') continue;
+    if (isSubmit(f) || f.type === 'button' || f.type === 'reset') continue;
     if (f.type === 'checkbox' && (!f.checked || (opts.untickWrite && isWriteBox(f)))) continue;
     if (opts.override && f.name in opts.override) continue;
     body.append(f.name, f.value);
   }
   const button = form.fields.find(
-    (f) => f.tag === 'button' && f.name === 'decision' && f.value === decision
+    (f) => isSubmit(f) && f.name === 'decision' && f.value === decision
   );
   if (!button) throw new Error(`no decision=${decision} button on the consent form`);
   body.append(button.name, button.value);
