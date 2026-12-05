@@ -218,6 +218,8 @@ describe('R12 R20 CIMD refusals → 400 page, no redirect, nothing stored', () =
     ['a fragment in the URL', () => ({ id: 'https://files.example/oauth/c.json#f', redirect: 'http://127.0.0.1/callback' }), false],
     ['a .. segment in the URL', () => ({ id: 'https://files.example/oauth/../c.json', redirect: 'http://127.0.0.1/callback' }), false],
     ['a . segment in the URL', () => ({ id: 'https://files.example/oauth/./c.json', redirect: 'http://127.0.0.1/callback' }), false],
+    ['the root path', () => ({ id: 'https://files.example/', redirect: 'http://127.0.0.1/callback' }), false],
+    ['no real path, only a query (https://host?/doc)', () => ({ id: 'https://files.example?/doc', redirect: 'http://127.0.0.1/callback' }), false],
   ];
 
   test.each(REFUSALS)('R12 %s', async (label, setup, reachesNetwork) => {

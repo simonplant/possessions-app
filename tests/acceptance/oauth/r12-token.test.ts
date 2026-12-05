@@ -251,6 +251,40 @@ describe('R12 request format', () => {
     }
   );
 
+  describe('R12 R21 a form parameter containing NUL → 400 invalid_request, never a 500', () => {
+    // Its own browser and address: the OAuth limit is per IP and this file already spends most of a minute's.
+    const nulIp = freshIp();
+    let nulBrowser: Session;
+    beforeAll(async () => {
+      nulBrowser = await Session.newUser();
+    });
+    const nul = (s: string) => `${s}\u0000`;
+
+    const CODE_ROWS: Array<[string, (a: Approved) => Record<string, string>]> = [
+      ['client_id', () => ({ client_id: nul(client.client_id) })],
+      ['code', (a) => ({ code: nul(a.code) })],
+      ['code_verifier', (a) => ({ code_verifier: nul(a.verifier) })],
+      ['redirect_uri', () => ({ redirect_uri: nul(LOOPBACK_REDIRECT) })],
+      ['resource', () => ({ resource: nul(resource()) })],
+      ['grant_type', () => ({ grant_type: nul('authorization_code') })],
+      ['client_id=%00 alone', () => ({ client_id: '\u0000' })],
+    ];
+    test.each(CODE_ROWS)('R12 R21 authorization_code with NUL in %s', async (label, params) => {
+      const a = await approve(nulBrowser, client);
+      const r = await exchange(nulIp, client.client_id, a, params(a));
+      expect({ label, ...errorOf(r) }).toEqual({ label, status: 400, error: 'invalid_request' });
+    });
+
+    // inferred: a request refused as malformed touches no token, so the real refresh token still rotates.
+    test('R12 R21 refresh_token with NUL appended → invalid_request; the token itself still refreshes', async () => {
+      const a = await approve(nulBrowser, client);
+      const t = (await exchange(nulIp, client.client_id, a)).body as unknown as Tokens;
+      const bad = await refresh(nulIp, client.client_id, nul(t.refresh_token));
+      expect(errorOf(bad)).toEqual({ status: 400, error: 'invalid_request' });
+      expect((await refresh(nulIp, client.client_id, t.refresh_token)).status).toBe(200);
+    });
+  });
+
   test('R12 OPTIONS → 204 with CORS *', async () => {
     const res = await fetchAs(ip)(`${baseUrl()}/api/oauth/token`, {
       method: 'OPTIONS',

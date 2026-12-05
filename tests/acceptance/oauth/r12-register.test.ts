@@ -7,6 +7,23 @@ import { freshIp, postRegister } from '../../support/oauth';
 const clientCount = () =>
   withTestSql(async (sql) => Number((await sql`select count(*)::int as n from oauth_clients`)[0].n));
 
+/** An https redirect URI of exactly `n` ASCII characters. */
+const uriOf = (n: number) => {
+  const head = 'https://agent.example/cb';
+  return `${head}${'u'.repeat(n - head.length)}`;
+};
+/** A valid registration serialized to exactly `n` ASCII characters; the padding is an ignored field. */
+const bodyOf = (n: number) => {
+  const base = JSON.stringify({ redirect_uris: ['https://agent.example/cb'], pad: '' });
+  return JSON.stringify({ redirect_uris: ['https://agent.example/cb'], pad: 'p'.repeat(n - base.length) });
+};
+
+test('R12 the size fixtures are the sizes they claim', () => {
+  expect([uriOf(2048).length, uriOf(2049).length, bodyOf(16384).length, bodyOf(16385).length]).toEqual([
+    2048, 2049, 16384, 16385,
+  ]);
+});
+
 describe('R12 DCR accepts', () => {
   test('R12 201 with client_id dcr_<22>, issued_at, the metadata, no-store and CORS *', async () => {
     const before = Math.floor(Date.now() / 1000);
@@ -64,9 +81,16 @@ describe('R12 DCR accepts', () => {
     ['localhost with a port', 'http://localhost:8080/cb'],
     ['127.0.0.1 without a port', 'http://127.0.0.1/cb'],
     ['https with a port and query', 'https://agent.example:8443/cb?x=1'],
+    ['of exactly 2048 characters', uriOf(2048)],
   ])('R12 redirect URI %s is accepted', async (label, uri) => {
     const res = await postRegister(freshIp(), { redirect_uris: [uri] });
     expect({ label, status: res.status }).toEqual({ label, status: 201 });
+  });
+
+  // inferred: "a 16 KB body" bounds at 16384 characters inclusive, as the redirect URI bound is.
+  test('R12 a body of exactly 16384 characters is accepted', async () => {
+    const res = await postRegister(freshIp(), bodyOf(16384));
+    expect(res.status).toBe(201);
   });
 });
 
@@ -88,6 +112,10 @@ describe('R12 DCR refuses, creating nothing', () => {
     ['grant_types with client_credentials', { redirect_uris: ['https://agent.example/cb'], grant_types: ['client_credentials'] }, 'invalid_client_metadata'],
     ['response_types with token', { redirect_uris: ['https://agent.example/cb'], response_types: ['token'] }, 'invalid_client_metadata'],
     ['a body that is not JSON', 'not json', 'invalid_client_metadata'],
+    // plan-w4.md, Risks → Open registration: 2048-character redirect URIs, a 16 KB body.
+    ['a 2049-character redirect URI', { redirect_uris: [uriOf(2049)] }, 'invalid_redirect_uri'],
+    ['a redirect URI with an interior NUL', { redirect_uris: ['https://a.example/c\u0000b'] }, 'invalid_redirect_uri'],
+    ['a 16385-character body', bodyOf(16385), 'invalid_client_metadata'],
   ];
   test.each(REFUSED)('R12 %s → 400 %s', async (label, body, error) => {
     const before = await clientCount();

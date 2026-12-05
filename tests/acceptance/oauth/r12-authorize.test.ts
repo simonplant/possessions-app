@@ -167,3 +167,30 @@ describe('R12 an untrusted client or redirect URI → 400 HTML page, never a red
     }).toEqual({ label, status: 400, location: null, html: true });
   });
 });
+
+describe('R12 R21 a query parameter containing NUL → 400 HTML page, never a redirect or a 500', () => {
+  // Its own browser: the OAuth limit is per IP and the suites above already spend most of a minute's.
+  const nulBrowser = new Session();
+  const NUL: Array<[string, () => AuthorizeParams]> = [
+    ['state=%00', () => valid({ state: '\u0000' })],
+    ['client_id=%00', () => valid({ client_id: '\u0000' })],
+    ['client_id with a NUL appended', () => valid({ client_id: `${loopback.client_id}\u0000` })],
+    ['redirect_uri with a NUL appended', () => valid({ redirect_uri: `${LOOPBACK_REDIRECT}\u0000` })],
+    ['response_type with a NUL appended', () => valid({ response_type: 'code\u0000' })],
+    ['code_challenge with a NUL appended', () => valid({ code_challenge: `${pkce().challenge}\u0000` })],
+    ['code_challenge_method with a NUL appended', () => valid({ code_challenge_method: 'S256\u0000' })],
+    ['resource with a NUL appended', () => valid({ resource: `${resource()}\u0000` })],
+    ['scope with a NUL appended', () => valid({ scope: 'inventory:read\u0000' })],
+  ];
+  test.each(NUL)('R12 R21 %s', async (label, params) => {
+    const path = authorizePath(params());
+    const res = await nulBrowser.fetch(path);
+    expect({
+      label,
+      encoded: path.includes('%00'),
+      status: res.status,
+      location: res.headers.get('location'),
+      html: (res.headers.get('content-type') ?? '').startsWith('text/html'),
+    }).toEqual({ label, encoded: true, status: 400, location: null, html: true });
+  });
+});
