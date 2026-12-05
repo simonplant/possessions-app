@@ -22,6 +22,6 @@ function canonical(value: string): string | null {
 
 /** Whether a `resource` parameter names the MCP resource. */
 export function matchesResource(value: string): boolean {
-  const c = canonical(value);
-  return c !== null && c === canonical(mcpResource());
+  // canonical(mcpResource()) is never null, so a null `c` never matches.
+  return canonical(value) === canonical(mcpResource());
 }

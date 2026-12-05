@@ -38,7 +38,6 @@ export function principalFromToken(token: string): Promise<Principal | null> {
 
 /** A live `pos_` API key's principal; null for anything else (unknown, revoked, expired, `oat_`). */
 export async function principalFromApiKey(token: string): Promise<Principal | null> {
-  if (!token.startsWith('pos_')) return null;
   const r = await ServiceFactory.getInstance().getApiKeyService().validateKey(token);
   if (!r.valid || !r.userId || !r.scope || !r.keyId) return null;
   return {
