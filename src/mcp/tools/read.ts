@@ -39,7 +39,9 @@ export const searchItemsTool = defineTool({
     query: z.string().max(500).optional().describe('Words to match; omit to list newest first'),
     placeId: id('a location, area or container; matches items in it or beneath it').optional(),
     category: z.string().max(100).optional().describe('Exact category, case-insensitive'),
-    state: ItemStateSchema.optional(),
+    state: ItemStateSchema.optional().describe(
+      'Only items in this state; omitted, SOLD, DONATED and DISPOSED items are left out'
+    ),
     cursor: z.string().optional().describe('nextCursor from the previous page'),
     limit: limit.optional().describe('Items per page, 1–100, default 25'),
     response_format: z
