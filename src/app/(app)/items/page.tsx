@@ -1,23 +1,26 @@
 import { auth } from '@/lib/auth/config';
 import { db } from '@/db/client';
-import { items, locations, containers, ItemState } from '@/db/schema';
-import { eq, ilike, and, or, notInArray, sql } from 'drizzle-orm';
+import { items, type ItemState } from '@/db/schema';
+import { eq, ilike, and, or, notInArray, isNull, desc, sql } from 'drizzle-orm';
+import { isValidUUID } from '@/lib/uuid-validation';
 import Link from 'next/link';
+import { PlaceIndex, toItem } from '@/domain/model';
 import { ExportButton } from './ExportButton';
 import { ItemsList } from './ItemsList';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Search, Filter, X, FileEdit } from 'lucide-react';
+import { Search, Filter, X } from 'lucide-react';
 import { QuickCaptureWrapper } from '@/components/QuickCaptureWrapper';
 import { EmptyState } from '@/components/EmptyState';
 import { AddItemButton } from '@/components/AddItemButton';
 
-// Terminal states that should be hidden by default
+/** Hidden unless asked for. */
 const TERMINAL_STATES: ItemState[] = ['SOLD', 'DONATED', 'DISPOSED'];
-// Draft state is special - shown in separate section
-const DRAFT_STATE: ItemState = 'DRAFT';
+
+const SELECT =
+  'flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring';
 
 export default async function ItemsPage({
   searchParams,
@@ -26,120 +29,69 @@ export default async function ItemsPage({
     search?: string;
     state?: string;
     category?: string;
-    locationId?: string;
-    areaId?: string;
-    containerId?: string;
+    placeId?: string;
     showArchived?: string;
   }>;
 }) {
   const session = await auth();
-  if (!session?.user?.id) {
-    return null;
-  }
+  if (!session?.user?.id) return null;
   const userId = session.user.id;
-
   const params = await searchParams;
   const showArchived = params.showArchived === 'true';
 
-  // Build query conditions
-  const conditions = [eq(items.userId, userId)];
-
+  const live = and(eq(items.userId, userId), isNull(items.deletedAt));
+  const conditions = [live];
   if (params.search) {
-    // Search name, description, and AI-extracted data (for draft items)
     conditions.push(
-      or(
-        ilike(items.name, `%${params.search}%`),
-        ilike(items.description, `%${params.search}%`),
-        // Search in AI-extracted data JSON cast to text
-        sql`${items.aiExtractedData}::text ILIKE ${'%' + params.search + '%'}`
-      )!
+      or(ilike(items.name, `%${params.search}%`), ilike(items.description, `%${params.search}%`))
     );
   }
-
-  // Handle state filtering
-  const showDrafts = params.state === 'DRAFT';
   if (params.state) {
     conditions.push(eq(items.state, params.state as ItemState));
   } else if (!showArchived) {
-    // Exclude both terminal states and drafts from main list (drafts shown separately)
-    conditions.push(notInArray(items.state, [...TERMINAL_STATES, DRAFT_STATE]));
+    conditions.push(notInArray(items.state, TERMINAL_STATES));
+  }
+  if (params.category) conditions.push(eq(items.category, params.category));
+  if (params.placeId && !isValidUUID(params.placeId)) {
+    conditions.push(sql`false`);
+  } else if (params.placeId) {
+    conditions.push(
+      or(
+        eq(items.currentLocationId, params.placeId),
+        eq(items.currentAreaId, params.placeId),
+        eq(items.currentContainerId, params.placeId)
+      )
+    );
   }
 
-  if (params.category) {
-    conditions.push(eq(items.category, params.category));
-  }
+  const [idx, rows, allUserItems] = await Promise.all([
+    PlaceIndex.load(db, userId),
+    db
+      .select()
+      .from(items)
+      .where(and(...conditions))
+      .orderBy(desc(items.createdAt)),
+    db.select({ category: items.category, state: items.state }).from(items).where(live),
+  ]);
 
-  if (params.locationId) {
-    conditions.push(eq(items.currentLocationId, params.locationId));
-  }
-
-  if (params.areaId) {
-    conditions.push(eq(items.currentAreaId, params.areaId));
-  }
-
-  if (params.containerId) {
-    conditions.push(eq(items.currentContainerId, params.containerId));
-  }
-
-  const allItems = await db.query.items.findMany({
-    where: and(...conditions),
-    orderBy: (items, { desc }) => [desc(items.createdAt)],
-    with: {
-      currentLocation: true,
-      currentArea: true,
-      currentContainer: true,
-    },
+  const listed = rows.map((r) => {
+    const item = toItem(r, idx);
+    return { ...item, value: item.value === null ? null : item.value.toFixed(2) };
   });
-
-  const allUserItems = await db.query.items.findMany({
-    where: eq(items.userId, userId),
-  });
-
-  const categories = [...new Set(allUserItems.map((i) => i.category).filter(Boolean))];
-  const states = [...new Set(allUserItems.map((i) => i.state).filter(Boolean))];
-
-  const userLocations = await db.query.locations.findMany({
-    where: eq(locations.userId, userId),
-    with: { areas: true },
-  });
-
-  const userContainers = await db.query.containers.findMany({
-    where: eq(containers.userId, userId),
-  });
-
-  const archivedCount = allUserItems.filter((i) => TERMINAL_STATES.includes(i.state || '')).length;
-  const draftCount = allUserItems.filter((i) => i.state === DRAFT_STATE).length;
-
-  // Get drafts for the dedicated section (only when not filtering by state)
-  const draftItems = !params.state
-    ? await db.query.items.findMany({
-        where: and(eq(items.userId, userId), eq(items.state, DRAFT_STATE)),
-        orderBy: (items, { desc }) => [desc(items.createdAt)],
-        with: {
-          currentLocation: true,
-          currentArea: true,
-          currentContainer: true,
-        },
-      })
-    : [];
+  const places = [...idx.byId.keys()]
+    .map((id) => ({ id, path: idx.path(id) }))
+    .sort((a, b) => a.path.localeCompare(b.path));
+  const categories = [...new Set(allUserItems.map((i) => i.category).filter((c) => c !== null))];
+  const states = [...new Set(allUserItems.map((i) => i.state))];
+  const archivedCount = allUserItems.filter((i) => TERMINAL_STATES.includes(i.state)).length;
 
   return (
     <div className="space-y-6">
-      {/* Header */}
       <div className="flex items-center justify-between">
         <div>
           <h1 className="page-title">Items</h1>
           <p className="text-muted-foreground mt-1">
-            {showDrafts ? (
-              <>{allItems.length} drafts</>
-            ) : (
-              <>
-                {allItems.length} items
-                {draftCount > 0 && !params.state && (
-                  <span className="text-amber-600 ml-1">+ {draftCount} drafts</span>
-                )}
-              </>
-            )}
+            {listed.length} items
             {!showArchived && archivedCount > 0 && (
               <span className="text-muted-foreground/60 ml-2">
                 ({archivedCount} archived hidden)
@@ -153,7 +105,6 @@ export default async function ItemsPage({
         </div>
       </div>
 
-      {/* Filters */}
       <Card>
         <CardHeader className="pb-3">
           <CardTitle className="text-base flex items-center gap-2">
@@ -163,7 +114,7 @@ export default async function ItemsPage({
         </CardHeader>
         <CardContent>
           <form method="GET" className="space-y-4">
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">
               <div className="space-y-2">
                 <Label htmlFor="search">Search</Label>
                 <div className="relative">
@@ -178,90 +129,50 @@ export default async function ItemsPage({
                   />
                 </div>
               </div>
-
               <div className="space-y-2">
                 <Label htmlFor="category">Category</Label>
                 <select
                   name="category"
                   id="category"
                   defaultValue={params.category || ''}
-                  className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                  className={SELECT}
                 >
                   <option value="">All Categories</option>
                   {categories.map((cat) => (
-                    <option key={cat} value={cat!}>
+                    <option key={cat} value={cat}>
                       {cat}
                     </option>
                   ))}
                 </select>
               </div>
-
               <div className="space-y-2">
                 <Label htmlFor="state">State</Label>
                 <select
                   name="state"
                   id="state"
                   defaultValue={params.state || ''}
-                  className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                  className={SELECT}
                 >
                   <option value="">All States</option>
                   {states.map((state) => (
                     <option key={state} value={state}>
-                      {state!.replace('_', ' ')}
+                      {state}
                     </option>
                   ))}
                 </select>
               </div>
-            </div>
-
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div className="border-l-2 border-blue-500 pl-3 space-y-2">
-                <p className="text-xs font-medium text-muted-foreground">Location</p>
-                <div className="grid grid-cols-2 gap-2">
-                  <select
-                    name="locationId"
-                    id="locationId"
-                    defaultValue={params.locationId || ''}
-                    className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-                  >
-                    <option value="">Any Location</option>
-                    {userLocations.map((location) => (
-                      <option key={location.id} value={location.id}>
-                        {location.name}
-                      </option>
-                    ))}
-                  </select>
-
-                  <select
-                    name="areaId"
-                    id="areaId"
-                    defaultValue={params.areaId || ''}
-                    className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-                  >
-                    <option value="">Any Area</option>
-                    {userLocations
-                      .flatMap((location) => location.areas || [])
-                      .map((area) => (
-                        <option key={area.id} value={area.id}>
-                          {area.name}
-                        </option>
-                      ))}
-                  </select>
-                </div>
-              </div>
-
-              <div className="border-l-2 border-purple-500 pl-3 space-y-2">
-                <p className="text-xs font-medium text-muted-foreground">Container</p>
+              <div className="space-y-2">
+                <Label htmlFor="placeId">Place</Label>
                 <select
-                  name="containerId"
-                  id="containerId"
-                  defaultValue={params.containerId || ''}
-                  className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                  name="placeId"
+                  id="placeId"
+                  defaultValue={params.placeId || ''}
+                  className={SELECT}
                 >
-                  <option value="">Any Container</option>
-                  {userContainers.map((container) => (
-                    <option key={container.id} value={container.id}>
-                      {container.name}
+                  <option value="">Anywhere</option>
+                  {places.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.path}
                     </option>
                   ))}
                 </select>
@@ -296,47 +207,23 @@ export default async function ItemsPage({
         </CardContent>
       </Card>
 
-      {/* Drafts Section - only shown when not filtering by state */}
-      {draftItems.length > 0 && !params.state && (
-        <Card className="border-dashed border-amber-400 bg-amber-50/30">
-          <CardHeader className="pb-3">
-            <CardTitle className="text-base flex items-center gap-2 text-amber-800">
-              <FileEdit className="h-4 w-4" />
-              Drafts ({draftItems.length})
-            </CardTitle>
-            <p className="text-sm text-amber-700">
-              Items saved with photo only. Click to add details and complete them.
-            </p>
-          </CardHeader>
-          <CardContent className="pt-0">
-            <ItemsList items={draftItems} locations={userLocations} containers={userContainers} />
-          </CardContent>
-        </Card>
-      )}
+      <ItemsList items={listed} places={places} />
 
-      {/* Items List */}
-      <ItemsList items={allItems} locations={userLocations} containers={userContainers} />
-
-      {allItems.length === 0 && (
+      {listed.length === 0 && (
         <Card className="animate-fade-slide-up">
           <EmptyState
             icon="package"
             title="No items found"
             description={
-              params.search || params.state || params.category
+              params.search || params.state || params.category || params.placeId
                 ? 'Try adjusting your filters or search terms.'
                 : 'Get started by adding your first item to track.'
             }
-            action={{
-              label: 'Add Item',
-              href: '/items/new',
-              icon: 'plus',
-            }}
+            action={{ label: 'Add Item', href: '/items/new', icon: 'plus' }}
           />
         </Card>
       )}
 
-      {/* AI-CAP-001: One-tap AI capture floating action button */}
       <QuickCaptureWrapper />
     </div>
   );

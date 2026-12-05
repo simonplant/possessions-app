@@ -1,13 +1,12 @@
 import { auth } from '@/lib/auth/config';
 import { db } from '@/db/client';
-import { items, locations, ItemState } from '@/db/schema';
-import { eq, count, and, lt, sql, desc } from 'drizzle-orm';
+import { items, locations, containers } from '@/db/schema';
+import { eq, count, and, isNull, desc } from 'drizzle-orm';
 import Link from 'next/link';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Package, DollarSign, Home, Archive, Camera, ArrowRight } from 'lucide-react';
-import { DraftsAttentionCard } from '@/components/DraftsAttentionCard';
 import { QuickAddWrapper } from '@/components/QuickAddWrapper';
 import { AddItemButton } from '@/components/AddItemButton';
 import { QuickAddButtonInline } from '@/components/QuickAddButtonInline';
@@ -21,61 +20,38 @@ export default async function Dashboard() {
   }
   const userId = session.user.id;
 
-  // Get stats
-  const [itemsCount] = await db
-    .select({ count: count() })
-    .from(items)
-    .where(eq(items.userId, userId));
+  const liveItems = and(eq(items.userId, userId), isNull(items.deletedAt));
 
   const [locationsCount] = await db
     .select({ count: count() })
     .from(locations)
-    .where(eq(locations.userId, userId));
+    .where(and(eq(locations.userId, userId), isNull(locations.deletedAt)));
 
-  const [storageCount] = await db
+  const [containersCount] = await db
     .select({ count: count() })
-    .from(locations)
-    .where(sql`${locations.userId} = ${userId} AND ${locations.type} = 'storage_unit'`);
+    .from(containers)
+    .where(and(eq(containers.userId, userId), isNull(containers.deletedAt)));
 
-  // DRAFT-002: Get draft items count
-  const [draftCount] = await db
-    .select({ count: count() })
-    .from(items)
-    .where(and(eq(items.userId, userId), eq(items.state, ItemState.DRAFT)));
-
-  // DRAFT-002: Get drafts older than 7 days count
-  const sevenDaysAgo = new Date();
-  sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
-  const [oldDraftCount] = await db
-    .select({ count: count() })
-    .from(items)
-    .where(
-      and(
-        eq(items.userId, userId),
-        eq(items.state, ItemState.DRAFT),
-        lt(items.createdAt, sevenDaysAgo)
-      )
-    );
-
-  // Get all items for detailed stats
   const allItems = await db.query.items.findMany({
-    where: eq(items.userId, userId),
-    with: {
-      currentLocation: true,
-      currentArea: true,
-      currentContainer: true,
-    },
+    where: liveItems,
+    with: { currentLocation: true },
   });
+  const itemsCount = { count: allItems.length };
 
-  // Calculate insights
   const totalValue = allItems.reduce((sum, item) => sum + (Number(item.value) || 0), 0);
 
-  // Items by location
-  const itemsInHomes = allItems.filter((item) => item.currentLocation?.type === 'home').length;
-  const itemsInStorage = allItems.filter(
-    (item) => item.currentLocation?.type === 'storage_unit'
+  const locationCounts = allItems.reduce(
+    (acc, item) => {
+      const loc = item.currentLocation;
+      if (loc && !loc.deletedAt) acc[loc.name] = (acc[loc.name] || 0) + 1;
+      return acc;
+    },
+    {} as Record<string, number>
+  );
+  const byLocation = Object.entries(locationCounts).sort((a, b) => b[1] - a[1]);
+  const itemsUnlocated = allItems.filter(
+    (item) => !item.currentLocation || item.currentLocation.deletedAt
   ).length;
-  const itemsUnlocated = allItems.filter((item) => !item.currentLocationId).length;
 
   // Items by state
   const stateCounts = allItems.reduce(
@@ -102,7 +78,7 @@ export default async function Dashboard() {
 
   // Recently updated items
   const recentItems = await db.query.items.findMany({
-    where: eq(items.userId, userId),
+    where: liveItems,
     orderBy: [desc(items.updatedAt)],
     limit: 5,
   });
@@ -111,20 +87,15 @@ export default async function Dashboard() {
   const getStateBadge = (state: string) => {
     const variants: Record<string, 'default' | 'secondary' | 'destructive' | 'outline'> = {
       ACTIVE: 'default',
-      STORED: 'secondary',
-      PACKED: 'outline',
-      IN_TRANSIT: 'destructive',
       LOANED: 'secondary',
       UNKNOWN: 'outline',
     };
     return variants[state] || 'outline';
   };
 
-  // UX-003: Data for progressive disclosure insights component
   const insightsData = {
     itemCount: itemsCount.count,
-    itemsInHomes,
-    itemsInStorage,
+    byLocation,
     itemsUnlocated,
     stateCounts,
     topCategories,
@@ -139,9 +110,6 @@ export default async function Dashboard() {
           Welcome back, {session?.user?.name || session?.user?.email}
         </p>
       </div>
-
-      {/* DRAFT-002: Drafts Attention Card */}
-      <DraftsAttentionCard draftCount={draftCount.count} oldDraftCount={oldDraftCount.count} />
 
       {/* Stats Section */}
       <section aria-label="Inventory statistics" className="space-y-4">
@@ -213,7 +181,7 @@ export default async function Dashboard() {
 
           <Link
             href="/containers"
-            aria-label={`Containers: ${storageCount.count} storage boxes. View all containers`}
+            aria-label={`Containers: ${containersCount.count} containers. View all containers`}
           >
             <Card className="shadow-sm hover:shadow-md hover:border-primary/20 cursor-pointer h-full transition-all">
               <CardContent className="pt-4 pb-4">
@@ -222,7 +190,7 @@ export default async function Dashboard() {
                     <Archive className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
                   </div>
                   <div className="min-w-0">
-                    <div className="text-2xl font-bold">{storageCount.count}</div>
+                    <div className="text-2xl font-bold">{containersCount.count}</div>
                     <p className="text-xs text-muted-foreground truncate">Containers</p>
                   </div>
                 </div>
@@ -250,7 +218,7 @@ export default async function Dashboard() {
             <QuickAddButtonInline />
             <AddItemButton className="min-h-[44px]" />
             <Button variant="outline" asChild className="min-h-[44px]">
-              <Link href="/locations/new?type=home">
+              <Link href="/locations/new">
                 <Home className="mr-2 h-4 w-4" aria-hidden="true" />
                 Add Location
               </Link>

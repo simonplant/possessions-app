@@ -7,7 +7,7 @@ Tag each finding with its pass:
 - **Bugs**: logic errors, broken edge cases, regressions.
 - **Security**: cross-user access (R2), auth and scope gaps (R1, R2a, R11–R12), SSRF (R20), untrusted text reaching
   instructions (R21), secrets or personal data in logs (R23), injection.
-- **Compliance**: the change matches `docs/CONTRACT.md` (cite the R) and `intent/<topic>/plan.md`.
+- **Compliance**: the change matches `docs/CONTRACT.md` (cite the R) and `intent/<topic>/plan*.md`.
 
 ## Important vs Nit
 

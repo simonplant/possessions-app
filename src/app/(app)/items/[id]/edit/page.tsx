@@ -4,138 +4,48 @@ import { logError } from '@/lib/error-logger';
 import { useState, useEffect, use } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import Image from 'next/image';
+import type { Item } from '@/domain/types';
 
-type Location = {
-  id: string;
-  name: string;
-  type: string;
-  areas?: { id: string; name: string }[];
-};
+const INPUT =
+  'mt-1 block w-full px-3 py-2 border border-border rounded-md text-foreground focus:outline-none focus:ring-ring focus:border-ring';
+const LABEL = 'block text-sm font-medium text-muted-foreground';
 
-type Container = {
-  id: string;
-  name: string;
-  currentLocationId?: string;
-  currentAreaId?: string;
-};
+/** Empty input clears the field. */
+const textOrNull = (f: FormData, key: string) => String(f.get(key) ?? '').trim() || null;
 
-type Item = {
-  id: string;
-  name: string;
-  description: string | null;
-  category: string | null;
-  subCategory: string | null;
-  quantity: number | null;
-  value: string | null;
-  state: string;
-  currentLocationId: string | null;
-  currentAreaId: string | null;
-  currentContainerId: string | null;
-  notes: string | null;
-  images: string[] | null;
-};
-
+/** Edits an item's fields. Place, state and files change from the item page. */
 export default function EditItemPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const [uploadedImages, setUploadedImages] = useState<string[]>([]);
-  const [uploading, setUploading] = useState(false);
   const [item, setItem] = useState<Item | null>(null);
 
-  const [locations, setLocations] = useState<Location[]>([]);
-  const [containers, setContainers] = useState<Container[]>([]);
-  const [selectedLocation, setSelectedLocation] = useState('');
-  const [selectedContainer, setSelectedContainer] = useState('');
-
-  // Load item data, locations, and containers on mount
   useEffect(() => {
-    Promise.all([
-      fetch(`/api/items/${id}`).then((r) => r.json()),
-      fetch('/api/locations').then((r) => r.json()),
-      fetch('/api/containers').then((r) => r.json()),
-    ])
-      .then(([itemData, locationsData, containersData]) => {
-        const loadedItem = itemData.item || itemData;
-        setItem(loadedItem);
-        setUploadedImages(loadedItem.images || []);
-        setLocations(locationsData.data || locationsData || []);
-        setContainers(containersData.data || containersData || []);
-
-        // Set selected location/container based on item's current location
-        if (loadedItem.currentLocationId) {
-          setSelectedLocation(loadedItem.currentLocationId);
-        }
-        if (loadedItem.currentContainerId) {
-          setSelectedContainer(loadedItem.currentContainerId);
-        }
-      })
+    fetch(`/api/items/${id}`)
+      .then((r) => r.json())
+      .then(({ data }) => setItem(data))
       .catch((err) => {
         logError(err, { route: '/items/[id]/edit', userAction: 'loadItemData' });
         setError('Failed to load item data');
       });
   }, [id]);
 
-  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files;
-    if (!files || files.length === 0) return;
-
-    setUploading(true);
-    setError('');
-
-    try {
-      const uploadPromises = Array.from(files).map(async (file) => {
-        const formData = new FormData();
-        formData.append('file', file);
-
-        const response = await fetch('/api/upload', {
-          method: 'POST',
-          body: formData,
-        });
-
-        if (!response.ok) {
-          const error = await response.json();
-          throw new Error(error.error || 'Failed to upload image');
-        }
-
-        const data = await response.json();
-        return data.url;
-      });
-
-      const urls = await Promise.all(uploadPromises);
-      setUploadedImages((prev) => [...prev, ...urls]);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'An error occurred');
-    } finally {
-      setUploading(false);
-    }
-  };
-
-  const removeImage = (url: string) => {
-    setUploadedImages((prev) => prev.filter((img) => img !== url));
-  };
-
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError('');
     setLoading(true);
 
-    const formData = new FormData(e.currentTarget);
+    const f = new FormData(e.currentTarget);
+    const value = textOrNull(f, 'value');
     const data = {
-      name: formData.get('name'),
-      description: formData.get('description'),
-      category: formData.get('category'),
-      subCategory: formData.get('subCategory'),
-      quantity: formData.get('quantity'),
-      value: formData.get('value'),
-      state: formData.get('state'),
-      currentLocationId: formData.get('locationId') || null,
-      currentAreaId: formData.get('areaId') || null,
-      currentContainerId: formData.get('containerId') || null,
-      notes: formData.get('notes'),
-      images: uploadedImages,
+      name: String(f.get('name') ?? ''),
+      description: textOrNull(f, 'description'),
+      category: textOrNull(f, 'category'),
+      quantity: parseInt(String(f.get('quantity'))) || 1,
+      value: value === null ? null : Number(value),
+      purchaseDate: textOrNull(f, 'purchaseDate'),
+      notes: textOrNull(f, 'notes'),
     };
 
     try {
@@ -144,12 +54,10 @@ export default function EditItemPage({ params }: { params: Promise<{ id: string 
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(data),
       });
-
       if (!response.ok) {
-        const error = await response.json();
-        throw new Error(error.error || 'Failed to update item');
+        const body = await response.json();
+        throw new Error(body.error || 'Failed to update item');
       }
-
       router.push(`/items/${id}`);
       router.refresh();
     } catch (err) {
@@ -158,13 +66,11 @@ export default function EditItemPage({ params }: { params: Promise<{ id: string 
     }
   };
 
-  const selectedLocationData = locations.find((l) => l.id === selectedLocation);
-
   if (!item) {
     return (
       <div className="max-w-2xl mx-auto">
         <div className="bg-background shadow rounded-lg p-6">
-          <p className="text-muted-foreground">Loading...</p>
+          <p className="text-muted-foreground">{error || 'Loading...'}</p>
         </div>
       </div>
     );
@@ -173,10 +79,7 @@ export default function EditItemPage({ params }: { params: Promise<{ id: string 
   return (
     <div className="max-w-2xl mx-auto">
       <div className="mb-6">
-        <Link
-          href={`/items/${id}`}
-          className="text-sm text-primary hover:text-primary flex items-center"
-        >
+        <Link href={`/items/${id}`} className="text-sm text-primary flex items-center">
           ← Back to item
         </Link>
       </div>
@@ -191,129 +94,57 @@ export default function EditItemPage({ params }: { params: Promise<{ id: string 
         )}
 
         <form onSubmit={handleSubmit} className="space-y-6">
-          {/* Name */}
           <div>
-            <label htmlFor="name" className="block text-sm font-medium text-muted-foreground">
+            <label htmlFor="name" className={LABEL}>
               Name *
             </label>
-            <input
-              type="text"
-              name="name"
-              id="name"
-              required
-              defaultValue={item.name}
-              className="mt-1 block w-full px-3 py-2 border border-border rounded-md text-foreground focus:outline-none focus:ring-ring focus:border-ring"
-              placeholder="e.g., Living Room Couch"
-            />
+            <input type="text" name="name" id="name" required defaultValue={item.name} className={INPUT} />
           </div>
 
-          {/* Description */}
           <div>
-            <label htmlFor="description" className="block text-sm font-medium text-muted-foreground">
+            <label htmlFor="description" className={LABEL}>
               Description
             </label>
             <textarea
               name="description"
               id="description"
               rows={3}
-              defaultValue={item.description || ''}
-              className="mt-1 block w-full px-3 py-2 border border-border rounded-md text-foreground focus:outline-none focus:ring-ring focus:border-ring"
-              placeholder="Add details about this item..."
+              defaultValue={item.description ?? ''}
+              className={INPUT}
             />
           </div>
 
-          {/* Images */}
-          <div>
-            <label className="block text-sm font-medium text-muted-foreground mb-2">Images</label>
-
-            {/* Upload Button */}
-            <div className="mb-4">
-              <label className="cursor-pointer inline-flex items-center px-4 py-2 border border-border rounded-md shadow-sm text-sm font-medium text-muted-foreground bg-background hover:bg-muted disabled:opacity-50">
-                <input
-                  type="file"
-                  accept="image/jpeg,image/jpg,image/png,image/webp,image/heic"
-                  multiple
-                  onChange={handleImageUpload}
-                  disabled={uploading}
-                  className="hidden"
-                />
-                {uploading ? 'Uploading...' : '📷 Upload Images'}
-              </label>
-              <p className="mt-1 text-sm text-muted-foreground">
-                JPEG, PNG, WebP, or HEIC. Max 10MB per image.
-              </p>
-            </div>
-
-            {/* Image Previews */}
-            {uploadedImages.length > 0 && (
-              <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-                {uploadedImages.map((url, index) => (
-                  <div key={url} className="relative group">
-                    <Image
-                      src={url}
-                      alt={`Upload ${index + 1}`}
-                      width={200}
-                      height={200}
-                      className="w-full h-40 object-cover rounded-lg border border-border"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => removeImage(url)}
-                      className="absolute top-2 right-2 bg-destructive text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity"
-                    >
-                      <svg
-                        className="w-4 h-4"
-                        fill="none"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth="2"
-                        viewBox="0 0 24 24"
-                        stroke="currentColor"
-                      >
-                        <path d="M6 18L18 6M6 6l12 12" />
-                      </svg>
-                    </button>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {/* Category & Sub-category */}
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
             <div>
-              <label htmlFor="category" className="block text-sm font-medium text-muted-foreground">
+              <label htmlFor="category" className={LABEL}>
                 Category
               </label>
               <input
                 type="text"
                 name="category"
                 id="category"
-                defaultValue={item.category || ''}
-                className="mt-1 block w-full px-3 py-2 border border-border rounded-md text-foreground focus:outline-none focus:ring-ring focus:border-ring"
+                defaultValue={item.category ?? ''}
+                className={INPUT}
                 placeholder="e.g., Furniture"
               />
             </div>
-
             <div>
-              <label htmlFor="subCategory" className="block text-sm font-medium text-muted-foreground">
-                Sub-category
+              <label htmlFor="purchaseDate" className={LABEL}>
+                Purchase date
               </label>
               <input
-                type="text"
-                name="subCategory"
-                id="subCategory"
-                defaultValue={item.subCategory || ''}
-                className="mt-1 block w-full px-3 py-2 border border-border rounded-md text-foreground focus:outline-none focus:ring-ring focus:border-ring"
-                placeholder="e.g., Seating"
+                type="date"
+                name="purchaseDate"
+                id="purchaseDate"
+                defaultValue={item.purchaseDate ?? ''}
+                className={INPUT}
               />
             </div>
           </div>
 
-          {/* Quantity & Value */}
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
             <div>
-              <label htmlFor="quantity" className="block text-sm font-medium text-muted-foreground">
+              <label htmlFor="quantity" className={LABEL}>
                 Quantity
               </label>
               <input
@@ -321,13 +152,12 @@ export default function EditItemPage({ params }: { params: Promise<{ id: string 
                 name="quantity"
                 id="quantity"
                 min="1"
-                defaultValue={item.quantity || 1}
-                className="mt-1 block w-full px-3 py-2 border border-border rounded-md text-foreground focus:outline-none focus:ring-ring focus:border-ring"
+                defaultValue={item.quantity}
+                className={INPUT}
               />
             </div>
-
             <div>
-              <label htmlFor="value" className="block text-sm font-medium text-muted-foreground">
+              <label htmlFor="value" className={LABEL}>
                 Value ($)
               </label>
               <input
@@ -336,133 +166,20 @@ export default function EditItemPage({ params }: { params: Promise<{ id: string 
                 id="value"
                 min="0"
                 step="0.01"
-                defaultValue={item.value || ''}
-                className="mt-1 block w-full px-3 py-2 border border-border rounded-md text-foreground focus:outline-none focus:ring-ring focus:border-ring"
+                defaultValue={item.value ?? ''}
+                className={INPUT}
                 placeholder="0.00"
               />
             </div>
           </div>
 
-          {/* State */}
           <div>
-            <label htmlFor="state" className="block text-sm font-medium text-muted-foreground">
-              State
-            </label>
-            <select
-              name="state"
-              id="state"
-              defaultValue={item.state || 'ACTIVE'}
-              className="mt-1 block w-full px-3 py-2 border border-border rounded-md text-foreground focus:outline-none focus:ring-ring focus:border-ring"
-            >
-              <option value="ACTIVE">Active</option>
-              <option value="STORED">Stored</option>
-              <option value="PACKED">Packed</option>
-              <option value="IN_TRANSIT">In Transit</option>
-              <option value="LOANED">Loaned</option>
-              <option value="UNKNOWN">Unknown</option>
-            </select>
-          </div>
-
-          {/* Location Assignment */}
-          <div className="space-y-4">
-            <h3 className="text-sm font-medium text-muted-foreground">Location</h3>
-
-            {/* Location & Area */}
-            <div className="p-4 bg-blue-50 rounded-lg border-l-4 border-blue-500">
-              <p className="text-xs font-medium text-muted-foreground mb-3">Location</p>
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div>
-                  <label
-                    htmlFor="locationId"
-                    className="block text-sm font-medium text-muted-foreground mb-1"
-                  >
-                    Location
-                  </label>
-                  <select
-                    name="locationId"
-                    id="locationId"
-                    value={selectedLocation}
-                    onChange={(e) => setSelectedLocation(e.target.value)}
-                    className="w-full px-3 py-2 border border-border rounded-md text-foreground focus:outline-none focus:ring-ring focus:border-ring"
-                  >
-                    <option value="">None</option>
-                    {locations.map((location) => (
-                      <option key={location.id} value={location.id}>
-                        {location.name} ({location.type})
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="areaId"
-                    className="block text-sm font-medium text-muted-foreground mb-1"
-                  >
-                    Area
-                  </label>
-                  <select
-                    name="areaId"
-                    id="areaId"
-                    disabled={!selectedLocation}
-                    defaultValue={item.currentAreaId || ''}
-                    className="w-full px-3 py-2 border border-border rounded-md text-foreground focus:outline-none focus:ring-ring focus:border-ring disabled:bg-muted"
-                  >
-                    <option value="">None</option>
-                    {selectedLocationData?.areas?.map((area) => (
-                      <option key={area.id} value={area.id}>
-                        {area.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-            </div>
-
-            {/* Container */}
-            <div className="p-4 bg-purple-50 rounded-lg border-l-4 border-purple-500">
-              <p className="text-xs font-medium text-muted-foreground mb-3">📦 Container</p>
-              <div>
-                <label
-                  htmlFor="containerId"
-                  className="block text-sm font-medium text-muted-foreground mb-1"
-                >
-                  Container
-                </label>
-                <select
-                  name="containerId"
-                  id="containerId"
-                  value={selectedContainer}
-                  onChange={(e) => setSelectedContainer(e.target.value)}
-                  className="w-full px-3 py-2 border border-border rounded-md text-foreground focus:outline-none focus:ring-ring focus:border-ring"
-                >
-                  <option value="">None</option>
-                  {containers.map((container) => (
-                    <option key={container.id} value={container.id}>
-                      {container.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-          </div>
-
-          {/* Notes */}
-          <div>
-            <label htmlFor="notes" className="block text-sm font-medium text-muted-foreground">
+            <label htmlFor="notes" className={LABEL}>
               Notes
             </label>
-            <textarea
-              name="notes"
-              id="notes"
-              rows={3}
-              defaultValue={item.notes || ''}
-              className="mt-1 block w-full px-3 py-2 border border-border rounded-md text-foreground focus:outline-none focus:ring-ring focus:border-ring"
-              placeholder="Additional notes..."
-            />
+            <textarea name="notes" id="notes" rows={3} defaultValue={item.notes ?? ''} className={INPUT} />
           </div>
 
-          {/* Actions */}
           <div className="flex justify-end space-x-3 pt-4">
             <Link
               href={`/items/${id}`}

@@ -1,63 +1,56 @@
 /**
- * Local Filesystem Storage Provider
- *
- * Stores files on the local filesystem, primarily for development.
- * Files are stored in public/uploads by default and served statically.
+ * Local filesystem storage. Files live under `basePath` (absolute, or relative to the working
+ * directory), outside `public/`, and are served only through authenticated routes.
  */
 
-import { writeFile, unlink, access, mkdir } from 'fs/promises';
-import { join, dirname } from 'path';
+import { writeFile, readFile, unlink, access, mkdir } from 'fs/promises';
+import { dirname, resolve, sep } from 'path';
 import type { StorageProvider, UploadOptions, UploadResult } from './provider';
 
 export interface LocalStorageConfig {
-  /** Base path for storage (relative to process.cwd()) */
   basePath: string;
-  /** Base URL for accessing files */
+  /** Prefix for getUrl; files are served only by authenticated routes, never statically. */
   baseUrl?: string;
 }
 
 export class LocalStorageProvider implements StorageProvider {
-  private basePath: string;
+  private root: string;
   private baseUrl: string;
 
   constructor(config: LocalStorageConfig) {
-    this.basePath = config.basePath;
-    // For local storage, files are typically served from /uploads
+    this.root = resolve(config.basePath);
     this.baseUrl = config.baseUrl || '/uploads';
   }
 
+  /** Absolute path for a key; refuses keys that escape the root. */
+  private pathFor(key: string): string {
+    const full = resolve(this.root, key.replace(/^\/+/, ''));
+    if (!full.startsWith(this.root + sep)) throw new Error('storage key escapes the storage root');
+    return full;
+  }
+
   async upload(path: string, data: Buffer, _options: UploadOptions): Promise<UploadResult> {
-    const fullPath = join(process.cwd(), this.basePath, path);
-
-    // Ensure directory exists
+    const fullPath = this.pathFor(path);
     await mkdir(dirname(fullPath), { recursive: true });
-
-    // Write the file
     await writeFile(fullPath, data);
+    return { url: this.getUrl(path), path, size: data.length };
+  }
 
-    return {
-      url: this.getUrl(path),
-      path,
-      size: data.length,
-    };
+  async read(path: string): Promise<Buffer> {
+    return readFile(this.pathFor(path));
   }
 
   async delete(path: string): Promise<void> {
-    const fullPath = join(process.cwd(), this.basePath, path);
     try {
-      await unlink(fullPath);
+      await unlink(this.pathFor(path));
     } catch (error) {
-      // Ignore if file doesn't exist
-      if ((error as NodeJS.ErrnoException).code !== 'ENOENT') {
-        throw error;
-      }
+      if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
     }
   }
 
   async exists(path: string): Promise<boolean> {
-    const fullPath = join(process.cwd(), this.basePath, path);
     try {
-      await access(fullPath);
+      await access(this.pathFor(path));
       return true;
     } catch {
       return false;
@@ -65,8 +58,6 @@ export class LocalStorageProvider implements StorageProvider {
   }
 
   getUrl(path: string): string {
-    // Ensure path doesn't start with a slash to avoid double slashes
-    const cleanPath = path.startsWith('/') ? path.slice(1) : path;
-    return `${this.baseUrl}/${cleanPath}`;
+    return `${this.baseUrl}/${path.replace(/^\/+/, '')}`;
   }
 }

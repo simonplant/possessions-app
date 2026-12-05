@@ -232,11 +232,11 @@ describe('AccountDeletionService', () => {
       expect(result.success).toBe(true);
       // These tables are deleted by cascade on users.id
       expect(result.tablesCleared).toContain('items');
-      expect(result.tablesCleared).toContain('item_history');
+      expect(result.tablesCleared).toContain('item_files');
       expect(result.tablesCleared).toContain('accounts');
       expect(result.tablesCleared).toContain('sessions');
-      expect(result.tablesCleared).toContain('search_index');
-      expect(result.tablesCleared).toContain('undo_operations');
+      expect(result.tablesCleared).toContain('changes');
+      expect(result.tablesCleared).toContain('change_rows');
     });
   });
 });

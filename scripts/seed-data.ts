@@ -1,198 +1,102 @@
 #!/usr/bin/env tsx
 
 /**
- * Seed Database with Clean Data
+ * Seeds a user's inventory from data/locations.csv, data/containers.csv and data/items.csv
+ * through src/domain, so every row lands with its change history.
+ * Run with: npm run db:seed [-- --user <userId>]
  *
- * Imports cleaned/curated data from data/ folder into the database.
- * Run with: npm run db:seed
- *
- * Data files:
- *   - data/properties.csv - Properties (homes, storage units)
- *   - data/containers.csv - Containers (boxes)
- *   - data/items.csv - Items with property/container references
+ * Containers sit in an area; a container's location gets an area named "Storage" to hold them.
+ * Item states outside the domain's set become ACTIVE.
  */
 
-import { drizzle } from 'drizzle-orm/postgres-js';
-import postgres from 'postgres';
 import * as fs from 'fs';
 import * as path from 'path';
-import { eq } from 'drizzle-orm';
-import * as schema from '../src/db/schema';
-import { locations, containers, items, ItemState } from '../src/db/schema';
+import { addItems, createPlace } from '../src/domain';
+import { ITEM_STATES } from '../src/domain/items';
+import type { Actor, ItemState, NewItem } from '../src/domain/types';
 
-// Target user ID - update this to match your user
-const USER_ID = 'a1b2c3d4-e5f6-7890-abcd-ef1234567890';
+const userArg = process.argv.indexOf('--user');
+const USER_ID = userArg > 0 ? process.argv[userArg + 1] : 'a1b2c3d4-e5f6-7890-abcd-ef1234567890';
+const actor: Actor = { userId: USER_ID, actorType: 'user', principalId: 'seed', clientName: 'seed-data' };
 
-// Simple CSV parser
-function parseCsv<T extends Record<string, string>>(content: string): T[] {
-  const lines = content.split('\n');
-  const headers = parseCsvLine(lines[0]);
-  const rows: T[] = [];
-
-  for (let i = 1; i < lines.length; i++) {
-    const line = lines[i].trim();
-    if (!line) continue;
-
-    const values = parseCsvLine(line);
-    const row: Record<string, string> = {};
-
-    headers.forEach((header, idx) => {
-      row[header] = values[idx] || '';
+function parseCsv(content: string): Record<string, string>[] {
+  const [head, ...lines] = content.split('\n');
+  const headers = parseCsvLine(head);
+  return lines
+    .map((l) => l.trim())
+    .filter(Boolean)
+    .map((line) => {
+      const values = parseCsvLine(line);
+      return Object.fromEntries(headers.map((h, i) => [h, values[i] || '']));
     });
-
-    rows.push(row as T);
-  }
-
-  return rows;
 }
 
 function parseCsvLine(line: string): string[] {
   const fields: string[] = [];
   let current = '';
   let inQuotes = false;
-
   for (const char of line) {
-    if (char === '"') {
-      inQuotes = !inQuotes;
-    } else if (char === ',' && !inQuotes) {
+    if (char === '"') inQuotes = !inQuotes;
+    else if (char === ',' && !inQuotes) {
       fields.push(current.trim());
       current = '';
-    } else {
-      current += char;
-    }
+    } else current += char;
   }
   fields.push(current.trim());
-
   return fields;
 }
 
+const read = (name: string) =>
+  parseCsv(fs.readFileSync(path.join(process.cwd(), 'data', name), 'utf-8'));
+
 async function seedData() {
-  if (!process.env.DATABASE_URL) {
-    throw new Error('DATABASE_URL environment variable is not set');
+  const locationIds: Record<string, string> = {};
+  for (const row of read('locations.csv')) {
+    const { place } = await createPlace(actor, {
+      kind: 'location',
+      name: row.name,
+      details: row.address ? { address: row.address } : undefined,
+    });
+    locationIds[row.name] = place.id;
   }
 
-  const client = postgres(process.env.DATABASE_URL);
-  const db = drizzle(client, { schema });
-
-  const dataDir = path.join(process.cwd(), 'data');
-
-  // Check for existing data
-  const existingItems = await db.select().from(items).where(eq(items.userId, USER_ID)).limit(1);
-  if (existingItems.length > 0) {
-    console.log('Data already exists for this user. Use --force to overwrite.');
-    const forceFlag = process.argv.includes('--force');
-    if (!forceFlag) {
-      await client.end();
-      return;
-    }
-    console.log('--force flag detected. Clearing existing data...');
-    await db.delete(items).where(eq(items.userId, USER_ID));
-    await db.delete(containers).where(eq(containers.userId, USER_ID));
-    await db.delete(locations).where(eq(locations.userId, USER_ID));
+  const storageAreaIds: Record<string, string> = {};
+  const containerIds: Record<string, string> = {};
+  for (const row of read('containers.csv')) {
+    const locationId = locationIds[row.location];
+    if (!locationId) throw new Error(`container ${row.name}: unknown location "${row.location}"`);
+    storageAreaIds[locationId] ??= (
+      await createPlace(actor, { kind: 'area', name: 'Storage', parentId: locationId })
+    ).place.id;
+    const { place } = await createPlace(actor, {
+      kind: 'container',
+      name: row.name,
+      parentId: storageAreaIds[locationId],
+    });
+    containerIds[row.name] = place.id;
   }
 
-  // 1. Import locations
-  console.log('\n1. Importing locations...');
-  const locationsCsv = fs.readFileSync(path.join(dataDir, 'locations.csv'), 'utf-8');
-  const locationRows = parseCsv<{ name: string; type: string; address: string; notes: string }>(
-    locationsCsv
-  );
-
-  const locationMap: Record<string, string> = {};
-  for (const row of locationRows) {
-    const [inserted] = await db
-      .insert(locations)
-      .values({
-        userId: USER_ID,
-        name: row.name,
-        type: row.type,
-        address: row.address || undefined,
-        notes: row.notes || undefined,
-      })
-      .returning();
-
-    locationMap[row.name] = inserted.id;
-    console.log(`   + ${row.name} (${row.type})`);
-  }
-
-  // 2. Import containers
-  console.log('\n2. Importing containers...');
-  const containersCsv = fs.readFileSync(path.join(dataDir, 'containers.csv'), 'utf-8');
-  const containerRows = parseCsv<{ name: string; type: string; location: string }>(containersCsv);
-
-  const containerMap: Record<string, string> = {};
-  for (const row of containerRows) {
-    const locationId = row.location ? locationMap[row.location] : undefined;
-
-    const [inserted] = await db
-      .insert(containers)
-      .values({
-        userId: USER_ID,
-        name: row.name,
-        type: row.type || 'box',
-        currentLocationId: locationId,
-        isPacked: true,
-      })
-      .returning();
-
-    containerMap[row.name] = inserted.id;
-    console.log(`   + ${row.name}`);
-  }
-
-  // 3. Import items
-  console.log('\n3. Importing items...');
-  const itemsCsv = fs.readFileSync(path.join(dataDir, 'items.csv'), 'utf-8');
-  const itemRows = parseCsv<{
-    name: string;
-    category: string;
-    sub_category: string;
-    state: string;
-    value: string;
-    quantity: string;
-    notes: string;
-    destination: string;
-    location: string;
-    container: string;
-  }>(itemsCsv);
-
-  let count = 0;
-  for (const row of itemRows) {
-    if (!row.name) continue;
-
-    const locationId = row.location ? locationMap[row.location] : undefined;
-    const containerId = row.container ? containerMap[row.container] : undefined;
-    const value = row.value ? parseFloat(row.value) : undefined;
-    const quantity = parseInt(row.quantity) || 1;
-
-    await db.insert(items).values({
-      userId: USER_ID,
+  const entries: NewItem[] = read('items.csv')
+    .filter((row) => row.name)
+    .map((row) => ({
       name: row.name,
       category: row.category || undefined,
-      subCategory: row.sub_category || undefined,
-      currentLocationId: locationId,
-      currentContainerId: containerId,
-      state: (row.state as ItemState) || 'ACTIVE',
-      quantity: quantity.toString(),
-      value: value?.toString(),
+      quantity: parseInt(row.quantity) || 1,
+      value: row.value ? parseFloat(row.value) : undefined,
       notes: row.notes || undefined,
-      destination: row.destination || undefined,
-    });
-
-    count++;
-    if (count % 50 === 0) {
-      console.log(`   ${count} items...`);
-    }
+      state: (ITEM_STATES as readonly string[]).includes(row.state)
+        ? (row.state as ItemState)
+        : 'ACTIVE',
+      placeId: containerIds[row.container] ?? locationIds[row.location],
+    }));
+  for (let i = 0; i < entries.length; i += 50) {
+    await addItems(actor, entries.slice(i, i + 50));
   }
 
-  // Summary
-  console.log('\n========================================');
-  console.log('Seed complete!');
-  console.log(`   Locations: ${Object.keys(locationMap).length}`);
-  console.log(`   Containers: ${Object.keys(containerMap).length}`);
-  console.log(`   Items: ${count}`);
-  console.log('========================================\n');
-
-  await client.end();
+  console.log(
+    `Seeded ${Object.keys(locationIds).length} locations, ${Object.keys(containerIds).length} containers, ${entries.length} items`
+  );
+  process.exit(0);
 }
 
 seedData().catch((err) => {

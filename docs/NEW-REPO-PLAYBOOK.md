@@ -345,7 +345,7 @@ A fix that grows large gets reviewed again.
 Tag each finding with its pass:
 - Bugs: logic errors, broken edge cases, regressions
 - Security: injection, auth gaps, secrets or PII in logs
-- Compliance: the change matches docs/CONTRACT.md (cite the R) and intent/<topic>/plan.md
+- Compliance: the change matches docs/CONTRACT.md (cite the R) and intent/<topic>/plan*.md
 ## Important vs Nit
 Important breaks behaviour, leaks data or breaches a requirement. Style and naming are nits.
 ## Cap the nits

@@ -19,6 +19,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { compressImage } from '@/lib/capture-performance';
 import { logWarning, logError } from '@/lib/error-logger';
+import { attachPhoto } from '@/lib/attach-photo';
 
 interface DetectedItem {
   name: string;
@@ -179,42 +180,14 @@ export function QuickCaptureFlow({
     setFlowState('saving');
 
     try {
-      // First upload the image
-      const blob = await fetch(capturedImage).then((r) => r.blob());
-      const formData = new FormData();
-      formData.append('file', blob, 'capture.jpg');
-
-      const uploadResponse = await fetch('/api/upload', {
-        method: 'POST',
-        body: formData,
-      });
-
-      if (!uploadResponse.ok) {
-        throw new Error('Upload failed');
-      }
-
-      const uploadResult = await uploadResponse.json();
-      const imageUrl = uploadResult.data?.url;
-
-      // Create the item
       const itemResponse = await fetch('/api/items', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           name: detectedItem.name,
           category: detectedItem.category,
-          subCategory: detectedItem.subCategory,
           value: detectedItem.estimatedValue,
-          condition: detectedItem.condition,
-          currentLocationId: defaultLocationId,
-          currentAreaId: defaultAreaId,
-          images: imageUrl ? [imageUrl] : [],
-          aiExtractedData: {
-            ...detectedItem,
-            capturedAt: new Date().toISOString(),
-            captureMethod: 'quick-capture',
-          },
-          state: 'ACTIVE',
+          placeId: defaultAreaId || defaultLocationId || undefined,
         }),
       });
 
@@ -225,6 +198,9 @@ export function QuickCaptureFlow({
 
       const itemResult = await itemResponse.json();
       setSavedItemId(itemResult.data.id);
+
+      const blob = await fetch(capturedImage).then((r) => r.blob());
+      await attachPhoto(itemResult.data.id, blob, 'capture.jpg');
 
       const totalTime = performance.now() - flowStartRef.current;
       setTimings((t) => ({ ...t, total: totalTime }));
@@ -279,7 +255,7 @@ export function QuickCaptureFlow({
       <input
         ref={fileInputRef}
         type="file"
-        accept="image/jpeg,image/png,image/webp,image/heic"
+        accept="image/jpeg,image/png,image/webp"
         capture="environment"
         onChange={handleFileSelect}
         className="hidden"

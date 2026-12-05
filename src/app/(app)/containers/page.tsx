@@ -1,28 +1,21 @@
 import Link from 'next/link';
-import { Package, Plus, Camera, MapPin } from 'lucide-react';
+import { Package, Plus, MapPin } from 'lucide-react';
 import { auth } from '@/lib/auth/config';
-import { ServiceFactory } from '@/lib/service-factory';
+import { listPlaces } from '@/domain';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import { QRScanButton } from '@/components/QRScanButton';
 import { EmptyState } from '@/components/EmptyState';
+import { PATH_SEPARATOR } from '@/domain/model';
 
 export default async function ContainersPage() {
   const session = await auth();
-  if (!session?.user?.id) {
-    return null;
-  }
-  const userId = session.user.id;
-
-  const factory = ServiceFactory.getInstance();
-  const inventoryService = factory.getInventoryService();
-
-  const containers = await inventoryService.getUserContainers(userId);
+  if (!session?.user?.id) return null;
+  const tree = await listPlaces(session.user.id);
+  const containers = tree.flatMap((l) => l.children.flatMap((a) => a.children));
 
   return (
     <div className="space-y-6">
-      {/* Header */}
       <div className="flex items-center justify-between">
         <div>
           <h1 className="page-title">Containers</h1>
@@ -33,12 +26,6 @@ export default async function ContainersPage() {
         <div className="flex gap-2">
           <QRScanButton />
           <Button asChild>
-            <Link href="/containers/quick-create">
-              <Camera className="h-4 w-4 mr-2" />
-              Quick Create
-            </Link>
-          </Button>
-          <Button variant="outline" asChild>
             <Link href="/containers/new">
               <Plus className="h-4 w-4 mr-2" />
               New Container
@@ -47,18 +34,13 @@ export default async function ContainersPage() {
         </div>
       </div>
 
-      {/* Containers Grid */}
       {containers.length === 0 ? (
         <Card className="animate-fade-slide-up">
           <EmptyState
             icon="package"
             title="No containers yet"
             description="Create containers to organize items in boxes, bins, or storage units."
-            action={{
-              label: 'Quick Create Container',
-              href: '/containers/quick-create',
-              icon: 'camera',
-            }}
+            action={{ label: 'New Container', href: '/containers/new', icon: 'plus' }}
           />
         </Card>
       ) : (
@@ -67,26 +49,17 @@ export default async function ContainersPage() {
             <Link key={container.id} href={`/containers/${container.id}`}>
               <Card className="h-full hover:bg-accent/50 transition-colors cursor-pointer">
                 <CardHeader className="pb-3">
-                  <div className="flex items-start justify-between">
-                    <div className="flex items-center gap-3">
-                      <div className="p-2 bg-primary/10 rounded-lg">
-                        <Package className="h-5 w-5 text-primary" />
-                      </div>
-                      <div>
-                        <h3 className="font-semibold">{container.name}</h3>
-                        <p className="text-sm text-muted-foreground capitalize">
-                          {container.type || 'Container'}
-                        </p>
-                      </div>
+                  <div className="flex items-center gap-3">
+                    <div className="p-2 bg-primary/10 rounded-lg">
+                      <Package className="h-5 w-5 text-primary" />
                     </div>
-                    {container.isSealed && (
-                      <Badge
-                        variant="outline"
-                        className="bg-yellow-50 text-yellow-700 border-yellow-200"
-                      >
-                        Sealed
-                      </Badge>
-                    )}
+                    <div>
+                      <h3 className="font-semibold">{container.name}</h3>
+                      <p className="text-sm text-muted-foreground">
+                        {container.label ? `${container.label} · ` : ''}
+                        {container.itemCount} item{container.itemCount !== 1 ? 's' : ''}
+                      </p>
+                    </div>
                   </div>
                 </CardHeader>
                 <CardContent>
@@ -95,16 +68,12 @@ export default async function ContainersPage() {
                       {container.description}
                     </p>
                   )}
-
-                  {container.currentLocation?.name && (
-                    <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
-                      <MapPin className="h-3.5 w-3.5" />
-                      <span>
-                        {container.currentLocation.name}
-                        {container.currentArea && ` → ${container.currentArea.name}`}
-                      </span>
-                    </div>
-                  )}
+                  <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
+                    <MapPin className="h-3.5 w-3.5" />
+                    <span>
+                      {container.path.split(PATH_SEPARATOR).slice(0, -1).join(PATH_SEPARATOR)}
+                    </span>
+                  </div>
                 </CardContent>
               </Card>
             </Link>

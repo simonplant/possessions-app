@@ -34,9 +34,12 @@ import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { z } from 'zod';
 
 import { db } from '@/db/client';
-import { items, locations, areas, containers } from '@/db/schema';
-import { eq, and, desc, sql, gte } from 'drizzle-orm';
+import { items, locations } from '@/db/schema';
+import { eq, and, desc, sql, gte, isNull } from 'drizzle-orm';
 import { logError, logWarning } from '@/lib/error-logger';
+import { getItem, getPlace, listPlaces } from '@/domain';
+import { DomainError } from '@/domain/errors';
+import { SearchService } from '@/services/search';
 
 // ============================================================================
 // Rate Limiting
@@ -129,6 +132,21 @@ to help them find items and understand their inventory.
   }
 );
 
+const liveItems = and(eq(items.userId, userId), isNull(items.deletedAt));
+
+const json = (value: unknown) => ({
+  content: [{ type: 'text' as const, text: JSON.stringify(value, null, 2) }],
+});
+
+/** Domain errors (NOT_FOUND for absent, deleted or foreign IDs) become tool errors. */
+function toolError(error: unknown, action: string) {
+  if (error instanceof DomainError) {
+    return { content: [{ type: 'text' as const, text: error.message }], isError: true };
+  }
+  logError(error, { componentName: 'MCP Server', userAction: action, userId: userId! });
+  return { content: [{ type: 'text' as const, text: `Error: ${action} failed` }], isError: true };
+}
+
 // ============================================================================
 // Tool: search
 // ============================================================================
@@ -136,7 +154,7 @@ server.registerTool(
   'search',
   {
     description:
-      'Search for items in the inventory by name, category, or notes. Returns matching items with their locations.',
+      'Search for items in the inventory by name, category, or notes. Returns matching items with their place IDs.',
     inputSchema: z.object({
       query: z.string().describe('Search query (name, category, or notes)'),
       limit: z
@@ -146,147 +164,22 @@ server.registerTool(
         .describe('Maximum number of results (default 20, max 100)'),
       category: z.string().optional().describe('Filter by category'),
       state: z
-        .enum([
-          'ACTIVE',
-          'PACKED',
-          'IN_TRANSIT',
-          'STORED',
-          'LOANED',
-          'LISTED',
-          'SOLD',
-          'DONATED',
-          'DISPOSED',
-          'UNKNOWN',
-        ])
+        .enum(['ACTIVE', 'LOANED', 'SOLD', 'DONATED', 'DISPOSED', 'UNKNOWN'])
         .optional()
         .describe('Filter by item state'),
     }),
   },
   async (args) => {
-    // Rate limit check
-    if (!checkRateLimit('search')) {
-      return rateLimitResponse('search');
-    }
-
+    if (!checkRateLimit('search')) return rateLimitResponse('search');
     try {
-      const { query, limit = 20, category, state } = args;
-      const actualLimit = Math.min(Math.max(1, limit), 100);
-
-      // Build search conditions
-      const conditions = [eq(items.userId, userId!)];
-
-      if (category) {
-        conditions.push(eq(items.category, category));
-      }
-
-      if (state) {
-        conditions.push(eq(items.state, state));
-      }
-
-      // Get items with fuzzy matching via ILIKE
-      const searchPattern = `%${query}%`;
-      const results = await db
-        .select({
-          id: items.id,
-          name: items.name,
-          category: items.category,
-          state: items.state,
-          value: items.value,
-          notes: items.notes,
-          locationId: items.currentLocationId,
-          areaId: items.currentAreaId,
-          containerId: items.currentContainerId,
-          images: items.images,
-          createdAt: items.createdAt,
-          updatedAt: items.updatedAt,
-        })
-        .from(items)
-        .where(
-          and(
-            ...conditions,
-            sql`(
-              ${items.name} ILIKE ${searchPattern} OR
-              ${items.category} ILIKE ${searchPattern} OR
-              ${items.notes} ILIKE ${searchPattern} OR
-              ${items.description} ILIKE ${searchPattern}
-            )`
-          )
-        )
-        .orderBy(desc(items.updatedAt))
-        .limit(actualLimit);
-
-      // Get location names for results
-      const resultWithLocations = await Promise.all(
-        results.map(async (item) => {
-          let locationName: string | null = null;
-          let areaName: string | null = null;
-          let containerName: string | null = null;
-
-          if (item.locationId) {
-            const [location] = await db
-              .select({ name: locations.name })
-              .from(locations)
-              .where(eq(locations.id, item.locationId))
-              .limit(1);
-            locationName = location?.name ?? null;
-          }
-
-          if (item.areaId) {
-            const [area] = await db
-              .select({ name: areas.name })
-              .from(areas)
-              .where(eq(areas.id, item.areaId))
-              .limit(1);
-            areaName = area?.name ?? null;
-          }
-
-          if (item.containerId) {
-            const [container] = await db
-              .select({ name: containers.name })
-              .from(containers)
-              .where(eq(containers.id, item.containerId))
-              .limit(1);
-            containerName = container?.name ?? null;
-          }
-
-          return {
-            ...item,
-            locationName,
-            areaName,
-            containerName,
-            location: [locationName, areaName, containerName]
-              .filter(Boolean)
-              .join(' > '),
-          };
-        })
-      );
-
-      return {
-        content: [
-          {
-            type: 'text' as const,
-            text: JSON.stringify(
-              {
-                count: resultWithLocations.length,
-                query,
-                items: resultWithLocations,
-              },
-              null,
-              2
-            ),
-          },
-        ],
-      };
-    } catch (error) {
-      logError(error, {
-        componentName: 'MCP Server',
-        userAction: 'search',
-        userId: userId!,
+      const results = await new SearchService(db).searchItems(userId!, args.query, {
+        limit: args.limit,
+        includeState: args.state ? [args.state] : undefined,
+        filters: args.category ? { category: args.category } : undefined,
       });
-      return {
-        content: [{ type: 'text' as const, text: `Error searching items: ${error}` }],
-        isError: true,
-      };
+      return json({ count: results.length, query: args.query, items: results });
+    } catch (error) {
+      return toolError(error, 'search');
     }
   }
 );
@@ -297,96 +190,17 @@ server.registerTool(
 server.registerTool(
   'getItem',
   {
-    description: 'Get detailed information about a specific item by ID.',
+    description: 'Get an item by ID: all fields, its place path and its files.',
     inputSchema: z.object({
-      itemId: z.string().uuid().describe('The ID of the item to retrieve'),
+      itemId: z.string().describe('The ID of the item to retrieve'),
     }),
   },
   async (args) => {
-    // Rate limit check
-    if (!checkRateLimit('getItem')) {
-      return rateLimitResponse('getItem');
-    }
-
+    if (!checkRateLimit('getItem')) return rateLimitResponse('getItem');
     try {
-      const { itemId } = args;
-
-      const [item] = await db
-        .select()
-        .from(items)
-        .where(and(eq(items.id, itemId), eq(items.userId, userId!)))
-        .limit(1);
-
-      if (!item) {
-        return {
-          content: [{ type: 'text' as const, text: 'Item not found' }],
-          isError: true,
-        };
-      }
-
-      // Get location details
-      let locationName: string | null = null;
-      let areaName: string | null = null;
-      let containerName: string | null = null;
-
-      if (item.currentLocationId) {
-        const [location] = await db
-          .select({ name: locations.name })
-          .from(locations)
-          .where(eq(locations.id, item.currentLocationId))
-          .limit(1);
-        locationName = location?.name ?? null;
-      }
-
-      if (item.currentAreaId) {
-        const [area] = await db
-          .select({ name: areas.name })
-          .from(areas)
-          .where(eq(areas.id, item.currentAreaId))
-          .limit(1);
-        areaName = area?.name ?? null;
-      }
-
-      if (item.currentContainerId) {
-        const [container] = await db
-          .select({ name: containers.name })
-          .from(containers)
-          .where(eq(containers.id, item.currentContainerId))
-          .limit(1);
-        containerName = container?.name ?? null;
-      }
-
-      return {
-        content: [
-          {
-            type: 'text' as const,
-            text: JSON.stringify(
-              {
-                ...item,
-                locationName,
-                areaName,
-                containerName,
-                location: [locationName, areaName, containerName]
-                  .filter(Boolean)
-                  .join(' > '),
-              },
-              null,
-              2
-            ),
-          },
-        ],
-      };
+      return json(await getItem(userId!, args.itemId));
     } catch (error) {
-      logError(error, {
-        componentName: 'MCP Server',
-        userAction: 'getItem',
-        userId: userId!,
-        metadata: { itemId: args.itemId },
-      });
-      return {
-        content: [{ type: 'text' as const, text: `Error getting item: ${error}` }],
-        isError: true,
-      };
+      return toolError(error, 'getItem');
     }
   }
 );
@@ -398,156 +212,17 @@ server.registerTool(
   'listByArea',
   {
     description:
-      'List all items in a specific location, area, or container. Use this to browse inventory by physical location.',
+      'List a place (location, area or container) with its child places and the items directly in it. With no placeId, returns the whole place tree with item counts.',
     inputSchema: z.object({
-      locationId: z.string().uuid().optional().describe('Filter by location ID'),
-      areaId: z.string().uuid().optional().describe('Filter by area ID'),
-      containerId: z.string().uuid().optional().describe('Filter by container ID'),
-      includeEmpty: z
-        .boolean()
-        .optional()
-        .default(false)
-        .describe('Include empty areas/containers'),
-      limit: z
-        .number()
-        .optional()
-        .default(50)
-        .describe('Maximum number of items (default 50)'),
+      placeId: z.string().optional().describe('A location, area or container ID'),
     }),
   },
   async (args) => {
-    // Rate limit check
-    if (!checkRateLimit('listByArea')) {
-      return rateLimitResponse('listByArea');
-    }
-
+    if (!checkRateLimit('listByArea')) return rateLimitResponse('listByArea');
     try {
-      const { locationId, areaId, containerId, limit = 50 } = args;
-      const actualLimit = Math.min(Math.max(1, limit), 200);
-
-      // Build conditions
-      const conditions = [eq(items.userId, userId!)];
-
-      if (containerId) {
-        conditions.push(eq(items.currentContainerId, containerId));
-      } else if (areaId) {
-        conditions.push(eq(items.currentAreaId, areaId));
-      } else if (locationId) {
-        conditions.push(eq(items.currentLocationId, locationId));
-      }
-
-      // Get items at the specified location
-      const itemsList = await db
-        .select({
-          id: items.id,
-          name: items.name,
-          category: items.category,
-          state: items.state,
-          value: items.value,
-          containerId: items.currentContainerId,
-          areaId: items.currentAreaId,
-        })
-        .from(items)
-        .where(and(...conditions))
-        .orderBy(items.name)
-        .limit(actualLimit);
-
-      // Get location hierarchy info
-      let locationInfo = null;
-      let areaInfo = null;
-      let containerInfo = null;
-
-      if (locationId) {
-        const [location] = await db
-          .select({ id: locations.id, name: locations.name, type: locations.type })
-          .from(locations)
-          .where(eq(locations.id, locationId))
-          .limit(1);
-        locationInfo = location;
-      }
-
-      if (areaId) {
-        const [area] = await db
-          .select({
-            id: areas.id,
-            name: areas.name,
-            locationId: areas.locationId,
-          })
-          .from(areas)
-          .where(eq(areas.id, areaId))
-          .limit(1);
-        areaInfo = area;
-      }
-
-      if (containerId) {
-        const [container] = await db
-          .select({
-            id: containers.id,
-            name: containers.name,
-            isSealed: containers.isSealed,
-            areaId: containers.currentAreaId,
-          })
-          .from(containers)
-          .where(eq(containers.id, containerId))
-          .limit(1);
-        containerInfo = container;
-      }
-
-      // Get list of sub-areas and containers if browsing a location/area
-      let subAreas: { id: string; name: string }[] = [];
-      let subContainers: { id: string; name: string; isSealed: boolean }[] = [];
-
-      if (locationId && !areaId) {
-        subAreas = await db
-          .select({ id: areas.id, name: areas.name })
-          .from(areas)
-          .where(eq(areas.locationId, locationId))
-          .orderBy(areas.name);
-      }
-
-      if (areaId && !containerId) {
-        subContainers = await db
-          .select({
-            id: containers.id,
-            name: containers.name,
-            isSealed: containers.isSealed,
-          })
-          .from(containers)
-          .where(eq(containers.currentAreaId, areaId))
-          .orderBy(containers.name);
-      }
-
-      return {
-        content: [
-          {
-            type: 'text' as const,
-            text: JSON.stringify(
-              {
-                location: locationInfo,
-                area: areaInfo,
-                container: containerInfo,
-                subAreas,
-                subContainers,
-                itemCount: itemsList.length,
-                items: itemsList,
-              },
-              null,
-              2
-            ),
-          },
-        ],
-      };
+      return json(args.placeId ? await getPlace(userId!, args.placeId) : await listPlaces(userId!));
     } catch (error) {
-      logError(error, {
-        componentName: 'MCP Server',
-        userAction: 'listByArea',
-        userId: userId!,
-        metadata: args,
-      });
-      return {
-        content: [{ type: 'text' as const, text: `Error listing items: ${error}` }],
-        isError: true,
-      };
+      return toolError(error, 'listByArea');
     }
   }
 );
@@ -585,12 +260,12 @@ server.registerTool(
           const totalCount = await db
             .select({ count: sql<number>`count(*)` })
             .from(items)
-            .where(eq(items.userId, userId!));
+            .where(liveItems);
 
           const totalValue = await db
             .select({ sum: sql<string>`COALESCE(SUM(${items.value}), 0)` })
             .from(items)
-            .where(eq(items.userId, userId!));
+            .where(liveItems);
 
           const byState = await db
             .select({
@@ -598,13 +273,13 @@ server.registerTool(
               count: sql<number>`count(*)`,
             })
             .from(items)
-            .where(eq(items.userId, userId!))
+            .where(liveItems)
             .groupBy(items.state);
 
           const locationCount = await db
             .select({ count: sql<number>`count(*)` })
             .from(locations)
-            .where(eq(locations.userId, userId!));
+            .where(and(eq(locations.userId, userId!), isNull(locations.deletedAt)));
 
           return {
             content: [
@@ -637,7 +312,7 @@ server.registerTool(
               totalValue: sql<string>`COALESCE(SUM(${items.value}), 0)`,
             })
             .from(items)
-            .where(eq(items.userId, userId!))
+            .where(liveItems)
             .groupBy(items.category)
             .orderBy(sql`count(*) DESC`);
 
@@ -672,7 +347,7 @@ server.registerTool(
             })
             .from(items)
             .leftJoin(locations, eq(items.currentLocationId, locations.id))
-            .where(eq(items.userId, userId!))
+            .where(liveItems)
             .groupBy(items.currentLocationId, locations.name)
             .orderBy(sql`count(*) DESC`);
 
@@ -706,7 +381,7 @@ server.registerTool(
               totalValue: sql<string>`COALESCE(SUM(${items.value}), 0)`,
             })
             .from(items)
-            .where(eq(items.userId, userId!))
+            .where(liveItems)
             .groupBy(items.state)
             .orderBy(sql`count(*) DESC`);
 
@@ -744,7 +419,7 @@ server.registerTool(
             })
             .from(items)
             .where(
-              and(eq(items.userId, userId!), gte(items.value, String(threshold)))
+              and(liveItems, gte(items.value, String(threshold)))
             )
             .orderBy(desc(items.value))
             .limit(50);

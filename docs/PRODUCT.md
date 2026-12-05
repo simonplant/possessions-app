@@ -37,7 +37,7 @@ Tagline: **All your stuff, managed — without the chaos.**
 ## Design rules
 
 - Evidence first, metadata second: a photo with no name is a valid item.
-- Capture now, refine later: incomplete items save as `DRAFT`.
+- Capture now, refine later: a name and a photo are enough to save.
 - "Unknown" is a valid location.
 - Containers are first-class objects with their own identity, QR and NFC tags.
 - Mobile-first capture, any-device review.
@@ -110,12 +110,10 @@ suggested items.
 | Voice          | Speech recognition with confirmation dialog                           |
 | Barcode        | Product lookup (barcode service, Amazon product lookup)               |
 | QR / NFC       | Open a container's contents; QR format `possessions://container/{id}` |
-| CSV import     | `/settings/import`                                                    |
 | Item templates | Prefilled common items                                                |
 
 AI suggestion handling: high confidence is a one-tap confirm; medium is
 editable; low is shown as a guess; manual entry is always one tap away.
-Corrections are recorded. Photo-only items are `DRAFT` and listed at `/drafts`.
 
 ### Find
 
@@ -153,7 +151,7 @@ return confirmation; outstanding and overdue loans at `/loans`; alerts.
 
 ### Selling and disposal
 
-List, unlist, mark sold, donate or dispose (`/selling`); trade-in quotes
+Mark sold, donate or dispose; trade-in quotes
 (`/trade-in`, mocked provider data); Amazon buy-again for replacements.
 Declutter projects exist in the data model.
 
@@ -174,9 +172,8 @@ inventory; public share links (`/share/[code]`). Sharing settings at
 
 ### Data safety
 
-Undo for bulk actions; offline sync with conflict resolution UI
-(`/settings/conflicts`); local backup/restore (`/settings/backup`); export CSV,
-PDF, JSON (`/settings/export`); account deletion.
+Every write is a recorded change that can be undone (`/api/changes`); deletes
+are soft; export CSV and JSON (`/settings/export`); account deletion.
 
 ### Integrations
 
@@ -193,32 +190,21 @@ User
 Location (home, storage unit, office, vehicle)
   └── Area (room, zone, shelf)
        └── Container (box, bin, bag; QR, NFC, tracker) [optional]
-            └── Item
-                 └── ItemHistory (append-only)
-Project (move | declutter | audit) → items, tasks
+            └── Item (photos and documents in item_files)
+Change (one per write: actor, kind, summary; before/after per touched row)
 ```
-
-38 schema files in `src/db/schema/`.
 
 ### Item states
 
-| State                         | Meaning                        |
-| ----------------------------- | ------------------------------ |
-| `DRAFT`                       | Minimal data, needs completion |
-| `ACTIVE`                      | In a known location            |
-| `PACKED`                      | Inside a closed container      |
-| `IN_TRANSIT`                  | Moving between locations       |
-| `STORED`                      | Long-term storage              |
-| `LOANED`                      | With a person                  |
-| `LISTED`                      | Listed for sale                |
-| `UNKNOWN`                     | User cannot find it            |
-| `SOLD`, `DONATED`, `DISPOSED` | Terminal                       |
+| State                         | Meaning                                    |
+| ----------------------------- | ------------------------------------------ |
+| `ACTIVE`                      | In a known place                           |
+| `LOANED`                      | With a person (`counterparty`, `dueDate`)  |
+| `UNKNOWN`                     | User cannot find it                        |
+| `SOLD`, `DONATED`, `DISPOSED` | Gone; `counterparty` and `stateNote` kept  |
 
-Item condition: `new`, `excellent`, `good`, `fair`, `poor`.
-
-History records creation, moves, state changes, verification, valuation,
-condition, loans and returns, disposal, and corrections, each with actor,
-timestamp and optional evidence photo.
+History is the change log: creation, edits, moves, state changes, files and
+deletes, each with actor and timestamp, newest first, undoable.
 
 ### Category taxonomy
 

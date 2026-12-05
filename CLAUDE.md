@@ -26,21 +26,22 @@ npm run mcp:server                        # MCP server (docs/MCP_INTEGRATION.md)
 | ---------------------- | ------------------------------------------------------------------------------------------------------ |
 | `src/app/(app)/`       | UI pages                                                                                               |
 | `src/app/api/`         | API routes                                                                                             |
-| `src/services/`        | Business logic, one dir per service, via `ServiceFactory.getInstance()` (`src/lib/service-factory.ts`) |
+| `src/domain/`          | Inventory reads and writes; every write is one change in `changes`, undoable                           |
+| `src/services/`        | Vision, search, categorization, export, accounts, via `ServiceFactory.getInstance()`                   |
 | `src/db/schema/`       | Drizzle schema                                                                                         |
 | `src/lib/ai-models.ts` | Claude model IDs; the only place model strings live                                                    |
 | `src/mcp/`             | MCP server                                                                                             |
 | `src/lib/test-utils/`  | Test UUIDs, request factories, Claude/session/service mocks                                            |
 | `backlog/`             | `backlog.json` features, `bugs.json`, `DEFINITIONS.md`                                                 |
 
-Data hierarchy: User → Location → Area → Container → Item; `item_history` is append-only.
-Item states: `DRAFT ACTIVE PACKED IN_TRANSIT STORED LOANED LISTED SOLD DONATED DISPOSED UNKNOWN`.
+Data hierarchy: User → Location → Area → Container → Item; deletes are soft (`deletedAt`); `changes` + `change_rows` record every write.
+Item states: `ACTIVE LOANED SOLD DONATED DISPOSED UNKNOWN`.
 
 ## Conventions
 
-- **API handlers**: `withAuth(handler)`; `withAuthAndRateLimit(config, handler)` applies the in-memory rate limiter (`src/lib/rate-limit.ts`) before auth. `verifyOwnership()` returns 404 for missing or unauthorized; `verifyOwnershipExplicit()` returns 404/403.
+- **API handlers**: `withAuth(handler)`; `withAuthAndRateLimit(config, handler)` applies the in-memory rate limiter (`src/lib/rate-limit.ts`) before auth. `verifyOwnership()` returns 404 for missing or unauthorized. `withAuth` maps a thrown `DomainError` to 400/404/409 `{ error, code, field? }`.
 - **Responses**: `{ data }`, `{ data, meta }`, `{ success: true }`; errors `{ error, code? }`.
-- **Inventory writes**: `inventoryService.createItemWithHistory({ itemData, actorId, evidencePhotoUrl })` and `moveItem({ itemId, toLocationId, toAreaId, actorId, evidencePhotoUrl })` so history is recorded.
+- **Inventory writes**: only through `@/domain` with an actor (`webActor(userId)` in routes); never write inventory tables directly. Domain time comes from `now()` in `src/lib/clock.ts`.
 - **Errors**: `logError` / `logWarning` / `logCritical` from `@/lib/error-logger`; no bare `console.error`.
 - **UI**: shadcn/ui in `src/components/ui/`; theme tokens (`bg-background`, `text-muted-foreground`); Lucide icons.
 - **Git**: branches `feat/` `fix/` `chore/`; conventional commit prefixes.

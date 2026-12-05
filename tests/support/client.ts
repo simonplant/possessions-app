@@ -7,6 +7,9 @@ export const baseUrl = () => {
 
 export class Session {
   private cookies = new Map<string, string>();
+  // Every session connects from 127.0.0.1; a per-session forwarded address keeps each user in its own
+  // rate-limit bucket, as distinct browsers would be.
+  private readonly clientIp = `10.${[0, 0, 0].map(() => Math.floor(Math.random() * 254) + 1).join('.')}`;
 
   private store(res: Response) {
     for (const c of res.headers.getSetCookie()) {
@@ -18,6 +21,7 @@ export class Session {
 
   async fetch(path: string, init: RequestInit = {}): Promise<Response> {
     const headers = new Headers(init.headers);
+    headers.set('x-forwarded-for', this.clientIp);
     if (this.cookies.size) {
       headers.set('cookie', [...this.cookies].map(([k, v]) => `${k}=${v}`).join('; '));
     }

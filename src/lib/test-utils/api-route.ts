@@ -263,29 +263,6 @@ export function createVerifyOwnershipMock() {
 }
 
 /**
- * Create mock verifyOwnershipExplicit that distinguishes 404 from 403
- */
-export function createVerifyOwnershipExplicitMock() {
-  return jest.fn((resource, resourceUserId, currentUserId, resourceName = 'Resource') => {
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const { NextResponse } = require('next/server');
-    if (!resource) {
-      return {
-        success: false,
-        response: NextResponse.json({ error: `${resourceName} not found` }, { status: 404 }),
-      };
-    }
-    if (resourceUserId !== currentUserId) {
-      return {
-        success: false,
-        response: NextResponse.json({ error: 'Forbidden' }, { status: 403 }),
-      };
-    }
-    return { success: true, resource };
-  });
-}
-
-/**
  * Create mock validateUUIDParam
  */
 export function createValidateUUIDParamMock() {
@@ -338,60 +315,8 @@ export function createStandardMiddlewareMock(userId: string = TEST_USER_ID) {
     withAuth: createAuthenticatedMock(userId),
     parseJsonBody: createParseJsonBodyMock(),
     verifyOwnership: createVerifyOwnershipMock(),
-    verifyOwnershipExplicit: createVerifyOwnershipExplicitMock(),
     validateUUIDParam: createValidateUUIDParamMock(),
     ApiError: createApiErrorMock(),
   };
 }
 
-/**
- * Create a mock inventory service
- */
-export function createMockInventoryService(overrides?: Record<string, jest.Mock>) {
-  return {
-    // Items
-    getUserItems: jest.fn().mockResolvedValue([]),
-    getUserItemCount: jest.fn().mockResolvedValue(0),
-    getItem: jest.fn().mockResolvedValue(null),
-    createItem: jest.fn().mockImplementation((data) => Promise.resolve({ id: TEST_ITEM_ID, ...data })),
-    updateItem: jest.fn().mockImplementation((id, data) => Promise.resolve({ id, ...data })),
-    deleteItem: jest.fn().mockResolvedValue(undefined),
-
-    // Locations (formerly Buildings)
-    getUserLocations: jest.fn().mockResolvedValue([]),
-    getUserLocationCount: jest.fn().mockResolvedValue(0),
-    getLocation: jest.fn().mockResolvedValue(null),
-    createLocation: jest.fn().mockImplementation((data) => Promise.resolve({ id: TEST_LOCATION_ID, ...data })),
-    updateLocation: jest.fn().mockImplementation((id, data) => Promise.resolve({ id, ...data })),
-    deleteLocation: jest.fn().mockResolvedValue(undefined),
-
-    // Containers
-    getUserContainers: jest.fn().mockResolvedValue([]),
-    getContainer: jest.fn().mockResolvedValue(null),
-    createContainer: jest.fn().mockImplementation((data) => Promise.resolve({ id: TEST_CONTAINER_ID, ...data })),
-    updateContainer: jest.fn().mockImplementation((id, data) => Promise.resolve({ id, ...data })),
-    deleteContainer: jest.fn().mockResolvedValue(undefined),
-
-    // Areas (formerly Locations)
-    getArea: jest.fn().mockResolvedValue(null),
-    createArea: jest.fn().mockImplementation((data) => Promise.resolve({ id: TEST_AREA_ID, ...data })),
-    updateArea: jest.fn().mockImplementation((id, data) => Promise.resolve({ id, ...data })),
-    deleteArea: jest.fn().mockResolvedValue(undefined),
-    getLocationAreas: jest.fn().mockResolvedValue([]),
-
-    ...overrides,
-  };
-}
-
-/**
- * Create a mock ServiceFactory that returns the provided services
- */
-export function createMockServiceFactory(services: {
-  inventoryService?: ReturnType<typeof createMockInventoryService>;
-}) {
-  return {
-    getInstance: jest.fn(() => ({
-      getInventoryService: jest.fn(() => services.inventoryService || createMockInventoryService()),
-    })),
-  };
-}

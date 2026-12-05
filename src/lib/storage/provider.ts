@@ -8,8 +8,6 @@
 export interface UploadOptions {
   /** Content type of the file */
   contentType: string;
-  /** Whether the file should be publicly accessible */
-  public?: boolean;
   /** Custom metadata to attach to the file */
   metadata?: Record<string, string>;
 }
@@ -32,6 +30,9 @@ export interface StorageProvider {
    * @returns Upload result with URL and path
    */
   upload(path: string, data: Buffer, options: UploadOptions): Promise<UploadResult>;
+
+  /** Read a file's bytes. */
+  read(path: string): Promise<Buffer>;
 
   /**
    * Delete a file from storage
@@ -58,7 +59,7 @@ export type StorageProviderType = 'local' | 'gcs';
 export interface StorageConfig {
   /** Which storage provider to use */
   provider: StorageProviderType;
-  /** Base path for local storage (default: public/uploads) */
+  /** Base path for local storage (default: data/uploads) */
   localBasePath?: string;
   /** GCS bucket name */
   gcsBucket?: string;
@@ -76,7 +77,7 @@ export function getStorageConfig(): StorageConfig {
 
   return {
     provider,
-    localBasePath: process.env.LOCAL_STORAGE_PATH || 'public/uploads',
+    localBasePath: process.env.LOCAL_STORAGE_PATH || 'data/uploads',
     gcsBucket: process.env.GCS_BUCKET_NAME,
     gcsProjectId: process.env.GCP_PROJECT_ID,
     baseUrl: process.env.STORAGE_BASE_URL || '',

@@ -5,38 +5,19 @@ import { useEffect, useState, useCallback, useRef } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import { Package, Box, ArrowLeft, ChevronRight, Home } from 'lucide-react';
+import type { Item, Place, PlaceTree } from '@/domain/types';
 
-type Item = {
-  id: string;
-  name: string;
-  category?: string;
-  state?: string;
-  photoUrl?: string;
-};
+type Container = PlaceTree[number];
 
-type Container = {
-  id: string;
-  name: string;
-  type?: string;
-  description?: string;
-  items?: Item[];
-};
-
-type Area = {
-  id: string;
-  name: string;
-  type?: string;
-  description?: string;
-  floor?: string;
-  building?: {
-    id: string;
-    name: string;
-  };
-  items?: Item[];
-  containers?: Container[];
+type Area = Place & {
+  items: Item[];
+  /** Live items at or beneath the area, from the place tree. */
+  itemCount: number;
+  containers: Container[];
 };
 
 const ITEMS_PER_PAGE = 20;
+const SEPARATOR = ' › ';
 
 export default function AreaDetailPage() {
   const params = useParams();
@@ -56,16 +37,22 @@ export default function AreaDetailPage() {
 
   const loadArea = useCallback(async () => {
     try {
-      const response = await fetch(`/api/areas/${params.areaId}`);
-      if (!response.ok) {
+      // The area's own items come from its detail; container item counts from the place tree.
+      const [areaRes, treeRes] = await Promise.all([
+        fetch(`/api/areas/${params.areaId}`),
+        fetch('/api/locations'),
+      ]);
+      if (!areaRes.ok || !treeRes.ok) {
         throw new Error('Failed to load area');
       }
-      const data = await response.json();
-      setArea(data.data);
+      const detail: Place & { items: Item[] } = (await areaRes.json()).data;
+      const tree: PlaceTree = (await treeRes.json()).data;
+      const node = tree.flatMap((l) => l.children).find((a) => a.id === detail.id);
+      const items = detail.items;
+      const containers = node?.children ?? [];
+      setArea({ ...detail, itemCount: node?.itemCount ?? items.length, containers });
 
       // Initialize displayed items with pagination
-      const items = data.data.items || [];
-      const containers = data.data.containers || [];
 
       setDisplayedContainers(containers.slice(0, ITEMS_PER_PAGE));
       setHasMoreContainers(containers.length > ITEMS_PER_PAGE);
@@ -159,10 +146,9 @@ export default function AreaDetailPage() {
     );
   }
 
-  const itemCount = area.items?.length || 0;
-  const containerCount = area.containers?.length || 0;
-  const totalItemsInContainers =
-    area.containers?.reduce((sum, c) => sum + (c.items?.length || 0), 0) || 0;
+  const itemCount = area.items.length;
+  const containerCount = area.containers.length;
+  const [locationName] = area.path.split(SEPARATOR);
 
   return (
     <div className="min-h-screen bg-muted pb-20">
@@ -188,7 +174,7 @@ export default function AreaDetailPage() {
                   href={`/locations/${params.id}`}
                   className="text-muted-foreground hover:text-muted-foreground min-h-[44px] flex items-center"
                 >
-                  {area.building?.name || 'Location'}
+                  {locationName}
                 </Link>
               </li>
               <ChevronRight className="w-4 h-4 text-muted-foreground" aria-hidden="true" />
@@ -210,15 +196,7 @@ export default function AreaDetailPage() {
               <ArrowLeft className="w-5 h-5" aria-hidden="true" />
             </Link>
             <div className="flex-1">
-              <div className="flex items-center gap-3">
-                <h1 className="text-2xl sm:text-3xl font-bold text-foreground">{area.name}</h1>
-                {area.type && (
-                  <span className="px-3 py-1 bg-blue-100 text-blue-800 text-sm rounded-full capitalize">
-                    {area.type}
-                  </span>
-                )}
-              </div>
-              {area.floor && <p className="mt-1 text-muted-foreground">{area.floor}</p>}
+              <h1 className="text-2xl sm:text-3xl font-bold text-foreground">{area.name}</h1>
               {area.description && <p className="mt-2 text-muted-foreground">{area.description}</p>}
             </div>
           </div>
@@ -245,7 +223,7 @@ export default function AreaDetailPage() {
                 <span>Total items</span>
               </div>
               <div className="text-2xl font-bold text-foreground mt-1">
-                {itemCount + totalItemsInContainers}
+                {area.itemCount}
               </div>
             </div>
           </div>
@@ -277,12 +255,11 @@ export default function AreaDetailPage() {
                     </div>
                     <div className="flex-1 min-w-0">
                       <h3 className="font-medium text-foreground truncate">{container.name}</h3>
-                      {container.type && (
-                        <p className="text-sm text-muted-foreground capitalize mt-1">{container.type}</p>
+                      {container.label && (
+                        <p className="text-sm text-muted-foreground mt-1">{container.label}</p>
                       )}
                       <p className="text-sm text-muted-foreground mt-2">
-                        {container.items?.length || 0} item
-                        {(container.items?.length || 0) !== 1 ? 's' : ''}
+                        {container.itemCount} item{container.itemCount !== 1 ? 's' : ''}
                       </p>
                     </div>
                     <ChevronRight
@@ -323,24 +300,15 @@ export default function AreaDetailPage() {
                   className="block bg-background rounded-lg border border-border p-4 hover:border-blue-300 hover:shadow-md transition-all min-h-[44px]"
                 >
                   <div className="flex items-start gap-3">
-                    {item.photoUrl ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={item.photoUrl}
-                        alt=""
-                        className="w-12 h-12 rounded object-cover flex-shrink-0"
-                      />
-                    ) : (
-                      <div className="p-2 bg-blue-50 rounded">
-                        <Package className="w-5 h-5 text-primary" aria-hidden="true" />
-                      </div>
-                    )}
+                    <div className="p-2 bg-blue-50 rounded">
+                      <Package className="w-5 h-5 text-primary" aria-hidden="true" />
+                    </div>
                     <div className="flex-1 min-w-0">
                       <h3 className="font-medium text-foreground truncate">{item.name}</h3>
                       {item.category && (
                         <p className="text-sm text-muted-foreground mt-1">{item.category}</p>
                       )}
-                      {item.state && item.state !== 'ACTIVE' && (
+                      {item.state !== 'ACTIVE' && (
                         <span className="inline-block mt-2 px-2 py-0.5 bg-amber-100 text-amber-800 text-xs rounded">
                           {item.state}
                         </span>

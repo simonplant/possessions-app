@@ -23,35 +23,29 @@ import {
 type Location = {
   id: string;
   name: string;
-  type: string;
 };
 
 type AreaPreset = {
   name: string;
-  type: string;
   icon: React.ReactNode;
 };
 
 type PendingArea = {
   id: string;
   name: string;
-  type: string;
-  floor?: string;
   isCustom: boolean;
 };
 
 const AREA_PRESETS: AreaPreset[] = [
-  { name: 'Living Room', type: 'room', icon: <Home className="w-5 h-5" /> },
-  { name: 'Kitchen', type: 'room', icon: <ChefHat className="w-5 h-5" /> },
-  { name: 'Bedroom', type: 'room', icon: <Bed className="w-5 h-5" /> },
-  { name: 'Bathroom', type: 'room', icon: <Bath className="w-5 h-5" /> },
-  { name: 'Garage', type: 'zone', icon: <Car className="w-5 h-5" /> },
-  { name: 'Office', type: 'room', icon: <Briefcase className="w-5 h-5" /> },
-  { name: 'Basement', type: 'zone', icon: <ArrowDown className="w-5 h-5" /> },
-  { name: 'Attic', type: 'zone', icon: <ArrowUp className="w-5 h-5" /> },
+  { name: 'Living Room', icon: <Home className="w-5 h-5" /> },
+  { name: 'Kitchen', icon: <ChefHat className="w-5 h-5" /> },
+  { name: 'Bedroom', icon: <Bed className="w-5 h-5" /> },
+  { name: 'Bathroom', icon: <Bath className="w-5 h-5" /> },
+  { name: 'Garage', icon: <Car className="w-5 h-5" /> },
+  { name: 'Office', icon: <Briefcase className="w-5 h-5" /> },
+  { name: 'Basement', icon: <ArrowDown className="w-5 h-5" /> },
+  { name: 'Attic', icon: <ArrowUp className="w-5 h-5" /> },
 ];
-
-const FLOOR_OPTIONS = ['Ground Floor', '1st Floor', '2nd Floor', '3rd Floor', 'Basement', 'Attic'];
 
 function generateId() {
   return Math.random().toString(36).substring(2, 9);
@@ -67,7 +61,6 @@ export default function AreaSetupPage() {
 
   const [pendingAreas, setPendingAreas] = useState<PendingArea[]>([]);
   const [customName, setCustomName] = useState('');
-  const [customFloor, setCustomFloor] = useState('');
   const [showCustomForm, setShowCustomForm] = useState(false);
 
   useEffect(() => {
@@ -103,7 +96,6 @@ export default function AreaSetupPage() {
       {
         id: generateId(),
         name: preset.name,
-        type: preset.type,
         isCustom: false,
       },
     ]);
@@ -126,14 +118,11 @@ export default function AreaSetupPage() {
       {
         id: generateId(),
         name: customName.trim(),
-        type: 'room',
-        floor: customFloor || undefined,
         isCustom: true,
       },
     ]);
 
     setCustomName('');
-    setCustomFloor('');
     setShowCustomForm(false);
     setError('');
   }
@@ -156,27 +145,21 @@ export default function AreaSetupPage() {
     setError('');
 
     try {
-      // Create all areas in sequence
+      // Create all areas in sequence; a created area leaves the pending list so a retry skips it
       for (const area of pendingAreas) {
         const response = await fetch(`/api/locations/${params.id}/areas`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
           },
-          body: JSON.stringify({
-            name: area.name,
-            type: area.type,
-            floor: area.floor,
-          }),
+          body: JSON.stringify({ name: area.name }),
         });
 
         if (!response.ok) {
-          const data = await response.json();
-          if (response.status === 409) {
-            throw new Error(`Area "${area.name}" already exists`);
-          }
-          throw new Error(data.error || 'Failed to create area');
+          const data = await response.json().catch(() => ({}));
+          throw new Error(data.error || `Failed to create area "${area.name}"`);
         }
+        setPendingAreas((prev) => prev.filter((p) => p.id !== area.id));
       }
 
       router.push(`/locations/${params.id}`);
@@ -311,34 +294,11 @@ export default function AreaSetupPage() {
                 />
               </div>
 
-              <div>
-                <label
-                  htmlFor="customFloor"
-                  className="block text-sm font-medium text-muted-foreground mb-2"
-                >
-                  Floor (optional)
-                </label>
-                <select
-                  id="customFloor"
-                  value={customFloor}
-                  onChange={(e) => setCustomFloor(e.target.value)}
-                  className="w-full px-4 py-2 border border-border rounded-lg focus:ring-2 focus:ring-ring focus:border-transparent min-h-[44px]"
-                >
-                  <option value="">Select floor...</option>
-                  {FLOOR_OPTIONS.map((floor) => (
-                    <option key={floor} value={floor}>
-                      {floor}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
               <div className="flex gap-3">
                 <button
                   onClick={() => {
                     setShowCustomForm(false);
                     setCustomName('');
-                    setCustomFloor('');
                   }}
                   className="px-4 py-2 text-muted-foreground hover:bg-muted rounded-lg transition-colors min-h-[44px]"
                 >
@@ -373,9 +333,6 @@ export default function AreaSetupPage() {
                     <MapPin className="w-4 h-4 text-primary" />
                     <div>
                       <span className="font-medium text-foreground">{area.name}</span>
-                      {area.floor && (
-                        <span className="text-sm text-muted-foreground ml-2">({area.floor})</span>
-                      )}
                       {area.isCustom && <span className="text-xs text-primary ml-2">Custom</span>}
                     </div>
                   </div>

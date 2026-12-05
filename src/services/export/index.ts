@@ -1,10 +1,7 @@
 import { Database } from '@/db/client';
-import { items } from '@/db/schema';
-import { eq, count, and, gte, lte, SQL } from 'drizzle-orm';
+import { items, type Area, type Container, type Item, type Location } from '@/db/schema';
+import { eq, count, and, gte, lte, isNull, SQL } from 'drizzle-orm';
 
-/**
- * CSV Field definitions for export
- */
 export interface CSVExportOptions {
   userId: string;
   scope?: 'all' | 'location' | 'category';
@@ -14,368 +11,166 @@ export interface CSVExportOptions {
   dateTo?: string;
 }
 
-/**
- * CSV row data structure representing a fully denormalized item
- */
+/** One live item, denormalized with its place. */
 export interface CSVItemRow {
-  // Basic item info
   id: string;
   name: string;
   description: string;
   category: string;
-  subCategory: string;
   quantity: string;
   value: string;
   state: string;
-
-  // Location hierarchy as path string
+  stateNote: string;
+  counterparty: string;
+  dueDate: string;
   locationPath: string;
   locationName: string;
-  locationType: string;
   locationAddress: string;
   areaName: string;
-  areaType: string;
-
-  // Container relationship
   containerName: string;
-  containerType: string;
-
-  // Physical attributes
-  dimensions: string;
-  weight: string;
-
-  // Financial tracking
+  containerLabel: string;
   purchaseDate: string;
-  purchasePrice: string;
-  currentValue: string;
-
-  // Loan tracking
-  loanedTo: string;
-  loanedDate: string;
-  expectedReturnDate: string;
-
-  // Selling tracking
-  listingPlatform: string;
-  listingPrice: string;
-  listingUrl: string;
-  listedAt: string;
-  soldPrice: string;
-  soldAt: string;
-
-  // Disposal tracking
-  disposedAt: string;
-  disposalMethod: string;
-  disposalNotes: string;
-
-  // General
-  destination: string;
   notes: string;
-  lastVerifiedAt: string;
   createdAt: string;
   updatedAt: string;
 }
 
-/**
- * CSV column headers in order
- */
 export const CSV_HEADERS: (keyof CSVItemRow)[] = [
   'id',
   'name',
   'description',
   'category',
-  'subCategory',
   'quantity',
   'value',
   'state',
+  'stateNote',
+  'counterparty',
+  'dueDate',
   'locationPath',
   'locationName',
-  'locationType',
   'locationAddress',
   'areaName',
-  'areaType',
   'containerName',
-  'containerType',
-  'dimensions',
-  'weight',
+  'containerLabel',
   'purchaseDate',
-  'purchasePrice',
-  'currentValue',
-  'loanedTo',
-  'loanedDate',
-  'expectedReturnDate',
-  'listingPlatform',
-  'listingPrice',
-  'listingUrl',
-  'listedAt',
-  'soldPrice',
-  'soldAt',
-  'disposedAt',
-  'disposalMethod',
-  'disposalNotes',
-  'destination',
   'notes',
-  'lastVerifiedAt',
   'createdAt',
   'updatedAt',
 ];
 
-/**
- * Human-readable header labels
- */
 export const CSV_HEADER_LABELS: Record<keyof CSVItemRow, string> = {
   id: 'ID',
   name: 'Name',
   description: 'Description',
   category: 'Category',
-  subCategory: 'Sub-Category',
   quantity: 'Quantity',
   value: 'Value',
   state: 'Status',
+  stateNote: 'Status Note',
+  counterparty: 'Counterparty',
+  dueDate: 'Due Date',
   locationPath: 'Location Path',
   locationName: 'Location',
-  locationType: 'Location Type',
   locationAddress: 'Address',
   areaName: 'Room/Area',
-  areaType: 'Area Type',
   containerName: 'Container',
-  containerType: 'Container Type',
-  dimensions: 'Dimensions',
-  weight: 'Weight',
+  containerLabel: 'Container Label',
   purchaseDate: 'Purchase Date',
-  purchasePrice: 'Purchase Price',
-  currentValue: 'Current Value',
-  loanedTo: 'Loaned To',
-  loanedDate: 'Loaned Date',
-  expectedReturnDate: 'Expected Return',
-  listingPlatform: 'Listing Platform',
-  listingPrice: 'Listing Price',
-  listingUrl: 'Listing URL',
-  listedAt: 'Listed At',
-  soldPrice: 'Sold Price',
-  soldAt: 'Sold At',
-  disposedAt: 'Disposed At',
-  disposalMethod: 'Disposal Method',
-  disposalNotes: 'Disposal Notes',
-  destination: 'Destination',
   notes: 'Notes',
-  lastVerifiedAt: 'Last Verified',
   createdAt: 'Created At',
   updatedAt: 'Updated At',
 };
 
-/**
- * Export progress callback for large exports
- */
 export type ExportProgressCallback = (progress: {
   current: number;
   total: number;
   percentage: number;
 }) => void;
 
-/**
- * Export Service
- *
- * Provides CSV export functionality for inventory data.
- * Handles large inventories efficiently through streaming.
- */
+type ItemWithPlace = Item & {
+  currentLocation: Location | null;
+  currentArea: Area | null;
+  currentContainer: Container | null;
+};
+
+const WITH_PLACE = { currentLocation: true, currentArea: true, currentContainer: true } as const;
+
+/** CSV export of a user's live items. */
 export class ExportService {
   constructor(private db: Database) {}
 
-  /**
-   * Build filter conditions from export options
-   */
   private buildFilterConditions(options: CSVExportOptions): SQL[] {
     const { userId, scope, locationId, category, dateFrom, dateTo } = options;
-    const conditions: SQL[] = [eq(items.userId, userId)];
-
+    const conditions: SQL[] = [eq(items.userId, userId), isNull(items.deletedAt)];
     if (scope === 'location' && locationId) {
       conditions.push(eq(items.currentLocationId, locationId));
     }
-
     if (scope === 'category' && category) {
       conditions.push(eq(items.category, category));
     }
-
     if (dateFrom) {
       conditions.push(gte(items.createdAt, new Date(dateFrom)));
     }
-
     if (dateTo) {
       // Add one day to include the end date fully
       const endDate = new Date(dateTo);
       endDate.setDate(endDate.getDate() + 1);
       conditions.push(lte(items.createdAt, endDate));
     }
-
     return conditions;
   }
 
-  /**
-   * Get total item count for a user (for progress tracking)
-   * Options param reserved for future scope filtering (building, category)
-   */
   async getItemCount(userId: string): Promise<number> {
     const result = await this.db
       .select({ count: count() })
       .from(items)
-      .where(eq(items.userId, userId));
-
+      .where(and(eq(items.userId, userId), isNull(items.deletedAt)));
     return result[0]?.count ?? 0;
   }
 
-  /**
-   * Format a value for CSV output, escaping quotes and handling special characters
-   */
   private escapeCSVValue(value: unknown): string {
-    if (value === null || value === undefined) {
-      return '';
-    }
-
+    if (value === null || value === undefined) return '';
     const stringValue = String(value);
-
-    // If contains comma, newline, or quote, wrap in quotes and escape internal quotes
     if (stringValue.includes(',') || stringValue.includes('\n') || stringValue.includes('"')) {
       return `"${stringValue.replace(/"/g, '""')}"`;
     }
-
     return stringValue;
   }
 
-  /**
-   * Format dimensions object to string
-   */
-  private formatDimensions(
-    dimensions: { length?: number; width?: number; height?: number; unit?: string } | null
-  ): string {
-    if (!dimensions) return '';
-    const { length, width, height, unit = 'in' } = dimensions;
-    const parts = [];
-    if (length) parts.push(`L:${length}`);
-    if (width) parts.push(`W:${width}`);
-    if (height) parts.push(`H:${height}`);
-    return parts.length > 0 ? `${parts.join(' x ')} ${unit}` : '';
-  }
-
-  /**
-   * Format weight object to string
-   */
-  private formatWeight(weight: { value?: number; unit?: string } | null): string {
-    if (!weight || !weight.value) return '';
-    return `${weight.value} ${weight.unit || 'lbs'}`;
-  }
-
-  /**
-   * Format date to ISO date string
-   */
-  private formatDate(date: Date | string | null): string {
-    if (!date) return '';
-    const d = date instanceof Date ? date : new Date(date);
-    return d.toISOString().split('T')[0];
-  }
-
-  /**
-   * Format timestamp to full ISO string
-   */
   private formatTimestamp(timestamp: Date | string | null): string {
     if (!timestamp) return '';
     const d = timestamp instanceof Date ? timestamp : new Date(timestamp);
     return d.toISOString();
   }
 
-  /**
-   * Build location path string from hierarchy
-   */
-  private buildLocationPath(
-    location: { name: string; type: string } | null,
-    area: { name: string } | null,
-    container: { name: string } | null
-  ): string {
-    const parts: string[] = [];
-    if (location) parts.push(location.name);
-    if (area) parts.push(area.name);
-    if (container) parts.push(`[${container.name}]`);
-    return parts.join(' > ');
+  /** A deleted place is not shown in a live item's path. */
+  private live<T extends { deletedAt: Date | null }>(p: T | null): T | null {
+    return p && !p.deletedAt ? p : null;
   }
 
-  /**
-   * Transform a database item into a CSV row
-   */
-  private transformItemToRow(item: {
-    id: string;
-    name: string;
-    description: string | null;
-    category: string | null;
-    subCategory: string | null;
-    quantity: string | null;
-    value: string | null;
-    state: string;
-    dimensions: { length?: number; width?: number; height?: number; unit?: string } | null;
-    weight: { value?: number; unit?: string } | null;
-    purchaseDate: string | null;
-    purchasePrice: string | null;
-    currentValue: string | null;
-    loanedTo: string | null;
-    loanedDate: string | null;
-    expectedReturnDate: string | null;
-    listingPlatform: string | null;
-    listingPrice: string | null;
-    listingUrl: string | null;
-    listedAt: Date | null;
-    soldPrice: string | null;
-    soldAt: Date | null;
-    disposedAt: Date | null;
-    disposalMethod: string | null;
-    disposalNotes: string | null;
-    destination: string | null;
-    notes: string | null;
-    lastVerifiedAt: Date | null;
-    createdAt: Date;
-    updatedAt: Date;
-    currentLocation: { name: string; type: string; address: string | null } | null;
-    currentArea: { name: string; type: string | null } | null;
-    currentContainer: { name: string; type: string | null } | null;
-  }): CSVItemRow {
+  private transformItemToRow(item: ItemWithPlace): CSVItemRow {
+    const location = this.live(item.currentLocation);
+    const area = this.live(item.currentArea);
+    const container = this.live(item.currentContainer);
     return {
       id: item.id,
       name: item.name,
       description: item.description || '',
       category: item.category || '',
-      subCategory: item.subCategory || '',
-      quantity: item.quantity || '1',
+      quantity: String(item.quantity),
       value: item.value || '',
       state: item.state,
-      locationPath: this.buildLocationPath(
-        item.currentLocation,
-        item.currentArea,
-        item.currentContainer
-      ),
-      locationName: item.currentLocation?.name || '',
-      locationType: item.currentLocation?.type || '',
-      locationAddress: item.currentLocation?.address || '',
-      areaName: item.currentArea?.name || '',
-      areaType: item.currentArea?.type || '',
-      containerName: item.currentContainer?.name || '',
-      containerType: item.currentContainer?.type || '',
-      dimensions: this.formatDimensions(item.dimensions),
-      weight: this.formatWeight(item.weight),
-      purchaseDate: this.formatDate(item.purchaseDate),
-      purchasePrice: item.purchasePrice || '',
-      currentValue: item.currentValue || '',
-      loanedTo: item.loanedTo || '',
-      loanedDate: this.formatDate(item.loanedDate),
-      expectedReturnDate: this.formatDate(item.expectedReturnDate),
-      listingPlatform: item.listingPlatform || '',
-      listingPrice: item.listingPrice || '',
-      listingUrl: item.listingUrl || '',
-      listedAt: this.formatTimestamp(item.listedAt),
-      soldPrice: item.soldPrice || '',
-      soldAt: this.formatTimestamp(item.soldAt),
-      disposedAt: this.formatTimestamp(item.disposedAt),
-      disposalMethod: item.disposalMethod || '',
-      disposalNotes: item.disposalNotes || '',
-      destination: item.destination || '',
+      stateNote: item.stateNote || '',
+      counterparty: item.counterparty || '',
+      dueDate: item.dueDate || '',
+      locationPath: [location?.name, area?.name, container?.name].filter(Boolean).join(' › '),
+      locationName: location?.name || '',
+      locationAddress: location?.address || '',
+      areaName: area?.name || '',
+      containerName: container?.name || '',
+      containerLabel: container?.label || '',
+      purchaseDate: item.purchaseDate || '',
       notes: item.notes || '',
-      lastVerifiedAt: this.formatTimestamp(item.lastVerifiedAt),
       createdAt: this.formatTimestamp(item.createdAt),
       updatedAt: this.formatTimestamp(item.updatedAt),
     };
@@ -406,11 +201,7 @@ export class ExportService {
     // Fetch items with relationships, applying filters
     const userItems = await this.db.query.items.findMany({
       where: and(...conditions),
-      with: {
-        currentLocation: true,
-        currentArea: true,
-        currentContainer: true,
-      },
+      with: WITH_PLACE,
       orderBy: (items, { asc }) => [asc(items.name)],
     });
 
@@ -418,7 +209,7 @@ export class ExportService {
     const lines: string[] = [this.getCSVHeaderLine()];
 
     for (const item of userItems) {
-      const row = this.transformItemToRow(item as Parameters<typeof this.transformItemToRow>[0]);
+      const row = this.transformItemToRow(item);
       lines.push(this.rowToCSVLine(row));
     }
 
@@ -450,12 +241,8 @@ export class ExportService {
 
     while (true) {
       const batch = await this.db.query.items.findMany({
-        where: eq(items.userId, userId),
-        with: {
-          currentLocation: true,
-          currentArea: true,
-          currentContainer: true,
-        },
+        where: and(eq(items.userId, userId), isNull(items.deletedAt)),
+        with: WITH_PLACE,
         orderBy: (items, { asc }) => [asc(items.name)],
         limit: batchSize,
         offset: offset,
@@ -465,7 +252,7 @@ export class ExportService {
 
       const lines: string[] = [];
       for (const item of batch) {
-        const row = this.transformItemToRow(item as Parameters<typeof this.transformItemToRow>[0]);
+        const row = this.transformItemToRow(item);
         lines.push(this.rowToCSVLine(row));
       }
 

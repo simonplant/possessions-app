@@ -9,7 +9,6 @@ import {
   LogOut,
   Shield,
   FileDown,
-  HardDrive,
   ExternalLink,
   Check,
   Loader2,
@@ -240,32 +239,6 @@ export default function SettingsPage() {
 
       {/* UX-SIMPLE-001: User Mode Section - Power User vs Simplified */}
       <UserModeSection />
-
-      {/* Backup & Restore Section */}
-      <Card>
-        <CardHeader>
-          <div className="flex items-center gap-3">
-            <HardDrive className="h-5 w-5 text-primary" />
-            <div>
-              <CardTitle>Backup & Restore</CardTitle>
-              <CardDescription>Download or restore your complete inventory</CardDescription>
-            </div>
-          </div>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <p className="text-sm text-muted-foreground">
-            Download a full backup of your inventory data as a JSON file. You can restore from this
-            backup at any time to recover your data.
-          </p>
-
-          <Button className="w-full sm:w-auto min-h-[44px]" asChild>
-            <Link href="/settings/backup" aria-label="Go to backup and restore">
-              <HardDrive className="h-4 w-4 mr-2" />
-              Backup & Restore
-            </Link>
-          </Button>
-        </CardContent>
-      </Card>
 
       {/* Export Section */}
       <Card>

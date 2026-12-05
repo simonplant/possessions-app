@@ -1,4 +1,5 @@
 import type { NextConfig } from 'next';
+import { MAX_BODY_BYTES } from './src/lib/upload-limits';
 import { withSentryConfig } from '@sentry/nextjs/config';
 
 // Determine if we're in development mode
@@ -87,6 +88,9 @@ const nextConfig: NextConfig = {
 
   // Standalone output for Docker deployments
   output: 'standalone',
+
+  // The proxy buffers bodies up to this; larger uploads reach the route whole and get its 413.
+  experimental: { proxyClientMaxBodySize: MAX_BODY_BYTES + 1 },
 };
 
 // Wrap with Sentry for source maps and error tracking

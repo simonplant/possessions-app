@@ -44,7 +44,6 @@ type ExportScope = 'all' | 'location' | 'category';
 interface Location {
   id: string;
   name: string;
-  type: string;
 }
 
 interface CategoryStats {
@@ -353,7 +352,7 @@ export default function ExportOptionsPage() {
                       ) : (
                         locations.map((loc) => (
                           <SelectItem key={loc.id} value={loc.id}>
-                            {loc.name} ({loc.type})
+                            {loc.name}
                           </SelectItem>
                         ))
                       )}

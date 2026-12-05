@@ -64,7 +64,7 @@ describe('Storage Provider Factory', () => {
     it('uses default local storage path', () => {
       delete process.env.LOCAL_STORAGE_PATH;
       const config = getStorageConfig();
-      expect(config.localBasePath).toBe('public/uploads');
+      expect(config.localBasePath).toBe('data/uploads');
     });
 
     it('reads custom local storage path from environment', () => {

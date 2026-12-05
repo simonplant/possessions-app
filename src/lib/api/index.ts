@@ -2,7 +2,7 @@ export {
   withAuth,
   withErrorHandling,
   verifyOwnership,
-  verifyOwnershipExplicit,
+  domainErrorResponse,
   parseJsonBody,
   getRouteParams,
   validateUUIDParam,

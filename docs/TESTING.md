@@ -127,14 +127,15 @@ After approval, rewrite one module at a time following steps 4 through 6, withou
 
 ## This repo
 
-| Need                                                             | Tool / command                                                                                             |
-| ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| Behavior tables                                                  | `docs/CONTRACT.md` R numbers; the change's `intent/<topic>/plan.md` stands in for `TEST_PLAN.md`           |
-| Unit and property tests (`tests/unit`, `tests/property`)         | Jest + `fast-check`: `npm test`                                                                            |
-| Acceptance and golden tests (`tests/acceptance`, `tests/golden`) | `npm run docker:up && npm run test:e2e`: builds, migrates `possessions_test`, starts `next start` on :3100 |
-| Known bugs                                                       | `npm run test:known-bugs`                                                                                  |
-| Mutation                                                         | Stryker: `npm run test:mutation -- --mutate <file>`                                                        |
-| Test-weakening check                                             | `scripts/check-tests.sh [base]`                                                                            |
+| Need                                                                    | Tool / command                                                                                             |
+| ----------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Behavior tables                                                         | `docs/CONTRACT.md` R numbers; the change's `intent/<topic>/plan*.md` stands in for `TEST_PLAN.md`          |
+| Unit tests (`tests/unit`)                                               | Jest: `npm test`                                                                                           |
+| Domain and property tests (`tests/acceptance/domain`, `tests/property`) | Jest + `fast-check` against `possessions_test`: `npm run test:db`                                          |
+| Acceptance and golden tests (`tests/acceptance`, `tests/golden`)        | `npm run docker:up && npm run test:e2e`: builds, migrates `possessions_test`, starts `next start` on :3100 |
+| Known bugs                                                              | `npm run test:known-bugs`                                                                                  |
+| Mutation                                                                | Stryker: `npm run test:mutation -- --mutate <file>`                                                        |
+| Test-weakening check                                                    | `scripts/check-tests.sh [base]`                                                                            |
 
 Fakes and guards in `tests/support/`:
 

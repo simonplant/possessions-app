@@ -439,7 +439,6 @@ describe('SearchService', () => {
         expect(result).toHaveProperty('id');
         expect(result).toHaveProperty('name');
         expect(result).toHaveProperty('category');
-        expect(result).toHaveProperty('images');
         expect(result).toHaveProperty('state');
         expect(result).toHaveProperty('matchType');
         expect(result).toHaveProperty('matchScore');
@@ -459,9 +458,6 @@ describe('SearchService', () => {
       const results = await service.searchItems('user-123', 'sofa');
 
       expect(results).toBeDefined();
-      if (results.length > 0) {
-        expect(results[0].images).toEqual([]);
-      }
     });
   });
 });

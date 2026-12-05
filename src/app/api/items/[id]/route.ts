@@ -1,59 +1,33 @@
 import { NextResponse } from 'next/server';
-import { db } from '@/db/client';
-import { InventoryService } from '@/services/inventory';
-import { withAuth, verifyOwnership, parseJsonBody, validateUUIDParam } from '@/lib/api';
-
-const inventoryService = new InventoryService(db);
+import { withAuth, parseJsonBody } from '@/lib/api';
+import { pick } from '@/lib/api/fields';
+import { deleteItem, getItem, updateItem } from '@/domain';
+import { webActor } from '@/domain/types';
 
 type RouteParams = { id: string };
 
-// Get single item
+/** Only these fields are editable here; place and state have their own routes. */
+const EDITABLE = ['name', 'description', 'category', 'quantity', 'value', 'purchaseDate', 'notes'];
+
+// GET /api/items/[id] - the item with its path and files
 export const GET = withAuth<RouteParams>(async (_request, { userId }, params) => {
-  // SEC-015: Validate UUID before database query
-  const idResult = validateUUIDParam(params?.id, 'id');
-  if (!idResult.success) return idResult.response;
-
-  const item = await inventoryService.getItem(idResult.id);
-
-  const ownership = verifyOwnership(item, item?.userId, userId, 'Item');
-  if (!ownership.success) return ownership.response;
-
-  return NextResponse.json({ data: ownership.resource });
+  return NextResponse.json({ data: await getItem(userId, params?.id as string) });
 });
 
-// Update item
+// PATCH /api/items/[id] - edit the item's fields
 export const PATCH = withAuth<RouteParams>(async (request, { userId }, params) => {
-  // SEC-015: Validate UUID before database query
-  const idResult = validateUUIDParam(params?.id, 'id');
-  if (!idResult.success) return idResult.response;
-
   const parsed = await parseJsonBody<Record<string, unknown>>(request);
   if (!parsed.success) return parsed.response;
-
-  const item = await inventoryService.getItem(idResult.id);
-
-  const ownership = verifyOwnership(item, item?.userId, userId, 'Item');
-  if (!ownership.success) return ownership.response;
-
-  const updatedItem = await inventoryService.updateItem(
-    idResult.id,
-    parsed.data as Parameters<typeof inventoryService.updateItem>[1]
+  const { changeId, item } = await updateItem(
+    webActor(userId),
+    params?.id as string,
+    pick(parsed.data, EDITABLE)
   );
-
-  return NextResponse.json({ data: updatedItem });
+  return NextResponse.json({ data: item, meta: { changeId } });
 });
 
-// Delete item
+// DELETE /api/items/[id] - soft delete; undo restores it
 export const DELETE = withAuth<RouteParams>(async (_request, { userId }, params) => {
-  // SEC-015: Validate UUID before database query
-  const idResult = validateUUIDParam(params?.id, 'id');
-  if (!idResult.success) return idResult.response;
-
-  const item = await inventoryService.getItem(idResult.id);
-
-  const ownership = verifyOwnership(item, item?.userId, userId, 'Item');
-  if (!ownership.success) return ownership.response;
-
-  await inventoryService.deleteItem(idResult.id);
-  return NextResponse.json({ success: true });
+  const { changeId } = await deleteItem(webActor(userId), params?.id as string);
+  return NextResponse.json({ success: true, meta: { changeId } });
 });

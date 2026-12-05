@@ -9,6 +9,7 @@ import {
   type RateLimitConfig,
 } from '@/lib/rate-limit';
 import { validateUUID } from '@/lib/uuid-validation';
+import { DomainError } from '@/domain/errors';
 
 /**
  * API Middleware Helpers
@@ -39,10 +40,7 @@ export const ApiError = {
     NextResponse.json({ error: `${resource} not found` }, { status: 404 }),
 
   badRequest: (message = 'Bad request', fields?: string[]) =>
-    NextResponse.json(
-      { error: message, ...(fields && { fields }) },
-      { status: 400 }
-    ),
+    NextResponse.json({ error: message, ...(fields && { fields }) }, { status: 400 }),
 
   conflict: (message = 'Resource already exists', existingId?: string) =>
     NextResponse.json(
@@ -79,8 +77,9 @@ export function withAuth<T = unknown>(
       userId = session.user.id;
       const params = context?.params ? await context.params : undefined;
 
-      return handler(request, { session, userId }, params);
+      return await handler(request, { session, userId }, params);
     } catch (error) {
+      if (error instanceof DomainError) return domainErrorResponse(error);
       logError(error, {
         userId,
         userAction: `API ${request.method}`,
@@ -88,7 +87,7 @@ export function withAuth<T = unknown>(
         environment: 'server',
         metadata: {
           method: request.method,
-          url: request.url,
+          path: request.nextUrl.pathname,
         },
       });
       return ApiError.internal();
@@ -100,8 +99,7 @@ export function withAuth<T = unknown>(
  * Ownership verification result
  */
 export type OwnershipResult<T> =
-  | { success: true; resource: T }
-  | { success: false; response: NextResponse };
+  { success: true; resource: T } | { success: false; response: NextResponse };
 
 /**
  * Verifies resource ownership with 404 masking (recommended for security).
@@ -124,27 +122,14 @@ export function verifyOwnership<T>(
   return { success: true, resource };
 }
 
-/**
- * Verifies resource ownership with explicit 403 for unauthorized access.
- * Use when you want to distinguish between not-found and forbidden.
- *
- * @example
- * const result = verifyOwnershipExplicit(container, container?.userId, userId, 'Container');
- * if (!result.success) return result.response;
- */
-export function verifyOwnershipExplicit<T>(
-  resource: T | null | undefined,
-  resourceUserId: string | null | undefined,
-  currentUserId: string,
-  resourceName = 'Resource'
-): OwnershipResult<T> {
-  if (!resource) {
-    return { success: false, response: ApiError.notFound(resourceName) };
-  }
-  if (resourceUserId !== currentUserId) {
-    return { success: false, response: ApiError.forbidden() };
-  }
-  return { success: true, resource };
+const DOMAIN_STATUS = { INVALID_INPUT: 400, NOT_FOUND: 404, CONFLICT: 409 } as const;
+
+/** A DomainError as `{ error, code, field? }` with 400, 404 or 409. */
+export function domainErrorResponse(error: DomainError): NextResponse {
+  return NextResponse.json(
+    { error: error.message, code: error.code, ...(error.field && { field: error.field }) },
+    { status: DOMAIN_STATUS[error.code] }
+  );
 }
 
 /**
@@ -211,10 +196,7 @@ export async function getRouteParams<T extends Record<string, string>>(
  */
 export function withRateLimit<T = unknown>(
   config: RateLimitConfig,
-  handler: (
-    request: NextRequest,
-    context?: { params?: Promise<T> }
-  ) => Promise<NextResponse>
+  handler: (request: NextRequest, context?: { params?: Promise<T> }) => Promise<NextResponse>
 ): (request: NextRequest, context?: { params?: Promise<T> }) => Promise<NextResponse> {
   return async (request: NextRequest, context?: { params?: Promise<T> }) => {
     const identifier = getClientIdentifier(request);
@@ -265,8 +247,7 @@ export { RATE_LIMITS } from '@/lib/rate-limit';
  * UUID validation result for API routes
  */
 export type UUIDParamResult =
-  | { success: true; id: string }
-  | { success: false; response: NextResponse };
+  { success: true; id: string } | { success: false; response: NextResponse };
 
 /**
  * Validates a UUID route parameter.
@@ -279,10 +260,7 @@ export type UUIDParamResult =
  * if (!result.success) return result.response;
  * const item = await inventoryService.getItem(result.id);
  */
-export function validateUUIDParam(
-  value: unknown,
-  paramName = 'id'
-): UUIDParamResult {
+export function validateUUIDParam(value: unknown, paramName = 'id'): UUIDParamResult {
   const validation = validateUUID(value, paramName);
   if (!validation.valid) {
     return { success: false, response: ApiError.badRequest(validation.error) };

@@ -1,7 +1,8 @@
+import { isValidUUID } from '@/lib/uuid-validation';
 import { NextResponse, NextRequest } from 'next/server';
 import { db } from '@/db/client';
 import { items } from '@/db/schema';
-import { eq, and, gte, lte, count } from 'drizzle-orm';
+import { eq, and, gte, isNull, lte, count } from 'drizzle-orm';
 import { withAuth, ApiError } from '@/lib/api';
 import { safeParseISO8601DateOptional } from '@/lib/validation';
 
@@ -13,6 +14,8 @@ export const GET = withAuth(async (request: NextRequest, { userId }) => {
   const url = new URL(request.url);
   const scope = url.searchParams.get('scope') || 'all';
   const locationId = url.searchParams.get('locationId');
+  if (scope === 'location' && locationId && !isValidUUID(locationId))
+    return ApiError.notFound('Location');
   const category = url.searchParams.get('category');
   const dateFromParam = url.searchParams.get('dateFrom');
   const dateToParam = url.searchParams.get('dateTo');
@@ -29,7 +32,7 @@ export const GET = withAuth(async (request: NextRequest, { userId }) => {
   }
 
   // Build where conditions
-  const conditions = [eq(items.userId, userId)];
+  const conditions = [eq(items.userId, userId), isNull(items.deletedAt)];
 
   if (scope === 'location' && locationId) {
     conditions.push(eq(items.currentLocationId, locationId));

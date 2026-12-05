@@ -14,6 +14,16 @@ export async function register() {
   if (process.env.NEXT_RUNTIME === 'nodejs') {
     // Import server-side Sentry config
     await import('../sentry.server.config');
+
+    // Next prints uncaught route and render errors itself; a failed ORM query would print its SQL params (R23).
+    const { normalizeError } = await import('@/lib/error-logger');
+    const print = console.error.bind(console);
+    console.error = (...args: unknown[]) =>
+      print(
+        ...args.map((a) =>
+          a instanceof Error && 'query' in a && 'params' in a ? normalizeError(a) : a
+        )
+      );
   }
 
   // Register Sentry for edge runtime
@@ -59,11 +69,17 @@ export const onRequestError = process.env.NEXT_PUBLIC_SENTRY_DSN
   ? async (
       error: Error,
       request: { method: string; url: string; headers: Record<string, string> },
-      context: { routerKind: string; routeType: string; routePath: string; revalidateReason?: string }
+      context: {
+        routerKind: string;
+        routeType: string;
+        routePath: string;
+        revalidateReason?: string;
+      }
     ) => {
       const Sentry = await import('@sentry/nextjs');
+      const { normalizeError } = await import('@/lib/error-logger');
 
-      Sentry.captureException(error, {
+      Sentry.captureException(normalizeError(error), {
         tags: {
           routerKind: context.routerKind,
           routeType: context.routeType,
@@ -71,7 +87,7 @@ export const onRequestError = process.env.NEXT_PUBLIC_SENTRY_DSN
         },
         extra: {
           method: request.method,
-          url: request.url,
+          path: request.url.split('?')[0],
           revalidateReason: context.revalidateReason,
         },
       });

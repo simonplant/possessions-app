@@ -4,34 +4,25 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { logError } from '@/lib/error-logger';
-
-type Location = {
-  id: string;
-  name: string;
-  type: string;
-  areas?: Area[];
-};
-
-type Area = {
-  id: string;
-  name: string;
-};
+import type { PlaceTree } from '@/domain/types';
 
 export default function NewContainerPage() {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
-  const [locations, setLocations] = useState<Location[]>([]);
+  const [locations, setLocations] = useState<PlaceTree>([]);
   const [selectedLocation, setSelectedLocation] = useState('');
+  const [selectedArea, setSelectedArea] = useState('');
 
-  // Load locations on mount
+  // Load the place tree on mount: locations, each with its areas as children
   useEffect(() => {
     fetch('/api/locations')
-      .then((r) => r.json())
-      .then((data) => {
-        setLocations(data.data || data || []);
+      .then((r) => {
+        if (!r.ok) throw new Error('Failed to load locations');
+        return r.json();
       })
+      .then((body) => setLocations(body.data))
       .catch((err) => {
         logError(err, { route: '/containers/new', userAction: 'loadLocations' });
         setError('Failed to load locations');
@@ -44,15 +35,13 @@ export default function NewContainerPage() {
     setLoading(true);
 
     const formData = new FormData(e.currentTarget);
+    const description = String(formData.get('description') ?? '').trim();
+    const label = String(formData.get('label') ?? '').trim();
     const data = {
       name: formData.get('name'),
-      type: formData.get('type'),
-      description: formData.get('description'),
-      currentLocationId: formData.get('locationId') || null,
-      currentAreaId: formData.get('areaId') || null,
-      label: formData.get('label'),
-      isSealed: formData.get('isSealed') === 'on',
-      isPacked: formData.get('isPacked') === 'on',
+      areaId: selectedArea,
+      ...(description && { description }),
+      ...(label && { label }),
     };
 
     try {
@@ -62,13 +51,12 @@ export default function NewContainerPage() {
         body: JSON.stringify(data),
       });
 
+      const body = await response.json().catch(() => ({}));
       if (!response.ok) {
-        const error = await response.json();
-        throw new Error(error.error || 'Failed to create container');
+        throw new Error(body.error || 'Failed to create container');
       }
 
-      const result = await response.json();
-      router.push(`/containers/${result.id || result.data?.id}`);
+      router.push(`/containers/${body.data.id}`);
       router.refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'An error occurred');
@@ -76,7 +64,7 @@ export default function NewContainerPage() {
     }
   };
 
-  const selectedLocationData = locations.find((l) => l.id === selectedLocation);
+  const areas = locations.find((l) => l.id === selectedLocation)?.children ?? [];
 
   return (
     <div className="max-w-2xl mx-auto">
@@ -114,27 +102,6 @@ export default function NewContainerPage() {
             />
           </div>
 
-          {/* Type */}
-          <div>
-            <label htmlFor="type" className="block text-sm font-medium text-muted-foreground">
-              Type
-            </label>
-            <select
-              name="type"
-              id="type"
-              className="mt-1 block w-full px-3 py-2 border border-border rounded-md text-foreground focus:outline-none focus:ring-ring focus:border-ring"
-            >
-              <option value="box">Box</option>
-              <option value="bin">Bin</option>
-              <option value="tote">Tote</option>
-              <option value="suitcase">Suitcase</option>
-              <option value="crate">Crate</option>
-              <option value="bag">Bag</option>
-              <option value="trunk">Trunk</option>
-              <option value="other">Other</option>
-            </select>
-          </div>
-
           {/* Description */}
           <div>
             <label htmlFor="description" className="block text-sm font-medium text-muted-foreground">
@@ -149,9 +116,9 @@ export default function NewContainerPage() {
             />
           </div>
 
-          {/* Location */}
+          {/* Place: a container sits in an area */}
           <div className="space-y-4">
-            <h3 className="text-sm font-medium text-muted-foreground">Current Location (Optional)</h3>
+            <h3 className="text-sm font-medium text-muted-foreground">Where it is *</h3>
 
             <div className="p-4 bg-blue-50 rounded-lg border-l-4 border-blue-500">
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -163,16 +130,19 @@ export default function NewContainerPage() {
                     Location
                   </label>
                   <select
-                    name="locationId"
                     id="locationId"
+                    required
                     value={selectedLocation}
-                    onChange={(e) => setSelectedLocation(e.target.value)}
+                    onChange={(e) => {
+                      setSelectedLocation(e.target.value);
+                      setSelectedArea('');
+                    }}
                     className="w-full px-3 py-2 border border-border rounded-md text-foreground focus:outline-none focus:ring-ring focus:border-ring"
                   >
-                    <option value="">None</option>
+                    <option value="">Select a location</option>
                     {locations.map((location) => (
                       <option key={location.id} value={location.id}>
-                        {location.name} ({location.type})
+                        {location.name}
                       </option>
                     ))}
                   </select>
@@ -186,18 +156,31 @@ export default function NewContainerPage() {
                     Area
                   </label>
                   <select
-                    name="areaId"
                     id="areaId"
+                    required
+                    value={selectedArea}
+                    onChange={(e) => setSelectedArea(e.target.value)}
                     disabled={!selectedLocation}
                     className="w-full px-3 py-2 border border-border rounded-md text-foreground focus:outline-none focus:ring-ring focus:border-ring disabled:bg-muted"
                   >
-                    <option value="">None</option>
-                    {selectedLocationData?.areas?.map((area) => (
+                    <option value="">Select an area</option>
+                    {areas.map((area) => (
                       <option key={area.id} value={area.id}>
                         {area.name}
                       </option>
                     ))}
                   </select>
+                  {selectedLocation && areas.length === 0 && (
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      This location has no areas.{' '}
+                      <Link
+                        href={`/locations/${selectedLocation}/areas/setup`}
+                        className="text-primary hover:underline"
+                      >
+                        Add one
+                      </Link>
+                    </p>
+                  )}
                 </div>
               </div>
             </div>
@@ -215,35 +198,6 @@ export default function NewContainerPage() {
               className="mt-1 block w-full px-3 py-2 border border-border rounded-md text-foreground focus:outline-none focus:ring-ring focus:border-ring"
               placeholder="e.g., QR-12345"
             />
-          </div>
-
-          {/* State Checkboxes */}
-          <div className="space-y-3">
-            <h3 className="text-sm font-medium text-muted-foreground">State</h3>
-
-            <div className="flex items-center">
-              <input
-                type="checkbox"
-                name="isPacked"
-                id="isPacked"
-                className="h-4 w-4 text-primary focus:ring-ring border-border rounded"
-              />
-              <label htmlFor="isPacked" className="ml-2 block text-sm text-muted-foreground">
-                Container is packed (contains items)
-              </label>
-            </div>
-
-            <div className="flex items-center">
-              <input
-                type="checkbox"
-                name="isSealed"
-                id="isSealed"
-                className="h-4 w-4 text-primary focus:ring-ring border-border rounded"
-              />
-              <label htmlFor="isSealed" className="ml-2 block text-sm text-muted-foreground">
-                Container is sealed (ready for moving)
-              </label>
-            </div>
           </div>
 
           {/* Actions */}
