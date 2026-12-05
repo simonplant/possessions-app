@@ -2,6 +2,7 @@ import { encode } from 'next-auth/jwt';
 import { NextRequest } from 'next/server';
 import { InprocAgent, boot } from '../../support/inproc-mcp';
 import { allHistory, contentText, type ItemOut, type ToolName } from '../../support/mcp';
+import { withTestSql } from '../../support/sql';
 
 // plan-w3.md, Untrusted text: input strings containing U+0000 are INVALID_INPUT naming the field
 // (Postgres cannot store them); nothing is written. The web route POST /api/items is called in process
@@ -120,4 +121,51 @@ test('R21 POST /api/items with U+0000 in name → 400 naming name; nothing writt
   const body = (await res.json()) as { field?: string };
   expect({ status: res.status, field: body.field }).toEqual({ status: 400, field: 'name' });
   expect(await state()).toEqual(before);
+});
+
+// plan-w3.md, Untrusted text: U+0000 is refused in the API-key routes too (POST /api/api-keys → 400).
+describe('R21 POST /api/api-keys', () => {
+  type KeysRoute = { POST: (req: Request) => Promise<Response> };
+  let keys: KeysRoute;
+  beforeAll(async () => {
+    keys = (await import('@/app/api/api-keys/route')) as unknown as KeysRoute;
+  });
+
+  const keyNames = () =>
+    withTestSql(async (sql) =>
+      (
+        await sql<{ name: string }[]>`select name from api_keys where user_id = ${agent.userId}`
+      ).map((r) => r.name)
+    );
+  const post = async (name: string) => {
+    const req = new NextRequest(new URL('/api/api-keys', APP), {
+      method: 'POST',
+      headers: { cookie: await cookieFor(agent.userId), 'content-type': 'application/json' },
+      body: JSON.stringify({ name, scope: 'read' }),
+    });
+    current = new Headers(req.headers);
+    return keys.POST(req);
+  };
+
+  test('control: the same body without U+0000 → 201 and a key named as sent', async () => {
+    const res = await post('Plain key');
+    expect({ status: res.status, named: (await keyNames()).includes('Plain key') }).toEqual({
+      status: 201,
+      named: true,
+    });
+  });
+
+  test('R21 a name holding U+0000 → 400; no key created', async () => {
+    const before = await keyNames();
+    const res = await post(`Bad${String.fromCodePoint(0)}key`);
+    expect(res.status).toBe(400);
+    expect(await keyNames()).toEqual(before);
+  });
+
+  // inferred: the 400 names the field, as the domain's INVALID_INPUT does.
+  test('R21 that 400 names name', async () => {
+    const res = await post(`x${String.fromCodePoint(0)}`);
+    const body = (await res.json()) as { error?: string; field?: string };
+    expect({ status: res.status, field: body.field }).toEqual({ status: 400, field: 'name' });
+  });
 });

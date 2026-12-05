@@ -43,8 +43,7 @@ test('R20 a resolve that never settles is refused within the 10 s deadline; noth
 const kindOf = (p: Promise<unknown>) =>
   p.then(
     () => 'resolved',
-    (e: unknown) =>
-      `${(e as object)?.constructor?.name}:${String((e as { kind?: unknown })?.kind)}`
+    (e: unknown) => `${(e as object)?.constructor?.name}:${String((e as { kind?: unknown })?.kind)}`
   );
 
 // inferred: an unparseable Location is a remote failure (UPSTREAM_ERROR), so it rejects as the same
@@ -58,6 +57,20 @@ test('R20 a redirect whose Location is unparseable ("https://[") fails after one
   expect(await kindOf(safeFetch('https://files.example/to-unparseable'))).toBe(remote);
   expect(net.requests.map((r) => r.path)).toEqual(['/to-unparseable']);
   expect(net.connects).toHaveLength(1);
+});
+
+// plan-w3.md, Safe fetch: a redirect to a non-https URL is UPSTREAM_ERROR (rejects as a remote failure);
+// a redirect to a private address stays INVALID_INPUT (rejects as a refused URL).
+test('R20 a redirect to http fails as the remote failing; a redirect to a private address as refused', async () => {
+  net.dns['private.example'] = ['192.168.0.5'];
+  const remote = await kindOf(safeFetch('https://files.example/missing'));
+  const refused = await kindOf(safeFetch('http://files.example/photo.png'));
+  expect(remote).not.toBe(refused);
+  expect({
+    toHttp: await kindOf(safeFetch('https://files.example/to-http')),
+    toPrivate: await kindOf(safeFetch('https://files.example/to-private')),
+    toLoopback: await kindOf(safeFetch('https://files.example/to-loopback-literal')),
+  }).toEqual({ toHttp: remote, toPrivate: refused, toLoopback: refused });
 });
 
 const COMPATIBLE: Array<[string, string]> = [

@@ -49,7 +49,48 @@ export const WRITE_TOOLS = [
 export const ALL_TOOLS = [...READ_TOOLS, ...WRITE_TOOLS, 'analyze_photo'] as const;
 export type ToolName = (typeof ALL_TOOLS)[number];
 
-export type KeyScope = 'read' | 'write' | 'read_write';
+/** CONTRACT, Tools: the four annotations of each tool. */
+export type Annotations = {
+  readOnlyHint: boolean;
+  destructiveHint: boolean;
+  idempotentHint: boolean;
+  openWorldHint: boolean;
+};
+const READ_ANN: Annotations = {
+  readOnlyHint: true,
+  destructiveHint: false,
+  idempotentHint: true,
+  openWorldHint: false,
+};
+const CREATE_ANN: Annotations = {
+  readOnlyHint: false,
+  destructiveHint: false,
+  idempotentHint: false,
+  openWorldHint: false,
+};
+const FETCH_ANN: Annotations = { ...CREATE_ANN, openWorldHint: true };
+const DESTRUCTIVE_ANN: Annotations = { ...CREATE_ANN, destructiveHint: true };
+export const ANNOTATIONS: Record<ToolName, Annotations> = {
+  search_items: READ_ANN,
+  get_item: READ_ANN,
+  list_places: READ_ANN,
+  get_place: READ_ANN,
+  get_history: READ_ANN,
+  inventory_summary: READ_ANN,
+  create_place: CREATE_ANN,
+  add_items: CREATE_ANN,
+  attach_file: FETCH_ANN,
+  analyze_photo: FETCH_ANN,
+  update_place: DESTRUCTIVE_ANN,
+  update_item: DESTRUCTIVE_ANN,
+  move_items: DESTRUCTIVE_ANN,
+  set_item_state: DESTRUCTIVE_ANN,
+  delete_item: DESTRUCTIVE_ANN,
+  delete_place: DESTRUCTIVE_ANN,
+  undo_change: DESTRUCTIVE_ANN,
+};
+
+export type KeyScope ='read' | 'write' | 'read_write';
 export type ApiKey = { id: string; key: string; name: string; scope: KeyScope };
 
 /** Creates an API key for the signed-in session's user (docs/ARCHITECTURE.md, Web routes). */

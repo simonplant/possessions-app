@@ -1,59 +1,8 @@
 import { Session } from '../../support/client';
-import { ALL_TOOLS, Agent } from '../../support/mcp';
+import { ALL_TOOLS, ANNOTATIONS, Agent } from '../../support/mcp';
 
 // CONTRACT "Tools" (R6–R8): every tool has a title, an input schema, an outputSchema and all four
 // annotations set explicitly per the table; tools are listed in a fixed order regardless of scopes.
-
-type Ann = {
-  readOnlyHint: boolean;
-  destructiveHint: boolean;
-  idempotentHint: boolean;
-  openWorldHint: boolean;
-};
-const READ: Ann = {
-  readOnlyHint: true,
-  destructiveHint: false,
-  idempotentHint: true,
-  openWorldHint: false,
-};
-const CREATE: Ann = {
-  readOnlyHint: false,
-  destructiveHint: false,
-  idempotentHint: false,
-  openWorldHint: false,
-};
-const FETCH: Ann = {
-  readOnlyHint: false,
-  destructiveHint: false,
-  idempotentHint: false,
-  openWorldHint: true,
-};
-const DESTRUCTIVE: Ann = {
-  readOnlyHint: false,
-  destructiveHint: true,
-  idempotentHint: false,
-  openWorldHint: false,
-};
-
-const ANNOTATIONS: Record<(typeof ALL_TOOLS)[number], Ann> = {
-  search_items: READ,
-  get_item: READ,
-  list_places: READ,
-  get_place: READ,
-  get_history: READ,
-  inventory_summary: READ,
-  create_place: CREATE,
-  add_items: CREATE,
-  attach_file: FETCH,
-  analyze_photo: FETCH,
-  update_place: DESTRUCTIVE,
-  update_item: DESTRUCTIVE,
-  move_items: DESTRUCTIVE,
-  set_item_state: DESTRUCTIVE,
-  delete_item: DESTRUCTIVE,
-  delete_place: DESTRUCTIVE,
-  undo_change: DESTRUCTIVE,
-};
 
 let owner: Session;
 let agent: Agent;

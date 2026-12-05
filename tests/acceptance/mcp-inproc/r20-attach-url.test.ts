@@ -22,8 +22,10 @@ const lookupVia = async (hostname: string, opts: unknown) => {
 
 beforeAll(async () => {
   net = await startFakeNetwork();
-  jest.spyOn(dns.promises, 'lookup').mockImplementation(((h: string, o?: unknown) =>
-    lookupVia(h, o)) as unknown as typeof dns.promises.lookup);
+  jest
+    .spyOn(dns.promises, 'lookup')
+    .mockImplementation(((h: string, o?: unknown) =>
+      lookupVia(h, o)) as unknown as typeof dns.promises.lookup);
   jest.spyOn(dns, 'lookup').mockImplementation(((h: string, o: unknown, cb?: LookupCb) => {
     const done = (typeof o === 'function' ? o : cb) as LookupCb;
     lookupVia(h, typeof o === 'function' ? {} : o).then(
@@ -108,6 +110,48 @@ test('R9 R20 a redirect to an unparseable Location ("https://[") → UPSTREAM_ER
   expect(net.requests.map((r) => r.path)).toEqual(['/to-unparseable']);
   expect({ files: await files(), changes: (await allHistory(agent)).length }).toEqual(before);
 });
+
+// plan-w3.md, Safe fetch: a redirect to a non-https URL is UPSTREAM_ERROR; a redirect to a private
+// address stays INVALID_INPUT.
+test('R9 R20 a redirect from https to http → UPSTREAM_ERROR; the http URL never connected; nothing attached', async () => {
+  const before = { files: await files(), changes: (await allHistory(agent)).length };
+  const e = await agent.err('attach_file', {
+    itemId,
+    kind: 'photo',
+    url: 'https://files.example/to-http',
+  });
+  expect({
+    code: e.code,
+    requests: net.requests.map((r) => r.path),
+    connects: net.connects.length,
+  }).toEqual({
+    code: 'UPSTREAM_ERROR',
+    requests: ['/to-http'],
+    connects: 1,
+  });
+  expect({ files: await files(), changes: (await allHistory(agent)).length }).toEqual(before);
+});
+
+test.each([
+  ['a name resolving to 192.168.0.5', '/to-private'],
+  ['the loopback literal 127.0.0.1', '/to-loopback-literal'],
+])(
+  'R9 R20 a redirect to %s → INVALID_INPUT; only the first hop connected; nothing attached',
+  async (_l, path) => {
+    net.dns['private.example'] = ['192.168.0.5'];
+    const before = { files: await files(), changes: (await allHistory(agent)).length };
+    const e = await agent.err('attach_file', {
+      itemId,
+      kind: 'photo',
+      url: `https://files.example${path}`,
+    });
+    expect({ code: e.code, connects: net.connects.map((c) => c.host) }).toEqual({
+      code: 'INVALID_INPUT',
+      connects: ['93.184.216.34'],
+    });
+    expect({ files: await files(), changes: (await allHistory(agent)).length }).toEqual(before);
+  }
+);
 
 test.each([
   ['URL literal', 'https://[::7f00:1]/photo.png'],
