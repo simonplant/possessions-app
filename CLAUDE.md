@@ -1,67 +1,62 @@
 # CLAUDE.md
 
-Possessions: personal inventory app. AI photo capture, search, multi-location tracking.
+Possessions: personal inventory, MCP-first. AI photo capture, search, multi-location tracking. Next.js App Router + Postgres/Drizzle + Claude vision. No deployment target.
 
-## Stack
+## Process
 
-Next.js 16 (App Router), React 19, TypeScript 6, Node 26 · PostgreSQL 18 + Drizzle · Anthropic Claude (vision) · Tailwind 4 + shadcn/ui · Sentry.
+Follow `docs/SDLC.md`: size the change first; large changes run its lifecycle with artifacts in `intent/<topic>/` and requirements (R1…) in `docs/CONTRACT.md`. Current build mandate and status: `docs/PLAN.md`. Bootstrap section only when setting up a repo.
 
-No deployment target. CI (`.github/workflows/ci.yml`) runs type-check, lint, tests and build on PRs to `main`.
+- `tests/` is writable only in a `TEST_AUTHOR=1 claude` session (hook). CI rejects `tests/` changes unless the branch ends `-tests` or the PR has label `tests-change-approved`.
+- Branches `feat/` `fix/` `chore/` (test branches `<topic>-tests`); conventional commits. Never merge your own PR.
+- Testing standard: `docs/SDLC.md`; stack: `docs/TESTING.md`. A correct test that fails is a finding: edit neither test nor code (unless that fix is the task); move it unedited to `tests/known_bugs/`, add a `KNOWN_BUGS.md` row, report it. Simon rules.
 
 ## Commands
 
 ```bash
-npm run docker:up && npm run db:migrate   # Postgres on 127.0.0.1, migrations in src/db/migrations applied
+npm run docker:up && npm run db:migrate   # Postgres on 127.0.0.1
 npm run dev                               # localhost:3000; GET /api/health → database "healthy"
-npm run db:studio                         # DB viewer, localhost:4983
-npm run type-check && npm run lint && npm test && npm run build
-npm run mcp:server                        # MCP over stdio, POSSESSIONS_API_KEY; HTTP is /api/mcp (docs/MCP_INTEGRATION.md)
+npm run db:generate                       # migration from schema change → src/db/migrations
+npm run test:mutation -- --mutate <file>  # Stryker per module; only equivalent mutants survive
+npm run mcp:server                        # MCP over stdio, POSSESSIONS_API_KEY; HTTP is /api/mcp
 ```
 
-`.env.local` from `.env.example`. Required: `DATABASE_URL`, `AUTH_SECRET` (≥32 chars), `ANTHROPIC_API_KEY`.
+`.env.local` from `.env.example`: `DATABASE_URL`, `AUTH_SECRET` (≥32 chars), `ANTHROPIC_API_KEY`.
 
 ## Layout
 
-| Path                   | Contents                                                                                                          |
-| ---------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `src/app/(app)/`       | UI pages                                                                                                          |
-| `src/app/api/`         | API routes                                                                                                        |
-| `src/domain/`          | Inventory reads, search and writes; every write is one change in `changes`, undoable                              |
-| `src/services/`        | Vision, categorization, export, accounts, via `ServiceFactory.getInstance()`                                      |
-| `src/db/schema/`       | Drizzle schema                                                                                                    |
-| `src/lib/ai-models.ts` | Claude model IDs; the only place model strings live                                                               |
-| `src/mcp/`             | MCP tools over `@/domain` with an agent actor; served by `/api/mcp` and `src/mcp/stdio.ts`                        |
-| `src/services/oauth/`  | OAuth server for remote connectors; routes in `src/app/.well-known`, `src/app/api/oauth`, `src/app/oauth/consent` |
-| `src/lib/test-utils/`  | Test UUIDs, request factories, Claude/session/service mocks                                                       |
-| `backlog/`             | `backlog.json` features, `bugs.json`, `DEFINITIONS.md`                                                            |
+| Path                   | Contents                                                                         |
+| ---------------------- | -------------------------------------------------------------------------------- |
+| `src/domain/`          | Inventory reads, search, writes; every write is one undoable change in `changes` |
+| `src/mcp/`             | MCP tools over `@/domain` with an agent actor; `/api/mcp` and `stdio.ts`         |
+| `src/services/`        | Vision, categorization, export, accounts, API keys, OAuth server                 |
+| `src/app/`             | `(app)/` pages, `api/` routes, `.well-known` + `oauth/consent` for connectors    |
+| `src/db/schema/`       | Drizzle schema                                                                   |
+| `src/lib/ai-models.ts` | Only place Claude model IDs live                                                 |
+| `tests/`               | `acceptance` `property` `golden` `known_bugs`; fakes in `support/`               |
 
-Data hierarchy: User → Location → Area → Container → Item; deletes are soft (`deletedAt`); `changes` + `change_rows` record every write.
-Item states: `ACTIVE LOANED SOLD DONATED DISPOSED UNKNOWN`.
+User → Location → Area → Container → Item. Soft deletes (`deletedAt`). Item states `ACTIVE LOANED SOLD DONATED DISPOSED UNKNOWN`.
 
 ## Conventions
 
-- **API handlers**: `withAuth(handler)`; `withAuthAndRateLimit(config, handler)` applies the in-memory rate limiter (`src/lib/rate-limit.ts`) before auth. `verifyOwnership()` returns 404 for missing or unauthorized. `withAuth` maps a thrown `DomainError` to 400/404/409 `{ error, code, field? }`.
-- **Responses**: `{ data }`, `{ data, meta }`, `{ success: true }`; errors `{ error, code? }`.
-- **Inventory writes**: only through `@/domain` with an actor (`webActor(userId)` in routes); never write inventory tables directly. Domain time comes from `now()` in `src/lib/clock.ts`.
-- **Errors**: `logError` / `logWarning` / `logCritical` from `@/lib/error-logger`; no bare `console.error`.
-- **UI**: shadcn/ui in `src/components/ui/`; theme tokens (`bg-background`, `text-muted-foreground`); Lucide icons.
-- **Git**: branches `feat/` `fix/` `chore/`; conventional commit prefixes.
-- No backwards-compatibility layers or legacy shims unless asked.
+- Inventory writes only through `@/domain` with an actor (`webActor(userId)` in routes); time from `now()` in `src/lib/clock.ts`.
+- Routes: `withAuth(handler)` or `withAuthAndRateLimit(config, handler)`; `verifyOwnership()` → 404 for missing or foreign; thrown `DomainError` → 400/404/409 `{ error, code, field? }`.
+- Responses `{ data }`, `{ data, meta }`, `{ success: true }`; errors `{ error, code? }`.
+- Errors via `logError` / `logWarning` / `logCritical` (`@/lib/error-logger`), never `console.error`.
+- Services via `ServiceFactory.getInstance()`. UI: shadcn/ui, theme tokens, Lucide.
+- No compatibility shims unless asked.
+
+## Gotchas
+
+- Next.js here postdates training data: read `node_modules/next/dist/docs/` before Next-specific code. `next dev` rewrites `AGENTS.md`; commit it as-is.
+- Invalid/missing `DATABASE_URL` → `db` points at a dummy build URL; queries fail. `next build` needs `SKIP_ENV_VALIDATION=true` without full env.
+- DB client uses `prepare: false` (PgBouncer).
+- Claude calls send `thinking: { type: 'between_tools' }`, so `max_tokens` covers output only.
 
 ## Verifying your work
 
 - One file: `npx jest path/to/file.test.ts` (healthy: "Tests: N passed")
-- Unit suite: `npm test` (all pass; never skip, `.only` or delete a failing test)
-- Real path: `npm run docker:up && npm run test:e2e` (builds, then runs `tests/acceptance` against `next start` + `possessions_test` + the fake Claude API)
-- Types and lint: `npm run type-check && npm run lint` (0 errors)
-- `scripts/check-tests.sh` ("tests not weakened")
+- Unit: `npm test` (all pass; never skip, `.only` or delete a test)
+- Real path: `npm run docker:up && npm run test:e2e` (`test:db`, build, then `tests/acceptance` against `next start` + `possessions_test` + fake Claude API)
+- `npm run type-check && npm run lint` (0 errors); `scripts/check-tests.sh` ("tests not weakened")
 
-Run them before reporting a task done and paste the output, or use the `verify` skill. If a test fails, fix the code, not the test; a test you believe is wrong goes in KNOWN_BUGS.md. Only a session started as `TEST_AUTHOR=1 claude` may write `tests/`. Standard: `docs/TESTING.md`. Process: `docs/NEW-REPO-PLAYBOOK.md`.
-
-## Gotchas
-
-- `src/db/client.ts` returns a no-op mock when `DATABASE_URL` is unset (build time); queries silently do nothing.
-- `next build` needs `SKIP_ENV_VALIDATION=true` without a full env.
-- DB client uses `prepare: false` (PgBouncer transaction pooling).
-- Claude calls send `thinking: { type: 'between_tools' }` so `max_tokens` covers output only.
-- `next dev` regenerates `AGENTS.md`; commit it as-is.
+Run before reporting done and paste the output, or use the `verify` skill. Stop hook blocks a red type-check/unit suite. Before a PR: `verifier` then `/code-review` + `reviewer` subagent.
