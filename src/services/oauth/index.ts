@@ -88,6 +88,8 @@ export class OAuthService {
     const line = { client: '-', grant: '-', grant_type: '-', outcome: 'issued' };
     try {
       if (repeated(form)) throw new OAuthError('invalid_request', 'a parameter is repeated');
+      if ([...form.values()].some((v) => v.includes('\0')))
+        throw new OAuthError('invalid_request', 'a parameter contains a NUL character');
       const grantType = required(form, 'grant_type');
       if (!GRANT_TYPES.includes(grantType)) {
         throw new OAuthError(

@@ -69,6 +69,8 @@ export async function authorizeRequest(
   fetch: SafeFetch,
   q: URLSearchParams
 ): Promise<AuthorizeOutcome> {
+  if ([...q.values()].some((v) => v.includes('\0')))
+    return { kind: 'page', message: 'The request contains a NUL character.' };
   const clientIds = q.getAll('client_id');
   const redirects = q.getAll('redirect_uri');
   if (clientIds.length !== 1)

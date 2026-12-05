@@ -293,9 +293,13 @@ Claude Code (`claude mcp add --transport http possessions <url>/api/mcp`, then `
 - **CSP on the consent page.** The per-page `form-action` is what lets the post-consent redirect leave the origin in
   Chrome; fetch-based tests check the header, only the client checks prove the browser behaviour.
 - **ChatGPT CIMD.** It works only if ChatGPT picks `none` from the intersection as documented; DCR is its fallback.
-- **Open registration.** DCR is unauthenticated; the per-IP limit bounds it and rows are small. Claude registers one
-  client per connection.
-- **Shared egress.** Per-IP limits key on `x-forwarded-for` (PLAN risk) and Claude's users share one range.
+- **Open registration.** DCR is unauthenticated; the per-IP limit, a 16 KB body, 2048-character redirect URIs and
+  pruning of DCR clients unused after a day bound it. Claude registers one client per connection.
+- **Error redirects to registered URIs.** A malformed request from a self-registered client redirects to that
+  client's own registered URI (RFC 6749 §4.1.2.1), so the app's origin can bounce a visitor to an attacker's
+  site. The tests require the redirect; R12 decides.
+- **Shared egress.** Per-IP limits key on the first `x-forwarded-for` entry, which a client sets unless the hosting
+  proxy overwrites it (W7 sets that); Claude's users share one range.
 - **One pending flow per browser.** A second authorization in the same browser invalidates the first's csrf.
 - **Next `.well-known` routing.** App Router serves dot-folders; the R11 e2e test fails first if it does not.
 

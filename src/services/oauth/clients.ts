@@ -10,6 +10,7 @@ import { isRegistrableRedirectUri } from './redirect';
 
 const NAME_MAX = 100;
 const MAX_REDIRECT_URIS = 10;
+const URI_MAX = 2048;
 const GRANT_TYPES = ['authorization_code', 'refresh_token'];
 
 /** The CIMD fetch (draft-ietf-oauth-client-id-metadata-document): no redirects, about 5 KB, JSON. */
@@ -38,7 +39,10 @@ const isObject = (v: unknown): v is Record<string, unknown> =>
 /** 1–10 registrable URIs, or null. */
 function redirectUrisOf(value: unknown): string[] | null {
   if (!Array.isArray(value) || value.length < 1 || value.length > MAX_REDIRECT_URIS) return null;
-  if (!value.every((u) => typeof u === 'string' && isRegistrableRedirectUri(u))) return null;
+  if (!value.every(
+      (u) =>
+        typeof u === 'string' && u.length <= URI_MAX && !u.includes('\0') && isRegistrableRedirectUri(u)
+    )) return null;
   return value as string[];
 }
 
@@ -106,6 +110,7 @@ export function isValidCimdUrl(clientId: string): boolean {
   const slash = rest.indexOf('/');
   if (slash < 0) return false;
   if (rest.slice(0, slash).includes('@')) return false;
+  if (rest.slice(0, slash).includes('?')) return false;
   const path = rest.slice(slash).split('?')[0];
   if (path === '/') return false;
   return path.split('/').every((seg) => !['.', '..'].includes(seg.replace(/%2e/gi, '.')));

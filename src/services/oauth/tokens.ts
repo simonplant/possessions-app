@@ -1,4 +1,4 @@
-import { and, asc, eq, exists, gt, isNull, lt } from 'drizzle-orm';
+import { and, asc, eq, exists, gt, isNull, lt, notExists } from 'drizzle-orm';
 import type { Database } from '@/db/client';
 import {
   oauthAccessTokens,
@@ -278,4 +278,22 @@ export async function prune(db: Database): Promise<void> {
   await db.delete(oauthCodes).where(lt(oauthCodes.expiresAt, at));
   await db.delete(oauthAccessTokens).where(lt(oauthAccessTokens.expiresAt, at));
   await db.delete(oauthRefreshTokens).where(lt(oauthRefreshTokens.expiresAt, at));
+  // A DCR client never authorized within a day is abandoned.
+  await db
+    .delete(oauthClients)
+    .where(
+      and(
+        eq(oauthClients.kind, 'dcr'),
+        lt(oauthClients.createdAt, new Date(at.getTime() - 86_400_000)),
+        notExists(
+          db.select().from(oauthGrants).where(eq(oauthGrants.clientId, oauthClients.clientId))
+        ),
+        notExists(
+          db
+            .select()
+            .from(oauthAuthorizationRequests)
+            .where(eq(oauthAuthorizationRequests.clientId, oauthClients.clientId))
+        )
+      )
+    );
 }
