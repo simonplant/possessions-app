@@ -11,23 +11,19 @@ import type { Change, Item, ItemFile, Place, PlaceTree } from '@/domain/types';
 export const NAME_MAX = 255;
 export const TEXT_MAX = 2000;
 
-const isStripped = (cp: number) =>
-  (cp <= 0x1f && cp !== 0x09 && cp !== 0x0a) ||
-  (cp >= 0x80 && cp <= 0x9f) ||
-  cp === 0x061c ||
-  cp === 0x200e ||
-  cp === 0x200f ||
-  (cp >= 0x202a && cp <= 0x202e) ||
-  (cp >= 0x2066 && cp <= 0x2069);
+/** Control (DEL included), format, private-use, unassigned, U+2028 (Zl), U+2029 (Zp). */
+const STRIPPED = /[\p{Cc}\p{Cf}\p{Co}\p{Cn}\p{Zl}\p{Zp}]/u;
+/** Kept although in STRIPPED: \n, \t and U+200D (the joiner inside emoji sequences). */
+const KEPT = new Set(['\n', '\t', String.fromCodePoint(0x200d)]);
 
 /**
- * R21: drops C0/C1 controls except \n and \t, and bidi/direction marks; then keeps at most `max`
- * UTF-16 code units without splitting a surrogate pair.
+ * R21: drops STRIPPED but KEPT characters, then keeps at most `max` UTF-16 code units without
+ * splitting a surrogate pair.
  */
 export function cleanText(text: string, max: number): string {
   let out = '';
   for (const ch of text) {
-    if (isStripped(ch.codePointAt(0) as number)) continue;
+    if (STRIPPED.test(ch) && !KEPT.has(ch)) continue;
     if (out.length + ch.length > max) break;
     out += ch;
   }

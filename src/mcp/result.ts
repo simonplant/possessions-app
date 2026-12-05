@@ -3,6 +3,7 @@ import type { z } from 'zod';
 import { DomainError } from '@/domain/errors';
 import { logError } from '@/lib/error-logger';
 import { FetchRefused } from '@/lib/safe-fetch';
+import { TEXT_MAX, cleanText } from './present';
 
 /** R9 error codes. */
 export const ERROR_CODES = [
@@ -53,11 +54,12 @@ export function ok(structured: Record<string, unknown>, text: string): CallToolR
   return { structuredContent: structured, content: [{ type: 'text', text }] };
 }
 
+/** Messages and fields may quote agent input (an unknown key), so both are cleaned (R21). */
 export function fail(e: ToolError): CallToolResult {
-  const out: ErrorOut = { code: e.code, message: e.message };
-  if (e.field !== undefined) out.field = e.field;
+  const out: ErrorOut = { code: e.code, message: cleanText(e.message, TEXT_MAX) };
+  if (e.field !== undefined) out.field = cleanText(e.field, TEXT_MAX);
   if (e.extra.retryAfterSeconds !== undefined) out.retryAfterSeconds = e.extra.retryAfterSeconds;
-  const text = `${e.code}: ${e.message}${e.field !== undefined ? ` (field: ${e.field})` : ''}`;
+  const text = `${e.code}: ${out.message}${out.field !== undefined ? ` (field: ${out.field})` : ''}`;
   const result: CallToolResult = {
     isError: true,
     structuredContent: out,
