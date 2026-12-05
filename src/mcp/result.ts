@@ -69,7 +69,7 @@ export function fail(e: ToolError): CallToolResult {
   return result;
 }
 
-/** The object schema reached by `path` through objects, arrays and wrappers; null if none. */
+/** The object shape reached by `path` through objects, arrays and optional/nullable/default; null if none. */
 function objectAt(schema: z.ZodType, path: PropertyKey[]): Record<string, z.ZodType> | null {
   let node = schema;
   let i = 0;
@@ -79,12 +79,11 @@ function objectAt(schema: z.ZodType, path: PropertyKey[]): Record<string, z.ZodT
       shape?: Record<string, z.ZodType>;
       element?: z.ZodType;
       innerType?: z.ZodType;
-      in?: z.ZodType;
     };
     if (def.innerType) node = def.innerType;
-    else if (def.type === 'pipe' && def.in) node = def.in;
     else if (i === path.length) return def.shape ?? null;
-    else if (def.shape && String(path[i]) in def.shape) node = def.shape[String(path[i++])];
+    else if (def.shape && Object.hasOwn(def.shape, String(path[i])))
+      node = def.shape[String(path[i++])];
     else if (def.element) [node, i] = [def.element, i + 1];
     else return null;
   }
