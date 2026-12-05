@@ -176,7 +176,10 @@ export function createSafeFetch(deps: SafeFetchDeps): SafeFetch {
       } catch {
         throw new FetchRefused('failed', 'the server redirected to an unparseable Location');
       }
-      url = parseHttps(next.toString());
+      if (next.protocol !== 'https:') {
+        throw new FetchRefused('failed', 'the server redirected to a non-https URL');
+      }
+      url = next;
     }
   };
 }
