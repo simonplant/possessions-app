@@ -22,17 +22,18 @@ npm run mcp:server                        # MCP over stdio, POSSESSIONS_API_KEY;
 
 ## Layout
 
-| Path                   | Contents                                                                                               |
-| ---------------------- | ------------------------------------------------------------------------------------------------------ |
-| `src/app/(app)/`       | UI pages                                                                                               |
-| `src/app/api/`         | API routes                                                                                             |
-| `src/domain/`          | Inventory reads, search and writes; every write is one change in `changes`, undoable                   |
-| `src/services/`        | Vision, categorization, export, accounts, via `ServiceFactory.getInstance()`                           |
-| `src/db/schema/`       | Drizzle schema                                                                                         |
-| `src/lib/ai-models.ts` | Claude model IDs; the only place model strings live                                                    |
-| `src/mcp/`             | MCP tools over `@/domain` with an agent actor; served by `/api/mcp` and `src/mcp/stdio.ts`             |
-| `src/lib/test-utils/`  | Test UUIDs, request factories, Claude/session/service mocks                                            |
-| `backlog/`             | `backlog.json` features, `bugs.json`, `DEFINITIONS.md`                                                 |
+| Path                   | Contents                                                                                                          |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `src/app/(app)/`       | UI pages                                                                                                          |
+| `src/app/api/`         | API routes                                                                                                        |
+| `src/domain/`          | Inventory reads, search and writes; every write is one change in `changes`, undoable                              |
+| `src/services/`        | Vision, categorization, export, accounts, via `ServiceFactory.getInstance()`                                      |
+| `src/db/schema/`       | Drizzle schema                                                                                                    |
+| `src/lib/ai-models.ts` | Claude model IDs; the only place model strings live                                                               |
+| `src/mcp/`             | MCP tools over `@/domain` with an agent actor; served by `/api/mcp` and `src/mcp/stdio.ts`                        |
+| `src/services/oauth/`  | OAuth server for remote connectors; routes in `src/app/.well-known`, `src/app/api/oauth`, `src/app/oauth/consent` |
+| `src/lib/test-utils/`  | Test UUIDs, request factories, Claude/session/service mocks                                                       |
+| `backlog/`             | `backlog.json` features, `bugs.json`, `DEFINITIONS.md`                                                            |
 
 Data hierarchy: User → Location → Area → Container → Item; deletes are soft (`deletedAt`); `changes` + `change_rows` record every write.
 Item states: `ACTIVE LOANED SOLD DONATED DISPOSED UNKNOWN`.

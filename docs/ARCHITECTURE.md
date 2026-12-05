@@ -9,7 +9,8 @@ C4Container
     title Possessions - containers
 
     Person(user, "User", "Web browser")
-    System_Ext(mcp, "MCP client", "Claude Desktop etc.")
+    System_Ext(mcp, "MCP client", "Claude, ChatGPT, Claude Code etc.")
+    System_Ext(cimd, "Client metadata host", "Serves a Client ID Metadata Document")
 
     System_Boundary(app, "Possessions") {
         Container(web, "Web app", "Next.js 16, React 19", "UI pages and API routes")
@@ -22,7 +23,9 @@ C4Container
     System_Ext(sentry, "Sentry", "Error reporting")
 
     Rel(user, web, "HTTPS")
-    Rel(mcp, web, "MCP over Streamable HTTP, /api/mcp")
+    Rel(mcp, web, "OAuth discovery, DCR, authorize, token; MCP over Streamable HTTP, /api/mcp")
+    Rel(user, web, "Signs in and approves the OAuth consent page")
+    Rel(web, cimd, "Fetches the client's metadata document (safe-fetch, R20)")
     Rel(mcp, mcpserver, "MCP over stdio")
     Rel(web, pg, "SQL")
     Rel(mcpserver, pg, "SQL")
@@ -31,30 +34,32 @@ C4Container
     Rel(web, sentry, "Errors")
 ```
 
-| Container        | Entry point                                                       | Run                                             |
-| ---------------- | ----------------------------------------------------------------- | ----------------------------------------------- |
-| Web app          | `src/app/` (App Router), `src/proxy.ts`, `src/instrumentation.ts` | `npm run dev` (localhost:3000)                  |
-| MCP (HTTP)       | `src/app/api/mcp/route.ts` → `src/mcp/server.ts`                  | part of the web app                             |
-| MCP stdio server | `src/mcp/stdio.ts` → `src/mcp/server.ts`                          | `npm run mcp:server` (see `MCP_INTEGRATION.md`) |
-| PostgreSQL       | `docker-compose.yml` (`127.0.0.1:5432`)                           | `npm run docker:up && npm run db:migrate`       |
+| Container        | Entry point                                                                                   | Run                                             |
+| ---------------- | --------------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| Web app          | `src/app/` (App Router), `src/proxy.ts`, `src/instrumentation.ts`                             | `npm run dev` (localhost:3000)                  |
+| MCP (HTTP)       | `src/app/api/mcp/route.ts` → `src/mcp/server.ts`                                              | part of the web app                             |
+| OAuth server     | `src/app/.well-known/`, `src/app/api/oauth/`, `src/app/oauth/consent/` → `src/services/oauth` | part of the web app                             |
+| MCP stdio server | `src/mcp/stdio.ts` → `src/mcp/server.ts`                                                      | `npm run mcp:server` (see `MCP_INTEGRATION.md`) |
+| PostgreSQL       | `docker-compose.yml` (`127.0.0.1:5432`)                                                       | `npm run docker:up && npm run db:migrate`       |
 
 ## Code layout
 
-| Path               | Contents                                                                                       |
-| ------------------ | ---------------------------------------------------------------------------------------------- |
-| `src/app/(app)/`   | Authenticated UI pages                                                                         |
-| `src/app/api/`     | API routes; inventory routes are thin adapters over `src/domain` with the web actor            |
-| `src/domain/`      | Inventory reads, search and writes; the only code that writes inventory tables                 |
-| `src/services/`    | Vision, categorization, export, account deletion, API keys, OAuth (`ServiceFactory`)           |
-| `src/db/`          | `client.ts` (postgres-js, `prepare: false`), `schema/`, `migrations/`                          |
-| `src/lib/api/`     | `withAuth`, `withAuthAndRateLimit`, ownership checks, `ApiError`, `DomainError` → HTTP mapping |
-| `src/lib/storage/` | `local` (default `data/uploads`, outside `public/`) or `gcs`                                   |
-| `src/mcp/`         | MCP server: seventeen tools over `src/domain`, auth, scopes, presenter (`MCP_INTEGRATION.md`)  |
-| `src/lib/`         | `safe-fetch.ts` (R20 URL fetches), `pg-rate-limit.ts` (per-principal limit in `rate_limits`)   |
+| Path                  | Contents                                                                                               |
+| --------------------- | ------------------------------------------------------------------------------------------------------ |
+| `src/app/(app)/`      | Authenticated UI pages                                                                                 |
+| `src/app/api/`        | API routes; inventory routes are thin adapters over `src/domain` with the web actor                    |
+| `src/domain/`         | Inventory reads, search and writes; the only code that writes inventory tables                         |
+| `src/services/`       | Vision, categorization, export, account deletion, API keys, OAuth (`ServiceFactory`)                   |
+| `src/db/`             | `client.ts` (postgres-js, `prepare: false`), `schema/`, `migrations/`                                  |
+| `src/lib/api/`        | `withAuth`, `withAuthAndRateLimit`, ownership checks, `ApiError`, `DomainError` → HTTP mapping         |
+| `src/lib/storage/`    | `local` (default `data/uploads`, outside `public/`) or `gcs`                                           |
+| `src/mcp/`            | MCP server: seventeen tools over `src/domain`, auth, scopes, presenter (`MCP_INTEGRATION.md`)          |
+| `src/services/oauth/` | Authorization server: metadata, DCR and CIMD clients, authorize and consent, tokens, revocation        |
+| `src/lib/`            | `safe-fetch.ts` (R20 URL fetches), `pg-rate-limit.ts` (per-principal limit in `rate_limits`), `csp.ts` |
 
 ## Request path
 
-1. `src/proxy.ts` redirects unauthenticated page requests to sign-in and applies a coarse in-memory rate limit (not to `/api/mcp`, which counts per principal in Postgres).
+1. `src/proxy.ts` redirects unauthenticated page requests to sign-in (keeping the query in `callbackUrl`) and applies a coarse in-memory rate limit: `/api/oauth/*` per IP (`RATE_LIMIT_OAUTH_LIMIT`, default 60/min), other API routes per user; not `/api/mcp`, which counts per principal in Postgres. `/.well-known/*` is public. It sets the consent page's CSP, whose `form-action` names the pending request's redirect origin; `next.config.ts` sends the global CSP everywhere else.
 2. Route handlers wrap in `withAuth(handler)` or `withAuthAndRateLimit(config, handler)` (`src/lib/rate-limit.ts`, in-memory, single process). A thrown `DomainError` becomes 400 `INVALID_INPUT`, 404 `NOT_FOUND` or 409 `CONFLICT` with `{ error, code, field? }`.
 3. Handlers return the standard envelope:
 
@@ -69,24 +74,45 @@ C4Container
 
 The web app's JSON routes; agents use MCP instead. Writes return `{ data, meta: { changeId } }`.
 
-| Route                                      | Body or query                                                                 | Returns                             |
-| ------------------------------------------ | ----------------------------------------------------------------------------- | ----------------------------------- |
-| `POST /api/locations`                      | `{ name, description?, address? }`                                            | 201 `Place`                         |
-| `POST /api/locations/[id]/areas`           | `{ name, description? }`                                                      | 201 `Place`                         |
-| `POST /api/containers`                     | `{ name, areaId, description?, label? }`                                      | 201 `Place`                         |
-| `POST /api/items`                          | `NewItem` (`name`, `placeId?`, `state?`, item fields)                         | 201 `Item`                          |
-| `GET` / `PATCH` / `DELETE /api/items/[id]` | `ItemFields` on `PATCH`                                                       | `Item`                              |
-| `GET /api/items/[id]/documents`            |                                                                               | `ItemFile[]`                        |
-| `POST /api/items/[id]/documents`           | multipart `file`, `kind`                                                      | 201 `ItemFile`; 413 over 10 MB      |
-| `GET /api/files/[id]`                      |                                                                               | the bytes, owner only               |
-| `POST /api/items/bulk`                     | `{ action: delete\|updateState\|moveToArea\|assignCategory, itemIds, data? }` | `{ deleted\|updated, changeIds }`   |
-| `GET /api/changes`                         | `itemId?`, `placeId?`, `since?`, `cursor?`, `limit?`                          | `Change[]`, `meta.nextCursor`       |
-| `POST /api/changes/[id]/undo`              |                                                                               | `{ changeId }`                      |
-| `POST /api/api-keys`                       | `{ name, scope?: read\|write\|read_write, expiresInDays?: 1–365 }`            | 201 `{ id, key, scope, expiresAt }` |
-| `GET /api/api-keys`                        |                                                                               | `{ id, name, scope, isActive }[]`   |
-| `DELETE /api/api-keys/[id]`                |                                                                               | `{ deleted: true }` (revokes)       |
+| Route                                      | Body or query                                                                 | Returns                                                         |
+| ------------------------------------------ | ----------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| `POST /api/locations`                      | `{ name, description?, address? }`                                            | 201 `Place`                                                     |
+| `POST /api/locations/[id]/areas`           | `{ name, description? }`                                                      | 201 `Place`                                                     |
+| `POST /api/containers`                     | `{ name, areaId, description?, label? }`                                      | 201 `Place`                                                     |
+| `POST /api/items`                          | `NewItem` (`name`, `placeId?`, `state?`, item fields)                         | 201 `Item`                                                      |
+| `GET` / `PATCH` / `DELETE /api/items/[id]` | `ItemFields` on `PATCH`                                                       | `Item`                                                          |
+| `GET /api/items/[id]/documents`            |                                                                               | `ItemFile[]`                                                    |
+| `POST /api/items/[id]/documents`           | multipart `file`, `kind`                                                      | 201 `ItemFile`; 413 over 10 MB                                  |
+| `GET /api/files/[id]`                      |                                                                               | the bytes, owner only                                           |
+| `POST /api/items/bulk`                     | `{ action: delete\|updateState\|moveToArea\|assignCategory, itemIds, data? }` | `{ deleted\|updated, changeIds }`                               |
+| `GET /api/changes`                         | `itemId?`, `placeId?`, `since?`, `cursor?`, `limit?`                          | `Change[]`, `meta.nextCursor`                                   |
+| `POST /api/changes/[id]/undo`              |                                                                               | `{ changeId }`                                                  |
+| `POST /api/api-keys`                       | `{ name, scope?: read\|write\|read_write, expiresInDays?: 1–365 }`            | 201 `{ id, key, scope, expiresAt }`                             |
+| `GET /api/api-keys`                        |                                                                               | `{ id, name, scope, isActive }[]`                               |
+| `DELETE /api/api-keys/[id]`                |                                                                               | `{ deleted: true }` (revokes)                                   |
+| `GET /api/oauth/grants`                    |                                                                               | `{ id, clientId, clientName, clientKind, scopes, createdAt }[]` |
+| `DELETE /api/oauth/grants/[id]`            |                                                                               | `{ success: true }` (revokes)                                   |
 
 Types are `src/domain/types.ts`.
+
+## OAuth
+
+Possessions is its own authorization server: issuer `APP_URL`, one protected resource `APP_URL/api/mcp`. Every client is public and uses PKCE S256.
+
+| Route                                                 | Does                                                                                                         |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `GET /.well-known/oauth-protected-resource[/api/mcp]` | RFC 9728 document                                                                                            |
+| `GET /.well-known/oauth-authorization-server`         | RFC 8414 document                                                                                            |
+| `POST /api/oauth/register`                            | RFC 7591 DCR; `dcr_` client IDs                                                                              |
+| `GET /api/oauth/authorize`                            | validates, stores a pending request, 302 to `/oauth/consent` with the `__Host-possessions-oauth` csrf cookie |
+| `/oauth/consent`                                      | client name and provenance, redirect host, scopes, loopback warning                                          |
+| `POST /api/oauth/authorize/decision`                  | consumes the request once; 303 to the redirect URI with `code` or `error`, `state`, `iss`                    |
+| `POST /api/oauth/token`                               | code exchange and refresh rotation; reuse of either revokes the grant                                        |
+| `POST /api/oauth/revoke`                              | either token revokes its whole grant                                                                         |
+
+A `client_id` starting `https://` is a Client ID Metadata Document URL, fetched through `safe-fetch` (no redirects, 5 KB, 5 s) and cached in `oauth_clients` for its clamped `max-age`. `/api/mcp` resolves an `oat_` token through `principalFromToken` to the principal `grant:<id>`.
+
+Tables: `oauth_clients`, `oauth_authorization_requests`, `oauth_grants`, `oauth_codes`, `oauth_access_tokens`, `oauth_refresh_tokens`. Codes, tokens, handles and csrf values are stored only as SHA-256 hex. Lifetimes: request 10 min, code 5 min, access token 1 h, refresh token 30 days, rotated on every use.
 
 ## Data model
 
