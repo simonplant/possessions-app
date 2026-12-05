@@ -1,0 +1,178 @@
+import { promises as dns } from 'node:dns';
+import https from 'node:https';
+import tls from 'node:tls';
+import ipaddr from 'ipaddr.js';
+import { MAX_FILE_BYTES } from '@/lib/upload-limits';
+
+/**
+ * R20: fetch a caller-supplied URL without reaching private networks. Every hop: https only;
+ * resolve; refuse unless every address is public unicast; connect to the first checked address
+ * with SNI and certificate verification for the hostname. At most 3 redirects, 10 s in total,
+ * MAX_FILE_BYTES of body. Errors name the reason, never the response body.
+ */
+
+export type ResolvedAddress = { address: string; family: number };
+export type SafeFetchDeps = {
+  resolve: (hostname: string) => Promise<ResolvedAddress[]>;
+  connect: (options: tls.ConnectionOptions) => tls.TLSSocket;
+};
+export type Fetched = { bytes: Uint8Array; contentType: string };
+export type SafeFetch = (url: string) => Promise<Fetched>;
+
+/** `refused`: the URL is not allowed (INVALID_INPUT). `failed`: the remote end failed (UPSTREAM_ERROR). */
+export class FetchRefused extends Error {
+  constructor(
+    readonly kind: 'refused' | 'failed',
+    message: string
+  ) {
+    super(message);
+    this.name = 'FetchRefused';
+  }
+}
+
+export const MAX_REDIRECTS = 3;
+export const TIMEOUT_MS = 10_000;
+const REDIRECTS = new Set([301, 302, 303, 307, 308]);
+
+/** True only for a public unicast address; IPv4-mapped IPv6 is judged as its IPv4 address. */
+export function isPublicAddress(address: string): boolean {
+  if (!ipaddr.isValid(address)) return false;
+  let ip = ipaddr.parse(address);
+  if (ip instanceof ipaddr.IPv6 && ip.isIPv4MappedAddress()) ip = ip.toIPv4Address();
+  return ip.range() === 'unicast';
+}
+
+function parseHttps(raw: string): URL {
+  let url: URL;
+  try {
+    url = new URL(raw);
+  } catch {
+    throw new FetchRefused('refused', 'is not an absolute URL');
+  }
+  if (url.protocol !== 'https:') throw new FetchRefused('refused', 'must use https');
+  return url;
+}
+
+export function createSafeFetch(deps: SafeFetchDeps): SafeFetch {
+  async function addressFor(hostname: string): Promise<string> {
+    const host = hostname.replace(/^\[|\]$/g, '');
+    let addresses: string[];
+    if (ipaddr.isValid(host)) {
+      addresses = [host];
+    } else {
+      try {
+        addresses = (await deps.resolve(host)).map((a) => a.address);
+      } catch {
+        throw new FetchRefused('failed', 'the host name does not resolve');
+      }
+    }
+    if (addresses.length === 0) throw new FetchRefused('failed', 'the host name does not resolve');
+    if (!addresses.every(isPublicAddress)) {
+      throw new FetchRefused('refused', 'resolves to a private, loopback or reserved address');
+    }
+    return addresses[0];
+  }
+
+  type Hop =
+    | { kind: 'redirect'; location: string }
+    | { kind: 'body'; bytes: Uint8Array; contentType: string };
+
+  function get(url: URL, address: string, deadline: number): Promise<Hop> {
+    const hostname = url.hostname.replace(/^\[|\]$/g, '');
+    const port = url.port ? Number(url.port) : 443;
+    return new Promise<Hop>((resolve, reject) => {
+      let settled = false;
+      const finish = (err: FetchRefused | null, hop?: Hop) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        if (err) {
+          req.destroy();
+          reject(err);
+        } else resolve(hop as Hop);
+      };
+      const req = https.request({
+        method: 'GET',
+        host: hostname,
+        port,
+        path: `${url.pathname}${url.search}`,
+        headers: { host: url.host, accept: '*/*', 'user-agent': 'possessions-fetch' },
+        createConnection: () =>
+          deps.connect({
+            host: address,
+            port,
+            servername: ipaddr.isValid(hostname) ? undefined : hostname,
+            rejectUnauthorized: true,
+            ALPNProtocols: ['http/1.1'],
+          }),
+      });
+      const timer = setTimeout(
+        () => finish(new FetchRefused('failed', `no complete answer within ${TIMEOUT_MS / 1000} s`)),
+        Math.max(0, deadline - Date.now())
+      );
+      req.on('error', (e: NodeJS.ErrnoException) =>
+        finish(
+          new FetchRefused(
+            'failed',
+            /CERT|SSL|TLS|altname/i.test(`${e.code ?? ''} ${e.message}`)
+              ? 'the server certificate is not valid for the host'
+              : 'the connection failed'
+          )
+        )
+      );
+      req.on('response', (res) => {
+        const status = res.statusCode ?? 0;
+        if (REDIRECTS.has(status) && typeof res.headers.location === 'string') {
+          res.resume();
+          return finish(null, { kind: 'redirect', location: res.headers.location });
+        }
+        if (status < 200 || status > 299) {
+          res.resume();
+          return finish(new FetchRefused('failed', `the server answered HTTP ${status}`));
+        }
+        if (Number(res.headers['content-length']) > MAX_FILE_BYTES) {
+          return finish(new FetchRefused('refused', `the file is over ${MAX_FILE_BYTES} bytes`));
+        }
+        const chunks: Buffer[] = [];
+        let size = 0;
+        res.on('data', (c: Buffer) => {
+          size += c.length;
+          if (size > MAX_FILE_BYTES) {
+            finish(new FetchRefused('refused', `the file is over ${MAX_FILE_BYTES} bytes`));
+            return;
+          }
+          chunks.push(c);
+        });
+        res.on('end', () =>
+          finish(null, {
+            kind: 'body',
+            bytes: new Uint8Array(Buffer.concat(chunks)),
+            contentType: String(res.headers['content-type'] ?? 'application/octet-stream'),
+          })
+        );
+        res.on('error', () => finish(new FetchRefused('failed', 'the download was interrupted')));
+      });
+      req.end();
+    });
+  }
+
+  return async function safeFetch(raw: string): Promise<Fetched> {
+    const deadline = Date.now() + TIMEOUT_MS;
+    let url = parseHttps(raw);
+    for (let redirects = 0; ; redirects++) {
+      const address = await addressFor(url.hostname);
+      const hop = await get(url, address, deadline);
+      if (hop.kind === 'body') return { bytes: hop.bytes, contentType: hop.contentType };
+      if (redirects >= MAX_REDIRECTS) {
+        throw new FetchRefused('refused', `more than ${MAX_REDIRECTS} redirects`);
+      }
+      url = parseHttps(new URL(hop.location, url).toString());
+    }
+  };
+}
+
+/** The production instance: system DNS (every address), real TLS. */
+export const safeFetch: SafeFetch = createSafeFetch({
+  resolve: (hostname) => dns.lookup(hostname, { all: true, verbatim: true }),
+  connect: (options) => tls.connect(options),
+});
