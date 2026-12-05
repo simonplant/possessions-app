@@ -16,14 +16,16 @@ const createConfig = nextJest({ dir: './' })({
   ],
 });
 
-// `postgres` ships ESM only; transform it so src/db/client loads inside Jest.
+// `postgres` and Auth.js ship ESM only; transform them so src/db/client and the session-checked routes
+// load inside Jest.
+const ESM = 'postgres|next-auth|@auth|jose|oauth4webapi|@panva|preact|preact-render-to-string';
 export default async function dbJestConfig() {
   const config = await createConfig();
   const [nodeModules, ...rest] = config.transformIgnorePatterns;
   config.transformIgnorePatterns = [
     nodeModules === '/node_modules/'
-      ? '/node_modules/(?!postgres/)'
-      : nodeModules.replace('(?!(', '(?!(postgres|'),
+      ? `/node_modules/(?!(${ESM})/)`
+      : nodeModules.replace('(?!(', `(?!(${ESM}|`),
     ...rest,
   ];
   return config;

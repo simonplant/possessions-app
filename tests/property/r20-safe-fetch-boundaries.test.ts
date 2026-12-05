@@ -91,6 +91,40 @@ describe('R20 refused', () => {
     expect(net.connects).toEqual([]);
   });
 
+  // A resolver answer that is not an IP address cannot be range-checked, so it is refused.
+  test.each([['not-an-ip'], ['files.example'], ['']])(
+    'R20 a resolver answer %p that is not an IP address is refused; nothing connects',
+    async (answer) => {
+      net.dns['odd.example'] = [answer];
+      expect(await outcome(safeFetch('https://odd.example/photo.png'))).toMatchObject({
+        refused: true,
+      });
+      expect(net.connects).toEqual([]);
+    }
+  );
+
+  // A host the certificate names: were the answer passed to connect, the fetch would return the PNG.
+  test('R20 a certificate-named host whose resolver answer is not an IP address is refused; nothing connects', async () => {
+    net.dns['files.example'] = ['not-an-ip'];
+    expect(await outcome(safeFetch('https://files.example/photo.png'))).toMatchObject({
+      refused: true,
+    });
+    expect({ connects: net.connects, requests: net.requests }).toEqual({
+      connects: [],
+      requests: [],
+    });
+  });
+
+  // inferred: like a private address among public ones (plan: refuse if any address fails), a non-IP
+  // answer anywhere in the list refuses the URL.
+  test('R20 one non-IP answer among public ones refuses the URL; nothing connects', async () => {
+    net.dns['odd.example'] = [PUBLIC_IP, 'not-an-ip'];
+    expect(await outcome(safeFetch('https://odd.example/photo.png'))).toMatchObject({
+      refused: true,
+    });
+    expect(net.connects).toEqual([]);
+  });
+
   test('R20 a certificate chain the client does not trust is refused; no request is sent', async () => {
     expect(await outcome(safeFetch(`https://${UNTRUSTED_HOST}/photo.png`))).toMatchObject({
       refused: true,

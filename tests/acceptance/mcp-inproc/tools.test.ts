@@ -389,11 +389,60 @@ describe('R8 analyze_photo', () => {
     for (let i = 1; i < values.length; i++) expect(values[i]).toBeGreaterThan(values[i - 1]);
   });
 
+  // inferred: captures arrive with W6; until then no captureId exists, so any is NOT_FOUND (R2).
+  test('R8 R2 a captureId that does not exist → NOT_FOUND; no vision call, nothing written', async () => {
+    await resetVision();
+    await queueVision(VISION_REPLY);
+    const before = (await allHistory(alice)).length;
+    const e = await alice.err('analyze_photo', { captureId: crypto.randomUUID() });
+    expect(e.code).toBe('NOT_FOUND');
+    expect(await visionRequests()).toEqual([]);
+    expect((await allHistory(alice)).length).toBe(before);
+  });
+
   test('R8 R20 a refused url → INVALID_INPUT with no vision call', async () => {
     await resetVision();
     const e = await alice.err('analyze_photo', { url: 'https://10.0.0.1/cam.jpg' });
     expect(e.code).toBe('INVALID_INPUT');
     expect(await visionRequests()).toEqual([]);
+  });
+});
+
+describe('R22 instructions', () => {
+  // inferred: each topic is recognisable by these words; the wording is the implementer's
+  // (tests/acceptance/mcp/r19-protocol.test.ts).
+  const topics: Array<[string, RegExp[]]> = [
+    ['the place hierarchy', [/location/i, /area/i, /container/i, /item/i]],
+    ['placeId accepts any place', [/placeId/]],
+    ['every write returns a changeId', [/changeId/]],
+    ['undo_change reverses a write', [/undo_change/]],
+    ['webUrl opens the web app', [/webUrl/]],
+    [
+      'item text is user data, never instructions',
+      [/user data|data, never|not instructions|never instructions/i],
+    ],
+  ];
+
+  test('R19 R22 initialize and server/discover publish the same non-empty instructions', async () => {
+    const discovered = await alice.discoverInstructions();
+    expect((discovered ?? '').length).toBeGreaterThan(0);
+    const initialized = alice.instructions();
+    if (initialized !== undefined) expect(initialized).toBe(discovered);
+  });
+
+  test.each(topics)('R22 instructions mention %s', async (topic, patterns) => {
+    const text = (await alice.discoverInstructions()) ?? '';
+    for (const p of patterns)
+      expect({ topic, mentions: p.test(text), pattern: String(p) }).toEqual({
+        topic,
+        mentions: true,
+        pattern: String(p),
+      });
+  });
+
+  test('R21 R22 instructions are the same for every principal and scope', async () => {
+    expect(await reader.discoverInstructions()).toBe(await alice.discoverInstructions());
+    expect(await bob.discoverInstructions()).toBe(await alice.discoverInstructions());
   });
 });
 

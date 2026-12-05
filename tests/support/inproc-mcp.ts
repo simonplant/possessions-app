@@ -125,6 +125,11 @@ export class InprocAgent {
     return this.client.getInstructions();
   }
 
+  /** `server/discover` (2026-07-28). */
+  async discoverInstructions(): Promise<string | undefined> {
+    return (await this.client.discover()).instructions;
+  }
+
   private schemas = new Map<string, Tool['outputSchema']>();
 
   async listTools(): Promise<Tool[]> {

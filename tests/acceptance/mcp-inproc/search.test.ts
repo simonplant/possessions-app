@@ -185,8 +185,8 @@ describe('search synonym expansion', () => {
   });
 });
 
-// inferred: a DISPOSED item is left out of a search with no state filter (the W3 test brief; the plan
-// names no terminal states); an explicit state filter finds items in any state (plan: `state` filter).
+// Without `state`, SOLD, DONATED and DISPOSED items are left out (plan-w3.md, Interface); an explicit
+// state filter finds items in any state.
 describe('items in terminal states', () => {
   let solo: InprocAgent;
   const made: Record<string, string> = {};
@@ -226,6 +226,34 @@ describe('items in terminal states', () => {
 
   test('a DISPOSED item is left out of a query search with no state filter', async () => {
     expect(await found({ query: 'Kettle' })).not.toContain(made.Disposed);
+  });
+
+  test.each(['Sold', 'Donated'])(
+    'a %s item is left out of a search with no state filter, with or without a query',
+    async (n) => {
+      expect(await found({})).not.toContain(made[n]);
+      expect(await found({ query: 'Kettle' })).not.toContain(made[n]);
+      expect(await found({ query: `Kettle ${n}` })).not.toContain(made[n]);
+    }
+  );
+
+  test('a default search holds exactly the live-state items', async () => {
+    const live = ['Loaned', 'Unknown', 'Active'].map((n) => made[n]).sort();
+    expect((await found({})).sort()).toEqual(live);
+    expect((await found({ query: 'Kettle' })).sort()).toEqual(live);
+  });
+
+  test.each([
+    ['Sold', 'SOLD'],
+    ['Donated', 'DONATED'],
+  ])('state=%s returns the item with its state, with or without a query', async (n, state) => {
+    for (const args of [{ state }, { state, query: 'Kettle' }]) {
+      const { items } = await solo.ok<{ items: ItemOut[] }>('search_items', {
+        limit: 100,
+        ...args,
+      });
+      expect(items.map((i) => ({ id: i.id, state: i.state }))).toEqual([{ id: made[n], state }]);
+    }
   });
 
   test.each(['Loaned', 'Unknown', 'Active'])('a %s item is in a default search', async (n) => {
