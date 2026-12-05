@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { and, eq, isNull } from 'drizzle-orm';
 import Fuse from 'fuse.js';
 import { db } from '@/db/client';
@@ -180,12 +181,22 @@ export type SearchQuery = {
   limit?: number;
 };
 
-const encodeCursor = (offset: number) => Buffer.from(`o:${offset}`).toString('base64url');
+/** The query and filters a cursor is bound to, normalised as they are applied. */
+const bindingOf = (parts: Array<string | undefined>) =>
+  createHash('sha256').update(JSON.stringify(parts)).digest('base64url').slice(0, 16);
 
-function decodeCursor(raw: unknown): number {
+const encodeCursor = (offset: number, binding: string) =>
+  Buffer.from(`o:${offset}:${binding}`).toString('base64url');
+
+function decodeCursor(raw: unknown, binding: string): number {
   const m =
-    typeof raw === 'string' ? /^o:(\d{1,9})$/.exec(Buffer.from(raw, 'base64url').toString()) : null;
+    typeof raw === 'string'
+      ? /^o:(\d{1,9}):([\w-]{16})$/.exec(Buffer.from(raw, 'base64url').toString())
+      : null;
   if (!m) throw invalid('cursor', 'cursor must be a nextCursor from an earlier page');
+  if (m[2] !== binding) {
+    throw invalid('cursor', 'cursor belongs to a different query or filters; drop it to start over');
+  }
   return Number(m[1]);
 }
 
@@ -205,7 +216,6 @@ export async function searchItems(
   if (typeof limit !== 'number' || !Number.isInteger(limit) || limit < 1 || limit > MAX_LIMIT) {
     throw invalid('limit', `limit must be an integer from 1 to ${MAX_LIMIT}`);
   }
-  const offset = input.cursor === undefined ? 0 : decodeCursor(input.cursor);
   const state = input.state === undefined ? undefined : v.oneOf(input.state, ITEM_STATES, 'state');
   for (const k of ['query', 'category'] as const) {
     if (input[k] !== undefined && typeof input[k] !== 'string') {
@@ -214,6 +224,9 @@ export async function searchItems(
   }
   const text = ((input.query as string | undefined) ?? '').trim();
   const category = (input.category as string | undefined)?.toLowerCase();
+  const placeKey = typeof input.placeId === 'string' ? input.placeId.toLowerCase() : undefined;
+  const binding = bindingOf([text, placeKey, category, state]);
+  const offset = input.cursor === undefined ? 0 : decodeCursor(input.cursor, binding);
 
   const place =
     input.placeId === undefined ? undefined : await findPlace(db, userId, input.placeId, 'placeId');
@@ -230,7 +243,7 @@ export async function searchItems(
   const ordered = text ? rankItems(filtered, text).map((r) => r.row) : filtered;
   const page = ordered.slice(offset, offset + limit).map((r) => toItem(r, idx));
   return offset + limit < ordered.length
-    ? { items: page, nextCursor: encodeCursor(offset + limit) }
+    ? { items: page, nextCursor: encodeCursor(offset + limit, binding) }
     : { items: page };
 }
 
