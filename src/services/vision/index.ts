@@ -30,6 +30,7 @@ export interface DetectedItem {
   name: string;
   category?: string;
   subCategory?: string;
+  description?: string;
   quantity?: number;
   estimatedValue?: number;
   condition?: string;
@@ -70,6 +71,7 @@ For each item, extract:
 - name (be specific, e.g., "Blue ceramic coffee mug" not just "mug")
 - category (e.g., kitchenware, electronics, clothing, tools, books, toys)
 - subCategory (more specific, e.g., "drinkware", "laptop", "t-shirt")
+- description (one short sentence: make, model, size, colour, condition)
 - quantity (count identical/similar items)
 - estimatedValue (in USD, be realistic)
 - condition (new, excellent, good, fair, poor)
@@ -90,6 +92,7 @@ Return ONLY a valid JSON array of items, no markdown, no explanation:
     "name": "Item name",
     "category": "category",
     "subCategory": "subcategory",
+    "description": "Blue ceramic mug with a chipped handle",
     "quantity": 1,
     "estimatedValue": 25,
     "condition": "good",
@@ -164,6 +167,7 @@ Return ONLY a valid JSON array of items, no markdown, no explanation:
         name: item.name || 'Unknown Item',
         category: item.category,
         subCategory: item.subCategory || item.sub_category,
+        description: typeof item.description === 'string' ? item.description : undefined,
         quantity: item.quantity || 1,
         estimatedValue: item.estimatedValue || item.estimated_value || item.value,
         condition: item.condition,

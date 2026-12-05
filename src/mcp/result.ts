@@ -1,0 +1,96 @@
+import type { CallToolResult } from '@modelcontextprotocol/server';
+import type { z } from 'zod';
+import { DomainError } from '@/domain/errors';
+import { logError } from '@/lib/error-logger';
+import { FetchRefused } from '@/lib/safe-fetch';
+
+/** R9 error codes. */
+export const ERROR_CODES = [
+  'INVALID_INPUT',
+  'NOT_FOUND',
+  'FORBIDDEN',
+  'CONFLICT',
+  'RATE_LIMITED',
+  'UPSTREAM_ERROR',
+  'INTERNAL',
+] as const;
+export type ErrorCode = (typeof ERROR_CODES)[number];
+
+/** A tool failure the agent can act on. Messages name the field and the fix, never user data (R21). */
+export class ToolError extends Error {
+  constructor(
+    readonly code: ErrorCode,
+    message: string,
+    readonly field?: string,
+    readonly extra: { retryAfterSeconds?: number; meta?: Record<string, unknown> } = {}
+  ) {
+    super(field && !message.includes(field) ? `${field}: ${message}` : message);
+    this.name = 'ToolError';
+  }
+}
+
+export type ErrorOut = {
+  code: ErrorCode;
+  message: string;
+  field?: string;
+  retryAfterSeconds?: number;
+};
+
+/** The error shape every outputSchema admits next to its success shape. */
+export const ERROR_JSON_SCHEMA = {
+  type: 'object',
+  properties: {
+    code: { type: 'string', enum: [...ERROR_CODES] },
+    message: { type: 'string' },
+    field: { type: 'string' },
+    retryAfterSeconds: { type: 'integer', minimum: 1 },
+  },
+  required: ['code', 'message'],
+  additionalProperties: false,
+} as const;
+
+export function ok(structured: Record<string, unknown>, text: string): CallToolResult {
+  return { structuredContent: structured, content: [{ type: 'text', text }] };
+}
+
+export function fail(e: ToolError): CallToolResult {
+  const out: ErrorOut = { code: e.code, message: e.message };
+  if (e.field !== undefined) out.field = e.field;
+  if (e.extra.retryAfterSeconds !== undefined) out.retryAfterSeconds = e.extra.retryAfterSeconds;
+  const text = `${e.code}: ${e.message}${e.field !== undefined ? ` (field: ${e.field})` : ''}`;
+  const result: CallToolResult = {
+    isError: true,
+    structuredContent: out,
+    content: [{ type: 'text', text }],
+  };
+  if (e.extra.meta) result._meta = e.extra.meta;
+  return result;
+}
+
+/** The first schema issue as INVALID_INPUT naming the field (`items.1.name`, or an unknown key). */
+export function inputError(error: z.ZodError): ToolError {
+  const issue = error.issues[0];
+  const path = issue.path.map(String);
+  if (issue.code === 'unrecognized_keys') {
+    const field = [...path, issue.keys[0]].join('.');
+    return new ToolError('INVALID_INPUT', `${field} is not an accepted argument; remove it`, field);
+  }
+  const field = path.join('.');
+  if (!field) return new ToolError('INVALID_INPUT', `arguments: ${issue.message}`);
+  return new ToolError('INVALID_INPUT', `${field}: ${issue.message}`, field);
+}
+
+/** Any thrown value as a ToolError: domain codes map one to one; the unexpected is INTERNAL and logged. */
+export function toToolError(e: unknown, tool: string): ToolError {
+  if (e instanceof ToolError) return e;
+  if (e instanceof DomainError) return new ToolError(e.code, e.message, e.field);
+  if (e instanceof FetchRefused) {
+    return new ToolError(
+      e.kind === 'refused' ? 'INVALID_INPUT' : 'UPSTREAM_ERROR',
+      `url: ${e.message}`,
+      'url'
+    );
+  }
+  logError(e, { componentName: 'mcp', userAction: tool });
+  return new ToolError('INTERNAL', 'the server failed to complete the call; try again later');
+}
