@@ -5,6 +5,7 @@ import { ExportService } from '@/services/export';
 import { AccountDeletionService } from '@/services/account-deletion';
 import { ApiKeyService } from '@/services/api-key';
 import { OAuthService } from '@/services/oauth';
+import { safeFetch } from '@/lib/safe-fetch';
 
 /**
  * Service Factory
@@ -50,6 +51,6 @@ export class ServiceFactory {
   }
 
   getOAuthService(): OAuthService {
-    return new OAuthService(this.database);
+    return new OAuthService({ db: this.database, fetch: safeFetch });
   }
 }

@@ -17,6 +17,25 @@ export function bearerToken(header: string | null): string | null {
   return m ? m[1] : null;
 }
 
+/** A live `oat_` access token's principal, keyed on its grant so it survives rotation; else null. */
+export async function principalFromAccessToken(token: string): Promise<Principal | null> {
+  const g = await ServiceFactory.getInstance().getOAuthService().validateAccessToken(token);
+  if (!g) return null;
+  return {
+    userId: g.userId,
+    principalId: `grant:${g.grantId}`,
+    clientName: g.clientName,
+    // decide() writes only these two values.
+    scopes: g.scopes as Scope[],
+  };
+}
+
+/** R1: `pos_` API keys and `oat_` access tokens; null for anything else. */
+export function principalFromToken(token: string): Promise<Principal | null> {
+  if (token.startsWith('oat_')) return principalFromAccessToken(token);
+  return principalFromApiKey(token);
+}
+
 /** A live `pos_` API key's principal; null for anything else (unknown, revoked, expired, `oat_`). */
 export async function principalFromApiKey(token: string): Promise<Principal | null> {
   if (!token.startsWith('pos_')) return null;
