@@ -289,7 +289,10 @@ export type ChangeOut = {
 };
 
 /** Every change the agent's user can see, newest first, following nextCursor. */
-export async function allHistory(a: Agent, q: Record<string, unknown> = {}): Promise<ChangeOut[]> {
+export async function allHistory(
+  a: Pick<Agent, 'ok'>,
+  q: Record<string, unknown> = {}
+): Promise<ChangeOut[]> {
   const out: ChangeOut[] = [];
   let cursor: string | undefined;
   for (let page = 0; page < 100; page++) {
@@ -339,7 +342,7 @@ export type Seed = {
 };
 
 /** Home › Garage › Bin 3, Home › Office, Cabin; Drill in Bin 3, Lamp in Office. Seven calls. */
-export async function seed(a: Agent, tag = ''): Promise<Seed> {
+export async function seed(a: Pick<Agent, 'ok'>, tag = ''): Promise<Seed> {
   const place = async (kind: string, name: string, parentId?: string) =>
     (
       await a.ok<{ place: PlaceOut }>('create_place', {

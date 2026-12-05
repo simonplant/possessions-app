@@ -9,8 +9,12 @@ const createConfig = nextJest({ dir: './' })({
   moduleNameMapper: { '^@/(.*)$': '<rootDir>/src/$1' },
   globalSetup: '<rootDir>/tests/support/global-setup.ts',
   globalTeardown: '<rootDir>/tests/support/global-teardown.ts',
-  // Domain tests run in process under jest.db.config.mjs.
-  testPathIgnorePatterns: ['/node_modules/', '<rootDir>/tests/acceptance/domain/'],
+  // Domain and in-process MCP tests run under jest.db.config.mjs.
+  testPathIgnorePatterns: [
+    '/node_modules/',
+    '<rootDir>/tests/acceptance/domain/',
+    '<rootDir>/tests/acceptance/mcp-inproc/',
+  ],
   testMatch: [
     process.env.KNOWN_BUGS === '1'
       ? '<rootDir>/tests/known_bugs/**/*.test.ts'

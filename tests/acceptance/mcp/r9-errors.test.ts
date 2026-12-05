@@ -71,6 +71,7 @@ const cases: Case[] = [
     'update_item',
     () => ({ itemId: s.drill.id }),
     'INVALID_INPUT',
+    undefined,
   ],
   [
     'get_history with an invalid since',
@@ -85,15 +86,29 @@ const cases: Case[] = [
     'get_item',
     () => ({ itemId: crypto.randomUUID() }),
     'NOT_FOUND',
+    undefined,
   ],
-  ['get_item with a malformed ID', 'get_item', () => ({ itemId: 'not-a-uuid' }), 'NOT_FOUND'],
+  [
+    'get_item with a malformed ID',
+    'get_item',
+    () => ({ itemId: 'not-a-uuid' }),
+    'NOT_FOUND',
+    undefined,
+  ],
   [
     'undo_change with an unknown change',
     'undo_change',
     () => ({ changeId: crypto.randomUUID() }),
     'NOT_FOUND',
+    undefined,
   ],
-  ['delete_place with contents', 'delete_place', () => ({ placeId: s.home.id }), 'CONFLICT'],
+  [
+    'delete_place with contents',
+    'delete_place',
+    () => ({ placeId: s.home.id }),
+    'CONFLICT',
+    undefined,
+  ],
 ];
 
 describe('R9 tool errors', () => {

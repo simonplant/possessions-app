@@ -1,3 +1,4 @@
+import type http from 'node:http';
 import https from 'node:https';
 import tls from 'node:tls';
 import type { AddressInfo } from 'node:net';
@@ -29,15 +30,39 @@ export const DNS: Record<string, string[]> = {
   'other.example': ['8.8.8.8'],
 };
 
+/** An address the certificate also names as an IP SAN, for IP-literal URLs. */
+export const PUBLIC_IP = '93.184.216.34';
+/** Named by the certificate, but connections to it are not given the test CA: an untrusted chain. */
+export const UNTRUSTED_HOST = 'untrusted.example';
+
+/** What the server saw, per request. */
+export type SeenRequest = {
+  method?: string;
+  path: string;
+  host?: string;
+  sni?: string;
+  authorization?: string;
+  cookie?: string;
+};
+
 export type FakeNetwork = {
   resolve: Resolve;
   connect: Connect;
   /** Addresses (and SNI) safe-fetch connected to, in order. */
   connects: Array<{ host?: string; servername?: string }>;
+  /** Hostnames resolve was asked for, in order. */
+  resolves: string[];
+  /** Requests the server received, in order. */
+  requests: SeenRequest[];
   /** Overrides or extends DNS for one test. */
   dns: Record<string, string[]>;
+  /** Resolves when the server-side socket of the latest /hang request closes. */
+  hangClosed(): Promise<void>;
   close(): Promise<void>;
 };
+
+const verifyAs = (host: string | undefined) => (_h: string, cert: tls.PeerCertificate) =>
+  tls.checkServerIdentity(host ?? '', cert);
 
 const isIp = (h: string) => /^[\d.]+$/.test(h) || h.includes(':');
 
@@ -51,17 +76,69 @@ export async function startFakeNetwork(): Promise<FakeNetwork> {
       { name: 'extKeyUsage', serverAuth: true },
       {
         name: 'subjectAltName',
-        altNames: ['files.example', 'cdn.example', 'private.example'].map((value) => ({
-          type: 2 as const,
-          value,
-        })),
+        altNames: [
+          ...['files.example', 'cdn.example', 'private.example', UNTRUSTED_HOST].map((value) => ({
+            type: 2 as const,
+            value,
+          })),
+          { type: 7 as const, ip: PUBLIC_IP },
+        ],
       },
     ],
   });
 
   const hanging: Array<() => void> = [];
+  const requests: SeenRequest[] = [];
+  let hangClosed: Promise<void> = Promise.resolve();
+  /** A PNG signature followed by zeros: `n` bytes in total. */
+  const pngOfLength = (n: number) => {
+    const b = Buffer.alloc(n);
+    PNG.copy(b);
+    return b;
+  };
+  /** Streams `n` bytes with no content-length (chunked). */
+  const stream = (res: http.ServerResponse, n: number) => {
+    res.writeHead(200, { 'content-type': 'image/png' });
+    const body = pngOfLength(n);
+    let off = 0;
+    const pump = () => {
+      while (off < n) {
+        const chunk = body.subarray(off, off + 64 * 1024);
+        off += chunk.length;
+        if (!res.write(chunk)) return void res.once('drain', pump);
+      }
+      res.end();
+    };
+    pump();
+  };
   const server = https.createServer({ key: pems.private, cert: pems.cert }, (req, res) => {
     const path = (req.url ?? '').split('?')[0];
+    requests.push({
+      method: req.method,
+      path,
+      host: req.headers.host,
+      sni: (req.socket as tls.TLSSocket).servername || undefined,
+      authorization: req.headers.authorization,
+      cookie: req.headers.cookie,
+    });
+    const status = /^\/status\/(\d+)$/.exec(path);
+    if (status) {
+      res.writeHead(Number(status[1]), { 'content-type': 'image/png' });
+      return res.end(Buffer.concat([PNG, Buffer.from(BODY_MARKER)]));
+    }
+    if (path === '/exact-length' || path === '/over-length') {
+      const body = pngOfLength(MAX_BYTES + (path === '/over-length' ? 1 : 0));
+      res.writeHead(200, { 'content-type': 'image/png', 'content-length': body.length });
+      return res.end(body);
+    }
+    if (path === '/exact-stream') return stream(res, MAX_BYTES);
+    if (path === '/over-stream') return stream(res, MAX_BYTES + 1);
+    if (path === '/abort-mid') {
+      // Declares more than it sends, then drops the connection.
+      res.writeHead(200, { 'content-type': 'image/png', 'content-length': 1_000_000 });
+      res.write(Buffer.concat([PNG, Buffer.alloc(4096, BODY_MARKER)]));
+      return void setTimeout(() => req.socket.destroy(), 50);
+    }
     const redirect = (to: string) => {
       res.writeHead(302, { location: to });
       res.end();
@@ -97,6 +174,8 @@ export async function startFakeNetwork(): Promise<FakeNetwork> {
     }
     if (path === '/hang') {
       hanging.push(() => res.destroy());
+      const socket = req.socket;
+      hangClosed = new Promise((r) => socket.once('close', () => r()));
       return;
     }
     res.writeHead(404, { 'content-type': 'text/plain' });
@@ -107,8 +186,12 @@ export async function startFakeNetwork(): Promise<FakeNetwork> {
 
   const net: FakeNetwork = {
     connects: [],
+    resolves: [],
+    requests,
     dns: { ...DNS },
+    hangClosed: () => hangClosed,
     resolve: async (hostname) => {
+      net.resolves.push(hostname);
       const h = hostname.replace(/^\[|\]$/g, '');
       if (isIp(h)) return [{ address: h, family: h.includes(':') ? 6 : 4 }];
       const addrs = net.dns[h];
@@ -118,7 +201,17 @@ export async function startFakeNetwork(): Promise<FakeNetwork> {
     },
     connect: (options) => {
       net.connects.push({ host: options.host, servername: options.servername });
-      return tls.connect({ ...options, host: '127.0.0.1', port, ca: [pems.cert] });
+      const trusted = options.servername !== UNTRUSTED_HOST;
+      // Without SNI (an IP literal), Node verifies the certificate against `host`; keep that the
+      // address safe-fetch asked for, not the loopback the fake redirects to.
+      const identity = options.servername ? {} : { checkServerIdentity: verifyAs(options.host) };
+      return tls.connect({
+        ...identity,
+        ...options,
+        host: '127.0.0.1',
+        port,
+        ...(trusted ? { ca: [pems.cert] } : {}),
+      });
     },
     close: async () => {
       hanging.forEach((f) => f());

@@ -1,6 +1,6 @@
 import nextJest from 'next/jest.js';
 
-// Domain and property tests: in process against the migrated possessions_test database, no server.
+// Domain, in-process MCP and property tests: against the migrated possessions_test database, no server.
 const createConfig = nextJest({ dir: './' })({
   testEnvironment: 'node',
   modulePathIgnorePatterns: ['<rootDir>/.next/'],
@@ -11,6 +11,7 @@ const createConfig = nextJest({ dir: './' })({
   setupFiles: ['<rootDir>/tests/support/db-env.ts'],
   testMatch: [
     '<rootDir>/tests/acceptance/domain/**/*.test.ts',
+    '<rootDir>/tests/acceptance/mcp-inproc/**/*.test.ts',
     '<rootDir>/tests/property/**/*.test.ts',
   ],
 });
