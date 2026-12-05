@@ -102,10 +102,11 @@ export type RpcMessage = {
  */
 export async function rawToolsCall(
   key: string,
-  params: unknown
+  params: unknown,
+  headers: Record<string, string> = {}
 ): Promise<{ status: number; messages: RpcMessage[] }> {
   const res = await rawPost(
-    { authorization: `Bearer ${key}` },
+    { authorization: `Bearer ${key}`, ...headers },
     { jsonrpc: '2.0', id: 7, method: 'tools/call', params }
   );
   const text = await res.text();
