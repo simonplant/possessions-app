@@ -189,8 +189,10 @@ function decodeCursor(raw: unknown): number {
   return Number(m[1]);
 }
 
+const TERMINAL = new Set<string>(['SOLD', 'DONATED', 'DISPOSED']);
+
 /**
- * The user's live items matching every filter. `placeId` matches items in that place or beneath it.
+ * The user's live items matching every filter; without `state`, SOLD, DONATED and DISPOSED are left out. `placeId` matches items in that place or beneath it.
  * With `query`, ranked by rankItems; without, newest first. `nextCursor` is set while more remain.
  */
 export async function searchItems(
@@ -223,7 +225,7 @@ export async function searchItems(
         [r.currentLocationId, r.currentAreaId, r.currentContainerId].includes(place.row.id)
     )
     .filter((r) => category === undefined || (r.category ?? '').toLowerCase() === category)
-    .filter((r) => state === undefined || r.state === state)
+    .filter((r) => (state === undefined ? !TERMINAL.has(r.state) : r.state === state))
     .sort(newestFirst);
   const ordered = text ? rankItems(filtered, text).map((r) => r.row) : filtered;
   const page = ordered.slice(offset, offset + limit).map((r) => toItem(r, idx));
@@ -245,8 +247,6 @@ export type WebSearchOptions = {
     maxValue?: number;
   };
 };
-
-const TERMINAL = new Set(['SOLD', 'DONATED', 'DISPOSED']);
 
 /**
  * The web search (/api/search): items with how each matched. Without `includeState`, items in a
