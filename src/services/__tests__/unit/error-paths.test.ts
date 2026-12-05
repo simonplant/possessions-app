@@ -70,182 +70,77 @@ class ExternalServiceError extends Error {
 // Mock Database Helper
 // =============================================================================
 
-function createMockDb() {
-  const mockSelectResult = {
-    from: jest.fn(() => ({
-      where: jest.fn(() => ({
-        orderBy: jest.fn(() => ({
-          limit: jest.fn(() => Promise.resolve([])),
-        })),
-        limit: jest.fn(() => Promise.resolve([])),
-      })),
-      orderBy: jest.fn(() => ({
-        limit: jest.fn(() => Promise.resolve([])),
-      })),
-      limit: jest.fn(() => Promise.resolve([])),
-    })),
-  };
+const mockSelect = jest.fn();
+jest.mock('@/db/client', () => ({
+  db: { select: (...args: unknown[]) => mockSelect(...args) },
+}));
 
-  return {
-    query: {
-      items: {
-        findFirst: jest.fn(),
-        findMany: jest.fn(),
-      },
-      locations: {
-        findFirst: jest.fn(),
-        findMany: jest.fn(),
-      },
-      areas: {
-        findFirst: jest.fn(),
-        findMany: jest.fn(),
-      },
-      containers: {
-        findFirst: jest.fn(),
-        findMany: jest.fn(),
-      },
-      users: {
-        findFirst: jest.fn(),
-        findMany: jest.fn(),
-      },
-      itemHistory: {
-        findFirst: jest.fn(),
-        findMany: jest.fn(),
-      },
-    },
-    select: jest.fn(() => mockSelectResult),
-    insert: jest.fn(() => ({
-      values: jest.fn(() => ({
-        returning: jest.fn(),
-      })),
-    })),
-    update: jest.fn(() => ({
-      set: jest.fn(() => ({
-        where: jest.fn(() => ({
-          returning: jest.fn(),
-        })),
-      })),
-    })),
-    delete: jest.fn(() => ({
-      where: jest.fn(),
-    })),
-  };
-}
+const row = (name: string) => ({
+  id: `id-${name}`,
+  name,
+  category: null,
+  description: null,
+  notes: null,
+});
 
 // =============================================================================
-// SearchService Error Path Tests
+// Search Error Path Tests (src/domain/search.ts)
 // =============================================================================
 
-describe('SearchService Error Paths', () => {
+describe('Search Error Paths', () => {
   beforeEach(() => {
     jest.clearAllMocks();
   });
 
   describe('Database Timeout', () => {
-    it('should handle search query timeout', async () => {
-      const mockDb = createMockDb();
+    it('should reject when the item query times out', async () => {
       const error = new DatabaseTimeoutError();
-
-      // Mock select to throw timeout error
-      (mockDb.select as jest.Mock).mockImplementation(() => ({
-        from: jest.fn(() => ({
-          where: jest.fn(() => ({
-            orderBy: jest.fn().mockRejectedValue(error),
-          })),
-        })),
+      mockSelect.mockImplementation(() => ({
+        from: () => ({ where: () => Promise.reject(error) }),
       }));
 
-      const { SearchService } = await import('@/services/search');
-      const service = new SearchService(mockDb as never);
+      const { webSearch } = await import('@/domain/search');
 
-      await expect(
-        service.searchItems('user-id', 'test search')
-      ).rejects.toThrow();
+      await expect(webSearch('user-id', 'test search', { limit: 20 })).rejects.toThrow(
+        'Query timed out'
+      );
     });
   });
 
   describe('Empty Results', () => {
     it('should handle no results gracefully', async () => {
-      const mockDb = createMockDb();
+      const { rankItems } = await import('@/domain/search');
 
-      // Mock select to return empty array
-      (mockDb.select as jest.Mock).mockImplementation(() => ({
-        from: jest.fn(() => ({
-          where: jest.fn(() => ({
-            orderBy: jest.fn().mockResolvedValue([]),
-          })),
-        })),
-      }));
-
-      const { SearchService } = await import('@/services/search');
-      const service = new SearchService(mockDb as never);
-
-      const result = await service.searchItems('user-id', 'nonexistent item xyz123');
+      const result = rankItems([row('Lamp'), row('Chair')], 'nonexistent item xyz123');
 
       expect(result).toEqual([]);
     });
 
     it('should handle empty query gracefully', async () => {
-      const mockDb = createMockDb();
+      const { rankItems } = await import('@/domain/search');
 
-      // Mock select to return empty array
-      (mockDb.select as jest.Mock).mockImplementation(() => ({
-        from: jest.fn(() => ({
-          where: jest.fn(() => ({
-            orderBy: jest.fn().mockResolvedValue([]),
-          })),
-        })),
-      }));
+      const result = rankItems([row('Lamp')], '');
 
-      const { SearchService } = await import('@/services/search');
-      const service = new SearchService(mockDb as never);
-
-      const result = await service.searchItems('user-id', '');
-
-      expect(Array.isArray(result)).toBe(true);
+      expect(result).toEqual([]);
     });
   });
 
   describe('Input Validation', () => {
     it('should handle very long search queries', async () => {
-      const mockDb = createMockDb();
-
-      // Mock select to return empty array
-      (mockDb.select as jest.Mock).mockImplementation(() => ({
-        from: jest.fn(() => ({
-          where: jest.fn(() => ({
-            orderBy: jest.fn().mockResolvedValue([]),
-          })),
-        })),
-      }));
-
-      const { SearchService } = await import('@/services/search');
-      const service = new SearchService(mockDb as never);
+      const { rankItems } = await import('@/domain/search');
 
       const longQuery = 'a'.repeat(10000);
-      const result = await service.searchItems('user-id', longQuery);
+      const result = rankItems([row('Lamp')], longQuery);
 
       expect(Array.isArray(result)).toBe(true);
     });
 
     it('should handle special characters in search query', async () => {
-      const mockDb = createMockDb();
+      const { rankItems } = await import('@/domain/search');
 
-      // Mock select to return empty array
-      (mockDb.select as jest.Mock).mockImplementation(() => ({
-        from: jest.fn(() => ({
-          where: jest.fn(() => ({
-            orderBy: jest.fn().mockResolvedValue([]),
-          })),
-        })),
-      }));
+      const result = rankItems([row('Lamp')], "'; DROP TABLE items; --");
 
-      const { SearchService } = await import('@/services/search');
-      const service = new SearchService(mockDb as never);
-
-      const result = await service.searchItems('user-id', "'; DROP TABLE items; --");
-
-      expect(Array.isArray(result)).toBe(true);
+      expect(result).toEqual([]);
     });
   });
 });

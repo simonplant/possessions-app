@@ -1,9 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { db } from '@/db/client';
-import { SearchService, SearchFilters } from '@/services/search';
+import { synonymsFor, webSearch, webSuggestions, type WebSearchOptions } from '@/domain/search';
 import { withAuth, ApiError } from '@/lib/api';
-
-const searchService = new SearchService(db);
 
 /**
  * GET /api/search
@@ -77,7 +74,7 @@ export const GET = withAuth(async (request: NextRequest, { userId }) => {
   }
 
   // Parse filters (D1-004)
-  const filters: SearchFilters = {};
+  const filters: NonNullable<WebSearchOptions['filters']> = {};
   let activeFilterCount = 0;
 
   const locationId = searchParams.get('locationId');
@@ -135,7 +132,7 @@ export const GET = withAuth(async (request: NextRequest, { userId }) => {
 
   // Perform search
   const startTime = performance.now();
-  const results = await searchService.searchItems(userId, query, {
+  const results = await webSearch(userId, query, {
     limit,
     includeState,
     fuzzyThreshold,
@@ -146,7 +143,7 @@ export const GET = withAuth(async (request: NextRequest, { userId }) => {
   // SEARCH-001: Generate suggestions for zero results
   let suggestions: string[] = [];
   if (results.length === 0 && query.trim()) {
-    suggestions = await searchService.getSuggestions(userId, query);
+    suggestions = await webSuggestions(userId, query);
   }
 
   // Return in format expected by frontend
@@ -184,7 +181,7 @@ export const POST = withAuth(async (request: NextRequest) => {
       return ApiError.badRequest('term is required and must be a string');
     }
 
-    const synonyms = searchService.getSynonymsForTerm(term);
+    const synonyms = synonymsFor(term);
 
     return NextResponse.json({
       data: {

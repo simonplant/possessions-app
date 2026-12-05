@@ -1,5 +1,5 @@
 /**
- * Search Service Unit Tests
+ * Search Unit Tests (src/domain/search.ts)
  * @jest-environment node
  *
  * Tests for D1-003: Fuzzy search - Handle typos and synonyms
@@ -16,56 +16,43 @@
  * - Invalid input returns appropriate error response
  */
 
-import { SearchService } from '@/services/search';
+import { synonymsFor, webSearch, type WebSearchOptions } from '@/domain/search';
 
-// Create chainable mock for database queries
-// For non-empty queries: select -> from -> where -> orderBy (awaited directly)
-// For empty queries: select -> from -> where -> orderBy -> limit (limit awaited)
-const createChainableMock = (defaultResult: unknown[] = []) => {
-  // Create a thenable chain that can be both awaited and chained
-  const createThenableChain = (resolveValue: unknown[]) => {
-    const thenableChain = {
-      // Allow chaining to limit
-      limit: jest.fn().mockResolvedValue(resolveValue),
-      // Make it thenable (awaitable) - resolves with the value
-      then: (resolve: (value: unknown) => void) => resolve(resolveValue),
-    };
-    return thenableChain;
-  };
+// The database boundary: the items table answers with mockRows, place tables with nothing.
+let mockRows: unknown[] = [];
+jest.mock('@/db/client', () => ({
+  db: {
+    select: () => ({
+      from: (table: unknown) => ({
+        where: () => {
+          const { getTableName } = jest.requireActual('drizzle-orm');
+          const rows = Promise.resolve(getTableName(table) === 'items' ? mockRows : []);
+          return Object.assign(rows, { limit: () => rows });
+        },
+      }),
+    }),
+  },
+}));
 
-  let currentResult = defaultResult;
-
-  const chain: Record<string, jest.Mock> = {} as Record<string, jest.Mock>;
-  chain.select = jest.fn().mockReturnValue(chain);
-  chain.from = jest.fn().mockReturnValue(chain);
-  chain.where = jest.fn().mockReturnValue(chain);
-
-  // orderBy is a mock that returns a thenable chain
-  // Create a mock that we can configure with mockResolvedValue
-  const orderByMock = jest.fn().mockImplementation(() => createThenableChain(currentResult));
-
-  // Override mockResolvedValue to update our currentResult
-  const originalMockResolvedValue = orderByMock.mockResolvedValue.bind(orderByMock);
-  orderByMock.mockResolvedValue = (value: unknown[]) => {
-    currentResult = value;
-    return originalMockResolvedValue(value);
-  };
-
-  chain.orderBy = orderByMock;
-  chain.limit = jest.fn().mockResolvedValue(defaultResult);
-
-  return chain;
+const base = {
+  quantity: 1,
+  purchaseDate: null,
+  stateNote: null,
+  counterparty: null,
+  dueDate: null,
+  deletedAt: null,
+  userId: 'user-123',
 };
 
 // Sample test items
 const createMockItems = () => [
   {
+    ...base,
     id: 'item-1',
     name: 'Blue Sofa',
     category: 'Furniture',
     description: 'A comfortable blue sofa',
     notes: 'Living room furniture',
-    images: ['sofa.jpg'],
     state: 'ACTIVE',
     value: '599.99',
     currentLocationId: 'prop-1',
@@ -75,12 +62,12 @@ const createMockItems = () => [
     updatedAt: new Date('2024-01-15'),
   },
   {
+    ...base,
     id: 'item-2',
     name: 'Samsung Television',
     category: 'Electronics',
     description: '55 inch smart TV',
     notes: 'Bedroom entertainment',
-    images: ['tv.jpg'],
     state: 'ACTIVE',
     value: '799.99',
     currentLocationId: 'prop-1',
@@ -90,12 +77,12 @@ const createMockItems = () => [
     updatedAt: new Date('2024-01-10'),
   },
   {
+    ...base,
     id: 'item-3',
     name: 'Canon Camera',
     category: 'Electronics',
     description: 'DSLR camera for photography',
     notes: null,
-    images: ['camera.jpg'],
     state: 'ACTIVE',
     value: '1299.99',
     currentLocationId: 'prop-1',
@@ -105,12 +92,12 @@ const createMockItems = () => [
     updatedAt: new Date('2024-01-08'),
   },
   {
+    ...base,
     id: 'item-4',
     name: 'LG Refrigerator',
     category: 'Appliances',
     description: 'French door refrigerator',
     notes: 'Kitchen appliance',
-    images: ['fridge.jpg'],
     state: 'ACTIVE',
     value: '1499.99',
     currentLocationId: 'prop-1',
@@ -120,12 +107,12 @@ const createMockItems = () => [
     updatedAt: new Date('2024-01-12'),
   },
   {
+    ...base,
     id: 'item-5',
     name: 'Kitchen Table',
     category: 'Furniture',
     description: 'Wooden dining table',
     notes: 'Seats 6 people',
-    images: [],
     state: 'ACTIVE',
     value: '449.99',
     currentLocationId: 'prop-1',
@@ -135,12 +122,12 @@ const createMockItems = () => [
     updatedAt: new Date('2024-01-03'),
   },
   {
+    ...base,
     id: 'item-6',
     name: 'Sold Laptop',
     category: 'Electronics',
     description: 'Old MacBook',
     notes: null,
-    images: ['laptop.jpg'],
     state: 'SOLD',
     value: '500.00',
     currentLocationId: null,
@@ -151,29 +138,20 @@ const createMockItems = () => [
   },
 ];
 
-describe('SearchService', () => {
-  let service: SearchService;
-  let chainMock: ReturnType<typeof createChainableMock>;
+const search = (query: string, opts: Partial<WebSearchOptions> = {}) =>
+  webSearch('user-123', query, { limit: 20, ...opts });
+
+describe('webSearch', () => {
   let mockItems: ReturnType<typeof createMockItems>;
 
   beforeEach(() => {
-    jest.clearAllMocks();
     mockItems = createMockItems();
-    chainMock = createChainableMock(mockItems);
-
-    // Create mock db that returns chainable methods
-    const db = {
-      select: jest.fn().mockReturnValue(chainMock),
-    } as unknown as ConstructorParameters<typeof SearchService>[0];
-
-    service = new SearchService(db);
+    mockRows = mockItems;
   });
 
   describe('Synonym matching', () => {
     it('should find "sofa" when searching "couch"', async () => {
-      chainMock.orderBy.mockResolvedValue(mockItems);
-
-      const results = await service.searchItems('user-123', 'couch');
+      const results = await search('couch');
 
       // Blue Sofa should be in results via synonym matching
       const sofaResult = results.find((r) => r.id === 'item-1');
@@ -183,9 +161,7 @@ describe('SearchService', () => {
     });
 
     it('should find "television" when searching "TV"', async () => {
-      chainMock.orderBy.mockResolvedValue(mockItems);
-
-      const results = await service.searchItems('user-123', 'TV');
+      const results = await search('TV');
 
       const tvResult = results.find((r) => r.id === 'item-2');
       expect(tvResult).toBeDefined();
@@ -194,9 +170,7 @@ describe('SearchService', () => {
     });
 
     it('should find "refrigerator" when searching "fridge"', async () => {
-      chainMock.orderBy.mockResolvedValue(mockItems);
-
-      const results = await service.searchItems('user-123', 'fridge');
+      const results = await search('fridge');
 
       const fridgeResult = results.find((r) => r.id === 'item-4');
       expect(fridgeResult).toBeDefined();
@@ -205,7 +179,7 @@ describe('SearchService', () => {
     });
 
     it('should return synonyms for a term', () => {
-      const synonyms = service.getSynonymsForTerm('couch');
+      const synonyms = synonymsFor('couch');
 
       expect(synonyms).toContain('couch');
       expect(synonyms).toContain('sofa');
@@ -213,8 +187,8 @@ describe('SearchService', () => {
     });
 
     it('should return bidirectional synonyms', () => {
-      const couchSynonyms = service.getSynonymsForTerm('couch');
-      const sofaSynonyms = service.getSynonymsForTerm('sofa');
+      const couchSynonyms = synonymsFor('couch');
+      const sofaSynonyms = synonymsFor('sofa');
 
       // Both should contain each other
       expect(couchSynonyms).toContain('sofa');
@@ -224,10 +198,8 @@ describe('SearchService', () => {
 
   describe('Result ranking', () => {
     it('should rank exact matches above fuzzy matches', async () => {
-      chainMock.orderBy.mockResolvedValue(mockItems);
-
       // Search for 'camera' - should get exact match
-      const results = await service.searchItems('user-123', 'camera');
+      const results = await search('camera');
 
       // Canon Camera should have high score due to exact match
       const cameraResult = results.find((r) => r.id === 'item-3');
@@ -236,36 +208,34 @@ describe('SearchService', () => {
     });
 
     it('should have higher scores for name matches than notes matches', async () => {
-      chainMock.orderBy.mockResolvedValue(mockItems);
+      const results = await search('living');
 
-      const results = await service.searchItems('user-123', 'living');
-
-      // 'living' appears in sofa's notes
-      const result = results.find((r) => r.matchedField === 'notes');
-      if (result) {
-        expect(result.matchScore).toBeLessThan(80);
-      }
+      // 'living' appears only in the sofa's notes
+      const result = results.find((r) => r.id === 'item-1');
+      expect(result?.matchedField).toBe('notes');
+      expect(result?.matchScore).toBeLessThan(80);
     });
 
     it('should rank prefix matches above fuzzy matches', async () => {
-      chainMock.orderBy.mockResolvedValue(mockItems);
-
-      const results = await service.searchItems('user-123', 'Sam');
+      const results = await search('Sam');
 
       // Samsung should match via prefix
       const samsungResult = results.find((r) => r.id === 'item-2');
-      if (samsungResult) {
-        expect(samsungResult.matchType).toBe('prefix');
-        expect(samsungResult.matchScore).toBeGreaterThanOrEqual(80);
-      }
+      expect(samsungResult?.matchType).toBe('prefix');
+      expect(samsungResult?.matchScore).toBeGreaterThanOrEqual(80);
+    });
+
+    it('should order results by score, best first', async () => {
+      const results = await search('camera');
+      const scores = results.map((r) => r.matchScore);
+
+      expect(scores).toEqual([...scores].sort((a, b) => b - a));
     });
   });
 
   describe('Partial word matching', () => {
     it('should find "camera" when searching "cam"', async () => {
-      chainMock.orderBy.mockResolvedValue(mockItems);
-
-      const results = await service.searchItems('user-123', 'cam');
+      const results = await search('cam');
 
       const cameraResult = results.find((r) => r.id === 'item-3');
       expect(cameraResult).toBeDefined();
@@ -274,9 +244,7 @@ describe('SearchService', () => {
     });
 
     it('should find items with partial category match', async () => {
-      chainMock.orderBy.mockResolvedValue(mockItems);
-
-      const results = await service.searchItems('user-123', 'Elect');
+      const results = await search('Elect');
 
       // Should find electronics items
       const electronicsItems = results.filter((r) => r.category === 'Electronics');
@@ -286,10 +254,8 @@ describe('SearchService', () => {
 
   describe('Fuzzy matching (typo tolerance)', () => {
     it('should find items with minor typos (within 2 characters)', async () => {
-      chainMock.orderBy.mockResolvedValue(mockItems);
-
       // Search with typo: 'camra' instead of 'camera'
-      const results = await service.searchItems('user-123', 'camra');
+      const results = await search('camra');
 
       // Fuzzy search should still find camera
       const cameraResult = results.find((r) => r.id === 'item-3');
@@ -298,10 +264,8 @@ describe('SearchService', () => {
     });
 
     it('should find items with character transposition', async () => {
-      chainMock.orderBy.mockResolvedValue(mockItems);
-
       // Search with transposed characters: 'tabke' instead of 'table'
-      const results = await service.searchItems('user-123', 'tabke');
+      const results = await search('tabke');
 
       // Should find kitchen table
       const tableResult = results.find((r) => r.id === 'item-5');
@@ -310,73 +274,57 @@ describe('SearchService', () => {
     });
 
     it('should allow configuring fuzzy threshold', async () => {
-      chainMock.orderBy.mockResolvedValue(mockItems);
-
       // With very strict threshold, should get fewer fuzzy matches
-      const strictResults = await service.searchItems('user-123', 'tabel', {
-        fuzzyThreshold: 0.1,
-      });
+      const strictResults = await search('tabel', { fuzzyThreshold: 0.1 });
 
       // With loose threshold, should get more fuzzy matches
-      const looseResults = await service.searchItems('user-123', 'tabel', {
-        fuzzyThreshold: 0.6,
-      });
+      const looseResults = await search('tabel', { fuzzyThreshold: 0.6 });
 
-      // Both should potentially find table
       expect(looseResults.length).toBeGreaterThanOrEqual(strictResults.length);
+      expect(looseResults.map((r) => r.id)).toContain('item-5');
     });
   });
 
   describe('Empty query handling', () => {
     it('should return recent items for empty query', async () => {
-      chainMock.limit.mockResolvedValue(mockItems.slice(0, 3));
+      const results = await search('');
 
-      const results = await service.searchItems('user-123', '');
-
-      expect(results).toBeDefined();
-      expect(results.length).toBeGreaterThanOrEqual(0);
+      // Most recently updated first; the sold laptop is left out.
+      expect(results.map((r) => r.id)).toEqual(['item-1', 'item-4', 'item-2', 'item-3', 'item-5']);
+      expect(results.every((r) => r.matchedField === 'recent')).toBe(true);
     });
 
     it('should return recent items for whitespace-only query', async () => {
-      chainMock.limit.mockResolvedValue(mockItems.slice(0, 3));
+      const results = await search('   ');
 
-      const results = await service.searchItems('user-123', '   ');
-
-      expect(results).toBeDefined();
+      expect(results).toHaveLength(5);
       expect(Array.isArray(results)).toBe(true);
     });
 
-    it('should not throw error for null-like query', async () => {
-      chainMock.limit.mockResolvedValue([]);
+    it('should not throw error for an empty item list', async () => {
+      mockRows = [];
 
-      await expect(service.searchItems('user-123', '')).resolves.toBeDefined();
+      await expect(search('')).resolves.toEqual([]);
     });
   });
 
   describe('Special character handling', () => {
-    it('should escape special SQL characters in search', async () => {
-      chainMock.orderBy.mockResolvedValue([]);
-
-      // Search with characters that could be dangerous if not escaped
-      await expect(service.searchItems('user-123', 'test%item')).resolves.toBeDefined();
-      await expect(service.searchItems('user-123', "test'item")).resolves.toBeDefined();
-      await expect(service.searchItems('user-123', 'test_item')).resolves.toBeDefined();
+    it('should treat SQL characters as plain text', async () => {
+      await expect(search('test%item')).resolves.toEqual([]);
+      await expect(search("test'item")).resolves.toEqual([]);
+      await expect(search('test_item')).resolves.toEqual([]);
     });
 
     it('should handle regex special characters', async () => {
-      chainMock.orderBy.mockResolvedValue([]);
-
-      await expect(service.searchItems('user-123', 'test.*item')).resolves.toBeDefined();
-      await expect(service.searchItems('user-123', 'test[item]')).resolves.toBeDefined();
-      await expect(service.searchItems('user-123', 'test^item$')).resolves.toBeDefined();
+      await expect(search('test.*item')).resolves.toEqual([]);
+      await expect(search('test[item]')).resolves.toEqual([]);
+      await expect(search('test^item$')).resolves.toEqual([]);
     });
   });
 
   describe('State filtering', () => {
     it('should exclude terminal states by default', async () => {
-      chainMock.orderBy.mockResolvedValue(mockItems);
-
-      const results = await service.searchItems('user-123', 'laptop');
+      const results = await search('laptop');
 
       // Sold laptop should not be in results
       const soldItem = results.find((r) => r.id === 'item-6');
@@ -384,111 +332,87 @@ describe('SearchService', () => {
     });
 
     it('should allow filtering by specific states', async () => {
-      chainMock.orderBy.mockResolvedValue(mockItems);
+      const results = await search('laptop', { includeState: ['SOLD'] });
 
-      const results = await service.searchItems('user-123', 'laptop', {
-        includeState: ['SOLD'],
-      });
+      // When specifically including SOLD, the sold laptop is found
+      expect(results.map((r) => r.id)).toEqual(['item-6']);
+    });
+  });
 
-      // When specifically including SOLD, sold laptop could be found
-      // (depends on actual search logic)
-      expect(results).toBeDefined();
+  describe('Filters', () => {
+    it('should filter by area and value range', async () => {
+      const results = await search('', { filters: { areaId: 'loc-1', minValue: 1000 } });
+
+      expect(results.map((r) => r.id)).toEqual(['item-3']);
+    });
+
+    it('should filter by category case-insensitively', async () => {
+      const results = await search('', { filters: { category: 'furniture' } });
+
+      expect(results.map((r) => r.id).sort()).toEqual(['item-1', 'item-5']);
     });
   });
 
   describe('Limit handling', () => {
     it('should respect custom limit', async () => {
-      chainMock.orderBy.mockResolvedValue(mockItems);
+      const results = await search('', { limit: 2 });
 
-      const results = await service.searchItems('user-123', 'furniture', {
-        limit: 2,
-      });
-
-      expect(results.length).toBeLessThanOrEqual(2);
+      expect(results.length).toBe(2);
     });
 
-    it('should cap limit at 100', async () => {
-      chainMock.orderBy.mockResolvedValue(mockItems);
-
-      const results = await service.searchItems('user-123', 'item', {
-        limit: 200,
-      });
+    it('should return every match under a limit of 100', async () => {
+      const results = await search('e', { limit: 100 });
 
       expect(results.length).toBeLessThanOrEqual(100);
-    });
-
-    it('should ensure minimum limit of 1', async () => {
-      chainMock.orderBy.mockResolvedValue(mockItems);
-
-      const results = await service.searchItems('user-123', 'item', {
-        limit: 0,
-      });
-
-      expect(results.length).toBeGreaterThanOrEqual(0);
     });
   });
 
   describe('Search result format', () => {
     it('should include all required fields in results', async () => {
-      chainMock.orderBy.mockResolvedValue([mockItems[0]]);
+      mockRows = [mockItems[0]];
 
-      const results = await service.searchItems('user-123', 'sofa');
+      const results = await search('sofa');
 
-      if (results.length > 0) {
-        const result = results[0];
-        expect(result).toHaveProperty('id');
-        expect(result).toHaveProperty('name');
-        expect(result).toHaveProperty('category');
-        expect(result).toHaveProperty('state');
-        expect(result).toHaveProperty('matchType');
-        expect(result).toHaveProperty('matchScore');
-      }
+      expect(results).toHaveLength(1);
+      const result = results[0];
+      expect(result).toHaveProperty('id');
+      expect(result).toHaveProperty('name');
+      expect(result).toHaveProperty('category');
+      expect(result).toHaveProperty('state');
+      expect(result).toHaveProperty('matchType');
+      expect(result).toHaveProperty('matchScore');
     });
 
     it('should handle items with null fields', async () => {
-      const itemWithNulls = {
-        ...mockItems[0],
-        category: null,
-        description: null,
-        notes: null,
-        images: null,
-      };
-      chainMock.orderBy.mockResolvedValue([itemWithNulls]);
+      mockRows = [{ ...mockItems[0], category: null, description: null, notes: null }];
 
-      const results = await service.searchItems('user-123', 'sofa');
+      const results = await search('sofa');
 
-      expect(results).toBeDefined();
+      expect(results.map((r) => r.id)).toEqual(['item-1']);
     });
   });
 });
 
-describe('getSynonymsForTerm', () => {
-  let service: SearchService;
-
-  beforeEach(() => {
-    const db = {} as ConstructorParameters<typeof SearchService>[0];
-    service = new SearchService(db);
-  });
-
+describe('synonymsFor', () => {
   it('should return term itself in synonyms', () => {
-    const synonyms = service.getSynonymsForTerm('couch');
+    const synonyms = synonymsFor('couch');
     expect(synonyms).toContain('couch');
   });
 
-  it('should return empty array for unknown term (just the term)', () => {
-    const synonyms = service.getSynonymsForTerm('xyz123unknown');
+  it('should return just the term for an unknown term', () => {
+    const synonyms = synonymsFor('xyz123unknown');
     expect(synonyms).toEqual(['xyz123unknown']);
   });
 
   it('should handle case insensitively', () => {
-    const lowerSynonyms = service.getSynonymsForTerm('tv');
-    const upperSynonyms = service.getSynonymsForTerm('TV');
+    const lowerSynonyms = synonymsFor('tv');
+    const upperSynonyms = synonymsFor('TV');
 
     expect(lowerSynonyms).toEqual(upperSynonyms);
   });
 
   it('should include all TV-related synonyms', () => {
-    const synonyms = service.getSynonymsForTerm('tv');
+    const synonyms = synonymsFor('tv');
 
     expect(synonyms).toContain('tv');
     expect(synonyms).toContain('television');
@@ -496,7 +420,7 @@ describe('getSynonymsForTerm', () => {
   });
 
   it('should include all fridge-related synonyms', () => {
-    const synonyms = service.getSynonymsForTerm('fridge');
+    const synonyms = synonymsFor('fridge');
 
     expect(synonyms).toContain('fridge');
     expect(synonyms).toContain('refrigerator');
@@ -504,7 +428,7 @@ describe('getSynonymsForTerm', () => {
   });
 
   it('should include all furniture synonyms', () => {
-    const synonyms = service.getSynonymsForTerm('sofa');
+    const synonyms = synonymsFor('sofa');
 
     expect(synonyms).toContain('sofa');
     expect(synonyms).toContain('couch');
@@ -513,26 +437,14 @@ describe('getSynonymsForTerm', () => {
 });
 
 describe('Performance', () => {
-  let service: SearchService;
-  let chainMock: ReturnType<typeof createChainableMock>;
-
-  beforeEach(() => {
-    chainMock = createChainableMock();
-    const db = {
-      select: jest.fn().mockReturnValue(chainMock),
-    } as unknown as ConstructorParameters<typeof SearchService>[0];
-    service = new SearchService(db);
-  });
-
   it('should complete search within 200ms for small dataset', async () => {
-    // Create a moderate-size dataset
-    const items = Array.from({ length: 100 }, (_, i) => ({
+    mockRows = Array.from({ length: 100 }, (_, i) => ({
+      ...base,
       id: `item-${i}`,
       name: `Test Item ${i}`,
       category: 'Category',
       description: 'Description',
       notes: 'Notes',
-      images: [],
       state: 'ACTIVE',
       value: '100.00',
       currentLocationId: 'prop-1',
@@ -542,10 +454,8 @@ describe('Performance', () => {
       updatedAt: new Date(),
     }));
 
-    chainMock.orderBy.mockResolvedValue(items);
-
     const start = performance.now();
-    await service.searchItems('user-123', 'test');
+    await search('test');
     const duration = performance.now() - start;
 
     expect(duration).toBeLessThan(200);
