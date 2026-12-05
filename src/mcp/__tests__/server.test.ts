@@ -171,7 +171,7 @@ describe('R9 error results', () => {
     itemId: z.string(),
     items: z.array(z.strictObject({ name: z.string().min(1) })).optional(),
   });
-  const firstError = (v: unknown) => inputError(schema.safeParse(v).error as z.ZodError);
+  const firstError = (v: unknown) => inputError(schema.safeParse(v).error as z.ZodError, schema);
 
   it.each([
     ['a wrong type', { itemId: 42 }, 'itemId'],
@@ -184,6 +184,13 @@ describe('R9 error results', () => {
     expect(e.code).toBe('INVALID_INPUT');
     expect(e.field).toBe(field);
     expect(e.message).toContain(field);
+  });
+
+  it.each([
+    ['top level', { itemId: 'x', color: 'red' }, '(allowed: itemId, items)'],
+    ['nested', { itemId: 'x', items: [{ name: 'a', size: 1 }] }, '(allowed: name)'],
+  ])('lists the accepted arguments for an unknown key at %s', (_label, input, hint) => {
+    expect(firstError(input).message).toContain(hint);
   });
 
   it('never echoes the rejected value', () => {

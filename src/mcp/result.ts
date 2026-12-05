@@ -3,7 +3,7 @@ import type { z } from 'zod';
 import { DomainError } from '@/domain/errors';
 import { logError } from '@/lib/error-logger';
 import { FetchRefused } from '@/lib/safe-fetch';
-import { TEXT_MAX, cleanText } from './present';
+import { TEXT_MAX, cleanText, quoteKey } from './present';
 
 /** R9 error codes. */
 export const ERROR_CODES = [
@@ -69,13 +69,42 @@ export function fail(e: ToolError): CallToolResult {
   return result;
 }
 
-/** The first schema issue as INVALID_INPUT naming the field (`items.1.name`, or an unknown key). */
-export function inputError(error: z.ZodError): ToolError {
+/** The object schema reached by `path` through objects, arrays and wrappers; null if none. */
+function objectAt(schema: z.ZodType, path: PropertyKey[]): Record<string, z.ZodType> | null {
+  let node = schema;
+  let i = 0;
+  for (;;) {
+    const def = node._zod.def as {
+      type: string;
+      shape?: Record<string, z.ZodType>;
+      element?: z.ZodType;
+      innerType?: z.ZodType;
+      in?: z.ZodType;
+    };
+    if (def.innerType) node = def.innerType;
+    else if (def.type === 'pipe' && def.in) node = def.in;
+    else if (i === path.length) return def.shape ?? null;
+    else if (def.shape && String(path[i]) in def.shape) node = def.shape[String(path[i++])];
+    else if (def.element) [node, i] = [def.element, i + 1];
+    else return null;
+  }
+}
+
+/**
+ * The first schema issue as INVALID_INPUT naming the field (`items.1.name`, or an unknown key). An
+ * unknown key is quoted cleaned and capped (R21), with the arguments `schema` accepts there.
+ */
+export function inputError(error: z.ZodError, schema: z.ZodType): ToolError {
   const issue = error.issues[0];
   const path = issue.path.map(String);
   if (issue.code === 'unrecognized_keys') {
-    const field = [...path, issue.keys[0]].join('.');
-    return new ToolError('INVALID_INPUT', `${field} is not an accepted argument; remove it`, field);
+    const field = [...path, quoteKey(issue.keys[0])].join('.');
+    const accepted = Object.keys(objectAt(schema, issue.path) ?? {}).join(', ');
+    return new ToolError(
+      'INVALID_INPUT',
+      `${field} is not an accepted argument; remove it (allowed: ${accepted})`,
+      field
+    );
   }
   const field = path.join('.');
   if (!field) return new ToolError('INVALID_INPUT', `arguments: ${issue.message}`);

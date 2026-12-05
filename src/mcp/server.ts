@@ -91,7 +91,7 @@ async function callTool(
       );
     }
     const parsed = def.input.safeParse(args ?? {});
-    if (!parsed.success) throw inputError(parsed.error);
+    if (!parsed.success) throw inputError(parsed.error, def.input);
     const progressToken = ctx.mcpReq._meta?.progressToken;
     const toolCtx: ToolContext = {
       principal: p,
