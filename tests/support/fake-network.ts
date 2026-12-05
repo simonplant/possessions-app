@@ -45,6 +45,9 @@ export type SeenRequest = {
   cookie?: string;
 };
 
+/** One response of the per-test route table (plan-w4.md, Safe fetch). */
+export type ServedRoute = { status: number; headers?: Record<string, string>; body: string | Buffer };
+
 export type FakeNetwork = {
   resolve: Resolve;
   connect: Connect;
@@ -54,10 +57,15 @@ export type FakeNetwork = {
   resolves: string[];
   /** Requests the server received, in order. */
   requests: SeenRequest[];
+  /** The Accept header of each request received, in order. */
+  accepts: Array<{ path: string; accept?: string }>;
   /** Overrides or extends DNS for one test. */
   dns: Record<string, string[]>;
   /** Resolves when the server-side socket of the latest /hang request closes. */
   hangClosed(): Promise<void>;
+  /** Serves `route` at `path` on every host until `unserveAll()`; checked before the fixed routes. */
+  serve(path: string, route: ServedRoute): void;
+  unserveAll(): void;
   close(): Promise<void>;
 };
 
@@ -88,6 +96,8 @@ export async function startFakeNetwork(): Promise<FakeNetwork> {
   });
 
   const hanging: Array<() => void> = [];
+  const routes = new Map<string, ServedRoute>();
+  const accepts: Array<{ path: string; accept?: string }> = [];
   const requests: SeenRequest[] = [];
   let hangClosed: Promise<void> = Promise.resolve();
   /** A PNG signature followed by zeros: `n` bytes in total. */
@@ -121,6 +131,12 @@ export async function startFakeNetwork(): Promise<FakeNetwork> {
       authorization: req.headers.authorization,
       cookie: req.headers.cookie,
     });
+    accepts.push({ path, accept: req.headers.accept });
+    const served = routes.get(path);
+    if (served) {
+      res.writeHead(served.status, served.headers ?? {});
+      return res.end(served.body);
+    }
     const status = /^\/status\/(\d+)$/.exec(path);
     if (status) {
       res.writeHead(Number(status[1]), { 'content-type': 'image/png' });
@@ -189,8 +205,11 @@ export async function startFakeNetwork(): Promise<FakeNetwork> {
     connects: [],
     resolves: [],
     requests,
+    accepts,
     dns: { ...DNS },
     hangClosed: () => hangClosed,
+    serve: (path, route) => void routes.set(path, route),
+    unserveAll: () => routes.clear(),
     resolve: async (hostname) => {
       net.resolves.push(hostname);
       const h = hostname.replace(/^\[|\]$/g, '');
