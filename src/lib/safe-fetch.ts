@@ -54,8 +54,7 @@ function parseHttps(raw: string): URL {
 }
 
 export function createSafeFetch(deps: SafeFetchDeps): SafeFetch {
-  async function addressFor(hostname: string): Promise<string> {
-    const host = hostname.replace(/^\[|\]$/g, '');
+  async function addressFor(host: string): Promise<string> {
     let addresses: string[];
     if (ipaddr.isValid(host)) {
       addresses = [host];
@@ -77,14 +76,11 @@ export function createSafeFetch(deps: SafeFetchDeps): SafeFetch {
     | { kind: 'redirect'; location: string }
     | { kind: 'body'; bytes: Uint8Array; contentType: string };
 
-  function get(url: URL, address: string, deadline: number): Promise<Hop> {
-    const hostname = url.hostname.replace(/^\[|\]$/g, '');
+  /** One GET. A settled promise ignores later resolve/reject, so `finish` may run more than once. */
+  function get(url: URL, hostname: string, address: string, deadline: number): Promise<Hop> {
     const port = url.port ? Number(url.port) : 443;
     return new Promise<Hop>((resolve, reject) => {
-      let settled = false;
       const finish = (err: FetchRefused | null, hop?: Hop) => {
-        if (settled) return;
-        settled = true;
         clearTimeout(timer);
         if (err) {
           req.destroy();
@@ -92,7 +88,6 @@ export function createSafeFetch(deps: SafeFetchDeps): SafeFetch {
         } else resolve(hop as Hop);
       };
       const req = https.request({
-        method: 'GET',
         host: hostname,
         port,
         path: `${url.pathname}${url.search}`,
@@ -107,14 +102,15 @@ export function createSafeFetch(deps: SafeFetchDeps): SafeFetch {
           }),
       });
       const timer = setTimeout(
-        () => finish(new FetchRefused('failed', `no complete answer within ${TIMEOUT_MS / 1000} s`)),
+        () =>
+          finish(new FetchRefused('failed', `no complete answer within ${TIMEOUT_MS / 1000} s`)),
         Math.max(0, deadline - Date.now())
       );
       req.on('error', (e: NodeJS.ErrnoException) =>
         finish(
           new FetchRefused(
             'failed',
-            /CERT|SSL|TLS|altname/i.test(`${e.code ?? ''} ${e.message}`)
+            /CERT|SSL|TLS|altname/i.test(`${e.code} ${e.message}`)
               ? 'the server certificate is not valid for the host'
               : 'the connection failed'
           )
@@ -160,8 +156,8 @@ export function createSafeFetch(deps: SafeFetchDeps): SafeFetch {
     const deadline = Date.now() + TIMEOUT_MS;
     let url = parseHttps(raw);
     for (let redirects = 0; ; redirects++) {
-      const address = await addressFor(url.hostname);
-      const hop = await get(url, address, deadline);
+      const hostname = url.hostname.replace(/^\[|\]$/g, '');
+      const hop = await get(url, hostname, await addressFor(hostname), deadline);
       if (hop.kind === 'body') return { bytes: hop.bytes, contentType: hop.contentType };
       if (redirects >= MAX_REDIRECTS) {
         throw new FetchRefused('refused', `more than ${MAX_REDIRECTS} redirects`);
@@ -171,8 +167,8 @@ export function createSafeFetch(deps: SafeFetchDeps): SafeFetch {
   };
 }
 
-/** The production instance: system DNS (every address), real TLS. */
+/** The production instance: system DNS (every address, resolver order), real TLS. */
 export const safeFetch: SafeFetch = createSafeFetch({
-  resolve: (hostname) => dns.lookup(hostname, { all: true, verbatim: true }),
+  resolve: (hostname) => dns.lookup(hostname, { all: true }),
   connect: (options) => tls.connect(options),
 });

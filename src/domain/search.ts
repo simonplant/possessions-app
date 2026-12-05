@@ -113,9 +113,9 @@ export function rankItems<T extends Rankable>(
     else if (lower(row.notes).includes(lq)) hit(row, 'prefix', 60, 'notes');
     else if (lower(row.description).includes(lq)) hit(row, 'prefix', 55, 'description');
   }
-  const rest = rows.filter((r) => !seen.has(r.id));
-  if (rest.length) {
-    const fuse = new Fuse(rest, {
+  const fuse = new Fuse(
+    rows.filter((r) => !seen.has(r.id)),
+    {
       keys: [
         { name: 'name', weight: 0.5 },
         { name: 'category', weight: 0.3 },
@@ -128,15 +128,10 @@ export function rankItems<T extends Rankable>(
       minMatchCharLength: 2,
       ignoreLocation: true,
       findAllMatches: true,
-    });
-    for (const r of fuse.search(q)) {
-      hit(
-        r.item,
-        'fuzzy',
-        Math.round((1 - (r.score ?? 0)) * 50),
-        r.matches?.[0]?.key ?? 'name'
-      );
     }
+  );
+  for (const r of fuse.search(q)) {
+    hit(r.item, 'fuzzy', Math.round((1 - (r.score ?? 0)) * 50), r.matches?.[0]?.key ?? 'name');
   }
   return out.sort((a, b) => b.matchScore - a.matchScore);
 }
@@ -146,7 +141,11 @@ export function suggestionsFor(query: string, names: string[]): string[] {
   const lq = query.toLowerCase().trim();
   const out: string[] = [];
   for (const term of lq.split(/\s+/).filter(Boolean)) {
-    out.push(...synonymsFor(term).filter((s) => s !== term).slice(0, 2));
+    out.push(
+      ...synonymsFor(term)
+        .filter((s) => s !== term)
+        .slice(0, 2)
+    );
   }
   const fuse = new Fuse(
     names.map((name) => ({ name })),
@@ -184,7 +183,8 @@ export type SearchQuery = {
 const encodeCursor = (offset: number) => Buffer.from(`o:${offset}`).toString('base64url');
 
 function decodeCursor(raw: unknown): number {
-  const m = typeof raw === 'string' ? /^o:(\d{1,9})$/.exec(Buffer.from(raw, 'base64url').toString()) : null;
+  const m =
+    typeof raw === 'string' ? /^o:(\d{1,9})$/.exec(Buffer.from(raw, 'base64url').toString()) : null;
   if (!m) throw invalid('cursor', 'cursor must be a nextCursor from an earlier page');
   return Number(m[1]);
 }

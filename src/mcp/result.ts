@@ -87,7 +87,7 @@ export function toToolError(e: unknown, tool: string): ToolError {
   if (e instanceof FetchRefused) {
     return new ToolError(
       e.kind === 'refused' ? 'INVALID_INPUT' : 'UPSTREAM_ERROR',
-      `url: ${e.message}`,
+      e.message,
       'url'
     );
   }
