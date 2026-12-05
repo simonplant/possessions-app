@@ -267,7 +267,7 @@ export const attachFileTool = defineTool({
       kind,
       bytes,
       mimeType: mimeType ?? sniffMediaType(bytes) ?? contentType ?? 'application/octet-stream',
-      ...(filename === undefined ? {} : { filename }),
+      filename,
     });
     const file = presentFile(r.file);
     return {
