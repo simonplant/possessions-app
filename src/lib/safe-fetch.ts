@@ -34,12 +34,25 @@ export const MAX_REDIRECTS = 3;
 export const TIMEOUT_MS = 10_000;
 const REDIRECTS = new Set([301, 302, 303, 307, 308]);
 
-/** True only for a public unicast address; IPv4-mapped IPv6 is judged as its IPv4 address. */
+const tooSlow = () => new FetchRefused('failed', `no complete answer within ${TIMEOUT_MS / 1000} s`);
+
+/** True only for a public unicast address; IPv4-mapped and IPv4-compatible (::/96) IPv6 are judged as their IPv4 address. */
 export function isPublicAddress(address: string): boolean {
   if (!ipaddr.isValid(address)) return false;
   let ip = ipaddr.parse(address);
-  if (ip instanceof ipaddr.IPv6 && ip.isIPv4MappedAddress()) ip = ip.toIPv4Address();
+  if (ip instanceof ipaddr.IPv6 && ip.parts.slice(0, 6).every((p) => p === 0)) {
+    ip = new ipaddr.IPv4(ip.toByteArray().slice(12));
+  } else if (ip instanceof ipaddr.IPv6 && ip.isIPv4MappedAddress()) ip = ip.toIPv4Address();
   return ip.range() === 'unicast';
+}
+
+/** `p`, or a `failed` refusal once `deadline` passes. */
+function beforeDeadline<T>(p: Promise<T>, deadline: number): Promise<T> {
+  let timer: NodeJS.Timeout | undefined;
+  const late = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(tooSlow()), Math.max(0, deadline - Date.now()));
+  });
+  return Promise.race([p, late]).finally(() => clearTimeout(timer));
 }
 
 function parseHttps(raw: string): URL {
@@ -54,16 +67,15 @@ function parseHttps(raw: string): URL {
 }
 
 export function createSafeFetch(deps: SafeFetchDeps): SafeFetch {
-  async function addressFor(host: string): Promise<string> {
+  async function addressFor(host: string, deadline: number): Promise<string> {
     let addresses: string[];
     if (ipaddr.isValid(host)) {
       addresses = [host];
     } else {
-      try {
-        addresses = (await deps.resolve(host)).map((a) => a.address);
-      } catch {
+      const resolved = deps.resolve(host).catch(() => {
         throw new FetchRefused('failed', 'the host name does not resolve');
-      }
+      });
+      addresses = (await beforeDeadline(resolved, deadline)).map((a) => a.address);
     }
     if (addresses.length === 0) throw new FetchRefused('failed', 'the host name does not resolve');
     if (!addresses.every(isPublicAddress)) {
@@ -101,11 +113,7 @@ export function createSafeFetch(deps: SafeFetchDeps): SafeFetch {
             ALPNProtocols: ['http/1.1'],
           }),
       });
-      const timer = setTimeout(
-        () =>
-          finish(new FetchRefused('failed', `no complete answer within ${TIMEOUT_MS / 1000} s`)),
-        Math.max(0, deadline - Date.now())
-      );
+      const timer = setTimeout(() => finish(tooSlow()), Math.max(0, deadline - Date.now()));
       req.on('error', (e: NodeJS.ErrnoException) =>
         finish(
           new FetchRefused(
@@ -157,12 +165,18 @@ export function createSafeFetch(deps: SafeFetchDeps): SafeFetch {
     let url = parseHttps(raw);
     for (let redirects = 0; ; redirects++) {
       const hostname = url.hostname.replace(/^\[|\]$/g, '');
-      const hop = await get(url, hostname, await addressFor(hostname), deadline);
+      const hop = await get(url, hostname, await addressFor(hostname, deadline), deadline);
       if (hop.kind === 'body') return { bytes: hop.bytes, contentType: hop.contentType };
       if (redirects >= MAX_REDIRECTS) {
         throw new FetchRefused('refused', `more than ${MAX_REDIRECTS} redirects`);
       }
-      url = parseHttps(new URL(hop.location, url).toString());
+      let next: URL;
+      try {
+        next = new URL(hop.location, url);
+      } catch {
+        throw new FetchRefused('failed', 'the server redirected to an unparseable Location');
+      }
+      url = parseHttps(next.toString());
     }
   };
 }
