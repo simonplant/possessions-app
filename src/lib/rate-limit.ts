@@ -12,6 +12,8 @@
  * - RATE_LIMIT_UPLOAD_WINDOW: Upload window in seconds (default: 60)
  * - RATE_LIMIT_AI_LIMIT: Max AI requests per window (default: 30)
  * - RATE_LIMIT_AI_WINDOW: AI window in seconds (default: 60)
+ * - RATE_LIMIT_OAUTH_LIMIT: Max OAuth requests per IP per window (default: 60)
+ * - RATE_LIMIT_OAUTH_WINDOW: OAuth window in seconds (default: 60)
  * - RATE_LIMIT_ENABLED: Set to "false" to disable rate limiting (default: true)
  */
 
@@ -88,6 +90,11 @@ export const RATE_LIMITS = {
   // AI endpoints - strict due to cost
   get ai(): RateLimitConfig {
     return getRateLimitConfig('AI', { limit: 30, windowSeconds: 60, keyPrefix: 'rl:ai' });
+  },
+
+  // OAuth endpoints, per IP (R10). Claude's traffic shares one /21: raise this when many users connect.
+  get oauth(): RateLimitConfig {
+    return getRateLimitConfig('OAUTH', { limit: 60, windowSeconds: 60, keyPrefix: 'rl:oauth' });
   },
 } as const;
 

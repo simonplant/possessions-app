@@ -5,10 +5,14 @@ import { useState, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 
+/** A same-origin path: one leading `/`, never `//` or a backslash (which browsers read as `//`). */
+const sameOriginPath = (url: string | null) =>
+  url && /^\/(?![/\\])/.test(url) && !url.includes('\\') ? url : '/';
+
 function SignInForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const callbackUrl = searchParams.get('callbackUrl') || '/';
+  const callbackUrl = sameOriginPath(searchParams.get('callbackUrl'));
   const errorParam = searchParams.get('error');
 
   const [email, setEmail] = useState('');
