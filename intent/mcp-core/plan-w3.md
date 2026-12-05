@@ -217,3 +217,23 @@ through `POST /api/api-keys` by a signed-in test user.
 ## Owner decisions
 
 - `MCP_RATE_LIMIT_PER_MINUTE`: 120 until you set it.
+
+## Mutation (Stryker over `src/mcp`, `src/lib/safe-fetch.ts`, `src/lib/pg-rate-limit.ts`, `src/domain/search.ts`)
+
+Score 74.3 (covered 83.7): 747 killed, 24 timed out, 150 survived, 117 not covered. Stryker runs the in-process suite
+(`jest.db.config.mjs`); code reached only through `next start` or a spawned process shows as not covered. Per file:
+`tools/write.ts` 95.7, `server.ts` 91.3, `present.ts` 89.7, `pg-rate-limit.ts` 88.5, `safe-fetch.ts` 76.0,
+`tools/read.ts` 75.3, `tools/assist.ts` 73.8, `result.ts` 65.1, `principal.ts` 64.7, `search.ts` 62.8,
+`instructions.ts`/`scopes.ts`/`tool.ts` 100, `stdio.ts` 0. What survives:
+
+- **Unspecified output** (62): error message text and the text `content` renderings. The spec names codes, fields
+  and `structuredContent`, not wording.
+- **No observable difference** (22): cursor regex anchors (re-encode-and-compare rejects the same input), prune
+  frequency, `clearTimeout`/`res.resume()` on settled or discarded sockets, empty ALPN (defaults to HTTP/1.1), the
+  streaming cap duplicating the content-length cap, a `null` header failing the bearer regex either way, branches the
+  SDK makes unreachable (root-level argument errors, output-validation failure).
+- **Covered outside this run**: `stdio.ts` (R14 e2e), web search `webSearch`/`suggestionsFor` (`/api/search`),
+  nested unknown-key lookup (`src/mcp/__tests__`).
+- **Unspecified detail** (about 60): synonym table entries and `matchedField` labels, fuzzy-only scores, request
+  `accept`/`user-agent` values, `clientName` default, the `field` on url/base64/captureId exclusivity errors,
+  `before.name` fallback in history. The plan does not fix these values.
