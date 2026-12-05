@@ -98,6 +98,52 @@ export async function listPlaces(userId: string): Promise<PlaceTree> {
   return build(null);
 }
 
+export type InventorySummary = {
+  itemCount: number;
+  totalValue: number;
+  byState: Array<{ state: ItemRow['state']; count: number }>;
+  byCategory: Array<{ category: string | null; count: number }>;
+  byLocation: Array<{ locationId: string | null; name: string | null; count: number }>;
+};
+
+/** Live items only; totalValue = Σ value × quantity over items with a value. Breakdowns largest first. */
+export async function inventorySummary(userId: string): Promise<InventorySummary> {
+  const [idx, rows] = await Promise.all([
+    PlaceIndex.load(db, userId),
+    db
+      .select({
+        state: items.state,
+        category: items.category,
+        value: items.value,
+        quantity: items.quantity,
+        currentLocationId: items.currentLocationId,
+      })
+      .from(items)
+      .where(liveItems(userId)),
+  ]);
+  const tally = <K>(key: (r: (typeof rows)[number]) => K) => {
+    const m = new Map<K, number>();
+    for (const r of rows) m.set(key(r), (m.get(key(r)) ?? 0) + 1);
+    return [...m].sort((a, b) => b[1] - a[1]);
+  };
+  // Cents, so the sum of two-decimal amounts is exact.
+  const cents = rows.reduce(
+    (sum, r) => (r.value == null ? sum : sum + Math.round(Number(r.value) * 100) * r.quantity),
+    0
+  );
+  return {
+    itemCount: rows.length,
+    totalValue: cents / 100,
+    byState: tally((r) => r.state).map(([state, count]) => ({ state, count })),
+    byCategory: tally((r) => r.category).map(([category, count]) => ({ category, count })),
+    byLocation: tally((r) => r.currentLocationId).map(([locationId, count]) => ({
+      locationId,
+      name: locationId ? (idx.byId.get(locationId)?.row.name ?? null) : null,
+      count,
+    })),
+  };
+}
+
 function limitOf(raw: unknown): number {
   if (raw === undefined) return DEFAULT_LIMIT;
   if (typeof raw !== 'number' || !Number.isInteger(raw) || raw < 1 || raw > MAX_LIMIT) {

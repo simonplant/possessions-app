@@ -1,6 +1,6 @@
 import nextJest from 'next/jest.js';
 
-// Domain and property tests: in process against the migrated possessions_test database, no server.
+// Domain, in-process MCP and property tests: against the migrated possessions_test database, no server.
 const createConfig = nextJest({ dir: './' })({
   testEnvironment: 'node',
   modulePathIgnorePatterns: ['<rootDir>/.next/'],
@@ -11,18 +11,21 @@ const createConfig = nextJest({ dir: './' })({
   setupFiles: ['<rootDir>/tests/support/db-env.ts'],
   testMatch: [
     '<rootDir>/tests/acceptance/domain/**/*.test.ts',
+    '<rootDir>/tests/acceptance/mcp-inproc/**/*.test.ts',
     '<rootDir>/tests/property/**/*.test.ts',
   ],
 });
 
-// `postgres` ships ESM only; transform it so src/db/client loads inside Jest.
+// `postgres` and Auth.js ship ESM only; transform them so src/db/client and the session-checked routes
+// load inside Jest.
+const ESM = 'postgres|next-auth|@auth|jose|oauth4webapi|@panva|preact|preact-render-to-string';
 export default async function dbJestConfig() {
   const config = await createConfig();
   const [nodeModules, ...rest] = config.transformIgnorePatterns;
   config.transformIgnorePatterns = [
     nodeModules === '/node_modules/'
-      ? '/node_modules/(?!postgres/)'
-      : nodeModules.replace('(?!(', '(?!(postgres|'),
+      ? `/node_modules/(?!(${ESM})/)`
+      : nodeModules.replace('(?!(', `(?!(${ESM}|`),
     ...rest,
   ];
   return config;

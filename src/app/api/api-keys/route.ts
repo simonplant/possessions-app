@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { noNul } from '@/domain/validate';
 import { ServiceFactory } from '@/lib/service-factory';
 import { withAuth, parseJsonBody, ApiError } from '@/lib/api/middleware';
 
@@ -50,6 +51,7 @@ export const POST = withAuth(async (request, { userId }) => {
   if (!body.name || typeof body.name !== 'string' || body.name.trim() === '') {
     return ApiError.badRequest('name is required');
   }
+  noNul(body.name, 'name');
 
   // Validate scope
   const validScopes = ['read', 'write', 'read_write'];

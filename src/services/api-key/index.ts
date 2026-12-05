@@ -21,6 +21,8 @@ export interface ApiKeyValidationResult {
   valid: boolean;
   userId?: string;
   scope?: ApiKeyScope;
+  keyId?: string;
+  name?: string;
   error?: string;
 }
 
@@ -126,6 +128,8 @@ export class ApiKeyService {
       valid: true,
       userId: apiKey.userId,
       scope: apiKey.scope as ApiKeyScope,
+      keyId: apiKey.id,
+      name: apiKey.name,
     };
   }
 

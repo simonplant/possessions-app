@@ -44,7 +44,7 @@ interface SynonymResponse {
   error?: string;
 }
 
-// Mock services
+// Mock the domain search functions the route calls
 const mockSearchService = {
   searchItems: jest.fn(),
   getSuggestions: jest.fn(),
@@ -55,8 +55,10 @@ jest.mock('@/db/client', () => ({
   db: {},
 }));
 
-jest.mock('@/services/search', () => ({
-  SearchService: jest.fn(() => mockSearchService),
+jest.mock('@/domain/search', () => ({
+  webSearch: (...args: unknown[]) => mockSearchService.searchItems(...args),
+  webSuggestions: (...args: unknown[]) => mockSearchService.getSuggestions(...args),
+  synonymsFor: (...args: unknown[]) => mockSearchService.getSynonymsForTerm(...args),
 }));
 
 // Mock middleware

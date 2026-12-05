@@ -131,6 +131,8 @@ function getRateLimitConfigForPath(
   pathname: string
 ): { config: RateLimitConfig; keyType: 'ip' | 'user' } | null {
   if (pathname === '/api/health') return null;
+  // MCP counts per principal in Postgres (R10).
+  if (pathname === '/api/mcp') return null;
   if (pathname.startsWith('/api/auth/')) {
     return { config: RATE_LIMITS.auth, keyType: 'ip' };
   }

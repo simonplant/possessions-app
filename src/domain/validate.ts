@@ -29,9 +29,15 @@ export function onlyKeys(v: Record<string, unknown>, allowed: readonly string[],
   }
 }
 
+/** Postgres cannot store U+0000. */
+export function noNul(s: string, field: string) {
+  if (s.includes('\u0000')) throw invalid(field, `${field} must not contain U+0000`);
+}
+
 export function name(v: unknown, field: string): string {
   if (typeof v !== 'string' || !v.trim())
     throw invalid(field, `${field} must be a non-empty string`);
+  noNul(v, field);
   const s = v.trim();
   if (s.length > 255) throw invalid(field, `${field} must be at most 255 characters`);
   return s;
@@ -43,6 +49,7 @@ export function text(v: unknown, field: string, max = 10_000): string | null | u
   if (v === null) return null;
   if (typeof v !== 'string') throw invalid(field, `${field} must be a string or null`);
   if (v.length > max) throw invalid(field, `${field} must be at most ${max} characters`);
+  noNul(v, field);
   return v.trim() === '' ? null : v;
 }
 

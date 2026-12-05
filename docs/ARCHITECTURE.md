@@ -1,6 +1,6 @@
 # Architecture
 
-Possessions is a personal inventory app: AI photo capture, search and multi-location tracking. It is a single Next.js app plus a stdio MCP server, backed by PostgreSQL. There is no deployment target; it runs locally.
+Possessions is a personal inventory app: AI photo capture, search and multi-location tracking. It is a single Next.js app, which also serves MCP at `/api/mcp`, plus the same MCP server over stdio, backed by PostgreSQL. There is no deployment target; it runs locally.
 
 ## Containers
 
@@ -13,7 +13,7 @@ C4Container
 
     System_Boundary(app, "Possessions") {
         Container(web, "Web app", "Next.js 16, React 19", "UI pages and API routes")
-        Container(mcpserver, "MCP server", "Node 26, stdio", "src/mcp/server.ts")
+        Container(mcpserver, "MCP stdio server", "Node 26, stdio", "src/mcp/stdio.ts")
         ContainerDb(pg, "PostgreSQL 18", "Drizzle ORM", "All application data")
         ContainerDb(files, "File storage", "data/uploads or GCS", "Item photos and documents")
     }
@@ -22,6 +22,7 @@ C4Container
     System_Ext(sentry, "Sentry", "Error reporting")
 
     Rel(user, web, "HTTPS")
+    Rel(mcp, web, "MCP over Streamable HTTP, /api/mcp")
     Rel(mcp, mcpserver, "MCP over stdio")
     Rel(web, pg, "SQL")
     Rel(mcpserver, pg, "SQL")
@@ -30,11 +31,12 @@ C4Container
     Rel(web, sentry, "Errors")
 ```
 
-| Container  | Entry point                                                       | Run                                             |
-| ---------- | ----------------------------------------------------------------- | ----------------------------------------------- |
-| Web app    | `src/app/` (App Router), `src/proxy.ts`, `src/instrumentation.ts` | `npm run dev` (localhost:3000)                  |
-| MCP server | `src/mcp/server.ts`                                               | `npm run mcp:server` (see `MCP_INTEGRATION.md`) |
-| PostgreSQL | `docker-compose.yml` (`127.0.0.1:5432`)                           | `npm run docker:up && npm run db:migrate`       |
+| Container        | Entry point                                                       | Run                                             |
+| ---------------- | ----------------------------------------------------------------- | ----------------------------------------------- |
+| Web app          | `src/app/` (App Router), `src/proxy.ts`, `src/instrumentation.ts` | `npm run dev` (localhost:3000)                  |
+| MCP (HTTP)       | `src/app/api/mcp/route.ts` → `src/mcp/server.ts`                  | part of the web app                             |
+| MCP stdio server | `src/mcp/stdio.ts` → `src/mcp/server.ts`                          | `npm run mcp:server` (see `MCP_INTEGRATION.md`) |
+| PostgreSQL       | `docker-compose.yml` (`127.0.0.1:5432`)                           | `npm run docker:up && npm run db:migrate`       |
 
 ## Code layout
 
@@ -42,16 +44,17 @@ C4Container
 | ------------------ | ---------------------------------------------------------------------------------------------- |
 | `src/app/(app)/`   | Authenticated UI pages                                                                         |
 | `src/app/api/`     | API routes; inventory routes are thin adapters over `src/domain` with the web actor            |
-| `src/domain/`      | Inventory reads and writes; the only code that writes inventory tables                         |
-| `src/services/`    | Vision, search, categorization, export, account deletion, API keys, OAuth (`ServiceFactory`)   |
+| `src/domain/`      | Inventory reads, search and writes; the only code that writes inventory tables                 |
+| `src/services/`    | Vision, categorization, export, account deletion, API keys, OAuth (`ServiceFactory`)           |
 | `src/db/`          | `client.ts` (postgres-js, `prepare: false`), `schema/`, `migrations/`                          |
 | `src/lib/api/`     | `withAuth`, `withAuthAndRateLimit`, ownership checks, `ApiError`, `DomainError` → HTTP mapping |
 | `src/lib/storage/` | `local` (default `data/uploads`, outside `public/`) or `gcs`                                   |
-| `src/mcp/`         | MCP server: `search`, `getItem`, `listByArea`, `generateReport`                                |
+| `src/mcp/`         | MCP server: seventeen tools over `src/domain`, auth, scopes, presenter (`MCP_INTEGRATION.md`)  |
+| `src/lib/`         | `safe-fetch.ts` (R20 URL fetches), `pg-rate-limit.ts` (per-principal limit in `rate_limits`)   |
 
 ## Request path
 
-1. `src/proxy.ts` redirects unauthenticated page requests to sign-in and applies a coarse in-memory rate limit.
+1. `src/proxy.ts` redirects unauthenticated page requests to sign-in and applies a coarse in-memory rate limit (not to `/api/mcp`, which counts per principal in Postgres).
 2. Route handlers wrap in `withAuth(handler)` or `withAuthAndRateLimit(config, handler)` (`src/lib/rate-limit.ts`, in-memory, single process). A thrown `DomainError` becomes 400 `INVALID_INPUT`, 404 `NOT_FOUND` or 409 `CONFLICT` with `{ error, code, field? }`.
 3. Handlers return the standard envelope:
 
@@ -66,19 +69,22 @@ C4Container
 
 The web app's JSON routes; agents use MCP instead. Writes return `{ data, meta: { changeId } }`.
 
-| Route                                      | Body or query                                                                 | Returns                           |
-| ------------------------------------------ | ----------------------------------------------------------------------------- | --------------------------------- |
-| `POST /api/locations`                      | `{ name, description?, address? }`                                            | 201 `Place`                       |
-| `POST /api/locations/[id]/areas`           | `{ name, description? }`                                                      | 201 `Place`                       |
-| `POST /api/containers`                     | `{ name, areaId, description?, label? }`                                      | 201 `Place`                       |
-| `POST /api/items`                          | `NewItem` (`name`, `placeId?`, `state?`, item fields)                         | 201 `Item`                        |
-| `GET` / `PATCH` / `DELETE /api/items/[id]` | `ItemFields` on `PATCH`                                                       | `Item`                            |
-| `GET /api/items/[id]/documents`            |                                                                               | `ItemFile[]`                      |
-| `POST /api/items/[id]/documents`           | multipart `file`, `kind`                                                      | 201 `ItemFile`; 413 over 10 MB    |
-| `GET /api/files/[id]`                      |                                                                               | the bytes, owner only             |
-| `POST /api/items/bulk`                     | `{ action: delete\|updateState\|moveToArea\|assignCategory, itemIds, data? }` | `{ deleted\|updated, changeIds }` |
-| `GET /api/changes`                         | `itemId?`, `placeId?`, `since?`, `cursor?`, `limit?`                          | `Change[]`, `meta.nextCursor`     |
-| `POST /api/changes/[id]/undo`              |                                                                               | `{ changeId }`                    |
+| Route                                      | Body or query                                                                 | Returns                             |
+| ------------------------------------------ | ----------------------------------------------------------------------------- | ----------------------------------- |
+| `POST /api/locations`                      | `{ name, description?, address? }`                                            | 201 `Place`                         |
+| `POST /api/locations/[id]/areas`           | `{ name, description? }`                                                      | 201 `Place`                         |
+| `POST /api/containers`                     | `{ name, areaId, description?, label? }`                                      | 201 `Place`                         |
+| `POST /api/items`                          | `NewItem` (`name`, `placeId?`, `state?`, item fields)                         | 201 `Item`                          |
+| `GET` / `PATCH` / `DELETE /api/items/[id]` | `ItemFields` on `PATCH`                                                       | `Item`                              |
+| `GET /api/items/[id]/documents`            |                                                                               | `ItemFile[]`                        |
+| `POST /api/items/[id]/documents`           | multipart `file`, `kind`                                                      | 201 `ItemFile`; 413 over 10 MB      |
+| `GET /api/files/[id]`                      |                                                                               | the bytes, owner only               |
+| `POST /api/items/bulk`                     | `{ action: delete\|updateState\|moveToArea\|assignCategory, itemIds, data? }` | `{ deleted\|updated, changeIds }`   |
+| `GET /api/changes`                         | `itemId?`, `placeId?`, `since?`, `cursor?`, `limit?`                          | `Change[]`, `meta.nextCursor`       |
+| `POST /api/changes/[id]/undo`              |                                                                               | `{ changeId }`                      |
+| `POST /api/api-keys`                       | `{ name, scope?: read\|write\|read_write, expiresInDays?: 1–365 }`            | 201 `{ id, key, scope, expiresAt }` |
+| `GET /api/api-keys`                        |                                                                               | `{ id, name, scope, isActive }[]`   |
+| `DELETE /api/api-keys/[id]`                |                                                                               | `{ deleted: true }` (revokes)       |
 
 Types are `src/domain/types.ts`.
 

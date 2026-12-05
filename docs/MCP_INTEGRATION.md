@@ -1,34 +1,42 @@
 # MCP Integration
 
-`src/mcp/server.ts` is a Model Context Protocol server over stdio. It gives an MCP client (Claude Desktop, Claude Code, others) read access to one user's inventory and lets it propose additions and moves, which the user confirms in the app.
+Possessions serves the Model Context Protocol two ways, with the same seventeen tools (`src/mcp/server.ts`):
 
 ```
-MCP client ──stdio──> src/mcp/server.ts ──Drizzle──> PostgreSQL
-                                                     items, locations, areas,
-                                                     containers, pending_actions
+remote MCP client ──Streamable HTTP──> POST /api/mcp ──> src/mcp ──> src/domain ──> PostgreSQL
+local MCP client  ──stdio────────────> src/mcp/stdio.ts ─┘
 ```
 
-The server talks to the database directly; it does not go through the web app, Redis or the Anthropic API.
+`/api/mcp` speaks MCP 2026-07-28 and, statelessly, 2025-11-25 (`@modelcontextprotocol/server` v2). Every tool is a thin adapter over `src/domain`; MCP writes are recorded as `actorType: agent` changes and can be undone.
 
-## Run
+## Authenticate with an API key
+
+Create a key in the web app or with `POST /api/api-keys` (`{ name, scope: read | write | read_write }`); the response's `key` (`pos_…`) is shown once. The key name becomes the change's `clientName`.
+
+| Key scope            | MCP scopes                        | Tools                             |
+| -------------------- | --------------------------------- | --------------------------------- |
+| `read`               | `inventory:read`                  | read tools and `analyze_photo`    |
+| `write`, `read_write` | `inventory:read inventory:write` | all                               |
+
+A missing, unknown, revoked or expired key gets HTTP 401 with `WWW-Authenticate: Bearer resource_metadata="<APP_URL>/.well-known/oauth-protected-resource", scope="inventory:read inventory:write"`. A request whose `Origin` is not `APP_URL`'s host (or, outside production, `localhost`/`127.0.0.1`) gets 403. `oat_` OAuth tokens are not accepted yet.
+
+### Claude Code
+
+Over HTTP (the app running on localhost:3000):
 
 ```bash
-npm run docker:up                  # Postgres on 127.0.0.1:5432
-npm run mcp:server                 # tsx --env-file=.env.local src/mcp/server.ts
+claude mcp add --transport http possessions http://localhost:3000/api/mcp --header "Authorization: Bearer pos_…"
 ```
 
-| Variable              | Required | Source                                                                   |
-| --------------------- | -------- | ------------------------------------------------------------------------ |
-| `DATABASE_URL`        | Yes      | `.env.local`                                                             |
-| `POSSESSIONS_USER_ID` | Yes      | `.env.local` or the process environment; the server exits if it is unset |
+Over stdio:
 
-Variables already in the environment take precedence over `.env.local`, so `POSSESSIONS_USER_ID=<uuid> npm run mcp:server` works.
-
-If `DATABASE_URL` is missing or a placeholder, `src/db/client.ts` substitutes a build-time stand-in and every tool fails or returns nothing.
+```bash
+claude mcp add possessions -e POSSESSIONS_API_KEY=pos_… -- npm run --silent --prefix /path/to/possessions mcp:server
+```
 
 ### Claude Desktop
 
-Config file: `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS), `%APPDATA%\Claude\claude_desktop_config.json` (Windows).
+`~/Library/Application Support/Claude/claude_desktop_config.json` (macOS), `%APPDATA%\Claude\claude_desktop_config.json` (Windows):
 
 ```json
 {
@@ -36,139 +44,44 @@ Config file: `~/Library/Application Support/Claude/claude_desktop_config.json` (
     "possessions": {
       "command": "npm",
       "args": ["run", "--silent", "--prefix", "/path/to/possessions", "mcp:server"],
-      "env": { "POSSESSIONS_USER_ID": "<user uuid>" }
+      "env": { "POSSESSIONS_API_KEY": "pos_…" }
     }
   }
 }
 ```
 
-`--prefix` runs the script from the repo root, so `.env.local` and the `@/` path alias resolve. `--silent` keeps npm's banner off stdout, which carries the protocol. Server logs go to stderr.
-
-### Claude Code
-
-```bash
-claude mcp add possessions -e POSSESSIONS_USER_ID=<user uuid> -- npm run --silent --prefix /path/to/possessions mcp:server
-```
+`npm run mcp:server` runs `tsx --env-file=.env.local src/mcp/stdio.ts`; it needs `DATABASE_URL` and `POSSESSIONS_API_KEY`, and exits if the key is not live. `--silent` keeps npm's banner off stdout, which carries the protocol; logs go to stderr.
 
 ## Tools
 
-Every query is filtered by `POSSESSIONS_USER_ID`. Each tool returns one text content block holding pretty-printed JSON.
+| Tool                | Needs   | Does                                                                                          |
+| ------------------- | ------- | --------------------------------------------------------------------------------------------- |
+| `search_items`      | read    | ranked or newest-first search; `placeId` matches items beneath it; `cursor`, `limit` ≤ 100    |
+| `get_item`          | read    | every item field, `path`, `photos[]`, `documents[]`                                            |
+| `list_places`       | read    | locations › areas › containers with `itemCount`                                               |
+| `get_place`         | read    | a place, its child places, its items                                                          |
+| `get_history`       | read    | changes newest first with the entities they touched; `itemId`, `placeId`, `since`, `cursor`   |
+| `inventory_summary` | read    | item count, total value, counts by state, category and location                               |
+| `create_place`      | write   | a location, area (in a location) or container (in an area)                                    |
+| `update_place`      | write   | rename, details, re-parent                                                                    |
+| `delete_place`      | write   | an empty place; one with contents is `CONFLICT`                                               |
+| `add_items`         | write   | 1–50 items in one change                                                                      |
+| `update_item`       | write   | item fields (not place, not state)                                                            |
+| `move_items`        | write   | 1–100 items to one place in one change                                                        |
+| `set_item_state`    | write   | state with note, counterparty, due date                                                       |
+| `delete_item`       | write   | soft delete                                                                                   |
+| `attach_file`       | write   | JPEG/PNG/WebP/PDF ≤ 10 MB from `base64` + `mimeType` or an https `url`                        |
+| `undo_change`       | write   | reverses a `changeId`                                                                         |
+| `analyze_photo`     | read    | vision candidates (`name`, `category`, `description`, `estimatedValue`, `confidence`); no write |
 
-### search
+Every result has `structuredContent` matching the tool's `outputSchema` and a compact text rendering. Every item and place carries `webUrl`, its page in the web app. User-authored text comes back with control and bidi characters stripped, names capped at 255 characters and other text at 2 000.
 
-Case-insensitive substring match (`ILIKE`) on name, category, notes and description, newest-updated first. All states are included unless `state` is given.
+## Errors and limits
 
-| Parameter  | Type                                                                          | Default              |
-| ---------- | ----------------------------------------------------------------------------- | -------------------- |
-| `query`    | string, required                                                              |                      |
-| `limit`    | number                                                                        | 20, clamped to 1-100 |
-| `category` | string, exact match                                                           |                      |
-| `state`    | `ACTIVE PACKED IN_TRANSIT STORED LOANED LISTED SOLD DONATED DISPOSED UNKNOWN` |                      |
+Errors are `isError: true` with `structuredContent: { code, message, field? }`; `code` is one of `INVALID_INPUT`, `NOT_FOUND`, `FORBIDDEN`, `CONFLICT`, `RATE_LIMITED`, `UPSTREAM_ERROR`, `INTERNAL`. Every `outputSchema` admits this shape. A write tool called with a read key is `FORBIDDEN` with `_meta["mcp/www_authenticate"]` set.
 
-Returns `{ count, query, items }`. Each item has `id, name, category, state, value, notes, locationId, areaId, containerId, images, createdAt, updatedAt, locationName, areaName, containerName` and `location` (`"Home > Office > Box 3"`).
+Each `tools/call` counts against `MCP_RATE_LIMIT_PER_MINUTE` (default 120) per key in a fixed one-minute window held in the `rate_limits` table; over it the tool returns `RATE_LIMITED` with `retryAfterSeconds`.
 
-### getItem
+URLs given to `attach_file` and `analyze_photo` are fetched by `src/lib/safe-fetch.ts`: https only, every resolved address must be public, the connection is pinned to the checked address, at most 3 redirects (each re-checked), 10 s, 10 MB.
 
-| Parameter | Type           |
-| --------- | -------------- |
-| `itemId`  | UUID, required |
-
-Returns every column of the item plus `locationName`, `areaName`, `containerName` and `location`. A missing or foreign item returns `Item not found` with `isError: true`.
-
-### listByArea
-
-Lists items ordered by name. The most specific filter wins (container, then area, then location); with no filter it lists all of the user's items.
-
-| Parameter      | Type    | Default                      |
-| -------------- | ------- | ---------------------------- |
-| `locationId`   | UUID    |                              |
-| `areaId`       | UUID    |                              |
-| `containerId`  | UUID    |                              |
-| `limit`        | number  | 50, clamped to 1-200         |
-| `includeEmpty` | boolean | false; accepted but not used |
-
-Returns `{ location, area, container, subAreas, subContainers, itemCount, items }`:
-
-- `location`: `{ id, name, type }` when `locationId` is given
-- `area`: `{ id, name, locationId }` when `areaId` is given
-- `container`: `{ id, name, isSealed, areaId }` when `containerId` is given
-- `subAreas`: areas of the location, when `locationId` is given without `areaId`
-- `subContainers`: `{ id, name, isSealed }` in the area, when `areaId` is given without `containerId`
-- `items`: `{ id, name, category, state, value, containerId, areaId }`
-
-### generateReport
-
-| Parameter  | Type                                                                    | Default |
-| ---------- | ----------------------------------------------------------------------- | ------- |
-| `type`     | `summary`, `byCategory`, `byLocation`, `byState`, `highValue`; required |         |
-| `minValue` | number, `highValue` only                                                | 100     |
-
-| Type         | Returns                                                                                            |
-| ------------ | -------------------------------------------------------------------------------------------------- |
-| `summary`    | `{ totalItems, totalValue, totalLocations, itemsByState: [{ state, count }] }`                     |
-| `byCategory` | `categories: [{ category, count, totalValue }]`, null category as `Uncategorized`                  |
-| `byLocation` | `locations: [{ locationId, locationName, count, totalValue }]`                                     |
-| `byState`    | `states: [{ state, count, totalValue }]`                                                           |
-| `highValue`  | `{ threshold, count, totalValue, items: [{ id, name, category, value, state }] }`, top 50 by value |
-
-Each response also carries `reportType`. Groups are ordered by count, descending.
-
-### requestAdd
-
-Creates an `ADD_ITEM` pending action.
-
-| Parameter                             | Type                      |
-| ------------------------------------- | ------------------------- |
-| `name`                                | string, required          |
-| `category`, `description`, `notes`    | string                    |
-| `locationId`, `areaId`, `containerId` | UUID                      |
-| `reason`                              | string, shown to the user |
-
-Returns `{ success, message, pendingActionId, expiresAt, data: { name, category, locationId, areaId, containerId } }`.
-
-### requestMove
-
-Creates a `MOVE_ITEM` pending action, capturing the item's current location as the origin. A missing or foreign item returns `Item not found or not owned by user` with `isError: true`.
-
-| Parameter                   | Type                      |
-| --------------------------- | ------------------------- |
-| `itemId`                    | UUID, required            |
-| `toLocationId`              | UUID, required            |
-| `toAreaId`, `toContainerId` | UUID                      |
-| `reason`                    | string, shown to the user |
-
-Returns `{ success, message, pendingActionId, expiresAt, data: { itemId, itemName, fromLocationId, toLocationId, toAreaId, toContainerId } }`.
-
-## Pending actions
-
-`requestAdd` and `requestMove` insert a row in `pending_actions` (`src/db/schema/pending-actions.ts`) with `status: PENDING`, the `reason` (or a default) as `agentMessage`, and `expiresAt` 24 hours out. Nothing changes in the inventory until the user acts.
-
-| Status      | Meaning                    |
-| ----------- | -------------------------- |
-| `PENDING`   | Awaiting the user          |
-| `CONFIRMED` | Confirmed and executed     |
-| `REJECTED`  | Rejected; nothing executed |
-| `EXPIRED`   | Past `expiresAt`           |
-
-The user reviews them on the `pending-actions` page. API:
-
-| Route                                    | Effect                                                              |
-| ---------------------------------------- | ------------------------------------------------------------------- |
-| `GET /api/pending-actions`               | List; expires overdue actions first                                 |
-| `GET /api/pending-actions/count`         | Pending count; expires overdue actions first                        |
-| `POST /api/pending-actions/[id]/confirm` | `PendingActionService.confirm()`: executes and records item history |
-| `POST /api/pending-actions/[id]/reject`  | Marks rejected                                                      |
-
-Confirming `ADD_ITEM` creates an `ACTIVE` item; confirming `MOVE_ITEM` sets the item's location, area and container (unset destination fields become null).
-
-## Limits and errors
-
-- Rate limit: 100 calls per tool per rolling minute, in process memory. Over the limit the tool returns `Rate limit exceeded for <tool>...` with `isError: true`.
-- Invalid arguments (non-UUID IDs, unknown enum values) fail the zod input schema before the handler runs and return `Input validation error: ...` with `isError: true`.
-- Handler failures return `{ content: [{ type: "text", text: "Error ...: <message>" }], isError: true }` and are logged through `logError`.
-
-## Security
-
-- Access is scoped to one user ID set by whoever launches the process; there is no per-request authentication. Anyone who can start the server with a given `POSSESSIONS_USER_ID` reads that user's inventory.
-- Reads are immediate; writes are only pending actions the user must confirm in the app.
-- The server uses the same `DATABASE_URL` credentials as the app.
+Each call logs one stderr line: principal, client name, tool, outcome code, latency. Arguments, keys and results are never logged.

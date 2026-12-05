@@ -1,7 +1,6 @@
 import { db, Database } from '@/db/client';
 import { VisionService } from '@/services/vision';
 import { CategorizationService } from '@/services/categorization';
-import { SearchService } from '@/services/search';
 import { ExportService } from '@/services/export';
 import { AccountDeletionService } from '@/services/account-deletion';
 import { ApiKeyService } from '@/services/api-key';
@@ -36,10 +35,6 @@ export class ServiceFactory {
 
   getCategorizationService(): CategorizationService {
     return new CategorizationService(this.database);
-  }
-
-  getSearchService(): SearchService {
-    return new SearchService(this.database);
   }
 
   getExportService(): ExportService {
