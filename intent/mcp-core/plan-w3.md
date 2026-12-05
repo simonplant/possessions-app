@@ -72,7 +72,7 @@ paths, IDs). Tools listed in a fixed order regardless of scopes.
 or beneath it; with `query`, ranked exact name > name prefix > name word > fuzzy name/description/category (the
 current scoring, moved into `src/domain/search.ts`); without, newest first. Without `state`, items that are SOLD, DONATED or DISPOSED are left out, as in web search.
 `limit` 1–100, default 25. The cursor is
-opaque and bound to its query and filters: reused with different ones it is `INVALID_INPUT` naming `cursor`. `inventorySummary(userId)`: live items only; `totalValue` = Σ `value × quantity` over items with a value.
+opaque, strictly decoded (any character outside the issued text is `INVALID_INPUT`), and bound to its query and filters: reused with different ones it is `INVALID_INPUT` naming `cursor`. `inventorySummary(userId)`: live items only; `totalValue` = Σ `value × quantity` over items with a value.
 
 **Errors** (R9). `isError: true`, `structuredContent: { code, message, field? }`, the same in `content` text.
 Every `outputSchema` is `{ type: "object", anyOf: [<success>, <error>] }`, because 2025-11-25 clients validate the
@@ -81,7 +81,8 @@ through unvalidated, so the tool itself answers a bad argument with `INVALID_INP
 `DomainError` maps code-for-code. Input schema failures → `INVALID_INPUT` naming the field. Missing
 `inventory:write` on a write tool → `FORBIDDEN`, message naming the scope, and
 `_meta["mcp/www_authenticate"]` = `Bearer error="insufficient_scope", scope="inventory:read inventory:write", resource_metadata="…"`
-(R2a). Fetch failures (R20) → `INVALID_INPUT` (refused URL) or `UPSTREAM_ERROR` (remote failed); the vision call
+(R2a). `analyze_photo` writes nothing, so `inventory:read` suffices. `arguments` that is not an object is a JSON-RPC
+`-32602` protocol error from the SDK, before any tool runs. Fetch failures (R20) → `INVALID_INPUT` (refused URL) or `UPSTREAM_ERROR` (remote failed); the vision call
 failing → `UPSTREAM_ERROR`. Anything else → `INTERNAL` with a generic message, logged with `logError`. Messages
 never contain item text (R21).
 
@@ -91,9 +92,12 @@ in Postgres. Above `MCP_RATE_LIMIT_PER_MINUTE` (default 120) the tool returns `R
 
 **Untrusted text** (R21). Every string field originating from a user or agent (names, descriptions, notes,
 counterparty, filename, change summary, place details) is passed through `cleanText` on output: control (`Cc`, DEL included) except `\n` and `\t`, format (`Cf`: bidi marks,
-zero-width, BOM, tag characters) except U+200D, private-use, unassigned, and U+2028/U+2029 characters removed; capped at
-255 (names, filename) or 2 000 characters (other text). Error messages that quote agent input quote it cleaned. Input
-strings containing U+0000 are `INVALID_INPUT` naming the field (Postgres cannot store them). Tool descriptions and
+zero-width, BOM, tag characters) except U+200C and U+200D (spelling in Persian and Indic scripts, emoji sequences)
+and tag characters inside a U+1F3F4 … U+E007F flag sequence, private-use, unassigned, and U+2028/U+2029 characters removed; capped at
+255 (names, filename) or 2 000 characters (other text). Error messages that quote an agent-supplied key quote it cleaned and capped at 64 characters, or as
+`(unprintable key)` when nothing printable is left. Input
+strings containing U+0000 are `INVALID_INPUT` naming the field (Postgres cannot store them), in the domain and in
+the API-key routes (`POST /api/api-keys` → 400). Tool descriptions and
 `instructions` are static.
 
 **`instructions`** (R22): the hierarchy, that `placeId` accepts any place, that every write returns a `changeId`
@@ -112,7 +116,9 @@ arguments, tokens or results.
 (all addresses) and `tls.connect`. For each hop (≤ 3 redirects): https only; resolve; refuse if any address is in
 the R20 ranges or is unspecified/multicast/IPv4-mapped- or IPv4-compatible-private (checked with `ipaddr.js` range names, not hand-written
 masks); connect to the first checked address with SNI and certificate verification for the hostname; 10 s total
-timeout, DNS resolution included; an unparseable redirect `Location` is `UPSTREAM_ERROR`; stop reading at 10 MB; return `{ bytes, contentType }`. The magic-byte check is the domain's. Error
+timeout, DNS resolution included; an unparseable redirect `Location`, or a redirect to a non-https URL, is `UPSTREAM_ERROR` (a redirect to a
+private address stays `INVALID_INPUT`); a stalled `dns.lookup` is answered at the deadline but holds a libuv thread
+until the system resolver gives up (accepted risk); stop reading at 10 MB; return `{ bytes, contentType }`. The magic-byte check is the domain's. Error
 messages name the refusal reason, never the response body. Tests build an instance whose `resolve` and `connect`
 are fakes of the network boundary (a hostname resolving to chosen addresses; a local TLS server presented for an
 allowed address with its CA trusted), so every rule is exercised without a test-only switch in the default instance.
