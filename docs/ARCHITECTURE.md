@@ -66,19 +66,22 @@ C4Container
 
 The web app's JSON routes; agents use MCP instead. Writes return `{ data, meta: { changeId } }`.
 
-| Route                                      | Body or query                                                                 | Returns                           |
-| ------------------------------------------ | ----------------------------------------------------------------------------- | --------------------------------- |
-| `POST /api/locations`                      | `{ name, description?, address? }`                                            | 201 `Place`                       |
-| `POST /api/locations/[id]/areas`           | `{ name, description? }`                                                      | 201 `Place`                       |
-| `POST /api/containers`                     | `{ name, areaId, description?, label? }`                                      | 201 `Place`                       |
-| `POST /api/items`                          | `NewItem` (`name`, `placeId?`, `state?`, item fields)                         | 201 `Item`                        |
-| `GET` / `PATCH` / `DELETE /api/items/[id]` | `ItemFields` on `PATCH`                                                       | `Item`                            |
-| `GET /api/items/[id]/documents`            |                                                                               | `ItemFile[]`                      |
-| `POST /api/items/[id]/documents`           | multipart `file`, `kind`                                                      | 201 `ItemFile`; 413 over 10 MB    |
-| `GET /api/files/[id]`                      |                                                                               | the bytes, owner only             |
-| `POST /api/items/bulk`                     | `{ action: delete\|updateState\|moveToArea\|assignCategory, itemIds, data? }` | `{ deleted\|updated, changeIds }` |
-| `GET /api/changes`                         | `itemId?`, `placeId?`, `since?`, `cursor?`, `limit?`                          | `Change[]`, `meta.nextCursor`     |
-| `POST /api/changes/[id]/undo`              |                                                                               | `{ changeId }`                    |
+| Route                                      | Body or query                                                                 | Returns                             |
+| ------------------------------------------ | ----------------------------------------------------------------------------- | ----------------------------------- |
+| `POST /api/locations`                      | `{ name, description?, address? }`                                            | 201 `Place`                         |
+| `POST /api/locations/[id]/areas`           | `{ name, description? }`                                                      | 201 `Place`                         |
+| `POST /api/containers`                     | `{ name, areaId, description?, label? }`                                      | 201 `Place`                         |
+| `POST /api/items`                          | `NewItem` (`name`, `placeId?`, `state?`, item fields)                         | 201 `Item`                          |
+| `GET` / `PATCH` / `DELETE /api/items/[id]` | `ItemFields` on `PATCH`                                                       | `Item`                              |
+| `GET /api/items/[id]/documents`            |                                                                               | `ItemFile[]`                        |
+| `POST /api/items/[id]/documents`           | multipart `file`, `kind`                                                      | 201 `ItemFile`; 413 over 10 MB      |
+| `GET /api/files/[id]`                      |                                                                               | the bytes, owner only               |
+| `POST /api/items/bulk`                     | `{ action: delete\|updateState\|moveToArea\|assignCategory, itemIds, data? }` | `{ deleted\|updated, changeIds }`   |
+| `GET /api/changes`                         | `itemId?`, `placeId?`, `since?`, `cursor?`, `limit?`                          | `Change[]`, `meta.nextCursor`       |
+| `POST /api/changes/[id]/undo`              |                                                                               | `{ changeId }`                      |
+| `POST /api/api-keys`                       | `{ name, scope?: read\|write\|read_write, expiresInDays?: 1–365 }`            | 201 `{ id, key, scope, expiresAt }` |
+| `GET /api/api-keys`                        |                                                                               | `{ id, name, scope, isActive }[]`   |
+| `DELETE /api/api-keys/[id]`                |                                                                               | `{ deleted: true }` (revokes)       |
 
 Types are `src/domain/types.ts`.
 
