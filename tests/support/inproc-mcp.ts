@@ -88,6 +88,41 @@ export function rawPost(headers: Record<string, string>, body: unknown = INIT) {
   });
 }
 
+export type RpcMessage = {
+  id?: number;
+  method?: string;
+  params?: Record<string, unknown>;
+  result?: CallToolResult;
+  error?: { code: number; message: string };
+};
+
+/**
+ * One stateless 2025-11-25 `tools/call` sent as raw JSON-RPC, so `params` may be any shape and every
+ * message the server sends back (JSON or SSE) is seen, notifications included.
+ */
+export async function rawToolsCall(
+  key: string,
+  params: unknown
+): Promise<{ status: number; messages: RpcMessage[] }> {
+  const res = await rawPost(
+    { authorization: `Bearer ${key}` },
+    { jsonrpc: '2.0', id: 7, method: 'tools/call', params }
+  );
+  const text = await res.text();
+  const sse = (res.headers.get('content-type') ?? '').includes('text/event-stream');
+  const messages = sse
+    ? text
+        .split('\n')
+        .filter((l) => l.startsWith('data:'))
+        .map((l) => l.slice(5).trim())
+        .filter((l) => l.length > 0)
+        .map((l) => JSON.parse(l) as RpcMessage)
+    : text
+      ? [JSON.parse(text) as RpcMessage]
+      : [];
+  return { status: res.status, messages };
+}
+
 export class InprocAgent {
   private constructor(
     readonly userId: string,
