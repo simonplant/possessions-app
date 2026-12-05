@@ -30,7 +30,7 @@ export function onlyKeys(v: Record<string, unknown>, allowed: readonly string[],
 }
 
 /** Postgres cannot store U+0000. */
-function noNul(s: string, field: string) {
+export function noNul(s: string, field: string) {
   if (s.includes('\u0000')) throw invalid(field, `${field} must not contain U+0000`);
 }
 
