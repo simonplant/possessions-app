@@ -13,22 +13,31 @@ export const TEXT_MAX = 2000;
 
 /** Control (DEL included), format, private-use, unassigned, U+2028 (Zl), U+2029 (Zp). */
 const STRIPPED = /[\p{Cc}\p{Cf}\p{Co}\p{Cn}\p{Zl}\p{Zp}]/u;
-/** Kept although in STRIPPED: \n, \t and U+200D (the joiner inside emoji sequences). */
-const KEPT = new Set(['\n', '\t', String.fromCodePoint(0x200d)]);
+/** Kept although in STRIPPED: \n, \t, U+200C (non-joiner) and U+200D (joiner). */
+const KEPT = new Set(['\n', '\t', '‌', '‍']);
+/** An emoji tag sequence (subdivision flag): black flag, tag specs, cancel tag; kept whole. */
+const FLAG = /\u{1F3F4}[\u{E0020}-\u{E007E}]+\u{E007F}/uy;
 
 /**
- * R21: drops STRIPPED but KEPT characters, then keeps at most `max` UTF-16 code units without
- * splitting a surrogate pair.
+ * R21: drops STRIPPED but KEPT characters (tags inside a flag sequence are kept), then keeps at most
+ * `max` UTF-16 code units without splitting a surrogate pair or a flag sequence.
  */
 export function cleanText(text: string, max: number): string {
   let out = '';
-  for (const ch of text) {
-    if (STRIPPED.test(ch) && !KEPT.has(ch)) continue;
-    if (out.length + ch.length > max) break;
-    out += ch;
+  for (let at = 0; at < text.length; ) {
+    FLAG.lastIndex = at;
+    const flag = FLAG.exec(text)?.[0];
+    const unit = flag ?? String.fromCodePoint(text.codePointAt(at) as number);
+    at += unit.length;
+    if (!flag && STRIPPED.test(unit) && !KEPT.has(unit)) continue;
+    if (out.length + unit.length > max) break;
+    out += unit;
   }
   return out;
 }
+
+/** An agent-supplied key as an error message quotes it (R21): cleaned, at most 64 characters. */
+export const quoteKey = (key: string) => cleanText(key, 64) || '(unprintable key)';
 
 const name = (s: string) => cleanText(s, NAME_MAX);
 const text = (s: string | null) => (s === null ? null : cleanText(s, TEXT_MAX));
