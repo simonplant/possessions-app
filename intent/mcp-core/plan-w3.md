@@ -70,7 +70,8 @@ paths, IDs). Tools listed in a fixed order regardless of scopes.
 
 `searchItems(userId, { query?, placeId?, category?, state?, cursor?, limit? })`: `placeId` matches items in that place
 or beneath it; with `query`, ranked exact name > name prefix > name word > fuzzy name/description/category (the
-current scoring, moved into `src/domain/search.ts`); without, newest first. `limit` 1–100, default 25. The cursor is
+current scoring, moved into `src/domain/search.ts`); without, newest first. Without `state`, items that are SOLD, DONATED or DISPOSED are left out, as in web search.
+`limit` 1–100, default 25. The cursor is
 opaque. `inventorySummary(userId)`: live items only; `totalValue` = Σ `value × quantity` over items with a value.
 
 **Errors** (R9). `isError: true`, `structuredContent: { code, message, field? }`, the same in `content` text.
