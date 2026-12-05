@@ -15,6 +15,13 @@
       "when": 1796353728420,
       "tag": "0001_domain_core",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796445477682,
+      "tag": "0002_rate_limits",
+      "breakpoints": true
     }
   ]
 }
