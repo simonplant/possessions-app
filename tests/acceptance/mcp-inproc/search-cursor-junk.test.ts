@@ -1,9 +1,9 @@
 import { InprocAgent, boot } from '../../support/inproc-mcp';
 import type { ItemOut } from '../../support/mcp';
 
-// plan-w3.md, Interface: the search cursor is opaque and bound to its query and filters.
-// inferred: a cursor the server did not issue (an issued one with characters added) is INVALID_INPUT
-// naming `cursor`, as a cursor reused with other filters is.
+// plan-w3.md, Interface: the search cursor is opaque and strictly decoded; any character outside the
+// issued text is INVALID_INPUT.
+// inferred: that error names `cursor`, as a cursor reused with other filters does.
 
 let agent: InprocAgent;
 let cursor: string;

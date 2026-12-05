@@ -12,8 +12,8 @@ import {
 } from '../../support/mcp';
 
 // CONTRACT, Tools: all four annotations per the table, read in process from tools/list.
-// R2a: `inventory:read` permits the read tools (R6); every other tool needs `inventory:write`. The
-// list is the same for every scope; the calls are what a read key is refused.
+// R2a: `inventory:read` permits the read tools (R6) and `analyze_photo`, which writes nothing
+// (plan-w3.md, Errors); the write tools need `inventory:write`. The list is the same for every scope.
 
 let fake: FakeAnthropic;
 let owner: InprocAgent;
@@ -79,21 +79,25 @@ test('a read key: the six R6 read tools run; the ten R7 write tools → FORBIDDE
   });
 });
 
-// inferred: R2a "inventory:read permits read tools" and R6 names the read tools; analyze_photo is not
-// one (CONTRACT gives it readOnlyHint false), so a key holding only inventory:read is refused it.
-test('a read key: analyze_photo → FORBIDDEN; no vision call', async () => {
+test('a read key: analyze_photo runs, returns the vision candidates, writes nothing', async () => {
   await fetch(`${fake.url}/__fake/reset`, { method: 'POST' });
   await fetch(`${fake.url}/__fake/replies`, {
     method: 'POST',
     body: JSON.stringify({ text: JSON.stringify([{ name: 'Mug', confidence: 0.5 }]) }),
   });
-  const result = await outcomes(['analyze_photo']);
+  const changes = async () =>
+    (await reader.ok<{ changes: unknown[] }>('get_history', { limit: 100 })).changes.length;
+  const before = await changes();
+  const r = await reader.call('analyze_photo', args().analyze_photo);
+  const sc = r.structuredContent as { code?: string; candidates?: { name: string }[] };
   const vision = (await (await fetch(`${fake.url}/__fake/requests`)).json()) as unknown[];
-  expect({ ...result, vision: vision.length }).toEqual({
-    ran: [],
-    forbidden: ['analyze_photo'],
-    vision: 0,
-  });
+  expect({
+    isError: r.isError ?? false,
+    code: sc.code,
+    names: sc.candidates?.map((c) => c.name),
+    vision: vision.length,
+    changes: await changes(),
+  }).toEqual({ isError: false, code: undefined, names: ['Mug'], vision: 1, changes: before });
 });
 
 function args(): Record<ToolName, Record<string, unknown>> {

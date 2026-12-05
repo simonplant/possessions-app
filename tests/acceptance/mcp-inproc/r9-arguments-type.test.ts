@@ -2,10 +2,9 @@ import { createTestUser } from '../../support/users';
 import { boot, mintKey, rawToolsCall } from '../../support/inproc-mcp';
 import { MODERN } from '../../support/mcp';
 
-// R9 (plan-w3.md, Errors): the SDK passes input through unvalidated and the tool itself answers a bad
-// argument with INVALID_INPUT. Here the whole `arguments` value is not an object.
-// inferred: a root-level error names no field, so `field` is absent; `arguments` omitted reaches the
-// tool as no arguments.
+// R9 (plan-w3.md, Errors): `arguments` that is not an object is a JSON-RPC -32602 protocol error from
+// the SDK, before any tool runs: no tool result.
+// inferred: `arguments` omitted reaches the tool as no arguments.
 
 let key: string;
 beforeAll(async () => {
@@ -57,23 +56,20 @@ describe.each([
       ['a string', 'x'],
       ['a number', 42],
       ['null', null],
-    ])('arguments as %s → INVALID_INPUT tool error, no field', async (label, args) => {
+    ])('arguments as %s → JSON-RPC error -32602, no tool result', async (label, args) => {
       const { reply } = await replyTo({ name: tool, arguments: args }, headers);
-      const sc = reply?.result?.structuredContent as { code?: string; field?: unknown } | undefined;
       expect({
         tool,
         label,
+        replied: reply !== undefined,
         rpcError: reply?.error?.code,
-        isError: reply?.result?.isError,
-        code: sc?.code,
-        field: sc?.field,
+        result: reply?.result,
       }).toEqual({
         tool,
         label,
-        rpcError: undefined,
-        isError: true,
-        code: 'INVALID_INPUT',
-        field: undefined,
+        replied: true,
+        rpcError: -32602,
+        result: undefined,
       });
     });
   });
