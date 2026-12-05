@@ -74,23 +74,18 @@ inventory.
 | Mobile app | Capture and hardware bridge                     | Next.js PWA wrapped with Capacitor (iOS, Android) |
 | Web app    | Review, manage, reports, settings               | Same Next.js app                                  |
 | REST API   | App backend; public `/api/v1` with OpenAPI spec | Session auth; API keys; OAuth 2.0 provider        |
-| MCP server | Agent queries and modification requests         | `src/mcp/server.ts`                               |
+| MCP server | Agent reads and writes                          | `/api/mcp` and `src/mcp/stdio.ts`                 |
 
-**Agent boundary.** Agents can search, read items, list contents, and generate
-reports. Agent writes are queued as pending actions the user confirms in the
-app (`/pending-actions`). Agents cannot capture photos, scan, use Bluetooth or
-NFC, print, or delete.
+**Agent boundary.** Agents authenticate with an API key; a `read` key reads,
+a `write` key also writes. Every agent write is a change recorded as the
+agent's and reversible with `undo_change`. Agents cannot scan, use Bluetooth or
+NFC, or print.
 
-MCP tools:
-
-| Tool             | Behavior                                                      |
-| ---------------- | ------------------------------------------------------------- |
-| `search`         | Query by name, category, notes; filter by category and state  |
-| `getItem`        | Item detail by ID                                             |
-| `listByArea`     | Items in an area                                              |
-| `generateReport` | `summary`, `byCategory`, `byLocation`, `byState`, `highValue` |
-| `requestAdd`     | Queue an item add for app confirmation                        |
-| `requestMove`    | Queue an item move for app confirmation                       |
+MCP tools (`docs/MCP_INTEGRATION.md`): `search_items`, `get_item`,
+`list_places`, `get_place`, `get_history`, `inventory_summary`,
+`create_place`, `update_place`, `delete_place`, `add_items`, `update_item`,
+`move_items`, `set_item_state`, `delete_item`, `attach_file`, `undo_change`,
+`analyze_photo`.
 
 ## Core workflows
 

@@ -52,7 +52,7 @@ paths, IDs). Tools listed in a fixed order regardless of scopes.
 | `list_places`       | `listPlaces`                                                 | `{ places: PlaceTreeOut }` with `itemCount`, `webUrl`                                                                            |
 | `get_place`         | `getPlace`                                                   | `{ place, children, items }`                                                                                                     |
 | `get_history`       | `getHistory`                                                 | `{ changes: ChangeOut[], nextCursor? }`; `ChangeOut` = change fields + `entities: { entity, entityId, name? }[]`, no raw rows    |
-| `inventory_summary` | `inventorySummary` (new)                                     | `{ itemCount, totalValue, byState, byCategory, byLocation }`                                                                     |
+| `inventory_summary` | `inventorySummary` (new)                                     | `{ itemCount, totalValue, byState: {state,count}[], byCategory: {category,count}[], byLocation: {locationId,name,count}[] }`     |
 | `create_place`      | `createPlace`                                                | `{ changeId, place }`                                                                                                            |
 | `update_place`      | `updatePlace`                                                | `{ changeId, place }`                                                                                                            |
 | `delete_place`      | `deletePlace`                                                | `{ changeId }`                                                                                                                   |
@@ -74,6 +74,9 @@ current scoring, moved into `src/domain/search.ts`); without, newest first. `lim
 opaque. `inventorySummary(userId)`: live items only; `totalValue` = Σ `value × quantity` over items with a value.
 
 **Errors** (R9). `isError: true`, `structuredContent: { code, message, field? }`, the same in `content` text.
+Every `outputSchema` is `{ type: "object", anyOf: [<success>, <error>] }`, because 2025-11-25 clients validate the
+`structuredContent` of error results too. The SDK is handed schemas that advertise this JSON Schema but pass input
+through unvalidated, so the tool itself answers a bad argument with `INVALID_INPUT`.
 `DomainError` maps code-for-code. Input schema failures → `INVALID_INPUT` naming the field. Missing
 `inventory:write` on a write tool → `FORBIDDEN`, message naming the scope, and
 `_meta["mcp/www_authenticate"]` = `Bearer error="insufficient_scope", scope="inventory:read inventory:write", resource_metadata="…"`
@@ -122,14 +125,18 @@ the same call one time in a hundred.
 - `package.json`: add `@modelcontextprotocol/server` 2.4.0 and `ipaddr.js`; dev `@modelcontextprotocol/client` 2.4.0;
   `@modelcontextprotocol/sdk` moves to devDependencies (legacy test client). `tsconfig.json` `types: ["node"]` if
   the SDK's declarations need it.
-- `src/mcp/`: `server.ts` (`createMcpServer(principal)`), `instructions.ts`, `principal.ts`, `scopes.ts`,
-  `result.ts` (ok/error builders, DomainError mapping), `present.ts` (domain → output shapes, `webUrl`,
-  `cleanText`), `tools/read.ts`, `tools/write.ts`, `tools/assist.ts`, `stdio.ts`. The v1 `server.ts` and its mock
-  test are deleted.
+- `src/mcp/`: `server.ts` (`createMcpServer(principal)`: rate limit → scope → input → domain → presenter → log
+  line, per call), `tool.ts` (tool definition type, annotation sets), `instructions.ts`, `principal.ts`,
+  `scopes.ts`, `result.ts` (ok/error builders, DomainError mapping), `present.ts` (domain → output shapes,
+  `webUrl`, `cleanText`), `tools/read.ts`, `tools/write.ts`, `tools/assist.ts`, `stdio.ts` (exits on a key that
+  is not live). The v1 `server.ts` is replaced; its mock test is rewritten in place as an in-process test of the
+  new server (`scripts/check-tests.sh` refuses deleted test files).
 - `src/app/api/mcp/route.ts`: `POST`, `GET`, `DELETE` → Origin check → bearer → `handler.fetch(request, { authInfo })`
   with `maxRequestBodySize: MAX_BODY_BYTES`.
-- `src/domain/search.ts`, `src/domain/reads.ts` (`searchItems`, `inventorySummary`), `src/domain/index.ts`.
-  `src/services/search` is deleted; `/api/search` and the search page call `searchItems`.
+- `src/domain/search.ts` (`searchItems`; `rankItems`, `synonymsFor`; `webSearch`, `webSuggestions` keep
+  `/api/search`'s response, which the search page reads), `src/domain/reads.ts` (`inventorySummary`),
+  `src/domain/index.ts`. `src/services/search` is deleted; its unit tests now exercise `src/domain/search.ts`.
+- `src/services/vision`: candidates carry `description`.
 - `src/services/api-key/index.ts`: `validateKey` also returns `keyId` and `name`.
 - `src/lib/safe-fetch.ts`, `src/lib/pg-rate-limit.ts`, `src/db/schema/rate-limits.ts`, migration.
 - `src/proxy.ts`: `/api/mcp` skips the in-memory limiter.

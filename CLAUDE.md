@@ -15,7 +15,7 @@ npm run docker:up && npm run db:migrate   # Postgres on 127.0.0.1, migrations in
 npm run dev                               # localhost:3000; GET /api/health → database "healthy"
 npm run db:studio                         # DB viewer, localhost:4983
 npm run type-check && npm run lint && npm test && npm run build
-npm run mcp:server                        # MCP server (docs/MCP_INTEGRATION.md)
+npm run mcp:server                        # MCP over stdio, POSSESSIONS_API_KEY; HTTP is /api/mcp (docs/MCP_INTEGRATION.md)
 ```
 
 `.env.local` from `.env.example`. Required: `DATABASE_URL`, `AUTH_SECRET` (≥32 chars), `ANTHROPIC_API_KEY`.
@@ -26,11 +26,11 @@ npm run mcp:server                        # MCP server (docs/MCP_INTEGRATION.md)
 | ---------------------- | ------------------------------------------------------------------------------------------------------ |
 | `src/app/(app)/`       | UI pages                                                                                               |
 | `src/app/api/`         | API routes                                                                                             |
-| `src/domain/`          | Inventory reads and writes; every write is one change in `changes`, undoable                           |
-| `src/services/`        | Vision, search, categorization, export, accounts, via `ServiceFactory.getInstance()`                   |
+| `src/domain/`          | Inventory reads, search and writes; every write is one change in `changes`, undoable                   |
+| `src/services/`        | Vision, categorization, export, accounts, via `ServiceFactory.getInstance()`                           |
 | `src/db/schema/`       | Drizzle schema                                                                                         |
 | `src/lib/ai-models.ts` | Claude model IDs; the only place model strings live                                                    |
-| `src/mcp/`             | MCP server                                                                                             |
+| `src/mcp/`             | MCP tools over `@/domain` with an agent actor; served by `/api/mcp` and `src/mcp/stdio.ts`             |
 | `src/lib/test-utils/`  | Test UUIDs, request factories, Claude/session/service mocks                                            |
 | `backlog/`             | `backlog.json` features, `bugs.json`, `DEFINITIONS.md`                                                 |
 
