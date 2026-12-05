@@ -95,7 +95,7 @@ counterparty, filename, change summary, place details) is passed through `cleanT
 zero-width, BOM, tag characters) except U+200C and U+200D (spelling in Persian and Indic scripts, emoji sequences)
 and tag characters inside a U+1F3F4 … U+E007F flag sequence, private-use, unassigned, and U+2028/U+2029 characters removed; capped at
 255 (names, filename) or 2 000 characters (other text). Error messages that quote an agent-supplied key quote it cleaned and capped at 64 characters, or as
-`(unprintable key)` when nothing printable is left. Input
+`(unprintable key)` when nothing printable is left. The message lists the accepted arguments. Input
 strings containing U+0000 are `INVALID_INPUT` naming the field (Postgres cannot store them), in the domain and in
 the API-key routes (`POST /api/api-keys` → 400). Tool descriptions and
 `instructions` are static.
