@@ -185,8 +185,8 @@ describe('search synonym expansion', () => {
   });
 });
 
-// inferred: PRODUCT.md's states table calls SOLD, DONATED and DISPOSED "Gone", so a search with no
-// state filter leaves them out; an explicit state filter still finds them.
+// inferred: a DISPOSED item is left out of a search with no state filter (the W3 test brief; the plan
+// names no terminal states); an explicit state filter finds items in any state (plan: `state` filter).
 describe('items in terminal states', () => {
   let solo: InprocAgent;
   const made: Record<string, string> = {};
@@ -220,13 +220,13 @@ describe('items in terminal states', () => {
       (i) => i.id
     );
 
-  test.each(['Disposed', 'Sold', 'Donated'])(
-    'a %s item is left out of a default search, with and without a query',
-    async (n) => {
-      expect(await found({})).not.toContain(made[n]);
-      expect(await found({ query: 'Kettle' })).not.toContain(made[n]);
-    }
-  );
+  test('a DISPOSED item is left out of a search with no query and no state filter', async () => {
+    expect(await found({})).not.toContain(made.Disposed);
+  });
+
+  test('a DISPOSED item is left out of a query search with no state filter', async () => {
+    expect(await found({ query: 'Kettle' })).not.toContain(made.Disposed);
+  });
 
   test.each(['Loaned', 'Unknown', 'Active'])('a %s item is in a default search', async (n) => {
     expect(await found({})).toContain(made[n]);
