@@ -39,10 +39,23 @@ test('R20 a resolve that never settles is refused within the 10 s deadline; noth
   expect(net.connects).toEqual([]);
 }, 20_000);
 
-test('R20 a redirect whose Location is unparseable ("https://[") is refused after one hop', async () => {
-  expect(await outcome(safeFetch('https://files.example/to-unparseable'))).toEqual({
-    refused: true,
-  });
+/** What a rejection is, beyond its message: constructor name and `kind`. */
+const kindOf = (p: Promise<unknown>) =>
+  p.then(
+    () => 'resolved',
+    (e: unknown) =>
+      `${(e as object)?.constructor?.name}:${String((e as { kind?: unknown })?.kind)}`
+  );
+
+// inferred: an unparseable Location is a remote failure (UPSTREAM_ERROR), so it rejects as the same
+// kind as a non-2xx answer, unlike a refused URL.
+test('R20 a redirect whose Location is unparseable ("https://[") fails after one hop, as the remote failing', async () => {
+  const remote = await kindOf(safeFetch('https://files.example/missing'));
+  const refused = await kindOf(safeFetch('http://files.example/photo.png'));
+  expect(remote).not.toBe(refused);
+  net.requests.length = 0;
+  net.connects.length = 0;
+  expect(await kindOf(safeFetch('https://files.example/to-unparseable'))).toBe(remote);
   expect(net.requests.map((r) => r.path)).toEqual(['/to-unparseable']);
   expect(net.connects).toHaveLength(1);
 });
