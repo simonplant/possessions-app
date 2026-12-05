@@ -188,12 +188,15 @@ const bindingOf = (parts: Array<string | undefined>) =>
 const encodeCursor = (offset: number, binding: string) =>
   Buffer.from(`o:${offset}:${binding}`).toString('base64url');
 
+/** Strict: only text encodeCursor issued decodes, since base64url decoding skips junk characters. */
 function decodeCursor(raw: unknown, binding: string): number {
   const m =
     typeof raw === 'string'
       ? /^o:(\d{1,9}):([\w-]{16})$/.exec(Buffer.from(raw, 'base64url').toString())
       : null;
-  if (!m) throw invalid('cursor', 'cursor must be a nextCursor from an earlier page');
+  if (!m || encodeCursor(Number(m[1]), m[2]) !== raw) {
+    throw invalid('cursor', 'cursor must be a nextCursor from an earlier page');
+  }
   if (m[2] !== binding) {
     throw invalid('cursor', 'cursor belongs to a different query or filters; drop it to start over');
   }
