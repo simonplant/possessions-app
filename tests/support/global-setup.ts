@@ -1,5 +1,5 @@
 import { spawn, type ChildProcess } from 'node:child_process';
-import { mkdtempSync } from 'node:fs';
+import { createWriteStream, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { startFakeAnthropic, type FakeAnthropic } from './fake-anthropic';
@@ -8,7 +8,8 @@ import { resetTestDatabase, TEST_DATABASE_URL } from './test-db';
 /**
  * Boots the real path: a migrated `_test` database, the fake Claude API, and the
  * production Next server (`next start`, so run `next build` first) on E2E_PORT.
- * Workers read E2E_BASE_URL and FAKE_ANTHROPIC_URL.
+ * Workers read E2E_BASE_URL, FAKE_ANTHROPIC_URL and E2E_SERVER_LOG (the server's stdout and
+ * stderr, also echoed to the terminal).
  */
 declare global {
   var __E2E__: { server: ChildProcess; fake: FakeAnthropic } | undefined;
@@ -50,12 +51,26 @@ export default async function globalSetup() {
       LOCAL_STORAGE_PATH: mkdtempSync(join(tmpdir(), 'possessions-e2e-')),
       SENTRY_DSN: '',
       NEXT_PUBLIC_SENTRY_DSN: '',
+      // R10: low enough that a test reaches it; every other suite rotates keys below it.
+      MCP_RATE_LIMIT_PER_MINUTE: '5',
     },
-    stdio: ['ignore', 'inherit', 'inherit'],
+    stdio: ['ignore', 'pipe', 'pipe'],
+  });
+
+  const logPath = join(mkdtempSync(join(tmpdir(), 'possessions-e2e-log-')), 'server.log');
+  const log = createWriteStream(logPath);
+  server.stdout?.on('data', (c: Buffer) => {
+    log.write(c);
+    process.stdout.write(c);
+  });
+  server.stderr?.on('data', (c: Buffer) => {
+    log.write(c);
+    process.stderr.write(c);
   });
 
   globalThis.__E2E__ = { server, fake };
   await waitForHealthy(baseUrl, server, 60_000);
   process.env.E2E_BASE_URL = baseUrl;
   process.env.FAKE_ANTHROPIC_URL = fake.url;
+  process.env.E2E_SERVER_LOG = logPath;
 }

@@ -84,6 +84,7 @@
     "zxcvbn": "^4.4.2"
   },
   "devDependencies": {
+    "@modelcontextprotocol/client": "2.4.0",
     "@stryker-mutator/core": "^10.1.1",
     "@stryker-mutator/jest-runner": "^10.1.1",
     "@stryker-mutator/typescript-checker": "^10.1.1",
@@ -110,6 +111,7 @@
     "jest-environment-node": "^30.5.2",
     "lint-staged": "^17.6.3",
     "prettier": "^3.10.2",
+    "selfsigned": "5.5.0",
     "tailwindcss": "^4.3.5",
     "ts-jest": "^29.4.15",
     "ts-node": "^10.9.2",
