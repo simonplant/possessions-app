@@ -36,7 +36,8 @@
     "docker:down": "docker compose down",
     "docker:logs": "docker compose logs -f",
     "docker:logs:postgres": "docker compose logs -f postgres",
-    "mcp:server": "tsx --env-file=.env.local src/mcp/stdio.ts"
+    "mcp:server": "tsx --env-file=.env.local src/mcp/stdio.ts",
+    "eval:agent": "tsx evals/agent/run.ts"
   },
   "lint-staged": {
     "*.{js,jsx,ts,tsx}": [
