@@ -24,6 +24,7 @@
     "test:known-bugs": "KNOWN_BUGS=1 jest -c jest.e2e.config.mjs --passWithNoTests",
     "test:mutation": "stryker run",
     "db:seed": "tsx --env-file=.env.local scripts/seed-data.ts",
+    "db:seed-demo": "tsx --env-file-if-exists=.env.local scripts/seed-demo.ts",
     "db:backup": "./scripts/db-backup.sh",
     "db:restore": "./scripts/db-restore.sh",
     "validate": "npm run type-check && npm run lint",
