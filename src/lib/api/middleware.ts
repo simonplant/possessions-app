@@ -34,7 +34,7 @@ export const ApiError = {
     NextResponse.json({ error: message }, { status: 500 }),
 };
 
-const UNSAFE_METHODS = ['POST', 'PUT', 'PATCH', 'DELETE'];
+const SAFE_METHODS = ['GET', 'HEAD', 'OPTIONS'];
 
 /**
  * The origin the client addressed: scheme plus its Host header. A request built in process has no Host; its
@@ -57,7 +57,7 @@ function rawUrl(request: NextRequest): string {
 /** R13 CSRF: a state-changing request whose Origin is present and not the app's. */
 function foreignOrigin(request: NextRequest): boolean {
   const origin = request.headers.get('origin');
-  if (!UNSAFE_METHODS.includes(request.method) || origin === null) return false;
+  if (SAFE_METHODS.includes(request.method) || origin === null) return false;
   // The app's configured origin, or the origin the browser addressed (a cross-site page cannot set Host).
   return origin !== new URL(appUrl()).origin && origin !== addressedOrigin(request);
 }
