@@ -8,7 +8,7 @@ the app, and Caddy (automatic TLS).
 1. Point the domain's DNS (A/AAAA) at the host.
 2. `cp deploy/.env.production.example deploy/.env.production` and fill it in.
 3. `docker compose -f deploy/compose.yml --env-file deploy/.env.production up -d --build`
-4. `curl https://<DOMAIN>/api/health` → `"database":"healthy"`.
+4. `curl https://<DOMAIN>/api/health` → `"status":"healthy"`.
 5. Optional demo account: set `DEMO_EMAIL` and `DEMO_PASSWORD`, then
    `docker compose -f deploy/compose.yml --env-file deploy/.env.production run --rm migrate npm run db:seed-demo`.
 6. Connect a client to `https://<DOMAIN>/api/mcp` (README, Connect).
@@ -26,6 +26,10 @@ the app, and Caddy (automatic TLS).
 ## Notes
 
 - Caddy ignores client-sent `X-Forwarded-*` headers, so the app sees one client address and one scheme
-  (`TRUSTED_PROXY_HOPS=1`). Behind another TLS-terminating proxy or load balancer, set `TRUSTED_PROXY_HOPS=2`.
-- `NEXT_PUBLIC_APP_URL` is built into the image from `DOMAIN`; changing the domain needs `up -d --build`.
+  (`TRUSTED_PROXY_HOPS=1`). Behind a load balancer, add `trusted_proxies static <its address range>` inside
+  `reverse_proxy` in `deploy/Caddyfile` (so Caddy appends to the balancer's `X-Forwarded-For` instead of replacing
+  it) and set `TRUSTED_PROXY_HOPS=2`; a balancer that forwards plain HTTP also needs `auto_https off` and an
+  `http://` site address.
+- `NEXT_PUBLIC_APP_URL` (from `DOMAIN`) and `NEXT_PUBLIC_SENTRY_DSN` are built into the image; changing them needs
+  `up -d --build`.
 - Photos and documents live in the `uploads` volume unless `STORAGE_PROVIDER=gcs`.

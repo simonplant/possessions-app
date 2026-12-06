@@ -14,7 +14,7 @@ services:
     volumes:
       - pgdata:/var/lib/postgresql
     healthcheck:
-      test: ['CMD', 'pg_isready', '-U', '${POSTGRES_USER:-possessions}']
+      test: ['CMD', 'pg_isready', '-h', '127.0.0.1', '-U', '${POSTGRES_USER:-possessions}']
       interval: 5s
       timeout: 5s
       retries: 20
@@ -48,6 +48,7 @@ services:
       target: runner
       args:
         NEXT_PUBLIC_APP_URL: https://${DOMAIN}
+        NEXT_PUBLIC_SENTRY_DSN: ${NEXT_PUBLIC_SENTRY_DSN:-}
     restart: unless-stopped
     env_file: .env.production
     environment:

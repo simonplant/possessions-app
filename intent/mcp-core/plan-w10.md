@@ -45,7 +45,7 @@ Owner decision pending: the platform. This part produces what runs on any Linux 
 
 ## Risks
 
-- A platform that terminates TLS in front of Caddy adds a hop: `TRUSTED_PROXY_HOPS=2` there.
+- A load balancer in front of Caddy adds a hop: `trusted_proxies` in the Caddyfile and `TRUSTED_PROXY_HOPS=2`.
 - Single host: no failover; backups are the operator's job (`deploy/README.md`).
 
 ## Rejected options

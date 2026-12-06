@@ -52,3 +52,7 @@ backlog
 *.log
 *.tmp
 .turbo
+
+# Local uploads and data never enter the image
+data
+public/uploads
