@@ -17,6 +17,8 @@ import { now } from '@/lib/clock';
 import { appUrl } from '@/mcp/present';
 import { secret, sha256hex } from '@/services/oauth/authorize';
 
+export { TOKEN_HEADERS } from '@/lib/token-headers';
+
 /**
  * View links (R16) and capture links (R17): bearer URLs `<APP_URL>/v/vl_…` and `<APP_URL>/capture/cl_…`.
  * Only the token's SHA-256 is stored (R23); callers log link ids, never tokens.
@@ -273,10 +275,3 @@ export async function revokeAllViewLinks(userId: string): Promise<number> {
     .returning({ id: viewLinks.id });
   return rows.length;
 }
-
-/** Headers every token response carries (R23). */
-export const TOKEN_HEADERS = {
-  'Referrer-Policy': 'no-referrer',
-  'Cache-Control': 'no-store',
-  'X-Robots-Tag': 'noindex',
-} as const;

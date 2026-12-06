@@ -6,7 +6,15 @@ import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 
 /** `DELETE url` after a confirm, then re-renders the screen. */
-export function RevokeButton({ url, what }: { url: string; what: string }) {
+export function RevokeButton({
+  url,
+  what,
+  label = 'Revoke',
+}: {
+  url: string;
+  what: string;
+  label?: string;
+}) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
 
@@ -37,7 +45,7 @@ export function RevokeButton({ url, what }: { url: string; what: string }) {
       disabled={busy}
       aria-label={`Revoke ${what}`}
     >
-      Revoke
+      {label}
     </Button>
   );
 }

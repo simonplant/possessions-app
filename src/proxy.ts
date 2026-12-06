@@ -9,6 +9,7 @@
  * - /api/auth/* - 5 req/min per IP (brute force protection)
  * - /api/oauth/* - 60 req/min per IP (R10)
  * - /api/health, /api/mcp - EXEMPT (MCP counts per principal in Postgres)
+ * - /api/capture/*, /api/v/* - per IP (link tokens carry no session); non-GET to /v/ and /api/v/ is 405
  * - /api/* - 100 req/min per user (general API protection)
  *
  * The OAuth consent page gets its own CSP, naming its redirect URI's origin in form-action.
@@ -27,6 +28,7 @@ import {
   type RateLimitConfig,
 } from '@/lib/rate-limit';
 import { MAX_BODY_BYTES } from '@/lib/upload-limits';
+import { TOKEN_HEADERS } from '@/lib/token-headers';
 
 // ============================================================================
 // Rate Limiting
@@ -38,6 +40,13 @@ function getRateLimitConfigForPath(
   if (pathname === '/api/health') return null;
   // MCP counts per principal in Postgres (R10).
   if (pathname === '/api/mcp') return null;
+  // Link tokens are bearer access without a session: counted per address.
+  if (pathname.startsWith('/api/capture/')) {
+    return { config: RATE_LIMITS.upload, keyType: 'ip' };
+  }
+  if (pathname.startsWith('/api/v/')) {
+    return { config: RATE_LIMITS.api, keyType: 'ip' };
+  }
   if (pathname.startsWith('/api/auth/')) {
     return { config: RATE_LIMITS.auth, keyType: 'ip' };
   }
@@ -54,7 +63,19 @@ function getRateLimitConfigForPath(
 // Authentication
 // ============================================================================
 
-const publicRoutes = ['/auth/signin', '/auth/signup', '/api/auth', '/api/health', '/.well-known/'];
+const publicRoutes = [
+  '/auth/signin',
+  '/auth/signup',
+  '/api/auth',
+  '/api/health',
+  '/.well-known/',
+  // View and capture links open by their token alone (R16, R17).
+  '/v/',
+  '/capture/',
+];
+
+/** A view link never writes (R16). */
+const isViewPath = (pathname: string) => pathname.startsWith('/v/') || pathname.startsWith('/api/v/');
 
 function isPublicRoute(pathname: string): boolean {
   return publicRoutes.some((route) => pathname.startsWith(route));
@@ -92,6 +113,13 @@ export async function proxy(request: NextRequest) {
     return NextResponse.json(
       { error: 'files are limited to 10 MB', code: 'INVALID_INPUT', field: 'bytes' },
       { status: 413 }
+    );
+  }
+
+  if (isViewPath(pathname) && request.method !== 'GET' && request.method !== 'HEAD') {
+    return NextResponse.json(
+      { error: 'view links are read-only' },
+      { status: 405, headers: { Allow: 'GET, HEAD', ...TOKEN_HEADERS } }
     );
   }
 

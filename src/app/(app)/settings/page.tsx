@@ -1,6 +1,8 @@
 import { ServiceFactory } from '@/lib/service-factory';
-import { cleanText, NAME_MAX } from '@/mcp/present';
+import { cleanText, NAME_MAX, TEXT_MAX } from '@/mcp/present';
 import { screenUserId } from '@/lib/screen';
+import { listViewLinks } from '@/services/links';
+import { ViewLinks } from '@/components/settings/ViewLinks';
 import { Grants } from '@/components/settings/Grants';
 import { ApiKeys } from '@/components/settings/ApiKeys';
 import { Export } from '@/components/settings/Export';
@@ -27,14 +29,15 @@ function Section({
   );
 }
 
-/** R13 Connections and account: OAuth grants, API keys, export, delete account. */
+/** R13 Connections and account: OAuth grants, API keys, view links, export, delete account. */
 export default async function SettingsPage() {
   const userId = await screenUserId();
   const factory = ServiceFactory.getInstance();
-  const [grants, keys, oauthOnly] = await Promise.all([
+  const [grants, keys, oauthOnly, viewLinks] = await Promise.all([
     factory.getOAuthService().listGrants(userId),
     factory.getApiKeyService().getUserKeys(userId),
     factory.getAccountDeletionService().isOAuthUser(userId),
+    listViewLinks(userId),
   ]);
 
   return (
@@ -65,6 +68,15 @@ export default async function SettingsPage() {
               lastUsedAt: k.lastUsedAt,
               expiresAt: k.expiresAt,
             }))}
+        />
+      </Section>
+      <Section id="view-links-heading" title="View links">
+        <ViewLinks
+          links={viewLinks.map((l) => ({
+            ...l,
+            target: cleanText(l.target, TEXT_MAX),
+            clientName: cleanText(l.clientName, NAME_MAX),
+          }))}
         />
       </Section>
       <Section id="export-heading" title="Export">
