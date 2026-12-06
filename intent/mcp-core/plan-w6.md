@@ -50,6 +50,7 @@ rows are pruned when a link of the same kind is created. Logs carry link ids, ne
 | `add_items`           | unchanged scope    | each entry may carry `captureIds` (1–10)                                                 | unchanged; each capture becomes a photo of that item                                                                |
 | `analyze_photo`       | unchanged          | `captureId` now resolves an unprocessed or processed capture of the principal's user     | unchanged                                                                                                           |
 
+- `create_capture_link` and `get_view_link` change no inventory, so they return no `changeId` (R4 covers inventory writes).
 - References are checked against the principal's `userId` (R2): absent, deleted, foreign → `NOT_FOUND`. A capture
   already processed in `add_items` → `CONFLICT` naming `captureIds`. The same capture twice in one call →
   `INVALID_INPUT`.
