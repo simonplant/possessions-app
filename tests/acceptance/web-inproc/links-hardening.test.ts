@@ -110,7 +110,7 @@ describe('R17 upload filenames', () => {
       (await sql<{ filename: string | null }[]>`select filename from captures where place_id = ${placeId} order by created_at, id`).map((r) => r.filename)
     );
 
-  // inferred: "blank" is whitespace-only; any other name is stored as sent, spaces included.
+  // R17 // ruling: names are trimmed; whitespace-only → null; inner spaces and unicode kept.
   // A missing or empty filename is not expressible as a photo: FormData names a Blob "blob", and the
   // request's multipart parser reads a part with no or an empty `filename` as a text field, not a file.
   const CASES: Array<[string, string[], Array<string | null>]> = [
@@ -120,8 +120,8 @@ describe('R17 upload filenames', () => {
       ['Küche Regal 3.jpg', 'inner  spaces .png', 'IMG_0001.HEIC.png', 'ünï cødé 📷.png'],
       ['Küche Regal 3.jpg', 'inner  spaces .png', 'IMG_0001.HEIC.png', 'ünï cødé 📷.png'],
     ],
-    // The request parser keeps leading and trailing spaces (a `File` named '  x ' arrives as '  x ').
-    ['leading and trailing spaces kept verbatim', ['  lead.png', 'trail.png  '], ['  lead.png', 'trail.png  ']],
+    // R17 // ruling: names are trimmed (the request parser delivers '  x ' as sent; the server trims).
+    ['leading and trailing spaces trimmed', ['  lead.png', 'trail.png  '], ['lead.png', 'trail.png']],
   ];
   test.each(CASES)('R17 %s, in list_captures and the row', async (label, sent, want) => {
     const place = await box(`Names ${label.slice(0, 12)} lh`);
