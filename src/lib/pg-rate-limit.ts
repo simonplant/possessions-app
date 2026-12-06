@@ -32,10 +32,7 @@ export async function consumeRateLimit(
   if ((deps.random ?? Math.random)() < PRUNE_ODDS) {
     await db.delete(rateLimits).where(lt(rateLimits.windowStart, new Date(at - RETAIN_MS)));
   }
-  const retryAfterSeconds = Math.max(
-    1,
-    Math.ceil((windowStart.getTime() + WINDOW_MS - at) / 1000)
-  );
+  const retryAfterSeconds = Math.max(1, Math.ceil((windowStart.getTime() + WINDOW_MS - at) / 1000));
   return { allowed: row.count <= limit, count: row.count, retryAfterSeconds };
 }
 

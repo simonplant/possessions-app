@@ -42,7 +42,8 @@ const SAFE_METHODS = ['GET', 'HEAD', 'OPTIONS'];
  */
 function addressedOrigin(request: NextRequest): string {
   const raw = new URL(rawUrl(request));
-  const proto = request.headers.get('x-forwarded-proto')?.split(',')[0].trim() || raw.protocol.slice(0, -1);
+  const proto =
+    request.headers.get('x-forwarded-proto')?.split(',')[0].trim() || raw.protocol.slice(0, -1);
   return `${proto}://${request.headers.get('host') ?? raw.host}`;
 }
 

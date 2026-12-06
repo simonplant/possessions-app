@@ -87,6 +87,11 @@ export const RATE_LIMITS = {
     return getRateLimitConfig('UPLOAD', { limit: 20, windowSeconds: 60, keyPrefix: 'rl:upload' });
   },
 
+  // View-link files, per IP: a place view loads one thumbnail per item.
+  get view(): RateLimitConfig {
+    return getRateLimitConfig('VIEW', { limit: 600, windowSeconds: 60, keyPrefix: 'rl:view' });
+  },
+
   // AI endpoints - strict due to cost
   get ai(): RateLimitConfig {
     return getRateLimitConfig('AI', { limit: 30, windowSeconds: 60, keyPrefix: 'rl:ai' });

@@ -15,7 +15,10 @@ jest.mock('@/lib/error-logger', () => ({
 
 const mockLogWarning = errorLogger.logWarning as jest.Mock;
 
-function createMockRequest(body: unknown, contentType: string = 'application/csp-report'): NextRequest {
+function createMockRequest(
+  body: unknown,
+  contentType: string = 'application/csp-report'
+): NextRequest {
   return new NextRequest('http://localhost:3000/api/csp-report', {
     method: 'POST',
     headers: {

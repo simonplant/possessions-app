@@ -35,7 +35,7 @@ export default async function CapturePage({ params }: { params: Promise<{ token:
       <CaptureForm token={token} kind={target.kind} />
       <p className="text-xs text-muted-foreground">
         This link works until <LocalTime value={link.expiresAt} />. Photos up to 10 MB each: JPEG,
-        PNG, WebP or HEIC.
+        PNG or WebP.
       </p>
     </main>
   );

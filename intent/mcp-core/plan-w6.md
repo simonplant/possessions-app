@@ -62,13 +62,13 @@ rows are pruned when a link of the same kind is created. Logs carry link ids, ne
 
 ### Web
 
-| Path                                             | Auth    | Content                                                                                                                                                                                                                                                                                                                    |
-| ------------------------------------------------ | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/v/[token]`                                     | token   | read-only view: place (breadcrumb, child places, items with photos), item (photos, details, documents, history), search (`searchItems(query)` names and paths, no photos), activity (changes, no undo). Banner: read-only, expiry time, owner sign-in link. No forms, no nav.                                              |
-| `/api/v/[token]/files/[fileId]` (`?thumbnail=1`) | token   | a file of the link's user whose item is the item view's item or lies under the place view's place; anything else 404                                                                                                                                                                                                       |
-| `/capture/[token]`                               | token   | Capture screen: target name and path, file input (`accept="image/*"`, `capture="environment"`, multiple), upload progress, count uploaded, expiry time                                                                                                                                                                     |
-| `POST /api/capture/[token]`                      | token   | multipart field `photo` (one or more), each ≤ 10 MB, jpeg/png/webp/heic by magic bytes; item target → `attachFile` per photo; place target → a `capture` row per photo. Actor `{ actorType: 'user', principalId: 'link:<id>', clientName: 'Capture link' }`. One change per request. `{ data: { uploaded: n, changeId } }` |
-| Settings → View links                            | session | active links (view, target, created by, expires); revoke one (`DELETE /api/view-links/[id]`), revoke all (`DELETE /api/view-links`)                                                                                                                                                                                        |
+| Path                                             | Auth    | Content                                                                                                                                                                                                                                                                                                        |
+| ------------------------------------------------ | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/v/[token]`                                     | token   | read-only view: place (breadcrumb, child places, items with photos), item (photos, details, documents, history), search (`searchItems(query)` names and paths, no photos), activity (changes, no undo). Banner: read-only, expiry time, owner sign-in link. No forms, no nav.                                  |
+| `/api/v/[token]/files/[fileId]` (`?thumbnail=1`) | token   | a file of the link's user whose item is the item view's item or lies under the place view's place; anything else 404                                                                                                                                                                                           |
+| `/capture/[token]`                               | token   | Capture screen: target name and path, file input (`accept="image/*"`, `capture="environment"`, multiple), upload progress, count uploaded, expiry time                                                                                                                                                         |
+| `POST /api/capture/[token]`                      | token   | multipart field `photo` (1–10), each ≤ 10 MB, jpeg/png/webp by magic bytes; item target → `attachFile` per photo; place target → a `capture` row per photo. Actor `{ actorType: 'user', principalId: 'link:<id>', clientName: 'Capture link' }`. One change per request. `{ data: { uploaded: n, changeId } }` |
+| Settings → View links                            | session | active links (view, target, created by, expires); revoke one (`DELETE /api/view-links/[id]`), revoke all (`DELETE /api/view-links`)                                                                                                                                                                            |
 
 - Unknown, expired or revoked token → 404 page / JSON 404, identical for every cause.
 - `/v/` and `/capture/` join `publicRoutes`; their responses set `Referrer-Policy: no-referrer`,
@@ -128,8 +128,8 @@ rows are pruned when a link of the same kind is created. Logs carry link ids, ne
 - A leaked link exposes one view until it expires or is revoked; read-only and scoped to one view.
 - Capture links are bearer write access to one target; one hour by default and per-IP rate-limited.
 - Copying capture blobs on `add_items` doubles storage briefly; captures keep their blobs until account deletion.
-- iOS HEIC uploads: accepted by magic bytes; `sharp` thumbnails need libheif, otherwise the upload is refused with a
-  clear error.
+- iOS HEIC: the file input accepts only JPEG, PNG and WebP, so iOS converts HEIC to JPEG before upload; sharp here
+  cannot decode HEIC.
 
 ## Rejected options
 

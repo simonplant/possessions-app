@@ -453,7 +453,12 @@ describe('/api/auth/reset-password', () => {
       // 1. See null token (if it runs after) - fail lookup
       // 2. Run the update but password is already changed (benign)
 
-      const atomicUpdateFields = ['password', 'passwordResetToken', 'passwordResetExpires', 'updatedAt'];
+      const atomicUpdateFields = [
+        'password',
+        'passwordResetToken',
+        'passwordResetExpires',
+        'updatedAt',
+      ];
 
       expect(atomicUpdateFields).toContain('passwordResetToken');
     });

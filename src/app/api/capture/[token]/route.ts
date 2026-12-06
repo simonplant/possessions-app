@@ -38,7 +38,12 @@ export async function POST(request: NextRequest, { params }: Ctx) {
 
   try {
     const r = await uploadPhotos(
-      { userId: link.userId, actorType: 'user', principalId: `link:${link.id}`, clientName: 'Capture link' },
+      {
+        userId: link.userId,
+        actorType: 'user',
+        principalId: `link:${link.id}`,
+        clientName: 'Capture link',
+      },
       { kind: link.targetKind, id: link.targetId, linkId: link.id },
       photos
     );
@@ -50,7 +55,11 @@ export async function POST(request: NextRequest, { params }: Ctx) {
       for (const [k, v] of Object.entries(TOKEN_HEADERS)) res.headers.set(k, v);
       return res;
     }
-    logError(e, { componentName: 'capture-link', userAction: 'upload', metadata: { linkId: link.id } });
+    logError(e, {
+      componentName: 'capture-link',
+      userAction: 'upload',
+      metadata: { linkId: link.id },
+    });
     return answer({ error: 'the upload failed; try again' }, 500);
   }
 }

@@ -59,7 +59,10 @@ export async function coverPhotos(userId: string, itemIds: string[]): Promise<Ma
 }
 
 /** Each item's oldest live photo with a thumbnail, as its file id; items without one are absent. */
-export async function coverPhotoIds(userId: string, itemIds: string[]): Promise<Map<string, string>> {
+export async function coverPhotoIds(
+  userId: string,
+  itemIds: string[]
+): Promise<Map<string, string>> {
   if (!itemIds.length) return new Map();
   const rows = await db
     .select({ id: itemFiles.id, itemId: itemFiles.itemId })

@@ -20,10 +20,7 @@ export const areas = pgTable(
     createdAt: timestamp('created_at').defaultNow().notNull(),
     updatedAt: timestamp('updated_at').defaultNow().notNull(),
   },
-  (t) => [
-    index('areas_user_id_idx').on(t.userId),
-    index('areas_location_id_idx').on(t.locationId),
-  ]
+  (t) => [index('areas_user_id_idx').on(t.userId), index('areas_location_id_idx').on(t.locationId)]
 );
 
 export type Area = typeof areas.$inferSelect;

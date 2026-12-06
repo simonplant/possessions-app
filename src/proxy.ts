@@ -41,9 +41,8 @@ function getRateLimitConfigForPath(
   // MCP counts per principal in Postgres (R10).
   if (pathname === '/api/mcp') return null;
   // Link tokens are bearer access without a session: counted per address.
-  if (pathname.startsWith('/api/capture/') || pathname.startsWith('/api/v/')) {
-    return { config: RATE_LIMITS.api, keyType: 'ip' };
-  }
+  if (pathname.startsWith('/api/v/')) return { config: RATE_LIMITS.view, keyType: 'ip' };
+  if (pathname.startsWith('/api/capture/')) return { config: RATE_LIMITS.api, keyType: 'ip' };
   if (pathname.startsWith('/api/auth/')) {
     return { config: RATE_LIMITS.auth, keyType: 'ip' };
   }
@@ -72,7 +71,8 @@ const publicRoutes = [
 ];
 
 /** A view link never writes (R16). */
-const isViewPath = (pathname: string) => pathname.startsWith('/v/') || pathname.startsWith('/api/v/');
+const isViewPath = (pathname: string) =>
+  pathname.startsWith('/v/') || pathname.startsWith('/api/v/');
 
 function isPublicRoute(pathname: string): boolean {
   return publicRoutes.some((route) => pathname.startsWith(route));

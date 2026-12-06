@@ -68,7 +68,10 @@ async function viewTarget(userId: string, r: ViewRequest) {
   switch (r.view) {
     case 'place':
       noArg(r, 'query');
-      return { targetId: (await findPlace(db, userId, needArg(r, 'id'), 'id')).row.id, query: null };
+      return {
+        targetId: (await findPlace(db, userId, needArg(r, 'id'), 'id')).row.id,
+        query: null,
+      };
     case 'item':
       noArg(r, 'query');
       return { targetId: await liveItemId(userId, needArg(r, 'id'), 'id'), query: null };
@@ -109,7 +112,11 @@ export async function createViewLink(c: Creator, r: ViewRequest) {
 export type CaptureTarget = { kind: CaptureTargetKind; id: string; name: string; path: string };
 
 /** A live item or place of the user, with its name and path; NOT_FOUND otherwise (R2). */
-async function captureTarget(userId: string, kind: CaptureTargetKind, id: string): Promise<CaptureTarget> {
+async function captureTarget(
+  userId: string,
+  kind: CaptureTargetKind,
+  id: string
+): Promise<CaptureTarget> {
   if (kind === 'item') {
     const item = await getItem(userId, id);
     return { kind, id: item.id, name: item.name, path: item.path };
@@ -216,7 +223,9 @@ export async function viewFile(link: ViewLinkRow, fileId: string): Promise<ViewF
     link.view === 'item'
       ? f.itemId === link.targetId
       : [f.location, f.area, f.container].includes(link.targetId);
-  return shown ? { storageKey: f.storageKey, thumbnailKey: f.thumbnailKey, mimeType: f.mimeType } : null;
+  return shown
+    ? { storageKey: f.storageKey, thumbnailKey: f.thumbnailKey, mimeType: f.mimeType }
+    : null;
 }
 
 /** The user's live view links for Settings, newest first, each with a label for its target. */
@@ -241,7 +250,8 @@ export async function listViewLinks(userId: string) {
   ]);
   const itemName = new Map(named.map((i) => [i.id, i.name]));
   const target = (r: ViewLinkRow) => {
-    if (r.view === 'place') return idx.byId.has(r.targetId as string) ? idx.path(r.targetId) : 'a deleted place';
+    if (r.view === 'place')
+      return idx.byId.has(r.targetId as string) ? idx.path(r.targetId) : 'a deleted place';
     if (r.view === 'item') return itemName.get(r.targetId as string) ?? 'a deleted item';
     if (r.view === 'search') return `“${r.query}”`;
     return 'every change';

@@ -6,12 +6,9 @@
  */
 
 export type ParseNumberResult =
-  | { success: true; value: number }
-  | { success: false; error: string };
+  { success: true; value: number } | { success: false; error: string };
 
-export type ParseDateResult =
-  | { success: true; value: Date }
-  | { success: false; error: string };
+export type ParseDateResult = { success: true; value: Date } | { success: false; error: string };
 
 /**
  * Safely parse a string to a float with validation.
@@ -39,13 +36,7 @@ export function safeParseFloat(
     allowZero?: boolean;
   } = {}
 ): ParseNumberResult {
-  const {
-    fieldName = 'value',
-    min,
-    max,
-    allowNegative = true,
-    allowZero = true,
-  } = options;
+  const { fieldName = 'value', min, max, allowNegative = true, allowZero = true } = options;
 
   // Handle null/undefined
   if (value === null || value === undefined || value === '') {

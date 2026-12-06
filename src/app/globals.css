@@ -76,9 +76,9 @@
   --input: oklch(0.91 0.015 55);
   --ring: oklch(0.55 0.16 45);
   /* Chart colors - warm palette with complementary accents */
-  --chart-1: oklch(0.60 0.18 45);
+  --chart-1: oklch(0.6 0.18 45);
   --chart-2: oklch(0.55 0.12 175);
-  --chart-3: oklch(0.50 0.14 250);
+  --chart-3: oklch(0.5 0.14 250);
   --chart-4: oklch(0.75 0.16 85);
   --chart-5: oklch(0.65 0.12 320);
   /* Semantic state colors for items */
@@ -86,7 +86,7 @@
   --state-stored: oklch(0.55 0.04 250);
   --state-transit: oklch(0.68 0.16 55);
   --state-loaned: oklch(0.58 0.14 280);
-  --state-packed: oklch(0.50 0.08 220);
+  --state-packed: oklch(0.5 0.08 220);
   --state-warning: oklch(0.75 0.14 70);
   /* Sidebar */
   --sidebar: oklch(0.98 0.008 55);
@@ -112,22 +112,22 @@
   --secondary: oklch(0.28 0.02 45);
   --secondary-foreground: oklch(0.95 0.01 55);
   --muted: oklch(0.28 0.02 45);
-  --muted-foreground: oklch(0.70 0.02 55);
-  --accent: oklch(0.30 0.03 50);
+  --muted-foreground: oklch(0.7 0.02 55);
+  --accent: oklch(0.3 0.03 50);
   --accent-foreground: oklch(0.95 0.01 55);
-  --destructive: oklch(0.65 0.20 25);
+  --destructive: oklch(0.65 0.2 25);
   --border: oklch(1 0.02 55 / 12%);
   --input: oklch(1 0.02 55 / 15%);
   --ring: oklch(0.74 0.14 50);
   /* Chart colors - vibrant for dark backgrounds */
   --chart-1: oklch(0.72 0.16 50);
   --chart-2: oklch(0.65 0.14 175);
-  --chart-3: oklch(0.60 0.16 250);
+  --chart-3: oklch(0.6 0.16 250);
   --chart-4: oklch(0.78 0.14 85);
   --chart-5: oklch(0.68 0.14 320);
   /* Semantic state colors - adjusted for dark mode */
   --state-active: oklch(0.68 0.16 155);
-  --state-stored: oklch(0.60 0.05 250);
+  --state-stored: oklch(0.6 0.05 250);
   --state-transit: oklch(0.72 0.14 55);
   --state-loaned: oklch(0.65 0.14 280);
   --state-packed: oklch(0.55 0.08 220);
@@ -137,7 +137,7 @@
   --sidebar-foreground: oklch(0.95 0.01 55);
   --sidebar-primary: oklch(0.74 0.14 50);
   --sidebar-primary-foreground: oklch(0.12 0.02 45);
-  --sidebar-accent: oklch(0.30 0.03 50);
+  --sidebar-accent: oklch(0.3 0.03 50);
   --sidebar-accent-foreground: oklch(0.95 0.01 55);
   --sidebar-border: oklch(1 0.02 55 / 12%);
   --sidebar-ring: oklch(0.74 0.14 50);
@@ -153,7 +153,7 @@
     /* Subtle gradient mesh for atmosphere */
     background-image:
       radial-gradient(ellipse at 20% 0%, oklch(0.92 0.04 50 / 25%) 0%, transparent 50%),
-      radial-gradient(ellipse at 80% 100%, oklch(0.90 0.03 45 / 20%) 0%, transparent 50%);
+      radial-gradient(ellipse at 80% 100%, oklch(0.9 0.03 45 / 20%) 0%, transparent 50%);
     background-attachment: fixed;
   }
   /* Dark mode gradient adjustment */
@@ -214,16 +214,36 @@
     animation: fade-slide-up 0.4s ease-out forwards;
   }
 
-  .animate-stagger > *:nth-child(1) { animation-delay: 0ms; }
-  .animate-stagger > *:nth-child(2) { animation-delay: 50ms; }
-  .animate-stagger > *:nth-child(3) { animation-delay: 100ms; }
-  .animate-stagger > *:nth-child(4) { animation-delay: 150ms; }
-  .animate-stagger > *:nth-child(5) { animation-delay: 200ms; }
-  .animate-stagger > *:nth-child(6) { animation-delay: 250ms; }
-  .animate-stagger > *:nth-child(7) { animation-delay: 300ms; }
-  .animate-stagger > *:nth-child(8) { animation-delay: 350ms; }
-  .animate-stagger > *:nth-child(9) { animation-delay: 400ms; }
-  .animate-stagger > *:nth-child(10) { animation-delay: 450ms; }
+  .animate-stagger > *:nth-child(1) {
+    animation-delay: 0ms;
+  }
+  .animate-stagger > *:nth-child(2) {
+    animation-delay: 50ms;
+  }
+  .animate-stagger > *:nth-child(3) {
+    animation-delay: 100ms;
+  }
+  .animate-stagger > *:nth-child(4) {
+    animation-delay: 150ms;
+  }
+  .animate-stagger > *:nth-child(5) {
+    animation-delay: 200ms;
+  }
+  .animate-stagger > *:nth-child(6) {
+    animation-delay: 250ms;
+  }
+  .animate-stagger > *:nth-child(7) {
+    animation-delay: 300ms;
+  }
+  .animate-stagger > *:nth-child(8) {
+    animation-delay: 350ms;
+  }
+  .animate-stagger > *:nth-child(9) {
+    animation-delay: 400ms;
+  }
+  .animate-stagger > *:nth-child(10) {
+    animation-delay: 450ms;
+  }
 
   /* Faster stagger variant */
   .animate-stagger-fast > * {
@@ -231,14 +251,30 @@
     animation: fade-slide-up 0.3s ease-out forwards;
   }
 
-  .animate-stagger-fast > *:nth-child(1) { animation-delay: 0ms; }
-  .animate-stagger-fast > *:nth-child(2) { animation-delay: 30ms; }
-  .animate-stagger-fast > *:nth-child(3) { animation-delay: 60ms; }
-  .animate-stagger-fast > *:nth-child(4) { animation-delay: 90ms; }
-  .animate-stagger-fast > *:nth-child(5) { animation-delay: 120ms; }
-  .animate-stagger-fast > *:nth-child(6) { animation-delay: 150ms; }
-  .animate-stagger-fast > *:nth-child(7) { animation-delay: 180ms; }
-  .animate-stagger-fast > *:nth-child(8) { animation-delay: 210ms; }
+  .animate-stagger-fast > *:nth-child(1) {
+    animation-delay: 0ms;
+  }
+  .animate-stagger-fast > *:nth-child(2) {
+    animation-delay: 30ms;
+  }
+  .animate-stagger-fast > *:nth-child(3) {
+    animation-delay: 60ms;
+  }
+  .animate-stagger-fast > *:nth-child(4) {
+    animation-delay: 90ms;
+  }
+  .animate-stagger-fast > *:nth-child(5) {
+    animation-delay: 120ms;
+  }
+  .animate-stagger-fast > *:nth-child(6) {
+    animation-delay: 150ms;
+  }
+  .animate-stagger-fast > *:nth-child(7) {
+    animation-delay: 180ms;
+  }
+  .animate-stagger-fast > *:nth-child(8) {
+    animation-delay: 210ms;
+  }
 }
 
 /* WCAG AA Focus Indicators - 3:1 contrast with 2px outline */
@@ -446,5 +482,3 @@
     transition-duration: 50ms !important;
   }
 }
-
-

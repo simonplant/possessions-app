@@ -30,7 +30,10 @@ function jsonSchema(schema: z.ZodType, io: 'input' | 'output'): Record<string, u
  * tool answers a bad argument with an in-band INVALID_INPUT naming the field (R9); output admits the
  * R9 error shape next to the success shape, since 2025-11-25 clients validate error results too.
  */
-function sdkSchemas(def: ToolDef): { input: StandardSchemaWithJSON; output: StandardSchemaWithJSON } {
+function sdkSchemas(def: ToolDef): {
+  input: StandardSchemaWithJSON;
+  output: StandardSchemaWithJSON;
+} {
   const input = jsonSchema(def.input, 'input');
   const output = { type: 'object', anyOf: [jsonSchema(def.output, 'output'), ERROR_JSON_SCHEMA] };
   const standard = (json: Record<string, unknown>, validate: (v: unknown) => unknown) =>

@@ -623,5 +623,4 @@ describe('VisionService', () => {
       });
     });
   });
-
 });

@@ -153,7 +153,8 @@ describe('env validation', () => {
     it('succeeds if AUTH_SECRET is longer than 32 characters', () => {
       clearRequiredEnv();
       process.env.DATABASE_URL = 'postgres://test@localhost:5432/test';
-      process.env.AUTH_SECRET = 'this-is-a-very-long-secret-that-is-definitely-more-than-32-characters';
+      process.env.AUTH_SECRET =
+        'this-is-a-very-long-secret-that-is-definitely-more-than-32-characters';
       process.env.ANTHROPIC_API_KEY = 'sk-ant-test';
 
       expect(() => validateEnv()).not.toThrow();

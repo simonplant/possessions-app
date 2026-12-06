@@ -62,7 +62,10 @@ export async function addItems(
     const cols = itemColumns(e, prefix);
     cols.name = v.name(e.name, `${prefix}name`);
     cols.state = e.state === undefined ? 'ACTIVE' : v.oneOf(e.state, ITEM_STATES, `${prefix}state`);
-    const captures = { ids: captureIdsOf(e.captureIds, `${prefix}captureIds`), field: `${prefix}captureIds` };
+    const captures = {
+      ids: captureIdsOf(e.captureIds, `${prefix}captureIds`),
+      field: `${prefix}captureIds`,
+    };
     return { cols, placeId: e.placeId, field: `${prefix}placeId`, captures };
   });
   noRepeatedCaptures(parsed.map((p) => p.captures));
@@ -79,7 +82,10 @@ export async function addItems(
       for (const [id, field] of [...targets].sort(([x], [y]) => (x < y ? -1 : 1))) {
         await lockPlaceForItems(w.tx, a.userId, id, field);
       }
-      const captured = await lockCaptures(w, parsed.map((p) => p.captures));
+      const captured = await lockCaptures(
+        w,
+        parsed.map((p) => p.captures)
+      );
       const idx = await PlaceIndex.load(w.tx, a.userId);
       const out: Item[] = [];
       for (const p of parsed) {

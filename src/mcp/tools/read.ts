@@ -47,7 +47,9 @@ export const searchItemsTool = defineTool({
     response_format: z
       .enum(['concise', 'detailed'])
       .optional()
-      .describe('concise (default): id, name, category, state, path, webUrl; detailed: every item field'),
+      .describe(
+        'concise (default): id, name, category, state, path, webUrl; detailed: every item field'
+      ),
   }),
   output: z.object({
     items: z.array(z.union([ItemOutSchema, ItemConciseSchema])),
@@ -111,7 +113,8 @@ export const listPlacesTool = defineTool({
 export const getPlaceTool = defineTool({
   name: 'get_place',
   title: 'Get place',
-  description: 'A place (location, area or container) with its child places and the items directly in it.',
+  description:
+    'A place (location, area or container) with its child places and the items directly in it.',
   annotations: READ_ONLY,
   write: false,
   input: z.strictObject({ placeId: id('a location, area or container') }),

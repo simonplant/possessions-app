@@ -1,5 +1,14 @@
 import { sql } from 'drizzle-orm';
-import { check, index, integer, pgTable, text, timestamp, uuid, varchar } from 'drizzle-orm/pg-core';
+import {
+  check,
+  index,
+  integer,
+  pgTable,
+  text,
+  timestamp,
+  uuid,
+  varchar,
+} from 'drizzle-orm/pg-core';
 import { users } from './users';
 
 /**
@@ -87,6 +96,7 @@ export const captures = pgTable(
   },
   (t) => [
     index('captures_user_place_idx').on(t.userId, t.placeId, t.createdAt, t.id),
+    index('captures_link_id_idx').on(t.linkId),
   ]
 );
 

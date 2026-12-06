@@ -47,7 +47,10 @@ export async function POST(request: NextRequest) {
     // CSP reports are sent as application/csp-report or application/json
     const contentType = request.headers.get('content-type') || '';
 
-    if (!contentType.includes('application/csp-report') && !contentType.includes('application/json')) {
+    if (
+      !contentType.includes('application/csp-report') &&
+      !contentType.includes('application/json')
+    ) {
       return NextResponse.json({ error: 'Invalid content type' }, { status: 400 });
     }
 

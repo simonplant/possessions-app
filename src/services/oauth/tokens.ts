@@ -235,9 +235,10 @@ export function listGrants(db: Database, userId: string): Promise<GrantOut[]> {
       scopes: oauthGrants.scopes,
       createdAt: oauthGrants.createdAt,
       // An access token is issued per refresh; the newest one is the grant's last use.
-      lastUsedAt: sql<Date | null>`(select max(${oauthAccessTokens.createdAt}) from ${oauthAccessTokens} where ${oauthAccessTokens.grantId} = ${oauthGrants.id})`.mapWith(
-        (v: string | Date | null) => (v === null ? null : new Date(v))
-      ),
+      lastUsedAt:
+        sql<Date | null>`(select max(${oauthAccessTokens.createdAt}) from ${oauthAccessTokens} where ${oauthAccessTokens.grantId} = ${oauthGrants.id})`.mapWith(
+          (v: string | Date | null) => (v === null ? null : new Date(v))
+        ),
     })
     .from(oauthGrants)
     .innerJoin(oauthClients, eq(oauthClients.clientId, oauthGrants.clientId))

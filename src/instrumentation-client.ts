@@ -10,7 +10,7 @@
 
 import * as Sentry from '@sentry/nextjs';
 import { initSentryErrorReporter } from '@/lib/sentry';
-import { redactTokens } from '@/lib/token-headers';
+import { redactTokens, redactTransaction } from '@/lib/token-headers';
 
 const SENTRY_DSN = process.env.NEXT_PUBLIC_SENTRY_DSN;
 
@@ -74,11 +74,7 @@ if (SENTRY_DSN) {
       return event;
     },
 
-    beforeSendTransaction(event) {
-      if (event.request?.url) event.request.url = redactTokens(event.request.url);
-      if (event.transaction) event.transaction = redactTokens(event.transaction);
-      return event;
-    },
+    beforeSendTransaction: redactTransaction,
 
     // Breadcrumb filtering - limit stored navigation history
     beforeBreadcrumb(breadcrumb) {

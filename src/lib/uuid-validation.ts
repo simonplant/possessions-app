@@ -38,9 +38,7 @@ export function isValidUUID(value: unknown): value is string {
 /**
  * Validation result type
  */
-export type UUIDValidationResult =
-  | { valid: true; value: string }
-  | { valid: false; error: string };
+export type UUIDValidationResult = { valid: true; value: string } | { valid: false; error: string };
 
 /**
  * Validate a UUID and return a result object.

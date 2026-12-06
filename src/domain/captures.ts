@@ -18,12 +18,9 @@ import * as v from './validate';
  */
 
 /** Photo types a capture link accepts, judged by magic bytes. */
-const PHOTO_TYPES: readonly SniffedMediaType[] = [
-  'image/jpeg',
-  'image/png',
-  'image/webp',
-  'image/heic',
-];
+const PHOTO_TYPES: readonly SniffedMediaType[] = ['image/jpeg', 'image/png', 'image/webp'];
+/** Photos one capture request may carry. */
+export const MAX_UPLOAD_PHOTOS = 10;
 export const MAX_CAPTURE_IDS = 10;
 const PAGE = 25;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -39,7 +36,12 @@ export type Capture = {
   filename: string | null;
 };
 
-type Checked = { bytes: Buffer; mimeType: SniffedMediaType; thumb: Buffer; filename: string | null };
+type Checked = {
+  bytes: Buffer;
+  mimeType: SniffedMediaType;
+  thumb: Buffer;
+  filename: string | null;
+};
 
 async function checkPhoto(p: Photo, field: string): Promise<Checked> {
   if (!(p.bytes instanceof Uint8Array) || p.bytes.length === 0) {
@@ -51,7 +53,7 @@ async function checkPhoto(p: Photo, field: string): Promise<Checked> {
   const bytes = Buffer.from(p.bytes);
   const mimeType = sniffMediaType(bytes);
   if (!mimeType || !PHOTO_TYPES.includes(mimeType)) {
-    throw invalid(field, `${field} is not a JPEG, PNG, WebP or HEIC photo`);
+    throw invalid(field, `${field} is not a JPEG, PNG or WebP photo`);
   }
   const filename = p.filename == null || !p.filename.trim() ? null : v.name(p.filename, field);
   return { bytes, mimeType, thumb: await thumbnail(bytes, field), filename };
@@ -72,6 +74,9 @@ export async function uploadPhotos(
   v.actor(a);
   if (!Array.isArray(photos) || photos.length === 0) {
     throw invalid('photo', 'attach at least one photo');
+  }
+  if (photos.length > MAX_UPLOAD_PHOTOS) {
+    throw invalid('photo', `send at most ${MAX_UPLOAD_PHOTOS} photos per request`);
   }
   const checked: Checked[] = [];
   for (const [i, p] of photos.entries()) {
@@ -170,7 +175,9 @@ export async function listCaptures(
     .orderBy(asc(captures.createdAt), asc(captures.id))
     .limit(PAGE + 1);
   const out = rows.slice(0, PAGE).map(toCapture);
-  return rows.length > PAGE ? { captures: out, nextCursor: encodeCursor(out[PAGE - 1]) } : { captures: out };
+  return rows.length > PAGE
+    ? { captures: out, nextCursor: encodeCursor(out[PAGE - 1]) }
+    : { captures: out };
 }
 
 /** A live capture's bytes (processed or not), for analysis; NOT_FOUND otherwise (R2). */

@@ -118,7 +118,7 @@ export const addItemsTool = defineTool({
   name: 'add_items',
   title: 'Add items',
   description:
-    'Create 1 to 50 items in one change. placeId may be any place. captureIds turn captures (list_captures) into the item\'s photos; a capture becomes one item only. If any entry is invalid, nothing is created.',
+    "Create 1 to 50 items in one change. placeId may be any place. captureIds turn captures (list_captures) into the item's photos; a capture becomes one item only. If any entry is invalid, nothing is created.",
   annotations: CREATES,
   write: true,
   input: z.strictObject({

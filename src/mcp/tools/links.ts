@@ -80,7 +80,7 @@ export const listCapturesTool = defineTool({
   name: 'list_captures',
   title: 'List captures',
   description:
-    'Photos uploaded through a place\'s capture link that are not yet items, oldest first. Pass each id to analyze_photo as captureId, then to add_items as captureIds. Follow nextCursor for more.',
+    "Photos uploaded through a place's capture link that are not yet items, oldest first. Pass each id to analyze_photo as captureId, then to add_items as captureIds. Follow nextCursor for more.",
   annotations: READ_ONLY,
   write: false,
   input: z.strictObject({
@@ -102,7 +102,10 @@ export const listCapturesTool = defineTool({
     const header = `${captures.length} capture${captures.length === 1 ? '' : 's'}${r.nextCursor ? `; more with cursor ${r.nextCursor}` : ''}`;
     return {
       data: r.nextCursor ? { captures, nextCursor: r.nextCursor } : { captures },
-      text: [header, ...captures.map((c) => `${c.id} ${c.createdAt} ${c.filename ?? c.mimeType}`)].join('\n'),
+      text: [
+        header,
+        ...captures.map((c) => `${c.id} ${c.createdAt} ${c.filename ?? c.mimeType}`),
+      ].join('\n'),
     };
   },
 });

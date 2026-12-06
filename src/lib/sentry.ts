@@ -3,7 +3,7 @@
  *
  * This module connects the error-logger to Sentry.
  * Sentry SDK is initialized in the config files:
- * - sentry.client.config.ts (browser)
+ * - src/instrumentation-client.ts (browser)
  * - sentry.server.config.ts (Node.js server)
  * - sentry.edge.config.ts (edge runtime)
  *
@@ -88,7 +88,7 @@ export function registerSentryErrorReporter(): void {
 
 /**
  * Initialize Sentry error reporter
- * Call this from sentry.client.config.ts and sentry.server.config.ts
+ * Call this from src/instrumentation-client.ts and sentry.server.config.ts
  * after Sentry.init() to connect error-logger to Sentry
  */
 export function initSentryErrorReporter(): void {

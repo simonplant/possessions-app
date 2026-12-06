@@ -23,7 +23,10 @@ export const POST = withAuth(async (request, { userId }) => {
     }
     const verification = await deletion.verifyPassword(userId, password);
     if (!verification.success) {
-      return NextResponse.json({ error: verification.error || 'Invalid password' }, { status: 401 });
+      return NextResponse.json(
+        { error: verification.error || 'Invalid password' },
+        { status: 401 }
+      );
     }
   }
 

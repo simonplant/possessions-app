@@ -133,7 +133,9 @@ export class AccountDeletionService {
   ) {
     if (files.length === 0) return;
     const storage = await getStorageProvider();
-    const keys = files.flatMap((f) => (f.thumbnailKey ? [f.storageKey, f.thumbnailKey] : [f.storageKey]));
+    const keys = files.flatMap((f) =>
+      f.thumbnailKey ? [f.storageKey, f.thumbnailKey] : [f.storageKey]
+    );
     const results = await Promise.allSettled(keys.map((key) => storage.delete(key)));
     const failed = results.filter((r) => r.status === 'rejected').length;
     if (failed) {

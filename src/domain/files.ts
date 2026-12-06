@@ -83,7 +83,12 @@ export type StoredFile = {
 };
 
 /** Stores a file's bytes (and thumbnail) under the item and writes its `file` row in the change. */
-export async function insertFile(w: Writer, blobs: Blobs, itemId: string, f: StoredFile): Promise<Row> {
+export async function insertFile(
+  w: Writer,
+  blobs: Blobs,
+  itemId: string,
+  f: StoredFile
+): Promise<Row> {
   const id = crypto.randomUUID();
   const storageKey = `users/${w.userId}/items/${itemId}/${id}`;
   await blobs.put(storageKey, f.bytes, f.mimeType);

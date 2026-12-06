@@ -10,7 +10,7 @@
 
 import * as Sentry from '@sentry/nextjs';
 import { initSentryErrorReporter } from '@/lib/sentry';
-import { redactTokens } from '@/lib/token-headers';
+import { redactTokens, redactTransaction } from '@/lib/token-headers';
 
 const SENTRY_DSN = process.env.NEXT_PUBLIC_SENTRY_DSN;
 
@@ -86,11 +86,7 @@ if (SENTRY_DSN) {
     },
 
     // R23: link tokens sit in the path.
-    beforeSendTransaction(event) {
-      if (event.request?.url) event.request.url = redactTokens(event.request.url.split('?')[0]);
-      if (event.transaction) event.transaction = redactTokens(event.transaction);
-      return event;
-    },
+    beforeSendTransaction: redactTransaction,
   });
 
   // Connect error-logger to Sentry
