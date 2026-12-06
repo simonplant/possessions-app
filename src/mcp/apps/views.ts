@@ -41,7 +41,8 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .chip:hover { border-color: var(--accent); }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px;
   list-style: none; margin: 0; padding: 0; }
-.card { display: flex; flex-direction: column; width: 100%; height: 100%; padding: 0; overflow: hidden;
+.grid li { display: flex; }
+.card { display: flex; flex: 1; flex-direction: column; min-width: 0; padding: 0; overflow: hidden;
   border: 1px solid var(--border); border-radius: 12px; background: var(--card); cursor: pointer;
   text-align: left; }
 .card:hover { border-color: var(--accent); }
