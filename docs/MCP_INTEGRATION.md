@@ -7,7 +7,7 @@ remote MCP client ──Streamable HTTP──> POST /api/mcp ──> src/mcp ─
 local MCP client  ──stdio────────────> src/mcp/stdio.ts ─┘
 ```
 
-`/api/mcp` speaks MCP 2026-07-28 and, statelessly, 2025-11-25 (`@modelcontextprotocol/server` v2). Every tool is a thin adapter over `src/domain`; MCP writes are recorded as `actorType: agent` changes and can be undone.
+`/api/mcp` speaks MCP 2026-07-28 and, statelessly, 2025-11-25 (`@modelcontextprotocol/server` v2). `serverInfo` carries `websiteUrl` `<APP_URL>/docs` and the icon `<APP_URL>/icons/icon-512.png`. Every tool is a thin adapter over `src/domain`; MCP writes are recorded as `actorType: agent` changes and can be undone.
 
 ## Authenticate with an API key
 

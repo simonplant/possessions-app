@@ -1,65 +1,56 @@
 # Possessions
 
-Personal inventory: know what you own, where it is, and get it back when you need it.
+An inventory your AI assistant reads and writes. Connect Claude, ChatGPT or Claude Code over MCP; tell it what you
+own and where it is, ask it where things are. The web app shows the inventory, takes light edits and undoes any
+change.
 
-## Features
+## Connect
 
-- **AI capture**: photo → Claude identifies the item, category and value; confirm or save as draft. Voice entry.
-- **Search**: full-text and fuzzy search across the inventory.
-- **Locations**: locations → areas → containers → items, with a move history per item.
-- **Labels**: QR container labels.
-- **Your data**: CSV/JSON export, CSV import, backup and restore, account deletion.
-- **MCP server**: query and update the inventory from Claude Desktop ([docs/MCP_INTEGRATION.md](./docs/MCP_INTEGRATION.md)).
+The server URL is `<APP_URL>/api/mcp`.
 
-## Stack
+| Client             | Add                                                                          |
+| ------------------ | ---------------------------------------------------------------------------- |
+| Claude.ai, Desktop | Customize → Connectors → Add custom connector → the URL; sign in and approve |
+| ChatGPT            | Settings → Apps → Advanced → developer mode; create a connector with the URL |
+| Claude Code        | `claude mcp add --transport http possessions <APP_URL>/api/mcp`, then `/mcp` |
+| stdio              | `npm run mcp:server` with `POSSESSIONS_API_KEY` (a key from Settings)        |
 
-| Layer | Technology                                               |
-| ----- | -------------------------------------------------------- |
-| App   | Next.js 16 (App Router), React 19, TypeScript 6, Node 26 |
-| Data  | PostgreSQL 18, Drizzle ORM                               |
-| AI    | Anthropic Claude (vision)                                |
-| UI    | Tailwind CSS 4, shadcn/ui                                |
+Tools, scopes and limits: [docs/MCP_INTEGRATION.md](./docs/MCP_INTEGRATION.md), or `/docs` on a running server.
 
-## Setup
+## Self-host
 
 Requires Node 26 and Docker.
 
 ```bash
 npm install
-cp .env.example .env.local   # set AUTH_SECRET (openssl rand -base64 32) and ANTHROPIC_API_KEY
+cp .env.example .env.local   # AUTH_SECRET (openssl rand -base64 32), ANTHROPIC_API_KEY, SUPPORT_EMAIL
 npm run docker:up            # Postgres on 127.0.0.1
 npm run db:migrate
-npm run dev                  # http://localhost:3000
+npm run build && npm start   # http://localhost:3000
 ```
 
-| Command                                 | Purpose                         |
-| --------------------------------------- | ------------------------------- |
-| `npm run db:studio`                     | Database viewer                 |
-| `npm test`                              | Jest suite (no services needed) |
-| `npm run type-check` / `lint` / `build` | CI checks                       |
+Remote connectors need a public https origin: set `NEXT_PUBLIC_APP_URL` and `AUTH_URL` to it before `next build`.
+`/privacy`, `/terms`, `/support` and `/docs` are public; `SUPPORT_EMAIL` is the contact they show.
 
-## Structure
+## Develop
 
-```
-src/app/         pages and API routes
-src/services/    business logic
-src/db/schema/   Drizzle schema
-src/lib/         middleware, storage, utilities
-src/mcp/         MCP server
-scripts/         DB backup/restore, seed data
-backlog/         feature and bug backlog
-docs/            product, architecture, MCP, website brief
+```bash
+npm run dev                  # :3000
+npm test                     # unit
+npm run test:db              # Postgres suites
+npm run test:e2e             # build + real server + MCP clients
+npm run type-check && npm run lint
 ```
 
-## Docs
+Process and conventions: [CLAUDE.md](./CLAUDE.md). Requirements: [docs/CONTRACT.md](./docs/CONTRACT.md).
 
-| Document                                             | Purpose               |
-| ---------------------------------------------------- | --------------------- |
-| [CLAUDE.md](./CLAUDE.md)                             | Developer reference   |
-| [docs/PRODUCT.md](./docs/PRODUCT.md)                 | Product specification |
-| [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md)       | Architecture          |
-| [docs/MCP_INTEGRATION.md](./docs/MCP_INTEGRATION.md) | MCP server            |
-| [docs/WEBSITE_BRIEF.md](./docs/WEBSITE_BRIEF.md)     | Marketing site brief  |
+| Document                                             | Purpose                         |
+| ---------------------------------------------------- | ------------------------------- |
+| [docs/PRODUCT.md](./docs/PRODUCT.md)                 | What it does                    |
+| [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md)       | Containers, routes, data model  |
+| [docs/MCP_INTEGRATION.md](./docs/MCP_INTEGRATION.md) | MCP tools, auth, apps           |
+| [docs/EVALS.md](./docs/EVALS.md)                     | Agent eval results              |
+| [docs/listing/](./docs/listing/)                     | Directory listing fields, shots |
 
 ## License
 

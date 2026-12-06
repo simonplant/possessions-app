@@ -25,6 +25,7 @@ npm run db:generate                       # schema change → src/db/migrations;
 npm run test:mutation -- --mutate <glob>  # Stryker; only equivalent mutants survive
 npm run mcp:server                        # stdio MCP, POSSESSIONS_API_KEY; HTTP is /api/mcp
 npm run eval:agent -- --model <id> --trials 3   # after build: Claude drives /api/mcp on possessions_test; results evals/results/
+npm run db:seed-demo                      # DEMO_EMAIL/DEMO_PASSWORD: deletes and reseeds the demo account
 ```
 
 `.env.local` from `.env.example`: `DATABASE_URL`, `AUTH_SECRET` (≥32 chars), `ANTHROPIC_API_KEY`.
@@ -33,15 +34,15 @@ origin before `next build`.
 
 ## Layout
 
-| Path             | Contents                                                                              |
-| ---------------- | ------------------------------------------------------------------------------------- |
-| `src/domain/`    | Inventory reads, search, writes; every write is one undoable change                   |
-| `src/mcp/`       | MCP tools over `@/domain` with an agent actor; `/api/mcp`, `stdio.ts`, principal      |
-| `src/services/`  | OAuth server, API keys, vision, export, account deletion                              |
-| `src/app/`       | `(app)/` pages, `api/` routes, `.well-known/` + `oauth/consent` for connectors        |
-| `src/db/schema/` | Drizzle schema                                                                        |
-| `evals/`         | Agent evals (real tasks, state-graded); results in `docs/EVALS.md`                    |
-| `tests/`         | `acceptance` (e2e + `*-inproc`), `property`, `golden`, `known_bugs`; fakes `support/` |
+| Path             | Contents                                                                                       |
+| ---------------- | ---------------------------------------------------------------------------------------------- |
+| `src/domain/`    | Inventory reads, search, writes; every write is one undoable change                            |
+| `src/mcp/`       | MCP tools over `@/domain` with an agent actor; `/api/mcp`, `stdio.ts`, principal               |
+| `src/services/`  | OAuth server, API keys, vision, export, account deletion                                       |
+| `src/app/`       | `(app)/` pages, `(public)/` docs and policies, `api/` routes, `.well-known/` + `oauth/consent` |
+| `src/db/schema/` | Drizzle schema                                                                                 |
+| `evals/`         | Agent evals (real tasks, state-graded); results in `docs/EVALS.md`                             |
+| `tests/`         | `acceptance` (e2e + `*-inproc`), `property`, `golden`, `known_bugs`; fakes `support/`          |
 
 User → Location → Area → Container → Item. Soft deletes (`deletedAt`). Item states `ACTIVE LOANED SOLD DONATED DISPOSED UNKNOWN`.
 
