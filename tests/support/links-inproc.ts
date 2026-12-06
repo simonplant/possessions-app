@@ -1,4 +1,3 @@
-import { format } from 'node:util';
 import { NextRequest } from 'next/server';
 import { createElement, type FunctionComponent } from 'react';
 import { renderToReadableStream } from 'react-dom/server';
@@ -106,30 +105,6 @@ export async function renderPage(
 /** The Capture screen for `token`, as `/capture/<token>` renders it. */
 export const capturePage = (token: string) =>
   renderPage('capture', `/capture/${token}`, { params: Promise.resolve({ token }), searchParams: Promise.resolve({}) });
-
-// ---- Logs ----------------------------------------------------------------------------------------
-
-/** Every line written to console or stdout/stderr while `run` executes (the in-process server log). */
-export async function logged<T>(run: () => Promise<T>): Promise<{ result: T; lines: string[] }> {
-  const lines: string[] = [];
-  const push = (s: unknown) => void lines.push(...String(s).split('\n').filter((l) => l.length > 0));
-  const spies: jest.SpyInstance[] = (['log', 'info', 'warn', 'error', 'debug'] as const).map((m) =>
-    jest.spyOn(console, m).mockImplementation((...a: unknown[]) => push(format(...a)))
-  );
-  for (const stream of [process.stdout, process.stderr]) {
-    spies.push(
-      jest.spyOn(stream, 'write').mockImplementation(((chunk: unknown) => {
-        push(Buffer.isBuffer(chunk) ? chunk.toString('utf8') : chunk);
-        return true;
-      }) as unknown as typeof stream.write)
-    );
-  }
-  try {
-    return { result: await run(), lines };
-  } finally {
-    for (const s of spies) s.mockRestore();
-  }
-}
 
 // inferred: a successful upload answers 200 or 201.
 export const accepted = (status: number) => status === 200 || status === 201;

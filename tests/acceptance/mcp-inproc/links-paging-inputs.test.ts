@@ -78,11 +78,15 @@ describe('R17 list_captures paging', () => {
     const since = firstNew.createdAt;
     const one = await page({ placeId: place.id, since });
     const two = one.nextCursor ? await page({ placeId: place.id, since, cursor: one.nextCursor }) : { captures: [] as CaptureOut[], nextCursor: null };
+    // inferred: `since` still applies beside a cursor, so a future instant empties the second page.
+    const future = new Date(Date.now() + 3_600_000).toISOString();
+    const late = one.nextCursor ? await page({ placeId: place.id, since: future, cursor: one.nextCursor }) : null;
     expect({
       sizes: [one.captures.length, two.captures.length],
       order: [...one.captures, ...two.captures].map((c) => c.filename),
       last: two.nextCursor ?? null,
-    }).toEqual({ sizes: [25, 1], order: fresh, last: null });
+      late: late ? [late.captures.length, late.nextCursor ?? null] : null,
+    }).toEqual({ sizes: [25, 1], order: fresh, last: null, late: [0, null] });
   }, 60_000);
 
   const b64 = (s: string | Buffer) => Buffer.from(s).toString('base64');
