@@ -1,5 +1,5 @@
 import { spawn } from 'node:child_process';
-import { compare } from 'bcryptjs';
+import { compare, hash as bcryptHash } from 'bcryptjs';
 import { InprocAgent } from '../../support/inproc-mcp';
 import { allHistory, normalize, seed, type ItemDetail, type ItemOut, type PlaceTreeOut } from '../../support/mcp';
 import { bootOAuth } from '../../support/oauth-inproc';
@@ -141,6 +141,82 @@ async function readable(agent: InprocAgent) {
   const history = (await allHistory(agent)).map((c) => c.changeId);
   return JSON.stringify(normalize({ places, details, summary, history }));
 }
+
+/** Every row of the account and inventory tables, serialized in a stable order. */
+const snapshot = () =>
+  withTestSql(async (sql) => {
+    const out: Record<string, string> = {};
+    for (const t of ['users', 'accounts', 'locations', 'areas', 'containers', 'items', 'item_files', 'changes']) {
+      const [r] = await sql<{ rows: string }[]>`
+        select coalesce(jsonb_agg(to_jsonb(x) order by to_jsonb(x)::text), '[]'::jsonb)::text as rows
+        from ${sql(t)} x`;
+      out[t] = r.rows;
+    }
+    return out;
+  });
+
+/**
+ * A user with seeded inventory, then given `email` and `password` (a bcrypt hash of it, or null) and,
+ * when `provider` is set, a linked sign-in from that provider.
+ */
+async function existingUser(email: string, password: string | null, provider?: 'google' | 'apple') {
+  const agent = await InprocAgent.connect();
+  await seed(agent, ' r24-existing');
+  await agent.close();
+  const hash = password === null ? null : await bcryptHash(password, 10);
+  await withTestSql(async (sql) => {
+    await sql`update users set email = ${email}, password = ${hash} where id = ${agent.userId}`;
+    if (provider)
+      await sql`insert into accounts (user_id, type, provider, provider_account_id)
+        values (${agent.userId}, 'oidc', ${provider}, ${crypto.randomUUID()})`;
+  });
+  return agent.userId;
+}
+
+/**
+ * Seeds DEMO_EMAIL over a foreign account and expects refusal with every row unchanged. Control: the same
+ * invocation after turning that account into the demo account (password DEMO_PASSWORD, no linked
+ * sign-in) succeeds, so the refusal is the ownership rule and not a failed run.
+ */
+async function expectRefused(tag: string, password: string | null, provider?: 'google' | 'apple') {
+  const email = freshEmail(tag);
+  const userId = await existingUser(email, password, provider);
+  const before = await snapshot();
+  const refused = await seedDemo({ DEMO_EMAIL: email, DEMO_PASSWORD });
+  const after = await snapshot();
+  const demoHash = await bcryptHash(DEMO_PASSWORD, 10);
+  await withTestSql(async (sql) => {
+    await sql`delete from accounts where user_id = ${userId}`;
+    await sql`update users set password = ${demoHash} where id = ${userId}`;
+  });
+  const control = await seedDemo({ DEMO_EMAIL: email, DEMO_PASSWORD });
+  expect({ refusedExit: refused.code !== 0, state: after, controlExit: control.code }).toEqual({
+    refusedExit: true,
+    state: before,
+    controlExit: 0,
+  });
+}
+
+// Owner ruling: an existing DEMO_EMAIL is reset only when it is the demo account — a password account whose
+// password is DEMO_PASSWORD with no Google/Apple sign-in. Any other account under DEMO_EMAIL → non-zero exit,
+// nothing changed. Resetting the demo account itself is the reseed in the R24 R2 test below.
+test(
+  'R24 R2 DEMO_EMAIL owned by a password account with a different password → non-zero exit, nothing changed',
+  () => expectRefused('taken', 'Someone-Elses-Passw0rd!'),
+  TIMEOUT
+);
+
+test(
+  'R24 R2 DEMO_EMAIL owned by an OAuth-only account (no password, Google sign-in) → non-zero exit, nothing changed',
+  () => expectRefused('oauth', null, 'google'),
+  TIMEOUT
+);
+
+test(
+  'R24 R2 DEMO_EMAIL whose password is DEMO_PASSWORD but with an Apple sign-in linked → non-zero exit, nothing changed',
+  () => expectRefused('linked', DEMO_PASSWORD, 'apple'),
+  TIMEOUT
+);
 
 test(
   'R24 missing DEMO_PASSWORD → non-zero exit and nothing written; the same run with it seeds the account',
