@@ -39,9 +39,9 @@ const UNSAFE_METHODS = ['POST', 'PUT', 'PATCH', 'DELETE'];
 /** R13 CSRF: a state-changing request whose Origin is present and not the app's. */
 function foreignOrigin(request: NextRequest): boolean {
   const origin = request.headers.get('origin');
-  return (
-    UNSAFE_METHODS.includes(request.method) && origin !== null && origin !== new URL(appUrl()).origin
-  );
+  if (!UNSAFE_METHODS.includes(request.method) || origin === null) return false;
+  // The app's configured origin, or the origin the browser addressed (a cross-site page cannot set Host).
+  return origin !== new URL(appUrl()).origin && origin !== request.nextUrl.origin;
 }
 
 /**

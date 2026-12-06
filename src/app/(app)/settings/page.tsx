@@ -37,6 +37,7 @@ export default async function SettingsPage() {
             clientName: cleanText(g.clientName, NAME_MAX),
             scopes: g.scopes,
             createdAt: g.createdAt,
+            lastUsedAt: g.lastUsedAt,
           }))}
         />
       </Section>

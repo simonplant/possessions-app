@@ -1,4 +1,4 @@
-import { and, asc, eq, exists, gt, isNull, lt, notExists } from 'drizzle-orm';
+import { and, asc, eq, exists, gt, isNull, lt, notExists, sql } from 'drizzle-orm';
 import type { Database } from '@/db/client';
 import {
   oauthAccessTokens,
@@ -221,6 +221,7 @@ export type GrantOut = {
   clientKind: 'dcr' | 'cimd';
   scopes: string[];
   createdAt: Date;
+  lastUsedAt: Date | null;
 };
 
 /** R13 Connections: the user's unrevoked grants that issued tokens. */
@@ -233,6 +234,10 @@ export function listGrants(db: Database, userId: string): Promise<GrantOut[]> {
       clientKind: oauthClients.kind,
       scopes: oauthGrants.scopes,
       createdAt: oauthGrants.createdAt,
+      // An access token is issued per refresh; the newest one is the grant's last use.
+      lastUsedAt: sql<Date | null>`(select max(${oauthAccessTokens.createdAt}) from ${oauthAccessTokens} where ${oauthAccessTokens.grantId} = ${oauthGrants.id})`.mapWith(
+        (v: string | Date | null) => (v === null ? null : new Date(v))
+      ),
     })
     .from(oauthGrants)
     .innerJoin(oauthClients, eq(oauthClients.clientId, oauthGrants.clientId))

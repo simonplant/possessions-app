@@ -21,7 +21,7 @@ export function History({ changes }: { changes: Change[] }) {
                 {c.undoneBy && <Badge variant="secondary">Undone</Badge>}
               </p>
             </div>
-            {!c.undoneBy && <UndoButton changeId={c.changeId} />}
+            {!c.undoneBy && <UndoButton changeId={c.changeId} label={c.summary} />}
           </li>
         );
       })}

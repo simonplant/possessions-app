@@ -7,7 +7,7 @@ import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 
 /** Undoes one change (R4) through `POST /api/changes/:id/undo`, then re-renders the screen. */
-export function UndoButton({ changeId }: { changeId: string }) {
+export function UndoButton({ changeId, label }: { changeId: string; label: string }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
 
@@ -35,6 +35,7 @@ export function UndoButton({ changeId }: { changeId: string }) {
       className="min-h-9 shrink-0"
       onClick={undo}
       disabled={busy}
+      aria-label={`Undo: ${label}`}
     >
       <Undo2 aria-hidden="true" />
       Undo

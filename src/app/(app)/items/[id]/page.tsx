@@ -16,6 +16,8 @@ const STATE_LABEL = {
   UNKNOWN: 'Unknown',
 } as const;
 
+const DESCRIPTION_MAX = 10_000;
+
 const number = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 });
 
 /** R13 Item: photos, details, documents and history; light edits; undo per history row. */
@@ -30,6 +32,8 @@ export default async function ItemPage({
   const [{ id }, sp] = await Promise.all([params, searchParams]);
   const raw = await found(getItem(userId, id));
   const item = presentItem(raw);
+  // The domain's limit, not the presenter's: an edit must start from the whole text.
+  const description = raw.description === null ? null : cleanText(raw.description, DESCRIPTION_MAX);
   const cursor = param(sp.cursor);
   const history = await paged(getHistory(userId, { itemId: item.id, ...(cursor && { cursor }) }));
   const photos = raw.files.filter((f) => f.kind === 'photo');
@@ -66,8 +70,8 @@ export default async function ItemPage({
     <div className="space-y-8">
       <div className="space-y-3">
         <h1 className="text-2xl font-semibold break-words">{item.name}</h1>
-        {item.description && (
-          <p className="whitespace-pre-line text-muted-foreground break-words">{item.description}</p>
+        {description && (
+          <p className="whitespace-pre-line text-muted-foreground break-words">{description}</p>
         )}
         <ItemEditForm
           key={item.updatedAt}
@@ -75,7 +79,7 @@ export default async function ItemPage({
           initial={{
             name: item.name,
             category: item.category ?? '',
-            description: item.description ?? '',
+            description: description ?? '',
             value: item.value === null ? '' : String(item.value),
           }}
         />

@@ -1,7 +1,13 @@
 import { formatDate } from '@/lib/screen';
 import { RevokeButton } from './RevokeButton';
 
-export type GrantRow = { id: string; clientName: string; scopes: string[]; createdAt: Date };
+export type GrantRow = {
+  id: string;
+  clientName: string;
+  scopes: string[];
+  createdAt: Date;
+  lastUsedAt: Date | null;
+};
 
 /** Assistants connected over OAuth: client name, scopes, connected date; revoke ends their access. */
 export function Grants({ grants }: { grants: GrantRow[] }) {
@@ -21,6 +27,7 @@ export function Grants({ grants }: { grants: GrantRow[] }) {
             <p className="font-medium break-words">{g.clientName}</p>
             <p className="text-xs text-muted-foreground">
               {g.scopes.join(', ')} · connected {formatDate(g.createdAt)}
+              {g.lastUsedAt && <> · last used {formatDate(g.lastUsedAt)}</>}
             </p>
           </div>
           <RevokeButton url={`/api/oauth/grants/${g.id}`} what={g.clientName} />

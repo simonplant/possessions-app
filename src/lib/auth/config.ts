@@ -71,8 +71,16 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
     async jwt({ token, user }) {
       if (user) {
         token.id = user.id;
+        return token;
       }
-      return token;
+      // A deleted account ends every session, not only the one that deleted it.
+      if (typeof token.id !== 'string') return null;
+      const [row] = await db
+        .select({ id: users.id })
+        .from(users)
+        .where(eq(users.id, token.id))
+        .limit(1);
+      return row ? token : null;
     },
     async session({ session, token }) {
       if (session.user) {
