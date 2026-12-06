@@ -62,7 +62,13 @@ export class Session {
     const password = PASSWORD;
     const signup = await this.json('/api/auth/signup', 'POST', { email, password, name: 'E2E' });
     if (signup.status !== 201) throw new Error(`signup ${signup.status}: ${await signup.text()}`);
+    const login = await this.signIn(email, callbackUrl);
+    return { email, login };
+  }
 
+  /** Signs this session in to an existing account (three `/api/auth/*` requests). */
+  async signIn(email: string, callbackUrl?: string): Promise<Response> {
+    const password = PASSWORD;
     const csrf = (await (await this.fetch('/api/auth/csrf')).json()) as { csrfToken: string };
     const login = await this.fetch('/api/auth/callback/credentials', {
       method: 'POST',
@@ -80,7 +86,15 @@ export class Session {
     };
     if (me.user?.email !== email) throw new Error('login did not establish a session');
     this.email = email;
-    return { email, login };
+    return login;
+  }
+
+  /** A second browser replaying this session's cookies as they are now, from its own address. */
+  copy(): Session {
+    const s = new Session();
+    for (const [k, v] of this.cookies) s.cookies.set(k, v);
+    s.email = this.email;
+    return s;
   }
 
   /** Creates a fresh account and signs in. */
