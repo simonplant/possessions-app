@@ -84,6 +84,27 @@ export async function coverPhotoIds(
   return out;
 }
 
+/** Thumbnail storage keys of the user's live photos among `fileIds`; others are absent. */
+export async function photoThumbnailKeys(
+  userId: string,
+  fileIds: string[]
+): Promise<Map<string, string>> {
+  if (!fileIds.length) return new Map();
+  const rows = await db
+    .select({ id: itemFiles.id, key: itemFiles.thumbnailKey })
+    .from(itemFiles)
+    .where(
+      and(
+        eq(itemFiles.userId, userId),
+        inArray(itemFiles.id, fileIds),
+        eq(itemFiles.kind, 'photo'),
+        isNull(itemFiles.deletedAt),
+        isNotNull(itemFiles.thumbnailKey)
+      )
+    );
+  return new Map(rows.map((r) => [r.id, r.key as string]));
+}
+
 const liveItems = (userId: string) => and(eq(items.userId, userId), isNull(items.deletedAt));
 
 export async function getPlace(

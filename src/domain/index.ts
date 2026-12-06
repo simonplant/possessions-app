@@ -12,6 +12,7 @@ export {
   inventorySummary,
   coverPhotos,
   coverPhotoIds,
+  photoThumbnailKeys,
 } from './reads';
 export { searchItems } from './search';
 export { uploadPhotos, listCaptures, captureBytes } from './captures';
