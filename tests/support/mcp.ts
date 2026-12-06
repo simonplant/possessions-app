@@ -1,5 +1,13 @@
 import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client';
-import type { CallToolResult, Progress, Tool } from '@modelcontextprotocol/client';
+import type {
+  CallToolResult,
+  ClientCapabilities,
+  Progress,
+  ReadResourceResult,
+  Resource,
+  ServerCapabilities,
+  Tool,
+} from '@modelcontextprotocol/client';
 import { Client as LegacyClient } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport as LegacyTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 import { Session, baseUrl } from './client';
@@ -107,7 +115,36 @@ export const ANNOTATIONS: Record<ToolName, Annotations> = {
   create_capture_link: CREATE_ANN,
 };
 
-export type KeyScope ='read' | 'write' | 'read_write';
+/** intent/mcp-core/plan-w7.md, Tool and resource metadata (R18). */
+export const UI_EXTENSION = 'io.modelcontextprotocol/ui';
+export const APP_MIME = 'text/html;profile=mcp-app';
+export const PLACE_GRID = 'ui://possessions/place-grid.html';
+export const ITEM_CARD = 'ui://possessions/item-card.html';
+export const UI_TOOLS: Record<string, string> = {
+  get_place: PLACE_GRID,
+  search_items: PLACE_GRID,
+  get_item: ITEM_CARD,
+};
+/** A client that declares the MCP Apps extension. */
+export const UI_CAPABILITIES: ClientCapabilities = {
+  extensions: { [UI_EXTENSION]: { mimeTypes: [APP_MIME] } },
+};
+/** plan-w7.md, Photos for the view: result `_meta` keys. */
+export const THUMBNAILS = 'possessions/thumbnails';
+export const COVERS = 'possessions/covers';
+export const COVER_CAP = 24;
+export const ITEM_PHOTO_CAP = 8;
+/** The view's postMessage methods (plan-w7.md, Starting point). */
+// inferred: the methods the view itself handles or sends; tool-input may be ignored by a view.
+export const HANDSHAKE = [
+  'ui/initialize',
+  'ui/notifications/initialized',
+  'ui/notifications/tool-result',
+  'ui/open-link',
+  'ui/notifications/size-changed',
+];
+
+export type KeyScope = 'read' | 'write' | 'read_write';
 export type ApiKey = { id: string; key: string; name: string; scope: KeyScope };
 
 /** Creates an API key for the signed-in session's user (docs/ARCHITECTURE.md, Web routes). */
@@ -155,18 +192,23 @@ export class Agent {
   private constructor(
     readonly session: Session,
     readonly scope: KeyScope,
-    readonly era: Era
+    readonly era: Era,
+    private readonly capabilities: ClientCapabilities
   ) {}
 
-  /** A connected agent for `session`'s user; `era` picks the modern (2026-07-28) or the 2025-11-25 client. */
+  /**
+   * A connected agent for `session`'s user; `era` picks the modern (2026-07-28) or the 2025-11-25 client;
+   * `capabilities` are the client capabilities it declares.
+   */
   static async connect(
     session: Session,
-    opts: { scope?: KeyScope; era?: Era; key?: ApiKey } = {}
+    opts: { scope?: KeyScope; era?: Era; key?: ApiKey; capabilities?: ClientCapabilities } = {}
   ): Promise<Agent> {
     const a = new Agent(
       session,
       opts.scope ?? opts.key?.scope ?? 'read_write',
-      opts.era ?? 'modern'
+      opts.era ?? 'modern',
+      opts.capabilities ?? {}
     );
     a.key = opts.key ?? (await createKey(session, a.scope));
     await a.open();
@@ -189,12 +231,15 @@ export class Agent {
     if (this.era === 'modern') {
       const client = new Client(
         { name: 'possessions-e2e', version: '1.0.0' },
-        { versionNegotiation: { mode: { pin: MODERN } } }
+        { versionNegotiation: { mode: { pin: MODERN } }, capabilities: this.capabilities }
       );
       await client.connect(new StreamableHTTPClientTransport(url, { fetch: this.authedFetch }));
       this.client = client;
     } else {
-      const client = new LegacyClient({ name: 'possessions-e2e-legacy', version: '1.0.0' });
+      const client = new LegacyClient(
+        { name: 'possessions-e2e-legacy', version: '1.0.0' },
+        { capabilities: this.capabilities }
+      );
       await client.connect(new LegacyTransport(url, { fetch: this.authedFetch }));
       this.client = client;
     }
@@ -224,6 +269,20 @@ export class Agent {
 
   async listTools(): Promise<Tool[]> {
     return (await this.client.listTools()).tools as Tool[];
+  }
+
+  /** The server's capabilities: `server/discover` on 2026-07-28, the `initialize` result on 2025-11-25. */
+  async serverCapabilities(): Promise<ServerCapabilities | undefined> {
+    if (this.client instanceof Client) return (await this.client.discover()).capabilities;
+    return this.client.getServerCapabilities() as ServerCapabilities | undefined;
+  }
+
+  async listResources(): Promise<Resource[]> {
+    return (await this.client.listResources()).resources as Resource[];
+  }
+
+  async readResource(uri: string): Promise<ReadResourceResult> {
+    return (await this.client.readResource({ uri })) as ReadResourceResult;
   }
 
   private queue: Promise<void> = Promise.resolve();
