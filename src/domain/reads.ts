@@ -14,10 +14,10 @@ import {
   type SQL,
 } from 'drizzle-orm';
 import { db } from '@/db/client';
-import { changeRows, changes, itemFiles, items } from '@/db/schema';
+import { captures, changeRows, changes, itemFiles, items } from '@/db/schema';
 import type { Item as ItemRow } from '@/db/schema/items';
 import { invalid, notFound } from './errors';
-import { findPlace, PlaceIndex, toItem, toItemFile, byName } from './model';
+import { fileUrl, findPlace, PlaceIndex, toItem, toItemFile, byName } from './model';
 import type { Change, HistoryQuery, Item, ItemFile, Place, PlaceTree } from './types';
 import * as v from './validate';
 
@@ -54,9 +54,18 @@ export async function getItem(
 
 /** Each item's oldest live photo with a thumbnail, as its thumbnail URL; items without one are absent. */
 export async function coverPhotos(userId: string, itemIds: string[]): Promise<Map<string, string>> {
+  const ids = await coverPhotoIds(userId, itemIds);
+  return new Map([...ids].map(([itemId, fileId]) => [itemId, `${fileUrl(fileId)}?thumbnail=1`]));
+}
+
+/** Each item's oldest live photo with a thumbnail, as its file id; items without one are absent. */
+export async function coverPhotoIds(
+  userId: string,
+  itemIds: string[]
+): Promise<Map<string, string>> {
   if (!itemIds.length) return new Map();
   const rows = await db
-    .select()
+    .select({ id: itemFiles.id, itemId: itemFiles.itemId })
     .from(itemFiles)
     .where(
       and(
@@ -70,7 +79,7 @@ export async function coverPhotos(userId: string, itemIds: string[]): Promise<Ma
     .orderBy(asc(itemFiles.createdAt), asc(itemFiles.id));
   const out = new Map<string, string>();
   for (const r of rows) {
-    if (!out.has(r.itemId)) out.set(r.itemId, toItemFile(r).thumbnailUrl as string);
+    if (!out.has(r.itemId)) out.set(r.itemId, r.id);
   }
   return out;
 }
@@ -247,7 +256,25 @@ export async function getHistory(
   }
   if (input.placeId !== undefined) {
     const place = await findPlace(db, userId, input.placeId, 'placeId');
-    where.push(touching(['location', 'area', 'container'], place.row.id));
+    where.push(
+      or(
+        touching(['location', 'area', 'container'], place.row.id),
+        // Uploads to a place's capture link write `capture` rows keyed by the capture's id.
+        exists(
+          db
+            .select({ one: sql`1` })
+            .from(changeRows)
+            .innerJoin(captures, eq(captures.id, changeRows.entityId))
+            .where(
+              and(
+                eq(changeRows.changeId, changes.id),
+                eq(changeRows.entity, 'capture'),
+                eq(captures.placeId, place.row.id)
+              )
+            )
+        )
+      ) as SQL
+    );
   }
 
   const page = await db

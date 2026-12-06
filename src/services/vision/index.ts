@@ -19,7 +19,8 @@ export class UnsupportedImageError extends Error {
 export function visionMediaType(base64: string): VisionMediaType {
   const head = Buffer.from(base64.slice(0, 64), 'base64');
   const t = sniffMediaType(head);
-  if (!t || !(VISION_MEDIA_TYPES as readonly string[]).includes(t)) throw new UnsupportedImageError();
+  if (!t || !(VISION_MEDIA_TYPES as readonly string[]).includes(t))
+    throw new UnsupportedImageError();
   return t as VisionMediaType;
 }
 
@@ -233,5 +234,4 @@ Return ONLY a JSON object (no markdown):
     const items = this.extractStructuredData(response);
     return items[0] || null;
   }
-
 }

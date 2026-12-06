@@ -118,7 +118,7 @@ export const addItemsTool = defineTool({
   name: 'add_items',
   title: 'Add items',
   description:
-    'Create 1 to 50 items in one change. placeId may be any place. If any entry is invalid, nothing is created.',
+    "Create 1 to 50 items in one change. placeId may be any place. captureIds turn captures (list_captures) into the item's photos; a capture becomes one item only. If any entry is invalid, nothing is created.",
   annotations: CREATES,
   write: true,
   input: z.strictObject({
@@ -129,6 +129,12 @@ export const addItemsTool = defineTool({
           placeId: id('a location, area or container').optional(),
           state: ItemStateSchema.optional(),
           ...itemFields,
+          captureIds: z
+            .array(z.string())
+            .min(1)
+            .max(10)
+            .optional()
+            .describe('1–10 capture IDs from list_captures; each becomes a photo of this item'),
         })
       )
       .min(1)

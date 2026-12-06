@@ -1,11 +1,14 @@
+import { LocalTime } from '@/components/LocalTime';
 import type { Change } from '@/domain/types';
 import { presentChange } from '@/mcp/present';
-import { formatDateTime } from '@/lib/screen';
 import { Badge } from '@/components/ui/badge';
 import { UndoButton } from '@/components/UndoButton';
 
-/** Changes newest first: summary, time, actor ("You" for the web, else the client), undone state, undo. */
-export function History({ changes }: { changes: Change[] }) {
+/**
+ * Changes newest first: summary, time, actor ("You" for the web app, else the client), undone state,
+ * and undo unless `readOnly` (a view link).
+ */
+export function History({ changes, readOnly = false }: { changes: Change[]; readOnly?: boolean }) {
   return (
     <ol className="divide-y rounded-lg border">
       {changes.map((raw) => {
@@ -15,13 +18,13 @@ export function History({ changes }: { changes: Change[] }) {
             <div className="min-w-0 flex-1 space-y-1">
               <p className="text-sm break-words">{c.summary}</p>
               <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
-                <time dateTime={c.createdAt}>{formatDateTime(c.createdAt)}</time>
+                <LocalTime value={c.createdAt} />
                 <span aria-hidden="true">·</span>
-                <span>{c.actorType === 'user' ? 'You' : c.clientName}</span>
+                <span>{c.principalId === 'web' ? (readOnly ? 'Owner' : 'You') : c.clientName}</span>
                 {c.undoneBy && <Badge variant="secondary">Undone</Badge>}
               </p>
             </div>
-            {!c.undoneBy && <UndoButton changeId={c.changeId} label={c.summary} />}
+            {!readOnly && !c.undoneBy && <UndoButton changeId={c.changeId} label={c.summary} />}
           </li>
         );
       })}

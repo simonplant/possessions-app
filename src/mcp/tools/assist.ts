@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { notFound } from '@/domain/errors';
+import { captureBytes } from '@/domain';
 import { ServiceFactory } from '@/lib/service-factory';
 import { UnsupportedImageError, visionMediaType } from '@/services/vision';
 import { NAME_MAX, TEXT_MAX, cleanText } from '../present';
@@ -19,7 +19,7 @@ export const analyzePhotoTool = defineTool({
   name: 'analyze_photo',
   title: 'Analyze photo',
   description:
-    'Identify the items in a photo (an https url or base64 bytes) and return candidates with name, category, description, estimated value (USD) and confidence. Writes nothing; pass candidates to add_items to record them.',
+    'Identify the items in a photo (an https url, base64 bytes, or a captureId from list_captures) and return candidates with name, category, description, estimated value (USD) and confidence. Writes nothing; pass candidates to add_items to record them.',
   annotations: FETCHES,
   write: false,
   input: z.strictObject({
@@ -28,14 +28,14 @@ export const analyzePhotoTool = defineTool({
     captureId: z.string().optional().describe('ID of an uploaded capture'),
   }),
   output: z.object({ candidates: z.array(Candidate) }),
-  run: async ({ url, base64, captureId }, { progress }) => {
-    if (captureId !== undefined) {
-      if (url !== undefined || base64 !== undefined) {
-        throw new ToolError('INVALID_INPUT', 'give exactly one of url, base64 or captureId', 'url');
-      }
-      throw notFound('captureId');
+  run: async ({ url, base64, captureId }, { principal, progress }) => {
+    if (captureId !== undefined && (url !== undefined || base64 !== undefined)) {
+      throw new ToolError('INVALID_INPUT', 'give exactly one of url, base64 or captureId', 'url');
     }
-    const { bytes } = await inputBytes({ url, base64 });
+    const { bytes } =
+      captureId !== undefined
+        ? await captureBytes(principal.userId, captureId)
+        : await inputBytes({ url, base64 });
     await progress(1, 3, 'photo received');
     const data = Buffer.from(bytes).toString('base64');
     let mediaType;
@@ -43,7 +43,8 @@ export const analyzePhotoTool = defineTool({
       mediaType = visionMediaType(data);
     } catch (e) {
       if (e instanceof UnsupportedImageError) {
-        throw new ToolError('INVALID_INPUT', 'the photo must be JPEG, PNG, WebP or GIF', url ? 'url' : 'base64');
+        const field = captureId !== undefined ? 'captureId' : url ? 'url' : 'base64';
+        throw new ToolError('INVALID_INPUT', 'the photo must be JPEG, PNG, WebP or GIF', field);
       }
       throw e;
     }

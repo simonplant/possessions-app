@@ -46,7 +46,21 @@ export const WRITE_TOOLS = [
   'attach_file',
   'undo_change',
 ] as const;
-export const ALL_TOOLS = [...READ_TOOLS, ...WRITE_TOOLS, 'analyze_photo'] as const;
+/**
+ * plan-w6.md, MCP tools: view and capture links. Kept apart from READ_TOOLS / WRITE_TOOLS, whose loops
+ * hold R6 reads and R7 inventory writes (changeId, undo).
+ */
+// inferred: create_capture_link needs inventory:write (plan: "write") but writes no history row and
+// returns no changeId (its output is `{ url, target, expiresAt }`), so it is not an R4 write tool.
+export const LINK_READ_TOOLS = ['get_view_link', 'list_captures'] as const;
+export const LINK_WRITE_TOOLS = ['create_capture_link'] as const;
+export const ALL_TOOLS = [
+  ...READ_TOOLS,
+  ...WRITE_TOOLS,
+  'analyze_photo',
+  ...LINK_READ_TOOLS,
+  ...LINK_WRITE_TOOLS,
+] as const;
 export type ToolName = (typeof ALL_TOOLS)[number];
 
 /** CONTRACT, Tools: the four annotations of each tool. */
@@ -88,6 +102,9 @@ export const ANNOTATIONS: Record<ToolName, Annotations> = {
   delete_item: DESTRUCTIVE_ANN,
   delete_place: DESTRUCTIVE_ANN,
   undo_change: DESTRUCTIVE_ANN,
+  get_view_link: READ_ANN,
+  list_captures: READ_ANN,
+  create_capture_link: CREATE_ANN,
 };
 
 export type KeyScope ='read' | 'write' | 'read_write';
@@ -230,7 +247,7 @@ export class Agent {
     return this.serial(() => this.send(name, args, opts));
   }
 
-  /** A `tools/call` for a name that is not one of the seventeen tools. */
+  /** A `tools/call` for a name that is not one of the twenty tools. */
   callUnlisted(name: string, args: Record<string, unknown>): Promise<Call> {
     return this.serial(() => this.send(name, args, {}));
   }

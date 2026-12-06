@@ -1,4 +1,4 @@
-import { formatDate } from '@/lib/screen';
+import { formatDate } from '@/lib/dates';
 import { RevokeButton } from './RevokeButton';
 import { CreateApiKey } from './CreateApiKey';
 
@@ -12,7 +12,10 @@ export type KeyRow = {
   expiresAt: Date | null;
 };
 
-const SCOPE = { read: 'read', write: 'write', read_write: 'read and write' } as Record<string, string>;
+const SCOPE = { read: 'read', write: 'write', read_write: 'read and write' } as Record<
+  string,
+  string
+>;
 
 /** Live API keys (never their secret); create one, revoke one. */
 export function ApiKeys({ keys }: { keys: KeyRow[] }) {
@@ -26,7 +29,8 @@ export function ApiKeys({ keys }: { keys: KeyRow[] }) {
                 <p className="font-medium break-words">{k.name}</p>
                 <p className="text-xs text-muted-foreground">
                   <code className="font-mono">{k.keyPrefix}…</code> · {SCOPE[k.scope] ?? k.scope} ·
-                  created {formatDate(k.createdAt)} · {k.lastUsedAt ? `last used ${formatDate(k.lastUsedAt)}` : 'never used'}
+                  created {formatDate(k.createdAt)} ·{' '}
+                  {k.lastUsedAt ? `last used ${formatDate(k.lastUsedAt)}` : 'never used'}
                   {k.expiresAt && ` · expires ${formatDate(k.expiresAt)}`}
                 </p>
               </div>

@@ -286,9 +286,7 @@ describe('ApiKeyService', () => {
       const result = await service.revokeKey('key-id', 'user-123');
       expect(result).toBe(true);
       expect(mockUpdateFn).toHaveBeenCalled();
-      expect(mockSet).toHaveBeenCalledWith(
-        expect.objectContaining({ isActive: false })
-      );
+      expect(mockSet).toHaveBeenCalledWith(expect.objectContaining({ isActive: false }));
     });
 
     it('should return false if key not found', async () => {

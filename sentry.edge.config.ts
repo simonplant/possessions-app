@@ -9,6 +9,7 @@
  */
 
 import * as Sentry from '@sentry/nextjs';
+import { redactTokens, redactTransaction } from '@/lib/token-headers';
 
 const SENTRY_DSN = process.env.NEXT_PUBLIC_SENTRY_DSN;
 
@@ -29,13 +30,15 @@ if (SENTRY_DSN) {
     // Performance monitoring - lower rate for edge to reduce overhead
     tracesSampleRate: 0.05,
 
+    beforeSendTransaction: redactTransaction,
+
     // PII scrubbing
     beforeSend(event) {
       // R23: no query strings (search text, OAuth codes) or bodies (item text) leave the server.
       if (event.request) {
         delete event.request.query_string;
         delete event.request.data;
-        if (event.request.url) event.request.url = event.request.url.split('?')[0];
+        if (event.request.url) event.request.url = redactTokens(event.request.url.split('?')[0]);
       }
       if (event.request?.cookies) {
         event.request.cookies = {};

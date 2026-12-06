@@ -1,5 +1,5 @@
 import { and, eq, isNull } from 'drizzle-orm';
-import { areas, containers, items } from '@/db/schema';
+import { areas, captures, containers, items } from '@/db/schema';
 import { conflict, invalid } from './errors';
 import { withChange, type Row, type Writer } from './change';
 import {
@@ -79,6 +79,19 @@ export async function hasLiveContents(w: Writer, p: PlaceRow): Promise<boolean> 
     .where(and(liveItem, holds))
     .limit(1);
   if (item) return true;
+  const [held] = await w.tx
+    .select({ id: captures.id })
+    .from(captures)
+    .where(
+      and(
+        eq(captures.userId, w.userId),
+        eq(captures.placeId, p.row.id),
+        isNull(captures.processedAt),
+        isNull(captures.deletedAt)
+      )
+    )
+    .limit(1);
+  if (held) return true;
   if (p.kind === 'location') {
     const [child] = await w.tx
       .select({ id: areas.id })
@@ -180,7 +193,10 @@ export async function deletePlace(a: Actor, placeId: string): Promise<{ changeId
   const { changeId } = await withChange(a, 'deletePlace', 'Deleted place', async (w) => {
     const place = await findPlace(w.tx, a.userId, placeId, 'placeId', 'update');
     if (await hasLiveContents(w, place)) {
-      throw conflict('the place still holds places or items; move or delete them first', 'placeId');
+      throw conflict(
+        'the place still holds places, items or captures; move, delete or process them first',
+        'placeId'
+      );
     }
     await w.softDelete(place.kind, place.row as unknown as Row);
     w.summary = `Deleted ${place.kind} ${place.row.name}`;

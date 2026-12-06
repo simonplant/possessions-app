@@ -96,7 +96,10 @@ describe('GCSStorageProvider', () => {
       await provider.upload('photo.jpg', Buffer.from('test'), { contentType: 'image/jpeg' });
 
       expect(mockMakePublic).not.toHaveBeenCalled();
-      expect(mockSave).toHaveBeenCalledWith(expect.anything(), expect.not.objectContaining({ public: true }));
+      expect(mockSave).toHaveBeenCalledWith(
+        expect.anything(),
+        expect.not.objectContaining({ public: true })
+      );
     });
   });
 

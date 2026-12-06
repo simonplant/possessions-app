@@ -209,8 +209,8 @@ describe('Error Response Safety', () => {
       'Resource not found',
     ];
 
-    safeMessages.forEach(message => {
-      sensitivePatterns.forEach(pattern => {
+    safeMessages.forEach((message) => {
+      sensitivePatterns.forEach((pattern) => {
         expect(message).not.toMatch(pattern);
       });
     });

@@ -12,7 +12,11 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     <div className="min-h-screen bg-background">
       <SkipLink href="main-content">Skip to main content</SkipLink>
       <Nav />
-      <main id="main-content" tabIndex={-1} className="mx-auto max-w-5xl px-4 py-6 outline-none sm:py-8">
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="mx-auto max-w-5xl px-4 py-6 outline-none sm:py-8"
+      >
         {children}
       </main>
       <Toaster position="bottom-center" richColors closeButton />

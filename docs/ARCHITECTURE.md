@@ -44,24 +44,26 @@ C4Container
 
 ## Code layout
 
-| Path                  | Contents                                                                                               |
-| --------------------- | ------------------------------------------------------------------------------------------------------ |
-| `src/app/(app)/`      | Screens (R13): server components over `src/domain` and services; mutations call the JSON routes       |
-| `src/components/`     | `Nav`, `inventory/`, `item/`, `settings/`, `UndoButton`; shadcn/ui in `ui/`                            |
-| `src/app/api/`        | API routes; inventory routes are thin adapters over `src/domain` with the web actor                    |
-| `src/domain/`         | Inventory reads, search and writes; the only code that writes inventory tables                         |
-| `src/services/`       | Vision, export, account deletion, API keys, OAuth (`ServiceFactory`)                                   |
-| `src/db/`             | `client.ts` (postgres-js, `prepare: false`), `schema/`, `migrations/`                                  |
-| `src/lib/api/`        | `withAuth` (session, Origin check), `ApiError`, `DomainError` → HTTP mapping                           |
-| `src/lib/screen.ts`   | Screen helpers: session user, `NOT_FOUND` → 404, refused cursor → message                              |
-| `src/lib/storage/`    | `local` (default `data/uploads`, outside `public/`) or `gcs`                                           |
-| `src/mcp/`            | MCP server: seventeen tools over `src/domain`, auth, scopes, presenter (`MCP_INTEGRATION.md`)          |
-| `src/services/oauth/` | Authorization server: metadata, DCR and CIMD clients, authorize and consent, tokens, revocation        |
-| `src/lib/`            | `safe-fetch.ts` (R20 URL fetches), `pg-rate-limit.ts` (per-principal limit in `rate_limits`), `csp.ts` |
+| Path                             | Contents                                                                                               |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `src/app/(app)/`                 | Screens (R13): server components over `src/domain` and services; mutations call the JSON routes        |
+| `src/components/`                | `Nav`, `inventory/`, `item/`, `settings/`, `UndoButton`; shadcn/ui in `ui/`                            |
+| `src/app/api/`                   | API routes; inventory routes are thin adapters over `src/domain` with the web actor                    |
+| `src/domain/`                    | Inventory reads, search and writes; the only code that writes inventory tables                         |
+| `src/services/`                  | Vision, export, account deletion, API keys, OAuth (`ServiceFactory`)                                   |
+| `src/db/`                        | `client.ts` (postgres-js, `prepare: false`), `schema/`, `migrations/`                                  |
+| `src/lib/api/`                   | `withAuth` (session, Origin check), `ApiError`, `DomainError` → HTTP mapping                           |
+| `src/lib/screen.ts`              | Screen helpers: session user, `NOT_FOUND` → 404, refused cursor → message                              |
+| `src/lib/storage/`               | `local` (default `data/uploads`, outside `public/`) or `gcs`                                           |
+| `src/mcp/`                       | MCP server: twenty tools over `src/domain`, auth, scopes, presenter (`MCP_INTEGRATION.md`)             |
+| `src/services/links/`            | View and capture links: create, resolve, revoke, prune, TTLs, which files a view shows                 |
+| `src/app/v/`, `src/app/capture/` | Token pages (R16, R17): no session, no app nav                                                         |
+| `src/services/oauth/`            | Authorization server: metadata, DCR and CIMD clients, authorize and consent, tokens, revocation        |
+| `src/lib/`                       | `safe-fetch.ts` (R20 URL fetches), `pg-rate-limit.ts` (per-principal limit in `rate_limits`), `csp.ts` |
 
 ## Request path
 
-1. `src/proxy.ts` redirects unauthenticated page requests to sign-in (keeping the query in `callbackUrl`) and applies a coarse in-memory rate limit: `/api/oauth/*` per IP (`RATE_LIMIT_OAUTH_LIMIT`, default 60/min), other API routes per user; not `/api/mcp`, which counts per principal in Postgres. `/.well-known/*` is public. It sets the consent page's CSP, whose `form-action` names the pending request's redirect origin; `next.config.ts` sends the global CSP everywhere else.
+1. `src/proxy.ts` redirects unauthenticated page requests to sign-in (keeping the query in `callbackUrl`) and applies a coarse in-memory rate limit: `/api/oauth/*` per IP (`RATE_LIMIT_OAUTH_LIMIT`, default 60/min), `/api/capture/*` and `/api/v/*` per IP, other API routes per user; not `/api/mcp`, which counts per principal in Postgres. `/.well-known/*`, `/v/*` and `/capture/*` are public; any non-GET to `/v/*` or `/api/v/*` is 405. It sets the consent page's CSP, whose `form-action` names the pending request's redirect origin; `next.config.ts` sends the global CSP everywhere else.
 2. Cookie-authenticated route handlers wrap in `withAuth(handler)`: a `POST`, `PUT`, `PATCH` or `DELETE` whose `Origin` is present and not `APP_URL`'s gets 403 `{ error, code: 'FORBIDDEN' }` (R13); no session gets 401. A thrown `DomainError` becomes 400 `INVALID_INPUT`, 404 `NOT_FOUND` or 409 `CONFLICT` with `{ error, code, field? }`. Auth.js, `/api/mcp` and the OAuth protocol endpoints do not use `withAuth`.
 3. Handlers return the standard envelope:
 
@@ -77,29 +79,36 @@ C4Container
 Screens (R13), each a server component reading `src/domain` and services with the session's user; a missing,
 deleted or foreign ID is 404:
 
-| URL                                                              | Screen                                                       |
-| ---------------------------------------------------------------- | ------------------------------------------------------------ |
-| `/`                                                              | Inventory: places tree, 60 most recent items, `?q=` search   |
-| `/locations/[id]`, `/locations/[id]/areas/[areaId]`, `/containers/[id]` | A place: breadcrumb, child places, its items; `?q=` scoped |
-| `/items/[id]`                                                    | Item: photos, details, documents, history; light edits, undo |
-| `/activity`                                                      | Every change, 50 per page (`?cursor=`); undo                 |
-| `/settings`                                                      | OAuth grants, API keys, export, delete account               |
+| URL                                                                     | Screen                                                       |
+| ----------------------------------------------------------------------- | ------------------------------------------------------------ |
+| `/`                                                                     | Inventory: places tree, 60 most recent items, `?q=` search   |
+| `/locations/[id]`, `/locations/[id]/areas/[areaId]`, `/containers/[id]` | A place: breadcrumb, child places, its items; `?q=` scoped   |
+| `/items/[id]`                                                           | Item: photos, details, documents, history; light edits, undo |
+| `/activity`                                                             | Every change, 50 per page (`?cursor=`); undo                 |
+| `/settings`                                                             | OAuth grants, API keys, view links, export, delete account   |
+| `/v/[token]`                                                            | View link (R16): place, item, search or activity; read-only  |
+| `/capture/[token]`                                                      | Capture screen (R17): camera input, one photo per request    |
+
+Token pages and `/api/v/*`, `/api/capture/*` answer every unknown, expired or revoked token with one 404 and send `Referrer-Policy: no-referrer`, `Cache-Control: no-store`, `X-Robots-Tag: noindex`. Logs name link ids, never tokens.
 
 The web app's JSON routes; agents create and move through MCP. Writes return `{ data, meta: { changeId } }`.
 
-| Route                                      | Body or query                                                      | Returns                                                         |
-| ------------------------------------------ | ------------------------------------------------------------------ | --------------------------------------------------------------- |
-| `GET` / `PATCH` / `DELETE /api/items/[id]` | `PATCH`: exactly `name`, `category`, `description`, `value`        | `Item`                                                          |
-| `GET /api/files/[id]`                      | `thumbnail=1?`                                                     | the bytes, owner only                                           |
-| `GET /api/changes`                         | `itemId?`, `placeId?`, `since?`, `cursor?`, `limit?`               | `Change[]`, `meta.nextCursor`                                   |
-| `POST /api/changes/[id]/undo`              |                                                                    | `{ changeId }`                                                  |
-| `GET /api/export`, `GET /api/export/estimate` | `format=json\|csv`, `scope?`, `locationId?`, `category?`, dates | the file; its size estimate                                     |
-| `POST /api/api-keys`                       | `{ name, scope?: read\|write\|read_write, expiresInDays?: 1–365 }` | 201 `{ id, key, scope, expiresAt }`                             |
-| `GET /api/api-keys`                        |                                                                    | `{ id, name, scope, isActive }[]`                               |
-| `DELETE /api/api-keys/[id]`                |                                                                    | `{ deleted: true }` (revokes)                                   |
-| `GET /api/oauth/grants`                    |                                                                    | `{ id, clientId, clientName, clientKind, scopes, createdAt }[]` |
-| `DELETE /api/oauth/grants/[id]`            |                                                                    | `{ success: true }` (revokes)                                   |
-| `POST /api/auth/delete-account`            | `{ confirmation: 'DELETE', password? }` (no password if OAuth-only) | deletes the account and all data; expires the session cookie   |
+| Route                                            | Body or query                                                                | Returns                                                         |
+| ------------------------------------------------ | ---------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| `GET` / `PATCH` / `DELETE /api/items/[id]`       | `PATCH`: exactly `name`, `category`, `description`, `value`                  | `Item`                                                          |
+| `GET /api/files/[id]`                            | `thumbnail=1?`                                                               | the bytes, owner only                                           |
+| `GET /api/changes`                               | `itemId?`, `placeId?`, `since?`, `cursor?`, `limit?`                         | `Change[]`, `meta.nextCursor`                                   |
+| `POST /api/changes/[id]/undo`                    |                                                                              | `{ changeId }`                                                  |
+| `GET /api/export`, `GET /api/export/estimate`    | `format=json\|csv`, `scope?`, `locationId?`, `category?`, dates              | the file; its size estimate                                     |
+| `POST /api/api-keys`                             | `{ name, scope?: read\|write\|read_write, expiresInDays?: 1–365 }`           | 201 `{ id, key, scope, expiresAt }`                             |
+| `GET /api/api-keys`                              |                                                                              | `{ id, name, scope, isActive }[]`                               |
+| `DELETE /api/api-keys/[id]`                      |                                                                              | `{ deleted: true }` (revokes)                                   |
+| `GET /api/oauth/grants`                          |                                                                              | `{ id, clientId, clientName, clientKind, scopes, createdAt }[]` |
+| `DELETE /api/oauth/grants/[id]`                  |                                                                              | `{ success: true }` (revokes)                                   |
+| `DELETE /api/view-links`, `/api/view-links/[id]` |                                                                              | `{ data: { revoked } }`; all, or one (404 if not the user's)    |
+| `GET /api/v/[token]/files/[fileId]`              | `thumbnail=1?`; no session                                                   | the bytes of a file the view shows                              |
+| `POST /api/capture/[token]`                      | multipart `photo` fields, at most 10, each ≤ 10 MB JPEG/PNG/WebP; no session | 201 `{ data: { uploaded, changeId } }`                          |
+| `POST /api/auth/delete-account`                  | `{ confirmation: 'DELETE', password? }` (no password if OAuth-only)          | deletes the account and all data; expires the session cookie    |
 
 Types are `src/domain/types.ts`.
 
@@ -128,7 +137,9 @@ User → Location → Area → Container → Item. A container sits in an area. 
 
 Deletes are soft (`deletedAt`). Every write is one row in `changes` (actor, kind, summary) plus one `change_rows` row per touched entity with its before and after image; each touched row's `lastChangeId` points at it. `undoChange` writes the before images back as a new change, refused with `CONFLICT` when a touched row has changed since. `getHistory` reads changes newest first by `seq`.
 
-`item_files` holds photos and documents. Uploads are checked by magic bytes (JPEG, PNG, WebP, PDF; 10 MB), images get a 320px WebP thumbnail via sharp, and bytes are served only by `GET /api/files/[id]` to their owner.
+`item_files` holds photos and documents. Uploads are checked by magic bytes (JPEG, PNG, WebP, PDF; 10 MB), images get a 320px WebP thumbnail via sharp, and bytes are served by `GET /api/files/[id]` to their owner, or by `GET /api/v/[token]/files/[fileId]` for a file the view link shows.
+
+`view_links` and `capture_links` store token hashes; expired rows of a kind are pruned when a link of that kind is created. `captures` are history entities like `item_files`: photos on a place's capture link, ordered by `(createdAt, id)`. `add_items` copies a capture's blobs to a new `file` row and stamps it `processedAt`, `itemId` in the same change; undo restores it. `getHistory({ placeId })` includes changes to the place's captures.
 
 ## Error handling
 

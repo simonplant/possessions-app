@@ -14,10 +14,11 @@ import { WRITE_SCOPE, insufficientScopeChallenge } from './scopes';
 import type { ToolContext, ToolDef } from './tool';
 import { ASSIST_TOOLS } from './tools/assist';
 import { READ_TOOLS } from './tools/read';
+import { LINK_TOOLS } from './tools/links';
 import { WRITE_TOOLS } from './tools/write';
 
-/** The seventeen tools, in the order tools/list returns them whatever the scopes (R6–R8). */
-export const TOOLS: ToolDef[] = [...READ_TOOLS, ...WRITE_TOOLS, ...ASSIST_TOOLS];
+/** The twenty tools, in the order tools/list returns them whatever the scopes (R6–R8, R16, R17). */
+export const TOOLS: ToolDef[] = [...READ_TOOLS, ...WRITE_TOOLS, ...ASSIST_TOOLS, ...LINK_TOOLS];
 
 function jsonSchema(schema: z.ZodType, io: 'input' | 'output'): Record<string, unknown> {
   const { $schema: _drop, ...json } = z.toJSONSchema(schema, { io, target: 'draft-7' });
@@ -29,7 +30,10 @@ function jsonSchema(schema: z.ZodType, io: 'input' | 'output'): Record<string, u
  * tool answers a bad argument with an in-band INVALID_INPUT naming the field (R9); output admits the
  * R9 error shape next to the success shape, since 2025-11-25 clients validate error results too.
  */
-function sdkSchemas(def: ToolDef): { input: StandardSchemaWithJSON; output: StandardSchemaWithJSON } {
+function sdkSchemas(def: ToolDef): {
+  input: StandardSchemaWithJSON;
+  output: StandardSchemaWithJSON;
+} {
   const input = jsonSchema(def.input, 'input');
   const output = { type: 'object', anyOf: [jsonSchema(def.output, 'output'), ERROR_JSON_SCHEMA] };
   const standard = (json: Record<string, unknown>, validate: (v: unknown) => unknown) =>

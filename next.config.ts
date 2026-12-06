@@ -1,6 +1,7 @@
 import type { NextConfig } from 'next';
 import { MAX_BODY_BYTES } from './src/lib/upload-limits';
 import { CONSENT_PATH, contentSecurityPolicy } from './src/lib/csp';
+import { TOKEN_HEADERS, TOKEN_PATHS } from './src/lib/token-headers';
 import { withSentryConfig } from '@sentry/nextjs/config';
 
 // Security headers for all environments
@@ -48,6 +49,11 @@ const nextConfig: NextConfig = {
     return [
       { source: '/:path*', headers: securityHeaders },
       { source: `/:path((?!${CONSENT_PATH.slice(1)}$).*)`, headers: pageHeaders },
+      // Last, so its Referrer-Policy overrides pageHeaders' on link pages and routes (R23).
+      ...TOKEN_PATHS.map((p) => ({
+        source: `${p}:path*`,
+        headers: Object.entries(TOKEN_HEADERS).map(([key, value]) => ({ key, value })),
+      })),
     ];
   },
 

@@ -296,18 +296,14 @@ export class ExportService {
     const actualColumnCount = headerColumns.length;
 
     if (actualColumnCount !== expectedColumnCount) {
-      errors.push(
-        `Header has ${actualColumnCount} columns, expected ${expectedColumnCount}`
-      );
+      errors.push(`Header has ${actualColumnCount} columns, expected ${expectedColumnCount}`);
     }
 
     // Validate each row has correct column count
     for (let i = 1; i < lines.length; i++) {
       const rowColumns = this.parseCSVLine(lines[i]);
       if (rowColumns.length !== actualColumnCount) {
-        errors.push(
-          `Row ${i + 1} has ${rowColumns.length} columns, expected ${actualColumnCount}`
-        );
+        errors.push(`Row ${i + 1} has ${rowColumns.length} columns, expected ${actualColumnCount}`);
       }
     }
 

@@ -39,10 +39,16 @@ const isObject = (v: unknown): v is Record<string, unknown> =>
 /** 1–10 registrable URIs, or null. */
 function redirectUrisOf(value: unknown): string[] | null {
   if (!Array.isArray(value) || value.length < 1 || value.length > MAX_REDIRECT_URIS) return null;
-  if (!value.every(
+  if (
+    !value.every(
       (u) =>
-        typeof u === 'string' && u.length <= URI_MAX && !u.includes('\0') && isRegistrableRedirectUri(u)
-    )) return null;
+        typeof u === 'string' &&
+        u.length <= URI_MAX &&
+        !u.includes('\0') &&
+        isRegistrableRedirectUri(u)
+    )
+  )
+    return null;
   return value as string[];
 }
 

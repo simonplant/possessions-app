@@ -10,6 +10,7 @@
 
 import * as Sentry from '@sentry/nextjs';
 import { initSentryErrorReporter } from '@/lib/sentry';
+import { redactTokens, redactTransaction } from '@/lib/token-headers';
 
 const SENTRY_DSN = process.env.NEXT_PUBLIC_SENTRY_DSN;
 
@@ -52,6 +53,8 @@ if (SENTRY_DSN) {
 
     // PII scrubbing - remove sensitive data before sending
     beforeSend(event) {
+      // R23: link tokens sit in the page path.
+      if (event.request?.url) event.request.url = redactTokens(event.request.url);
       // Scrub cookies from request data
       if (event.request?.cookies) {
         event.request.cookies = {};
@@ -71,11 +74,18 @@ if (SENTRY_DSN) {
       return event;
     },
 
+    beforeSendTransaction: redactTransaction,
+
     // Breadcrumb filtering - limit stored navigation history
     beforeBreadcrumb(breadcrumb) {
       // Filter out noisy console logs
       if (breadcrumb.category === 'console' && breadcrumb.level === 'debug') {
         return null;
+      }
+      // R23: navigation and xhr breadcrumbs carry token URLs.
+      for (const key of ['url', 'from', 'to']) {
+        const v = breadcrumb.data?.[key];
+        if (typeof v === 'string') breadcrumb.data = { ...breadcrumb.data, [key]: redactTokens(v) };
       }
       return breadcrumb;
     },

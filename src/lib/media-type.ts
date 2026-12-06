@@ -4,12 +4,7 @@ const ascii = (s: string) => [...s].map((c) => c.charCodeAt(0));
 const HEIF_BRANDS = ['heic', 'heix', 'hevc', 'hevx', 'heim', 'heis', 'mif1', 'msf1'];
 
 export type SniffedMediaType =
-  | 'image/jpeg'
-  | 'image/png'
-  | 'image/webp'
-  | 'image/gif'
-  | 'image/heic'
-  | 'application/pdf';
+  'image/jpeg' | 'image/png' | 'image/webp' | 'image/gif' | 'image/heic' | 'application/pdf';
 
 /** The media type bytes actually are, by magic number; null for anything else. */
 export function sniffMediaType(b: Uint8Array): SniffedMediaType | null {

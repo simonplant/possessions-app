@@ -1,6 +1,6 @@
 # MCP Integration
 
-Possessions serves the Model Context Protocol two ways, with the same seventeen tools (`src/mcp/server.ts`):
+Possessions serves the Model Context Protocol two ways, with the same twenty tools (`src/mcp/server.ts`):
 
 ```
 remote MCP client ──Streamable HTTP──> POST /api/mcp ──> src/mcp ──> src/domain ──> PostgreSQL
@@ -15,7 +15,7 @@ Create a key in the web app or with `POST /api/api-keys` (`{ name, scope: read |
 
 | Key scope             | MCP scopes                       | Tools                          |
 | --------------------- | -------------------------------- | ------------------------------ |
-| `read`                | `inventory:read`                 | read tools and `analyze_photo` |
+| `read`                | `inventory:read`                 | read tools, `analyze_photo`, `get_view_link`, `list_captures` |
 | `write`, `read_write` | `inventory:read inventory:write` | all                            |
 
 A missing, unknown, revoked or expired key or token gets HTTP 401 with `WWW-Authenticate: Bearer resource_metadata="<APP_URL>/.well-known/oauth-protected-resource", scope="inventory:read inventory:write"`. A request whose `Origin` is not `APP_URL`'s host (or, outside production, `localhost`/`127.0.0.1`) gets 403.
@@ -78,14 +78,19 @@ claude mcp add possessions -e POSSESSIONS_API_KEY=pos_… -- npm run --silent --
 | `create_place`      | write | a location, area (in a location) or container (in an area)                                      |
 | `update_place`      | write | rename, details, re-parent                                                                      |
 | `delete_place`      | write | an empty place; one with contents is `CONFLICT`                                                 |
-| `add_items`         | write | 1–50 items in one change                                                                        |
+| `add_items`         | write | 1–50 items in one change; an entry's `captureIds` (1–10) become its photos                      |
 | `update_item`       | write | item fields (not place, not state)                                                              |
 | `move_items`        | write | 1–100 items to one place in one change                                                          |
 | `set_item_state`    | write | state with note, counterparty, due date                                                         |
 | `delete_item`       | write | soft delete                                                                                     |
 | `attach_file`       | write | JPEG/PNG/WebP/PDF ≤ 10 MB from `base64` + `mimeType` or an https `url`                          |
 | `undo_change`       | write | reverses a `changeId`                                                                           |
-| `analyze_photo`     | read  | vision candidates (`name`, `category`, `description`, `estimatedValue`, `confidence`); no write |
+| `analyze_photo`     | read  | vision candidates (`name`, `category`, `description`, `estimatedValue`, `confidence`) for a `url`, `base64` or `captureId`; no write |
+| `get_view_link`     | read  | `<APP_URL>/v/<token>`: one `place`/`item` (`id`), `search` (`query`) or `activity` view, read-only, no sign-in |
+| `list_captures`     | read  | a place's unprocessed captures, oldest first; `since`, `cursor`                                  |
+| `create_capture_link` | write | `<APP_URL>/capture/<token>` for an `itemId` or `placeId`: the phone's Capture screen          |
+
+View links expire after `VIEW_LINK_TTL_SECONDS` (default 86 400) and are revoked in Settings, one or all. Capture links expire after `CAPTURE_LINK_TTL_SECONDS` (default 3 600). A value that is not an integer ≥ 60 is the default. Photos uploaded to an item link become its photos; to a place link they wait as captures until `add_items` takes them. Each upload request is one change by `actorType: user`, `clientName` "Capture link". Neither link tool returns a `changeId`: they change no inventory.
 
 Every result has `structuredContent` matching the tool's `outputSchema` and a compact text rendering. Every item and place carries `webUrl`, its page in the web app. User-authored text comes back with control and bidi characters stripped, names capped at 255 characters and other text at 2 000.
 

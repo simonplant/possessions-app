@@ -9,4 +9,5 @@ export * from './changes';
 export * from './api-keys';
 export * from './oauth';
 export * from './rate-limits';
+export * from './links';
 export * from './relations';

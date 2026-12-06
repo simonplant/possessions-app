@@ -175,7 +175,10 @@ function decodeCursor(raw: unknown, binding: string): number {
     throw invalid('cursor', 'cursor must be a nextCursor from an earlier page');
   }
   if (m[2] !== binding) {
-    throw invalid('cursor', 'cursor belongs to a different query or filters; drop it to start over');
+    throw invalid(
+      'cursor',
+      'cursor belongs to a different query or filters; drop it to start over'
+    );
   }
   return Number(m[1]);
 }
@@ -226,4 +229,3 @@ export async function searchItems(
     ? { items: page, nextCursor: encodeCursor(offset + limit, binding) }
     : { items: page };
 }
-

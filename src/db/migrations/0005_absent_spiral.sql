@@ -1,0 +1,1 @@
+CREATE INDEX "captures_link_id_idx" ON "captures" USING btree ("link_id");

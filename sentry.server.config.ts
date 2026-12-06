@@ -10,6 +10,7 @@
 
 import * as Sentry from '@sentry/nextjs';
 import { initSentryErrorReporter } from '@/lib/sentry';
+import { redactTokens, redactTransaction } from '@/lib/token-headers';
 
 const SENTRY_DSN = process.env.NEXT_PUBLIC_SENTRY_DSN;
 
@@ -44,7 +45,7 @@ if (SENTRY_DSN) {
       if (event.request) {
         delete event.request.query_string;
         delete event.request.data;
-        if (event.request.url) event.request.url = event.request.url.split('?')[0];
+        if (event.request.url) event.request.url = redactTokens(event.request.url.split('?')[0]);
       }
       // Scrub cookies from request data
       if (event.request?.cookies) {
@@ -83,6 +84,9 @@ if (SENTRY_DSN) {
 
       return event;
     },
+
+    // R23: link tokens sit in the path.
+    beforeSendTransaction: redactTransaction,
   });
 
   // Connect error-logger to Sentry

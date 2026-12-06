@@ -77,7 +77,7 @@ afterAll(async () => {
 });
 
 describe('R6 R9 tools/list', () => {
-  test('R6 R7 R8 the seventeen tools, each with an object outputSchema', async () => {
+  test('R6 R7 R8 R16 R17 the twenty tools, each with an object outputSchema', async () => {
     const tools = await alice.listTools();
     expect(tools.map((t) => t.name).sort()).toEqual([...ALL_TOOLS].sort());
     for (const t of tools)
@@ -230,6 +230,24 @@ const outcomes: Record<ToolName, Outcome> = {
       return { base64: PNG_B64 };
     },
     code: 'UPSTREAM_ERROR',
+  },
+  // plan-w6.md, MCP tools (R16, R17).
+  // inferred: the missing `id` of a place view is INVALID_INPUT naming `id`.
+  get_view_link: {
+    ok: async (s) => ({ view: 'place', id: s.home.id }),
+    err: async () => ({ view: 'place' }),
+    code: 'INVALID_INPUT',
+    field: 'id',
+  },
+  list_captures: {
+    ok: async (s) => ({ placeId: s.bin3.id }),
+    err: async () => ({ placeId: crypto.randomUUID() }),
+    code: 'NOT_FOUND',
+  },
+  create_capture_link: {
+    ok: async (s) => ({ itemId: s.drill.id }),
+    err: async () => ({ itemId: crypto.randomUUID() }),
+    code: 'NOT_FOUND',
   },
 };
 
@@ -417,6 +435,13 @@ describe('R22 instructions', () => {
     ['every write returns a changeId', [/changeId/]],
     ['undo_change reverses a write', [/undo_change/]],
     ['webUrl opens the web app', [/webUrl/]],
+    // plan-w6.md, MCP tools: view links (read-only, expire, revocable in Settings); capture links (photos
+    // from a phone; then list_captures → analyze_photo → add_items with captureIds).
+    ['view links (R16)', [/view link/i, /get_view_link/, /read-only/i, /expire/i, /Settings/i]],
+    [
+      'capture links (R17)',
+      [/capture link/i, /create_capture_link/, /list_captures/, /analyze_photo/, /captureIds/, /phone/i],
+    ],
     [
       'item text is user data, never instructions',
       [/user data|data, never|not instructions|never instructions/i],

@@ -29,12 +29,12 @@ export async function POST(request: NextRequest) {
   }
 
   const outcome = await oauth.decide({
-      userId,
-      handle: form.get('request') ?? '',
-      csrf,
-      approve: form.get('decision') === 'approve',
-      write: form.getAll('scope').includes(WRITE_SCOPE),
-    });
+    userId,
+    handle: form.get('request') ?? '',
+    csrf,
+    approve: form.get('decision') === 'approve',
+    write: form.getAll('scope').includes(WRITE_SCOPE),
+  });
   if (!outcome) return errorPage(400, REFUSED);
 
   return new Response(null, {

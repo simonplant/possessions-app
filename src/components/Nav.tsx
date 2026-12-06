@@ -36,7 +36,10 @@ export function Nav() {
                   <Link
                     href={href}
                     aria-current={current ? 'page' : undefined}
-                    className={cn(item, current ? 'bg-accent text-accent-foreground' : 'text-muted-foreground')}
+                    className={cn(
+                      item,
+                      current ? 'bg-accent text-accent-foreground' : 'text-muted-foreground'
+                    )}
                   >
                     <Icon className="size-4" aria-hidden="true" />
                     {label}

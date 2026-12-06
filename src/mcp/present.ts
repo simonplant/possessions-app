@@ -24,7 +24,7 @@ const FLAG = /\u{1F3F4}[\u{E0020}-\u{E007E}]+\u{E007F}/uy;
  */
 export function cleanText(text: string, max: number): string {
   let out = '';
-  for (let at = 0; at < text.length; ) {
+  for (let at = 0; at < text.length;) {
     FLAG.lastIndex = at;
     const flag = FLAG.exec(text)?.[0];
     const unit = flag ?? String.fromCodePoint(text.codePointAt(at) as number);
@@ -228,7 +228,9 @@ export function presentFile(f: ItemFile): z.infer<typeof FileOutSchema> {
   };
 }
 
-export function presentItemDetail(i: Item & { files: ItemFile[] }): z.infer<typeof ItemDetailSchema> {
+export function presentItemDetail(
+  i: Item & { files: ItemFile[] }
+): z.infer<typeof ItemDetailSchema> {
   const files = i.files.map(presentFile);
   return {
     ...presentItem(i),

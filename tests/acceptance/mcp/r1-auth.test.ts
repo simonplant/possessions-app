@@ -46,7 +46,7 @@ describe('R1 a live key is accepted', () => {
   test('R1 a read_write key connects and lists tools on both eras', async () => {
     for (const era of ['modern', 'legacy'] as const) {
       const a = await Agent.connect(owner, { era });
-      expect({ era, tools: (await a.listTools()).length }).toEqual({ era, tools: 17 });
+      expect({ era, tools: (await a.listTools()).length }).toEqual({ era, tools: 20 });
       await a.close();
     }
   });
@@ -54,7 +54,7 @@ describe('R1 a live key is accepted', () => {
   test('R1 a key that expires in the future works; the same key once expired is 401', async () => {
     const key = await createKey(owner, 'read', { expiresInDays: 1 });
     const a = await Agent.connect(owner, { key });
-    expect((await a.listTools()).length).toBe(17);
+    expect((await a.listTools()).length).toBe(20);
     await a.close();
 
     await withTestSql(

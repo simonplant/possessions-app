@@ -3,6 +3,8 @@ import { InprocAgent, boot } from '../../support/inproc-mcp';
 import {
   ALL_TOOLS,
   ANNOTATIONS,
+  LINK_READ_TOOLS,
+  LINK_WRITE_TOOLS,
   PNG_B64,
   READ_TOOLS,
   WRITE_TOOLS,
@@ -55,7 +57,7 @@ test.each([...ALL_TOOLS])('%s: annotations equal CONTRACT', async (name) => {
   }).toEqual({ name, annotations: ANNOTATIONS[name] });
 });
 
-test('a read key lists all seventeen tools', async () => {
+test('a read key lists all twenty tools', async () => {
   expect((await reader.listTools()).map((t) => t.name).sort()).toEqual([...ALL_TOOLS].sort());
 });
 
@@ -76,6 +78,14 @@ test('a read key: the six R6 read tools run; the ten R7 write tools → FORBIDDE
   expect(await outcomes([...READ_TOOLS, ...WRITE_TOOLS])).toEqual({
     ran: [...READ_TOOLS].sort(),
     forbidden: [...WRITE_TOOLS].sort(),
+  });
+});
+
+// plan-w6.md, MCP tools: get_view_link and list_captures are read; create_capture_link is write (R17).
+test('R16 R17 a read key: get_view_link and list_captures run; create_capture_link → FORBIDDEN', async () => {
+  expect(await outcomes([...LINK_READ_TOOLS, ...LINK_WRITE_TOOLS])).toEqual({
+    ran: [...LINK_READ_TOOLS].sort(),
+    forbidden: [...LINK_WRITE_TOOLS].sort(),
   });
 });
 
@@ -119,5 +129,8 @@ function args(): Record<ToolName, Record<string, unknown>> {
     attach_file: { itemId: s.drill.id, kind: 'photo', base64: PNG_B64, mimeType: 'image/png' },
     undo_change: { changeId: change },
     analyze_photo: { base64: PNG_B64 },
+    get_view_link: { view: 'place', id: s.home.id },
+    list_captures: { placeId: s.bin3.id },
+    create_capture_link: { itemId: s.drill.id },
   };
 }

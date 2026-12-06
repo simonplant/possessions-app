@@ -32,7 +32,10 @@ export async function SearchResults({
   );
   if ('error' in result) {
     return (
-      <p role="alert" className="rounded-md border border-destructive/30 bg-destructive/10 p-3 text-sm">
+      <p
+        role="alert"
+        className="rounded-md border border-destructive/30 bg-destructive/10 p-3 text-sm"
+      >
         {result.error}
       </p>
     );

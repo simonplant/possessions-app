@@ -9,7 +9,7 @@
 
 import { Database } from '@/db/client';
 import { logError } from '@/lib/error-logger';
-import { users, itemFiles } from '@/db/schema';
+import { users, itemFiles, captures } from '@/db/schema';
 import { getStorageProvider } from '@/lib/storage';
 import { eq } from 'drizzle-orm';
 import bcrypt from 'bcryptjs';
@@ -96,10 +96,16 @@ export class AccountDeletionService {
         };
       }
 
-      const files = await this.db
-        .select({ storageKey: itemFiles.storageKey, thumbnailKey: itemFiles.thumbnailKey })
-        .from(itemFiles)
-        .where(eq(itemFiles.userId, userId));
+      const files = [
+        ...(await this.db
+          .select({ storageKey: itemFiles.storageKey, thumbnailKey: itemFiles.thumbnailKey })
+          .from(itemFiles)
+          .where(eq(itemFiles.userId, userId))),
+        ...(await this.db
+          .select({ storageKey: captures.storageKey, thumbnailKey: captures.thumbnailKey })
+          .from(captures)
+          .where(eq(captures.userId, userId))),
+      ];
 
       await this.db.delete(users).where(eq(users.id, userId));
       await this.deleteStoredFiles(userId, files);
@@ -127,7 +133,9 @@ export class AccountDeletionService {
   ) {
     if (files.length === 0) return;
     const storage = await getStorageProvider();
-    const keys = files.flatMap((f) => (f.thumbnailKey ? [f.storageKey, f.thumbnailKey] : [f.storageKey]));
+    const keys = files.flatMap((f) =>
+      f.thumbnailKey ? [f.storageKey, f.thumbnailKey] : [f.storageKey]
+    );
     const results = await Promise.allSettled(keys.map((key) => storage.delete(key)));
     const failed = results.filter((r) => r.status === 'rejected').length;
     if (failed) {
@@ -157,4 +165,7 @@ const CASCADED_TABLES = [
   'item_files',
   'changes',
   'change_rows',
+  'view_links',
+  'capture_links',
+  'captures',
 ] as const;

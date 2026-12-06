@@ -43,11 +43,9 @@ const developmentCsp = [
 
 // Production CSP: no unsafe-eval for XSS protection, includes report-uri
 const productionCsp =
-  [
-    "default-src 'self'",
-    "script-src 'self' 'unsafe-inline'",
-    ...cspBaseDirectives.slice(1),
-  ].join('; ') + '; report-uri /api/csp-report';
+  ["default-src 'self'", "script-src 'self' 'unsafe-inline'", ...cspBaseDirectives.slice(1)].join(
+    '; '
+  ) + '; report-uri /api/csp-report';
 
 describe('Security Headers Configuration', () => {
   // Define expected security headers based on DEPLOY-003 requirements
