@@ -8,7 +8,7 @@ import { z } from 'zod';
 import { consumeRateLimit, mcpRateLimitPerMinute } from '@/lib/pg-rate-limit';
 import { registerApps, toolUiMeta } from './apps';
 import { INSTRUCTIONS } from './instructions';
-import { NAME_MAX, cleanText } from './present';
+import { NAME_MAX, appUrl, cleanText } from './present';
 import { agentActor, type Principal } from './principal';
 import { ERROR_JSON_SCHEMA, ToolError, fail, inputError, ok, toToolError } from './result';
 import { WRITE_SCOPE, insufficientScopeChallenge } from './scopes';
@@ -123,7 +123,13 @@ async function callTool(
 /** One server instance for one principal: HTTP builds one per request, stdio one per process. */
 export function createMcpServer(principal: Principal): McpServer {
   const server = new McpServer(
-    { name: 'possessions', title: 'Possessions', version: '1.0.0' },
+    {
+      name: 'possessions',
+      title: 'Possessions',
+      version: '1.0.0',
+      websiteUrl: `${appUrl()}/docs`,
+      icons: [{ src: `${appUrl()}/icons/icon-512.png`, mimeType: 'image/png', sizes: ['512x512'] }],
+    },
     { instructions: INSTRUCTIONS }
   );
   for (const def of TOOLS) {

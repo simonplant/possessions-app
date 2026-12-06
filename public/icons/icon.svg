@@ -1,4 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="64" fill="#3b82f6"/>
-  <text x="256" y="340" text-anchor="middle" fill="white" font-family="system-ui, -apple-system, sans-serif" font-size="280" font-weight="bold">P</text>
+  <rect width="512" height="512" rx="112" fill="#b86b3a"/>
+  <g fill="none" stroke="#fdf8f3" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" transform="translate(96 96) scale(13.333)">
+    <path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/>
+    <path d="M12 22V12"/>
+    <polyline points="3.29 7 12 12 20.71 7"/>
+    <path d="m7.5 4.27 9 5.15"/>
+  </g>
 </svg>

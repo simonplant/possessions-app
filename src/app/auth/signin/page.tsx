@@ -4,6 +4,7 @@ import { signIn } from 'next-auth/react';
 import { useState, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
+import { PUBLIC_LINKS } from '@/lib/public-links';
 
 /** The callback as a same-origin path, parsed as the browser parses it; anything else is `/`. */
 function sameOriginPath(raw: string | null): string {
@@ -225,7 +226,7 @@ function SignInFormFallback() {
 
 export default function SignInPage() {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4">
+    <div className="min-h-screen flex flex-col items-center justify-center gap-6 bg-gray-50 px-4 py-8">
       <div className="max-w-md w-full space-y-8 p-8 bg-white rounded-lg shadow">
         <div>
           <h2 className="text-3xl font-bold text-center tracking-tight">Sign in</h2>
@@ -236,6 +237,15 @@ export default function SignInPage() {
           <SignInForm />
         </Suspense>
       </div>
+      <ul className="flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm text-gray-500">
+        {PUBLIC_LINKS.map((l) => (
+          <li key={l.href}>
+            <Link href={l.href} className="hover:text-gray-700">
+              {l.label}
+            </Link>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

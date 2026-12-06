@@ -31,8 +31,9 @@ Requirement: R24, with R13 (screens), R14 (stdio), R23.
 
 ### MCP server identity
 
-- `serverInfo` adds `websiteUrl: <APP_URL>/docs` and `icons: [{ src: <APP_URL>/icons/icon-512x512.png, mimeType:
-'image/png', sizes: ['512x512'] }]` (2025-11-25 `Implementation`).
+- `serverInfo` adds `websiteUrl: <APP_URL>/docs` and `icons: [{ src: <APP_URL>/icons/icon-512.png, mimeType:
+'image/png', sizes: ['512x512'] }]` (2025-11-25 `Implementation`); `icon-512.png` is the name `manifest.json`
+  already references, rendered with the other manifest PNGs from `icon.svg`.
 
 ### Demo account
 
