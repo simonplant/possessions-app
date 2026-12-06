@@ -109,7 +109,7 @@ The web app is a thin read-and-correct layer; agents do the managing.
 | Capture                 | Upload photos from a phone to an item or a place (R17)                                                                              |
 | Connections and account | List and revoke OAuth grants and API keys; create API keys; revoke view links; export JSON and CSV; delete the account and all data |
 
-There are no other creation or workflow screens. Web edits are history rows with `actorType: user` (R3).
+There are no other creation or workflow screens; every other page URL returns 404. Light edits are exactly `name`, `category`, `description`, `value`; any other field is `INVALID_INPUT`. Web edits are history rows with `actorType: user` (R3). A cookie-authenticated `POST`, `PUT`, `PATCH` or `DELETE` under `/api` with a foreign `Origin` gets 403 and changes nothing. Capture and view-link revocation ship with R16–R17.
 
 ## Hybrid: agent ↔ web
 
