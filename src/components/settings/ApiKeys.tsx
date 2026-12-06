@@ -1,4 +1,4 @@
-import { formatDate } from '@/lib/screen';
+import { formatDate } from '@/lib/dates';
 import { RevokeButton } from './RevokeButton';
 import { CreateApiKey } from './CreateApiKey';
 

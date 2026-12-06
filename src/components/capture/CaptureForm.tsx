@@ -106,7 +106,7 @@ export function CaptureForm({ token, kind }: { token: string; kind: 'item' | 'pl
           Take photos
           <input
             type="file"
-            accept="image/jpeg,image/png,image/webp"
+            accept="image/*"
             capture="environment"
             multiple
             className="sr-only"
@@ -119,7 +119,7 @@ export function CaptureForm({ token, kind }: { token: string; kind: 'item' | 'pl
           Choose from library
           <input
             type="file"
-            accept="image/jpeg,image/png,image/webp"
+            accept="image/*"
             multiple
             className="sr-only"
             onChange={pick}

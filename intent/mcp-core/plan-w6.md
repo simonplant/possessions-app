@@ -128,8 +128,7 @@ rows are pruned when a link of the same kind is created. Logs carry link ids, ne
 - A leaked link exposes one view until it expires or is revoked; read-only and scoped to one view.
 - Capture links are bearer write access to one target; one hour by default and per-IP rate-limited.
 - Copying capture blobs on `add_items` doubles storage briefly; captures keep their blobs until account deletion.
-- iOS HEIC: the file input accepts only JPEG, PNG and WebP, so iOS converts HEIC to JPEG before upload; sharp here
-  cannot decode HEIC.
+- iOS HEIC: Safari's file input sends HEIC photos as JPEG; a raw HEIC upload is refused (sharp here cannot decode it).
 
 ## Rejected options
 
