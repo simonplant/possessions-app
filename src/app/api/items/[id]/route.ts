@@ -1,13 +1,13 @@
 import { NextResponse } from 'next/server';
 import { withAuth, parseJsonBody } from '@/lib/api';
-import { pick } from '@/lib/api/fields';
 import { deleteItem, getItem, updateItem } from '@/domain';
-import { webActor } from '@/domain/types';
+import { webActor, type ItemFields } from '@/domain/types';
+import * as v from '@/domain/validate';
 
 type RouteParams = { id: string };
 
-/** Only these fields are editable here; place and state have their own routes. */
-const EDITABLE = ['name', 'description', 'category', 'quantity', 'value', 'purchaseDate', 'notes'];
+/** R13 light edits: exactly these fields; agents change the rest over MCP. */
+const EDITABLE = ['name', 'category', 'description', 'value'] as const;
 
 // GET /api/items/[id] - the item with its path and files
 export const GET = withAuth<RouteParams>(async (_request, { userId }, params) => {
@@ -18,10 +18,12 @@ export const GET = withAuth<RouteParams>(async (_request, { userId }, params) =>
 export const PATCH = withAuth<RouteParams>(async (request, { userId }, params) => {
   const parsed = await parseJsonBody<Record<string, unknown>>(request);
   if (!parsed.success) return parsed.response;
+  const fields = v.record(parsed.data, 'body');
+  v.onlyKeys(fields, EDITABLE, '');
   const { changeId, item } = await updateItem(
     webActor(userId),
     params?.id as string,
-    pick(parsed.data, EDITABLE)
+    fields as ItemFields
   );
   return NextResponse.json({ data: item, meta: { changeId } });
 });

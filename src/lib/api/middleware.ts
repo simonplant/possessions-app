@@ -10,6 +10,7 @@ import {
 } from '@/lib/rate-limit';
 import { validateUUID } from '@/lib/uuid-validation';
 import { DomainError } from '@/domain/errors';
+import { appUrl } from '@/mcp/present';
 
 /**
  * API Middleware Helpers
@@ -52,6 +53,16 @@ export const ApiError = {
     NextResponse.json({ error: message }, { status: 500 }),
 };
 
+const UNSAFE_METHODS = ['POST', 'PUT', 'PATCH', 'DELETE'];
+
+/** R13 CSRF: a state-changing request whose Origin is present and not the app's. */
+function foreignOrigin(request: NextRequest): boolean {
+  const origin = request.headers.get('origin');
+  return (
+    UNSAFE_METHODS.includes(request.method) && origin !== null && origin !== new URL(appUrl()).origin
+  );
+}
+
 /**
  * Wraps an API handler with authentication.
  * Returns 401 if user is not authenticated.
@@ -66,6 +77,12 @@ export function withAuth<T = unknown>(
   handler: AuthenticatedHandler<T>
 ): (request: NextRequest, context?: { params?: Promise<T> }) => Promise<NextResponse> {
   return async (request: NextRequest, context?: { params?: Promise<T> }) => {
+    if (foreignOrigin(request)) {
+      return NextResponse.json(
+        { error: 'cross-origin request refused', code: 'FORBIDDEN' },
+        { status: 403 }
+      );
+    }
     let userId: string | undefined;
     try {
       const session = await auth();
