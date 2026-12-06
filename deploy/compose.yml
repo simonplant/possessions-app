@@ -1,5 +1,5 @@
 # Production stack: Postgres, one-shot migrations, the app, Caddy (TLS). See deploy/README.md.
-name: possessions
+name: possessions-prod
 
 x-database-url: &database-url postgresql://${POSTGRES_USER:-possessions}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env.production}@db:5432/${POSTGRES_DB:-possessions}
 

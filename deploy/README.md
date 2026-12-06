@@ -13,15 +13,20 @@ the app, and Caddy (automatic TLS).
    `docker compose -f deploy/compose.yml --env-file deploy/.env.production run --rm migrate npm run db:seed-demo`.
 6. Connect a client to `https://<DOMAIN>/api/mcp` (README, Connect).
 
+## Tailscale Funnel host
+
+Funnel terminates TLS, so Caddy stays off and the app listens on `127.0.0.1:3080`: set `DOMAIN` to the Funnel host
+name, add `-f deploy/compose.funnel.yml` to every command, then `tailscale funnel --bg 3080`.
+
 ## Operate
 
-| Task            | Command (from the repo root, `C="docker compose -f deploy/compose.yml --env-file deploy/.env.production"`) |
-| --------------- | ---------------------------------------------------------------------------------------------------------- |
-| Upgrade         | `git pull && $C up -d --build` (migrations run before the app starts)                                      |
-| Logs            | `$C logs -f app`                                                                                           |
-| Database backup | `$C exec db pg_dump -U possessions possessions > backup.sql`                                               |
-| File backup     | `docker run --rm -v possessions_uploads:/u -v "$PWD":/b alpine tar czf /b/uploads.tgz -C /u .`             |
-| Stop            | `$C down` (volumes keep the data)                                                                          |
+| Task            | Command (from the repo root, `C="docker compose -f deploy/compose.yml --env-file deploy/.env.production"`, plus the overlay on a Funnel host) |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| Upgrade         | `git pull && $C up -d --build` (migrations run before the app starts)                                                                         |
+| Logs            | `$C logs -f app`                                                                                                                              |
+| Database backup | `$C exec db pg_dump -U possessions possessions > backup.sql`                                                                                  |
+| File backup     | `docker run --rm -v possessions-prod_uploads:/u -v "$PWD":/b alpine tar czf /b/uploads.tgz -C /u .`                                           |
+| Stop            | `$C down` (volumes keep the data)                                                                                                             |
 
 ## Notes
 
