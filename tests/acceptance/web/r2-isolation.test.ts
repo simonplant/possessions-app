@@ -1,6 +1,6 @@
 import { Session } from '../../support/client';
 import { Agent, allHistory, seed, type ChangeOut, type ItemDetail, type Seed } from '../../support/mcp';
-import { escapeHtml, itemLinks, page } from '../../support/web';
+import { itemLinks, page } from '../../support/web';
 
 // plan-w5.md, R2: another user's item and place IDs, deleted IDs and unknown IDs on every screen URL →
 // 404 without their data; their changes are absent from /activity; undoing their change → 404.
@@ -82,17 +82,27 @@ describe('R2 deleted and unknown IDs → 404 for the owner', () => {
 });
 
 describe('R2 activity, search and undo across users', () => {
+  // Both users run seed(), so several summaries ("Created area Garage", "Added 1 item") are the same text
+  // in both histories. The oracle counts: each summary's occurrences in the page's visible text must equal
+  // its occurrences across the intruder's own summaries; one leaked owner row raises a count above that.
   test("R2 /activity shows the intruder's changes and none of the owner's", async () => {
     const p = await page(intruder, '/activity');
-    const mine = await allHistory(intruderAgent);
-    const theirs = await allHistory(ownerAgent);
-    const shown = (c: ChangeOut) => p.html.includes(escapeHtml(String(c.summary)));
+    const ownerChanges = await allHistory(ownerAgent);
+    const mine = (await allHistory(intruderAgent)).map((c: ChangeOut) => String(c.summary));
+    const theirs = ownerChanges.map((c: ChangeOut) => String(c.summary));
+    const count = (hay: string, needle: string) => hay.split(needle).length - 1;
+    const expected = (s: string) => mine.reduce((n, m) => n + count(m, s), 0);
+    const over = [...new Set([...mine, ...theirs])]
+      .map((s) => ({ summary: s, shown: count(p.text, s), own: expected(s) }))
+      .filter((r) => r.shown !== r.own);
     expect({
       status: p.status,
-      mine: mine.filter(shown).length,
-      theirs: theirs.filter(shown).length,
+      mine: mine.filter((s) => p.text.includes(s)).length,
+      theirs: theirs.length > 0,
+      over,
       name: p.html.includes('ownr2'),
-    }).toEqual({ status: 200, mine: mine.length, theirs: 0, name: false });
+      ids: ownerChanges.filter((c) => p.html.includes(c.changeId)).length,
+    }).toEqual({ status: 200, mine: mine.length, theirs: true, over: [], name: false, ids: 0 });
   });
 
   test("R2 /?q= finds the intruder's drill, never the owner's", async () => {

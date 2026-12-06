@@ -13,6 +13,7 @@ const createConfig = nextJest({ dir: './' })({
     '<rootDir>/tests/acceptance/domain/**/*.test.ts',
     '<rootDir>/tests/acceptance/mcp-inproc/**/*.test.ts',
     '<rootDir>/tests/acceptance/oauth-inproc/**/*.test.ts',
+    '<rootDir>/tests/acceptance/web-inproc/**/*.test.ts',
     '<rootDir>/tests/property/**/*.test.ts',
   ],
 });
