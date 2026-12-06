@@ -54,6 +54,8 @@ export default async function globalSetup() {
       NEXT_PUBLIC_SENTRY_DSN: '',
       // R10: low enough that a test reaches it; every other suite rotates keys below it.
       MCP_RATE_LIMIT_PER_MINUTE: '5',
+      // R24: the operator contact the public pages show (the unset case runs in process).
+      SUPPORT_EMAIL: 'support@example.test',
     },
     stdio: ['ignore', 'pipe', 'pipe'],
   });
