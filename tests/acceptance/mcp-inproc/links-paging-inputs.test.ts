@@ -104,6 +104,23 @@ describe('R17 list_captures paging', () => {
     ['base64url of a JSON number', () => b64url('42')],
     ['an empty string', () => ''],
   ];
+  // R17 R9: a real cursor's decoded bytes with 'x' appended, re-encoded, is not a cursor the tool issued.
+  test('R17 R9 a real cursor with junk appended before encoding → INVALID_INPUT naming cursor', async () => {
+    const place = await box('Tail lp');
+    await fill(place.id, names('t', 26));
+    const one = await page({ placeId: place.id });
+    if (!one.nextCursor) throw new Error('no nextCursor after 26 captures');
+    const tampered = b64url(Buffer.concat([Buffer.from(one.nextCursor, 'base64url'), Buffer.from('x')]));
+    const control = await page({ placeId: place.id, cursor: one.nextCursor });
+    const e = await alice.err('list_captures', { placeId: place.id, cursor: tampered });
+    expect({ control: control.captures.length, differs: tampered !== one.nextCursor, code: e.code, field: e.field }).toEqual({
+      control: 1,
+      differs: true,
+      code: 'INVALID_INPUT',
+      field: 'cursor',
+    });
+  }, 60_000);
+
   test.each(JUNK)('R17 R9 a cursor that is %s → INVALID_INPUT naming cursor', async (label, cursor) => {
     const place = await box(`Junk ${label.slice(0, 20)} lp`);
     await fill(place.id, names('j', 1));

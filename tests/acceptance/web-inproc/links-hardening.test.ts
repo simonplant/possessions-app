@@ -10,7 +10,7 @@ import {
   type ViewLinkOut,
 } from '../../support/links';
 import { accepted, answer, callRoute, uploadInproc } from '../../support/links-inproc';
-import { seed, type ItemOut, type PlaceOut, type Seed } from '../../support/mcp';
+import { allHistory, seed, type ItemOut, type PlaceOut, type Seed } from '../../support/mcp';
 import { withTestSql } from '../../support/sql';
 
 jest.mock('next/headers', () => jest.requireActual('../../support/next-headers-fake'));
@@ -136,6 +136,51 @@ describe('R17 upload filenames', () => {
       rows: await dbNames(place.id),
     }).toEqual({ label, listed: want, rows: want });
   });
+});
+
+describe('R17 photos per upload: 1–10 (plan-w6.md, Web)', () => {
+  const many = (n: number): Photo[] => Array.from({ length: n }, (_, i) => ({ bytes: PNG, type: 'image/png', name: `n${i}.png` }));
+  const counts = (itemId: string, placeId: string) =>
+    withTestSql(async (sql) => {
+      const [r] = await sql<{ files: number; captures: number }[]>`
+        select (select count(*)::int from item_files where item_id = ${itemId}) as files,
+               (select count(*)::int from captures where place_id = ${placeId}) as captures`;
+      return { ...r, changes: (await allHistory(owner)).length };
+    });
+  const targets = async (tag: string) => {
+    const [item] = (await owner.ok<{ items: ItemOut[] }>('add_items', { items: [{ name: `Count ${tag} lh`, placeId: s.bin3.id }] })).items;
+    const place = (await owner.ok<{ place: PlaceOut }>('create_place', { kind: 'container', name: `Count box ${tag} lh`, parentId: s.garage.id })).place;
+    return {
+      item,
+      place,
+      itemToken: tokenOf((await owner.ok<CaptureLinkOut>('create_capture_link', { itemId: item.id })).url),
+      placeToken: tokenOf((await owner.ok<CaptureLinkOut>('create_capture_link', { placeId: place.id })).url),
+    };
+  };
+
+  // inferred: the refusal names `photo` in `field`.
+  test('R17 11 photo fields → 400 INVALID_INPUT naming photo to item and place links; nothing written', async () => {
+    const t = await targets('11');
+    const before = await counts(t.item.id, t.place.id);
+    const refusals = [await uploadInproc(t.itemToken, many(11)), await uploadInproc(t.placeToken, many(11))];
+    expect({
+      refusals: refusals.map((r) => [r.status, r.body.code, r.body.field]),
+      after: await counts(t.item.id, t.place.id),
+    }).toEqual({ refusals: Array(2).fill([400, 'INVALID_INPUT', 'photo']), after: before });
+  }, 60_000);
+
+  test('R17 10 photo fields → 201, 10 written to item and place links, one change each', async () => {
+    const t = await targets('10');
+    const before = await counts(t.item.id, t.place.id);
+    const ups = [await uploadInproc(t.itemToken, many(10)), await uploadInproc(t.placeToken, many(10))];
+    expect({
+      ups: ups.map((r) => [r.status, (r.body.data as { uploaded?: number } | undefined)?.uploaded]),
+      after: await counts(t.item.id, t.place.id),
+    }).toEqual({
+      ups: Array(2).fill([201, 10]),
+      after: { files: before.files + 10, captures: before.captures + 10, changes: before.changes + 2 },
+    });
+  }, 60_000);
 });
 
 describe('R17 an image that passes the magic-byte check but does not decode', () => {
