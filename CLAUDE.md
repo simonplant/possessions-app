@@ -1,62 +1,69 @@
 # CLAUDE.md
 
-Possessions: personal inventory, MCP-first. AI photo capture, search, multi-location tracking. Next.js App Router + Postgres/Drizzle + Claude vision. No deployment target.
+Possessions: hosted multi-user inventory that AI assistants read and write over MCP; the web app views and corrects.
+Next.js App Router · Postgres/Drizzle · Claude vision. Requirements R1… in `docs/CONTRACT.md`; mandate and status in
+`docs/PLAN.md`. No deployment target.
 
 ## Process
 
-Follow `docs/SDLC.md`: size the change first; large changes run its lifecycle with artifacts in `intent/<topic>/` and requirements (R1…) in `docs/CONTRACT.md`. Current build mandate and status: `docs/PLAN.md`. Bootstrap section only when setting up a repo.
+`docs/SDLC.md` governs: size the change first; large changes run its lifecycle, artifacts in `intent/<topic>/`.
 
-- `tests/` is writable only in a `TEST_AUTHOR=1 claude` session (hook). CI rejects `tests/` changes unless the branch ends `-tests` or the PR has label `tests-change-approved`.
-- Branches `feat/` `fix/` `chore/` (test branches `<topic>-tests`); conventional commits. Never merge your own PR.
-- Testing standard: `docs/SDLC.md`; stack: `docs/TESTING.md`. A correct test that fails is a finding: edit neither test nor code (unless that fix is the task); move it unedited to `tests/known_bugs/`, add a `KNOWN_BUGS.md` row, report it. Simon rules.
+- Only a `TEST_AUTHOR=1 claude` session writes `tests/` (hook). CI rejects `tests/` changes unless the branch ends
+  `-tests` or Simon labels the PR `tests-change-approved`. Never apply that label or merge; Simon does.
+- A correct failing test: move it unedited to `tests/known_bugs/`, add a `KNOWN_BUGS.md` row, report it.
+- Work in this one checkout; no worktree folders. Delete merged branches.
+- Branches `feat/` `fix/` `chore/`; conventional commits. Before a PR: `verifier`, then `/code-review` + `reviewer`.
 
 ## Commands
 
 ```bash
-npm run docker:up && npm run db:migrate   # Postgres on 127.0.0.1
-npm run dev                               # localhost:3000; GET /api/health → database "healthy"
-npm run db:generate                       # migration from schema change → src/db/migrations
-npm run test:mutation -- --mutate <file>  # Stryker per module; only equivalent mutants survive
-npm run mcp:server                        # MCP over stdio, POSSESSIONS_API_KEY; HTTP is /api/mcp
+npm run docker:up && npm run db:migrate   # Postgres on 127.0.0.1 (container possessions-db)
+npm run dev                               # :3000; GET /api/health → database "healthy"
+npm run db:generate                       # schema change → src/db/migrations; review the SQL
+npm run test:mutation -- --mutate <glob>  # Stryker; only equivalent mutants survive
+npm run mcp:server                        # stdio MCP, POSSESSIONS_API_KEY; HTTP is /api/mcp
 ```
 
 `.env.local` from `.env.example`: `DATABASE_URL`, `AUTH_SECRET` (≥32 chars), `ANTHROPIC_API_KEY`.
+`NEXT_PUBLIC_APP_URL` is the OAuth issuer and MCP resource origin; behind a tunnel set it and `AUTH_URL` to the public
+origin before `next build`.
 
 ## Layout
 
-| Path                   | Contents                                                                         |
-| ---------------------- | -------------------------------------------------------------------------------- |
-| `src/domain/`          | Inventory reads, search, writes; every write is one undoable change in `changes` |
-| `src/mcp/`             | MCP tools over `@/domain` with an agent actor; `/api/mcp` and `stdio.ts`         |
-| `src/services/`        | Vision, categorization, export, accounts, API keys, OAuth server                 |
-| `src/app/`             | `(app)/` pages, `api/` routes, `.well-known` + `oauth/consent` for connectors    |
-| `src/db/schema/`       | Drizzle schema                                                                   |
-| `src/lib/ai-models.ts` | Only place Claude model IDs live                                                 |
-| `tests/`               | `acceptance` `property` `golden` `known_bugs`; fakes in `support/`               |
+| Path             | Contents                                                                              |
+| ---------------- | ------------------------------------------------------------------------------------- |
+| `src/domain/`    | Inventory reads, search, writes; every write is one undoable change                   |
+| `src/mcp/`       | MCP tools over `@/domain` with an agent actor; `/api/mcp`, `stdio.ts`, principal      |
+| `src/services/`  | OAuth server, API keys, vision, categorization, export, account deletion              |
+| `src/app/`       | `(app)/` pages, `api/` routes, `.well-known/` + `oauth/consent` for connectors        |
+| `src/db/schema/` | Drizzle schema                                                                        |
+| `tests/`         | `acceptance` (e2e + `*-inproc`), `property`, `golden`, `known_bugs`; fakes `support/` |
 
 User → Location → Area → Container → Item. Soft deletes (`deletedAt`). Item states `ACTIVE LOANED SOLD DONATED DISPOSED UNKNOWN`.
 
 ## Conventions
 
-- Inventory writes only through `@/domain` with an actor (`webActor(userId)` in routes); time from `now()` in `src/lib/clock.ts`.
-- Routes: `withAuth(handler)` or `withAuthAndRateLimit(config, handler)`; `verifyOwnership()` → 404 for missing or foreign; thrown `DomainError` → 400/404/409 `{ error, code, field? }`.
-- Responses `{ data }`, `{ data, meta }`, `{ success: true }`; errors `{ error, code? }`.
-- Errors via `logError` / `logWarning` / `logCritical` (`@/lib/error-logger`), never `console.error`.
-- Services via `ServiceFactory.getInstance()`. UI: shadcn/ui, theme tokens, Lucide.
+- Inventory writes only through `@/domain` with an actor (`webActor(userId)` in routes); time from `now()` (`src/lib/clock.ts`).
+- Routes: `withAuth` / `withAuthAndRateLimit` (`src/lib/api/middleware.ts`); `verifyOwnership()` → 404 for missing or
+  foreign; thrown `DomainError` → 400/404/409 `{ error, code, field? }`. Success `{ data }` / `{ data, meta }`.
+- Errors via `logError` / `logWarning` / `logCritical` (`@/lib/error-logger`), never `console.error`. Never log a secret (R23).
+- Services via `ServiceFactory.getInstance()`. Claude model IDs only in `src/lib/ai-models.ts`. UI: shadcn/ui, Lucide.
 - No compatibility shims unless asked.
 
 ## Gotchas
 
-- Next.js here postdates training data: read `node_modules/next/dist/docs/` before Next-specific code. `next dev` rewrites `AGENTS.md`; commit it as-is.
-- Invalid/missing `DATABASE_URL` → `db` points at a dummy build URL; queries fail. `next build` needs `SKIP_ENV_VALIDATION=true` without full env.
-- DB client uses `prepare: false` (PgBouncer).
+- Next.js here postdates training: read `node_modules/next/dist/docs/` first. `next dev` rewrites `AGENTS.md`; commit it.
+- Stryker runs `jest.db.config.mjs` only: code reached solely by e2e shows NoCoverage. In-process suites load routes via
+  `jest.requireActual('<literal path>')`, so route paths are fixed. Full rerun: delete `reports/mutation/stryker-incremental.json`.
+- `test:e2e` builds first; `test:e2e:run` and `test:known-bugs` reuse the existing `.next`.
+- Invalid `DATABASE_URL` → a dummy build URL and failing queries; `next build` without full env needs `SKIP_ENV_VALIDATION=true`.
+- `psql` in the container: `-U "$(docker exec possessions-db printenv POSTGRES_USER)"`, not `postgres`.
 - Claude calls send `thinking: { type: 'between_tools' }`, so `max_tokens` covers output only.
 
 ## Verifying your work
 
-- One file: `npx jest path/to/file.test.ts` (healthy: "Tests: N passed")
-- Unit: `npm test` (all pass; never skip, `.only` or delete a test)
-- Real path: `npm run docker:up && npm run test:e2e` (`test:db`, build, then `tests/acceptance` against `next start` + `possessions_test` + fake Claude API)
+- One file: `npx jest <file>` (healthy: "Tests: N passed"); in-process/db: `npx jest -c jest.db.config.mjs <path>`
+- Unit: `npm test`; db + property: `npm run test:db`; real path: `npm run test:e2e` (all pass; never skip or delete)
 - `npm run type-check && npm run lint` (0 errors); `scripts/check-tests.sh` ("tests not weakened")
 
-Run before reporting done and paste the output, or use the `verify` skill. Stop hook blocks a red type-check/unit suite. Before a PR: `verifier` then `/code-review` + `reviewer` subagent.
+Run before reporting done and paste the output, or use the `verify` skill. The Stop hook blocks a red type-check or unit suite.
