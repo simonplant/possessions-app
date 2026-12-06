@@ -48,9 +48,13 @@ Anonymous requests to any screen redirect to `/auth/signin?callbackUrl=<path+que
 
 - `PATCH /api/items/:id` accepts exactly `name`, `category`, `description`, `value` (R13); any other key → 400
   `INVALID_INPUT` naming it.
-- Every cookie-authenticated `POST|PUT|PATCH|DELETE` under `/api` (except `/api/auth/*` handled by Auth.js,
-  `/api/mcp`, `/api/oauth/*`) with an `Origin` header other than the app origin → 403 `{ error, code: 'FORBIDDEN' }`,
-  in `withAuth`.
+- Every cookie-authenticated `POST|PUT|PATCH|DELETE` under `/api` with an `Origin` other than the app origin → 403
+  `{ error, code: 'FORBIDDEN' }` and no change, in `withAuth`. Exempt: Auth.js (`/api/auth/[...nextauth]`), `/api/mcp`
+  and the bearer/public OAuth protocol endpoints (`authorize`, `register`, `token`, `revoke`). `/api/oauth/grants/*`
+  and `/api/auth/delete-account` are checked.
+- `POST /api/auth/delete-account` with `{ confirmation: 'DELETE', password }` (password omitted for OAuth-only
+  accounts) deletes the account and all data and ends the session.
+- Screens render user text through `cleanText` (R21: bidi and control characters stripped, as MCP does), then React.
 - Deleted (only deleted pages used them): `POST /api/items`, `items/bulk`, `items/:id/{move,loan,return,sold,donate,dispose}`,
   `containers`, `containers/:id`, `containers/:id/move`, `POST /api/locations`, `locations/:id`,
   `locations/:id/areas`, `areas/:id`, `vision/analyze-sync`, `categories`, `search`, `items/:id/documents` (Capture
@@ -75,7 +79,7 @@ dashboard insights, BottomNav*, unused cards), their hooks and `lib` helpers, `U
 - `src/app/(app)/items/[id]/page.tsx`, `src/components/item/{ItemEditForm,History}.tsx`.
 - `src/app/(app)/activity/page.tsx`, `src/components/UndoButton.tsx`.
 - `src/app/(app)/settings/page.tsx`, `src/components/settings/{Grants,ApiKeys,Export,DeleteAccount}.tsx`.
-- `src/app/api/items/[id]/route.ts`, `src/lib/api/middleware.ts` (Origin check).
+- `src/app/api/items/[id]/route.ts`, `src/lib/api/middleware.ts` (Origin check), `src/app/api/auth/delete-account/route.ts`.
 - Deletions above; `docs/ARCHITECTURE.md` web routes table.
 
 ## Order of work
