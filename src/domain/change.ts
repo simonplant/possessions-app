@@ -1,6 +1,15 @@
 import { and, eq, getTableColumns, inArray, isNull } from 'drizzle-orm';
 import { db } from '@/db/client';
-import { areas, changeRows, changes, containers, itemFiles, items, locations } from '@/db/schema';
+import {
+  areas,
+  captures,
+  changeRows,
+  changes,
+  containers,
+  itemFiles,
+  items,
+  locations,
+} from '@/db/schema';
 import type { ChangeEntity } from '@/db/schema/changes';
 import { now } from '@/lib/clock';
 import type { Actor } from './types';
@@ -15,6 +24,7 @@ export const TABLES = {
   container: containers,
   item: items,
   file: itemFiles,
+  capture: captures,
 } as const;
 
 /** Columns every inventory table shares. */
@@ -25,8 +35,8 @@ export type Row = Record<string, unknown> & {
   lastChangeId: string | null;
 };
 
-// The five tables share id, userId, deletedAt, lastChangeId and updatedAt; the writer only touches
-// those by name, and passes every other column through as data. One structural view serves all five.
+// The tables share id, userId, deletedAt, lastChangeId and updatedAt; the writer only touches those
+// by name, and passes every other column through as data. One structural view serves them all.
 const view = (e: ChangeEntity) => TABLES[e] as unknown as typeof items;
 
 type Snapshot = Record<string, unknown>;

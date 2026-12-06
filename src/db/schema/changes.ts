@@ -35,7 +35,7 @@ export const changes = pgTable(
   (t) => [index('changes_user_seq_idx').on(t.userId, t.seq.desc())]
 );
 
-export const CHANGE_ENTITIES = ['location', 'area', 'container', 'item', 'file'] as const;
+export const CHANGE_ENTITIES = ['location', 'area', 'container', 'item', 'file', 'capture'] as const;
 export type ChangeEntity = (typeof CHANGE_ENTITIES)[number];
 
 /** The rows a change wrote: whole-row snapshots before (null when created) and after. */
