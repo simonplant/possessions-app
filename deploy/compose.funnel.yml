@@ -1,0 +1,10 @@
+# Overlay for a host that Tailscale Funnel exposes: Funnel terminates TLS and forwards to 127.0.0.1:3080, so Caddy
+# stays off (profile) and the app listens on loopback only. DOMAIN is the Funnel host name (<host>.<tailnet>.ts.net).
+#   docker compose -f deploy/compose.yml -f deploy/compose.funnel.yml --env-file deploy/.env.production up -d --build
+#   tailscale funnel --bg 3080
+services:
+  app:
+    ports:
+      - '127.0.0.1:3080:3000'
+  caddy:
+    profiles: ['caddy']
