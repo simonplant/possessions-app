@@ -56,8 +56,6 @@
 
 :root {
   --radius: 0.625rem;
-  /* Font scaling - default is 1 (100%), modified by FontSizeContext */
-  --font-scale: 1;
   --background: oklch(0.995 0.002 60);
   --foreground: oklch(0.18 0.02 45);
   --card: oklch(1 0 0);
@@ -148,11 +146,6 @@
 @layer base {
   * {
     @apply border-border outline-ring/50;
-  }
-
-  /* A11-005: Apply font scaling using CSS custom property */
-  html {
-    font-size: calc(1rem * var(--font-scale, 1));
   }
 
   body {
@@ -454,57 +447,4 @@
   }
 }
 
-/* Manual reduced motion override via data attribute */
-[data-reduce-motion='true'] *,
-[data-reduce-motion='true'] *::before,
-[data-reduce-motion='true'] *::after {
-  animation-duration: 0.01ms !important;
-  animation-iteration-count: 1 !important;
-  transition-duration: 0.01ms !important;
-  scroll-behavior: auto !important;
-}
 
-[data-reduce-motion='true'] .animate-spin,
-[data-reduce-motion='true'] .animate-bounce,
-[data-reduce-motion='true'] .animate-ping {
-  animation: none !important;
-}
-
-[data-reduce-motion='true'] .animate-ping {
-  opacity: 0.75;
-}
-
-[data-reduce-motion='true'] .animate-pulse {
-  animation: reduced-motion-pulse 2s ease-in-out infinite !important;
-}
-
-[data-reduce-motion='true'] [data-state='open'],
-[data-reduce-motion='true'] [data-state='closed'] {
-  animation-duration: 0.01ms !important;
-}
-
-[data-reduce-motion='true'] .data-\[state\=open\]\:animate-in,
-[data-reduce-motion='true'] .data-\[state\=closed\]\:animate-out {
-  animation: none !important;
-}
-
-[data-reduce-motion='true'] .transition,
-[data-reduce-motion='true'] .transition-all,
-[data-reduce-motion='true'] .transition-colors,
-[data-reduce-motion='true'] .transition-opacity,
-[data-reduce-motion='true'] .transition-shadow,
-[data-reduce-motion='true'] .transition-transform {
-  transition-duration: 50ms !important;
-}
-
-/* A11-005: Font Size Scaling - Ensure minimum touch targets at all sizes */
-/* Using fixed px for min dimensions ensures 44px minimum regardless of font scale */
-[data-font-size] button,
-[data-font-size] [role='button'],
-[data-font-size] a,
-[data-font-size] input,
-[data-font-size] select,
-[data-font-size] textarea {
-  min-height: 44px;
-  min-width: 44px;
-}

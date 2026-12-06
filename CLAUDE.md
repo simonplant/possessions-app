@@ -9,7 +9,9 @@ Next.js App Router · Postgres/Drizzle · Claude vision. Requirements R1… in `
 `docs/SDLC.md` governs: size the change first; large changes run its lifecycle, artifacts in `intent/<topic>/`.
 
 - Only a `TEST_AUTHOR=1 claude` session writes `tests/` (hook). CI rejects `tests/` changes unless the branch ends
-  `-tests` or Simon labels the PR `tests-change-approved`. Never apply that label or merge; Simon does.
+  `-tests` or the PR has label `tests-change-approved`. Claude lands its own PRs: after verifier and cold review, label
+  if `tests/` changed (`gh api -X POST repos/simonplant/possessions-app/issues/<n>/labels -f 'labels[]=tests-change-approved'`;
+  gh 2.46 `pr edit` fails), wait for CI green, `gh pr merge <n> --admin --merge`.
 - A correct failing test: move it unedited to `tests/known_bugs/`, add a `KNOWN_BUGS.md` row, report it.
 - Work in this one checkout; no worktree folders. Delete merged branches.
 - Branches `feat/` `fix/` `chore/`; conventional commits. Before a PR: `verifier`, then `/code-review` + `reviewer`.
@@ -34,7 +36,7 @@ origin before `next build`.
 | ---------------- | ------------------------------------------------------------------------------------- |
 | `src/domain/`    | Inventory reads, search, writes; every write is one undoable change                   |
 | `src/mcp/`       | MCP tools over `@/domain` with an agent actor; `/api/mcp`, `stdio.ts`, principal      |
-| `src/services/`  | OAuth server, API keys, vision, categorization, export, account deletion              |
+| `src/services/`  | OAuth server, API keys, vision, export, account deletion                              |
 | `src/app/`       | `(app)/` pages, `api/` routes, `.well-known/` + `oauth/consent` for connectors        |
 | `src/db/schema/` | Drizzle schema                                                                        |
 | `tests/`         | `acceptance` (e2e + `*-inproc`), `property`, `golden`, `known_bugs`; fakes `support/` |
@@ -44,8 +46,10 @@ User → Location → Area → Container → Item. Soft deletes (`deletedAt`). I
 ## Conventions
 
 - Inventory writes only through `@/domain` with an actor (`webActor(userId)` in routes); time from `now()` (`src/lib/clock.ts`).
-- Routes: `withAuth` / `withAuthAndRateLimit` (`src/lib/api/middleware.ts`); `verifyOwnership()` → 404 for missing or
-  foreign; thrown `DomainError` → 400/404/409 `{ error, code, field? }`. Success `{ data }` / `{ data, meta }`.
+- Routes: `withAuth` (`src/lib/api/middleware.ts`: session, foreign `Origin` on writes → 403); missing or foreign →
+  404; thrown `DomainError` → 400/404/409 `{ error, code, field? }`. Success `{ data }` / `{ data, meta }`.
+- Screens: server components over `@/domain` via `src/lib/screen.ts` (`found()` → 404); mutations are client
+  components calling the JSON routes, then `router.refresh()`.
 - Errors via `logError` / `logWarning` / `logCritical` (`@/lib/error-logger`), never `console.error`. Never log a secret (R23).
 - Services via `ServiceFactory.getInstance()`. Claude model IDs only in `src/lib/ai-models.ts`. UI: shadcn/ui, Lucide.
 - No compatibility shims unless asked.

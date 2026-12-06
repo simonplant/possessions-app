@@ -28,8 +28,6 @@ const eslintConfig = defineConfig([
           caughtErrorsIgnorePattern: '^_',
         },
       ],
-      // Fetch-on-mount effects (54 sites) predate this rule; visible, not blocking
-      'react-hooks/set-state-in-effect': 'warn',
     },
   },
 ]);

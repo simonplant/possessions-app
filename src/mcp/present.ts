@@ -49,13 +49,15 @@ const APP_URL_VAR = ['NEXT', 'PUBLIC', 'APP', 'URL'].join('_');
 export const appUrl = () =>
   (process.env[APP_URL_VAR] || 'http://localhost:3000').replace(/\/+$/, '');
 
-/** R15: the canonical web page of an item or place. */
-export function placeWebUrl(p: { id: string; kind: Place['kind']; parentId: string | null }) {
-  if (p.kind === 'location') return `${appUrl()}/locations/${p.id}`;
-  if (p.kind === 'area') return `${appUrl()}/locations/${p.parentId}/areas/${p.id}`;
-  return `${appUrl()}/containers/${p.id}`;
+/** R15: the canonical web path of an item or place. */
+export function placePath(p: { id: string; kind: Place['kind']; parentId: string | null }) {
+  if (p.kind === 'location') return `/locations/${p.id}`;
+  if (p.kind === 'area') return `/locations/${p.parentId}/areas/${p.id}`;
+  return `/containers/${p.id}`;
 }
-export const itemWebUrl = (id: string) => `${appUrl()}/items/${id}`;
+export const itemPath = (id: string) => `/items/${id}`;
+export const placeWebUrl = (p: Parameters<typeof placePath>[0]) => `${appUrl()}${placePath(p)}`;
+export const itemWebUrl = (id: string) => `${appUrl()}${itemPath(id)}`;
 
 // ---------------------------------------------------------------------------------------------
 // Output schemas

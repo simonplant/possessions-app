@@ -1,4 +1,18 @@
-import { and, asc, desc, eq, exists, gte, inArray, isNull, lt, sql, type SQL } from 'drizzle-orm';
+import {
+  and,
+  asc,
+  desc,
+  eq,
+  exists,
+  gte,
+  inArray,
+  isNotNull,
+  isNull,
+  lt,
+  or,
+  sql,
+  type SQL,
+} from 'drizzle-orm';
 import { db } from '@/db/client';
 import { changeRows, changes, itemFiles, items } from '@/db/schema';
 import type { Item as ItemRow } from '@/db/schema/items';
@@ -36,6 +50,29 @@ export async function getItem(
       .orderBy(asc(itemFiles.createdAt), asc(itemFiles.id)),
   ]);
   return { ...toItem(row, idx), files: files.map(toItemFile) };
+}
+
+/** Each item's oldest live photo with a thumbnail, as its thumbnail URL; items without one are absent. */
+export async function coverPhotos(userId: string, itemIds: string[]): Promise<Map<string, string>> {
+  if (!itemIds.length) return new Map();
+  const rows = await db
+    .select()
+    .from(itemFiles)
+    .where(
+      and(
+        eq(itemFiles.userId, userId),
+        inArray(itemFiles.itemId, itemIds),
+        eq(itemFiles.kind, 'photo'),
+        isNull(itemFiles.deletedAt),
+        isNotNull(itemFiles.thumbnailKey)
+      )
+    )
+    .orderBy(asc(itemFiles.createdAt), asc(itemFiles.id));
+  const out = new Map<string, string>();
+  for (const r of rows) {
+    if (!out.has(r.itemId)) out.set(r.itemId, toItemFile(r).thumbnailUrl as string);
+  }
+  return out;
 }
 
 const liveItems = (userId: string) => and(eq(items.userId, userId), isNull(items.deletedAt));
@@ -188,7 +225,25 @@ export async function getHistory(
     );
   if (input.itemId !== undefined) {
     const item = await liveItem(userId, input.itemId);
-    where.push(touching(['item'], item.id));
+    where.push(
+      or(
+        touching(['item'], item.id),
+        // Files attached to this item write `file` rows keyed by the file's id.
+        exists(
+          db
+            .select({ one: sql`1` })
+            .from(changeRows)
+            .innerJoin(itemFiles, eq(itemFiles.id, changeRows.entityId))
+            .where(
+              and(
+                eq(changeRows.changeId, changes.id),
+                eq(changeRows.entity, 'file'),
+                eq(itemFiles.itemId, item.id)
+              )
+            )
+        )
+      ) as SQL
+    );
   }
   if (input.placeId !== undefined) {
     const place = await findPlace(db, userId, input.placeId, 'placeId');

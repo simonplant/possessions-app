@@ -46,12 +46,14 @@ C4Container
 
 | Path                  | Contents                                                                                               |
 | --------------------- | ------------------------------------------------------------------------------------------------------ |
-| `src/app/(app)/`      | Authenticated UI pages                                                                                 |
+| `src/app/(app)/`      | Screens (R13): server components over `src/domain` and services; mutations call the JSON routes       |
+| `src/components/`     | `Nav`, `inventory/`, `item/`, `settings/`, `UndoButton`; shadcn/ui in `ui/`                            |
 | `src/app/api/`        | API routes; inventory routes are thin adapters over `src/domain` with the web actor                    |
 | `src/domain/`         | Inventory reads, search and writes; the only code that writes inventory tables                         |
-| `src/services/`       | Vision, categorization, export, account deletion, API keys, OAuth (`ServiceFactory`)                   |
+| `src/services/`       | Vision, export, account deletion, API keys, OAuth (`ServiceFactory`)                                   |
 | `src/db/`             | `client.ts` (postgres-js, `prepare: false`), `schema/`, `migrations/`                                  |
-| `src/lib/api/`        | `withAuth`, `withAuthAndRateLimit`, ownership checks, `ApiError`, `DomainError` → HTTP mapping         |
+| `src/lib/api/`        | `withAuth` (session, Origin check), `ApiError`, `DomainError` → HTTP mapping                           |
+| `src/lib/screen.ts`   | Screen helpers: session user, `NOT_FOUND` → 404, refused cursor → message                              |
 | `src/lib/storage/`    | `local` (default `data/uploads`, outside `public/`) or `gcs`                                           |
 | `src/mcp/`            | MCP server: seventeen tools over `src/domain`, auth, scopes, presenter (`MCP_INTEGRATION.md`)          |
 | `src/services/oauth/` | Authorization server: metadata, DCR and CIMD clients, authorize and consent, tokens, revocation        |
@@ -60,7 +62,7 @@ C4Container
 ## Request path
 
 1. `src/proxy.ts` redirects unauthenticated page requests to sign-in (keeping the query in `callbackUrl`) and applies a coarse in-memory rate limit: `/api/oauth/*` per IP (`RATE_LIMIT_OAUTH_LIMIT`, default 60/min), other API routes per user; not `/api/mcp`, which counts per principal in Postgres. `/.well-known/*` is public. It sets the consent page's CSP, whose `form-action` names the pending request's redirect origin; `next.config.ts` sends the global CSP everywhere else.
-2. Route handlers wrap in `withAuth(handler)` or `withAuthAndRateLimit(config, handler)` (`src/lib/rate-limit.ts`, in-memory, single process). A thrown `DomainError` becomes 400 `INVALID_INPUT`, 404 `NOT_FOUND` or 409 `CONFLICT` with `{ error, code, field? }`.
+2. Cookie-authenticated route handlers wrap in `withAuth(handler)`: a `POST`, `PUT`, `PATCH` or `DELETE` whose `Origin` is present and not `APP_URL`'s gets 403 `{ error, code: 'FORBIDDEN' }` (R13); no session gets 401. A thrown `DomainError` becomes 400 `INVALID_INPUT`, 404 `NOT_FOUND` or 409 `CONFLICT` with `{ error, code, field? }`. Auth.js, `/api/mcp` and the OAuth protocol endpoints do not use `withAuth`.
 3. Handlers return the standard envelope:
 
 ```typescript
@@ -72,26 +74,32 @@ C4Container
 
 ## Web routes
 
-The web app's JSON routes; agents use MCP instead. Writes return `{ data, meta: { changeId } }`.
+Screens (R13), each a server component reading `src/domain` and services with the session's user; a missing,
+deleted or foreign ID is 404:
 
-| Route                                      | Body or query                                                                 | Returns                                                         |
-| ------------------------------------------ | ----------------------------------------------------------------------------- | --------------------------------------------------------------- |
-| `POST /api/locations`                      | `{ name, description?, address? }`                                            | 201 `Place`                                                     |
-| `POST /api/locations/[id]/areas`           | `{ name, description? }`                                                      | 201 `Place`                                                     |
-| `POST /api/containers`                     | `{ name, areaId, description?, label? }`                                      | 201 `Place`                                                     |
-| `POST /api/items`                          | `NewItem` (`name`, `placeId?`, `state?`, item fields)                         | 201 `Item`                                                      |
-| `GET` / `PATCH` / `DELETE /api/items/[id]` | `ItemFields` on `PATCH`                                                       | `Item`                                                          |
-| `GET /api/items/[id]/documents`            |                                                                               | `ItemFile[]`                                                    |
-| `POST /api/items/[id]/documents`           | multipart `file`, `kind`                                                      | 201 `ItemFile`; 413 over 10 MB                                  |
-| `GET /api/files/[id]`                      |                                                                               | the bytes, owner only                                           |
-| `POST /api/items/bulk`                     | `{ action: delete\|updateState\|moveToArea\|assignCategory, itemIds, data? }` | `{ deleted\|updated, changeIds }`                               |
-| `GET /api/changes`                         | `itemId?`, `placeId?`, `since?`, `cursor?`, `limit?`                          | `Change[]`, `meta.nextCursor`                                   |
-| `POST /api/changes/[id]/undo`              |                                                                               | `{ changeId }`                                                  |
-| `POST /api/api-keys`                       | `{ name, scope?: read\|write\|read_write, expiresInDays?: 1–365 }`            | 201 `{ id, key, scope, expiresAt }`                             |
-| `GET /api/api-keys`                        |                                                                               | `{ id, name, scope, isActive }[]`                               |
-| `DELETE /api/api-keys/[id]`                |                                                                               | `{ deleted: true }` (revokes)                                   |
-| `GET /api/oauth/grants`                    |                                                                               | `{ id, clientId, clientName, clientKind, scopes, createdAt }[]` |
-| `DELETE /api/oauth/grants/[id]`            |                                                                               | `{ success: true }` (revokes)                                   |
+| URL                                                              | Screen                                                       |
+| ---------------------------------------------------------------- | ------------------------------------------------------------ |
+| `/`                                                              | Inventory: places tree, 60 most recent items, `?q=` search   |
+| `/locations/[id]`, `/locations/[id]/areas/[areaId]`, `/containers/[id]` | A place: breadcrumb, child places, its items; `?q=` scoped |
+| `/items/[id]`                                                    | Item: photos, details, documents, history; light edits, undo |
+| `/activity`                                                      | Every change, 50 per page (`?cursor=`); undo                 |
+| `/settings`                                                      | OAuth grants, API keys, export, delete account               |
+
+The web app's JSON routes; agents create and move through MCP. Writes return `{ data, meta: { changeId } }`.
+
+| Route                                      | Body or query                                                      | Returns                                                         |
+| ------------------------------------------ | ------------------------------------------------------------------ | --------------------------------------------------------------- |
+| `GET` / `PATCH` / `DELETE /api/items/[id]` | `PATCH`: exactly `name`, `category`, `description`, `value`        | `Item`                                                          |
+| `GET /api/files/[id]`                      | `thumbnail=1?`                                                     | the bytes, owner only                                           |
+| `GET /api/changes`                         | `itemId?`, `placeId?`, `since?`, `cursor?`, `limit?`               | `Change[]`, `meta.nextCursor`                                   |
+| `POST /api/changes/[id]/undo`              |                                                                    | `{ changeId }`                                                  |
+| `GET /api/export`, `GET /api/export/estimate` | `format=json\|csv`, `scope?`, `locationId?`, `category?`, dates | the file; its size estimate                                     |
+| `POST /api/api-keys`                       | `{ name, scope?: read\|write\|read_write, expiresInDays?: 1–365 }` | 201 `{ id, key, scope, expiresAt }`                             |
+| `GET /api/api-keys`                        |                                                                    | `{ id, name, scope, isActive }[]`                               |
+| `DELETE /api/api-keys/[id]`                |                                                                    | `{ deleted: true }` (revokes)                                   |
+| `GET /api/oauth/grants`                    |                                                                    | `{ id, clientId, clientName, clientKind, scopes, createdAt }[]` |
+| `DELETE /api/oauth/grants/[id]`            |                                                                    | `{ success: true }` (revokes)                                   |
+| `POST /api/auth/delete-account`            | `{ confirmation: 'DELETE', password? }` (no password if OAuth-only) | deletes the account and all data; expires the session cookie   |
 
 Types are `src/domain/types.ts`.
 

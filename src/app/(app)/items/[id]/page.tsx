@@ -1,172 +1,165 @@
-import { auth } from '@/lib/auth/config';
-import { notFound } from 'next/navigation';
 import Link from 'next/link';
-import { getItem } from '@/domain';
-import { DomainError } from '@/domain/errors';
-import { DeleteItemButton } from './DeleteItemButton';
-import { ItemActions } from './ItemActions';
-import { DocumentsSection } from './DocumentsSection';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { ArrowLeft, MapPin, Edit, UserCircle } from 'lucide-react';
+import { FileText } from 'lucide-react';
+import { getHistory, getItem, getPlace } from '@/domain';
+import { cleanText, NAME_MAX, placePath, presentItem } from '@/mcp/present';
+import { found, paged, param, screenUserId, formatDate, type SearchParams } from '@/lib/screen';
+import { History } from '@/components/item/History';
+import { ItemEditForm } from '@/components/item/ItemEditForm';
+import { Pager } from '@/components/inventory/Pager';
 
-const STATE_STYLE: Record<string, string> = {
-  SOLD: 'bg-green-100 text-green-800',
-  DONATED: 'bg-pink-100 text-pink-800',
-  DISPOSED: 'bg-muted text-foreground',
-  LOANED: 'bg-amber-100 text-amber-800',
-};
+const STATE_LABEL = {
+  ACTIVE: 'Active',
+  LOANED: 'Loaned',
+  SOLD: 'Sold',
+  DONATED: 'Donated',
+  DISPOSED: 'Disposed',
+  UNKNOWN: 'Unknown',
+} as const;
 
-async function loadItem(userId: string, id: string) {
-  try {
-    return await getItem(userId, id);
-  } catch (error) {
-    if (error instanceof DomainError && error.code === 'NOT_FOUND') notFound();
-    throw error;
-  }
-}
+const DESCRIPTION_MAX = 10_000;
 
-export default async function ItemDetailPage({ params }: { params: Promise<{ id: string }> }) {
-  const session = await auth();
-  if (!session?.user?.id) return null;
-  const { id } = await params;
-  const item = await loadItem(session.user.id, id);
+const number = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 });
+
+/** R13 Item: photos, details, documents and history; light edits; undo per history row. */
+export default async function ItemPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: SearchParams;
+}) {
+  const userId = await screenUserId();
+  const [{ id }, sp] = await Promise.all([params, searchParams]);
+  const raw = await found(getItem(userId, id));
+  const item = presentItem(raw);
+  // The domain's limit, not the presenter's: an edit must start from the whole text.
+  const description = raw.description === null ? null : cleanText(raw.description, DESCRIPTION_MAX);
+  const cursor = param(sp.cursor);
+  const history = await paged(getHistory(userId, { itemId: item.id, ...(cursor && { cursor }) }));
+  const photos = raw.files.filter((f) => f.kind === 'photo');
+  const documents = raw.files.filter((f) => f.kind !== 'photo');
+  const placeHref = raw.placeId
+    ? placePath((await getPlace(userId, raw.placeId)).place)
+    : undefined;
+
+  const details: Array<[string, React.ReactNode]> = [
+    ['Category', item.category ?? '—'],
+    ['Value', item.value === null ? '—' : number.format(item.value)],
+    ['Quantity', item.quantity],
+    [
+      'State',
+      [
+        STATE_LABEL[item.state],
+        item.counterparty && ` · ${item.counterparty}`,
+        item.dueDate && ` · due ${formatDate(item.dueDate)}`,
+      ],
+    ],
+    [
+      'Place',
+      placeHref ? (
+        <Link href={placeHref} className="text-primary underline-offset-4 hover:underline">
+          {item.path}
+        </Link>
+      ) : (
+        item.path || 'No place'
+      ),
+    ],
+  ];
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6">
-      <Button variant="ghost" size="sm" asChild>
-        <Link href="/items" className="gap-2">
-          <ArrowLeft className="h-4 w-4" />
-          Back to items
-        </Link>
-      </Button>
+    <div className="space-y-8">
+      <div className="space-y-3">
+        <h1 className="text-2xl font-semibold break-words">{item.name}</h1>
+        {description && (
+          <p className="whitespace-pre-line text-muted-foreground break-words">{description}</p>
+        )}
+        <ItemEditForm
+          key={item.updatedAt}
+          itemId={item.id}
+          initial={{
+            name: item.name,
+            category: item.category ?? '',
+            description: description ?? '',
+            value: item.value === null ? '' : String(item.value),
+          }}
+        />
+      </div>
 
-      <Card>
-        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-4">
-          <div>
-            <div className="flex items-center gap-3 flex-wrap">
-              <CardTitle className="text-2xl">{item.name}</CardTitle>
-              {item.state === 'LOANED' && item.counterparty && (
-                <Badge variant="secondary" className={STATE_STYLE.LOANED}>
-                  <UserCircle className="h-3.5 w-3.5 mr-1" aria-hidden="true" />
-                  On loan to {item.counterparty}
-                </Badge>
-              )}
-            </div>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Added {new Date(item.createdAt).toLocaleDateString()}
-            </p>
-          </div>
-          <div className="flex items-center gap-2">
-            <Button variant="outline" size="sm" asChild>
-              <Link href={`/items/${item.id}/edit`}>
-                <Edit className="h-4 w-4 mr-2" />
-                Edit
-              </Link>
-            </Button>
-            <DeleteItemButton itemId={item.id} itemName={item.name} />
-          </div>
-        </CardHeader>
+      {photos.length > 0 && (
+        <section aria-labelledby="photos-heading" className="space-y-2">
+          <h2 id="photos-heading" className="text-lg font-medium">
+            Photos
+          </h2>
+          <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+            {photos.map((f, n) => (
+              <li key={f.id}>
+                <a
+                  href={f.url}
+                  className="block overflow-hidden rounded-md border outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                >
+                  <img
+                    src={f.thumbnailUrl ?? f.url}
+                    alt={`Photo ${n + 1} of ${photos.length}, full size`}
+                    loading="lazy"
+                    className="aspect-square size-full object-cover"
+                  />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
-        <CardContent>
-          <dl className="grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-2">
-            {item.description && (
-              <div className="sm:col-span-2">
-                <dt className="text-sm font-medium text-muted-foreground">Description</dt>
-                <dd className="mt-1 text-sm">{item.description}</dd>
-              </div>
-            )}
-            {item.category && (
-              <div>
-                <dt className="text-sm font-medium text-muted-foreground">Category</dt>
-                <dd className="mt-1 text-sm">{item.category}</dd>
-              </div>
-            )}
-            <div>
-              <dt className="text-sm font-medium text-muted-foreground">State</dt>
-              <dd className="mt-1">
-                <Badge variant="secondary" className={STATE_STYLE[item.state] ?? ''}>
-                  {item.state}
-                </Badge>
-              </dd>
+      <section aria-labelledby="details-heading" className="space-y-2">
+        <h2 id="details-heading" className="text-lg font-medium">
+          Details
+        </h2>
+        <dl className="grid grid-cols-[7rem_1fr] gap-x-4 gap-y-2 text-sm">
+          {details.map(([term, value]) => (
+            <div key={term} className="contents">
+              <dt className="text-muted-foreground">{term}</dt>
+              <dd className="break-words">{value}</dd>
             </div>
-            {(item.stateNote || (item.counterparty && item.state !== 'LOANED') || item.dueDate) && (
-              <div className="sm:col-span-2 bg-muted/50 rounded-lg p-4 text-sm space-y-1">
-                {item.counterparty && item.state !== 'LOANED' && (
-                  <p>
-                    <span className="font-medium">With:</span> {item.counterparty}
-                  </p>
-                )}
-                {item.dueDate && (
-                  <p>
-                    <span className="font-medium">Due:</span> {item.dueDate}
-                  </p>
-                )}
-                {item.stateNote && (
-                  <p>
-                    <span className="font-medium">Note:</span> {item.stateNote}
-                  </p>
-                )}
-              </div>
-            )}
-            <div>
-              <dt className="text-sm font-medium text-muted-foreground">Quantity</dt>
-              <dd className="mt-1 text-sm">{item.quantity}</dd>
-            </div>
-            {item.value !== null && (
-              <div>
-                <dt className="text-sm font-medium text-muted-foreground">Value</dt>
-                <dd className="mt-1 text-sm">${item.value.toLocaleString()}</dd>
-              </div>
-            )}
-            {item.purchaseDate && (
-              <div>
-                <dt className="text-sm font-medium text-muted-foreground">Purchased</dt>
-                <dd className="mt-1 text-sm">{item.purchaseDate}</dd>
-              </div>
-            )}
-            {item.path && (
-              <div className="sm:col-span-2">
-                <dt className="text-sm font-medium text-muted-foreground">Location</dt>
-                <dd className="mt-1 text-sm flex items-center gap-2">
-                  <MapPin className="h-4 w-4 text-muted-foreground" />
-                  {item.path}
-                </dd>
-              </div>
-            )}
-            {item.notes && (
-              <div className="sm:col-span-2">
-                <dt className="text-sm font-medium text-muted-foreground">Notes</dt>
-                <dd className="mt-1 text-sm whitespace-pre-wrap">{item.notes}</dd>
-              </div>
-            )}
-          </dl>
-        </CardContent>
+          ))}
+        </dl>
+      </section>
 
-        <div className="px-6 py-4 bg-muted/50 border-t">
-          <dl className="grid grid-cols-1 gap-x-4 gap-y-2 sm:grid-cols-2 text-xs text-muted-foreground">
-            <div>
-              <dt className="inline">Created: </dt>
-              <dd className="inline">{new Date(item.createdAt).toLocaleString()}</dd>
-            </div>
-            <div>
-              <dt className="inline">Updated: </dt>
-              <dd className="inline">{new Date(item.updatedAt).toLocaleString()}</dd>
-            </div>
-          </dl>
-        </div>
-      </Card>
+      {documents.length > 0 && (
+        <section aria-labelledby="documents-heading" className="space-y-2">
+          <h2 id="documents-heading" className="text-lg font-medium">
+            Documents
+          </h2>
+          <ul className="space-y-1">
+            {documents.map((f) => (
+              <li key={f.id}>
+                <a
+                  href={f.url}
+                  className="inline-flex min-h-10 items-center gap-2 text-sm text-primary underline-offset-4 hover:underline"
+                >
+                  <FileText className="size-4" aria-hidden="true" />
+                  {f.filename ? cleanText(f.filename, NAME_MAX) : `${f.kind} (${f.mimeType})`}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
-      <ItemActions
-        itemId={item.id}
-        itemName={item.name}
-        itemState={item.state}
-        counterparty={item.counterparty}
-        placeId={item.placeId}
-      />
-
-      <DocumentsSection itemId={item.id} initialFiles={item.files} />
+      <section aria-labelledby="history-heading" className="space-y-2">
+        <h2 id="history-heading" className="text-lg font-medium">
+          History
+        </h2>
+        {'error' in history ? (
+          <p role="alert" className="text-sm">
+            {history.error}
+          </p>
+        ) : (
+          <>
+            <History changes={history.data.changes} />
+            <Pager path={`/items/${item.id}`} nextCursor={history.data.nextCursor} />
+          </>
+        )}
+      </section>
     </div>
   );
 }

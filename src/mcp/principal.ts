@@ -40,6 +40,7 @@ export function principalFromToken(token: string): Promise<Principal | null> {
 export async function principalFromApiKey(token: string): Promise<Principal | null> {
   const r = await ServiceFactory.getInstance().getApiKeyService().validateKey(token);
   if (!r.valid || !r.userId || !r.scope || !r.keyId) return null;
+  await ServiceFactory.getInstance().getApiKeyService().recordUsage(r.keyId);
   return {
     userId: r.userId,
     principalId: `key:${r.keyId}`,

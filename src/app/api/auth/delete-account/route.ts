@@ -1,100 +1,59 @@
-/**
- * DELETE /api/auth/delete-account
- *
- * K4-001: Account deletion - Delete all data
- *
- * Permanently deletes user account and all associated data.
- * Requires password confirmation for credentials-based accounts.
- */
-
 import { NextResponse } from 'next/server';
 import { withAuth, parseJsonBody, ApiError } from '@/lib/api/middleware';
 import { ServiceFactory } from '@/lib/service-factory';
 import { logError, logWarning } from '@/lib/error-logger';
 
-interface DeleteAccountRequest {
-  password?: string;
-}
+/** Auth.js session cookies, chunked or not, with and without the secure prefix. */
+const SESSION_COOKIE = /^(__Secure-)?authjs\.session-token(\.\d+)?$/;
 
 /**
- * DELETE /api/auth/delete-account
- * Permanently deletes user account and all data
+ * POST /api/auth/delete-account `{ confirmation: 'DELETE', password }` (password omitted for
+ * OAuth-only accounts): deletes the account and all its data, then ends the session.
  */
-export const DELETE = withAuth(async (request, { userId, session }) => {
-  const factory = ServiceFactory.getInstance();
-  const deletionService = factory.getAccountDeletionService();
+export const POST = withAuth(async (request, { userId }) => {
+  const parsed = await parseJsonBody<{ confirmation?: unknown; password?: unknown }>(request);
+  if (!parsed.success) return parsed.response;
+  const { confirmation, password } = parsed.data ?? {};
+  if (confirmation !== 'DELETE') return ApiError.badRequest('Type DELETE to confirm');
 
-  try {
-    // Parse request body for password
-    const parsed = await parseJsonBody<DeleteAccountRequest>(request);
-    const password = parsed.success ? parsed.data.password : undefined;
-
-    // Check if user is OAuth-only or credentials-based
-    const isOAuth = await deletionService.isOAuthUser(userId);
-
-    // For credentials-based accounts, password is required
-    if (!isOAuth) {
-      if (!password) {
-        return ApiError.badRequest('Password is required to delete account');
-      }
-
-      // Verify password
-      const verification = await deletionService.verifyPassword(userId, password);
-      if (!verification.success) {
-        return NextResponse.json(
-          { error: verification.error || 'Invalid password' },
-          { status: 401 }
-        );
-      }
+  const deletion = ServiceFactory.getInstance().getAccountDeletionService();
+  if (!(await deletion.isOAuthUser(userId))) {
+    if (typeof password !== 'string' || !password) {
+      return ApiError.badRequest('Password is required to delete account');
     }
-
-    // Log the deletion action with actor and timestamp
-    logWarning('Account deletion initiated', {
-      userId,
-      userAction: 'deleteAccount',
-      route: '/api/auth/delete-account',
-      metadata: { actor: session.user?.email || userId },
-    });
-
-    // Delete all user data
-    const result = await deletionService.deleteAllUserData(userId);
-
-    if (!result.success) {
-      logError(new Error(result.error || 'Account deletion failed'), {
-        userId,
-        userAction: 'deleteAccount',
-        route: '/api/auth/delete-account',
-        environment: 'server',
-      });
-
-      return ApiError.internal('Failed to delete account. Please try again or contact support.');
+    const verification = await deletion.verifyPassword(userId, password);
+    if (!verification.success) {
+      return NextResponse.json({ error: verification.error || 'Invalid password' }, { status: 401 });
     }
+  }
 
-    // Log successful deletion
-    logWarning('Account deleted successfully', {
-      userId,
-      userAction: 'deleteAccount',
-      route: '/api/auth/delete-account',
-      metadata: {
-        actor: session.user?.email || userId,
-        deletedAt: result.deletedAt.toISOString(),
-        tablesCleared: result.tablesCleared,
-      },
-    });
-
-    return NextResponse.json({
-      success: true,
-      message: 'Account deleted successfully',
-      deletedAt: result.deletedAt.toISOString(),
-    });
-  } catch (error) {
-    logError(error, {
+  logWarning('Account deletion initiated', {
+    userId,
+    userAction: 'deleteAccount',
+    route: '/api/auth/delete-account',
+  });
+  const result = await deletion.deleteAllUserData(userId);
+  if (!result.success) {
+    logError(new Error(result.error || 'Account deletion failed'), {
       userId,
       userAction: 'deleteAccount',
       route: '/api/auth/delete-account',
       environment: 'server',
     });
-
-    return ApiError.internal('An error occurred while deleting your account');
+    return ApiError.internal('Failed to delete account. Please try again or contact support.');
   }
+
+  const response = NextResponse.json({ data: { deletedAt: result.deletedAt.toISOString() } });
+  for (const { name } of request.cookies.getAll()) {
+    if (SESSION_COOKIE.test(name)) {
+      response.cookies.set(name, '', {
+        path: '/',
+        maxAge: 0,
+        httpOnly: true,
+        sameSite: 'lax',
+        secure: name.startsWith('__Secure-'),
+      });
+    }
+  }
+  return response;
 });

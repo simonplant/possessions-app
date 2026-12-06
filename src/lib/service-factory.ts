@@ -1,6 +1,5 @@
 import { db, Database } from '@/db/client';
 import { VisionService } from '@/services/vision';
-import { CategorizationService } from '@/services/categorization';
 import { ExportService } from '@/services/export';
 import { AccountDeletionService } from '@/services/account-deletion';
 import { ApiKeyService } from '@/services/api-key';
@@ -32,10 +31,6 @@ export class ServiceFactory {
       throw new Error('ANTHROPIC_API_KEY is not set');
     }
     return new VisionService(apiKey);
-  }
-
-  getCategorizationService(): CategorizationService {
-    return new CategorizationService(this.database);
   }
 
   getExportService(): ExportService {

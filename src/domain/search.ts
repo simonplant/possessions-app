@@ -137,29 +137,6 @@ export function rankItems<T extends Rankable>(
   return out.sort((a, b) => b.matchScore - a.matchScore);
 }
 
-/** Up to four alternative queries for a search that found nothing: synonyms, then similar names. */
-export function suggestionsFor(query: string, names: string[]): string[] {
-  const lq = query.toLowerCase().trim();
-  const out: string[] = [];
-  for (const term of lq.split(/\s+/).filter(Boolean)) {
-    out.push(
-      ...synonymsFor(term)
-        .filter((s) => s !== term)
-        .slice(0, 2)
-    );
-  }
-  const fuse = new Fuse(
-    names.map((name) => ({ name })),
-    { keys: ['name'], threshold: 0.6, includeScore: true }
-  );
-  for (const r of fuse.search(query).slice(0, 3)) {
-    if (r.item.name.toLowerCase() !== lq && !out.includes(r.item.name.toLowerCase())) {
-      out.push(r.item.name);
-    }
-  }
-  return [...new Set(out)].slice(0, 4);
-}
-
 const liveRows = (userId: string) =>
   db
     .select()
@@ -250,62 +227,3 @@ export async function searchItems(
     : { items: page };
 }
 
-export type WebSearchOptions = {
-  limit: number;
-  includeState?: string[];
-  fuzzyThreshold?: number;
-  filters?: {
-    locationId?: string;
-    areaId?: string;
-    containerId?: string;
-    category?: string;
-    minValue?: number;
-    maxValue?: number;
-  };
-};
-
-/**
- * The web search (/api/search): items with how each matched. Without `includeState`, items in a
- * terminal state are left out; an empty query returns the most recently updated items.
- */
-export async function webSearch(
-  userId: string,
-  query: string,
-  opts: WebSearchOptions
-): Promise<Array<Item & { matchType: MatchType; matchScore: number; matchedField: string }>> {
-  const f = opts.filters ?? {};
-  const states = opts.includeState?.length ? new Set(opts.includeState) : undefined;
-  const value = (r: ItemRow) => (r.value ? Number(r.value) : 0);
-  const [idx, rows] = await Promise.all([PlaceIndex.load(db, userId), liveRows(userId)]);
-  const filtered = rows
-    .filter((r) => (states ? states.has(r.state) : !TERMINAL.has(r.state)))
-    .filter((r) => !f.locationId || r.currentLocationId === f.locationId)
-    .filter((r) => !f.areaId || r.currentAreaId === f.areaId)
-    .filter((r) => !f.containerId || r.currentContainerId === f.containerId)
-    .filter((r) => !f.category || (r.category ?? '').toLowerCase() === f.category.toLowerCase())
-    .filter((r) => f.minValue === undefined || value(r) >= f.minValue)
-    .filter((r) => f.maxValue === undefined || value(r) <= f.maxValue)
-    .sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime());
-  const ranked: Ranked<ItemRow>[] = query.trim()
-    ? rankItems(filtered, query, opts.fuzzyThreshold)
-    : filtered.map((row) => ({ row, matchType: 'exact', matchScore: 100, matchedField: 'recent' }));
-  return ranked.slice(0, opts.limit).map(({ row, matchType, matchScore, matchedField }) => ({
-    ...toItem(row, idx),
-    matchType,
-    matchScore,
-    matchedField,
-  }));
-}
-
-/** Suggestions for a query that found nothing, from synonyms and the user's item names. */
-export async function webSuggestions(userId: string, query: string): Promise<string[]> {
-  const names = await db
-    .select({ name: items.name })
-    .from(items)
-    .where(and(eq(items.userId, userId), isNull(items.deletedAt)))
-    .limit(100);
-  return suggestionsFor(
-    query,
-    names.map((n) => n.name)
-  );
-}

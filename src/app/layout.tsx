@@ -1,9 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { Geist, Geist_Mono, DM_Serif_Display } from 'next/font/google';
 import './globals.css';
-import { ReducedMotionProvider } from '@/contexts/ReducedMotionContext';
-import { UserPreferencesProvider } from '@/contexts/UserPreferencesContext';
-import { FontSizeProvider } from '@/contexts/FontSizeContext';
 
 const geistSans = Geist({
   variable: '--font-geist-sans',
@@ -23,8 +20,8 @@ const dmSerifDisplay = DM_Serif_Display({
 });
 
 export const metadata: Metadata = {
-  title: 'Possessions - Inventory Management',
-  description: 'Manage your personal possessions with AI-powered inventory tracking',
+  title: { default: 'Possessions', template: '%s · Possessions' },
+  description: 'Your inventory, read and managed by your AI assistant over MCP',
   manifest: '/manifest.json',
   appleWebApp: {
     capable: true,
@@ -37,11 +34,9 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#b86b3a',  // Warm amber to match brand primary
+  themeColor: '#b86b3a', // Warm amber to match brand primary
   width: 'device-width',
   initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
 };
 
 export default function RootLayout({
@@ -54,14 +49,10 @@ export default function RootLayout({
       <head>
         <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
       </head>
-      <body className={`${geistSans.variable} ${geistMono.variable} ${dmSerifDisplay.variable} antialiased`}>
-        <ReducedMotionProvider>
-          <FontSizeProvider>
-            <UserPreferencesProvider>
-              {children}
-            </UserPreferencesProvider>
-          </FontSizeProvider>
-        </ReducedMotionProvider>
+      <body
+        className={`${geistSans.variable} ${geistMono.variable} ${dmSerifDisplay.variable} antialiased`}
+      >
+        {children}
       </body>
     </html>
   );
