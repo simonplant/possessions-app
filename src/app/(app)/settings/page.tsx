@@ -6,7 +6,17 @@ import { ApiKeys } from '@/components/settings/ApiKeys';
 import { Export } from '@/components/settings/Export';
 import { DeleteAccount } from '@/components/settings/DeleteAccount';
 
-function Section({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
+export const metadata = { title: 'Settings' };
+
+function Section({
+  id,
+  title,
+  children,
+}: {
+  id: string;
+  title: string;
+  children: React.ReactNode;
+}) {
   return (
     <section aria-labelledby={id} className="space-y-3">
       <h2 id={id} className="text-lg font-medium">

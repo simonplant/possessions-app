@@ -6,6 +6,8 @@ import { PlaceTree } from '@/components/inventory/PlaceTree';
 import { SearchBox } from '@/components/inventory/SearchBox';
 import { SearchResults } from '@/components/inventory/SearchResults';
 
+export const metadata = { title: 'Inventory' };
+
 /** R13 Inventory: places tree, the most recent items as a photo grid, search with `?q=`. */
 export default async function InventoryPage({ searchParams }: { searchParams: SearchParams }) {
   const userId = await screenUserId();
