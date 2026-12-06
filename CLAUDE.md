@@ -42,6 +42,7 @@ origin before `next build`.
 | `src/app/`       | `(app)/` pages, `(public)/` docs and policies, `api/` routes, `.well-known/` + `oauth/consent` |
 | `src/db/schema/` | Drizzle schema                                                                                 |
 | `evals/`         | Agent evals (real tasks, state-graded); results in `docs/EVALS.md`                             |
+| `deploy/`        | Production stack: compose (Postgres, migrate, app, Caddy TLS); `deploy/README.md`              |
 | `tests/`         | `acceptance` (e2e + `*-inproc`), `property`, `golden`, `known_bugs`; fakes `support/`          |
 
 User → Location → Area → Container → Item. Soft deletes (`deletedAt`). Item states `ACTIVE LOANED SOLD DONATED DISPOSED UNKNOWN`.

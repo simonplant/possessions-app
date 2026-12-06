@@ -292,17 +292,17 @@ describe('rate-limit', () => {
       } as unknown as Request;
     }
 
-    it('returns first IP from x-forwarded-for header', () => {
+    it('returns the x-forwarded-for entry the trusted proxy appended (rightmost by default)', () => {
       const request = createMockRequest({
         'x-forwarded-for': '192.168.1.1, 10.0.0.1, 172.16.0.1',
       });
 
-      expect(getClientIdentifier(request)).toBe('192.168.1.1');
+      expect(getClientIdentifier(request)).toBe('172.16.0.1');
     });
 
     it('trims whitespace from forwarded IP', () => {
       const request = createMockRequest({
-        'x-forwarded-for': '  192.168.1.1  , 10.0.0.1',
+        'x-forwarded-for': '10.0.0.1 ,  192.168.1.1  ',
       });
 
       expect(getClientIdentifier(request)).toBe('192.168.1.1');

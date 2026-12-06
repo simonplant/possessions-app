@@ -176,26 +176,29 @@ export function getRateLimitHeaders(result: RateLimitResult): Record<string, str
   };
 }
 
+/** Proxies between the client and the app that append to `X-Forwarded-For` (`TRUSTED_PROXY_HOPS`, default 1). */
+export function trustedProxyHops(): number {
+  const raw = process.env.TRUSTED_PROXY_HOPS ?? '';
+  return /^\d+$/.test(raw) ? Number(raw) : 1;
+}
+
 /**
- * Extract client identifier from request
- * Uses IP address with fallback to forwarded headers
+ * The client address: the `X-Forwarded-For` entry `TRUSTED_PROXY_HOPS` places from the right, the one the nearest
+ * trusted proxy appended, so a client-forged prefix never changes it. A shorter header gives its leftmost entry.
+ * With 0 hops the app faces clients directly and forwarded headers are ignored.
  */
 export function getClientIdentifier(request: Request): string {
-  // Check forwarded headers (for proxied requests)
-  const forwarded = request.headers.get('x-forwarded-for');
-  if (forwarded) {
-    // Get first IP in chain (original client)
-    return forwarded.split(',')[0].trim();
+  const hops = trustedProxyHops();
+  if (hops > 0) {
+    const chain = (request.headers.get('x-forwarded-for') ?? '')
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
+    if (chain.length) return chain[Math.max(0, chain.length - hops)];
+    const realIp = request.headers.get('x-real-ip');
+    if (realIp) return realIp;
   }
-
-  // Check real IP header (Cloudflare, nginx)
-  const realIp = request.headers.get('x-real-ip');
-  if (realIp) {
-    return realIp;
-  }
-
-  // Fallback to a hash of user-agent + accept headers
-  // This is less reliable but provides some differentiation
+  // No usable address: a hash of user-agent and accept headers.
   const ua = request.headers.get('user-agent') ?? '';
   const accept = request.headers.get('accept') ?? '';
   return `anon-${hashString(ua + accept)}`;
