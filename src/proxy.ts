@@ -70,12 +70,15 @@ const publicRoutes = [
   '/capture/',
 ];
 
+/** Listing pages: policies, support and docs (R24). */
+const publicPages = new Set(['/privacy', '/terms', '/support', '/docs']);
+
 /** A view link never writes (R16). */
 const isViewPath = (pathname: string) =>
   pathname.startsWith('/v/') || pathname.startsWith('/api/v/');
 
 function isPublicRoute(pathname: string): boolean {
-  return publicRoutes.some((route) => pathname.startsWith(route));
+  return publicPages.has(pathname) || publicRoutes.some((route) => pathname.startsWith(route));
 }
 
 /**

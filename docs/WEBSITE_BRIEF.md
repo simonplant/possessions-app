@@ -1,5 +1,7 @@
 # Possessions.app — Website Brief
 
+> Superseded: describes the pre-MCP product; `docs/PRODUCT.md` is current, and the owner rewrites this brief.
+
 Brief for the public marketing site at `possessions.app`. The site lives in its own repo,
 `simonplant/possessions-www`, which owns all implementation. This file owns what the site says
 and why.

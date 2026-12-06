@@ -1,11 +1,11 @@
 {
-  "name": "Possessions - Inventory Management",
+  "name": "Possessions",
   "short_name": "Possessions",
-  "description": "Manage your personal possessions with AI-powered inventory tracking",
+  "description": "Your inventory, read and managed by your AI assistant over MCP",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#ffffff",
-  "theme_color": "#3b82f6",
+  "theme_color": "#b86b3a",
   "orientation": "portrait-primary",
   "scope": "/",
   "icons": [

@@ -1,6 +1,6 @@
 # Architecture
 
-Possessions is a personal inventory app: AI photo capture, search and multi-location tracking. It is a single Next.js app, which also serves MCP at `/api/mcp`, plus the same MCP server over stdio, backed by PostgreSQL. There is no deployment target; it runs locally.
+Possessions is an inventory that AI assistants read and write over MCP, with a web app to view and correct it. It is a single Next.js app, which also serves MCP at `/api/mcp`, plus the same MCP server over stdio, backed by PostgreSQL. There is no deployment target; it runs locally.
 
 ## Containers
 
@@ -59,12 +59,13 @@ C4Container
 | `src/mcp/apps/`                  | MCP Apps (R18): `ui://` place grid and item card documents, tool `_meta`, result thumbnails            |
 | `src/services/links/`            | View and capture links: create, resolve, revoke, prune, TTLs, which files a view shows                 |
 | `src/app/v/`, `src/app/capture/` | Token pages (R16, R17): no session, no app nav                                                         |
+| `src/app/(public)/`              | Docs, support, privacy, terms (R24); `/docs` lists the tools from their definitions                    |
 | `src/services/oauth/`            | Authorization server: metadata, DCR and CIMD clients, authorize and consent, tokens, revocation        |
 | `src/lib/`                       | `safe-fetch.ts` (R20 URL fetches), `pg-rate-limit.ts` (per-principal limit in `rate_limits`), `csp.ts` |
 
 ## Request path
 
-1. `src/proxy.ts` redirects unauthenticated page requests to sign-in (keeping the query in `callbackUrl`) and applies a coarse in-memory rate limit: `/api/oauth/*` per IP (`RATE_LIMIT_OAUTH_LIMIT`, default 60/min), `/api/capture/*` and `/api/v/*` per IP, other API routes per user; not `/api/mcp`, which counts per principal in Postgres. `/.well-known/*`, `/v/*` and `/capture/*` are public; any non-GET to `/v/*` or `/api/v/*` is 405. It sets the consent page's CSP, whose `form-action` names the pending request's redirect origin; `next.config.ts` sends the global CSP everywhere else.
+1. `src/proxy.ts` redirects unauthenticated page requests to sign-in (keeping the query in `callbackUrl`) and applies a coarse in-memory rate limit: `/api/oauth/*` per IP (`RATE_LIMIT_OAUTH_LIMIT`, default 60/min), `/api/capture/*` and `/api/v/*` per IP, other API routes per user; not `/api/mcp`, which counts per principal in Postgres. `/.well-known/*`, `/v/*`, `/capture/*`, `/docs`, `/support`, `/privacy` and `/terms` are public; any non-GET to `/v/*` or `/api/v/*` is 405. It sets the consent page's CSP, whose `form-action` names the pending request's redirect origin; `next.config.ts` sends the global CSP everywhere else.
 2. Cookie-authenticated route handlers wrap in `withAuth(handler)`: a `POST`, `PUT`, `PATCH` or `DELETE` whose `Origin` is present and not `APP_URL`'s gets 403 `{ error, code: 'FORBIDDEN' }` (R13); no session gets 401. A thrown `DomainError` becomes 400 `INVALID_INPUT`, 404 `NOT_FOUND` or 409 `CONFLICT` with `{ error, code, field? }`. Auth.js, `/api/mcp` and the OAuth protocol endpoints do not use `withAuth`.
 3. Handlers return the standard envelope:
 
@@ -80,15 +81,16 @@ C4Container
 Screens (R13), each a server component reading `src/domain` and services with the session's user; a missing,
 deleted or foreign ID is 404:
 
-| URL                                                                     | Screen                                                       |
-| ----------------------------------------------------------------------- | ------------------------------------------------------------ |
-| `/`                                                                     | Inventory: places tree, 60 most recent items, `?q=` search   |
-| `/locations/[id]`, `/locations/[id]/areas/[areaId]`, `/containers/[id]` | A place: breadcrumb, child places, its items; `?q=` scoped   |
-| `/items/[id]`                                                           | Item: photos, details, documents, history; light edits, undo |
-| `/activity`                                                             | Every change, 50 per page (`?cursor=`); undo                 |
-| `/settings`                                                             | OAuth grants, API keys, view links, export, delete account   |
-| `/v/[token]`                                                            | View link (R16): place, item, search or activity; read-only  |
-| `/capture/[token]`                                                      | Capture screen (R17): camera input, one photo per request    |
+| URL                                                                     | Screen                                                        |
+| ----------------------------------------------------------------------- | ------------------------------------------------------------- |
+| `/`                                                                     | Inventory: places tree, 60 most recent items, `?q=` search    |
+| `/locations/[id]`, `/locations/[id]/areas/[areaId]`, `/containers/[id]` | A place: breadcrumb, child places, its items; `?q=` scoped    |
+| `/items/[id]`                                                           | Item: photos, details, documents, history; light edits, undo  |
+| `/activity`                                                             | Every change, 50 per page (`?cursor=`); undo                  |
+| `/settings`                                                             | OAuth grants, API keys, view links, export, delete account    |
+| `/v/[token]`                                                            | View link (R16): place, item, search or activity; read-only   |
+| `/capture/[token]`                                                      | Capture screen (R17): camera input, one photo per request     |
+| `/docs`, `/support`, `/privacy`, `/terms`                               | Public (R24): no session, no app nav; `SUPPORT_EMAIL` contact |
 
 Token pages and `/api/v/*`, `/api/capture/*` answer every unknown, expired or revoked token with one 404 and send `Referrer-Policy: no-referrer`, `Cache-Control: no-store`, `X-Robots-Tag: noindex`. Logs name link ids, never tokens.
 
