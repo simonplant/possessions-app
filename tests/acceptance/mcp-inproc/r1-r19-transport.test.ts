@@ -72,10 +72,10 @@ describe('R1 rejected credentials → 401 with the exact challenge', () => {
     });
   });
 
-  test('R1 every key scope connects and lists the seventeen tools', async () => {
+  test('R1 every key scope connects and lists the twenty tools', async () => {
     for (const scope of ['read', 'write', 'read_write'] as const) {
       const a = await InprocAgent.connect({ userId, scope });
-      expect({ scope, tools: (await a.listTools()).length }).toEqual({ scope, tools: 17 });
+      expect({ scope, tools: (await a.listTools()).length }).toEqual({ scope, tools: 20 });
       await a.close();
     }
   });

@@ -8,8 +8,8 @@ import { resetTestDatabase, TEST_DATABASE_URL } from './test-db';
 /**
  * Boots the real path: a migrated `_test` database, the fake Claude API, and the
  * production Next server (`next start`, so run `next build` first) on E2E_PORT.
- * Workers read E2E_BASE_URL, FAKE_ANTHROPIC_URL and E2E_SERVER_LOG (the server's stdout and
- * stderr, also echoed to the terminal).
+ * Workers read E2E_BASE_URL, FAKE_ANTHROPIC_URL, E2E_SERVER_LOG (the server's stdout and
+ * stderr, also echoed to the terminal) and E2E_STORAGE_PATH (the server's LOCAL_STORAGE_PATH).
  */
 declare global {
   var __E2E__: { server: ChildProcess; fake: FakeAnthropic } | undefined;
@@ -34,6 +34,7 @@ export default async function globalSetup() {
   await resetTestDatabase();
   const fake = await startFakeAnthropic();
   const port = process.env.E2E_PORT ?? '3100';
+  const storagePath = mkdtempSync(join(tmpdir(), 'possessions-e2e-'));
   const baseUrl = `http://127.0.0.1:${port}`;
 
   const server = spawn('node_modules/.bin/next', ['start', '-p', port, '-H', '127.0.0.1'], {
@@ -48,7 +49,7 @@ export default async function globalSetup() {
       ANTHROPIC_API_KEY: 'fake-key',
       ANTHROPIC_BASE_URL: fake.url,
       STORAGE_PROVIDER: 'local',
-      LOCAL_STORAGE_PATH: mkdtempSync(join(tmpdir(), 'possessions-e2e-')),
+      LOCAL_STORAGE_PATH: storagePath,
       SENTRY_DSN: '',
       NEXT_PUBLIC_SENTRY_DSN: '',
       // R10: low enough that a test reaches it; every other suite rotates keys below it.
@@ -73,4 +74,5 @@ export default async function globalSetup() {
   process.env.E2E_BASE_URL = baseUrl;
   process.env.FAKE_ANTHROPIC_URL = fake.url;
   process.env.E2E_SERVER_LOG = logPath;
+  process.env.E2E_STORAGE_PATH = storagePath;
 }

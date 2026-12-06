@@ -160,7 +160,7 @@ describe('R12 full flow', () => {
 
   test('R1 R3 tools/list and a write; get_history shows principalId grant:<id> and the registered clientName', async () => {
     const agent = await TokenAgent.connect(first.access_token);
-    expect((await agent.listTools()).length).toBe(17);
+    expect((await agent.listTools()).length).toBe(20);
     const { items } = await agent.ok<{ items: Array<{ id: string }> }>('add_items', {
       items: [{ name: `OAuth item ${crypto.randomUUID()}` }],
     });

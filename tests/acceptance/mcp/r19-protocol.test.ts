@@ -36,7 +36,7 @@ describe('R19 two protocol revisions on /api/mcp', () => {
     });
   });
 
-  test('R19 both eras list the same seventeen tools, in the same order', async () => {
+  test('R19 both eras list the same twenty tools, in the same order', async () => {
     const m = await modern.listTools();
     const l = await legacy.listTools();
     expect([...m.map((t) => t.name)].sort()).toEqual([...ALL_TOOLS].sort());

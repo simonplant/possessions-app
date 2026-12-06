@@ -21,12 +21,12 @@ beforeAll(async () => {
   browser = await Session.newUser();
 });
 
-test.each(['modern', 'legacy'] as const)('R1 a live oat_ lists the 17 tools on the %s client', async (era) => {
+test.each(['modern', 'legacy'] as const)('R1 a live oat_ lists the 20 tools on the %s client', async (era) => {
   const { tokens } = await connected(browser);
   const agent = await TokenAgent.connect(tokens.access_token, era);
   const tools = await agent.listTools();
   await agent.close();
-  expect(tools.length).toBe(17);
+  expect(tools.length).toBe(20);
 });
 
 type Case = [label: string, token: () => Promise<string>];
@@ -108,7 +108,7 @@ describe('R1 rejected oat_ → 401 with the exact W3 challenge', () => {
 test('R1 a pos_ key still works alongside OAuth grants of the same user', async () => {
   await connected(browser);
   const agent = await Agent.connect(browser);
-  expect((await agent.listTools()).length).toBe(17);
+  expect((await agent.listTools()).length).toBe(20);
   await agent.ok('inventory_summary', {});
   await agent.close();
 });

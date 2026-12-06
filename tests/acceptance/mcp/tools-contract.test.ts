@@ -15,7 +15,7 @@ afterAll(async () => {
 });
 
 describe('R6 R7 R8 tool definitions', () => {
-  test('R6 R7 R8 exactly the seventeen tools', async () => {
+  test('R6 R7 R8 exactly the twenty tools', async () => {
     expect((await agent.listTools()).map((t) => t.name).sort()).toEqual([...ALL_TOOLS].sort());
   });
 
