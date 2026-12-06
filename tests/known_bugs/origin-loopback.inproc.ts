@@ -9,7 +9,7 @@ jest.mock('next/headers', () => jest.requireActual('../support/next-headers-fake
 // plan-w5.md, Route changes / CSRF (R13): the app's own origin passes the Origin check. A request
 // addressed to the server under another host than NEXT_PUBLIC_APP_URL (a LAN address, a tunnel) is
 // same-origin when its Origin equals the origin the request was addressed to; any other Origin → 403.
-// In process (needs jest.db.config.mjs): npx jest -c jest.db.config.mjs --testMatch '**/known_bugs/*-inproc.test.ts'
+// In process (needs jest.db.config.mjs): npx jest -c jest.db.config.mjs --testMatch '**/known_bugs/*.inproc.ts'
 
 type Handler = (req: NextRequest, ctx: { params: Promise<Record<string, string>> }) => Promise<Response>;
 const itemRoute = () => jest.requireActual<{ PATCH: Handler }>('@/app/api/items/[id]/route');

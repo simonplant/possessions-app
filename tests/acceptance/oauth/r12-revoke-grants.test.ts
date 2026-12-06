@@ -81,6 +81,7 @@ type GrantOut = {
   clientKind: string;
   scopes: string[];
   createdAt: string;
+  lastUsedAt: string | null;
 };
 
 describe('R13 grants API', () => {
@@ -97,6 +98,8 @@ describe('R13 grants API', () => {
         id: typeof g.id,
         scopes: [...g.scopes].sort(),
         createdAt: Number.isNaN(Date.parse(g.createdAt)),
+        // plan-w5.md, Settings: grants carry last used; a connection that issued a token has one.
+        lastUsedAt: g.lastUsedAt === null ? null : Number.isNaN(Date.parse(g.lastUsedAt)),
       }))
     ).toEqual([
       {
@@ -106,6 +109,7 @@ describe('R13 grants API', () => {
         clientKind: 'dcr',
         scopes: ['inventory:read', 'inventory:write'],
         createdAt: false,
+        lastUsedAt: false,
       },
     ]);
   });
