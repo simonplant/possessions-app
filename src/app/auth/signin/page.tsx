@@ -5,10 +5,21 @@ import { useState, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 
+/** The callback as a same-origin path, parsed as the browser parses it; anything else is `/`. */
+function sameOriginPath(raw: string | null): string {
+  if (!raw || typeof window === 'undefined') return '/';
+  try {
+    const url = new URL(raw, window.location.origin);
+    return url.origin === window.location.origin ? url.pathname + url.search + url.hash : '/';
+  } catch {
+    return '/';
+  }
+}
+
 function SignInForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const callbackUrl = searchParams.get('callbackUrl') || '/';
+  const callbackUrl = sameOriginPath(searchParams.get('callbackUrl'));
   const errorParam = searchParams.get('error');
 
   const [email, setEmail] = useState('');

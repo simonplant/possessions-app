@@ -1,633 +1,166 @@
-import { OAuthService } from '@/services/oauth';
-import { OAuthScope } from '@/db/schema';
-import { createHash } from 'crypto';
+import { cacheSeconds, isValidCimdUrl } from '@/services/oauth/clients';
+import { authorizationServerMetadata, protectedResourceMetadata } from '@/services/oauth/metadata';
+import { isChallenge, verifierMatches } from '@/services/oauth/pkce';
+import { isRegistrableRedirectUri, redirectMatches } from '@/services/oauth/redirect';
+import { matchesResource, mcpResource } from '@/services/oauth/resource';
 
-// Mock the database
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const mockDb: any = {
-  insert: jest.fn().mockReturnThis(),
-  values: jest.fn().mockReturnThis(),
-  returning: jest.fn(),
-  update: jest.fn().mockReturnThis(),
-  set: jest.fn().mockReturnThis(),
-  where: jest.fn().mockReturnThis(),
-  delete: jest.fn().mockReturnThis(),
-  onConflictDoUpdate: jest.fn().mockReturnThis(),
-  query: {
-    oauthClients: {
-      findFirst: jest.fn(),
-      findMany: jest.fn(),
-    },
-    oauthAuthorizationCodes: {
-      findFirst: jest.fn(),
-    },
-    oauthAccessTokens: {
-      findFirst: jest.fn(),
-      findMany: jest.fn(),
-    },
-    oauthRefreshTokens: {
-      findFirst: jest.fn(),
-    },
-    oauthConsents: {
-      findFirst: jest.fn(),
-      findMany: jest.fn(),
-    },
-    oauthGrantsLog: {
-      findMany: jest.fn(),
-    },
-  },
-};
+// The OAuth server's pure rules (plan-w4.md, Interface), table by table. The flows through the routes
+// and the database are in tests/acceptance/oauth and tests/acceptance/oauth-inproc.
 
-describe('OAuthService', () => {
-  let service: OAuthService;
+const APP = 'https://inventory.unit.example';
+const saved = process.env.NEXT_PUBLIC_APP_URL;
+beforeAll(() => {
+  process.env.NEXT_PUBLIC_APP_URL = `${APP}/`;
+});
+afterAll(() => {
+  process.env.NEXT_PUBLIC_APP_URL = saved;
+});
 
-  beforeEach(() => {
-    jest.clearAllMocks();
-    service = new OAuthService(mockDb);
+describe('PKCE S256 (RFC 7636)', () => {
+  const VERIFIER = 'dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk';
+  const CHALLENGE = 'E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM';
+
+  test.each([
+    ['Appendix B vector', VERIFIER, CHALLENGE, true],
+    ['one character changed', `${VERIFIER.slice(0, -1)}j`, CHALLENGE, false],
+    ['42 characters', VERIFIER.slice(0, 42), CHALLENGE, false],
+    ['a character outside [A-Za-z0-9-._~]', `${VERIFIER.slice(0, -1)}+`, CHALLENGE, false],
+    ['129 characters', 'a'.repeat(129), CHALLENGE, false],
+  ])('%s', (_label, verifier, challenge, ok) => {
+    expect(verifierMatches(verifier, challenge)).toBe(ok);
   });
 
-  describe('registerClient', () => {
-    it('creates a confidential client with secret', async () => {
-      const clientData = {
-        id: 'client-uuid',
-        clientId: 'app_test',
-        name: 'Test App',
-        userId: 'user-1',
-        redirectUris: '["http://localhost:3000/callback"]',
-        allowedScopes: 'inventory:read',
-        isPublic: false,
-        isActive: true,
-        rateLimitPerMinute: 60,
-        rateLimitPerHour: 1000,
-      };
+  test.each([
+    [CHALLENGE, true],
+    [CHALLENGE.slice(0, 42), false],
+    [`${CHALLENGE}A`, false],
+    [`${CHALLENGE.slice(0, 42)}=`, false],
+  ])('challenge %s well-formed: %s', (challenge, ok) => {
+    expect(isChallenge(challenge)).toBe(ok);
+  });
+});
 
-      mockDb.returning.mockResolvedValue([clientData]);
-
-      const result = await service.registerClient({
-        userId: 'user-1',
-        name: 'Test App',
-        redirectUris: ['http://localhost:3000/callback'],
-        allowedScopes: ['inventory:read'],
-        isPublic: false,
-      });
-
-      expect(mockDb.insert).toHaveBeenCalled();
-      expect(result.clientId).toMatch(/^app_/);
-      expect(result.clientSecret).not.toBeNull();
-      expect(result.isPublic).toBe(false);
-    });
-
-    it('creates a public client without secret', async () => {
-      const clientData = {
-        id: 'client-uuid',
-        clientId: 'app_test',
-        name: 'Mobile App',
-        userId: 'user-1',
-        redirectUris: '["myapp://callback"]',
-        allowedScopes: 'inventory:read',
-        isPublic: true,
-        isActive: true,
-      };
-
-      mockDb.returning.mockResolvedValue([clientData]);
-
-      const result = await service.registerClient({
-        userId: 'user-1',
-        name: 'Mobile App',
-        redirectUris: ['myapp://callback'],
-        allowedScopes: ['inventory:read'],
-        isPublic: true,
-      });
-
-      expect(result.clientSecret).toBeNull();
-      expect(result.isPublic).toBe(true);
-    });
+describe('resource (RFC 8707)', () => {
+  test('the canonical resource is APP_URL without its trailing slash, plus /api/mcp', () => {
+    expect(mcpResource()).toBe(`${APP}/api/mcp`);
   });
 
-  describe('validateClient', () => {
-    it('returns invalid for non-existent client', async () => {
-      mockDb.query.oauthClients.findFirst.mockResolvedValue(null);
+  test.each([
+    ['canonical', `${APP}/api/mcp`, true],
+    ['one trailing slash', `${APP}/api/mcp/`, true],
+    ['uppercase scheme and host', 'HTTPS://INVENTORY.unit.example/api/mcp', true],
+    ['the default port', 'https://inventory.unit.example:443/api/mcp', true],
+    ['two trailing slashes', `${APP}/api/mcp//`, false],
+    ['another port', 'https://inventory.unit.example:8443/api/mcp', false],
+    ['http', 'http://inventory.unit.example/api/mcp', false],
+    ['path case', `${APP}/API/MCP`, false],
+    ['a query', `${APP}/api/mcp?x=1`, false],
+    ['an empty query', `${APP}/api/mcp?`, false],
+    ['a fragment', `${APP}/api/mcp#f`, false],
+    ['userinfo', 'https://u:p@inventory.unit.example/api/mcp', false],
+    ['relative', '/api/mcp', false],
+    ['the issuer', APP, false],
+  ])('%s', (_label, value, ok) => {
+    expect(matchesResource(value)).toBe(ok);
+  });
+});
 
-      const result = await service.validateClient('invalid-client');
+describe('redirect URIs', () => {
+  test.each([
+    ['https', 'https://agent.example/cb', true],
+    ['https with port and query', 'https://agent.example:8443/cb?x=1', true],
+    ['http loopback 127.0.0.1', 'http://127.0.0.1/cb', true],
+    ['http localhost with port', 'http://localhost:8080/cb', true],
+    ['http to another host', 'http://agent.example/cb', false],
+    ['http to [::1]', 'http://[::1]/cb', false],
+    ['a fragment', 'https://agent.example/cb#f', false],
+    ['an empty fragment', 'https://agent.example/cb#', false],
+    ['userinfo', 'https://u@agent.example/cb', false],
+    ['relative', '/cb', false],
+    ['javascript:', 'javascript:alert(1)', false],
+    ['custom scheme', 'com.example.app:/cb', false],
+  ])('registrable: %s', (_label, uri, ok) => {
+    expect(isRegistrableRedirectUri(uri)).toBe(ok);
+  });
 
-      expect(result.valid).toBe(false);
-      expect(result.error).toBe('Invalid client_id');
-    });
+  test.each([
+    ['identical', 'https://a.example/cb', 'https://a.example/cb', true],
+    ['loopback, any port', 'http://127.0.0.1:9/cb', 'http://127.0.0.1:53123/cb', true],
+    ['loopback, registered without port', 'http://localhost:61000/cb', 'http://localhost/cb', true],
+    ['loopback, request without port', 'http://127.0.0.1/cb', 'http://127.0.0.1:8080/cb', true],
+    ['loopback query kept equal', 'http://127.0.0.1:1/cb?a=1', 'http://127.0.0.1/cb?a=1', true],
+    ['loopback, other path', 'http://127.0.0.1:9/other', 'http://127.0.0.1/cb', false],
+    ['loopback, query added', 'http://127.0.0.1:9/cb?x=1', 'http://127.0.0.1/cb', false],
+    ['localhost for 127.0.0.1', 'http://localhost:9/cb', 'http://127.0.0.1/cb', false],
+    ['https for http loopback', 'https://127.0.0.1:9/cb', 'http://127.0.0.1/cb', false],
+    ['loopback port out of range', 'http://127.0.0.1:99999/cb', 'http://127.0.0.1/cb', false],
+    ['non-loopback, port added', 'https://a.example:8443/cb', 'https://a.example/cb', false],
+    ['non-loopback, trailing slash', 'https://a.example/cb/', 'https://a.example/cb', false],
+  ])('match: %s', (_label, requested, registered, ok) => {
+    expect(redirectMatches(requested, registered)).toBe(ok);
+  });
+});
 
-    it('returns invalid for disabled client', async () => {
-      mockDb.query.oauthClients.findFirst.mockResolvedValue({
-        clientId: 'app_test',
-        isActive: false,
-      });
+describe('Client ID Metadata Document URLs', () => {
+  test.each([
+    ['https with a path', 'https://files.example/oauth/c.json', true],
+    ['with a query', 'https://files.example/c.json?v=1', true],
+    ['http', 'http://files.example/c.json', false],
+    ['no path', 'https://files.example', false],
+    ['root path', 'https://files.example/', false],
+    ['root path with a query', 'https://files.example/?x=1', false],
+    ['a fragment', 'https://files.example/c.json#f', false],
+    ['userinfo', 'https://u:p@files.example/c.json', false],
+    ['a . segment', 'https://files.example/oauth/./c.json', false],
+    ['a .. segment', 'https://files.example/oauth/../c.json', false],
+    ['an encoded .. segment', 'https://files.example/oauth/%2E%2e/c.json', false],
+    ['dots inside a name', 'https://files.example/oauth/c..json', true],
+    ['unparseable', 'https://[/c.json', false],
+  ])('%s', (_label, url, ok) => {
+    expect(isValidCimdUrl(url)).toBe(ok);
+  });
 
-      const result = await service.validateClient('app_test');
+  test.each([
+    ['max-age=3600', 3600],
+    ['public, max-age=600', 600],
+    ['max-age=10', 300],
+    ['max-age=1000000', 86_400],
+    [null, 300],
+    ['public', 300],
+    ['no-store', 0],
+    ['max-age=600, no-store', 0],
+    ['NO-STORE', 0],
+  ])('Cache-Control %s → %i s', (header, seconds) => {
+    expect(cacheSeconds(header)).toBe(seconds);
+  });
+});
 
-      expect(result.valid).toBe(false);
-      expect(result.error).toBe('Client is disabled');
-    });
-
-    it('allows public clients without secret', async () => {
-      mockDb.query.oauthClients.findFirst.mockResolvedValue({
-        clientId: 'app_test',
-        isActive: true,
-        isPublic: true,
-      });
-
-      const result = await service.validateClient('app_test');
-
-      expect(result.valid).toBe(true);
-      expect(result.client).toBeDefined();
-    });
-
-    it('requires secret for confidential clients', async () => {
-      mockDb.query.oauthClients.findFirst.mockResolvedValue({
-        clientId: 'app_test',
-        isActive: true,
-        isPublic: false,
-        clientSecretHash: 'hash',
-      });
-
-      const result = await service.validateClient('app_test');
-
-      expect(result.valid).toBe(false);
-      expect(result.error).toBe('client_secret required');
-    });
-
-    it('validates correct secret', async () => {
-      const secret = 'test-secret';
-      const secretHash = createHash('sha256').update(secret).digest('hex');
-
-      mockDb.query.oauthClients.findFirst.mockResolvedValue({
-        clientId: 'app_test',
-        isActive: true,
-        isPublic: false,
-        clientSecretHash: secretHash,
-      });
-
-      const result = await service.validateClient('app_test', secret);
-
-      expect(result.valid).toBe(true);
-    });
-
-    it('rejects incorrect secret', async () => {
-      mockDb.query.oauthClients.findFirst.mockResolvedValue({
-        clientId: 'app_test',
-        isActive: true,
-        isPublic: false,
-        clientSecretHash: 'correct-hash',
-      });
-
-      const result = await service.validateClient('app_test', 'wrong-secret');
-
-      expect(result.valid).toBe(false);
-      expect(result.error).toBe('Invalid client_secret');
+describe('discovery documents (R11)', () => {
+  test('protected resource metadata (RFC 9728)', () => {
+    expect(protectedResourceMetadata()).toEqual({
+      resource: `${APP}/api/mcp`,
+      authorization_servers: [APP],
+      scopes_supported: ['inventory:read', 'inventory:write'],
+      bearer_methods_supported: ['header'],
+      resource_name: 'Possessions',
     });
   });
 
-  describe('validateRedirectUri', () => {
-    it('validates registered redirect URI', () => {
-      const client = {
-        redirectUris: JSON.stringify(['http://localhost:3000/callback', 'https://app.example.com/callback']),
-      } as Parameters<typeof service.validateRedirectUri>[0];
-
-      expect(service.validateRedirectUri(client, 'http://localhost:3000/callback')).toBe(true);
-      expect(service.validateRedirectUri(client, 'https://app.example.com/callback')).toBe(true);
-      expect(service.validateRedirectUri(client, 'https://evil.com/callback')).toBe(false);
-    });
-  });
-
-  describe('validateScopes', () => {
-    it('filters to allowed scopes', () => {
-      const client = {
-        allowedScopes: 'inventory:read,inventory:write',
-      } as Parameters<typeof service.validateScopes>[0];
-
-      const result = service.validateScopes(
-        client,
-        ['inventory:read', 'inventory:write', 'admin:all']
-      );
-
-      expect(result).toEqual(['inventory:read', 'inventory:write']);
-      expect(result).not.toContain('admin:all');
-    });
-
-    it('returns empty for no matching scopes', () => {
-      const client = {
-        allowedScopes: 'inventory:read',
-      } as Parameters<typeof service.validateScopes>[0];
-
-      const result = service.validateScopes(client, ['admin:all']);
-
-      expect(result).toEqual([]);
-    });
-  });
-
-  describe('createAuthorizationCode', () => {
-    it('creates authorization code', async () => {
-      await service.createAuthorizationCode({
-        clientId: 'app_test',
-        userId: 'user-1',
-        redirectUri: 'http://localhost:3000/callback',
-        scopes: ['inventory:read'],
-      });
-
-      expect(mockDb.insert).toHaveBeenCalled();
-      expect(mockDb.values).toHaveBeenCalledWith(
-        expect.objectContaining({
-          clientId: 'app_test',
-          userId: 'user-1',
-          redirectUri: 'http://localhost:3000/callback',
-          grantedScopes: 'inventory:read',
-        })
-      );
-    });
-
-    it('includes PKCE challenge when provided', async () => {
-      await service.createAuthorizationCode({
-        clientId: 'app_test',
-        userId: 'user-1',
-        redirectUri: 'http://localhost:3000/callback',
-        scopes: ['inventory:read'],
-        codeChallenge: 'challenge123',
-        codeChallengeMethod: 'S256',
-      });
-
-      expect(mockDb.values).toHaveBeenCalledWith(
-        expect.objectContaining({
-          codeChallenge: 'challenge123',
-          codeChallengeMethod: 'S256',
-        })
-      );
-    });
-  });
-
-  describe('exchangeAuthorizationCode', () => {
-    it('rejects used authorization code', async () => {
-      mockDb.query.oauthAuthorizationCodes.findFirst.mockResolvedValue({
-        isUsed: true,
-        userId: 'user-1',
-        clientId: 'app_test',
-      });
-
-      const result = await service.exchangeAuthorizationCode({
-        code: 'test-code',
-        clientId: 'app_test',
-        redirectUri: 'http://localhost:3000/callback',
-      });
-
-      expect(result.success).toBe(false);
-      if (!result.success) {
-        expect(result.error).toBe('Authorization code already used');
-      }
-    });
-
-    it('rejects expired authorization code', async () => {
-      mockDb.query.oauthAuthorizationCodes.findFirst.mockResolvedValue({
-        isUsed: false,
-        expiresAt: new Date(Date.now() - 1000),
-        clientId: 'app_test',
-      });
-
-      const result = await service.exchangeAuthorizationCode({
-        code: 'test-code',
-        clientId: 'app_test',
-        redirectUri: 'http://localhost:3000/callback',
-      });
-
-      expect(result.success).toBe(false);
-      if (!result.success) {
-        expect(result.error).toBe('Authorization code expired');
-      }
-    });
-
-    it('rejects mismatched client', async () => {
-      mockDb.query.oauthAuthorizationCodes.findFirst.mockResolvedValue({
-        isUsed: false,
-        expiresAt: new Date(Date.now() + 60000),
-        clientId: 'other_client',
-      });
-
-      const result = await service.exchangeAuthorizationCode({
-        code: 'test-code',
-        clientId: 'app_test',
-        redirectUri: 'http://localhost:3000/callback',
-      });
-
-      expect(result.success).toBe(false);
-      if (!result.success) {
-        expect(result.error).toBe('Client mismatch');
-      }
-    });
-
-    it('rejects mismatched redirect URI', async () => {
-      mockDb.query.oauthAuthorizationCodes.findFirst.mockResolvedValue({
-        isUsed: false,
-        expiresAt: new Date(Date.now() + 60000),
-        clientId: 'app_test',
-        redirectUri: 'http://localhost:3000/callback',
-      });
-
-      const result = await service.exchangeAuthorizationCode({
-        code: 'test-code',
-        clientId: 'app_test',
-        redirectUri: 'http://different.com/callback',
-      });
-
-      expect(result.success).toBe(false);
-      if (!result.success) {
-        expect(result.error).toBe('Redirect URI mismatch');
-      }
-    });
-
-    it('requires code_verifier when code_challenge was provided', async () => {
-      mockDb.query.oauthAuthorizationCodes.findFirst.mockResolvedValue({
-        isUsed: false,
-        expiresAt: new Date(Date.now() + 60000),
-        clientId: 'app_test',
-        redirectUri: 'http://localhost:3000/callback',
-        codeChallenge: 'challenge123',
-        codeChallengeMethod: 'S256',
-      });
-
-      const result = await service.exchangeAuthorizationCode({
-        code: 'test-code',
-        clientId: 'app_test',
-        redirectUri: 'http://localhost:3000/callback',
-      });
-
-      expect(result.success).toBe(false);
-      if (!result.success) {
-        expect(result.error).toBe('code_verifier required');
-      }
-    });
-
-    it('issues tokens for valid code', async () => {
-      mockDb.query.oauthAuthorizationCodes.findFirst.mockResolvedValue({
-        isUsed: false,
-        expiresAt: new Date(Date.now() + 60000),
-        clientId: 'app_test',
-        userId: 'user-1',
-        redirectUri: 'http://localhost:3000/callback',
-        grantedScopes: 'inventory:read',
-        codeChallenge: null,
-      });
-      mockDb.returning.mockResolvedValue([{ id: 'refresh-token-id' }]);
-
-      const result = await service.exchangeAuthorizationCode({
-        code: 'test-code',
-        clientId: 'app_test',
-        redirectUri: 'http://localhost:3000/callback',
-      });
-
-      expect(result.success).toBe(true);
-      if (result.success) {
-        expect(result.tokens.access_token).toMatch(/^oat_/);
-        expect(result.tokens.token_type).toBe('Bearer');
-        expect(result.tokens.expires_in).toBe(3600);
-        expect(result.tokens.refresh_token).toMatch(/^ort_/);
-      }
-    });
-  });
-
-  describe('validateAccessToken', () => {
-    it('rejects invalid token format', async () => {
-      const result = await service.validateAccessToken('invalid-token');
-
-      expect(result.valid).toBe(false);
-      expect(result.error).toBe('Invalid token format');
-    });
-
-    it('rejects non-existent token', async () => {
-      mockDb.query.oauthAccessTokens.findFirst.mockResolvedValue(null);
-
-      const result = await service.validateAccessToken('oat_test123');
-
-      expect(result.valid).toBe(false);
-      expect(result.error).toBe('Invalid access token');
-    });
-
-    it('rejects revoked token', async () => {
-      mockDb.query.oauthAccessTokens.findFirst.mockResolvedValue({
-        isRevoked: true,
-      });
-
-      const result = await service.validateAccessToken('oat_test123');
-
-      expect(result.valid).toBe(false);
-      expect(result.error).toBe('Access token revoked');
-    });
-
-    it('rejects expired token', async () => {
-      mockDb.query.oauthAccessTokens.findFirst.mockResolvedValue({
-        isRevoked: false,
-        expiresAt: new Date(Date.now() - 1000),
-      });
-
-      const result = await service.validateAccessToken('oat_test123');
-
-      expect(result.valid).toBe(false);
-      expect(result.error).toBe('Access token expired');
-    });
-
-    it('validates and tracks usage of valid token', async () => {
-      mockDb.query.oauthAccessTokens.findFirst.mockResolvedValue({
-        id: 'token-id',
-        isRevoked: false,
-        expiresAt: new Date(Date.now() + 60000),
-        userId: 'user-1',
-        clientId: 'app_test',
-        grantedScopes: 'inventory:read,inventory:write',
-        totalRequests: 10,
-      });
-
-      const result = await service.validateAccessToken('oat_test123');
-
-      expect(result.valid).toBe(true);
-      expect(result.userId).toBe('user-1');
-      expect(result.clientId).toBe('app_test');
-      expect(result.scopes).toEqual(['inventory:read', 'inventory:write']);
-
-      // Should update usage tracking
-      expect(mockDb.update).toHaveBeenCalled();
-      expect(mockDb.set).toHaveBeenCalledWith(
-        expect.objectContaining({
-          totalRequests: 11,
-        })
-      );
-    });
-  });
-
-  describe('refreshAccessToken', () => {
-    it('rejects non-existent refresh token', async () => {
-      mockDb.query.oauthRefreshTokens.findFirst.mockResolvedValue(null);
-
-      const result = await service.refreshAccessToken({
-        refreshToken: 'ort_invalid',
-        clientId: 'app_test',
-      });
-
-      expect(result.success).toBe(false);
-      if (!result.success) {
-        expect(result.error).toBe('Invalid refresh token');
-      }
-    });
-
-    it('rejects revoked refresh token', async () => {
-      mockDb.query.oauthRefreshTokens.findFirst.mockResolvedValue({
-        isRevoked: true,
-      });
-
-      const result = await service.refreshAccessToken({
-        refreshToken: 'ort_test',
-        clientId: 'app_test',
-      });
-
-      expect(result.success).toBe(false);
-      if (!result.success) {
-        expect(result.error).toBe('Refresh token revoked');
-      }
-    });
-
-    it('rejects expired refresh token', async () => {
-      mockDb.query.oauthRefreshTokens.findFirst.mockResolvedValue({
-        isRevoked: false,
-        expiresAt: new Date(Date.now() - 1000),
-      });
-
-      const result = await service.refreshAccessToken({
-        refreshToken: 'ort_test',
-        clientId: 'app_test',
-      });
-
-      expect(result.success).toBe(false);
-      if (!result.success) {
-        expect(result.error).toBe('Refresh token expired');
-      }
-    });
-
-    it('issues new access token for valid refresh token', async () => {
-      mockDb.query.oauthRefreshTokens.findFirst.mockResolvedValue({
-        id: 'refresh-id',
-        isRevoked: false,
-        expiresAt: new Date(Date.now() + 86400000),
-        clientId: 'app_test',
-        userId: 'user-1',
-        grantedScopes: 'inventory:read',
-      });
-
-      const result = await service.refreshAccessToken({
-        refreshToken: 'ort_test',
-        clientId: 'app_test',
-      });
-
-      expect(result.success).toBe(true);
-      if (result.success) {
-        expect(result.tokens.access_token).toMatch(/^oat_/);
-        expect(result.tokens.token_type).toBe('Bearer');
-        expect(result.tokens.expires_in).toBe(3600);
-        // Refresh token should not be included (reuse existing)
-        expect(result.tokens.refresh_token).toBeUndefined();
-      }
-    });
-  });
-
-  describe('consent management', () => {
-    it('checks if consent covers requested scopes', () => {
-      const consent = {
-        grantedScopes: 'inventory:read,inventory:write',
-      } as Parameters<typeof service.consentCoversScopes>[0];
-
-      expect(service.consentCoversScopes(consent, ['inventory:read'])).toBe(true);
-      expect(service.consentCoversScopes(consent, ['inventory:read', 'inventory:write'])).toBe(true);
-      expect(service.consentCoversScopes(consent, ['admin:all'])).toBe(false);
-    });
-
-    it('grants consent with upsert', async () => {
-      mockDb.returning.mockResolvedValue([{
-        id: 'consent-id',
-        userId: 'user-1',
-        clientId: 'app_test',
-        grantedScopes: 'inventory:read',
-      }]);
-
-      await service.grantConsent({
-        userId: 'user-1',
-        clientId: 'app_test',
-        scopes: ['inventory:read'],
-      });
-
-      expect(mockDb.insert).toHaveBeenCalled();
-      expect(mockDb.onConflictDoUpdate).toHaveBeenCalled();
-    });
-
-    it('revokes consent and tokens', async () => {
-      mockDb.returning.mockResolvedValue([{ id: 'consent-id' }]);
-
-      const result = await service.revokeConsent('user-1', 'app_test');
-
-      expect(result).toBe(true);
-      // Should revoke tokens (update called for access and refresh tokens)
-      expect(mockDb.update).toHaveBeenCalled();
-      // Should delete consent
-      expect(mockDb.delete).toHaveBeenCalled();
-    });
-  });
-
-  describe('scopeAllows', () => {
-    it('inventory:write allows both read and write', () => {
-      expect(OAuthService.scopeAllows([OAuthScope.INVENTORY_WRITE], 'read')).toBe(true);
-      expect(OAuthService.scopeAllows([OAuthScope.INVENTORY_WRITE], 'write')).toBe(true);
-    });
-
-    it('inventory:read only allows read', () => {
-      expect(OAuthService.scopeAllows([OAuthScope.INVENTORY_READ], 'read')).toBe(true);
-      expect(OAuthService.scopeAllows([OAuthScope.INVENTORY_READ], 'write')).toBe(false);
-    });
-
-    it('rejects operations with no matching scopes', () => {
-      expect(OAuthService.scopeAllows([], 'read')).toBe(false);
-      expect(OAuthService.scopeAllows([], 'write')).toBe(false);
-    });
-  });
-
-  describe('audit logging', () => {
-    it('logs grant actions', async () => {
-      await service.logGrant({
-        userId: 'user-1',
-        clientId: 'app_test',
-        action: 'token_issued',
-        scopes: 'inventory:read',
-        ipAddress: '192.168.1.1',
-        userAgent: 'Test Agent',
-      });
-
-      expect(mockDb.insert).toHaveBeenCalled();
-      expect(mockDb.values).toHaveBeenCalledWith(
-        expect.objectContaining({
-          userId: 'user-1',
-          clientId: 'app_test',
-          action: 'token_issued',
-          scopes: 'inventory:read',
-          ipAddress: '192.168.1.1',
-          userAgent: 'Test Agent',
-        })
-      );
-    });
-
-    it('retrieves user grant logs', async () => {
-      mockDb.query.oauthGrantsLog.findMany.mockResolvedValue([
-        {
-          action: 'token_issued',
-          clientId: 'app_test',
-          scopes: 'inventory:read',
-          createdAt: new Date(),
-        },
-      ]);
-
-      const logs = await service.getUserGrantLogs('user-1');
-
-      expect(logs.length).toBe(1);
-      expect(logs[0].action).toBe('token_issued');
+  test('authorization server metadata (RFC 8414)', () => {
+    expect(authorizationServerMetadata()).toEqual({
+      issuer: APP,
+      authorization_endpoint: `${APP}/api/oauth/authorize`,
+      token_endpoint: `${APP}/api/oauth/token`,
+      registration_endpoint: `${APP}/api/oauth/register`,
+      revocation_endpoint: `${APP}/api/oauth/revoke`,
+      response_types_supported: ['code'],
+      grant_types_supported: ['authorization_code', 'refresh_token'],
+      code_challenge_methods_supported: ['S256'],
+      token_endpoint_auth_methods_supported: ['none'],
+      revocation_endpoint_auth_methods_supported: ['none'],
+      scopes_supported: ['inventory:read', 'inventory:write'],
+      client_id_metadata_document_supported: true,
+      authorization_response_iss_parameter_supported: true,
     });
   });
 });

@@ -1,19 +1,7 @@
 import type { NextConfig } from 'next';
 import { MAX_BODY_BYTES } from './src/lib/upload-limits';
+import { CONSENT_PATH, contentSecurityPolicy } from './src/lib/csp';
 import { withSentryConfig } from '@sentry/nextjs/config';
-
-// Determine if we're in development mode
-const isDevelopment = process.env.NODE_ENV === 'development';
-
-// CSP directives that differ between dev and prod
-// Development needs 'unsafe-eval' for Next.js hot reload and Fast Refresh
-// Production removes it for stronger XSS protection
-const scriptSrcDirective = isDevelopment
-  ? "script-src 'self' 'unsafe-inline' 'unsafe-eval'" // Dev: needed for hot reload
-  : "script-src 'self' 'unsafe-inline'"; // Prod: no unsafe-eval for XSS protection
-
-// Production CSP includes report-uri for violation monitoring
-const cspReportDirective = isDevelopment ? '' : '; report-uri /api/csp-report';
 
 // Security headers for all environments
 const securityHeaders = [
@@ -26,11 +14,6 @@ const securityHeaders = [
     // Prevent MIME type sniffing
     key: 'X-Content-Type-Options',
     value: 'nosniff',
-  },
-  {
-    // Control referrer information
-    key: 'Referrer-Policy',
-    value: 'strict-origin-when-cross-origin',
   },
   {
     // Enable XSS protection in older browsers
@@ -52,37 +35,19 @@ const securityHeaders = [
     key: 'Permissions-Policy',
     value: 'camera=(self), geolocation=(), microphone=(), interest-cohort=()',
   },
-  {
-    // Content Security Policy
-    // camera and mediaDevices needed for QR scanning and photo capture
-    // Development allows unsafe-eval for hot reload, production does not
-    key: 'Content-Security-Policy',
-    value:
-      [
-        "default-src 'self'",
-        scriptSrcDirective,
-        "style-src 'self' 'unsafe-inline'", // Tailwind uses inline styles
-        "img-src 'self' data: blob: https:",
-        "font-src 'self'",
-        "connect-src 'self' https://api.anthropic.com https://*.ingest.sentry.io", // Claude API + Sentry
-        "media-src 'self' blob:",
-        "worker-src 'self'",
-        "frame-ancestors 'none'",
-        "base-uri 'self'",
-        "form-action 'self'",
-      ].join('; ') + cspReportDirective,
-  },
+];
+
+// Every route but the consent page, whose CSP names its redirect origin (set in src/proxy.ts).
+const pageHeaders = [
+  { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+  { key: 'Content-Security-Policy', value: contentSecurityPolicy() },
 ];
 
 const nextConfig: NextConfig = {
-  // Security headers apply to all routes
   async headers() {
     return [
-      {
-        // Apply to all routes
-        source: '/:path*',
-        headers: securityHeaders,
-      },
+      { source: '/:path*', headers: securityHeaders },
+      { source: `/:path((?!${CONSENT_PATH.slice(1)}$).*)`, headers: pageHeaders },
     ];
   },
 

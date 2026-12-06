@@ -7,13 +7,18 @@
  *
  * Rate limits:
  * - /api/auth/* - 5 req/min per IP (brute force protection)
- * - /api/health - EXEMPT (load balancer checks)
+ * - /api/oauth/* - 60 req/min per IP (R10)
+ * - /api/health, /api/mcp - EXEMPT (MCP counts per principal in Postgres)
  * - /api/* - 100 req/min per user (general API protection)
+ *
+ * The OAuth consent page gets its own CSP, naming its redirect URI's origin in form-action.
  */
 
 import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@/lib/auth/config';
 import { getToken } from 'next-auth/jwt';
+import { CONSENT_PATH, contentSecurityPolicy } from '@/lib/csp';
+import { RATE_LIMITS, type RateLimitConfig } from '@/lib/rate-limit';
 import { MAX_BODY_BYTES } from '@/lib/upload-limits';
 
 // ============================================================================
@@ -26,22 +31,6 @@ interface RateLimitResult {
   resetIn: number;
   limit: number;
 }
-
-interface RateLimitConfig {
-  limit: number;
-  windowSeconds: number;
-  keyPrefix: string;
-}
-
-const AUTH_LIMIT = parseInt(process.env.RATE_LIMIT_AUTH_LIMIT ?? '5', 10);
-const AUTH_WINDOW = parseInt(process.env.RATE_LIMIT_AUTH_WINDOW ?? '60', 10);
-const API_LIMIT = parseInt(process.env.RATE_LIMIT_API_LIMIT ?? '100', 10);
-const API_WINDOW = parseInt(process.env.RATE_LIMIT_API_WINDOW ?? '60', 10);
-
-const RATE_LIMITS: Record<'auth' | 'api', RateLimitConfig> = {
-  auth: { limit: AUTH_LIMIT, windowSeconds: AUTH_WINDOW, keyPrefix: 'rl:auth' },
-  api: { limit: API_LIMIT, windowSeconds: API_WINDOW, keyPrefix: 'rl:api' },
-};
 
 function isRateLimitEnabled(): boolean {
   return process.env.RATE_LIMIT_ENABLED?.toLowerCase() !== 'false';
@@ -83,7 +72,7 @@ async function checkRateLimit(
   config: RateLimitConfig
 ): Promise<RateLimitResult> {
   const now = Date.now();
-  const key = `${config.keyPrefix}:${identifier}`;
+  const key = `${config.keyPrefix ?? 'rl'}:${identifier}`;
 
   if (now - lastCleanup > 60000) {
     cleanupMemoryStore();
@@ -136,6 +125,9 @@ function getRateLimitConfigForPath(
   if (pathname.startsWith('/api/auth/')) {
     return { config: RATE_LIMITS.auth, keyType: 'ip' };
   }
+  if (pathname.startsWith('/api/oauth/')) {
+    return { config: RATE_LIMITS.oauth, keyType: 'ip' };
+  }
   if (pathname.startsWith('/api/')) {
     return { config: RATE_LIMITS.api, keyType: 'user' };
   }
@@ -146,10 +138,30 @@ function getRateLimitConfigForPath(
 // Authentication
 // ============================================================================
 
-const publicRoutes = ['/auth/signin', '/auth/signup', '/api/auth', '/api/health'];
+const publicRoutes = ['/auth/signin', '/auth/signup', '/api/auth', '/api/health', '/.well-known/'];
 
 function isPublicRoute(pathname: string): boolean {
   return publicRoutes.some((route) => pathname.startsWith(route));
+}
+
+/**
+ * The consent page's headers: the app CSP with the pending request's redirect origin in form-action
+ * (the global CSP when the request is unknown), no framing, no caching, no referrer.
+ */
+async function consentHeaders(request: NextRequest): Promise<Record<string, string>> {
+  const handle = request.nextUrl.searchParams.get('request');
+  // Loaded here, not at module load: only this path needs the database.
+  const { ServiceFactory } = await import('@/lib/service-factory');
+  const pending = handle
+    ? await ServiceFactory.getInstance().getOAuthService().pendingRequest(handle)
+    : null;
+  const formAction = pending ? [new URL(pending.redirectUri).origin] : [];
+  return {
+    'Content-Security-Policy': contentSecurityPolicy(formAction),
+    'X-Frame-Options': 'DENY',
+    'Cache-Control': 'no-store',
+    'Referrer-Policy': 'no-referrer',
+  };
 }
 
 // ============================================================================
@@ -213,9 +225,15 @@ export async function proxy(request: NextRequest) {
 
     if (!session) {
       const signInUrl = new URL('/auth/signin', request.url);
-      signInUrl.searchParams.set('callbackUrl', pathname);
+      signInUrl.searchParams.set('callbackUrl', `${pathname}${request.nextUrl.search}`);
       return NextResponse.redirect(signInUrl);
     }
+  }
+
+  if (pathname === CONSENT_PATH) {
+    const response = NextResponse.next();
+    for (const [k, v] of Object.entries(await consentHeaders(request))) response.headers.set(k, v);
+    return response;
   }
 
   return NextResponse.next();

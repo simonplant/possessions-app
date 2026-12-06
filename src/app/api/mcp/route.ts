@@ -3,8 +3,8 @@ import { MAX_BODY_BYTES } from '@/lib/upload-limits';
 import { appUrl } from '@/mcp/present';
 import {
   bearerToken,
-  principalFromApiKey,
   principalFromAuthInfo,
+  principalFromToken,
   toAuthInfo,
 } from '@/mcp/principal';
 import { unauthorizedChallenge } from '@/mcp/scopes';
@@ -42,10 +42,10 @@ async function handle(request: Request): Promise<Response> {
     return Response.json({ error: 'origin not allowed' }, { status: 403 });
   }
   const token = bearerToken(request.headers.get('authorization'));
-  const principal = token ? await principalFromApiKey(token) : null;
+  const principal = token ? await principalFromToken(token) : null;
   if (!token || !principal) {
     return Response.json(
-      { error: 'a valid API key is required' },
+      { error: 'a valid bearer token is required' },
       { status: 401, headers: { 'www-authenticate': unauthorizedChallenge() } }
     );
   }

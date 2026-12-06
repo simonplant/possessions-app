@@ -7,6 +7,8 @@ export const baseUrl = () => {
 
 export class Session {
   private cookies = new Map<string, string>();
+  /** The signed-in account's email, once `signUp` ran. */
+  email = '';
   // Every session connects from 127.0.0.1; a per-session forwarded address keeps each user in its own
   // rate-limit bucket, as distinct browsers would be.
   private readonly clientIp = `10.${[0, 0, 0].map(() => Math.floor(Math.random() * 254) + 1).join('.')}`;
@@ -38,23 +40,50 @@ export class Session {
     });
   }
 
+  /** Sets a cookie as a browser holding it would send it. */
+  setCookie(name: string, value: string) {
+    this.cookies.set(name, value);
+  }
+
+  /** The forwarded address this session sends. */
+  get ip(): string {
+    return this.clientIp;
+  }
+
+  /**
+   * Creates an account and signs this session in, keeping the cookies it already holds. With
+   * `callbackUrl`, the credentials form posts it as Auth.js does; returns the sign-in response.
+   */
+  async signUp(callbackUrl?: string): Promise<{ email: string; login: Response }> {
+    const email = `e2e-${crypto.randomUUID()}@example.test`;
+    const password = 'Corr3ct-Horse-Battery-Staple!';
+    const signup = await this.json('/api/auth/signup', 'POST', { email, password, name: 'E2E' });
+    if (signup.status !== 201) throw new Error(`signup ${signup.status}: ${await signup.text()}`);
+
+    const csrf = (await (await this.fetch('/api/auth/csrf')).json()) as { csrfToken: string };
+    const login = await this.fetch('/api/auth/callback/credentials', {
+      method: 'POST',
+      headers: { 'content-type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({
+        csrfToken: csrf.csrfToken,
+        email,
+        password,
+        ...(callbackUrl ? { callbackUrl } : {}),
+      }),
+    });
+    if (login.status !== 302) throw new Error(`login ${login.status}`);
+    const me = (await (await this.fetch('/api/auth/session')).json()) as {
+      user?: { email?: string };
+    };
+    if (me.user?.email !== email) throw new Error('login did not establish a session');
+    this.email = email;
+    return { email, login };
+  }
+
   /** Creates a fresh account and signs in. */
   static async newUser(): Promise<Session> {
     const s = new Session();
-    const email = `e2e-${crypto.randomUUID()}@example.test`;
-    const password = 'Corr3ct-Horse-Battery-Staple!';
-    const signup = await s.json('/api/auth/signup', 'POST', { email, password, name: 'E2E' });
-    if (signup.status !== 201) throw new Error(`signup ${signup.status}: ${await signup.text()}`);
-
-    const csrf = (await (await s.fetch('/api/auth/csrf')).json()) as { csrfToken: string };
-    const login = await s.fetch('/api/auth/callback/credentials', {
-      method: 'POST',
-      headers: { 'content-type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams({ csrfToken: csrf.csrfToken, email, password }),
-    });
-    if (login.status !== 302) throw new Error(`login ${login.status}`);
-    const me = (await (await s.fetch('/api/auth/session')).json()) as { user?: { email?: string } };
-    if (me.user?.email !== email) throw new Error('login did not establish a session');
+    await s.signUp();
     return s;
   }
 }
