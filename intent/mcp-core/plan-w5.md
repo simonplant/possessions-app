@@ -132,6 +132,16 @@ All e2e against `next start`, data created through MCP (agent) and the web route
 - A PATCH that re-sends current values still writes a change, and a later undo of an earlier change then reports a
   conflict; the edit form sends only changed fields.
 
+## Mutation
+
+- `src/domain/reads.ts` 89.1 (95.2 covered), run by `jest.db.config.mjs`. Survivors: error wording; `coverPhotos`
+  only reached by e2e grids; `getPlace` name sort (pre-W5); `EXISTS` select list (equivalent).
+- `src/lib/api/middleware.ts` 65.5 against `tests/acceptance/web-inproc` with coverage analysis off (the default
+  per-test run credits none of it). Every Origin-check decision is killed. Survivors: error-body wording and the
+  status objects of helpers asserted only in e2e; `forbidden` message text; log metadata; `.trim()` after the
+  forwarded-proto split (`Headers` already trims the whole value).
+- `src/lib/screen.ts` 0: session, 404 and cursor glue reached only by e2e screen tests.
+
 ## Rejected options
 
 - Server Actions: their action IDs make fetch-based e2e tests brittle; JSON routes are already tested.
