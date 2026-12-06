@@ -2,11 +2,11 @@ import { MAX_FILE_BYTES } from '@/lib/upload-limits';
 import { createHash } from 'node:crypto';
 import sharp from 'sharp';
 import { FILE_KINDS, type FileKind, type ItemFileRow } from '@/db/schema/item-files';
-import { getStorageProvider } from '@/lib/storage';
+import { getStorageProvider, type StorageProvider } from '@/lib/storage';
 import { logError } from '@/lib/error-logger';
 import { sniffMediaType, type SniffedMediaType } from '@/lib/media-type';
 import { invalid } from './errors';
-import { withChange } from './change';
+import { withChange, type Row, type Writer } from './change';
 import { loadItems } from './items';
 import { toItemFile } from './model';
 import type { Actor, ItemFile } from './types';
@@ -29,7 +29,7 @@ function detectMediaType(b: Uint8Array): SniffedMediaType | null {
 
 const isImage = (mime: string) => mime.startsWith('image/');
 
-async function thumbnail(bytes: Buffer): Promise<Buffer> {
+export async function thumbnail(bytes: Buffer, field = 'bytes'): Promise<Buffer> {
   try {
     return await sharp(bytes, { failOn: 'error' })
       .rotate()
@@ -37,8 +37,72 @@ async function thumbnail(bytes: Buffer): Promise<Buffer> {
       .webp({ quality: 75 })
       .toBuffer();
   } catch {
-    throw invalid('bytes', 'the image could not be decoded to make a thumbnail');
+    throw invalid(field, 'the image could not be decoded to make a thumbnail');
   }
+}
+
+export const sha256hex = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
+
+/** Blobs written during one change, removed again when the change rolls back. */
+export class Blobs {
+  private written: string[] = [];
+
+  constructor(readonly storage: StorageProvider) {}
+
+  async put(key: string, bytes: Buffer, contentType: string) {
+    await this.storage.upload(key, bytes, { contentType });
+    this.written.push(key);
+  }
+
+  async discard(context: string) {
+    for (const key of this.written) {
+      await this.storage
+        .delete(key)
+        .catch((e: unknown) => logError(e, { userAction: `${context}: remove orphaned upload` }));
+    }
+  }
+}
+
+/** Runs `fn` with a blob batch; a throw deletes every blob it wrote, then rethrows. */
+export async function withBlobs<T>(context: string, fn: (b: Blobs) => Promise<T>): Promise<T> {
+  const blobs = new Blobs(await getStorageProvider());
+  try {
+    return await fn(blobs);
+  } catch (error) {
+    await blobs.discard(context);
+    throw error;
+  }
+}
+
+export type StoredFile = {
+  kind: FileKind;
+  bytes: Buffer;
+  mimeType: string;
+  thumb: Buffer | null;
+  filename: string | null;
+};
+
+/** Stores a file's bytes (and thumbnail) under the item and writes its `file` row in the change. */
+export async function insertFile(w: Writer, blobs: Blobs, itemId: string, f: StoredFile): Promise<Row> {
+  const id = crypto.randomUUID();
+  const storageKey = `users/${w.userId}/items/${itemId}/${id}`;
+  await blobs.put(storageKey, f.bytes, f.mimeType);
+  let thumbnailKey: string | null = null;
+  if (f.thumb) {
+    thumbnailKey = `${storageKey}.thumb.webp`;
+    await blobs.put(thumbnailKey, f.thumb, 'image/webp');
+  }
+  return w.insert('file', {
+    id,
+    itemId,
+    kind: f.kind,
+    storageKey,
+    thumbnailKey,
+    mimeType: f.mimeType,
+    size: f.bytes.length,
+    sha256: sha256hex(f.bytes),
+    filename: f.filename,
+  });
 }
 
 export async function attachFile(
@@ -69,34 +133,18 @@ export async function attachFile(
   const filename = input.filename == null ? null : v.name(input.filename, 'filename');
   const thumb = isImage(detected) ? await thumbnail(bytes) : null;
 
-  const storage = await getStorageProvider();
-  const written: string[] = [];
-  try {
+  return withBlobs('attachFile', async (blobs) => {
     const { changeId, result } = await withChange(
       a,
       'attachFile',
       `Attached ${kind}`,
       async (w) => {
         const [item] = await loadItems(w, [itemId], 'itemId');
-        const id = crypto.randomUUID();
-        const storageKey = `users/${a.userId}/items/${item.id}/${id}`;
-        await storage.upload(storageKey, bytes, { contentType: detected });
-        written.push(storageKey);
-        let thumbnailKey: string | null = null;
-        if (thumb) {
-          thumbnailKey = `${storageKey}.thumb.webp`;
-          await storage.upload(thumbnailKey, thumb, { contentType: 'image/webp' });
-          written.push(thumbnailKey);
-        }
-        const row = await w.insert('file', {
-          id,
-          itemId: item.id,
+        const row = await insertFile(w, blobs, item.id, {
           kind,
-          storageKey,
-          thumbnailKey,
+          bytes,
           mimeType: detected,
-          size: bytes.length,
-          sha256: createHash('sha256').update(bytes).digest('hex'),
+          thumb,
           filename,
         });
         w.summary = `Attached ${kind} to ${item.name as string}`;
@@ -104,12 +152,5 @@ export async function attachFile(
       }
     );
     return { changeId, file: result };
-  } catch (error) {
-    for (const key of written) {
-      await storage
-        .delete(key)
-        .catch((e: unknown) => logError(e, { userAction: 'attachFile: remove orphaned upload' }));
-    }
-    throw error;
-  }
+  });
 }

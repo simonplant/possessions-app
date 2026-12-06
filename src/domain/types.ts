@@ -46,7 +46,13 @@ export type ItemFields = {
   notes?: unknown;
 };
 
-export type NewItem = ItemFields & { name: string; placeId?: string; state?: ItemState };
+export type NewItem = ItemFields & {
+  name: string;
+  placeId?: string;
+  state?: ItemState;
+  /** Captures that become the item's photos (R17). */
+  captureIds?: string[];
+};
 
 export type Item = {
   id: string;

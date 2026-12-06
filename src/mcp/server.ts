@@ -14,10 +14,11 @@ import { WRITE_SCOPE, insufficientScopeChallenge } from './scopes';
 import type { ToolContext, ToolDef } from './tool';
 import { ASSIST_TOOLS } from './tools/assist';
 import { READ_TOOLS } from './tools/read';
+import { LINK_TOOLS } from './tools/links';
 import { WRITE_TOOLS } from './tools/write';
 
-/** The seventeen tools, in the order tools/list returns them whatever the scopes (R6–R8). */
-export const TOOLS: ToolDef[] = [...READ_TOOLS, ...WRITE_TOOLS, ...ASSIST_TOOLS];
+/** The twenty tools, in the order tools/list returns them whatever the scopes (R6–R8, R16, R17). */
+export const TOOLS: ToolDef[] = [...READ_TOOLS, ...WRITE_TOOLS, ...ASSIST_TOOLS, ...LINK_TOOLS];
 
 function jsonSchema(schema: z.ZodType, io: 'input' | 'output'): Record<string, unknown> {
   const { $schema: _drop, ...json } = z.toJSONSchema(schema, { io, target: 'draft-7' });

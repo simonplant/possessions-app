@@ -55,7 +55,7 @@ function rawUrl(request: NextRequest): string {
 }
 
 /** R13 CSRF: a state-changing request whose Origin is present and not the app's. */
-function foreignOrigin(request: NextRequest): boolean {
+export function foreignOrigin(request: NextRequest): boolean {
   const origin = request.headers.get('origin');
   if (SAFE_METHODS.includes(request.method) || origin === null) return false;
   // The app's configured origin, or the origin the browser addressed (a cross-site page cannot set Host).
@@ -95,7 +95,7 @@ export function withAuth<T = unknown>(
 const DOMAIN_STATUS = { INVALID_INPUT: 400, NOT_FOUND: 404, CONFLICT: 409 } as const;
 
 /** A DomainError as `{ error, code, field? }` with 400, 404 or 409. */
-function domainErrorResponse(error: DomainError): NextResponse {
+export function domainErrorResponse(error: DomainError): NextResponse {
   return NextResponse.json(
     { error: error.message, code: error.code, ...(error.field && { field: error.field }) },
     { status: DOMAIN_STATUS[error.code] }

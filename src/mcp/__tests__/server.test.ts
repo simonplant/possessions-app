@@ -58,6 +58,9 @@ const TOOL_ORDER = [
   'attach_file',
   'undo_change',
   'analyze_photo',
+  'get_view_link',
+  'list_captures',
+  'create_capture_link',
 ];
 
 let client: LegacyClient;
@@ -84,7 +87,7 @@ const outputValidator = (name: string) => {
 };
 
 describe('tools/list over 2025-11-25', () => {
-  it('lists the seventeen tools in a fixed order', () => {
+  it('lists the twenty tools in a fixed order', () => {
     expect(tools.map((t) => t.name)).toEqual(TOOL_ORDER);
     expect(TOOLS.map((t) => t.name)).toEqual(TOOL_ORDER);
   });
@@ -106,7 +109,7 @@ describe('tools/list over 2025-11-25', () => {
   it('marks exactly the read tools read-only and the fetching tools open-world', () => {
     const readOnly = tools.filter((t) => t.annotations?.readOnlyHint).map((t) => t.name);
     const openWorld = tools.filter((t) => t.annotations?.openWorldHint).map((t) => t.name);
-    expect(readOnly).toEqual(TOOL_ORDER.slice(0, 6));
+    expect(readOnly).toEqual([...TOOL_ORDER.slice(0, 6), 'get_view_link', 'list_captures']);
     expect(openWorld).toEqual(['attach_file', 'analyze_photo']);
   });
 

@@ -14,7 +14,7 @@ import {
   type SQL,
 } from 'drizzle-orm';
 import { db } from '@/db/client';
-import { changeRows, changes, itemFiles, items } from '@/db/schema';
+import { captures, changeRows, changes, itemFiles, items } from '@/db/schema';
 import type { Item as ItemRow } from '@/db/schema/items';
 import { invalid, notFound } from './errors';
 import { findPlace, PlaceIndex, toItem, toItemFile, byName } from './model';
@@ -247,7 +247,25 @@ export async function getHistory(
   }
   if (input.placeId !== undefined) {
     const place = await findPlace(db, userId, input.placeId, 'placeId');
-    where.push(touching(['location', 'area', 'container'], place.row.id));
+    where.push(
+      or(
+        touching(['location', 'area', 'container'], place.row.id),
+        // Uploads to a place's capture link write `capture` rows keyed by the capture's id.
+        exists(
+          db
+            .select({ one: sql`1` })
+            .from(changeRows)
+            .innerJoin(captures, eq(captures.id, changeRows.entityId))
+            .where(
+              and(
+                eq(changeRows.changeId, changes.id),
+                eq(changeRows.entity, 'capture'),
+                eq(captures.placeId, place.row.id)
+              )
+            )
+        )
+      ) as SQL
+    );
   }
 
   const page = await db

@@ -6,3 +6,4 @@ export { attachFile } from './files';
 export { undoChange } from './undo';
 export { getItem, getPlace, listPlaces, getHistory, inventorySummary, coverPhotos } from './reads';
 export { searchItems } from './search';
+export { uploadPhotos, listCaptures, captureBytes } from './captures';

@@ -2,6 +2,8 @@ import type { Item as ItemRow } from '@/db/schema/items';
 import { ItemState as STATES } from '@/db/schema/items';
 import { invalid, notFound } from './errors';
 import { withChange, type Row, type Writer } from './change';
+import { captureIdsOf, captureToPhotos, lockCaptures, noRepeatedCaptures } from './captures';
+import { withBlobs } from './files';
 import { lockPlaceForItems, PlaceIndex, placeColumns, toItem } from './model';
 import type { Actor, Item, ItemFields, ItemState, NewItem } from './types';
 import * as v from './validate';
@@ -56,33 +58,40 @@ export async function addItems(
   const parsed = entries.map((raw, i) => {
     const prefix = `items.${i}.`;
     const e = v.record(raw, `items.${i}`);
-    v.onlyKeys(e, [...FIELD_KEYS, 'placeId', 'state'], `items.${i}`);
+    v.onlyKeys(e, [...FIELD_KEYS, 'placeId', 'state', 'captureIds'], `items.${i}`);
     const cols = itemColumns(e, prefix);
     cols.name = v.name(e.name, `${prefix}name`);
     cols.state = e.state === undefined ? 'ACTIVE' : v.oneOf(e.state, ITEM_STATES, `${prefix}state`);
-    return { cols, placeId: e.placeId, field: `${prefix}placeId` };
+    const captures = { ids: captureIdsOf(e.captureIds, `${prefix}captureIds`), field: `${prefix}captureIds` };
+    return { cols, placeId: e.placeId, field: `${prefix}placeId`, captures };
   });
+  noRepeatedCaptures(parsed.map((p) => p.captures));
 
   const summary = `Added ${entries.length} item${entries.length === 1 ? '' : 's'}`;
-  const { changeId, result } = await withChange(a, 'addItems', summary, async (w) => {
-    const targets = new Map<string, string>();
-    for (const p of parsed) {
-      if (p.placeId === undefined) continue;
-      const id = v.idOrNotFound(p.placeId, p.field);
-      if (!targets.has(id)) targets.set(id, p.field);
-    }
-    for (const [id, field] of [...targets].sort(([x], [y]) => (x < y ? -1 : 1))) {
-      await lockPlaceForItems(w.tx, a.userId, id, field);
-    }
-    const idx = await PlaceIndex.load(w.tx, a.userId);
-    const out: Item[] = [];
-    for (const p of parsed) {
-      const placeId = p.placeId === undefined ? null : (p.placeId as string).toLowerCase();
-      const row = await w.insert('item', { ...p.cols, ...placeColumns(placeId, idx) });
-      out.push(toItem(asItem(row), idx));
-    }
-    return out;
-  });
+  const { changeId, result } = await withBlobs('addItems', (blobs) =>
+    withChange(a, 'addItems', summary, async (w) => {
+      const targets = new Map<string, string>();
+      for (const p of parsed) {
+        if (p.placeId === undefined) continue;
+        const id = v.idOrNotFound(p.placeId, p.field);
+        if (!targets.has(id)) targets.set(id, p.field);
+      }
+      for (const [id, field] of [...targets].sort(([x], [y]) => (x < y ? -1 : 1))) {
+        await lockPlaceForItems(w.tx, a.userId, id, field);
+      }
+      const captured = await lockCaptures(w, parsed.map((p) => p.captures));
+      const idx = await PlaceIndex.load(w.tx, a.userId);
+      const out: Item[] = [];
+      for (const p of parsed) {
+        const placeId = p.placeId === undefined ? null : (p.placeId as string).toLowerCase();
+        const row = await w.insert('item', { ...p.cols, ...placeColumns(placeId, idx) });
+        const rows = (p.captures.ids ?? []).map((id) => captured.get(id) as Row);
+        await captureToPhotos(w, blobs, row.id, rows);
+        out.push(toItem(asItem(row), idx));
+      }
+      return out;
+    })
+  );
   return { changeId, items: result };
 }
 
