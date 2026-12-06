@@ -25,9 +25,7 @@ export function PrivacyScreen({ onAccept, onDecline }: PrivacyScreenProps) {
           <Shield className="h-6 w-6 text-primary" />
         </div>
         <h2 className="text-2xl font-bold tracking-tight">Your data belongs to you</h2>
-        <p className="text-muted-foreground">
-          We believe in transparency and data portability
-        </p>
+        <p className="text-muted-foreground">We believe in transparency and data portability</p>
       </div>
 
       {/* Key Points */}
@@ -39,8 +37,8 @@ export function PrivacyScreen({ onAccept, onDecline }: PrivacyScreenProps) {
           <div>
             <p className="font-medium">Export anytime</p>
             <p className="text-sm text-muted-foreground mt-1">
-              Download your complete inventory data in CSV or JSON format whenever you want.
-              No restrictions, no waiting periods.
+              Download your complete inventory data in CSV or JSON format whenever you want. No
+              restrictions, no waiting periods.
             </p>
           </div>
         </div>
@@ -52,8 +50,8 @@ export function PrivacyScreen({ onAccept, onDecline }: PrivacyScreenProps) {
           <div>
             <p className="font-medium">Delete anytime</p>
             <p className="text-sm text-muted-foreground mt-1">
-              You can permanently delete your account and all associated data at any time
-              from your account settings.
+              You can permanently delete your account and all associated data at any time from your
+              account settings.
             </p>
           </div>
         </div>
@@ -65,8 +63,8 @@ export function PrivacyScreen({ onAccept, onDecline }: PrivacyScreenProps) {
           <div>
             <p className="font-medium">No lock-in</p>
             <p className="text-sm text-muted-foreground mt-1">
-              You can always leave. We don&apos;t hold your data hostage. Your inventory
-              belongs to you, not us.
+              You can always leave. We don&apos;t hold your data hostage. Your inventory belongs to
+              you, not us.
             </p>
           </div>
         </div>

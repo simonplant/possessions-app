@@ -1,6 +1,6 @@
+import { LocalTime } from '@/components/LocalTime';
 import type { Change } from '@/domain/types';
 import { presentChange } from '@/mcp/present';
-import { formatDateTime } from '@/lib/screen';
 import { Badge } from '@/components/ui/badge';
 import { UndoButton } from '@/components/UndoButton';
 
@@ -18,7 +18,7 @@ export function History({ changes, readOnly = false }: { changes: Change[]; read
             <div className="min-w-0 flex-1 space-y-1">
               <p className="text-sm break-words">{c.summary}</p>
               <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
-                <time dateTime={c.createdAt}>{formatDateTime(c.createdAt)}</time>
+                <LocalTime value={c.createdAt} />
                 <span aria-hidden="true">·</span>
                 <span>{c.principalId === 'web' ? (readOnly ? 'Owner' : 'You') : c.clientName}</span>
                 {c.undoneBy && <Badge variant="secondary">Undone</Badge>}

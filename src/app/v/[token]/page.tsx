@@ -1,8 +1,9 @@
+import { LocalTime } from '@/components/LocalTime';
 import { notFound } from 'next/navigation';
 import { FileText, Package } from 'lucide-react';
 import { coverPhotoIds, getHistory, getItem, getPlace, searchItems } from '@/domain';
 import type { ViewLinkRow } from '@/db/schema';
-import { found, formatDateTime } from '@/lib/screen';
+import { found } from '@/lib/screen';
 import { cleanText, NAME_MAX, presentItem, presentPlace, TEXT_MAX } from '@/mcp/present';
 import { resolveViewLink } from '@/services/links';
 import { History } from '@/components/item/History';
@@ -32,12 +33,9 @@ export default async function ViewPage({ params }: { params: Promise<{ token: st
       >
         <span className="font-medium">Read-only shared view</span>
         <span className="text-muted-foreground">
-          Link expires {formatDateTime(link.expiresAt)}
+          Link expires <LocalTime value={link.expiresAt} />
         </span>
-        <a
-          href="/auth/signin"
-          className="ml-auto text-primary underline-offset-4 hover:underline"
-        >
+        <a href="/auth/signin" className="ml-auto text-primary underline-offset-4 hover:underline">
           Owner? Sign in
         </a>
       </header>
@@ -70,7 +68,15 @@ function Heading({ title, path }: { title: string; path?: string }) {
   );
 }
 
-function Section({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
+function Section({
+  id,
+  title,
+  children,
+}: {
+  id: string;
+  title: string;
+  children: React.ReactNode;
+}) {
   return (
     <section aria-labelledby={id} className="space-y-2">
       <h2 id={id} className="text-lg font-medium">
@@ -81,11 +87,22 @@ function Section({ id, title, children }: { id: string; title: string; children:
   );
 }
 
-async function PlaceView({ userId, placeId, fileUrl }: { userId: string; placeId: string; fileUrl: FileUrl }) {
+async function PlaceView({
+  userId,
+  placeId,
+  fileUrl,
+}: {
+  userId: string;
+  placeId: string;
+  fileUrl: FileUrl;
+}) {
   const r = await found(getPlace(userId, placeId));
   const place = presentPlace(r.place);
   const items = r.items.map(presentItem);
-  const covers = await coverPhotoIds(userId, items.map((i) => i.id));
+  const covers = await coverPhotoIds(
+    userId,
+    items.map((i) => i.id)
+  );
   return (
     <>
       <Heading title={place.name} path={place.path} />
@@ -134,7 +151,15 @@ async function PlaceView({ userId, placeId, fileUrl }: { userId: string; placeId
   );
 }
 
-async function ItemView({ userId, itemId, fileUrl }: { userId: string; itemId: string; fileUrl: FileUrl }) {
+async function ItemView({
+  userId,
+  itemId,
+  fileUrl,
+}: {
+  userId: string;
+  itemId: string;
+  fileUrl: FileUrl;
+}) {
   const raw = await found(getItem(userId, itemId));
   const item = presentItem(raw);
   const history = await getHistory(userId, { itemId: item.id });
@@ -152,7 +177,9 @@ async function ItemView({ userId, itemId, fileUrl }: { userId: string; itemId: s
       <div className="space-y-3">
         <Heading title={item.name} />
         {item.description && (
-          <p className="whitespace-pre-line text-muted-foreground break-words">{item.description}</p>
+          <p className="whitespace-pre-line text-muted-foreground break-words">
+            {item.description}
+          </p>
         )}
       </div>
       {photos.length > 0 && (
@@ -188,7 +215,10 @@ async function ItemView({ userId, itemId, fileUrl }: { userId: string; itemId: s
           <ul className="divide-y rounded-lg border">
             {documents.map((f) => (
               <li key={f.id}>
-                <a href={fileUrl(f.id)} className="flex items-center gap-2 p-3 text-sm text-primary">
+                <a
+                  href={fileUrl(f.id)}
+                  className="flex items-center gap-2 p-3 text-sm text-primary"
+                >
                   <FileText className="size-4" aria-hidden="true" />
                   <span className="break-all">
                     {f.filename ? cleanText(f.filename, NAME_MAX) : f.kind} · {f.mimeType}

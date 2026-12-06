@@ -1,6 +1,6 @@
+import { LocalTime } from '@/components/LocalTime';
 import { notFound } from 'next/navigation';
 import { Camera } from 'lucide-react';
-import { formatDateTime } from '@/lib/screen';
 import { cleanText, NAME_MAX, TEXT_MAX } from '@/mcp/present';
 import { captureLinkTarget, resolveCaptureLink } from '@/services/links';
 import { CaptureForm } from '@/components/capture/CaptureForm';
@@ -28,12 +28,14 @@ export default async function CapturePage({ params }: { params: Promise<{ token:
           Add photos {target.kind === 'item' ? 'of this item' : 'of what is in this place'}
         </p>
         <h1 className="text-2xl font-semibold break-words">{name}</h1>
-        {path && path !== name && <p className="text-sm text-muted-foreground break-words">{path}</p>}
+        {path && path !== name && (
+          <p className="text-sm text-muted-foreground break-words">{path}</p>
+        )}
       </header>
       <CaptureForm token={token} kind={target.kind} />
       <p className="text-xs text-muted-foreground">
-        This link works until {formatDateTime(link.expiresAt)}. Photos up to 10 MB each: JPEG, PNG,
-        WebP or HEIC.
+        This link works until <LocalTime value={link.expiresAt} />. Photos up to 10 MB each: JPEG,
+        PNG, WebP or HEIC.
       </p>
     </main>
   );

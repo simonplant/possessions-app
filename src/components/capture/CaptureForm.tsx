@@ -4,12 +4,23 @@ import { useEffect, useRef, useState } from 'react';
 import { Camera, CheckCircle2, ImagePlus, Loader2, XCircle } from 'lucide-react';
 
 type Status = 'waiting' | 'uploading' | 'done' | 'failed';
-type Upload = { key: string; name: string; preview: string; status: Status; progress: number; error?: string };
+type Upload = {
+  key: string;
+  name: string;
+  preview: string;
+  status: Status;
+  progress: number;
+  error?: string;
+};
 
 const EXPIRED = 'This link has expired or was replaced. Ask your assistant for a new one.';
 
 /** POSTs one photo with upload progress; resolves to an error message, or null on success. */
-function send(token: string, file: File, onProgress: (fraction: number) => void): Promise<string | null> {
+function send(
+  token: string,
+  file: File,
+  onProgress: (fraction: number) => void
+): Promise<string | null> {
   return new Promise((resolve) => {
     const xhr = new XMLHttpRequest();
     xhr.open('POST', `/api/capture/${encodeURIComponent(token)}`);
@@ -20,7 +31,8 @@ function send(token: string, file: File, onProgress: (fraction: number) => void)
       if (xhr.status === 200 || xhr.status === 201) return resolve(null);
       if (xhr.status === 404) return resolve(EXPIRED);
       if (xhr.status === 413) return resolve('This photo is larger than 10 MB.');
-      if (xhr.status === 429) return resolve('Too many uploads at once. Wait a minute and try again.');
+      if (xhr.status === 429)
+        return resolve('Too many uploads at once. Wait a minute and try again.');
       try {
         const body = JSON.parse(xhr.responseText) as { error?: string };
         resolve(body.error ?? 'The upload failed. Try again.');
@@ -57,7 +69,13 @@ export function CaptureForm({ token, kind }: { token: string; kind: 'item' | 'pl
       return { file, key: crypto.randomUUID(), name: file.name || 'Photo', preview };
     });
     setUploads((all) => [
-      ...batch.map((b) => ({ key: b.key, name: b.name, preview: b.preview, status: 'waiting' as Status, progress: 0 })),
+      ...batch.map((b) => ({
+        key: b.key,
+        name: b.name,
+        preview: b.preview,
+        status: 'waiting' as Status,
+        progress: 0,
+      })),
       ...all,
     ]);
     setBusy(true);
@@ -123,7 +141,14 @@ export function CaptureForm({ token, kind }: { token: string; kind: 'item' | 'pl
         <ul className="space-y-2" aria-label="Photos">
           {uploads.map((u) => (
             <li key={u.key} className="flex items-center gap-3 rounded-lg border p-2">
-              <img src={u.preview} alt="" className="size-14 shrink-0 rounded-md object-cover" />
+              <img
+                src={u.preview}
+                alt=""
+                className="size-14 shrink-0 rounded-md bg-muted object-cover"
+                onError={(e) => {
+                  e.currentTarget.style.visibility = 'hidden';
+                }}
+              />
               <div className="min-w-0 flex-1 space-y-1">
                 <p className="truncate text-sm">{u.name}</p>
                 {u.status === 'failed' ? (
@@ -144,9 +169,18 @@ export function CaptureForm({ token, kind }: { token: string; kind: 'item' | 'pl
                   </div>
                 )}
               </div>
-              {u.status === 'uploading' && <Loader2 className="size-6 animate-spin text-muted-foreground" aria-label="Uploading" />}
-              {u.status === 'done' && <CheckCircle2 className="size-6 text-green-600" aria-label="Added" />}
-              {u.status === 'failed' && <XCircle className="size-6 text-destructive" aria-label="Failed" />}
+              {u.status === 'uploading' && (
+                <Loader2
+                  className="size-6 animate-spin text-muted-foreground"
+                  aria-label="Uploading"
+                />
+              )}
+              {u.status === 'done' && (
+                <CheckCircle2 className="size-6 text-green-600" aria-label="Added" />
+              )}
+              {u.status === 'failed' && (
+                <XCircle className="size-6 text-destructive" aria-label="Failed" />
+              )}
             </li>
           ))}
         </ul>

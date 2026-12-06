@@ -1,4 +1,4 @@
-import { formatDateTime } from '@/lib/screen';
+import { LocalTime } from '@/components/LocalTime';
 import { RevokeButton } from './RevokeButton';
 
 export type ViewLinkItem = {
@@ -10,7 +10,12 @@ export type ViewLinkItem = {
   expiresAt: Date;
 };
 
-const VIEW_LABEL = { place: 'Place', item: 'Item', search: 'Search', activity: 'Activity' } as const;
+const VIEW_LABEL = {
+  place: 'Place',
+  item: 'Item',
+  search: 'Search',
+  activity: 'Activity',
+} as const;
 
 /** R13 R16: live read-only links assistants made; revoke one or all. */
 export function ViewLinks({ links }: { links: ViewLinkItem[] }) {
@@ -32,11 +37,14 @@ export function ViewLinks({ links }: { links: ViewLinkItem[] }) {
                 <span className="font-medium">{VIEW_LABEL[l.view]} view</span> · {l.target}
               </p>
               <p className="text-xs text-muted-foreground">
-                created by {l.clientName} · {formatDateTime(l.createdAt)} · expires{' '}
-                {formatDateTime(l.expiresAt)}
+                created by {l.clientName} · <LocalTime value={l.createdAt} /> · expires{' '}
+                <LocalTime value={l.expiresAt} />
               </p>
             </div>
-            <RevokeButton url={`/api/view-links/${l.id}`} what={`the ${VIEW_LABEL[l.view].toLowerCase()} view link`} />
+            <RevokeButton
+              url={`/api/view-links/${l.id}`}
+              what={`the ${VIEW_LABEL[l.view].toLowerCase()} view link`}
+            />
           </li>
         ))}
       </ul>

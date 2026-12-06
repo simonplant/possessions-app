@@ -27,7 +27,10 @@ export function CreateApiKey() {
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ name, scope }),
       });
-      const body = (await res.json().catch(() => ({}))) as { data?: { key: string }; error?: string };
+      const body = (await res.json().catch(() => ({}))) as {
+        data?: { key: string };
+        error?: string;
+      };
       if (!res.ok || !body.data) {
         setError(body.error ?? 'Could not create the key');
         return;
@@ -49,7 +52,10 @@ export function CreateApiKey() {
   return (
     <div className="space-y-3">
       {secret && (
-        <div role="status" className="space-y-2 rounded-lg border border-primary/40 bg-primary/5 p-3">
+        <div
+          role="status"
+          className="space-y-2 rounded-lg border border-primary/40 bg-primary/5 p-3"
+        >
           <p className="text-sm font-medium">Copy this key now. It is not shown again.</p>
           <div className="flex gap-2">
             <Input readOnly value={secret} aria-label="New API key" className="font-mono" />

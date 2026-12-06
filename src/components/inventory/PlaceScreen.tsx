@@ -39,7 +39,10 @@ export async function PlaceScreen({
   cursor?: string;
 }) {
   const at = await found(getPlace(userId, id));
-  if (at.place.kind !== kind || (kind === 'area' && at.place.parentId !== locationId?.toLowerCase())) {
+  if (
+    at.place.kind !== kind ||
+    (kind === 'area' && at.place.parentId !== locationId?.toLowerCase())
+  ) {
     notFound();
   }
   const path = trail(presentTree(await listPlaces(userId)), at.place.id);
@@ -47,7 +50,12 @@ export async function PlaceScreen({
   const here = path[path.length - 1];
   const self = placePath(here);
   const items = at.items.map(presentItem);
-  const covers = q ? new Map<string, string>() : await coverPhotos(userId, items.map((i) => i.id));
+  const covers = q
+    ? new Map<string, string>()
+    : await coverPhotos(
+        userId,
+        items.map((i) => i.id)
+      );
 
   return (
     <div className="space-y-6">
@@ -87,7 +95,9 @@ export async function PlaceScreen({
             q={q}
             cursor={cursor}
             placeId={here.id}
-            empty={<p className="text-sm text-muted-foreground">No items here match your search.</p>}
+            empty={
+              <p className="text-sm text-muted-foreground">No items here match your search.</p>
+            }
           />
         </section>
       ) : (
