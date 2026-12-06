@@ -41,10 +41,7 @@ function getRateLimitConfigForPath(
   // MCP counts per principal in Postgres (R10).
   if (pathname === '/api/mcp') return null;
   // Link tokens are bearer access without a session: counted per address.
-  if (pathname.startsWith('/api/capture/')) {
-    return { config: RATE_LIMITS.upload, keyType: 'ip' };
-  }
-  if (pathname.startsWith('/api/v/')) {
+  if (pathname.startsWith('/api/capture/') || pathname.startsWith('/api/v/')) {
     return { config: RATE_LIMITS.api, keyType: 'ip' };
   }
   if (pathname.startsWith('/api/auth/')) {

@@ -78,6 +78,7 @@ export const onRequestError = process.env.NEXT_PUBLIC_SENTRY_DSN
     ) => {
       const Sentry = await import('@sentry/nextjs');
       const { normalizeError } = await import('@/lib/error-logger');
+      const { redactTokens } = await import('@/lib/token-headers');
 
       Sentry.captureException(normalizeError(error), {
         tags: {
@@ -87,7 +88,7 @@ export const onRequestError = process.env.NEXT_PUBLIC_SENTRY_DSN
         },
         extra: {
           method: request.method,
-          path: request.url.split('?')[0],
+          path: redactTokens(request.url.split('?')[0]),
           revalidateReason: context.revalidateReason,
         },
       });
