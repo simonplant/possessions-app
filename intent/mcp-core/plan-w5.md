@@ -117,6 +117,21 @@ All e2e against `next start`, data created through MCP (agent) and the web route
 - Client components calling JSON routes: progressive enhancement is lost without JS; acceptable for a signed-in app.
 - `getHistory` across a large inventory: cursor paging, 50 rows per page.
 
+## As built
+
+- `/api/[...path]` answers unknown API paths with a JSON 404; without it Next treats a deleted multipart route as
+  a Server Action (409).
+- `coverPhotos(userId, itemIds)` in `@/domain` batches grid thumbnails; `src/lib/screen.ts` holds the screens'
+  session, 404 and cursor helpers; `placePath`/`itemPath` in `src/mcp/present.ts` serve both R15 and the screens.
+- The Origin check accepts the configured app origin or the origin the client addressed (scheme + `Host`).
+- A deleted account ends every session: the Auth.js `jwt` callback drops a token whose user row is gone.
+- Item history includes changes to the item's files. API keys record their last use; a grant's last use is its
+  newest access token.
+- The item page edits from the whole description (domain limit 10 000), not the 2 000-character MCP presentation.
+- `src/proxy.ts` uses the shared limiter in `src/lib/rate-limit.ts`.
+- A PATCH that re-sends current values still writes a change, and a later undo of an earlier change then reports a
+  conflict; the edit form sends only changed fields.
+
 ## Rejected options
 
 - Server Actions: their action IDs make fetch-based e2e tests brittle; JSON routes are already tested.

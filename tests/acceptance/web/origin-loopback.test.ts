@@ -1,5 +1,5 @@
-import { Session, baseUrl } from '../support/client';
-import { Agent, type ItemOut } from '../support/mcp';
+import { Session, baseUrl } from '../../support/client';
+import { Agent, type ItemOut } from '../../support/mcp';
 
 // plan-w5.md, Route changes / CSRF (R13): a cookie-authenticated write whose Origin is neither the app
 // origin nor the origin the request was addressed to → 403 and no change. The server is addressed as

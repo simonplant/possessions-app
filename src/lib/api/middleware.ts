@@ -36,12 +36,30 @@ export const ApiError = {
 
 const UNSAFE_METHODS = ['POST', 'PUT', 'PATCH', 'DELETE'];
 
+/**
+ * The origin the client addressed: scheme plus its Host header. A request built in process has no Host; its
+ * own URL then serves, read unnormalised (`request.url` and `nextUrl` rewrite 127.0.0.1 to localhost).
+ */
+function addressedOrigin(request: NextRequest): string {
+  const raw = new URL(rawUrl(request));
+  const proto = request.headers.get('x-forwarded-proto')?.split(',')[0].trim() || raw.protocol.slice(0, -1);
+  return `${proto}://${request.headers.get('host') ?? raw.host}`;
+}
+
+function rawUrl(request: NextRequest): string {
+  try {
+    return Object.getOwnPropertyDescriptor(Request.prototype, 'url')!.get!.call(request) as string;
+  } catch {
+    return request.url;
+  }
+}
+
 /** R13 CSRF: a state-changing request whose Origin is present and not the app's. */
 function foreignOrigin(request: NextRequest): boolean {
   const origin = request.headers.get('origin');
   if (!UNSAFE_METHODS.includes(request.method) || origin === null) return false;
   // The app's configured origin, or the origin the browser addressed (a cross-site page cannot set Host).
-  return origin !== new URL(appUrl()).origin && origin !== request.nextUrl.origin;
+  return origin !== new URL(appUrl()).origin && origin !== addressedOrigin(request);
 }
 
 /**

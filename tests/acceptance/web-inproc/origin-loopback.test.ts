@@ -1,10 +1,10 @@
 import { NextRequest } from 'next/server';
-import { d } from '../support/domain';
-import { setRequest } from '../support/next-headers-fake';
-import { APP, bootOAuth, sessionCookie } from '../support/oauth-inproc';
-import { createTestUser } from '../support/users';
+import { d } from '../../support/domain';
+import { setRequest } from '../../support/next-headers-fake';
+import { APP, bootOAuth, sessionCookie } from '../../support/oauth-inproc';
+import { createTestUser } from '../../support/users';
 
-jest.mock('next/headers', () => jest.requireActual('../support/next-headers-fake'));
+jest.mock('next/headers', () => jest.requireActual('../../support/next-headers-fake'));
 
 // plan-w5.md, Route changes / CSRF (R13): the app's own origin passes the Origin check. A request
 // addressed to the server under another host than NEXT_PUBLIC_APP_URL (a LAN address, a tunnel) is
