@@ -1,4 +1,17 @@
-import { and, asc, desc, eq, exists, gte, inArray, isNull, lt, sql, type SQL } from 'drizzle-orm';
+import {
+  and,
+  asc,
+  desc,
+  eq,
+  exists,
+  gte,
+  inArray,
+  isNotNull,
+  isNull,
+  lt,
+  sql,
+  type SQL,
+} from 'drizzle-orm';
 import { db } from '@/db/client';
 import { changeRows, changes, itemFiles, items } from '@/db/schema';
 import type { Item as ItemRow } from '@/db/schema/items';
@@ -36,6 +49,29 @@ export async function getItem(
       .orderBy(asc(itemFiles.createdAt), asc(itemFiles.id)),
   ]);
   return { ...toItem(row, idx), files: files.map(toItemFile) };
+}
+
+/** Each item's oldest live photo with a thumbnail, as its thumbnail URL; items without one are absent. */
+export async function coverPhotos(userId: string, itemIds: string[]): Promise<Map<string, string>> {
+  if (!itemIds.length) return new Map();
+  const rows = await db
+    .select()
+    .from(itemFiles)
+    .where(
+      and(
+        eq(itemFiles.userId, userId),
+        inArray(itemFiles.itemId, itemIds),
+        eq(itemFiles.kind, 'photo'),
+        isNull(itemFiles.deletedAt),
+        isNotNull(itemFiles.thumbnailKey)
+      )
+    )
+    .orderBy(asc(itemFiles.createdAt), asc(itemFiles.id));
+  const out = new Map<string, string>();
+  for (const r of rows) {
+    if (!out.has(r.itemId)) out.set(r.itemId, toItemFile(r).thumbnailUrl as string);
+  }
+  return out;
 }
 
 const liveItems = (userId: string) => and(eq(items.userId, userId), isNull(items.deletedAt));

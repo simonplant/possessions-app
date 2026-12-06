@@ -1,294 +1,68 @@
-import { auth } from '@/lib/auth/config';
-import { db } from '@/db/client';
-import { items, locations, containers } from '@/db/schema';
-import { eq, count, and, isNull, desc } from 'drizzle-orm';
 import Link from 'next/link';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { Package, DollarSign, Home, Archive, Camera, ArrowRight } from 'lucide-react';
-import { QuickAddWrapper } from '@/components/QuickAddWrapper';
-import { AddItemButton } from '@/components/AddItemButton';
-import { QuickAddButtonInline } from '@/components/QuickAddButtonInline';
-import { DashboardInsights } from '@/components/DashboardInsights';
-import { MobileQuickActions } from '@/components/MobileQuickActions';
+import { listPlaces } from '@/domain';
+import { presentTree } from '@/mcp/present';
+import { param, screenUserId, type SearchParams } from '@/lib/screen';
+import { PlaceTree } from '@/components/inventory/PlaceTree';
+import { SearchBox } from '@/components/inventory/SearchBox';
+import { SearchResults } from '@/components/inventory/SearchResults';
 
-export default async function Dashboard() {
-  const session = await auth();
-  if (!session?.user?.id) {
-    return null;
-  }
-  const userId = session.user.id;
-
-  const liveItems = and(eq(items.userId, userId), isNull(items.deletedAt));
-
-  const [locationsCount] = await db
-    .select({ count: count() })
-    .from(locations)
-    .where(and(eq(locations.userId, userId), isNull(locations.deletedAt)));
-
-  const [containersCount] = await db
-    .select({ count: count() })
-    .from(containers)
-    .where(and(eq(containers.userId, userId), isNull(containers.deletedAt)));
-
-  const allItems = await db.query.items.findMany({
-    where: liveItems,
-    with: { currentLocation: true },
-  });
-  const itemsCount = { count: allItems.length };
-
-  const totalValue = allItems.reduce((sum, item) => sum + (Number(item.value) || 0), 0);
-
-  const locationCounts = allItems.reduce(
-    (acc, item) => {
-      const loc = item.currentLocation;
-      if (loc && !loc.deletedAt) acc[loc.name] = (acc[loc.name] || 0) + 1;
-      return acc;
-    },
-    {} as Record<string, number>
-  );
-  const byLocation = Object.entries(locationCounts).sort((a, b) => b[1] - a[1]);
-  const itemsUnlocated = allItems.filter(
-    (item) => !item.currentLocation || item.currentLocation.deletedAt
-  ).length;
-
-  // Items by state
-  const stateCounts = allItems.reduce(
-    (acc, item) => {
-      acc[item.state || 'UNKNOWN'] = (acc[item.state || 'UNKNOWN'] || 0) + 1;
-      return acc;
-    },
-    {} as Record<string, number>
-  );
-
-  // Top categories
-  const categoryCounts = allItems.reduce(
-    (acc, item) => {
-      const cat = item.category || 'Uncategorized';
-      acc[cat] = (acc[cat] || 0) + 1;
-      return acc;
-    },
-    {} as Record<string, number>
-  );
-
-  const topCategories = Object.entries(categoryCounts)
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, 5);
-
-  // Recently updated items
-  const recentItems = await db.query.items.findMany({
-    where: liveItems,
-    orderBy: [desc(items.updatedAt)],
-    limit: 5,
-  });
-
-  // Helper function for recent items badge styling
-  const getStateBadge = (state: string) => {
-    const variants: Record<string, 'default' | 'secondary' | 'destructive' | 'outline'> = {
-      ACTIVE: 'default',
-      LOANED: 'secondary',
-      UNKNOWN: 'outline',
-    };
-    return variants[state] || 'outline';
-  };
-
-  const insightsData = {
-    itemCount: itemsCount.count,
-    byLocation,
-    itemsUnlocated,
-    stateCounts,
-    topCategories,
-  };
+/** R13 Inventory: places tree, the most recent items as a photo grid, search with `?q=`. */
+export default async function InventoryPage({ searchParams }: { searchParams: SearchParams }) {
+  const userId = await screenUserId();
+  const sp = await searchParams;
+  const q = param(sp.q)?.trim();
+  const cursor = param(sp.cursor);
+  const tree = presentTree(await listPlaces(userId));
 
   return (
-    <div className="space-y-8">
-      {/* Header */}
-      <div>
-        <h1 className="page-title">Dashboard</h1>
-        <p className="text-muted-foreground mt-1">
-          Welcome back, {session?.user?.name || session?.user?.email}
-        </p>
+    <div className="space-y-6">
+      <h1 className="text-2xl font-semibold">Inventory</h1>
+      <SearchBox action="/" q={q} label="Search all items" />
+      <div className="grid gap-6 md:grid-cols-[16rem_1fr]">
+        <section aria-labelledby="places-heading" className="space-y-2">
+          <h2 id="places-heading" className="text-sm font-medium text-muted-foreground">
+            Places
+          </h2>
+          {tree.length ? (
+            <PlaceTree nodes={tree} />
+          ) : (
+            <p className="text-sm text-muted-foreground">No places yet.</p>
+          )}
+        </section>
+        <section aria-labelledby="items-heading" className="min-w-0 space-y-3">
+          <h2 id="items-heading" className="text-sm font-medium text-muted-foreground">
+            {q ? 'Search results' : 'Recent items'}
+          </h2>
+          <SearchResults
+            userId={userId}
+            path="/"
+            q={q}
+            cursor={cursor}
+            empty={
+              q ? (
+                <p className="text-sm text-muted-foreground">No items match your search.</p>
+              ) : (
+                <EmptyInventory />
+              )
+            }
+          />
+        </section>
       </div>
+    </div>
+  );
+}
 
-      {/* Stats Section */}
-      <section aria-label="Inventory statistics" className="space-y-4">
-        {/* Hero Metric - Total Value */}
-        <Card
-          className="shadow-lg bg-gradient-to-br from-primary/5 via-background to-primary/10 border-primary/20 animate-fade-slide-up"
-          aria-label={`Total Value: $${totalValue.toLocaleString()} estimated worth`}
-        >
-          <CardContent className="pt-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-medium text-muted-foreground mb-1">
-                  Total Portfolio Value
-                </p>
-                <div className="text-4xl sm:text-5xl font-bold text-primary tracking-tight">
-                  ${totalValue.toLocaleString()}
-                </div>
-                <p className="text-sm text-muted-foreground mt-2">
-                  {itemsCount.count} items across {locationsCount.count} location
-                  {locationsCount.count !== 1 ? 's' : ''}
-                </p>
-              </div>
-              <div className="hidden sm:flex h-16 w-16 rounded-2xl bg-primary/10 items-center justify-center">
-                <DollarSign className="h-8 w-8 text-primary" aria-hidden="true" />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Supporting Stats Grid */}
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 animate-stagger">
-          <Link
-            href="/items"
-            aria-label={`Total Items: ${itemsCount.count} items tracked. View all items`}
-          >
-            <Card className="shadow-sm hover:shadow-md hover:border-primary/20 cursor-pointer h-full transition-all">
-              <CardContent className="pt-4 pb-4">
-                <div className="flex items-center gap-3">
-                  <div className="h-10 w-10 rounded-xl bg-muted flex items-center justify-center shrink-0">
-                    <Package className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
-                  </div>
-                  <div className="min-w-0">
-                    <div className="text-2xl font-bold">{itemsCount.count}</div>
-                    <p className="text-xs text-muted-foreground truncate">Items</p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          </Link>
-
-          <Link
-            href="/locations"
-            aria-label={`Locations: ${locationsCount.count} locations managed. View all locations`}
-          >
-            <Card className="shadow-sm hover:shadow-md hover:border-primary/20 cursor-pointer h-full transition-all">
-              <CardContent className="pt-4 pb-4">
-                <div className="flex items-center gap-3">
-                  <div className="h-10 w-10 rounded-xl bg-muted flex items-center justify-center shrink-0">
-                    <Home className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
-                  </div>
-                  <div className="min-w-0">
-                    <div className="text-2xl font-bold">{locationsCount.count}</div>
-                    <p className="text-xs text-muted-foreground truncate">Locations</p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          </Link>
-
-          <Link
-            href="/containers"
-            aria-label={`Containers: ${containersCount.count} containers. View all containers`}
-          >
-            <Card className="shadow-sm hover:shadow-md hover:border-primary/20 cursor-pointer h-full transition-all">
-              <CardContent className="pt-4 pb-4">
-                <div className="flex items-center gap-3">
-                  <div className="h-10 w-10 rounded-xl bg-muted flex items-center justify-center shrink-0">
-                    <Archive className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
-                  </div>
-                  <div className="min-w-0">
-                    <div className="text-2xl font-bold">{containersCount.count}</div>
-                    <p className="text-xs text-muted-foreground truncate">Containers</p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          </Link>
-        </div>
-      </section>
-
-      {/* UX-003: Mobile Quick Actions - prioritizes actions over stats on mobile */}
-      <MobileQuickActions itemCount={itemsCount.count} />
-
-      {/* Quick Actions - Desktop/Tablet version */}
-      <Card className="hidden md:block">
-        <CardHeader>
-          <CardTitle id="quick-actions-heading">Quick Actions</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div
-            className="flex flex-wrap gap-3"
-            role="group"
-            aria-labelledby="quick-actions-heading"
-          >
-            {/* UX-002: Quick Add as primary action - 1 tap to camera */}
-            <QuickAddButtonInline />
-            <AddItemButton className="min-h-[44px]" />
-            <Button variant="outline" asChild className="min-h-[44px]">
-              <Link href="/locations/new">
-                <Home className="mr-2 h-4 w-4" aria-hidden="true" />
-                Add Location
-              </Link>
-            </Button>
-            <Button variant="outline" asChild className="min-h-[44px]">
-              <Link href="/containers/new">
-                <Archive className="mr-2 h-4 w-4" aria-hidden="true" />
-                Add Container
-              </Link>
-            </Button>
-            <Button variant="outline" asChild className="min-h-[44px]">
-              <Link href="/items?view=upload">
-                <Camera className="mr-2 h-4 w-4" aria-hidden="true" />
-                Upload Photos
-              </Link>
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* UX-003: Dashboard Insights with progressive disclosure */}
-      <DashboardInsights {...insightsData} />
-
-      {/* Recent Items */}
-      {recentItems.length > 0 && (
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between">
-            <CardTitle id="recent-items-heading">Recent Items</CardTitle>
-            <Button variant="ghost" size="sm" asChild>
-              <Link href="/items">
-                View all
-                <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" />
-              </Link>
-            </Button>
-          </CardHeader>
-          <CardContent>
-            <ul className="space-y-4" role="list" aria-labelledby="recent-items-heading">
-              {recentItems.map((item) => (
-                <li key={item.id} role="listitem">
-                  <Link
-                    href={`/items/${item.id}`}
-                    className="flex items-center justify-between p-3 rounded-lg hover:bg-accent/50 transition-colors min-h-[44px]"
-                    aria-label={`View ${item.name}, ${item.category || 'Uncategorized'}, ${(item.state || 'unknown').toLowerCase()}${item.value ? `, valued at $${Number(item.value).toLocaleString()}` : ''}`}
-                  >
-                    <div className="flex-1 min-w-0">
-                      <p className="font-medium truncate">{item.name}</p>
-                      <p className="text-sm text-muted-foreground truncate">
-                        {item.category || 'Uncategorized'}
-                      </p>
-                    </div>
-                    <div className="flex items-center gap-3 ml-4">
-                      {item.value && (
-                        <span className="text-sm text-muted-foreground" aria-hidden="true">
-                          ${Number(item.value).toLocaleString()}
-                        </span>
-                      )}
-                      <Badge variant={getStateBadge(item.state || 'UNKNOWN')}>
-                        {(item.state || 'unknown').toLowerCase()}
-                      </Badge>
-                    </div>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </CardContent>
-        </Card>
-      )}
-
-      {/* UX-002: Quick Add floating action button - photo + name, AI fills rest */}
-      <QuickAddWrapper />
+function EmptyInventory() {
+  return (
+    <div className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">
+      <p>No items yet.</p>
+      <p className="mt-1">
+        Your assistant adds and moves items.{' '}
+        <Link href="/settings" className="text-primary underline-offset-4 hover:underline">
+          Connect one in Settings
+        </Link>
+        .
+      </p>
     </div>
   );
 }

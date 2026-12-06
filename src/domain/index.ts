@@ -4,5 +4,5 @@ export { createPlace, updatePlace, deletePlace } from './places';
 export { addItems, updateItem, moveItems, setItemState, deleteItem } from './items';
 export { attachFile } from './files';
 export { undoChange } from './undo';
-export { getItem, getPlace, listPlaces, getHistory, inventorySummary } from './reads';
+export { getItem, getPlace, listPlaces, getHistory, inventorySummary, coverPhotos } from './reads';
 export { searchItems } from './search';
