@@ -94,6 +94,12 @@ View links expire after `VIEW_LINK_TTL_SECONDS` (default 86 400) and are revoked
 
 Every result has `structuredContent` matching the tool's `outputSchema` and a compact text rendering. Every item and place carries `webUrl`, its page in the web app. User-authored text comes back with control and bidi characters stripped, names capped at 255 characters and other text at 2 000.
 
+## Apps (inline views)
+
+Clients with the MCP Apps extension (`io.modelcontextprotocol/ui`) render results inline. `get_place` and `search_items` declare `_meta.ui.resourceUri` (and the flat `_meta["ui/resourceUri"]`) `ui://possessions/place-grid.html`; `get_item` declares `ui://possessions/item-card.html`. Every client gets this `_meta`; one without the extension ignores it, and its `content` and `structuredContent` are unchanged. `resources/list` and `resources/read` serve both documents (`src/mcp/apps/`): MIME `text/html;profile=mcp-app`, `_meta.ui` `{ csp: { connectDomains: [], resourceDomains: [] }, prefersBorder: true }`, the same bytes for every principal. Each is one self-contained HTML document with no network access; it runs the `ui/initialize` handshake, renders `ui/notifications/tool-result`, follows the host theme, opens `webUrl` through `ui/open-link` and reports its height with `ui/notifications/size-changed`.
+
+The three tools' results carry photos for the view in `_meta`, which the model does not read: `_meta["possessions/thumbnails"]` maps file id → `data:image/webp;base64,…` of the stored thumbnail, and `_meta["possessions/covers"]` maps item id → its cover's file id. A grid covers at most its first 24 items; `get_item` sends at most 8 photos. A thumbnail that cannot be read is left out; the result never fails for it.
+
 ## Errors and limits
 
 Errors are `isError: true` with `structuredContent: { code, message, field? }`; `code` is one of `INVALID_INPUT`, `NOT_FOUND`, `FORBIDDEN`, `CONFLICT`, `RATE_LIMITED`, `UPSTREAM_ERROR`, `INTERNAL`. Every `outputSchema` admits this shape. A write tool called with a read key is `FORBIDDEN` with `_meta["mcp/www_authenticate"]` set.
