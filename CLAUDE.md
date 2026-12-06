@@ -36,7 +36,7 @@ origin before `next build`.
 | ---------------- | ------------------------------------------------------------------------------------- |
 | `src/domain/`    | Inventory reads, search, writes; every write is one undoable change                   |
 | `src/mcp/`       | MCP tools over `@/domain` with an agent actor; `/api/mcp`, `stdio.ts`, principal      |
-| `src/services/`  | OAuth server, API keys, vision, categorization, export, account deletion              |
+| `src/services/`  | OAuth server, API keys, vision, export, account deletion                              |
 | `src/app/`       | `(app)/` pages, `api/` routes, `.well-known/` + `oauth/consent` for connectors        |
 | `src/db/schema/` | Drizzle schema                                                                        |
 | `tests/`         | `acceptance` (e2e + `*-inproc`), `property`, `golden`, `known_bugs`; fakes `support/` |
@@ -46,8 +46,10 @@ User → Location → Area → Container → Item. Soft deletes (`deletedAt`). I
 ## Conventions
 
 - Inventory writes only through `@/domain` with an actor (`webActor(userId)` in routes); time from `now()` (`src/lib/clock.ts`).
-- Routes: `withAuth` / `withAuthAndRateLimit` (`src/lib/api/middleware.ts`); `verifyOwnership()` → 404 for missing or
-  foreign; thrown `DomainError` → 400/404/409 `{ error, code, field? }`. Success `{ data }` / `{ data, meta }`.
+- Routes: `withAuth` (`src/lib/api/middleware.ts`: session, foreign `Origin` on writes → 403); missing or foreign →
+  404; thrown `DomainError` → 400/404/409 `{ error, code, field? }`. Success `{ data }` / `{ data, meta }`.
+- Screens: server components over `@/domain` via `src/lib/screen.ts` (`found()` → 404); mutations are client
+  components calling the JSON routes, then `router.refresh()`.
 - Errors via `logError` / `logWarning` / `logCritical` (`@/lib/error-logger`), never `console.error`. Never log a secret (R23).
 - Services via `ServiceFactory.getInstance()`. Claude model IDs only in `src/lib/ai-models.ts`. UI: shadcn/ui, Lucide.
 - No compatibility shims unless asked.

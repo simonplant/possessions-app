@@ -1,17 +1,1 @@
-export {
-  withAuth,
-  withErrorHandling,
-  verifyOwnership,
-  domainErrorResponse,
-  parseJsonBody,
-  getRouteParams,
-  validateUUIDParam,
-  isValidUUID,
-  validateUUID,
-  ApiError,
-  type AuthenticatedContext,
-  type AuthenticatedHandler,
-  type OwnershipResult,
-  type UUIDParamResult,
-  type UUIDValidationResult,
-} from './middleware';
+export { withAuth, parseJsonBody, isValidUUID, ApiError } from './middleware';

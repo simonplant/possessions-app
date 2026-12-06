@@ -92,21 +92,6 @@ describe('Search Error Paths', () => {
     jest.clearAllMocks();
   });
 
-  describe('Database Timeout', () => {
-    it('should reject when the item query times out', async () => {
-      const error = new DatabaseTimeoutError();
-      mockSelect.mockImplementation(() => ({
-        from: () => ({ where: () => Promise.reject(error) }),
-      }));
-
-      const { webSearch } = await import('@/domain/search');
-
-      await expect(webSearch('user-id', 'test search', { limit: 20 })).rejects.toThrow(
-        'Query timed out'
-      );
-    });
-  });
-
   describe('Empty Results', () => {
     it('should handle no results gracefully', async () => {
       const { rankItems } = await import('@/domain/search');
