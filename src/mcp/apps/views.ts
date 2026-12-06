@@ -238,7 +238,7 @@ const SCRIPT = `
     if (s) main.appendChild(s);
     var dl = el('dl', 'facts');
     fact(dl, 'Category', str(data.category));
-    fact(dl, 'State', str(data.state) ? title(data.state) + (str(data.stateNote) ? ' — ' + data.stateNote : '') : null);
+    fact(dl, 'Note', str(data.stateNote));
     fact(dl, 'Quantity', typeof data.quantity === 'number' ? String(data.quantity) : null);
     fact(dl, 'Value', typeof data.value === 'number' ? data.value.toLocaleString() : null);
     var docs = Array.isArray(data.documents) ? data.documents.length : 0;

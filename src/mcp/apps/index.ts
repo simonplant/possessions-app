@@ -76,7 +76,7 @@ async function thumbnails(
   await Promise.all(
     chosen.map(async (fileId) => {
       try {
-        const bytes = await storage.read(keys.get(fileId) as string);
+        const bytes = await withTimeout(storage.read(keys.get(fileId) as string));
         out[fileId] = `data:image/webp;base64,${bytes.toString('base64')}`;
       } catch {
         logWarning('photo thumbnail unreadable', {
@@ -89,15 +89,39 @@ async function thumbnails(
   return out;
 }
 
+/** A storage read that gives up after READ_TIMEOUT_MS: one stalled blob never stalls the tool. */
+const READ_TIMEOUT_MS = 2_000;
+function withTimeout<T>(work: Promise<T>): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const late = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error('thumbnail read timed out')), READ_TIMEOUT_MS);
+  });
+  return Promise.race([work, late]).finally(() => clearTimeout(timer));
+}
+
+/** `_meta` built by `build`, or none when it throws: the view's extras never fail the read (R9). */
+async function safely(
+  build: () => Promise<Record<string, unknown>>
+): Promise<Record<string, unknown>> {
+  try {
+    return await build();
+  } catch {
+    logWarning('view metadata unavailable', { componentName: 'mcp-apps' });
+    return {};
+  }
+}
+
 /** Result `_meta` for a grid: the cover thumbnail of each of the first COVER_CAP items that has one. */
 export async function gridMeta(
   userId: string,
   itemIds: string[]
 ): Promise<Record<string, unknown>> {
-  const covers = await coverPhotoIds(userId, itemIds.slice(0, COVER_CAP));
-  const thumbs = await thumbnails(userId, [...covers.values()], COVER_CAP);
-  const shown = [...covers].filter(([, fileId]) => fileId in thumbs);
-  return { [THUMBNAILS_KEY]: thumbs, [COVERS_KEY]: Object.fromEntries(shown) };
+  return safely(async () => {
+    const covers = await coverPhotoIds(userId, itemIds.slice(0, COVER_CAP));
+    const thumbs = await thumbnails(userId, [...covers.values()], COVER_CAP);
+    const shown = [...covers].filter(([, fileId]) => fileId in thumbs);
+    return { [THUMBNAILS_KEY]: thumbs, [COVERS_KEY]: Object.fromEntries(shown) };
+  });
 }
 
 /** Result `_meta` for one item: thumbnails of its first ITEM_PHOTO_CAP photos that have one. */
@@ -105,5 +129,7 @@ export async function itemMeta(
   userId: string,
   photoIds: string[]
 ): Promise<Record<string, unknown>> {
-  return { [THUMBNAILS_KEY]: await thumbnails(userId, photoIds, ITEM_PHOTO_CAP) };
+  return safely(async () => ({
+    [THUMBNAILS_KEY]: await thumbnails(userId, photoIds, ITEM_PHOTO_CAP),
+  }));
 }
