@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { Session, baseUrl } from '../support/client';
+import { Session, baseUrl } from '../../support/client';
 import {
   authorizeParams,
   consentPage,
@@ -10,7 +10,7 @@ import {
   postDecision,
   registerClient,
   startAuthorization,
-} from '../support/oauth';
+} from '../../support/oauth';
 
 // R23 (plan-w4.md, Interface → Logging: one line per decision; client ID, grant ID, grant type, outcome).
 // A decision refused for a foreign Origin or a csrf field that differs from the cookie logs no line.

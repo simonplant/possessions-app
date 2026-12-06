@@ -18,17 +18,17 @@ export async function POST(request: NextRequest) {
   const userId = session?.user?.id;
   if (!userId) return errorPage(401, 'Sign in to approve or deny this request.');
 
+  const oauth = ServiceFactory.getInstance().getOAuthService();
   const origin = request.headers.get('origin');
-  if (origin !== null && origin !== new URL(appUrl()).origin) return errorPage(400, REFUSED);
-
   const form = new URLSearchParams(await request.text());
   const csrf = form.get('csrf') ?? '';
   const cookie = request.cookies.get(OAUTH_COOKIE)?.value ?? '';
-  if (!csrf || csrf !== cookie) return errorPage(400, REFUSED);
+  if ((origin !== null && origin !== new URL(appUrl()).origin) || !csrf || csrf !== cookie) {
+    await oauth.refused(form.get('request') ?? '');
+    return errorPage(400, REFUSED);
+  }
 
-  const outcome = await ServiceFactory.getInstance()
-    .getOAuthService()
-    .decide({
+  const outcome = await oauth.decide({
       userId,
       handle: form.get('request') ?? '',
       csrf,

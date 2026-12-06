@@ -73,6 +73,12 @@ export class OAuthService {
     return pendingRequest(this.db, handle);
   }
 
+  /** A decision refused before the service sees it (foreign Origin, csrf mismatch). */
+  async refused(handle: string): Promise<void> {
+    const pending = handle ? await pendingRequest(this.db, handle) : null;
+    logLine('decision', { client: pending?.clientId ?? '-', grant: '-', outcome: 'refused' });
+  }
+
   async decide(input: DecisionInput): Promise<DecisionOutcome | null> {
     const outcome = await decide(this.db, input);
     logLine('decision', {
