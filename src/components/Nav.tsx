@@ -18,7 +18,7 @@ const isCurrent = (pathname: string, href: string) =>
     : pathname.startsWith(href);
 
 const item =
-  'inline-flex min-h-11 items-center gap-2 rounded-md px-3 text-sm font-medium transition-colors outline-none hover:bg-accent hover:text-accent-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50';
+  'inline-flex min-h-11 items-center gap-1.5 rounded-md px-2 text-sm whitespace-nowrap sm:gap-2 sm:px-3 font-medium transition-colors outline-none hover:bg-accent hover:text-accent-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50';
 
 /** The app's one nav: Inventory, Activity, Settings and sign-out. */
 export function Nav() {
@@ -51,7 +51,7 @@ export function Nav() {
                 className={cn(item, 'text-muted-foreground')}
               >
                 <LogOut className="size-4" aria-hidden="true" />
-                Sign out
+                <span className="sr-only sm:not-sr-only">Sign out</span>
               </button>
             </li>
           </ul>

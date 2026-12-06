@@ -30,7 +30,7 @@ export function PlaceTree({ nodes, nested = false }: { nodes: PlaceNode[]; neste
               <span className="min-w-0 flex-1 truncate">{n.name}</span>{' '}
               <span className="text-xs tabular-nums text-muted-foreground">
                 {n.itemCount}
-                <span className="sr-only"> items</span>
+                <span className="sr-only">{n.itemCount === 1 ? ' item' : ' items'}</span>
               </span>
             </Link>
             {n.children.length > 0 && <PlaceTree nodes={n.children} nested />}

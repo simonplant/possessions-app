@@ -340,6 +340,7 @@ describe('ApiKeyService', () => {
   });
 
   describe('recordUsage', () => {
+    // The increment is atomic in SQL (`total_requests + 1`), not a read-modify-write of a stale count.
     it('should update lastUsedAt and increment totalRequests', async () => {
       mockDb.query.apiKeys.findFirst.mockResolvedValue({
         id: 'key-id',
@@ -349,12 +350,16 @@ describe('ApiKeyService', () => {
       await service.recordUsage('key-id');
 
       expect(mockDb.update).toHaveBeenCalled();
-      expect(mockDb.set).toHaveBeenCalledWith(
-        expect.objectContaining({
-          lastUsedAt: expect.any(Date),
-          totalRequests: 11,
-        })
-      );
+      const set = mockDb.set.mock.calls[0][0] as {
+        lastUsedAt: unknown;
+        totalRequests: { queryChunks?: Array<{ name?: string; value?: string[] }> };
+      };
+      const chunks = set.totalRequests.queryChunks ?? [];
+      expect({
+        lastUsedAt: set.lastUsedAt instanceof Date,
+        column: chunks.some((c) => c.name === 'total_requests'),
+        plusOne: chunks.some((c) => c.value?.join('').trim() === '+ 1'),
+      }).toEqual({ lastUsedAt: true, column: true, plusOne: true });
     });
   });
 

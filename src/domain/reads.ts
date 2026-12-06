@@ -9,6 +9,7 @@ import {
   isNotNull,
   isNull,
   lt,
+  or,
   sql,
   type SQL,
 } from 'drizzle-orm';
@@ -224,7 +225,25 @@ export async function getHistory(
     );
   if (input.itemId !== undefined) {
     const item = await liveItem(userId, input.itemId);
-    where.push(touching(['item'], item.id));
+    where.push(
+      or(
+        touching(['item'], item.id),
+        // Files attached to this item write `file` rows keyed by the file's id.
+        exists(
+          db
+            .select({ one: sql`1` })
+            .from(changeRows)
+            .innerJoin(itemFiles, eq(itemFiles.id, changeRows.entityId))
+            .where(
+              and(
+                eq(changeRows.changeId, changes.id),
+                eq(changeRows.entity, 'file'),
+                eq(itemFiles.itemId, item.id)
+              )
+            )
+        )
+      ) as SQL
+    );
   }
   if (input.placeId !== undefined) {
     const place = await findPlace(db, userId, input.placeId, 'placeId');

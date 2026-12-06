@@ -1,6 +1,6 @@
 import { Database } from '@/db/client';
 import { apiKeys, ApiKey } from '@/db/schema';
-import { eq, and } from 'drizzle-orm';
+import { eq, and, sql } from 'drizzle-orm';
 import { createHash, randomBytes } from 'crypto';
 
 // Re-export ApiKeyScope for external use
@@ -137,16 +137,10 @@ export class ApiKeyService {
    * Record API key usage
    */
   async recordUsage(keyId: string): Promise<void> {
-    const existingKey = await this.db.query.apiKeys.findFirst({ where: eq(apiKeys.id, keyId) });
-    if (!existingKey) return;
-
+    const at = new Date();
     await this.db
       .update(apiKeys)
-      .set({
-        lastUsedAt: new Date(),
-        totalRequests: existingKey.totalRequests + 1,
-        updatedAt: new Date(),
-      })
+      .set({ lastUsedAt: at, totalRequests: sql`${apiKeys.totalRequests} + 1`, updatedAt: at })
       .where(eq(apiKeys.id, keyId));
   }
 
