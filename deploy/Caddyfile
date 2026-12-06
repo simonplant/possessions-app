@@ -1,0 +1,6 @@
+# TLS for {$DOMAIN}. Caddy does not trust client-sent X-Forwarded-* headers, so the app receives one client
+# address and one scheme (TRUSTED_PROXY_HOPS=1).
+{$DOMAIN} {
+	encode zstd gzip
+	reverse_proxy app:3000
+}

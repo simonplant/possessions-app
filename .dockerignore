@@ -11,7 +11,9 @@ build
 # Development
 .env
 .env.*
+**/.env*
 !.env.example
+!**/.env*.example
 .git
 .gitignore
 
@@ -42,7 +44,6 @@ docs
 
 # Planning/docs (not needed in container)
 backlog
-scripts
 
 # CI/CD and infrastructure (not needed in container)
 .github
