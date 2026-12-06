@@ -124,4 +124,4 @@ There are no other creation or workflow screens; every other page URL returns 40
 
 ## Listing
 
-- **R24** Public pages for privacy policy, terms and support; server icon; documentation URL; a seeded demo account without 2FA; 3–5 MCP App screenshots. Required for the Claude Connectors Directory and the ChatGPT app directory.
+- **R24** Public pages `/privacy`, `/terms`, `/support` and `/docs` (no sign-in); the operator contact comes from `SUPPORT_EMAIL`; `serverInfo` carries an icon and `websiteUrl` (`/docs`); `npm run db:seed-demo` seeds a demo account without 2FA from `DEMO_EMAIL`/`DEMO_PASSWORD`; 3–5 MCP App screenshots in `docs/listing/`. Required for the Claude Connectors Directory and the ChatGPT app directory.
