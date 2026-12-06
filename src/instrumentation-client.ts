@@ -54,7 +54,9 @@ if (SENTRY_DSN) {
     // PII scrubbing - remove sensitive data before sending
     beforeSend(event) {
       // R23: link tokens sit in the page path.
-      if (event.request?.url) event.request.url = redactTokens(event.request.url);
+      if (event.request?.url) event.request.url = redactTokens(event.request.url.split('?')[0]);
+      // R23: no query strings (search text, consent handles) leave the browser.
+      if (event.request) delete event.request.query_string;
       // Scrub cookies from request data
       if (event.request?.cookies) {
         event.request.cookies = {};
@@ -85,7 +87,8 @@ if (SENTRY_DSN) {
       // R23: navigation and xhr breadcrumbs carry token URLs.
       for (const key of ['url', 'from', 'to']) {
         const v = breadcrumb.data?.[key];
-        if (typeof v === 'string') breadcrumb.data = { ...breadcrumb.data, [key]: redactTokens(v) };
+        if (typeof v === 'string')
+          breadcrumb.data = { ...breadcrumb.data, [key]: redactTokens(v.split('?')[0]) };
       }
       return breadcrumb;
     },

@@ -34,7 +34,7 @@ export default function PrivacyPage() {
           codes and tokens this server issues, view and capture link tokens, and password reset
           tokens are stored only as hashes.
         </li>
-        <li>A sign-in cookie that expires after 24 hours.</li>
+        <li>A sign-in cookie that expires after 24 hours of inactivity.</li>
       </ul>
 
       <h2>What is not stored</h2>
@@ -53,8 +53,8 @@ export default function PrivacyPage() {
         </li>
         <li>
           Sentry, when the operator enables it: error reports and performance traces with your user
-          id. Server reports drop query strings, request bodies, cookies and authorization headers;
-          link tokens are redacted from every report.
+          id. Reports drop query strings, request bodies, cookies and authorization headers; link
+          tokens are redacted from every report.
         </li>
         <li>Resend, when configured: your email address and a reset link when you ask for one.</li>
         <li>Google or Apple, when you choose to sign in with them.</li>
@@ -64,6 +64,10 @@ export default function PrivacyPage() {
         <li>
           Anyone holding a view link you or your assistant created can open that one view,
           read-only, until it expires or you revoke it in Settings.
+        </li>
+        <li>
+          Anyone holding a capture link your assistant created sees the name and place path of its
+          item or place and can upload photos to it until the link expires (one hour by default).
         </li>
       </ul>
 

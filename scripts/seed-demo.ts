@@ -204,7 +204,8 @@ async function photo([icon, from, to]: [Icon, string, string]): Promise<Buffer> 
 async function main(demoEmail: string, demoPassword: string) {
   const { eq } = await import('drizzle-orm');
   const { db } = await import('../src/db/client');
-  const { users } = await import('../src/db/schema');
+  const { accounts, users } = await import('../src/db/schema');
+  const { default: bcrypt } = await import('bcryptjs');
   const { createUser } = await import('../src/lib/auth/utils');
   const { AccountDeletionService } = await import('../src/services/account-deletion');
   const { addItems, attachFile, createPlace, moveItems, setItemState, updateItem } =
@@ -214,6 +215,17 @@ async function main(demoEmail: string, demoPassword: string) {
 
   const existing = await db.query.users.findFirst({ where: eq(users.email, demoEmail) });
   if (existing) {
+    // Only the demo account is ever reset: a password account whose password is DEMO_PASSWORD and that has no
+    // Google or Apple sign-in. Any other account with this email is someone's real data.
+    const linked = await db.query.accounts.findFirst({ where: eq(accounts.userId, existing.id) });
+    const isDemo =
+      !!existing.password && !linked && (await bcrypt.compare(demoPassword, existing.password));
+    if (!isDemo) {
+      console.error(
+        `${demoEmail} belongs to an account that is not the demo account; nothing changed`
+      );
+      process.exit(1);
+    }
     const deleted = await new AccountDeletionService(db).deleteAllUserData(existing.id);
     if (!deleted.success) throw new Error(`could not reset the demo account: ${deleted.error}`);
   }
