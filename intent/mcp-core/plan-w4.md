@@ -303,6 +303,24 @@ Claude Code (`claude mcp add --transport http possessions <url>/api/mcp`, then `
 - **One pending flow per browser.** A second authorization in the same browser invalidates the first's csrf.
 - **Next `.well-known` routing.** App Router serves dot-folders; the R11 e2e test fails first if it does not.
 
+## Mutation
+
+Stryker over `src/services/oauth`, `src/app/api/oauth`, `src/lib/safe-fetch.ts`, `src/mcp/principal.ts`, run by
+`jest.db.config.mjs`: 67.5 overall, 78.1 of covered. Per file: pkce 100, tokens 83.0, authorize 82.6, clients 79.6,
+index 79.2, safe-fetch 77.3, resource 76.5, redirect 74.5, principal 73.7, errors 70.6, metadata 0, route handlers 0.
+
+Survivors:
+
+- **Covered outside the run.** Route handlers, `metadata.ts`, DCR metadata validation, refused-decision logging and
+  user grant revocation are asserted by the e2e suites (`tests/acceptance/oauth`), which Stryker does not run.
+- **Unspecified wording.** Error descriptions, page messages, `OAuthError.message`/`name`, log placeholders `-`.
+- **No observable difference.** `Bearer` regex anchors and `[ ]+` (the token is `\S+` and must resolve);
+  `.for('update')` (exercised only under concurrency); `PRUNE_ODDS` `<` vs `<=` (random is continuous); `#`/`?`/
+  userinfo guards in `resource.ts` and `redirect.ts` shadowed by the exact-match comparison that follows;
+  `max-age` anchors and `trim` (any other directive form falls to the 5-minute floor).
+- **Unspecified detail.** `escapeHtml` (every page message is fixed text; no client value is rendered);
+  `token_endpoint_auth_method` precedence in a CIMD document when both fields are present.
+
 ## Rejected options
 
 - **SDK `oauthMetadataResponse` / `buildOAuthProtectedResourceMetadata`.** They serve the PRM only at the
