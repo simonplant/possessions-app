@@ -27,7 +27,7 @@ export default function SupportPage() {
           <a href="/settings">Settings</a> lists connected assistants and API keys and revokes any
           of them, and revokes view links.
         </li>
-        <li>Settings exports your inventory as JSON or CSV.</li>
+        <li>Settings exports your items, with their fields and places, as JSON or CSV.</li>
         <li>Settings deletes your account and all of its data.</li>
         <li>
           <a href="/activity">Activity</a> shows every change and undoes it.

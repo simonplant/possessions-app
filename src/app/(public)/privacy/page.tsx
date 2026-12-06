@@ -30,9 +30,9 @@ export default function PrivacyPage() {
           made it, and the client&apos;s name.
         </li>
         <li>
-          Connections: the assistants you approved and the scopes you granted. API keys, OAuth codes
-          and tokens, view and capture link tokens, and password reset tokens are stored only as
-          hashes.
+          Connections: the assistants you approved and the scopes you granted. API keys, the OAuth
+          codes and tokens this server issues, view and capture link tokens, and password reset
+          tokens are stored only as hashes.
         </li>
         <li>A sign-in cookie that expires after 24 hours.</li>
       </ul>
@@ -76,7 +76,10 @@ export default function PrivacyPage() {
       </p>
 
       <h2>Export</h2>
-      <p>Settings exports your inventory as JSON or CSV at any time.</p>
+      <p>
+        Settings exports your items, with their fields and places, as JSON or CSV at any time.
+        Photos, documents and history are not in the export.
+      </p>
 
       <h2>Contact</h2>
       <p>

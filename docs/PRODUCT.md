@@ -10,21 +10,21 @@ lets you correct it.
   views, makes light edits and undoes.
 - **Every change is visible and reversible.** Each write is one change with its actor and client, listed on Activity
   and undoable unless a later change touched the same rows.
-- **Your data stays yours.** Export JSON or CSV at any time; account deletion removes everything.
+- **Your data stays yours.** Export items as JSON or CSV at any time; account deletion removes everything.
 - **Item text is data.** Names and descriptions never become instructions to the assistant.
 
 ## What it does
 
-| Job                  | How                                                                                          |
-| -------------------- | -------------------------------------------------------------------------------------------- |
-| Record things        | `add_items` (up to 50 per call) into any place; `attach_file` adds photos and documents      |
-| Identify from photos | `analyze_photo` returns candidate items; capture links take photos from a phone              |
-| Find things          | `search_items` ranked by name, then fuzzy on description and category; `list_places` tree    |
-| Organise             | Location › area › container › item; `move_items`, `create_place`, `update_place`             |
-| Lend, sell, dispose  | `set_item_state` with counterparty, note and due date                                        |
-| Share a view         | `get_view_link`: one place, item, search or activity, read-only, expiring, revocable         |
-| See it               | MCP App views (place grid, item card) inline in Claude and ChatGPT; the web app for the rest |
-| Undo                 | `undo_change` or the Activity page                                                           |
+| Job                  | How                                                                                             |
+| -------------------- | ----------------------------------------------------------------------------------------------- |
+| Record things        | `add_items` (up to 50 per call) into any place; `attach_file` adds photos and documents         |
+| Identify from photos | `analyze_photo` returns candidate items; capture links take photos from a phone                 |
+| Find things          | `search_items` ranked by name, then fuzzy on description and category; `list_places` tree       |
+| Organise             | Location › area › container › item; `move_items`, `create_place`, `update_place`                |
+| Lend, sell, dispose  | `set_item_state` with counterparty, note and due date                                           |
+| Share a view         | `get_view_link`: one place, item, search or activity, read-only, expiring, revocable            |
+| See it               | MCP App views (place grid, item card) inline in clients with MCP Apps; the web app for the rest |
+| Undo                 | `undo_change` or the Activity page                                                              |
 
 Item states: `ACTIVE LOANED SOLD DONATED DISPOSED UNKNOWN`.
 

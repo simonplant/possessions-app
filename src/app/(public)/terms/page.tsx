@@ -17,7 +17,7 @@ export default function TermsPage() {
       <h2>Your data</h2>
       <p>
         You own what you put in. The <a href="/privacy">privacy page</a> says what is stored and
-        where it goes. Settings exports all of it as JSON or CSV.
+        where it goes. Settings exports your items, with their fields and places, as JSON or CSV.
       </p>
 
       <h2>Acceptable use</h2>
@@ -37,10 +37,7 @@ export default function TermsPage() {
       </p>
 
       <h2>Ending</h2>
-      <p>
-        You can delete your account in Settings at any time; that removes your data. Access that
-        breaks these terms may be ended.
-      </p>
+      <p>You can delete your account in Settings at any time; that removes your data.</p>
 
       <h2>Contact</h2>
       <p>
