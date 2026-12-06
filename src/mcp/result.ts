@@ -50,8 +50,17 @@ export const ERROR_JSON_SCHEMA = {
   additionalProperties: false,
 } as const;
 
-export function ok(structured: Record<string, unknown>, text: string): CallToolResult {
-  return { structuredContent: structured, content: [{ type: 'text', text }] };
+export function ok(
+  structured: Record<string, unknown>,
+  text: string,
+  meta?: Record<string, unknown>
+): CallToolResult {
+  const result: CallToolResult = {
+    structuredContent: structured,
+    content: [{ type: 'text', text }],
+  };
+  if (meta) result._meta = meta;
+  return result;
 }
 
 /** Messages and fields may quote agent input (an unknown key), so both are cleaned (R21). */

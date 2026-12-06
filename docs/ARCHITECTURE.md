@@ -56,6 +56,7 @@ C4Container
 | `src/lib/screen.ts`              | Screen helpers: session user, `NOT_FOUND` → 404, refused cursor → message                              |
 | `src/lib/storage/`               | `local` (default `data/uploads`, outside `public/`) or `gcs`                                           |
 | `src/mcp/`                       | MCP server: twenty tools over `src/domain`, auth, scopes, presenter (`MCP_INTEGRATION.md`)             |
+| `src/mcp/apps/`                  | MCP Apps (R18): `ui://` place grid and item card documents, tool `_meta`, result thumbnails            |
 | `src/services/links/`            | View and capture links: create, resolve, revoke, prune, TTLs, which files a view shows                 |
 | `src/app/v/`, `src/app/capture/` | Token pages (R16, R17): no session, no app nav                                                         |
 | `src/services/oauth/`            | Authorization server: metadata, DCR and CIMD clients, authorize and consent, tokens, revocation        |

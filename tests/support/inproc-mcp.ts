@@ -1,6 +1,16 @@
 import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client';
-import type { CallToolResult, Progress, Tool } from '@modelcontextprotocol/client';
+import type {
+  CallToolResult,
+  ClientCapabilities,
+  Progress,
+  ReadResourceResult,
+  Resource,
+  ServerCapabilities,
+  Tool,
+} from '@modelcontextprotocol/client';
 import { AjvJsonSchemaValidator } from '@modelcontextprotocol/client/validators/ajv';
+import { Client as LegacyClient } from '@modelcontextprotocol/sdk/client/index.js';
+import { StreamableHTTPClientTransport as LegacyTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 import { eq } from 'drizzle-orm';
 import { db } from '@/db/client';
 import { apiKeys } from '@/db/schema';
@@ -128,12 +138,21 @@ export class InprocAgent {
   private constructor(
     readonly userId: string,
     readonly key: ApiKey,
-    private readonly client: Client
+    private readonly client: Client | LegacyClient
   ) {}
 
-  /** A connected 2026-07-28 client for `userId` (a fresh user when omitted) on a newly minted key. */
+  /**
+   * A connected client for `userId` (a fresh user when omitted) on a newly minted key: 2026-07-28 by
+   * default, 2025-11-25 with `era: 'legacy'`; `capabilities` are the client capabilities it declares.
+   */
   static async connect(
-    opts: { userId?: string; scope?: KeyScope; key?: ApiKey } = {}
+    opts: {
+      userId?: string;
+      scope?: KeyScope;
+      key?: ApiKey;
+      era?: 'modern' | 'legacy';
+      capabilities?: ClientCapabilities;
+    } = {}
   ): Promise<InprocAgent> {
     const userId = opts.userId ?? (await createTestUser()).userId;
     const key = opts.key ?? (await mintKey(userId, opts.scope));
@@ -142,11 +161,23 @@ export class InprocAgent {
       headers.set('authorization', `Bearer ${key.key}`);
       return dispatch(url, { ...init, headers });
     };
-    const client = new Client(
-      { name: 'possessions-inproc', version: '1.0.0' },
-      { versionNegotiation: { mode: { pin: MODERN } } }
-    );
-    await client.connect(new StreamableHTTPClientTransport(new URL(mcpUrl()), { fetch: authed }));
+    const capabilities = opts.capabilities ?? {};
+    let client: Client | LegacyClient;
+    if (opts.era === 'legacy') {
+      const legacy = new LegacyClient(
+        { name: 'possessions-inproc-legacy', version: '1.0.0' },
+        { capabilities }
+      );
+      await legacy.connect(new LegacyTransport(new URL(mcpUrl()), { fetch: authed }));
+      client = legacy;
+    } else {
+      const modern = new Client(
+        { name: 'possessions-inproc', version: '1.0.0' },
+        { versionNegotiation: { mode: { pin: MODERN } }, capabilities }
+      );
+      await modern.connect(new StreamableHTTPClientTransport(new URL(mcpUrl()), { fetch: authed }));
+      client = modern;
+    }
     const a = new InprocAgent(userId, key, client);
     // Primes the client's output-schema validation: every later structuredContent is checked against it.
     await a.listTools();
@@ -157,13 +188,34 @@ export class InprocAgent {
     return this.client.close();
   }
 
+  protocolVersion(): string | undefined {
+    return this.client instanceof Client
+      ? this.client.getNegotiatedProtocolVersion()
+      : (this.client.transport as LegacyTransport | undefined)?.protocolVersion;
+  }
+
   instructions() {
     return this.client.getInstructions();
   }
 
   /** `server/discover` (2026-07-28). */
   async discoverInstructions(): Promise<string | undefined> {
+    if (!(this.client instanceof Client)) throw new Error('server/discover is a 2026-07-28 request');
     return (await this.client.discover()).instructions;
+  }
+
+  /** The server's capabilities: `server/discover` on 2026-07-28, the `initialize` result on 2025-11-25. */
+  async serverCapabilities(): Promise<ServerCapabilities | undefined> {
+    if (this.client instanceof Client) return (await this.client.discover()).capabilities;
+    return this.client.getServerCapabilities() as ServerCapabilities | undefined;
+  }
+
+  async listResources(): Promise<Resource[]> {
+    return (await this.client.listResources()).resources as Resource[];
+  }
+
+  async readResource(uri: string): Promise<ReadResourceResult> {
+    return (await this.client.readResource({ uri })) as ReadResourceResult;
   }
 
   private schemas = new Map<string, Tool['outputSchema']>();
@@ -191,10 +243,13 @@ export class InprocAgent {
     args: Record<string, unknown>,
     opts: { onprogress?: (p: Progress) => void } = {}
   ): Promise<CallToolResult> {
-    const result = (await this.client.callTool(
-      { name, arguments: args },
-      opts.onprogress ? { onprogress: opts.onprogress } : undefined
-    )) as CallToolResult;
+    const params = { name, arguments: args };
+    const options = opts.onprogress ? { onprogress: opts.onprogress } : undefined;
+    const result = (
+      this.client instanceof Client
+        ? await this.client.callTool(params, options)
+        : await this.client.callTool(params, undefined, options)
+    ) as CallToolResult;
     const schema = this.schemas.get(name);
     if (schema) {
       const check = validator.getValidator(schema as Parameters<typeof validator.getValidator>[0])(

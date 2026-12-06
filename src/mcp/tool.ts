@@ -19,9 +19,15 @@ export type ToolDef<I extends z.ZodType = z.ZodType, O extends z.ZodType = z.Zod
   >;
   /** Needs inventory:write (R2a). */
   write: boolean;
+  /** The ui:// view rendering this tool's result (R18). */
+  ui?: string;
   input: I;
   output: O;
-  run: (args: z.infer<I>, ctx: ToolContext) => Promise<{ data: z.infer<O>; text: string }>;
+  /** `meta` becomes the result `_meta`: data for the view, outside what the model reads. */
+  run: (
+    args: z.infer<I>,
+    ctx: ToolContext
+  ) => Promise<{ data: z.infer<O>; text: string; meta?: Record<string, unknown> }>;
 };
 
 export const defineTool = <I extends z.ZodType, O extends z.ZodType>(d: ToolDef<I, O>) =>

@@ -21,6 +21,7 @@ import {
   presentPlace,
   presentTree,
 } from '../present';
+import { ITEM_CARD_URI, PLACE_GRID_URI, gridMeta, itemMeta } from '../apps';
 import { READ_ONLY, defineTool } from '../tool';
 
 const id = (what: string) => z.string().describe(`ID of ${what}`);
@@ -35,6 +36,7 @@ export const searchItemsTool = defineTool({
     'Find items. With query, results are ranked: exact name, name prefix, a word in the name, then fuzzy matches on name, description and category. Without query, newest first. Filters combine. Follow nextCursor for more.',
   annotations: READ_ONLY,
   write: false,
+  ui: PLACE_GRID_URI,
   input: z.strictObject({
     query: z.string().max(500).optional().describe('Words to match; omit to list newest first'),
     placeId: id('a location, area or container; matches items in it or beneath it').optional(),
@@ -62,6 +64,10 @@ export const searchItemsTool = defineTool({
     return {
       data: nextCursor ? { items: out, nextCursor } : { items: out },
       text: lines(header, out.map(itemLine)),
+      meta: await gridMeta(
+        principal.userId,
+        out.map((i) => i.id)
+      ),
     };
   },
 });
@@ -72,6 +78,7 @@ export const getItemTool = defineTool({
   description: 'One item with every field, its place path, photos[], documents[] and webUrl.',
   annotations: READ_ONLY,
   write: false,
+  ui: ITEM_CARD_URI,
   input: z.strictObject({ itemId: id('the item') }),
   output: ItemDetailSchema,
   run: async ({ itemId }, { principal }) => {
@@ -83,6 +90,10 @@ export const getItemTool = defineTool({
         `${item.photos.length} photos, ${item.documents.length} documents`,
         item.webUrl,
       ]),
+      meta: await itemMeta(
+        principal.userId,
+        item.photos.map((p) => p.id)
+      ),
     };
   },
 });
@@ -117,6 +128,7 @@ export const getPlaceTool = defineTool({
     'A place (location, area or container) with its child places and the items directly in it.',
   annotations: READ_ONLY,
   write: false,
+  ui: PLACE_GRID_URI,
   input: z.strictObject({ placeId: id('a location, area or container') }),
   output: z.object({
     place: PlaceOutSchema,
@@ -134,6 +146,10 @@ export const getPlaceTool = defineTool({
         ...children.map((c) => `  ${placeLine(c)}`),
         ...items.map((i) => `  ${itemLine(i)}`),
       ]),
+      meta: await gridMeta(
+        principal.userId,
+        items.map((i) => i.id)
+      ),
     };
   },
 });

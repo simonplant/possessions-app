@@ -6,6 +6,7 @@ import {
 } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 import { consumeRateLimit, mcpRateLimitPerMinute } from '@/lib/pg-rate-limit';
+import { registerApps, toolUiMeta } from './apps';
 import { INSTRUCTIONS } from './instructions';
 import { NAME_MAX, cleanText } from './present';
 import { agentActor, type Principal } from './principal';
@@ -108,8 +109,8 @@ async function callTool(
         });
       },
     };
-    const { data, text } = await def.run(parsed.data, toolCtx);
-    result = ok(data as Record<string, unknown>, text);
+    const { data, text, meta } = await def.run(parsed.data, toolCtx);
+    result = ok(data as Record<string, unknown>, text, meta);
   } catch (e) {
     const err = toToolError(e, def.name);
     outcome = err.code;
@@ -135,9 +136,11 @@ export function createMcpServer(principal: Principal): McpServer {
         inputSchema: schemas.input,
         outputSchema: schemas.output,
         annotations: def.annotations,
+        ...(def.ui ? { _meta: toolUiMeta(def.ui) } : {}),
       },
       (args: unknown, ctx: ServerContext) => callTool(def, principal, args, ctx)
     );
   }
+  registerApps(server);
   return server;
 }

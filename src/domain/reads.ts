@@ -65,7 +65,7 @@ export async function coverPhotoIds(
 ): Promise<Map<string, string>> {
   if (!itemIds.length) return new Map();
   const rows = await db
-    .select({ id: itemFiles.id, itemId: itemFiles.itemId })
+    .selectDistinctOn([itemFiles.itemId], { id: itemFiles.id, itemId: itemFiles.itemId })
     .from(itemFiles)
     .where(
       and(
@@ -76,12 +76,29 @@ export async function coverPhotoIds(
         isNotNull(itemFiles.thumbnailKey)
       )
     )
-    .orderBy(asc(itemFiles.createdAt), asc(itemFiles.id));
-  const out = new Map<string, string>();
-  for (const r of rows) {
-    if (!out.has(r.itemId)) out.set(r.itemId, r.id);
-  }
-  return out;
+    .orderBy(asc(itemFiles.itemId), asc(itemFiles.createdAt), asc(itemFiles.id));
+  return new Map(rows.map((r) => [r.itemId, r.id]));
+}
+
+/** Thumbnail storage keys of the user's live photos among `fileIds`; others are absent. */
+export async function photoThumbnailKeys(
+  userId: string,
+  fileIds: string[]
+): Promise<Map<string, string>> {
+  if (!fileIds.length) return new Map();
+  const rows = await db
+    .select({ id: itemFiles.id, key: itemFiles.thumbnailKey })
+    .from(itemFiles)
+    .where(
+      and(
+        eq(itemFiles.userId, userId),
+        inArray(itemFiles.id, fileIds),
+        eq(itemFiles.kind, 'photo'),
+        isNull(itemFiles.deletedAt),
+        isNotNull(itemFiles.thumbnailKey)
+      )
+    );
+  return new Map(rows.map((r) => [r.id, r.key as string]));
 }
 
 const liveItems = (userId: string) => and(eq(items.userId, userId), isNull(items.deletedAt));
