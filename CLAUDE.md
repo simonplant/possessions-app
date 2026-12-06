@@ -9,7 +9,9 @@ Next.js App Router · Postgres/Drizzle · Claude vision. Requirements R1… in `
 `docs/SDLC.md` governs: size the change first; large changes run its lifecycle, artifacts in `intent/<topic>/`.
 
 - Only a `TEST_AUTHOR=1 claude` session writes `tests/` (hook). CI rejects `tests/` changes unless the branch ends
-  `-tests` or Simon labels the PR `tests-change-approved`. Never apply that label or merge; Simon does.
+  `-tests` or the PR has label `tests-change-approved`. Claude lands its own PRs: after verifier and cold review, label
+  if `tests/` changed (`gh api -X POST repos/simonplant/possessions-app/issues/<n>/labels -f 'labels[]=tests-change-approved'`;
+  gh 2.46 `pr edit` fails), wait for CI green, `gh pr merge <n> --admin --merge`.
 - A correct failing test: move it unedited to `tests/known_bugs/`, add a `KNOWN_BUGS.md` row, report it.
 - Work in this one checkout; no worktree folders. Delete merged branches.
 - Branches `feat/` `fix/` `chore/`; conventional commits. Before a PR: `verifier`, then `/code-review` + `reviewer`.
