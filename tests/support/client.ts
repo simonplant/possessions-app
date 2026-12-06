@@ -5,6 +5,9 @@ export const baseUrl = () => {
   return url;
 };
 
+/** The password every `Session.signUp` account is created with. */
+export const PASSWORD = 'Corr3ct-Horse-Battery-Staple!';
+
 export class Session {
   private cookies = new Map<string, string>();
   /** The signed-in account's email, once `signUp` ran. */
@@ -56,7 +59,7 @@ export class Session {
    */
   async signUp(callbackUrl?: string): Promise<{ email: string; login: Response }> {
     const email = `e2e-${crypto.randomUUID()}@example.test`;
-    const password = 'Corr3ct-Horse-Battery-Staple!';
+    const password = PASSWORD;
     const signup = await this.json('/api/auth/signup', 'POST', { email, password, name: 'E2E' });
     if (signup.status !== 201) throw new Error(`signup ${signup.status}: ${await signup.text()}`);
 

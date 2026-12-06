@@ -5,7 +5,7 @@ import { allHistory, contentText, type ItemOut, type ToolName } from '../../supp
 import { withTestSql } from '../../support/sql';
 
 // plan-w3.md, Untrusted text: input strings containing U+0000 are INVALID_INPUT naming the field
-// (Postgres cannot store them); nothing is written. The web route POST /api/items is called in process
+// (Postgres cannot store them); nothing is written. The web route PATCH /api/items/:id is called in process
 // with an Auth.js session cookie, as in r7-thumbnail.test.ts.
 
 let current = new Headers();
@@ -35,8 +35,10 @@ const APP = 'https://inventory.inproc.example';
 const SECRET = 'inproc-nul-input-secret-0123456789abcdef';
 const NUL = 'a\u0000b';
 
-type ItemsRoute = { POST: (req: Request) => Promise<Response> };
-let items: ItemsRoute;
+type ItemRoute = {
+  PATCH: (req: Request, ctx: { params: Promise<{ id: string }> }) => Promise<Response>;
+};
+let item: ItemRoute;
 let agent: InprocAgent;
 let itemId: string;
 let locationId: string;
@@ -44,7 +46,7 @@ let locationId: string;
 beforeAll(async () => {
   process.env.AUTH_SECRET = SECRET;
   await boot({ NEXT_PUBLIC_APP_URL: APP, MCP_RATE_LIMIT_PER_MINUTE: '100000' });
-  items = (await import('@/app/api/items/route')) as unknown as ItemsRoute;
+  item = (await import('@/app/api/items/[id]/route')) as unknown as ItemRoute;
   agent = await InprocAgent.connect();
   locationId = (
     await agent.ok<{ place: { id: string } }>('create_place', { kind: 'location', name: 'Home' })
@@ -109,15 +111,15 @@ async function cookieFor(userId: string) {
 
 // inferred: the web route maps the same refusal to 400 `{ error, code, field }` (CLAUDE.md, withAuth
 // maps a thrown DomainError to 400/404/409).
-test('R21 POST /api/items with U+0000 in name → 400 naming name; nothing written', async () => {
+test('R21 PATCH /api/items/:id with U+0000 in name → 400 naming name; nothing written', async () => {
   const before = await state();
-  const req = new NextRequest(new URL('/api/items', APP), {
-    method: 'POST',
+  const req = new NextRequest(new URL(`/api/items/${itemId}`, APP), {
+    method: 'PATCH',
     headers: { cookie: await cookieFor(agent.userId), 'content-type': 'application/json' },
     body: JSON.stringify({ name: NUL }),
   });
   current = new Headers(req.headers);
-  const res = await items.POST(req);
+  const res = await item.PATCH(req, { params: Promise.resolve({ id: itemId }) });
   const body = (await res.json()) as { field?: string };
   expect({ status: res.status, field: body.field }).toEqual({ status: 400, field: 'name' });
   expect(await state()).toEqual(before);
